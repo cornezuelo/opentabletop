@@ -1,6 +1,6 @@
 # On a phone
 
-A first review of every app on a phone's screen (390 × 844, touch), and a proposal to agree before any code (backlog: _Responsive on a phone_). **To review with the user.**
+A first review of every app on a phone's screen (390 × 844, touch), and a proposal to agree before any code (backlog: _Responsive on a phone_). **Decided with the user 2026-12-02** (§4); being built (§5).
 
 ## 1. What a phone shows today
 
@@ -106,9 +106,23 @@ Below 700 px, **one pane at a time**, as phone apps do:
 3. Forms and tables (2.3).
 4. Each app's own adjustments (2.4), the playing ones first.
 
-## 4. To decide
+## 4. Decided (the user, 2026-12-02)
+
+1. **Everything good on a phone**, making too, not only playing (the user: "lo suyo sería para todo").
+2. **Both**: one pane at a time on a phone, the list beside the view on a tablet.
+3. **Map's Edit**: the tools that fit without much trouble.
+4. **Tables and the rest**: whatever is the better UI/UX, case by case.
+5. **The Oracle first**, the app the user would use most on a phone: "ahora mismo es que ni se ve, por el historial que va creciendo, lo que puedes tirar".
+
+The questions as they were asked:
 
 1. **What a phone is for**: playing and reading good, making only working (2, first paragraph)?
 2. **One pane at a time** below 700 px (2.1), or a narrower list beside the view on a tablet in portrait too (700–1000 px)?
 3. **Map's Edit on a phone**: the same sheet with every tool, or only some (terrain, icons, text, notes), the rest desktop's?
 4. **Tables**: scrolling inside their box, or cards (2.3), app by app?
+
+## 5. Built
+
+- ✅ (2026-12-03) **The shell**: ui-kit's `screen` (phone up to 700 px, tablet up to 1000 px, touch) and `Panes` (which pane a phone shows: the view as soon as something is opened, which every app's `go` pushes into the address, the list again on going back to nothing open), `PaneTabs` (the tabs at the bottom); `AppShell` one pane at a time on a phone, the list beside the view on a tablet, the help as a sheet from the bottom with ✕ on both, never wider than the screen (`minmax(0, 1fr)`), no keyboard shortcuts' button on a touch screen, the brand's name hidden and the campaign's chip cut with … on a phone. Travel (Systems, Trip), Characters (Characters, Sheet), Campaign (Campaigns, Campaign), Notes (Pages, Page) and Packs (List, Editing) name their tabs. Characters' points to spread in one column when narrow.
+- ✅ (2026-12-03) **The Oracle**: three tabs on a phone (**Tables**, **Roll**, **History** with its count), the history never under the roll any more; **Roll** kept at the bottom of the screen, under the thumb, big; the description folded to its first lines (**More…**), the id and file out of sight, the page scrolling as a whole, no key hint on a touch screen. On a tablet the list beside the definition and the history a drawer from the right.
+- Next: Map (2.2), then Manual's index ⇄ page, then forms and tables (2.3), then each app (2.4).

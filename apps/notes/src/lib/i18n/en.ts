@@ -6,6 +6,9 @@ export const en = {
     tagline: 'Your notes and lore, by campaign, linked to your games.',
   },
   nav: {
+    // A phone's tabs at the bottom: one pane at a time.
+    paneList: 'Pages',
+    paneView: 'Page',
     showSidebar: 'Show the pages',
     hideSidebar: 'Hide the pages (more room)',
     showHelp: 'Show the help',

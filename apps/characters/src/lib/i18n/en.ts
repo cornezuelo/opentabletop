@@ -6,6 +6,9 @@ export const en = {
     tagline: 'Your characters, of any system.',
   },
   nav: {
+    // A phone's tabs at the bottom: one pane at a time.
+    paneList: 'Characters',
+    paneView: 'Sheet',
     showSidebar: 'Show the lists',
     hideSidebar: 'Hide the lists (more room)',
     showHelp: 'Show the help',

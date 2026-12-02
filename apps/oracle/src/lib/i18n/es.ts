@@ -12,6 +12,10 @@ export const es: Messages<typeof en> = {
     rollAgain: 'Volver a tirar la tabla abierta, o robar una carta del mazo abierto',
   },
   nav: {
+    paneList: 'Tablas',
+    paneView: 'Tirada',
+    paneHistory: 'Historial',
+    closeHelp: 'Cerrar',
     openPacks: 'Packs ↗',
     new: 'Nuevo',
     newHelp:
@@ -71,6 +75,7 @@ export const es: Messages<typeof en> = {
     packs: '{packs} packs, {definitions} definiciones',
   },
   tabs: { roll: 'Tirar', edit: 'Editar' },
+  defView: { more: 'Más…', less: 'Menos' },
   pack: {
     open: 'Abrir en Packs ↗',
     nothing: 'Aquí no hay nada que tirar: lo que trae está en la aplicación Packs.',

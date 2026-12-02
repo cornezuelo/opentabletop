@@ -79,6 +79,9 @@ export const en = {
     packs: 'Your packs',
   },
   nav: {
+    // A phone's tabs at the bottom: one pane at a time.
+    paneList: 'List',
+    paneView: 'Editing',
     showSidebar: 'Show the systems list',
     hideSidebar: 'Hide the systems list (more room)',
     showHelp: 'Show the help',

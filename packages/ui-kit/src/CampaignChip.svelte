@@ -95,6 +95,16 @@
 </div>
 
 <style>
+  /* It gives way first when the bar is short of room (a phone): its name cut with … */
+  .chip {
+    min-width: 0;
+  }
+
+  .chip :global(.more),
+  .chip :global(.toggle.wide) {
+    max-width: 100%;
+  }
+
   .chip :global(.toggle) {
     color: var(--accent);
     background: transparent;

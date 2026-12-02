@@ -6,6 +6,8 @@
   import type { AppId } from './apps'
   import { contextHelp } from './contextHelp.svelte'
   import FoldTab from './FoldTab.svelte'
+  import PaneTabs from './PaneTabs.svelte'
+  import { Panes, screen } from './screen.svelte'
   import PreferencesButton from './PreferencesButton.svelte'
   import ShortcutsButton from './ShortcutsButton.svelte'
   import type { ShortcutGroup } from './shortcuts'
@@ -14,6 +16,9 @@
   /**
    * The frame of an app with a list on the left: a top bar (brand, app switcher, the campaign
    * being played, language, help), the list (foldable, remembered in this browser), the main view and the help column.
+   * On a phone (docs/mobile.md), one pane at a time, the list or the view, chosen in tabs at the
+   * bottom (`panes` names them), the view shown as something is opened; the help slides up as a
+   * sheet over it, as it does on a tablet.
    */
   let {
     app,
@@ -25,6 +30,7 @@
     held,
     onswitch,
     texts,
+    panes: paneNames,
     shortcuts = [],
     sidebar,
     bar,
@@ -50,6 +56,8 @@
       showHelp: string
       hideHelp: string
     }
+    /** The names of the list and the view in a phone's tabs (_Sistemas_, _Viaje_). */
+    panes?: { list: string; view: string }
     /** The app's own keyboard shortcuts, in its **?** (those every app shares come after). */
     shortcuts?: ShortcutGroup[]
     /** The left list (a `Sidebar`). */
@@ -62,6 +70,12 @@
   } = $props()
 
   let helpOpen = $state(false)
+  const pane = new Panes<'list' | 'view'>('list', 'view')
+  const PANES = {
+    en: { list: 'List', view: 'View', close: 'Close' },
+    es: { list: 'Lista', view: 'Vista', close: 'Cerrar' },
+  }
+  const words = $derived(PANES[locale as keyof typeof PANES] ?? PANES.en)
   /** Whether the list is shown: a per-viewer preference, kept in this browser. */
   const LAYOUT = $derived(`opentabletop.${app}.layout`)
   function readSidebar(key: string): boolean {
@@ -90,14 +104,20 @@
   })
 </script>
 
-<div class="app" class:help={helpOpen} class:no-sidebar={!showSidebar}>
+<div
+  class="app"
+  class:help={helpOpen}
+  class:no-sidebar={!showSidebar}
+  class:pane-list={pane.current === 'list'}
+  class:pane-view={pane.current === 'view'}
+>
   <header class="bar">
     <AppBrand {app} {name} onclick={onhome} />
     <AppSwitcher current={app} {locale} />
     <CampaignChip {locale} {held} {onswitch} />
     <div class="spacer"></div>
     {@render bar?.()}
-    <ShortcutsButton {locale} groups={shortcuts} />
+    {#if !screen.touch}<ShortcutsButton {locale} groups={shortcuts} />{/if}
     <PreferencesButton {locale} {locales} {onlocale} />
     <button
       class="help-toggle"
@@ -109,7 +129,7 @@
     >
   </header>
 
-  {#if showSidebar}{@render sidebar()}{/if}
+  {#if showSidebar || screen.phone}{@render sidebar()}{/if}
 
   <div class="center">
     <FoldTab
@@ -130,8 +150,22 @@
   </div>
 
   {#if helpOpen}
-    <aside class="help-column">{@render help()}</aside>
+    <aside class="help-column">
+      <button class="sheet-close" aria-label={words.close} onclick={() => (helpOpen = false)}
+        >✕</button
+      >
+      {@render help()}
+    </aside>
   {/if}
+
+  <PaneTabs
+    tabs={[
+      { id: 'list', label: paneNames?.list ?? words.list },
+      { id: 'view', label: paneNames?.view ?? words.view },
+    ]}
+    current={pane.current}
+    onchoose={(id) => (pane.current = id as 'list' | 'view')}
+  />
 </div>
 
 <style>
@@ -217,16 +251,85 @@
     border-left: 1px solid var(--panel-border);
   }
 
-  @media (max-width: 800px) {
+  .sheet-close {
+    display: none;
+  }
+
+  /* A tablet: the list beside the view; the help slides up over them, as a sheet. */
+  @media (max-width: 1000px) {
+    .app.help {
+      grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .app.no-sidebar.help {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .center > :global(.fold.right) {
+      display: none;
+    }
+
+    .help-column {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      max-height: 72vh;
+      padding-top: 36px;
+      border-top: 1px solid var(--panel-border);
+      border-left: none;
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 -10px 30px rgb(0 0 0 / 0.45);
+    }
+
+    .sheet-close {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      display: block;
+      width: 36px;
+      height: 32px;
+      font-size: 16px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+  }
+
+  /* A phone: one pane at a time, the list or the view, chosen in the tabs below. */
+  @media (max-width: 700px) {
     .app,
     .app.help,
     .app.no-sidebar,
     .app.no-sidebar.help {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      height: 100dvh;
+    }
+
+    .app.pane-view > :global(.sidebar),
+    .app.pane-list > .center {
+      display: none;
+    }
+
+    .app > :global(.sidebar) {
+      min-height: 0;
+      border-right: none;
     }
 
     .center > :global(.fold) {
       display: none;
+    }
+
+    .bar {
+      gap: 4px;
+      padding: 6px 8px;
+    }
+
+    main {
+      padding: 14px 14px 24px;
     }
   }
 </style>

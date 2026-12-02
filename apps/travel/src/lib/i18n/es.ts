@@ -7,6 +7,8 @@ export const es: Messages<typeof en> = {
     tagline: 'Juega viajes sin mapa.',
   },
   nav: {
+    paneList: 'Sistemas',
+    paneView: 'Viaje',
     showSidebar: 'Mostrar la lista de sistemas',
     hideSidebar: 'Ocultar la lista de sistemas (más espacio)',
     showHelp: 'Mostrar la ayuda',

@@ -7,6 +7,8 @@ export const es: Messages<typeof en> = {
     tagline: 'Tus personajes, de cualquier sistema.',
   },
   nav: {
+    paneList: 'Personajes',
+    paneView: 'Ficha',
     showSidebar: 'Mostrar las listas',
     hideSidebar: 'Ocultar las listas (más espacio)',
     showHelp: 'Mostrar la ayuda',

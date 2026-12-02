@@ -136,7 +136,7 @@
 
   ul {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
     gap: 6px 16px;
     margin: 4px 0 0;
     padding: 0;

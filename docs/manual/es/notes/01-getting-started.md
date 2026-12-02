@@ -10,6 +10,7 @@ Notas es la aplicación de notas de OpenTabletop: páginas en Markdown, guardada
 - **Las páginas** (izquierda): **Nueva página**, **⋯** (exportar, importar y las páginas de ejemplo de los packs), un buscador, y todas las páginas como un árbol: primero una sección para la campaña que juegas, luego **General** (lo que no es de ninguna campaña) y después las demás campañas; dentro de cada una, carpetas. **+** junto a una sección o una carpeta crea una página allí.
 - **La página** (centro): su ruta y título, su **Campaña**, **Leer** (el ojo) y **Editar** (el lápiz), y **⋯** (borrarla).
 - **A su lado** (derecha): lo que la enlaza, lo del juego que tiene que ver con ella y dónde se escribe su título sin enlace ([abajo](#lo-que-enlaza-aqui)).
+- **En un móvil**: el árbol o la página, uno cada vez, elegidos en las pestañas de abajo (**Páginas**, **Página**); elegir una página la abre. Una tablet muestra la lista a su lado, y la ayuda (**?**, o una etiqueta subrayada con puntos que tocas) sube desde abajo por encima, y se cierra con **✕**.
 
 Las etiquetas subrayadas con puntos tienen una explicación: haz clic en una y la columna de ayuda se abre en ella.
 

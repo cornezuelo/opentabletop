@@ -10,6 +10,8 @@ export const es: Messages<typeof en> = {
     tagline: 'Lo que pasa en tu mundo.',
   },
   nav: {
+    paneList: 'Campañas',
+    paneView: 'Campaña',
     loading: 'Leyendo vuestras campañas…',
     showSidebar: 'Mostrar la lista de campañas',
     hideSidebar: 'Ocultar la lista de campañas (más espacio)',

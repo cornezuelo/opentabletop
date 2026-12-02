@@ -10,6 +10,7 @@ Notes is OpenTabletop's own notes app: pages in Markdown, kept in this browser, 
 - **The pages** (left): **New page**, **⋯** (export, import and the packs' example pages), a search, and every page as a tree: a section for the campaign you're playing first, **General** (what belongs to no campaign), then the other campaigns; folders inside each. **+** beside a section or a folder makes a page there.
 - **The page** (center): its path and title, its **Campaign**, **Read** (the eye) and **Edit** (the pencil), and **⋯** (delete it).
 - **Beside it** (right): what links to it, what of the game it has to do with, and where its title is written without a link ([below](#what-links-here)).
+- **On a phone**: the tree or the page, one at a time, chosen in the tabs at the bottom (**Pages**, **Page**); choosing a page opens it. A tablet shows the list beside it, and the help (**?**, or a dotted label tapped) slides up from the bottom over them, closed with **✕**.
 
 Labels underlined with dots have an explanation: click one and the help column opens on it.
 

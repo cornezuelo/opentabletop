@@ -7,6 +7,8 @@ export const es: Messages<typeof en> = {
     tagline: 'Tus notas y tu trasfondo, por campaña, enlazados con tus partidas.',
   },
   nav: {
+    paneList: 'Páginas',
+    paneView: 'Página',
     showSidebar: 'Mostrar las páginas',
     hideSidebar: 'Ocultar las páginas (más espacio)',
     showHelp: 'Mostrar la ayuda',

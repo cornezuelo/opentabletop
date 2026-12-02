@@ -81,6 +81,8 @@ export const es: Messages<typeof en> = {
     packs: 'Tus packs',
   },
   nav: {
+    paneList: 'Lista',
+    paneView: 'Edición',
     showSidebar: 'Mostrar la lista de sistemas',
     hideSidebar: 'Ocultar la lista de sistemas (más espacio)',
     showHelp: 'Mostrar la ayuda',

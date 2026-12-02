@@ -70,6 +70,7 @@
     showHelp: t('nav.showHelp'),
     hideHelp: t('nav.hideHelp'),
   }}
+  panes={{ list: t('nav.paneList'), view: t('nav.paneView') }}
 >
   {#snippet sidebar()}<Sidebar bind:this={side} />{/snippet}
   {#snippet help()}<HelpPanel app="notes" locale={getLocale()} />{/snippet}

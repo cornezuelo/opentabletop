@@ -9,6 +9,9 @@ export const en = {
     tagline: 'What is going on in your world.',
   },
   nav: {
+    // A phone's tabs at the bottom: one pane at a time.
+    paneList: 'Campaigns',
+    paneView: 'Campaign',
     loading: 'Reading your campaigns…',
     showSidebar: 'Show the campaigns list',
     hideSidebar: 'Hide the campaigns list (more room)',

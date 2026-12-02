@@ -78,6 +78,7 @@
     showHelp: t('nav.showHelp'),
     hideHelp: t('nav.hideHelp'),
   }}
+  panes={{ list: t('nav.paneList'), view: t('nav.paneView') }}
   shortcuts={[
     {
       title: t('shortcuts.packs'),

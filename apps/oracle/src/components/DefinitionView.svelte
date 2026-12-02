@@ -17,6 +17,8 @@
   import { manifestOf } from '@open-tabletop/pack-ui'
 
   let { id, tab }: { id: string; tab: 'roll' | 'edit' } = $props()
+  /** On a phone, the description unfolded past its first lines. */
+  let more = $state(false)
 
   const def = $derived(workspace.registry.definitions.get(id))
   const root = $derived(def ? def.file.split('/')[0] : '')
@@ -90,7 +92,12 @@
         </div>
       </div>
       {#if displayDescription(def)}
-        <div class="description"><Markdown text={displayDescription(def) ?? ''} /></div>
+        <div class="description" class:folded={!more}>
+          <Markdown text={displayDescription(def) ?? ''} />
+        </div>
+        <button class="more" onclick={() => (more = !more)}
+          >{t(more ? 'defView.less' : 'defView.more')}</button
+        >
       {/if}
       <RolledBy {def} ui={oracleUi} />
       <div class="tabs" role="tablist">
@@ -251,5 +258,54 @@
 
   .help {
     color: var(--text-muted);
+  }
+
+  .more {
+    display: none;
+  }
+
+  /* A phone (docs/mobile.md): what it is and its roll first. The description folded to a few
+     lines (**More…** unfolds it), the id and the file (for whoever makes packs) out of sight,
+     and the page scrolling as a whole, not the roll in a box of its own. */
+  @media (max-width: 700px) {
+    .definition {
+      height: auto;
+    }
+
+    .body {
+      overflow: visible;
+    }
+
+    .meta > code,
+    .meta > a {
+      display: none;
+    }
+
+    .actions {
+      flex-wrap: wrap;
+      margin-left: 0;
+    }
+
+    .description.folded {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+    }
+
+    .description.folded :global(p:not(:first-child)) {
+      display: none;
+    }
+
+    .more {
+      display: inline;
+      align-self: flex-start;
+      padding: 0;
+      font-size: 14px;
+      color: var(--accent);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
   }
 </style>

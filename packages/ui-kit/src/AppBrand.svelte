@@ -45,9 +45,17 @@
     height: 22px;
   }
 
-  span span {
+  span span,
+  button span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* A phone: the icon alone, the bar's room for the rest. */
+  @media (max-width: 700px) {
+    .brand > span {
+      display: none;
+    }
   }
 </style>

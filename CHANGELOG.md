@@ -4,6 +4,10 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **On a phone**: every app shows one thing at a time, chosen in tabs at the bottom (the list or what's open; in the Oracle **Tables**, **Roll** and **History**), and what you choose opens at once; nothing is wider than the screen any more, and the help slides up from the bottom. The Oracle's **Roll** stays at the bottom of the screen, under your thumb, and its history no longer pushes what you roll out of sight. On a tablet, the list beside what's open, and the help (and the Oracle's history) over them.
+
 ## [0.88.1] - 2026-11-28
 
 ### Fixes

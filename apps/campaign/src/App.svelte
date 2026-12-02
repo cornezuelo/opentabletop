@@ -64,6 +64,7 @@
     showHelp: t('nav.showHelp'),
     hideHelp: t('nav.hideHelp'),
   }}
+  panes={{ list: t('nav.paneList'), view: t('nav.paneView') }}
 >
   {#snippet sidebar()}<Sidebar />{/snippet}
   {#snippet help()}<HelpPanel app="campaign" locale={getLocale()} />{/snippet}

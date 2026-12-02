@@ -554,6 +554,38 @@
     color: var(--text-muted);
   }
 
+  /* A finger: no keys to tell of. */
+  @media (pointer: coarse) {
+    .hint {
+      display: none;
+    }
+  }
+
+  /* A phone (docs/mobile.md): the button that rolls stays at the bottom of the screen, where
+     the thumb is, however far the table and its entries go; the page scrolls under it. */
+  @media (max-width: 700px) {
+    .roll > .actions:first-of-type {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      order: 99;
+      margin: 0 -12px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      border-top: 1px solid var(--panel-border);
+    }
+
+    .roll > .actions:first-of-type button.primary {
+      flex: 1;
+      min-height: 48px;
+      font-size: 17px;
+    }
+
+    fieldset .field {
+      max-width: none;
+    }
+  }
+
   .card {
     padding: 14px 16px;
     background: var(--panel);

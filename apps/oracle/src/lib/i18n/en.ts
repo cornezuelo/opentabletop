@@ -11,6 +11,11 @@ export const en = {
     rollAgain: 'Roll the open table again, or draw a card from the open deck',
   },
   nav: {
+    // A phone's tabs at the bottom: one pane at a time.
+    paneList: 'Tables',
+    paneView: 'Roll',
+    paneHistory: 'History',
+    closeHelp: 'Close',
     openPacks: 'Packs ↗',
     new: 'New',
     newHelp:
@@ -71,6 +76,8 @@ export const en = {
     packs: '{packs} packs, {definitions} definitions',
   },
   tabs: { roll: 'Roll', edit: 'Edit' },
+  // On a phone, the description folded to its first lines.
+  defView: { more: 'More…', less: 'Less' },
   pack: {
     open: 'Open in Packs ↗',
     nothing: 'Nothing here to roll: what it holds is in the Packs app.',

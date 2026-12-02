@@ -7,6 +7,9 @@ export const en = {
     tagline: 'Play trips without a map.',
   },
   nav: {
+    // A phone's tabs at the bottom: one pane at a time.
+    paneList: 'Systems',
+    paneView: 'Trip',
     showSidebar: 'Show the systems list',
     hideSidebar: 'Hide the systems list (more room)',
     showHelp: 'Show the help',

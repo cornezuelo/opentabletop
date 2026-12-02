@@ -10,6 +10,9 @@
     FoldTab,
     Markdown,
     MoreMenu,
+    PaneTabs,
+    Panes,
+    screen,
     PreferencesButton,
     readLastSystem,
     ShortcutsButton,
@@ -78,12 +81,26 @@
   let layout = $state(readLayout())
   /** The right column shows the manual instead of the history. */
   let help = $state(false)
+  /**
+   * A phone shows one pane at a time (docs/mobile.md): the list, what's open, or the history;
+   * whatever is opened shows itself. A tablet shows the list beside it, the history or the
+   * help over them as a drawer (`drawer`), closed until asked for.
+   */
+  const pane = new Panes<'list' | 'view' | 'history'>('list', 'view')
+  let drawer = $state(false)
+  const right = $derived(
+    screen.phone
+      ? pane.current === 'history' || help
+      : screen.tablet
+        ? drawer || help
+        : layout.history,
+  )
   // A dotted label clicked: the help column opens on its explanation.
   $effect(() => {
     if (!contextHelp.asked) return
     untrack(() => {
       help = true
-      if (!layout.history) toggle('history')
+      if (!layout.history && !screen.phone && !screen.tablet) toggle('history')
     })
   })
   $effect(() => {
@@ -99,7 +116,15 @@
   }
 </script>
 
-<div class="app" class:no-sidebar={!layout.sidebar} class:no-history={!layout.history}>
+<div
+  class="app"
+  class:no-sidebar={!layout.sidebar}
+  class:no-history={!right}
+  class:help-sheet={help}
+  class:pane-list={pane.current === 'list'}
+  class:pane-view={pane.current === 'view'}
+  class:pane-history={pane.current === 'history'}
+>
   <header class="bar">
     <AppBrand app="oracle" name={t('app.title')} onclick={() => go({ name: 'welcome' })} />
     <AppSwitcher current="oracle" locale={getLocale()} />
@@ -112,23 +137,23 @@
         <button onclick={() => (making = kind)}>{t(`kinds.${kind}`)}</button>
       {/each}
     </MoreMenu>
-    <a class="button" href={appUrl('packs')}>{t('nav.openPacks')}</a>
-    <ShortcutsButton
-      locale={getLocale()}
-      groups={[
-        {
-          title: t('shortcuts.rolling'),
-          shortcuts: [{ keys: ROLL_KEYS, does: t('shortcuts.rollAgain') }],
-        },
-        {
-          title: t('shortcuts.packs'),
-          shortcuts: [
-            { keys: UNDO_KEYS.undo, does: t('nav.undo') },
-            { keys: UNDO_KEYS.redo, does: t('nav.redo') },
-          ],
-        },
-      ]}
-    />
+    <a class="button wide-only" href={appUrl('packs')}>{t('nav.openPacks')}</a>
+    {#if !screen.touch}<ShortcutsButton
+        locale={getLocale()}
+        groups={[
+          {
+            title: t('shortcuts.rolling'),
+            shortcuts: [{ keys: ROLL_KEYS, does: t('shortcuts.rollAgain') }],
+          },
+          {
+            title: t('shortcuts.packs'),
+            shortcuts: [
+              { keys: UNDO_KEYS.undo, does: t('nav.undo') },
+              { keys: UNDO_KEYS.redo, does: t('nav.redo') },
+            ],
+          },
+        ]}
+      />{/if}
     <PreferencesButton
       locale={getLocale()}
       {locales}
@@ -145,7 +170,7 @@
       use:tooltip={t('nav.help')}
       onclick={() => {
         help = !help
-        if (help && !layout.history) toggle('history')
+        if (help && !layout.history && !screen.phone && !screen.tablet) toggle('history')
       }}>?</button
     >
   </header>
@@ -178,20 +203,40 @@
     </main>
     <FoldTab
       side="right"
-      open={layout.history}
+      open={right}
       show={t(help ? 'nav.showHelp' : 'nav.showHistory')}
       hide={t(help ? 'nav.hideHelp' : 'nav.hideHistory')}
-      ontoggle={() => toggle('history')}
+      ontoggle={() => {
+        if (screen.tablet) {
+          if (help) help = false
+          else drawer = !drawer
+        } else toggle('history')
+      }}
     />
   </div>
 
   {#if help}
-    <aside class="help-column"><HelpPanel app="oracle" locale={getLocale()} /></aside>
+    <aside class="help-column">
+      <button class="sheet-close" aria-label={t('nav.closeHelp')} onclick={() => (help = false)}
+        >✕</button
+      >
+      <HelpPanel app="oracle" locale={getLocale()} />
+    </aside>
   {:else}
     <History ui={oracleUi} onopen={(item) => go({ name: 'def', id: item.source, tab: 'roll' })}>
       {#snippet top()}<CampaignChoice />{/snippet}
     </History>
   {/if}
+
+  <PaneTabs
+    tabs={[
+      { id: 'list', label: t('nav.paneList') },
+      { id: 'view', label: t('nav.paneView') },
+      { id: 'history', label: t('nav.paneHistory'), badge: oracleUi.roller.history.length },
+    ]}
+    current={pane.current}
+    onchoose={(id) => (pane.current = id as 'list' | 'view' | 'history')}
+  />
 </div>
 
 {#if making}
@@ -343,56 +388,113 @@
     }
   }
 
-  /* Narrow windows: one column — the pack list, the definition, then history or help. */
-  @media (max-width: 760px) {
+  .sheet-close {
+    display: none;
+  }
+
+  /* A tablet: the list beside what's open; the history slides in from the right over them, the
+     help up from the bottom, each closed until asked for. */
+  @media (max-width: 1000px) {
+    .app,
+    .app.no-history {
+      --history: 0px;
+    }
+
+    .app > :global(.history) {
+      position: fixed;
+      top: 52px;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      width: min(340px, 88vw);
+      box-shadow: -10px 0 30px rgb(0 0 0 / 0.45);
+    }
+
+    .help-column {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      max-height: 72vh;
+      padding-top: 36px;
+      border-top: 1px solid var(--panel-border);
+      border-left: none;
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 -10px 30px rgb(0 0 0 / 0.45);
+    }
+
+    .app.help-sheet > .help-column {
+      display: flex;
+    }
+
+    .sheet-close {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      display: block;
+      width: 36px;
+      height: 32px;
+      font-size: 16px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+  }
+
+  /* A phone: one pane at a time, the list, what's open or the history, chosen in the tabs
+     below; the bar in one row. */
+  @media (max-width: 700px) {
     .app {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      height: 100dvh;
     }
 
     .bar {
-      flex-wrap: wrap;
-      gap: 6px;
+      gap: 4px;
       padding: 6px 8px;
     }
 
-    .bar > .button {
-      padding: 4px 8px;
-      font-size: 13px;
-    }
-
-    .spacer {
+    .bar > .wide-only {
       display: none;
     }
 
-    .app > :global(.sidebar) {
+    .app > :global(.sidebar),
+    .center,
+    .app > :global(.history) {
       grid-row: 2;
       grid-column: 1;
-      max-height: 32vh;
-      border-right: none;
-      border-bottom: 1px solid var(--panel-border);
+      min-height: 0;
     }
 
-    .center {
-      grid-row: 3;
-      grid-column: 1;
+    .app > :global(.sidebar),
+    .app.no-sidebar.pane-list > :global(.sidebar) {
+      display: flex;
+      border-right: none;
+    }
+
+    .app > :global(.history) {
+      position: static;
+      display: flex;
+      width: auto;
+      border-left: none;
+      box-shadow: none;
+    }
+
+    .app:not(.pane-list) > :global(.sidebar),
+    .app:not(.pane-view) > .center,
+    .app:not(.pane-history) > :global(.history) {
+      display: none;
     }
 
     main {
-      padding: 12px;
+      padding: 12px 12px 24px;
     }
 
     .center > :global(.fold) {
       display: none;
-    }
-
-    .app > :global(.history),
-    .help-column {
-      grid-row: 4;
-      grid-column: 1;
-      max-height: 38vh;
-      border-left: none;
-      border-top: 1px solid var(--panel-border);
     }
   }
 </style>
