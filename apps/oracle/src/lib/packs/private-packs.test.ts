@@ -218,6 +218,150 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
     expect(unhealed).toBeGreaterThan(30)
   })
 
+  /** Urth fights those given, attacking the first of them with a sword each turn. */
+  function fight(foes: Record<string, number>, seed: string, values: Record<string, number> = {}) {
+    const rules = partyOf(system())
+    const present = Object.fromEntries(Object.entries(foes).map(([t, n]) => [`present.${t}`, n]))
+    let s = applyResult({ ...withUrth(values), foesAtOnce: true }, { effects: present }, {}, rules)
+    const opts = options(seed)
+    let done = stepTrip(opts, s, { type: 'action', id: 'fight' })
+    const entries = [...done.entries]
+    for (let turn = 0; turn < 120 && done.state.encounter; turn++) {
+      s = done.state
+      if (s.travel.waiting) done = stepTrip(opts, s, { type: 'resume' })
+      else {
+        const foe = s.present!.find((p) => p.at === s.travel.location)!.character.id
+        const action = urth(s).conditions.inmovilizado ? 'break-free' : 'attack'
+        done = stepTrip(opts, s, { type: 'action', id: action, with: { foe, weapon: 'medium' } })
+      }
+      entries.push(...done.entries)
+    }
+    return { state: done.state, entries }
+  }
+  const tables = (entries: { data?: Record<string, unknown> }[]) =>
+    entries.flatMap(
+      (e) => (e.data?.rolls as { source: string; entry?: string }[] | undefined) ?? [],
+    )
+
+  it('fights: initiative by side, 2d6 + FUE against 8, damage less armour, evading on their turns', () => {
+    let won = 0
+    let hurt = 0
+    for (let i = 0; i < 20; i++) {
+      const { state, entries } = fight({ kuyu: 2 }, `kuyu-${i}`, {
+        fue: 2,
+        agi: 1,
+        pv: 12,
+        'pv-max': 12,
+      })
+      const codes = entries.map((e) => e.code)
+      expect(codes).toContain('ENCOUNTER_STARTED')
+      expect(codes).toContain('ENCOUNTER_ENDED')
+      const rolled = tables(entries).map((r) => r.source)
+      expect(rolled).toContain('kal-arath/initiative')
+      expect(rolled).toContain('kal-arath/attack-roll')
+      if (rolled.includes('kal-arath/evade')) hurt++
+      if (!state.present?.some((p) => p.at === state.travel.location)) won++
+      // The fight's own conditions are gone once it's over.
+      expect(urth(state).conditions.intimidado).toBeUndefined()
+    }
+    // Two Kuyu are no easy fight for one: some go to the Death table and out of action.
+    expect(won).toBeGreaterThan(5)
+    expect(hurt).toBeGreaterThan(5)
+  })
+
+  it('a Kuyu hit for 1d6 less its shield; a critical doubles the die', () => {
+    const engine = createOracleEngine({ registry, random: seeded('dmg') })
+    let crits = 0
+    for (let i = 0; i < 300; i++) {
+      const r = engine.resolve('kal-arath/attack', {
+        params: { foe: 'k', weapon: 'medium' },
+        acting: { values: { fue: 2, castigo: 0 }, conditions: {} },
+        characters: {
+          k: {
+            name: 'Kuyu',
+            values: { armadura: 1, 'pv-max': 6, pv: 6 },
+            tags: [],
+            conditions: {},
+          },
+        },
+      }).resolution
+      const v = r.value as Record<string, unknown>
+      const hit = v.hit as Record<string, unknown>
+      if (hit.hit !== 1) continue
+      const blade = Number(v.blade)
+      expect(Number(v.dealt)).toBe(Math.max(0, blade * Number(hit.crit) - 1))
+      if (hit.crit === 2) crits++
+    }
+    expect(crits).toBeGreaterThan(0)
+  })
+
+  it('morale: half of them fallen, or their leader, and they may run', () => {
+    let ran = false
+    for (let i = 0; i < 30 && !ran; i++) {
+      const { entries } = fight({ 'steppe-jackal': 4 }, `morale-${i}`, {
+        fue: 3,
+        agi: 3,
+        pv: 30,
+        'pv-max': 30,
+      })
+      const morale = tables(entries).filter((r) => r.source === 'kal-arath/morale')
+      ran ||= morale.some((r) => r.entry === 'break')
+    }
+    expect(ran).toBe(true)
+  })
+
+  it('heals 1 + RES once a fight is over', () => {
+    for (let i = 0; i < 10; i++) {
+      const { state, entries } = fight({ beastling: 1 }, `after-${i}`, {
+        fue: 3,
+        res: 2,
+        pv: 4,
+        'pv-max': 30,
+      })
+      if (urth(state).conditions.muerto) continue
+      const last = entries.findLastIndex((e) => e.code === 'ENCOUNTER_ENDED')
+      expect(last).toBeGreaterThan(-1)
+      const changed = entries
+        .slice(last)
+        .filter((e) => e.code === 'CHANGED' && String(e.data?.path) === 'characters.urth.values.pv')
+      expect(changed.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('a spider webs, a serpent coils, a ghoul paralyses: their own turns', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 25; i++)
+      for (const foe of ['giant-spider', 'giant-serpent', 'ghoul'])
+        for (const r of tables(
+          fight({ [foe]: 1 }, `special-${foe}-${i}`, { fue: 2, agi: 0, pv: 25, 'pv-max': 25 })
+            .entries,
+        ))
+          seen.add(`${r.source}:${r.entry}`)
+    expect(seen).toContain('kal-arath/web:caught')
+    expect(seen).toContain('kal-arath/coil:coiled')
+    expect(seen).toContain('kal-arath/serpent-turn:crush')
+    expect(seen).toContain('kal-arath/venom:paralysed')
+  })
+
+  it('encounters bring the creatures they name, to fight', () => {
+    const engine = createOracleEngine({ registry, random: seeded('adu') })
+    const made = new Set<string>()
+    for (let i = 0; i < 200; i++) {
+      const r = engine.resolve('kal-arath/adu', {}).resolution
+      for (const k of Object.keys((r.value.effects as object) ?? {})) made.add(k)
+    }
+    expect([...made]).toEqual(
+      expect.arrayContaining([
+        'present.ghoul',
+        'present.skeleton-warrior',
+        'present.legion-champion',
+        'present.mercenary',
+        'present.kuyu',
+        'present.beastling',
+      ]),
+    )
+  })
+
   it('stops travel in a spring storm but only halves it in an autumn one', () => {
     const travel = createTravelEngine({ world: plains, rules: system().rules })
     const minutes = (weather: string) =>
