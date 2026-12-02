@@ -107,6 +107,7 @@ docs/
   rerolls.md                # Rolling again: a value spent to roll one of your rolls again (Fate Points, pushing), to review
   value-breakdown.md        # A value's base, what it reads now and what makes the difference, decided, built
   notes-and-journal.md      # The campaign's journal (Lonelog export) and our own notes app, decided, both built
+  mobile.md                 # On a phone: a review of every app at 390 px and a proposal (one pane at a time, the map first, forms in one column), to review
 ```
 
 **Allowed dependencies** (top to bottom, never upwards):
