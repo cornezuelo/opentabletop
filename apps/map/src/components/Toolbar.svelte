@@ -126,4 +126,29 @@
     border-color: var(--accent);
     color: var(--accent);
   }
+
+  /* A phone (docs/mobile.md): a row under the map, scrolling sideways, so the map has the
+     whole width. */
+  @media (max-width: 700px) {
+    .toolbar {
+      flex-direction: row;
+      align-items: center;
+      padding: 4px 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border-top: 1px solid var(--panel-border);
+      border-right: none;
+    }
+
+    .sep {
+      width: 1px;
+      height: 28px;
+      margin: 0 4px;
+    }
+
+    button {
+      width: 44px;
+      height: 44px;
+    }
+  }
 </style>

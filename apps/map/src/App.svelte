@@ -163,7 +163,14 @@
   </main>
   {#if !editor.panelHidden}<SidePanel />{/if}
   {#if editor.helpOpen}
-    <aside class="help-column"><HelpPanel app="map" locale={getLocale()} /></aside>
+    <aside class="help-column">
+      <button
+        class="sheet-close"
+        aria-label={t('panel.closeSettings')}
+        onclick={() => (editor.helpOpen = false)}>✕</button
+      >
+      <HelpPanel app="map" locale={getLocale()} />
+    </aside>
   {/if}
 </div>
 <Toasts />
@@ -241,7 +248,7 @@
   }
 
   /* Too narrow for both: the panel floats over the map, its tab beside it. */
-  @media (min-width: 761px) and (max-width: 1100px) {
+  @media (min-width: 701px) and (max-width: 1100px) {
     .layout,
     .layout.with-help {
       position: relative;
@@ -282,9 +289,80 @@
   }
 
   /* Narrow windows: the panel becomes a sheet under the map, half the window or most of it. */
-  @media (max-width: 760px) {
-    .edge {
+  .sheet-close {
+    display: none;
+  }
+
+  /* A phone (docs/mobile.md): the map the whole width, the tools a row under it, the panel a
+     sheet under them (▴ gives it most of the screen), the help a sheet over everything. */
+  @media (max-width: 700px) {
+    .layout,
+    .layout.hidden,
+    .layout.with-help,
+    .layout.hidden.with-help {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
+      height: 100dvh;
+    }
+
+    .layout :global(> header.bar) {
+      grid-row: 1;
+    }
+
+    .layout > main {
+      grid-row: 2;
+      grid-column: 1;
+    }
+
+    .layout :global(> nav),
+    .layout :global(> .toolbar) {
+      grid-row: 3;
+      grid-column: 1;
+    }
+
+    .layout :global(> aside.panel) {
+      grid-row: 4;
+      grid-column: 1;
+      max-height: 45vh;
+      border-top: 1px solid var(--panel-border);
+      border-left: none;
+    }
+
+    .layout.sheet-full :global(> aside.panel) {
+      max-height: 80vh;
+    }
+
+    .edge,
+    main > :global(.fold.left) {
       display: none;
+    }
+
+    .help-column {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      max-height: 72vh;
+      padding-top: 36px;
+      border-top: 1px solid var(--panel-border);
+      border-left: none;
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 -10px 30px rgb(0 0 0 / 0.45);
+    }
+
+    .sheet-close {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      display: block;
+      width: 36px;
+      height: 32px;
+      font-size: 16px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
     }
 
     .grow {
@@ -294,7 +372,7 @@
       z-index: 2;
       display: block;
       width: 48px;
-      height: 18px;
+      height: 22px;
       padding: 0;
       font-size: 12px;
       color: var(--text-muted);
@@ -305,46 +383,12 @@
       cursor: pointer;
     }
 
-    .layout.sheet-full :global(> aside.panel) {
-      max-height: 85vh;
-    }
-
-    .layout {
-      grid-template-columns: auto 1fr;
-      grid-template-rows: auto minmax(0, 1fr) auto;
-    }
-
-    .layout.with-help,
-    .layout.hidden.with-help {
-      grid-template-columns: auto 1fr;
-      grid-template-rows: auto minmax(0, 1fr) auto auto;
-    }
-
-    .help-column {
-      grid-column: 2;
-      max-height: 45vh;
-      border-top: 1px solid var(--panel-border);
-      border-left: none;
-    }
-
-    .layout :global(> aside.panel) {
-      grid-column: 2;
-      max-height: 45vh;
-      border-top: 1px solid var(--panel-border);
-      border-left: none;
-    }
-
-    .layout :global(> nav),
-    .layout :global(> .toolbar) {
-      grid-row: 2 / span 2;
-    }
-
     .fold {
       top: auto;
       right: 50%;
       bottom: 0;
       width: 48px;
-      height: 18px;
+      height: 22px;
       border: 1px solid var(--panel-border);
       border-bottom: none;
       border-radius: 6px 6px 0 0;

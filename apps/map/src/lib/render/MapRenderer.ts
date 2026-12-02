@@ -2491,7 +2491,95 @@ export class MapRenderer {
       this.disposers.push(() => target.removeEventListener(type, handler as EventListener))
     }
 
+    // Fingers (docs/mobile.md): two pinch to zoom and drag the map; one, with a tool that acts
+    // where it's pressed (select, play, tokens, icons, text, connections), drags the map and acts
+    // only on a tap (let go where it touched); with a tool that paints, it paints, as a mouse does.
+    const touches = new Map<number, Point>()
+    let tap: { e: PointerEvent; at: Point } | null = null
+    let pinch: { distance: number; middle: Point } | null = null
+    const pinchOf = () => {
+      const [a, b] = [...touches.values()]
+      return { distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), middle: middleOf([a, b]) }
+    }
+    const touchDown = (e: PointerEvent): boolean => {
+      touches.set(e.pointerId, this.screenPoint(e))
+      if (touches.size === 2) {
+        // A second finger: what the first began stops, and the two move the map.
+        this.activeTool?.up()
+        this.activeTool = null
+        tap = null
+        this.panFrom = null
+        pinch = pinchOf()
+        return true
+      }
+      if (touches.size > 2) return true
+      if (!TAP_TOOLS.has(editor.tool)) return false
+      tap = { e, at: this.screenPoint(e) }
+      this.panFrom = tap.at
+      return true
+    }
+    const touchMove = (e: PointerEvent): boolean => {
+      if (!touches.has(e.pointerId)) return false
+      const p = this.screenPoint(e)
+      touches.set(e.pointerId, p)
+      if (pinch && touches.size >= 2) {
+        const now = pinchOf()
+        this.zoomAt(now.middle, now.distance / pinch.distance)
+        this.world.position.set(
+          this.world.x + now.middle.x - pinch.middle.x,
+          this.world.y + now.middle.y - pinch.middle.y,
+        )
+        this.onViewChanged()
+        pinch = now
+        return true
+      }
+      if (tap && Math.hypot(p.x - tap.at.x, p.y - tap.at.y) > TAP_SLOP_PX) tap = null
+      if (this.panFrom) {
+        this.world.position.set(
+          this.world.x + p.x - this.panFrom.x,
+          this.world.y + p.y - this.panFrom.y,
+        )
+        this.panFrom = p
+        this.onViewChanged()
+        return true
+      }
+      return false
+    }
+    const touchUp = (e: PointerEvent): boolean => {
+      if (!touches.delete(e.pointerId)) return false
+      if (tap && tap.e.pointerId === e.pointerId) {
+        // A tap: what a click does, where the finger touched.
+        const { e: down } = tap
+        tap = null
+        this.panFrom = null
+        const cell = this.cellAt(down)
+        if (inBounds(cell, editor.map.grid) || editor.tool === 'text') {
+          const tool = currentTool()
+          tool.down(cell, this.pointerInfo(down))
+          tool.up()
+        }
+        return true
+      }
+      if (touches.size < 2) pinch = null
+      // One finger left after a pinch: it drags the map on (with any tool), until it's let go.
+      if (touches.size === 1) {
+        this.panFrom = [...touches.values()][0]
+        return true
+      }
+      if (touches.size === 0 && this.panFrom) {
+        this.panFrom = null
+        return true
+      }
+      return false
+    }
+
     on(canvas, 'pointerdown', (e) => {
+      if (e.pointerType === 'touch') {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+        e.preventDefault()
+        canvas.setPointerCapture(e.pointerId)
+        if (touchDown(e)) return
+      }
       // Commit any half-edited panel field (its change event fires on blur) before
       // a tool can change the selection out from under it.
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
@@ -2513,6 +2601,7 @@ export class MapRenderer {
     })
 
     on(canvas, 'pointermove', (e) => {
+      if (e.pointerType === 'touch' && touchMove(e)) return
       if (this.panFrom) {
         const p = this.screenPoint(e)
         this.world.position.set(
@@ -2536,8 +2625,16 @@ export class MapRenderer {
       this.activeTool = null
       this.updateCursor()
     }
-    on(canvas, 'pointerup', release)
-    on(canvas, 'pointercancel', release)
+    on(canvas, 'pointerup', (e) => {
+      if (e.pointerType === 'touch' && touchUp(e)) return
+      release()
+    })
+    on(canvas, 'pointercancel', (e) => {
+      touches.delete(e.pointerId)
+      tap = null
+      pinch = null
+      release()
+    })
     on(canvas, 'pointerleave', () => {
       this.pointer = null
       this.setHovered(null)
@@ -2584,6 +2681,11 @@ function silhouette(color: string): ColorMatrixFilter {
   silhouettes.set(color, filter)
   return filter
 }
+
+/** Tools that act where they're pressed: a finger drags the map with them, and acts on a tap. */
+const TAP_TOOLS = new Set<string>(['select', 'play', 'token', 'icon', 'text', 'connection'])
+/** How far a finger may wander and still be a tap, in screen pixels. */
+const TAP_SLOP_PX = 10
 
 function clampZoom(scale: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, scale))

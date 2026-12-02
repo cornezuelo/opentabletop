@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { AppBrand, AppSwitcher, FoldTab, PreferencesButton } from '@open-tabletop/ui-kit'
+  import {
+    AppBrand,
+    AppSwitcher,
+    FoldTab,
+    PaneTabs,
+    Panes,
+    PreferencesButton,
+    screen,
+  } from '@open-tabletop/ui-kit'
   import { textFor } from './i18n'
   import { manual } from './manual'
   import PageView from './PageView.svelte'
@@ -45,6 +53,8 @@
     }
   }
   let contents = $state(readNav())
+  /** A phone shows the contents or the page (docs/mobile.md); a page opened shows itself. */
+  const pane = new Panes<'list' | 'view'>('list', 'view')
   function toggleNav() {
     contents = !contents
     try {
@@ -60,7 +70,12 @@
   }
 </script>
 
-<div class="manual" class:no-nav={!contents}>
+<div
+  class="manual"
+  class:no-nav={!contents}
+  class:pane-list={pane.current === 'list'}
+  class:pane-view={pane.current === 'view'}
+>
   <header>
     <AppBrand app="manual" name={text.title} />
     <AppSwitcher current="manual" {locale} />
@@ -68,22 +83,34 @@
     <PreferencesButton {locale} {locales} {onlocale} />
   </header>
 
-  {#if contents}
+  {#if contents || screen.phone}
     <nav>
       <input type="search" placeholder={text.search} aria-label={text.search} bind:value={query} />
-      {#each manual.apps as app (app)}
-        <span class="app">{text.apps[app] ?? app}</span>
-        <ul>
-          {#each manual.pages(app, locale) as p (p.slug)}
-            <li>
-              <button
-                class:active={app === route.app && p.slug === page?.slug}
-                onclick={() => go(app, p.slug)}>{p.title}</button
-              >
-            </li>
-          {/each}
-        </ul>
-      {/each}
+      <!-- A phone: what's found under the search box, in the same pane. -->
+      {#if screen.phone && query.trim()}
+        <SearchResults
+          {results}
+          {query}
+          showApp
+          appName={(app) => text.apps[app] ?? app}
+          empty={text.noResults}
+          onopen={(r) => go(r.page.app, r.page.slug, r.section.id || undefined)}
+        />
+      {:else}
+        {#each manual.apps as app (app)}
+          <span class="app">{text.apps[app] ?? app}</span>
+          <ul>
+            {#each manual.pages(app, locale) as p (p.slug)}
+              <li>
+                <button
+                  class:active={app === route.app && p.slug === page?.slug}
+                  onclick={() => go(app, p.slug)}>{p.title}</button
+                >
+              </li>
+            {/each}
+          </ul>
+        {/each}
+      {/if}
     </nav>
   {/if}
 
@@ -96,7 +123,7 @@
       ontoggle={toggleNav}
     />
     <main>
-      {#if query.trim()}
+      {#if query.trim() && !screen.phone}
         <SearchResults
           {results}
           {query}
@@ -110,6 +137,15 @@
       {/if}
     </main>
   </div>
+
+  <PaneTabs
+    tabs={[
+      { id: 'list', label: text.paneList },
+      { id: 'view', label: text.paneView },
+    ]}
+    current={pane.current}
+    onchoose={(id) => (pane.current = id as 'list' | 'view')}
+  />
 </div>
 
 <style>
@@ -209,16 +245,28 @@
     overflow: visible;
   }
 
-  @media (max-width: 760px) {
-    .manual {
-      grid-template-columns: 1fr;
-      grid-template-rows: auto auto minmax(0, 1fr);
+  /* A phone (docs/mobile.md): the contents or the page, chosen in the tabs below. */
+  @media (max-width: 700px) {
+    .manual,
+    .manual.no-nav {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      height: 100dvh;
     }
 
     nav {
-      max-height: 35vh;
+      grid-row: 2;
+      min-height: 0;
       border-right: none;
-      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .center {
+      grid-row: 2;
+    }
+
+    .manual.pane-view > nav,
+    .manual.pane-list > .center {
+      display: none;
     }
 
     .center > :global(.fold) {

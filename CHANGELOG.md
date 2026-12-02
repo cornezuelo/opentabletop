@@ -7,6 +7,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 ### Apps
 
 - **On a phone**: every app shows one thing at a time, chosen in tabs at the bottom (the list or what's open; in the Oracle **Tables**, **Roll** and **History**), and what you choose opens at once; nothing is wider than the screen any more, and the help slides up from the bottom. The Oracle's **Roll** stays at the bottom of the screen, under your thumb, and its history no longer pushes what you roll out of sight. On a tablet, the list beside what's open, and the help (and the Oracle's history) over them.
+- **Map with your fingers**: two fingers pinch to zoom and drag the map; one finger drags it, or paints with the tools that paint. On a phone the map has the whole width, its tools a row under it, its panel a sheet below; messages show at the top, clear of the buttons. The Manual on a phone: its contents or the page, in tabs.
 
 ## [0.88.1] - 2026-11-28
 

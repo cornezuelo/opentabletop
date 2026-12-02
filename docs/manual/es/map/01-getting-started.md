@@ -13,7 +13,9 @@ Un navegador sin mapas todavía te recibe sobre un mapa vacío: **Nuevo mapa**, 
 - **Bajo el mapa**: la casilla bajo el puntero (su coordenada, región, facción y caminos a otros mapas) a la izquierda; a la derecha el zoom, donde 100% es el mapa entero a la vista, con − y +, y **Encuadrar**.
 - **Columna de ayuda** (a la derecha del todo, se abre con **?**): este manual, o la explicación de un campo, junto al panel lateral para que veas los dos.
 
-En una ventana estrecha (menos de 1100 px) el panel lateral flota sobre el mapa, plegado hasta que lo necesita una herramienta, un panel o una casilla; su pestaña lo pliega. En un móvil es una hoja bajo el mapa: **▴** le da casi toda la ventana, y **⋯** en la barra superior guarda las acciones del mapa.
+En una ventana estrecha (menos de 1100 px) el panel lateral flota sobre el mapa, plegado hasta que lo necesita una herramienta, un panel o una casilla; su pestaña lo pliega. En un móvil el mapa ocupa todo el ancho, las herramientas son una fila bajo él (se desplaza de lado) y el panel es una hoja debajo: **▴** le da casi toda la ventana, y **⋯** en la barra superior guarda las acciones del mapa. La ayuda sube desde abajo y se cierra con **✕**.
+
+**Con los dedos**: dos dedos pellizcan para el zoom y arrastran el mapa. Un dedo arrastra el mapa con **Seleccionar**, en **Jugar** y con las herramientas que ponen algo donde tocas (fichas, iconos, texto, conexiones), que actúan al tocar sin arrastrar; con las que pintan (terreno, regiones, facciones, caminos y ríos, muros), un dedo pinta, como el ratón, y dos mueven el mapa.
 
 Cada herramienta tiene su tecla: pasa el ratón por un botón para verla, o pulsa <kbd>?</kbd> para verlas todas ([Atajos de teclado](11-shortcuts.md)). Una herramienta con teclas propias (Terreno, Caminos y ríos, Iconos…) las lista al pie de su panel, en **Teclas de …**: un clic las despliega.
 

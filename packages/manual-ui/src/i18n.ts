@@ -25,6 +25,9 @@ const TEXT = {
     theField: 'the field',
     showContents: 'Show the contents',
     hideContents: 'Hide the contents (more room)',
+    // A phone's tabs at the bottom: the contents or the page.
+    paneList: 'Contents',
+    paneView: 'Page',
   },
   es: {
     help: 'Ayuda',
@@ -50,6 +53,8 @@ const TEXT = {
     theField: 'el campo',
     showContents: 'Mostrar el índice',
     hideContents: 'Ocultar el índice (más espacio)',
+    paneList: 'Índice',
+    paneView: 'Página',
   },
 }
 

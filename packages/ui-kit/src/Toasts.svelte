@@ -33,4 +33,23 @@
   .toast.error {
     border-left-color: var(--danger);
   }
+
+  /* A phone (docs/mobile.md): at the top, the width of the screen and small, clear of the
+     buttons at the bottom where the thumb is; only the newest two. */
+  @media (max-width: 700px) {
+    .toasts {
+      top: calc(56px + env(safe-area-inset-top));
+      bottom: auto;
+      width: calc(100vw - 24px);
+    }
+
+    .toast {
+      padding: 6px 10px;
+      font-size: 14px;
+    }
+
+    .toast:nth-last-child(n + 3) {
+      display: none;
+    }
+  }
 </style>

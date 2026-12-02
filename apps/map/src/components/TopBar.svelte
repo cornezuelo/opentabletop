@@ -8,6 +8,7 @@
     playIn,
     PreferencesButton,
     ShortcutsButton,
+    screen,
     tooltip,
   } from '@open-tabletop/ui-kit'
   import { getCampaign } from '@open-tabletop/storage'
@@ -144,7 +145,7 @@
     {#each group as action (action.label)}
       <!-- The shortcuts and Preferences next to Help, as in every app. -->
       {#if action.label === 'actions.help'}
-        <ShortcutsButton locale={getLocale()} groups={mapShortcuts()} />
+        {#if !screen.touch}<ShortcutsButton locale={getLocale()} groups={mapShortcuts()} />{/if}
         <PreferencesButton
           locale={getLocale()}
           {locales}
@@ -247,7 +248,7 @@
   }
 
   /* Narrow windows: the app's icon without its name, the map's actions in one menu. */
-  @media (max-width: 760px) {
+  @media (max-width: 700px) {
     .name :global(.brand > span),
     .crumbs,
     .wide {
@@ -263,15 +264,7 @@
     }
 
     .bar :global(.chip) {
-      min-width: 0;
-      overflow: hidden;
-    }
-
-    .bar :global(.chip .toggle) {
-      max-width: 34vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      flex: 0 1 auto;
     }
   }
 
