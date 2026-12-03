@@ -1089,6 +1089,89 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
     expect(minutes('storm')).toBe(minutes('clear'))
   })
 
+  it('the oracle: 1d6, a likely question the best of 2d6, an extremely unlikely one the worst of 3d6', () => {
+    const engine = createOracleEngine({ registry, random: seeded('oracle') })
+    const ask = (odds: string) => engine.resolve('kal-arath/si-no', { odds }).resolution
+    const dice = (odds: string) =>
+      ask(odds).rolls[0]!.terms.find((t) => t.kind === 'dice')!.rolls.length
+    expect(dice('igualada')).toBe(1)
+    expect(dice('probable')).toBe(2)
+    expect(dice('muy-improbable')).toBe(3)
+    const yes = (odds: string) =>
+      Array.from({ length: 300 }, () => ask(odds).entry ?? '').filter((k) => k.startsWith('si'))
+        .length
+    expect(yes('probable')).toBeGreaterThan(yes('igualada'))
+    expect(yes('igualada')).toBeGreaterThan(yes('improbable'))
+    // The words to interpret, d66 each.
+    for (const id of ['kal-arath/historia', 'kal-arath/descripcion']) {
+      const r = engine.resolve(id, {}).resolution
+      expect(r.entry).toMatch(/^r[1-6][1-6]$/)
+    }
+  })
+
+  it("the party's fate: rolled as it starts; seeking T'elku Lhar, each dungeon found brings it nearer", () => {
+    const party = withUrth().party!
+    expect(party.values.destino).toBeGreaterThanOrEqual(2)
+    expect(party.values.destino).toBeLessThanOrEqual(12)
+    const engine = createOracleEngine({ registry, random: seeded('telku') })
+    const found = (values: Record<string, number>) =>
+      engine.resolve('kal-arath/dungeon-found', { party: { values } }).resolution
+    // Another fate: a dungeon, nothing rolled for it.
+    expect(found({ destino: 5, mazmorras: 9, 'telku-lhar': 0 }).entry).toBe('ruina')
+    // Nine dungeons already found: 2d6 + 9 is always 11 or more.
+    const telku = found({ destino: 3, mazmorras: 9, 'telku-lhar': 0 })
+    expect(telku.entry).toBe('telku')
+    expect(telku.value.effects).toEqual({ 'party.values.telku-lhar': 1 })
+    // None found yet: 11–12 on 2d6, one in twelve.
+    const first = Array.from(
+      { length: 600 },
+      () => found({ destino: 3, mazmorras: 0, 'telku-lhar': 0 }).entry,
+    )
+    expect(first.filter((k) => k === 'telku').length).toBeGreaterThan(20)
+    expect(first.filter((k) => k === 'telku').length).toBeLessThan(90)
+    // Found once, the rest are dungeons.
+    expect(found({ destino: 3, mazmorras: 9, 'telku-lhar': 1 }).entry).toBe('ruina')
+    // A dungeon among the points of interest counts as found.
+    const poi = registry.definitions.get('kal-arath/poi') as unknown as {
+      entries: { key: string; effects?: Record<string, unknown> }[]
+    }
+    expect(poi.entries.find((e) => e.key === 'r36')!.effects).toEqual({
+      'party.values.mazmorras': 1,
+    })
+  })
+
+  it('rare herbs: 1d6 doses of one found on a 6 when foraging, kept as items, each used for what it does', () => {
+    const engine = createOracleEngine({ registry, random: seeded('herbs') })
+    for (let i = 0; i < 20; i++) {
+      const r = engine.resolve('kal-arath/forage', { today: { forageModifier: 6 } }).resolution
+      expect(r.entry).toBe('rare')
+      const effects = r.value.effects as Record<string, number>
+      expect(effects['party.values.rations']).toBe(5)
+      const herbs = Object.keys(effects).filter((k) => k.startsWith('party.items.'))
+      expect(herbs).toHaveLength(1)
+      expect(effects[herbs[0]!]).toBeGreaterThanOrEqual(1)
+      expect(effects[herbs[0]!]).toBeLessThanOrEqual(6)
+    }
+    const ids = partyOf(system()).itemIds ?? []
+    for (const herb of ['zharum', 'gruul', 'tarnak', 'valkash', 'mor', 'thun'])
+      expect(ids).toContain(herb)
+    const s = geared({ gruul: 1, mor: 1, tarnak: 1, thun: 1 }, { agi: 1, int: 0 })
+    const opts = options('herb-use')
+    const use = (state: SessionState, id: string) =>
+      stepTrip(opts, { ...state, acting: 'urth' }, { type: 'action', id, with: { item: id } }).state
+    let t = use(s, 'gruul')
+    expect(now(t).agi).toBe(2)
+    expect(urth(t).items!.some((i) => i.id === 'gruul')).toBe(false)
+    t = use(t, 'mor')
+    expect(now(t).int).toBe(2)
+    const rations = t.party!.values.rations
+    t = use(t, 'tarnak')
+    expect(t.party!.values.rations).toBe(rations + 1)
+    const fate = urth(t).values.destino
+    t = use(t, 'thun')
+    expect(urth(t).values.destino).toBe(fate + 1)
+  })
+
   it("the bosses' rooms: each boss fights as the book says", { timeout: 60_000 }, () => {
     const strong = { fue: 3, agi: 2, res: 2, int: 1, pre: 1, pv: 80, 'pv-max': 80 }
     const seen = (foes: Record<string, number>, n = 6) => {
