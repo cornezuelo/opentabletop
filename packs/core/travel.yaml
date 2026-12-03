@@ -101,10 +101,11 @@ connections:
 modes:
   foot: { name: On foot, kmPerDay: 30 }
   horse: { name: On horseback, kmPerDay: 50 }
-# How the weather slows the march (weather.yaml): a kind it doesn't list doesn't.
+# How the weather slows the march (weather.yaml): a kind it doesn't list doesn't. A storm
+# doesn't reach indoors (the rooms and passages' stone floor).
 weather:
   rain: { speed: 0.75 }
-  storm: { speed: 0.5 }
+  storm: { speed: 0.5, unless: { place.terrain: stone-floor } }
   snow: { speed: 0.5 }
 # Every morning the weather check rolls today's weather (bound to the plain sky below).
 checks:

@@ -1122,6 +1122,8 @@ export const es: Messages<typeof en> = {
     weatherHelp:
       'Cómo frena cada clima al grupo. Las tablas lo fijan con `set: { weather: … }` (normalmente al alba), o un modelo de clima con inercia.\n• `storm` × `0` — ese día no se viaja\n• `heavy-rain` × `0.5` — a media velocidad\n• `fog` × `0.75`\nLos climas no listados no cambian la velocidad; las condiciones aún pueden leerlos (`trip.weather: storm`).',
     weatherState: vocabulary.es.terms.weather,
+    weatherWhenHelp:
+      'Dónde frena al grupo este clima (**Solo si**) o no (**Salvo si**), como condición sobre el lugar en el que está el grupo. En otro sitio marcha como siempre; las condiciones siguen leyendo el clima (`trip.weather`).\n• una tormenta que no llega bajo tierra: **Salvo si** `place.tags: [vault, cellar]`\n• una nieve que solo frena en las alturas: **Solo si** `place.terrain: [hills, mountains]`\nVacío: en todas partes.',
     speed: 'Velocidad ×',
     speedHelp:
       'A qué velocidad marcha el grupo con este clima:\n• `0` — ese día no se viaja (es un día perdido)\n• `0.5` — a media velocidad\n• `1` — como siempre',

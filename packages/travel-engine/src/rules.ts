@@ -568,9 +568,21 @@ export const travelRulesSchema = z
           message: 'expected kmPerDay or minutes (one of them)',
         }),
     ),
-    /** Effect of weather states on movement (0 = no travel). */
+    /**
+     * Effect of weather states on movement (0 = no travel), where its `when` / `unless` hold on
+     * the place the party is in (a storm that doesn't reach inside a dungeon).
+     */
     weather: z
-      .record(z.string(), z.object({ speed: z.number().nonnegative().optional() }).strict())
+      .record(
+        z.string(),
+        z
+          .object({
+            speed: z.number().nonnegative().optional(),
+            when: condition.optional(),
+            unless: condition.optional(),
+          })
+          .strict(),
+      )
       .optional(),
     checks: z.array(checkRule).optional(),
     /** Values of the day the system declares (`lost`), with what they block. */

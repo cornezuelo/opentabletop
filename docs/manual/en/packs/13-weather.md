@@ -67,7 +67,7 @@ A model for a valley: summers mostly fine with rainy spells and rare storms, win
 
 4. **Winter**: in **Season: winter**, press **Make it a hex flower**. Paint it as in the picture above: storms on the top row's first two cells, snow down the left and through the middle, rain scattered, clear skies along the bottom and on the right. **Starts on**: _Snow_; **At the edge**: _comes back on the far side_. **Over many days** says about a third snow, a third clear, a quarter rain and one day in nine a storm. (Spring and autumn keep the chance tables they came with.)
 5. **The check that rolls it**: the copy of the Generic rules has one already, **Weather** (`WEATHER_CHECK_REQUIRED`, **When** `time.part.morning`), rolled on Core's _The plain sky_. In **Checks**, unfold it and, in **Rolled on**, choose _Valley skies_ under _Weather with inertia_ instead. (A system without one: **Add a check** with **When** `time.part.morning`, the Generic rules' calendar, whose day starts with the morning; a clock like `06:00` works too.)
-6. **What it does to the trip**: in **Rules → Weather**, the copy already slows `rain` (**Speed ×** `0.75`), `storm` and `snow` (`0.5`): set `storm` to `0`, a day without travel. In **Rules → Values of the day**, add `deep-snow`, named _Deep snow_, with **Blocks** `modes.horse`.
+6. **What it does to the trip**: in **Rules → Weather**, the copy already slows `rain` (**Speed ×** `0.75`), `storm` and `snow` (`0.5`; a storm **Not when** indoors, on a stone floor): set `storm` to `0`, a day without travel. In **Rules → Values of the day**, add `deep-snow`, named _Deep snow_, with **Blocks** `modes.horse`.
 7. **Try it**: in **Try it**, make a long way, start a trip in summer and march day after day; then start one in winter.
 
 **What you'll see.** Each morning the journal says _Weather: Clear skies_ (or _Rain_, _Snow_…), with what it sets for the day, and the trip panel shows today's weather. In summer most days are clear and a rainy spell lasts a few days; on rain the party covers three quarters of a clear day's distance. A storm day the march can't start (_The weather prevents travel_) and the next day is clear or rain, never another storm. In winter the weather moves a cell a day: snow lasts, clears little by little, and a storm comes now and then. On a snowy day the party travels at half speed, and **On horseback** can't be chosen (it says _Deep snow_ is why); on foot the trip goes on.
@@ -119,7 +119,10 @@ And what steps 5 and 6 add to the travel rules and the bindings (an excerpt: the
 
 ```yaml
 # travel rules
-weather: { rain: { speed: 0.75 }, storm: { speed: 0 }, snow: { speed: 0.5 } } # step 6: storm
+weather: # step 6: storm
+  rain: { speed: 0.75 }
+  storm: { speed: 0, unless: { place.terrain: stone-floor } }
+  snow: { speed: 0.5 }
 values:
   deep-snow: { name: Deep snow, blocks: [modes.horse] }
 checks:

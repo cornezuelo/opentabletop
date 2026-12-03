@@ -267,10 +267,13 @@ export function createDiscovery(options: {
   }
 
   type Context = Record<string, unknown>
-  type Roll = (
+  type Roll = ((
     binding: DiscoverBinding,
     context: Context,
-  ) => { text?: string; value: Record<string, unknown> }
+  ) => { text?: string; value: Record<string, unknown> }) & {
+    /** What the tables it rolls see besides what each roll adds (the trip, the map's sheet). */
+    seen: Context
+  }
 
   /**
    * A land model's terrain for a hex, from its known neighbours (the one it's seen from
@@ -361,8 +364,10 @@ export function createDiscovery(options: {
       },
       pieces: { ...counts, total },
     }
+    // Kept open reads what the table sees: the trip, the map's own sheet, the pieces laid.
     const keepOpen =
-      binding.keepOpen === true || (!!binding.keepOpen && matches(binding.keepOpen, facts))
+      binding.keepOpen === true ||
+      (!!binding.keepOpen && matches(binding.keepOpen, { ...roll.seen, ...facts }))
     const named = (id: unknown, last = false): boolean => {
       if (typeof id !== 'string' || !id) return false
       const piece: Piece | undefined = options.pieces!(id, layout)
@@ -389,7 +394,8 @@ export function createDiscovery(options: {
   function rollerOf(state: { oracle: OracleState }, context: Context): Roll {
     // The party stays on top of the hex facts; the binding's context wins.
     const { party, ...known } = context
-    return (binding, extra) => {
+    const seen: Context = { ...known, ...(party !== undefined && { party }) }
+    const roll = (binding: DiscoverBinding, extra: Context) => {
       const out = oracle.resolve(
         binding.resolve!,
         { ...known, ...extra, ...(party !== undefined && { party }), ...binding.context },
@@ -399,6 +405,7 @@ export function createDiscovery(options: {
       state.oracle = out.state
       return { text: out.resolution.text, value: out.resolution.value }
     }
+    return Object.assign(roll, { seen })
   }
 
   /** What's at `hex` is decided: a piece laid or its terrain. False: no piece fits there. */
@@ -471,14 +478,16 @@ export function createDiscovery(options: {
       const contents = contentsOf.get(hex) ?? discover.contents
       if (pending.has(hex) && contents) {
         pending.delete(hex)
+        // The place the cell is part of (a room laid whole is one place), as everything reads it.
+        const id = world.placeOf?.(hex) ?? hex
         const { text, value } = roll(contents, {
           ...world.place(hex),
-          place: { ...world.place(hex), id: hex },
+          place: { ...world.place(hex), id },
         })
         // Places named by template (`effects: { place.pois.shrine: 1 }`) instead of the text.
         const context = {
           ...world.place(hex),
-          place: { ...world.place(hex), id: hex },
+          place: { ...world.place(hex), id },
           ...value,
           result: text,
         }

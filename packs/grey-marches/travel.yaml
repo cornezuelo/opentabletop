@@ -136,11 +136,13 @@ modes:
     description: Slow and steady, and only along the roads.
     kmPerDay: 30
     through: { trip.connections: road }
+# Under the barrows (the Deep Barrows' floor) the weather above doesn't reach: no rain,
+# fog, snow or storm slows the party there (`unless`, on the place it's in).
 weather:
-  rain: { speed: 0.75 }
-  fog: { speed: 0.75 }
-  snow: { speed: 0.5 }
-  storm: { speed: 0 }
+  rain: { speed: 0.75, unless: { place.terrain: barrow-floor } }
+  fog: { speed: 0.75, unless: { place.terrain: barrow-floor } }
+  snow: { speed: 0.5, unless: { place.terrain: barrow-floor } }
+  storm: { speed: 0, unless: { place.terrain: barrow-floor } }
 # Values of the day this system declares: results set them (`set: { lost: true }`), they
 # last until the day ends (tables read them the day after as `yesterday.lost`) and block
 # what they name while they hold: lost, there's no more travel today.

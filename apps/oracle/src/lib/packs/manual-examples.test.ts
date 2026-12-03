@@ -600,13 +600,15 @@ describe('Packs → Weather: the valley’s weather plays as the page says', () 
   // add, and a check an hour after the weather's that reads it (Common mistakes).
   const core = coreFile
   const rules = parseAllDocuments(core('travel.yaml'))[0].toJS()
-  // Step 6: the copy slows rain, storm and snow already; a storm now stops the day.
+  // Step 6: the copy slows rain, storm and snow already (a storm not indoors); a storm now
+  // stops the day.
+  const indoors = { 'place.terrain': 'stone-floor' }
   expect(rules.weather).toEqual({
     rain: { speed: 0.75 },
-    storm: { speed: 0.5 },
+    storm: { speed: 0.5, unless: indoors },
     snow: { speed: 0.5 },
   })
-  rules.weather.storm = { speed: 0 }
+  rules.weather.storm = { speed: 0, unless: indoors }
   rules.values = { 'deep-snow': { name: 'Deep snow', blocks: ['modes.horse'] } }
   // Step 5: the copy's weather check, as it comes.
   expect(rules.checks.map((c: { event: string }) => c.event)).toEqual(['WEATHER_CHECK_REQUIRED'])

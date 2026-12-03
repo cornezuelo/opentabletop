@@ -290,6 +290,19 @@ describe('a place kept open', () => {
     expect(ends(false).map((p) => p.id)).toEqual(['dead-end'])
     // Kept open, the three dead ends don't fit: what's laid when nothing did comes instead.
     expect(ends(true).map((p) => p.id)).toEqual(['passage'])
+
+    // Kept open while a condition holds on what the table sees: here, the map's own sheet.
+    const whileUnexplored = (explored: number) => {
+      const system = closing(false)
+      system.bindings!.discover!.piece!.resolve = 'ends/only-ends'
+      system.bindings!.discover!.piece!.keepOpen = { 'map.values.explored': { lt: 1 } }
+      start(createMap('', { template: 'dungeon', cells: 'square' }))
+      const { session } = startTrip({ system, location: '15,15', season: 'summer' })
+      const map = { ...newMapSheet(partyOf(system), editor.map.meta.id)!, values: { explored } }
+      return through(system, { ...session, map }, '15,14', 3).laid.map((p) => p.id)
+    }
+    expect(whileUnexplored(0)).toEqual(['passage'])
+    expect(whileUnexplored(1)).toEqual(['dead-end'])
   })
 })
 

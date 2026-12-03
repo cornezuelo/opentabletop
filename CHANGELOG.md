@@ -4,6 +4,19 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **Weather that doesn't reach everywhere**: a system's rules say where each weather slows the march (**Only when** / **Not when** in Packs' **Rules → Weather**, a condition on the place the party is in): a storm that stops travel outside need not stop a party underground.
+- **Pieces kept open by the map's own sheet**: a map laid piece by piece may stay open until a value of the map says (the rooms it was rolled to have), not only a number of pieces.
+
+### Packs
+
+- **The Grey Marches**: no weather above slows the Company in the Deep Barrows. **Core**: a storm doesn't reach indoors.
+
+### Fixes
+
+- **Pieces**: what a room's contents leave on the place (a crypt left restless, a value of the place) is the room's, not the cell first stepped in: coming back into the room, it's read again.
+
 ## [0.92.0] - 2026-12-03
 
 ### Apps

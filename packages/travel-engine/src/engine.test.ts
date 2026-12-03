@@ -1735,6 +1735,33 @@ describe('the trip going on by itself (travel by a moment)', () => {
     expect(fed.state.time).toBe(state.time)
   })
 
+  it('a weather slows the party only where its when / unless hold on the place it is in', () => {
+    const sheltered = parseTravelRules({
+      kind: 'travel-rules',
+      travel: DAY,
+      terrains: { steppe: { multiplier: 1 }, mountains: { multiplier: 1 } },
+      modes: { foot: { kmPerDay: 30 } },
+      weather: {
+        storm: { speed: 0, unless: { 'place.terrain': 'mountains' } },
+        fog: { speed: 0.5, when: { 'place.terrain': 'mountains' } },
+      },
+      actions: DAY_ACTIONS,
+    }).rules!
+    const eng = createTravelEngine({ world, rules: sheltered })
+    const minutes = (weather: string, from: string) =>
+      eng.stepMinutes(
+        { ...initialTravelState({ location: from, mode: 'foot' }), weather },
+        from,
+        from === '3,0' ? '3,1' : '0,1',
+      )
+    // On the steppe a storm stops the march; among the mountains it doesn't reach.
+    expect(minutes('storm', '0,0')).toBe(Infinity)
+    expect(minutes('storm', '3,0')).toBe(minutes('clear', '3,0'))
+    // Fog slows only among the mountains.
+    expect(minutes('fog', '0,0')).toBe(minutes('clear', '0,0'))
+    expect(minutes('fog', '3,0')).toBe(minutes('clear', '3,0') * 2)
+  })
+
   it('at nightfall the march can’t be taken; waiting for the next one passes the night', () => {
     const late = {
       ...planned(fed),

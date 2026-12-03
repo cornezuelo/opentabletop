@@ -67,7 +67,7 @@ Un modelo para un valle: veranos casi siempre buenos con rachas de lluvia y algu
 
 4. **Invierno**: en **Estación: winter**, pulsa **Convertir en flor hexagonal**. Píntala como en el dibujo de arriba: tormentas en las dos primeras casillas de la fila de arriba, nieve por la izquierda y por el centro, lluvia salteada, cielos despejados por abajo y a la derecha. **Empieza en**: _Nieve_; **En el borde**: _vuelve por el lado opuesto_. **En muchos días** dice más o menos un tercio nieve, un tercio despejado, un cuarto lluvia y uno de cada nueve días tormenta. (La primavera y el otoño se quedan con las tablas de probabilidad con las que vinieron).
 5. **La comprobación que lo tira**: la copia de las Reglas genéricas ya tiene una, **Clima** (`WEATHER_CHECK_REQUIRED`, **Cuándo** `time.part.morning`), que se tira en _El cielo sencillo_ de Core. En **Comprobaciones**, despliégala y, en **Se tira en**, elige _Cielos del valle_ en _Clima con inercia_. (Un sistema sin ella: **Añadir una comprobación** con **Cuándo** `time.part.morning`, el calendario de las Reglas genéricas, cuyo día empieza con la mañana; una hora como `06:00` también vale.)
-6. **Lo que le hace al viaje**: en **Reglas → Clima**, la copia ya frena `rain` (**Velocidad ×** `0.75`), `storm` y `snow` (`0.5`): pon `storm` a `0`, un día sin viaje. En **Reglas → Valores del día**, añade `deep-snow`, con nombre _Nieve profunda_ y **Bloquea** `modes.horse`.
+6. **Lo que le hace al viaje**: en **Reglas → Clima**, la copia ya frena `rain` (**Velocidad ×** `0.75`), `storm` y `snow` (`0.5`; una tormenta **Salvo si** bajo techo, en suelo de piedra): pon `storm` a `0`, un día sin viaje. En **Reglas → Valores del día**, añade `deep-snow`, con nombre _Nieve profunda_ y **Bloquea** `modes.horse`.
 7. **Pruébalo**: en **Pruébalo**, haz un camino largo, empieza un viaje en verano y marcha día tras día; luego empieza uno en invierno.
 
 **Lo que verás.** Cada mañana el diario dice _Clima: Despejado_ (o _Lluvia_, _Nieve_…), con lo que fija para el día, y el panel del viaje muestra el clima de hoy. En verano casi todos los días están despejados y una racha de lluvia dura unos días; con lluvia el grupo recorre tres cuartos de lo que haría con el cielo despejado. Un día de tormenta la marcha no puede empezar (_El clima impide viajar_) y el día siguiente está despejado o llueve, nunca otra tormenta. En invierno el clima se mueve una casilla al día: la nieve dura, despeja poco a poco y de vez en cuando llega una tormenta. Un día de nieve el grupo viaja a media velocidad y no se puede elegir **A caballo** (dice que es por la _Nieve profunda_); a pie el viaje sigue.
@@ -119,7 +119,10 @@ Y lo que los pasos 5 y 6 añaden a las reglas de viaje y a los bindings (un extr
 
 ```yaml
 # reglas de viaje
-weather: { rain: { speed: 0.75 }, storm: { speed: 0 }, snow: { speed: 0.5 } } # paso 6: storm
+weather: # paso 6: storm
+  rain: { speed: 0.75 }
+  storm: { speed: 0, unless: { place.terrain: stone-floor } }
+  snow: { speed: 0.5 }
 values:
   deep-snow: { name: Nieve profunda, blocks: [modes.horse] }
 checks:

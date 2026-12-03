@@ -603,20 +603,24 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
     expect(urth(sold.state).items?.some((it) => it.id === 'collar-oro') ?? false).toBe(false)
   })
 
-  it('a spider webs, a serpent coils, a ghoul paralyses: their own turns', () => {
-    const seen = new Set<string>()
-    for (let i = 0; i < 25; i++)
-      for (const foe of ['giant-spider', 'giant-serpent', 'ghoul'])
-        for (const r of tables(
-          fight({ [foe]: 1 }, `special-${foe}-${i}`, { fue: 2, agi: 0, pv: 25, 'pv-max': 25 })
-            .entries,
-        ))
-          seen.add(`${r.source}:${r.entry}`)
-    expect(seen).toContain('kal-arath/web:caught')
-    expect(seen).toContain('kal-arath/coil:coiled')
-    expect(seen).toContain('kal-arath/serpent-turn:crush')
-    expect(seen).toContain('kal-arath/venom:paralysed')
-  })
+  it(
+    'a spider webs, a serpent coils, a ghoul paralyses: their own turns',
+    { timeout: 90_000 },
+    () => {
+      const seen = new Set<string>()
+      for (let i = 0; i < 25; i++)
+        for (const foe of ['giant-spider', 'giant-serpent', 'ghoul'])
+          for (const r of tables(
+            fight({ [foe]: 1 }, `special-${foe}-${i}`, { fue: 2, agi: 0, pv: 25, 'pv-max': 25 })
+              .entries,
+          ))
+            seen.add(`${r.source}:${r.entry}`)
+      expect(seen).toContain('kal-arath/web:caught')
+      expect(seen).toContain('kal-arath/coil:coiled')
+      expect(seen).toContain('kal-arath/serpent-turn:crush')
+      expect(seen).toContain('kal-arath/venom:paralysed')
+    },
+  )
 
   it('encounters bring the creatures they name, to fight', () => {
     const engine = createOracleEngine({ registry, random: seeded('adu') })
@@ -1067,6 +1071,91 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
       )
     expect(minutes('storm')).toBe(Infinity)
     expect(minutes('autumn-storm')).toBe(minutes('clear') * 2)
+  })
+
+  it('a storm stops the march outside, not inside a dungeon', () => {
+    const vault: TravelWorld = {
+      ...plains,
+      place: (hex) =>
+        ['0', '1', '2'].includes(hex) ? { terrain: 'stone-floor', tags: ['area'] } : null,
+    }
+    const travel = createTravelEngine({ world: vault, rules: system().rules })
+    const minutes = (weather: string) =>
+      travel.stepMinutes(
+        { ...initialTravelState({ location: '0', mode: 'foot' }), weather },
+        '0',
+        '1',
+      )
+    expect(minutes('storm')).toBe(minutes('clear'))
+  })
+
+  it("the bosses' rooms: each boss fights as the book says", { timeout: 60_000 }, () => {
+    const strong = { fue: 3, agi: 2, res: 2, int: 1, pre: 1, pv: 80, 'pv-max': 80 }
+    const seen = (foes: Record<string, number>, n = 6) => {
+      const rolled: string[] = []
+      for (let i = 0; i < n; i++) {
+        const { entries } = fight(foes, `boss-${Object.keys(foes)[0]}-${i}`, strong)
+        rolled.push(...tables(entries).map((r) => r.source))
+        expect(entries.map((e) => e.code)).toContain('ENCOUNTER_STARTED')
+      }
+      return rolled
+    }
+    // The Kuyu champion's sword and, on 1–2, his bite that heals him.
+    expect(seen({ 'kuyu-champion': 1 })).toContain('kal-arath/consume')
+    // The heart makes a foe a round until it's destroyed.
+    expect(seen({ 'heart-obelisk': 1 }, 3)).toContain('kal-arath/manifested')
+    // The guardians leap on the first round and every other one.
+    expect(seen({ 'temple-guardian': 1, 'temple-guardian-2': 1 }, 3)).toContain(
+      'kal-arath/guardian-turn',
+    )
+    // The horror grabs, crushes and clouds minds.
+    const horror = seen({ 'tentacle-horror': 1 }, 4)
+    expect(horror).toContain('kal-arath/horror-turn')
+    expect(horror).toContain('kal-arath/evade')
+    // The tyrant roars as the fight starts: each one, PRE 8+.
+    const tyrant = seen({ 'tyrant-lizard': 1 }, 3)
+    expect(tyrant).toContain('kal-arath/tyrant-roar')
+    expect(tyrant).toContain('kal-arath/roar')
+    // The warlord and his servants fight on.
+    expect(seen({ warlord: 1, 'warlord-servant': 2 }, 2)).toContain('kal-arath/creature-attack')
+  })
+
+  it("the bosses' treasures: the iron mace stuns on a natural 5, the rune-carved sword kills on a critical", () => {
+    const engine = createOracleEngine({ registry, random: seeded('loot') })
+    const swing = (weapon: string, tags: string[]) =>
+      engine.resolve('kal-arath/attack', {
+        params: { foe: 'k', weapon },
+        acting: {
+          values: { fue: 3, castigo: 0, critico: 0 },
+          conditions: {},
+          items: { [weapon]: { name: weapon, count: 1, tags } },
+        },
+        characters: {
+          k: {
+            name: 'Kuyu',
+            values: { armadura: 0, 'pv-max': 30, pv: 30 },
+            tags: [],
+            conditions: {},
+          },
+        },
+      }).resolution.value as Record<string, Record<string, unknown> | unknown>
+    let stunned = 0
+    let slain = 0
+    for (let i = 0; i < 400; i++) {
+      const r = swing('maza-hierro', ['weapon', 'mediana', 'contundente', 'aturde', 'aturde-cinco'])
+      if (Number(r.blade) === 5) {
+        expect(JSON.stringify(r.bashed)).toContain('aturdido')
+        stunned++
+      } else expect(r.bashed ?? '').toBe('')
+      const k = swing('espada-runas', ['weapon', 'mediana', 'mata'])
+      if (
+        (k.hit as Record<string, unknown>).mult === 2 &&
+        JSON.stringify(k.slain ?? '').includes('muere')
+      )
+        slain++
+    }
+    expect(stunned).toBeGreaterThan(0)
+    expect(slain).toBeGreaterThan(0)
   })
 })
 

@@ -1162,7 +1162,8 @@ export function createSession(options: {
               resolveChange(c, seen, momentRolls(s.travel, hex, momentOf(seen))),
             ]),
           )
-          const done = applyEffects(s, effects, stats)
+          // Its `place.*` are the place the cell is part of (a room laid whole), not the cell.
+          const done = applyEffects(s, effects, stats, { place: changes.context.place })
           changed(s, entries, done.applied, at)
           const limits = [...done.limits, ...memberEffects(effects, seen, at)]
           settle()

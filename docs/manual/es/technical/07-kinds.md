@@ -259,7 +259,9 @@ connections: # por un camino o río; por una puerta dibujada en el mapa
   road: { multiplier: 1.5 }
   river: { multiplier: 1, crossing: { name: Vadear, extra: 60 } } # cruzarlo: una hora más
   door: { name: Puerta, extra: 10, passable: { unless: { connection.state: locked } } }
-weather: { storm: { speed: 0 }, heavy-rain: { speed: 0.5 } }
+weather: # cuánto frena cada clima la marcha; donde su when / unless se cumplan en el lugar del grupo
+  storm: { speed: 0, unless: { place.tags: underground } }
+  heavy-rain: { speed: 0.5 }
 values: # valores del día que ponen tablas y acciones
   lost: { name: Perdidos, blocks: [travel.move] }
   snowbound: { blocks: [modes.horse] }
@@ -743,7 +745,7 @@ pieces:
 - `exits` admite también `name`, `tags` y `fields`: `C: { kind: hidden-path, fields: { state: hidden } }` es un camino que encuentra una comprobación, y `B: { kind: door, fields: { state: barred } }` una puerta colocada cerrada, que el `passable` de su tipo mantiene así hasta que una acción cambia su estado. Los dados de un valor se tiran al colocar la pieza, cada salida su tirada, y quedan en el mapa: `fields: { state: barred, bar: '{{1d3}}' }`.
 - `exits:` junto a `pieces:` (el del catálogo) dice qué tiene cada salida de un tipo, salvo que la salida diga otra cosa: `exits: { door: { fields: { lock: '{{min(max(1d20 - 11, 0), 1)}}' } } }` tira una cerradura para cada puerta colocada; los `fields` propios de una salida ganan en una clave que compartan.
 - `newMap: true` (o `newMap: { name: … }`, el nombre del mapa nuevo, traducido como los demás textos): la salida lleva a un mapa propio, creado al colocar la pieza: un [submapa](../map/13-sub-maps.md) en blanco dibujado como el mapa, que cuelga de la casilla de la pieza junto a la letra, con un camino del `kind` de la salida; sin nombre, se llama como el mapa de arriba. Nunca es la entrada, y no deja conexión más allá. [Piezas](../packs/24-pieces.md#una-salida-a-un-mapa-nuevo).
-- Se ata como `discover.piece` en los [bindings](#bindings): `piece: { resolve: table.next-piece, first: room, tries: 3, otherwise: dead-end, keepOpen: true }`, una tabla o un mazo cuyos resultados hacen `set: { piece: <id> }`. `keepOpen` (`true`, o una condición sobre lo que ve la tabla, `{ pieces.total: { lt: 8 } }`): mientras se cumple, una pieza que no dejaría ninguna salida por cruzar en todo el mapa no cabe; `otherwise` se coloca igualmente.
+- Se ata como `discover.piece` en los [bindings](#bindings): `piece: { resolve: table.next-piece, first: room, tries: 3, otherwise: dead-end, keepOpen: true }`, una tabla o un mazo cuyos resultados hacen `set: { piece: <id> }`. `keepOpen` (`true`, o una condición sobre lo que ve la tabla, `{ pieces.total: { lt: 8 } }`, también la hoja del propio mapa: `{ pieces.room: { lt: '{{map.values.rooms}}' } }`): mientras se cumple, una pieza que no dejaría ninguna salida por cruzar en todo el mapa no cabe; `otherwise` se coloca igualmente.
 - Se traduce con la clave `pieces/<id>`, por pieza (`pieces: { passage: { name: Pasillo } }`).
 
 ## Facciones

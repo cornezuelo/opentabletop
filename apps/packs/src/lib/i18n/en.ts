@@ -1109,6 +1109,8 @@ export const en = {
     weatherHelp:
       "How each weather slows the party. Tables set it with `set: { weather: … }` (usually rolled at dawn), or a weather model with inertia.\n• `storm` × `0` — no travel that day\n• `heavy-rain` × `0.5` — half speed\n• `fog` × `0.75`\nWeather not listed doesn't change the speed; conditions can still read it (`trip.weather: storm`).",
     weatherState: vocabulary.en.terms.weather,
+    weatherWhenHelp:
+      "Where this weather slows the party (**Only when**) or doesn't (**Not when**), as a condition on the place the party is in. Elsewhere the party marches as usual; conditions still read the weather (`trip.weather`).\n• a storm that doesn't reach underground: **Not when** `place.tags: [vault, cellar]`\n• snow that only slows on the heights: **Only when** `place.terrain: [hills, mountains]`\nEmpty: everywhere.",
     speed: 'Speed ×',
     speedHelp:
       'How fast the party marches in this weather:\n• `0` — no travel that day (the day is lost)\n• `0.5` — half speed\n• `1` — as usual',

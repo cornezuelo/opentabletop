@@ -260,7 +260,9 @@ connections: # along a road or river; through a door drawn on the map
   road: { multiplier: 1.5 }
   river: { multiplier: 1, crossing: { name: Wading, extra: 60 } } # across it: an hour more
   door: { name: Door, extra: 10, passable: { unless: { connection.state: locked } } }
-weather: { storm: { speed: 0 }, heavy-rain: { speed: 0.5 } }
+weather: # how each weather slows the march; where its when / unless hold on the place the party is in
+  storm: { speed: 0, unless: { place.tags: underground } }
+  heavy-rain: { speed: 0.5 }
 values: # values of the day tables and actions set
   lost: { name: Lost, blocks: [travel.move] }
   snowbound: { blocks: [modes.horse] }
@@ -742,7 +744,7 @@ pieces:
 - `exits` take `name`, `tags` and `fields` too: `C: { kind: hidden-path, fields: { state: hidden } }` is a way a check finds, and `B: { kind: door, fields: { state: barred } }` a door laid shut, kept so by its kind's `passable` until an action changes its state. Dice in a value are rolled as the piece is laid, each exit its own roll, kept on the map: `fields: { state: barred, bar: '{{1d3}}' }`.
 - `exits:` beside `pieces:` (the catalogue's own) says what every exit of a kind has, unless the exit says otherwise: `exits: { door: { fields: { lock: '{{min(max(1d20 - 11, 0), 1)}}' } } }` rolls a lock for every door laid; an exit's own `fields` win a key they share.
 - `newMap: true` (or `newMap: { name: … }`, the new map's name, translated like other texts): the exit leads into a map of its own, made when the piece is laid: a blank [sub-map](../map/13-sub-maps.md) drawn like the map, hanging from the piece's cell beside the letter, its way of the exit's `kind`; unnamed, it's called after the map above. It's never the way in, and leaves no connection beyond. [Pieces](../packs/24-pieces.md#an-exit-into-a-new-map).
-- Bound as `discover.piece` in [bindings](#bindings): `piece: { resolve: table.next-piece, first: room, tries: 3, otherwise: dead-end, keepOpen: true }`, a table or deck whose results `set: { piece: <id> }`. `keepOpen` (`true`, or a condition on what the table sees, `{ pieces.total: { lt: 8 } }`): while it holds, a piece that would leave no exit waiting anywhere on the map doesn't fit; `otherwise` is laid even so.
+- Bound as `discover.piece` in [bindings](#bindings): `piece: { resolve: table.next-piece, first: room, tries: 3, otherwise: dead-end, keepOpen: true }`, a table or deck whose results `set: { piece: <id> }`. `keepOpen` (`true`, or a condition on what the table sees, `{ pieces.total: { lt: 8 } }`, the map's own sheet too: `{ pieces.room: { lt: '{{map.values.rooms}}' } }`): while it holds, a piece that would leave no exit waiting anywhere on the map doesn't fit; `otherwise` is laid even so.
 - Translated keyed `pieces/<id>`, by piece (`pieces: { passage: { name: Pasillo } }`).
 
 ## Factions

@@ -1315,8 +1315,22 @@ export function createTravelEngine(options: {
     return terrainRule?.multiplier ?? rules.defaultTerrain?.multiplier ?? 1
   }
 
-  const dayFactor = (state: TravelState): number =>
-    (state.weather ? (rules.weather?.[state.weather]?.speed ?? 1) : 1) * (state.speedToday ?? 1)
+  /**
+   * Today's pace where the party is (`at`, else where it stands): the weather's, where its
+   * `when` / `unless` hold on that place, times what today's actions changed.
+   */
+  const dayFactor = (state: TravelState, at: string = here(state)): number => {
+    const rule = state.weather ? rules.weather?.[state.weather] : undefined
+    const applies =
+      rule?.speed !== undefined &&
+      (!(rule.when || rule.unless) ||
+        isPassable(
+          { when: rule.when, unless: rule.unless },
+          () => qualify(throughContext(state, at, at)),
+          momentRolls(state, at),
+        ))
+    return (applies ? rule!.speed! : 1) * (state.speedToday ?? 1)
+  }
 
   /**
    * How long a step takes at today's normal pace: the way of travelling's time a step
@@ -1343,7 +1357,7 @@ export function createTravelEngine(options: {
   }
 
   const stepMinutes = (state: TravelState, a: string, b: string): number => {
-    const factor = dayFactor(state)
+    const factor = dayFactor(state, a)
     return factor <= 0 ? Infinity : baseMinutes(state, a, b) / factor
   }
 

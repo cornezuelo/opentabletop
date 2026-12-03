@@ -476,6 +476,22 @@
           min: 0,
           placeholder: '1',
         },
+        {
+          field: 'when',
+          label: t('actions.when'),
+          help: t('rules.weatherWhenHelp'),
+          type: 'condition',
+          placeholder: t('checks.always'),
+          hints: passableHints,
+        },
+        {
+          field: 'unless',
+          label: t('actions.unless'),
+          help: t('rules.weatherWhenHelp'),
+          type: 'condition',
+          placeholder: t('checks.never'),
+          hints: passableHints,
+        },
       ]}
     />
   </section>

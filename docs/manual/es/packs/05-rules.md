@@ -51,7 +51,7 @@ Un límite detiene un cambio: si pasaría de su **Mín.** o su **Máx.**, se que
 
 ## Clima
 
-Cuánto frena al grupo cada clima (**Velocidad ×**; `0`: ese día no se viaja). El clima no listado no cambia la velocidad; las condiciones pueden leerlo igualmente (`trip.weather: storm`). De dónde sale el clima del día lo decide una comprobación: una tabla, o un [modelo de clima](13-weather.md).
+Cuánto frena al grupo cada clima (**Velocidad ×**; `0`: ese día no se viaja), y dónde: **Solo si** / **Salvo si**, una [condición](../technical/08-conditions.md) sobre el lugar en el que está el grupo (una tormenta que no llega bajo tierra: **Salvo si** `place.tags: cellar`). En otro sitio el grupo marcha como siempre. El clima no listado no cambia la velocidad; las condiciones pueden leerlo igualmente (`trip.weather: storm`). De dónde sale el clima del día lo decide una comprobación: una tabla, o un [modelo de clima](13-weather.md).
 
 ## Valores del día
 
