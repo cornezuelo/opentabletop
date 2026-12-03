@@ -1020,7 +1020,7 @@ actions:
   # they may learn now (listed from the catalogue, its `needs:` read with the new rank).
   rank-up:
     name: A companion rises
-    description: 'As a companion’s renown reaches three times their rank (up to rank 5): they rise a rank, the renown spent, and gain one more health, a skill or a knack, as you choose.'
+    description: 'As a companion’s renown reaches three times their rank (up to rank 5): they rise a rank, the renown spent, and gain one more health, a skill not at its top yet or a knack, as you choose.'
     on:
       { when: { acting.values.renown: { gte: '{{acting.values.rank * 3}}' } }, for: party.members }
     when: { acting.values.rank: { lt: 5 } }
@@ -1031,12 +1031,18 @@ actions:
           - { id: health, name: One more health }
           - { id: skill, name: A skill }
           - { id: knack, name: A knack }
+      # Only the skills not at their top yet (`where:` over its own choices, each as `candidate`).
       skill:
         name: Which skill?
         choices:
           - { id: survival, name: Survival }
           - { id: pathfinding, name: Pathfinding }
           - { id: stealth, name: Stealth }
+        where:
+          any:
+            - { candidate: survival, acting.values.survival: { lt: 5 } }
+            - { candidate: pathfinding, acting.values.pathfinding: { lt: 3 } }
+            - { candidate: stealth, acting.values.stealth: { lt: 3 } }
       knack: { name: Which knack?, from: items.knacks }
     do:
       - effects: { acting.values.renown: '-{{acting.values.rank * 3}}', acting.values.rank: 1 }

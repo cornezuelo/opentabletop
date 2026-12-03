@@ -81,7 +81,7 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
     expect(gainedSomething).toBe(true)
   })
 
-  it('rolls foraging and getting lost with advantage for an explorer, finding the way with disadvantage', () => {
+  it('rolls foraging and getting lost with advantage for a Forager and Good Bearing, finding the way with disadvantage', () => {
     const engine = createOracleEngine({ registry, random: seeded('explorer') })
     // Advantage and disadvantage are a die more, the best or worst kept (`3d6` for `2d6`).
     const twice = (id: string, context: Record<string, unknown>) =>
@@ -89,14 +89,20 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
         .resolve(id, context)
         .resolution.rolls[0]?.terms.some((t) => t.kind === 'dice' && t.rolls.length > 1) ?? false
     expect(twice('kal-arath/forage', {})).toBe(false)
-    expect(twice('kal-arath/forage', { explorer: 1 })).toBe(true)
+    // The abilities are read as the best of the party (`party.highest.values.*`).
+    const best = (values: Record<string, number>) => ({ party: { highest: { values } } })
+    expect(twice('kal-arath/forage', best({ forrajeador: 1 }))).toBe(true)
     expect(twice('kal-arath/lost-check', { yesterday: { lost: true } })).toBe(true)
-    expect(twice('kal-arath/lost-check', { explorer: 1, yesterday: { lost: true } })).toBe(false)
-    // An explorer finds points of interest on 4–6.
-    const found = (explorer: number) =>
+    expect(
+      twice('kal-arath/lost-check', { ...best({ rumbo: 1 }), yesterday: { lost: true } }),
+    ).toBe(false)
+    // A Discoverer finds points of interest on 4–6.
+    const found = (descubridor: number) =>
       Array.from(
         { length: 200 },
-        () => engine.resolve('kal-arath/poi-check', { explorer }).resolution.value.found === true,
+        () =>
+          engine.resolve('kal-arath/poi-check', best({ descubridor })).resolution.value.found ===
+          true,
       ).filter(Boolean).length
     expect(found(1)).toBeGreaterThan(found(0))
   })
@@ -179,6 +185,7 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
       },
     )
     expect(done.state.travel.waiting).toBeTruthy()
+    done = stepTrip(options('test-trip'), done.state, { type: 'resume', choice: 'otra' })
     done = stepTrip(options('test-trip'), done.state, { type: 'resume', choice: 'fue' })
     expect(done.entries.some((e) => e.data?.table === 'kal-arath/test')).toBe(true)
   })
@@ -628,6 +635,186 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
         'present.beastling',
       ]),
     )
+  })
+
+  it('chooses an ability as the character is made: kept as a card, a Fate Point more with Favor', () => {
+    const hab = startChoices(system()).find((c) => c.id === 'habilidad')!
+    expect(hab.entries).toContain('sigilo')
+    expect(hab.entries).toContain('pericia-espadas')
+    expect(hab.entries).not.toContain('espada')
+    const made = newMember(partyOf(system()), { id: 'm' }, { habilidad: ['destino'] })
+    expect(made.items?.find((i) => i.id === 'destino')?.place).toBe('habilidades')
+    // What the ability adds is read with the value (`plus:`), as it's spent and given back.
+    expect(valuesNow(sheet(), made).destino).toBe(2)
+    expect(valuesNow(sheet(), newMember(partyOf(system()), { id: 'n' })).destino).toBe(1)
+  })
+
+  it('abilities change what the sheet reads: armour with or without it, initiative, attacks a round', () => {
+    expect(now(geared({ 'armadura-ligera': 1, acorazado: 1 })).armadura).toBe(2)
+    expect(now(geared({ 'armadura-ligera': 1, 'sin-armadura': 1 })).armadura).toBe(1)
+    expect(now(geared({ 'sin-armadura': 2 })).armadura).toBe(2)
+    expect(now(geared({ acorazado: 1 })).armadura).toBe(0)
+    expect(now(geared({ rapido: 1 }, { agi: 2 })).iniciativa).toBe(3)
+    expect(now(geared({ 'ataque-extra': 1 })).ataques).toBe(2)
+    expect(now(geared({})).ataques).toBe(1)
+    // Abilities weigh nothing, and go only to their own place.
+    const skilled = geared({ acorazado: 1, rapido: 1 })
+    expect(now(skilled).carga).toBe(0)
+    expect(urth(skilled).items!.find((i) => i.id === 'rapido')!.place).toBe('habilidades')
+  })
+
+  it('a test says what it is for: an ability gives it advantage; tracking is INT; a spell has its own roll', () => {
+    const engine = createOracleEngine({ registry, random: seeded('purpose') })
+    const dice = (para: string, items: Record<string, unknown> = {}, conditions = {}) =>
+      engine
+        .resolve('kal-arath/test', {
+          params: { stat: 'agi', para },
+          acting: { values: { agi: 1 }, conditions, items },
+        })
+        .resolution.rolls[0]!.terms.find((t) => t.kind === 'dice')!.rolls.length
+    expect(dice('sigilo')).toBe(2)
+    expect(dice('sigilo', { sigilo: { count: 1 } })).toBe(3)
+    expect(dice('robar', { sigilo: { count: 1 } })).toBe(2)
+    expect(dice('robar', { ladron: { count: 1 } })).toBe(3)
+    expect(dice('rastreo', { rastreador: { count: 1 } })).toBe(3)
+    // Worn out after a fury: everything at disadvantage (a third die, the worst kept).
+    expect(dice('otra', {}, { agotado: true })).toBe(3)
+    // In a trip: tracking asks no other stat than INT; a spell, none.
+    const opts = options('purpose-trip')
+    let done = stepTrip(opts, { ...withUrth(), acting: 'urth' }, { type: 'action', id: 'test' })
+    done = stepTrip(opts, done.state, { type: 'resume', choice: 'rastreo' })
+    if (done.state.travel.waiting) {
+      expect(done.state.travel.waiting.choices).toEqual(['int'])
+      done = stepTrip(opts, done.state, { type: 'resume', choice: 'int' })
+    }
+    expect(rolled(done.entries, 'kal-arath/test')).toBeDefined()
+    done = stepTrip(opts, { ...withUrth(), acting: 'urth' }, { type: 'action', id: 'test' })
+    done = stepTrip(opts, done.state, { type: 'resume', choice: 'hechizo' })
+    expect(done.state.travel.waiting).toBeFalsy()
+    expect(rolled(done.entries, 'kal-arath/cast')).toBeDefined()
+  })
+
+  it('levels up with EXP: an advance at each level, an ability instead at 3, 5 and 9', () => {
+    const opts = options('level')
+    const s = applyResult(
+      withUrth({ fue: 2, exp: 2 }),
+      { effects: { 'characters.urth.items.sigilo': 1 } },
+      {},
+      partyOf(system()),
+    )
+    let done = stepTrip(opts, s, { type: 'advanceTime', minutes: 1 })
+    expect(done.state.travel.waiting?.ask).toBe('avance')
+    done = stepTrip(opts, done.state, { type: 'resume', choice: 'stat' })
+    expect(done.state.travel.waiting?.ask).toBe('stat')
+    done = stepTrip(opts, done.state, { type: 'resume', choice: 'fue' })
+    expect(urth(done.state).values).toMatchObject({ nivel: 2, exp: 0, fue: 3 })
+    // Level 3 costs 3 EXP: an ability may be chosen, those taken once not offered again.
+    const three = applyResult(
+      done.state,
+      { effects: { 'characters.urth.values.exp': 3 } },
+      {},
+      partyOf(system()),
+    )
+    done = stepTrip(opts, three, { type: 'advanceTime', minutes: 1 })
+    expect(done.state.travel.waiting?.ask).toBe('avance-h')
+    done = stepTrip(opts, done.state, { type: 'resume', choice: 'habilidad' })
+    expect(done.state.travel.waiting?.ask).toBe('habilidad')
+    expect(done.state.travel.waiting?.choices).toContain('rumbo')
+    expect(done.state.travel.waiting?.choices).toContain('rapido')
+    expect(done.state.travel.waiting?.choices).not.toContain('sigilo')
+    done = stepTrip(opts, done.state, { type: 'resume', choice: 'rumbo' })
+    const u = urth(done.state)
+    expect(u.values).toMatchObject({ nivel: 3, exp: 0, fue: 3 })
+    expect(u.items!.find((i) => i.id === 'rumbo')?.place).toBe('habilidades')
+    // Rolling for PV instead: 6d6 against the PV max, 1d6 more above it, else 1.
+    for (let i = 0; i < 10; i++) {
+      const pv = applyResult(withUrth({ exp: 2 }), {}, {}, partyOf(system()))
+      let up = stepTrip(options(`hp-${i}`), pv, { type: 'advanceTime', minutes: 1 })
+      up = stepTrip(options(`hp-${i}`), up.state, { type: 'resume', choice: 'pv' })
+      expect(rolled(up.entries, 'kal-arath/level-hp')).toBe('more')
+      const gained = urth(up.state).values['pv-max']! - 6
+      expect(gained).toBeGreaterThanOrEqual(1)
+      expect(gained).toBeLessThanOrEqual(6)
+    }
+  })
+
+  it('fights with abilities: a weapon skill, a second attack at disadvantage, a fury and its toll', () => {
+    const engine = createOracleEngine({ registry, random: seeded('skills') })
+    const strike = (items: Record<string, unknown>, conditions: Record<string, unknown> = {}) =>
+      engine.resolve('kal-arath/attack', {
+        params: { foe: 'k', weapon: 'espada' },
+        acting: {
+          name: 'Urth',
+          values: { fue: 0, agi: 0, castigo: 0, critico: 0, 'golpe-oculto': 0 },
+          conditions,
+          items: {
+            espada: { name: 'Espada', count: 1, tags: ['weapon', 'espadas', 'mediana'] },
+            ...items,
+          },
+        },
+        characters: {
+          k: {
+            name: 'Kuyu',
+            values: { armadura: 0, 'pv-max': 99, pv: 99 },
+            tags: [],
+            conditions: {},
+          },
+        },
+      }).resolution
+    expect((strike({ 'pericia-espadas': { count: 2 } }).value as Fields).skill.n).toBe(2)
+    expect((strike({ 'pericia-hachas': { count: 1 } }).value as Fields).skill.n).toBe(0)
+    expect((strike({}).value as Fields).skill.n).toBe(0)
+    // The roll adds it; the second attack of the round rolls a third die, the worst kept.
+    const roll = (conditions: Record<string, unknown>) =>
+      engine.resolve('kal-arath/attack-roll', {
+        params: { weapon: 'espada' },
+        foe: 'k',
+        arm: { stat: 'fue', atk: 0 },
+        skill: { n: 2 },
+        acting: { values: { fue: 0 }, conditions, items: {} },
+        characters: { k: { conditions: {} } },
+      }).resolution.rolls[0]!
+    expect(roll({}).total).toBeGreaterThanOrEqual(4)
+    expect(roll({}).terms.find((t) => t.kind === 'dice')!.rolls.length).toBe(2)
+    expect(
+      roll({ 'segundo-ataque': true }).terms.find((t) => t.kind === 'dice')!.rolls.length,
+    ).toBe(3)
+    // In a fight: two turns a round with Ataque adicional; a fury chosen beforehand, its toll after.
+    let furious = 0
+    let worn = 0
+    for (let i = 0; i < 12; i++) {
+      const { state, entries } = fight(
+        { kuyu: 2 },
+        `rage-${i}`,
+        { fue: 2, agi: 1, pv: 20, 'pv-max': 20, enfurecerse: 1 },
+        { espada: 1, furia: 1, 'ataque-extra': 1 },
+      )
+      const u = urth(state)
+      const lines = entries.map((e) => JSON.stringify(e))
+      if (lines.some((l) => l.includes('desata su furia'))) {
+        furious++
+        expect(u.conditions['furia-gastada']).toBeDefined()
+        expect(u.values.enfurecerse).toBe(0)
+        expect(rolled(entries, 'kal-arath/after-rage')).toBeDefined()
+        if (u.conditions.agotado) worn++
+      }
+    }
+    expect(furious).toBeGreaterThan(0)
+    expect(worn).toBeGreaterThan(0)
+  })
+
+  it('the explorer abilities are read by the trip: a Lookout who seeks encounters rolls them with advantage', () => {
+    const engine = createOracleEngine({ registry, random: seeded('lookout') })
+    const dice = (id: string, encuentro: number) =>
+      engine
+        .resolve(id, { party: { highest: { values: { encuentro } } } })
+        .resolution.rolls[0]!.terms.find((t) => t.kind === 'dice')!.rolls.length
+    expect(dice('kal-arath/encounter-check', 0)).toBe(1)
+    expect(dice('kal-arath/encounter-check', 1)).toBe(2)
+    expect(dice('kal-arath/camp', 2)).toBe(2)
+    // Chosen on a Lookout's sheet; without the ability, it counts for nothing.
+    expect(now(geared({ vigia: 1 }, { encuentros: 2 })).encuentro).toBe(2)
+    expect(now(geared({}, { encuentros: 2 })).encuentro).toBe(0)
   })
 
   it('stops travel in a spring storm but only halves it in an autumn one', () => {

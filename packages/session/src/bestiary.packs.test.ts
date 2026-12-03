@@ -1247,6 +1247,48 @@ describe('the bundled packs fight in turns', () => {
     // Mara has no such knack: hidden on her turn.
     const mara = { ...fought.state, acting: 'mara' }
     expect(tripAvailability(options, mara).shieldwall).toBeDefined()
+    // A skill at its top isn't offered again: Kael, at Pathfinding and Stealth 3, has only
+    // Survival left, so it's chosen without asking.
+    const topped = applyResult(
+      done.state,
+      {
+        effects: {
+          'characters.kael.values.renown': 6,
+          'characters.kael.values.pathfinding': '=3',
+          'characters.kael.values.stealth': '=3',
+          'characters.kael.values.survival': '=2',
+        },
+      },
+      {},
+      partyOf(marches),
+    )
+    let again = stepTrip(options, topped, { type: 'action', id: 'rest' })
+    again = stepTrip(options, again.state, { type: 'resume', choice: 'skill' })
+    expect(again.state.travel.waiting).toBeUndefined()
+    expect(again.state.members!.find((m) => m.id === 'kael')!.values).toMatchObject({
+      rank: 3,
+      survival: 3,
+      pathfinding: 3,
+    })
+    // With two left, those two are offered.
+    const two = applyResult(
+      done.state,
+      {
+        effects: {
+          'characters.kael.values.renown': 6,
+          'characters.kael.values.pathfinding': '=3',
+          'characters.kael.values.stealth': '=1',
+        },
+      },
+      {},
+      partyOf(marches),
+    )
+    let asked = stepTrip(options, two, { type: 'action', id: 'rest' })
+    asked = stepTrip(options, asked.state, { type: 'resume', choice: 'skill' })
+    expect(asked.state.travel.waiting).toMatchObject({
+      ask: 'skill',
+      choices: ['survival', 'stealth'],
+    })
   })
 
   it('the Grey Marches: a Woodwise companion finds the way under the trees with advantage', () => {

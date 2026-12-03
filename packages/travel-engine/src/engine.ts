@@ -2674,6 +2674,13 @@ export function createTravelEngine(options: {
           ? listing(state, actions.all[id]?.params?.[ask], context)
           : { list: [] as string[] }
         const choices = listed.list
+        // Its own choices kept by a `where:` (only those it holds for): asked among them, and,
+        // with one left, it's that one; with none, nothing to ask.
+        const kept = ask && !from && actions.all[id]?.params?.[ask]?.where !== undefined
+        if (kept && choices.length <= 1 && step.pause === undefined) {
+          if (choices.length) params[ask] = choices[0]
+          continue
+        }
         if (from && !choices.length) continue
         // One of them given with the action (a foe's card clicked), still listed: not asked.
         if (from && ask && choices.some((c) => String(c) === String(params[ask]))) continue
@@ -2686,7 +2693,7 @@ export function createTravelEngine(options: {
           action: id,
           ...(step.pause !== undefined && step.pause !== true && { text: written(step.pause) }),
           ...(ask !== undefined && { ask }),
-          ...(from && { choices }),
+          ...((from || kept) && { choices }),
           time: state.time,
         }
         events.push({ type: 'HELD', waiting: { ...state.waiting }, time: state.time })
@@ -3122,8 +3129,12 @@ export function createTravelEngine(options: {
             const frame = held?.frames[0]
             const given = action.choice ?? frame?.params?.[waiting.ask]
             // The choice as the action declares it (`3`, not `'3'`), or one the trip listed.
+            // Its own choices: among those still offered, when a `where:` kept some.
             choice = (
-              param?.choices?.map((c) => (typeof c === 'object' ? c.id : c)) ?? waiting.choices
+              param?.choices
+                ?.map((c) => (typeof c === 'object' ? c.id : c))
+                .filter((c) => !waiting.choices || waiting.choices.includes(String(c))) ??
+              waiting.choices
             )?.find((c) => String(c) === String(given))
             if (choice === undefined) break
             if (frame) frame.params = { ...frame.params, [waiting.ask]: choice }

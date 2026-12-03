@@ -2746,6 +2746,21 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
         },
         do: [{ set: { marked: ['bow', 'axe'] } }, { roll: 'table.wear', each: 'params.skill' }],
       },
+      // Asked among its own choices, only those its where holds for: with one, that one.
+      train: {
+        params: {
+          skill: { choices: ['sword', 'bow', 'axe'], where: { 'today.marked': '{{candidate}}' } },
+          how: { choices: [1, 2] },
+        },
+        do: [
+          { ask: 'params.how' },
+          { when: { 'params.how': 1 }, set: { marked: ['axe'] } },
+          { when: { 'params.how': 2 }, set: { marked: ['bow', 'axe'] } },
+          { ask: 'params.skill' },
+          { when: { 'params.skill': 'axe' }, effects: { 'party.values.gold': 1 } },
+          { when: { 'params.skill': 'bow' }, effects: { 'party.values.gold': 2 } },
+        ],
+      },
       sing: {
         do: [{ id: 'song', say: 'The porters sing for {{party.values.gold}} gold' }, { time: 10 }],
       },
@@ -2889,6 +2904,18 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
     expect(eng.apply(asked.state, { type: 'resume', choice: 'fly' }).state.waiting).toBeDefined()
     // Without a choice, the parameter's own value (its default).
     expect(eng.apply(asked.state, { type: 'resume' }).state.resources.gold).toBe(1)
+  })
+
+  it('ask offers only the choices its where keeps, and with one left asks nothing', () => {
+    const asked = take(begin(), 'train')
+    const two = eng.apply(asked.state, { type: 'resume', choice: 2 })
+    expect(two.state.waiting).toMatchObject({ ask: 'skill', choices: ['bow', 'axe'] })
+    // One it doesn't keep isn't taken.
+    expect(eng.apply(two.state, { type: 'resume', choice: 'sword' }).state.waiting).toBeDefined()
+    expect(eng.apply(two.state, { type: 'resume', choice: 'bow' }).state.resources.gold).toBe(4)
+    const one = eng.apply(asked.state, { type: 'resume', choice: 1 })
+    expect(one.state.waiting).toBeUndefined()
+    expect(one.state.resources.gold).toBe(3)
   })
 
   it('travel.mode changes the way of travelling when it can be chosen, and plans the route again', () => {

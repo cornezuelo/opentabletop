@@ -11,6 +11,11 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 ### Packs
 
 - **The Grey Marches**: a new companion chooses two of a rope, a torch and a backpack (a rope and a torch when made on a trip). **Core**: a rope or a torch.
+- **The Grey Marches**: as a companion rises, only the skills not at their top yet are offered; with one left, it's taken without asking.
+
+### Fixes
+
+- **Trips**: a question whose choices are kept by a condition (`where:`) offers only those; it offered all of them.
 
 ## [0.91.0] - 2026-12-03
 

@@ -1064,7 +1064,7 @@
       {#if asked && waiting.choices && targets.length}
         <!-- Chosen in the fight, by their cards. -->
         <span class="help">{t('fight.clickTarget')}</span>
-      {:else if asked && waiting.choices}
+      {:else if asked && waiting.choices && asked.from}
         <!-- Choices the trip listed (`from: present.ids`): whoever they are, by name. -->
         {#each waiting.choices as id (id)}
           <button onclick={() => onstep({ type: 'resume', choice: id })}
@@ -1072,7 +1072,8 @@
           >
         {/each}
       {:else if asked}
-        {#each asked.choices ?? [] as c (String(choiceId(c)))}
+        <!-- Its own choices, those its `where:` kept when it has one. -->
+        {#each (asked.choices ?? []).filter((c) => !waiting.choices || waiting.choices.includes(String(choiceId(c)))) as c (String(choiceId(c)))}
           <button
             use:tooltip={choiceTip(c)}
             onclick={() => onstep({ type: 'resume', choice: choiceId(c) })}>{askedName(c)}</button
