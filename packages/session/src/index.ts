@@ -693,6 +693,8 @@ export function createSession(options: {
   placeSheet?: PartyRules['placeSheet']
   /** The system's item catalogues, for effects that give an item. */
   items?: PartyRules['items']
+  /** The ids of those catalogues' items: each read by tables, at 0 while nobody has it. */
+  itemIds?: PartyRules['itemIds']
   /** The system's templates (its bestiaries), for effects that make copies of them. */
   templates?: Pick<
     PartyRules,
@@ -722,6 +724,7 @@ export function createSession(options: {
     placeSheet: options.placeSheet,
     bindings: options.bindings,
     items: options.items,
+    ...(options.itemIds && { itemIds: options.itemIds }),
     ...(options.places && { places: options.places }),
     ...(options.locale && { locale: options.locale }),
     ...(options.templates?.bestiary && {

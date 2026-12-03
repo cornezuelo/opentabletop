@@ -3896,11 +3896,20 @@ describe('a position inside a place of several (a room played as one place)', ()
               { effects: { 'place.connections[params.door].knocked': 1 } },
             ],
           },
+          // Asked only when something holds: it may never be asked, so it greys out nothing.
+          shout: {
+            params: { door: { name: 'Which door?', from: 'place.connections.door.near' } },
+            do: [
+              { when: { 'time.hour': { gte: 0 } }, ask: 'params.door' },
+              { effects: { 'party.stats.noise': 1 } },
+            ],
+          },
         },
       }).rules!,
     })
     // Nothing at hand to choose: not to be taken.
     expect(eng.availability(at('hall', { at: 'r2' })).knock).toEqual({ nothing: 'door' })
+    expect(eng.availability(at('hall', { at: 'r2' })).shout).toBeUndefined()
     // One door at hand: that one, nothing asked.
     const { state } = eng.apply(at('hall', { at: 'r4' }), { type: 'action', id: 'knock' })
     expect(state.waiting).toBeUndefined()

@@ -19,6 +19,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Fixes
 
+- **Trips**: an action whose question is asked only when something holds (a foe, for what needs one) is no longer greyed out when that question would list nothing.
+- **Trips**: tables read an item nobody holds as 0 during a trip too (`party.items.<item>.count`), not only in the trip panel's previews.
 - **Trips**: a question whose choices are kept by a condition (`where:`) offers only those; it offered all of them.
 
 ## [0.91.0] - 2026-12-03

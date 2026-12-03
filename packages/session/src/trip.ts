@@ -1844,6 +1844,7 @@ function playStep(
     mapSheet: system.mapSheet,
     placeSheet: system.placeSheet,
     items: partyOf(system).items,
+    itemIds: partyOf(system).itemIds,
     templates: partyOf(system, options.locale),
     places: partyOf(system).places,
     ...(system.encounter && { turnActions: system.encounter.actions }),
@@ -2049,6 +2050,7 @@ function handSession(
     mapSheet: system.mapSheet,
     placeSheet: system.placeSheet,
     items: partyOf(system).items,
+    itemIds: partyOf(system).itemIds,
     templates: partyOf(system, options.locale),
   })
 }

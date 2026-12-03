@@ -2219,9 +2219,11 @@ export function createTravelEngine(options: {
     if (stop) return stop
     // A choice it asks for among what the trip lists, with nothing listed: nothing to take it
     // on. Only those asked before it changes anything (a list read after a level is gained
-    // may hold more then).
+    // may hold more then), and only those always asked: one asked only when something holds
+    // (a foe, for a spell that needs one) may not be asked at all.
     for (const step of actionSteps(def)) {
       if (step.ask === undefined && step.say === undefined && step.pause === undefined) break
+      if (step.when !== undefined || step.unless !== undefined) continue
       const ask = step.ask !== undefined ? (refId('params', step.ask) ?? step.ask) : undefined
       const param = ask !== undefined ? def.params?.[ask] : undefined
       if (param?.from && !listOf(state, param, context).length) return { nothing: ask! }

@@ -663,7 +663,7 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
     expect(urth(skilled).items!.find((i) => i.id === 'rapido')!.place).toBe('habilidades')
   })
 
-  it('a test says what it is for: an ability gives it advantage; tracking is INT; a spell has its own roll', () => {
+  it('a test says what it is for: an ability gives it advantage; tracking is INT', () => {
     const engine = createOracleEngine({ registry, random: seeded('purpose') })
     const dice = (para: string, items: Record<string, unknown> = {}, conditions = {}) =>
       engine
@@ -688,10 +688,6 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
       done = stepTrip(opts, done.state, { type: 'resume', choice: 'int' })
     }
     expect(rolled(done.entries, 'kal-arath/test')).toBeDefined()
-    done = stepTrip(opts, { ...withUrth(), acting: 'urth' }, { type: 'action', id: 'test' })
-    done = stepTrip(opts, done.state, { type: 'resume', choice: 'hechizo' })
-    expect(done.state.travel.waiting).toBeFalsy()
-    expect(rolled(done.entries, 'kal-arath/cast')).toBeDefined()
   })
 
   it('levels up with EXP: an advance at each level, an ability instead at 3, 5 and 9', () => {
@@ -815,6 +811,250 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
     // Chosen on a Lookout's sheet; without the ability, it counts for nothing.
     expect(now(geared({ vigia: 1 }, { encuentros: 2 })).encuentro).toBe(2)
     expect(now(geared({}, { encuentros: 2 })).encuentro).toBe(0)
+  })
+
+  /** Urth casts a spell (and, if asked, at the first foe here, with these dice). */
+  const castSpell = (s: SessionState, hechizo: string, seed: string, dados = 'd1') => {
+    const opts = options(seed)
+    let done = stepTrip(opts, { ...s, acting: 'urth' }, { type: 'action', id: 'cast' })
+    const entries = [...done.entries]
+    for (let i = 0; i < 4 && done.state.travel.waiting; i++) {
+      const ask = done.state.travel.waiting.ask
+      const choice =
+        ask === 'hechizo'
+          ? hechizo
+          : ask === 'dados'
+            ? dados
+            : done.state.travel.waiting.choices?.[0]
+      done = stepTrip(opts, done.state, { type: 'resume', ...(choice && { choice }) })
+      entries.push(...done.entries)
+    }
+    return { state: done.state, entries }
+  }
+  const asked = (s: SessionState) => {
+    const done = stepTrip(options('ask'), { ...s, acting: 'urth' }, { type: 'action', id: 'cast' })
+    return done.state.travel.waiting?.choices ?? []
+  }
+
+  it('a pact made rolls its Condena; the spells offered are its own, of a level up to INT', () => {
+    // A pact and no Condena: the next moment rolls one, given as a card beside the abilities.
+    const pact = geared({ 'pacto-sangre': 1 }, { int: 2 })
+    const done = stepTrip(options('doom'), pact, { type: 'advanceTime', minutes: 1 })
+    expect(rolled(done.entries, 'kal-arath/doom')).toBeDefined()
+    const doom = urth(done.state).items!.find((i) => i.tags?.includes('condena'))!
+    expect(doom.place).toBe('habilidades')
+    expect(now(done.state).condenas).toBe(1)
+    // Its spells up to INT 2: the first two of the Blood pact, none of another.
+    const voice = geared({ 'pacto-sangre': 1, 'condena-voz': 1 }, { int: 2 })
+    expect(asked(voice)).toEqual(['toque-carmesi', 'manantial-fuerza'])
+    const two = geared({ 'pacto-sangre': 1, 'pacto-sombra': 1, 'condena-voz': 2 }, { int: 1 })
+    expect(asked(two)).toEqual(['toque-carmesi', 'juramento-oscuro'])
+    // No pact, no casting; silenced with the Condena of the voice, none either.
+    expect(tripAvailability(options('a'), { ...geared({}), acting: 'urth' }).cast).toBeDefined()
+    const hushed = applyResult(
+      voice,
+      { effects: { 'characters.urth.conditions.silenciado': true } },
+      {},
+      partyOf(system()),
+    )
+    expect(tripAvailability(options('a'), { ...hushed, acting: 'urth' }).cast).toBeDefined()
+    expect(tripAvailability(options('a'), { ...voice, acting: 'urth' }).cast).toBeUndefined()
+  })
+
+  it('casting: 2d6 + INT against 8 + the level; a failure costs 1 PV and the magic until a rest', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 40; i++) {
+      const s = geared({ 'pacto-sangre': 1, 'condena-voz': 1 }, { int: 2, pv: 12, 'pv-max': 12 })
+      const { state, entries } = castSpell(s, 'manantial-fuerza', `cast-${i}`)
+      const id = rolled(entries, 'kal-arath/cast-roll')!
+      seen.add(id)
+      const u = urth(state)
+      // Against 10 (8 + level 2); the Condena of the voice makes it heard.
+      expect(JSON.stringify(entries)).toContain('nombres de su maestro')
+      if (id === 'success' || id === 'critical') {
+        // 4 PV given for +2 FUE and AGI, an hour (two on a critical) of the trip's time.
+        expect(u.values.pv).toBe(8)
+        expect(u.conditions['fuerza-magnifica']).toMatchObject({
+          left: id === 'critical' ? 120 : 60,
+        })
+        expect(now(state).fue).toBe(4)
+        const later = stepTrip(options('later'), state, { type: 'advanceTime', minutes: 130 }).state
+        expect(urth(later).conditions['fuerza-magnifica']).toBeUndefined()
+      }
+      if (id === 'failure') {
+        expect(u.values.pv).toBe(11)
+        expect(u.conditions['sin-magia']).toBeDefined()
+        // No more casting until a long rest (camping).
+        expect(tripAvailability(options('a'), { ...state, acting: 'urth' }).cast).toBeDefined()
+        const night = stepTrip(options('rest'), state, { type: 'action', id: 'camp' }).state
+        expect(urth(night).conditions['sin-magia']).toBeUndefined()
+      }
+      if (id === 'fumble') expect(rolled(entries, 'kal-arath/arcane-disaster')).toBeDefined()
+    }
+    expect(seen).toContain('success')
+    expect(seen).toContain('failure')
+  })
+
+  it('a favourite spell adds 2 for each Hechizo predilecto, chosen on the sheet', () => {
+    const engine = createOracleEngine({ registry, random: seeded('fav') })
+    const fav = (predilecto: number, predilectos: number) =>
+      engine.resolve('kal-arath/favourite', {
+        params: { hechizo: 'mantra-sed' },
+        acting: { values: { predilecto, predilectos } },
+        party: { items: { 'mantra-sed': { numero: 3, nivel: 3 } } },
+      }).resolution.value as { n: number }
+    expect(fav(3, 1).n).toBe(2)
+    expect(fav(3, 2).n).toBe(4)
+    expect(fav(2, 1).n).toBe(0)
+  })
+
+  it('the Condena of the scrolls: only spells written, each a PV max; burnt, it comes back', () => {
+    let s = geared({ 'pacto-sombra': 1, 'condena-pergamino': 1 }, { int: 2, pv: 6, 'pv-max': 6 })
+    expect(asked(s)).toEqual([])
+    const opts = options('scroll')
+    let done = stepTrip(opts, { ...s, acting: 'urth' }, { type: 'action', id: 'write-scroll' })
+    expect(done.state.travel.waiting?.choices).toEqual(['juramento-oscuro', 'velo-monasterio'])
+    done = stepTrip(opts, done.state, { type: 'resume', choice: 'juramento-oscuro' })
+    s = done.state
+    expect(urth(s).values['pv-max']).toBe(5)
+    expect(urth(s).items!.find((i) => i.id === 'juramento-oscuro')!.place).toBe('bolsa')
+    expect(asked(s)).toEqual(['juramento-oscuro'])
+    done = stepTrip(opts, { ...s, acting: 'urth' }, { type: 'action', id: 'burn-scroll' })
+    const key = done.state.travel.waiting?.choices?.[0]
+    done = stepTrip(opts, done.state, { type: 'resume', choice: key })
+    expect(urth(done.state).values['pv-max']).toBe(6)
+    expect(asked(done.state)).toEqual([])
+  })
+
+  it('the Condena without metal: a sword in hand breaks the pact, but not in the hour it was given', () => {
+    const s = geared({ 'pacto-sangre': 1, 'condena-metal': 1, espada: 1 }, { int: 2 })
+    expect(now(s).metal).toBe(1)
+    const done = stepTrip(options('metal'), s, { type: 'advanceTime', minutes: 1 })
+    expect(urth(done.state).conditions['pacto-roto']).toBeDefined()
+    expect(tripAvailability(options('a'), { ...done.state, acting: 'urth' }).cast).toBeDefined()
+    // Rolled as the pact is made: an hour to put the metal away.
+    const fresh = applyResult(
+      s,
+      { effects: { 'characters.urth.conditions.recien-pactado': 60 } },
+      {},
+      partyOf(system()),
+    )
+    const soon = stepTrip(options('metal'), fresh, { type: 'advanceTime', minutes: 1 })
+    expect(urth(soon.state).conditions['pacto-roto']).toBeUndefined()
+    // In the bag (a great axe with no hands left), metal is no harm; a shield isn't metal.
+    expect(now(geared({ espada: 1, escudo: 1, 'gran-hacha': 1 })).metal).toBe(1)
+  })
+
+  it('the Condena of the sacrifice: the new moon asks for one; let pass, the Patron is wroth', () => {
+    let s = geared({ 'pacto-sangre': 1, 'condena-luna': 1, plateria: 1 }, { int: 2 })
+    const opts = options('moon')
+    let due = false
+    let wroth = false
+    for (let day = 0; day < 60 && !wroth; day++) {
+      let done = stepTrip(opts, s, { type: 'advanceTime', minutes: 24 * 60 })
+      for (let i = 0; i < 10 && done.state.travel.waiting; i++)
+        done = stepTrip(opts, done.state, { type: 'resume' })
+      s = done.state
+      if (urth(s).conditions.sacrificio) due = true
+      if (rolled(done.entries, 'kal-arath/patron-wrath')) wroth = true
+    }
+    expect(due).toBe(true)
+    expect(wroth).toBe(true)
+    const u = urth(s)
+    expect(u.conditions.maldito ?? u.conditions['pacto-roto']).toBeDefined()
+    expect(u.conditions.sacrificio).toBeUndefined()
+  })
+
+  it('a sacrifice made in the new moon keeps the Patron quiet', () => {
+    const rules = partyOf(system())
+    let s = applyResult(
+      geared({ 'pacto-sangre': 1, 'condena-luna': 1, plateria: 1 }, { int: 2 }),
+      { effects: { 'characters.urth.conditions.sacrificio': true } },
+      {},
+      rules,
+    )
+    const opts = options('offer')
+    // The silverware is all it carries worth 10p or more: given without asking.
+    const done = stepTrip(opts, { ...s, acting: 'urth' }, { type: 'action', id: 'sacrifice' })
+    expect(done.state.travel.waiting).toBeFalsy()
+    s = done.state
+    expect(urth(s).items!.some((i) => i.id === 'plateria')).toBe(false)
+    expect(urth(s).conditions.sacrificado).toBeDefined()
+  })
+
+  it('spells in a fight: a fireball burns every foe; a demon of blood fights beside you, then goes', () => {
+    let burnt = 0
+    let summoned = 0
+    for (let i = 0; i < 30; i++) {
+      const rules = partyOf(system())
+      const s = applyResult(
+        {
+          ...geared(
+            { 'pacto-destruccion': 1, 'pacto-sangre': 1, 'condena-voz': 2 },
+            { int: 4, pv: 20, 'pv-max': 20 },
+          ),
+          foesAtOnce: true,
+        },
+        { effects: { 'present.kuyu': 2 } },
+        {},
+        rules,
+      )
+      // Two Kuyu here, before any fight: the fire reaches them all.
+      const pv = (state: SessionState) =>
+        Object.fromEntries(
+          (state.present ?? []).map((p) => [p.character.id, p.character.values.pv!]),
+        )
+      const before = pv(s)
+      const fire = castSpell(s, 'purificacion-flamigera', `fire-${i}`)
+      const id = rolled(fire.entries, 'kal-arath/cast-roll')
+      if (id === 'success') {
+        burnt++
+        // Every Kuyu still standing has less; those gone fell to it.
+        for (const [who, left] of Object.entries(pv(fire.state)))
+          expect(left).toBeLessThan(before[who]!)
+      }
+      const flower = castSpell(
+        geared({ 'pacto-sangre': 1, 'condena-voz': 1 }, { int: 4 }),
+        'flor-carmesi',
+        `flower-${i}`,
+      )
+      if (rolled(flower.entries, 'kal-arath/cast-roll') === 'success') {
+        summoned++
+        const demon = flower.state.present!.find(
+          (p) => p.character.template?.id === 'demonio-sangre',
+        )!
+        expect(demon.character.conditions.convocado?.left).toBeGreaterThanOrEqual(1)
+        expect(demon.character.values.invocado).toBe(1)
+        // In a fight it takes its own turns against the foes; once over, it's gone.
+        const rules = partyOf(system())
+        let s = applyResult(
+          { ...flower.state, foesAtOnce: true },
+          { effects: { 'present.kuyu': 1 } },
+          {},
+          rules,
+        )
+        const opts = options(`demon-${i}`)
+        let done = stepTrip(opts, s, { type: 'action', id: 'fight' })
+        const lines = [...done.entries]
+        for (let turn = 0; turn < 80 && done.state.encounter; turn++) {
+          s = done.state
+          if (s.travel.waiting) done = stepTrip(opts, s, { type: 'resume' })
+          else {
+            const foe = s.present!.find((p) => p.character.template?.id === 'kuyu')?.character.id
+            done = foe
+              ? stepTrip(opts, s, { type: 'action', id: 'attack', with: { foe, weapon: 'none' } })
+              : stepTrip(opts, s, { type: 'resume' })
+          }
+          lines.push(...done.entries)
+        }
+        expect(rolled(lines, 'kal-arath/ally-hit')).toBeDefined()
+        expect(
+          done.state.present?.some((p) => p.character.template?.id === 'demonio-sangre'),
+        ).toBeFalsy()
+      }
+    }
+    expect(burnt).toBeGreaterThan(0)
+    expect(summoned).toBeGreaterThan(0)
   })
 
   it('stops travel in a spring storm but only halves it in an autumn one', () => {

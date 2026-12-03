@@ -336,16 +336,28 @@ export function partyItems(
 ): Record<string, unknown> {
   const all = [...(s.party?.items ?? []), ...(s.members ?? []).flatMap((m) => m.items ?? [])]
   const held = itemsFacts(undefined, { values: {}, items: all }).items
-  // One nobody has reads as its catalogue's entry: its tags and numbers (`nivel`), at 0.
+  return { ...unheld(rules), ...held }
+}
+
+/** The system's items as nobody holds them, made once for each list of ids. */
+const unheldCache = new WeakMap<string[], Record<string, unknown>>()
+
+/** Each item of the catalogues read as its entry: its tags and numbers (`nivel`), at 0. */
+function unheld(rules: PartyRules): Record<string, unknown> {
+  const ids = rules.itemIds
+  if (!ids) return {}
+  const known = unheldCache.get(ids)
+  if (known) return known
   const none = Object.fromEntries(
-    (rules.itemIds ?? []).map((id) => {
+    ids.map((id) => {
       const entry = rules.items?.(id)?.item
       const facts: Record<string, unknown> = entry ? { ...entryFacts(id, entry) } : { tags: [] }
       delete facts.fields
       return [id, { ...facts, count: 0, unknown: 0, known: 0 }]
     }),
   )
-  return { ...none, ...held }
+  unheldCache.set(ids, none)
+  return none
 }
 
 /**
