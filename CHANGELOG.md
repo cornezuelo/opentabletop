@@ -4,6 +4,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+## [0.90.0] - 2026-12-03
+
 ### Apps
 
 - **Map with your fingers**: a finger on a token drags it (the party too, walking there on a trip), as the mouse does; elsewhere it still drags the map.
