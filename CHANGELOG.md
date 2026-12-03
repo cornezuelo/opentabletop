@@ -4,6 +4,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+## [0.93.0] - 2026-12-04
+
 ### Apps
 
 - **Weather that doesn't reach everywhere**: a system's rules say where each weather slows the march (**Only when** / **Not when** in Packs' **Rules → Weather**, a condition on the place the party is in): a storm that stops travel outside need not stop a party underground.
