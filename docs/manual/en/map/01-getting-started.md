@@ -15,7 +15,7 @@ A browser with no maps yet greets you over an empty map: **New map**, **Import f
 
 In a narrow window (under 1100 px) the side panel floats over the map, folded until a tool, a panel or a cell needs it; its tab folds it away. On a phone the map takes the whole width, the tools are a row under it (it scrolls sideways), and the panel is a sheet under them: **▴** gives it most of the window, and **⋯** in the top bar holds the map's actions. The help slides up from the bottom, closed with **✕**.
 
-**With your fingers**: two fingers pinch to zoom and drag the map. One finger drags the map with **Select**, in **Play**, and with the tools that put something where you touch (tokens, icons, text, connections), which act on a tap; with the tools that paint (terrain, regions, factions, paths and rivers, walls), one finger paints, as the mouse does, and two move the map.
+**With your fingers**: two fingers pinch to zoom and drag the map. One finger drags the map with **Select**, in **Play**, and with the tools that put something where you touch (tokens, icons, text, connections), which act on a tap. A finger on a token drags the token instead (the party too, in **Play**: it walks there on a trip), with **Select** on the token itself, with **Tokens** and in **Play** anywhere on its cell; with the tools that paint (terrain, regions, factions, paths and rivers, walls), one finger paints, as the mouse does, and two move the map.
 
 Every tool has a key: hover a toolbar button to see it, or press <kbd>?</kbd> for all of them ([Keyboard shortcuts](11-shortcuts.md)). A tool with keys of its own (Terrain, Roads and rivers, Icons…) lists them at the foot of its panel, under **Keys of …**: a click unfolds them.
 

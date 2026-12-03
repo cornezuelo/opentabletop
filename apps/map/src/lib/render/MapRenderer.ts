@@ -83,7 +83,7 @@ import {
 import { editor } from '../store/editor.svelte'
 import { getSystem } from '../play/systems'
 import { drawnTokens, isCopy, partyElsewhere, toldParty } from '../play/present'
-import { currentTool, pathVertexPoint, type PointerInfo, type Tool } from '../tools/tools'
+import { currentTool, grabsToken, pathVertexPoint, type PointerInfo, type Tool } from '../tools/tools'
 
 /** Each side of a ragged cell is cut in this many pieces (walls follow the same points). */
 const RAGGED_STEPS = 5
@@ -2493,7 +2493,8 @@ export class MapRenderer {
 
     // Fingers (docs/mobile.md): two pinch to zoom and drag the map; one, with a tool that acts
     // where it's pressed (select, play, tokens, icons, text, connections), drags the map and acts
-    // only on a tap (let go where it touched); with a tool that paints, it paints, as a mouse does.
+    // only on a tap (let go where it touched), and drags a token it's pressed on; with a tool that
+    // paints, it paints, as a mouse does.
     const touches = new Map<number, Point>()
     let tap: { e: PointerEvent; at: Point } | null = null
     let pinch: { distance: number; middle: Point } | null = null
@@ -2514,6 +2515,8 @@ export class MapRenderer {
       }
       if (touches.size > 2) return true
       if (!TAP_TOOLS.has(editor.tool)) return false
+      // On a token: the finger drags it (the party too), as the mouse does; a tap still acts.
+      if (grabsToken(editor.tool, this.cellAt(e), this.pointerInfo(e).world)) return false
       tap = { e, at: this.screenPoint(e) }
       this.panFrom = tap.at
       return true

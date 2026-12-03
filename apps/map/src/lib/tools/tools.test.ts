@@ -4,7 +4,7 @@ import { createMap, mapWalls, mapWorld } from '@open-tabletop/map'
 import { createTravelEngine, initialTravelState } from '@open-tabletop/travel-engine'
 import { coreSystem } from '../../../../../packages/session/src/core.testing'
 import { editor } from '../store/editor.svelte'
-import { currentTool, type PointerInfo } from './tools'
+import { currentTool, grabsToken, type PointerInfo } from './tools'
 import { setNameHitTest, setTokenHitTest } from '../render/hitTest'
 
 const press = (more: Partial<PointerInfo> = {}): PointerInfo => ({
@@ -387,5 +387,28 @@ describe('Edit and Play', () => {
     expect(editor.mode).toBe('edit')
     editor.switchMode('edit')
     expect(editor.tool).toBe('token')
+  })
+})
+
+describe('a finger on a token', () => {
+  it('grabs it to drag: Select on the token, the token tool and Play anywhere on its hex', () => {
+    const map = createMap()
+    map.tokens = [{ id: 'hero', name: 'Hero', kind: 'party', hex: '2,3', iconId: '' }] as never
+    editor.load(map)
+    const on = cellCenter({ col: 2, row: 3 }, map.grid, map.grid.hexSize)
+    setTokenHitTest(() => null)
+    // Beside the token, on its hex: Select drags the map, the token tool and Play the token.
+    expect(grabsToken('select', { col: 2, row: 3 }, on)).toBe(false)
+    expect(grabsToken('token', { col: 2, row: 3 }, on)).toBe(true)
+    expect(grabsToken('play', { col: 2, row: 3 }, on)).toBe(true)
+    // On another hex, nothing; tools that don't move tokens, nothing.
+    expect(grabsToken('play', { col: 4, row: 4 }, on)).toBe(false)
+    expect(grabsToken('icon', { col: 2, row: 3 }, on)).toBe(false)
+    setTokenHitTest(() => 'hero')
+    expect(grabsToken('select', { col: 2, row: 3 }, on)).toBe(true)
+    // A locked layer grabs nothing: the finger drags the map.
+    editor.setLayer('tokens', { locked: true })
+    expect(grabsToken('play', { col: 2, row: 3 }, on)).toBe(false)
+    setTokenHitTest(() => null)
   })
 })

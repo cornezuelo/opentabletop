@@ -285,6 +285,20 @@ function nearestTokenIn(cell: Offset, world: Point): string | null {
   return best?.id ?? null
 }
 
+/**
+ * Whether a press of the current tool there grabs a token to drag (a finger on the map: on a
+ * token it drags the token, as the mouse does, elsewhere the map). Select grabs it on the token
+ * itself; the token tool and Play anywhere on its hex. A locked layer grabs nothing.
+ */
+export function grabsToken(tool: string, cell: Offset, world: Point): boolean {
+  if (editor.isLocked('tokens')) return false
+  if (tool === 'select') return !!hitTestToken(world)
+  if (tool !== 'token' && tool !== 'play') return false
+  return (
+    !!hitTestToken(world) || (inBounds(cell, editor.map.grid) && !!nearestTokenIn(cell, world))
+  )
+}
+
 const tokenTool = new TokenTool(true)
 const tokenDragger = new TokenTool(false)
 const playDragger = new TokenTool(false, true)
