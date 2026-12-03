@@ -1,7 +1,7 @@
 import { type SessionState } from '@open-tabletop/session'
 import type { Calendar } from '@open-tabletop/time'
 import { ask, vocabulary } from '@open-tabletop/ui-kit'
-import { durationText } from './journal'
+import { durationText } from '@open-tabletop/ui-kit'
 
 /**
  * Whether the campaign's clock went on without the trip: asked before its next step, unless

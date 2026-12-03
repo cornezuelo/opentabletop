@@ -10,10 +10,12 @@ import {
   boundsOf,
   countOf,
   itemsFacts,
+  entryFacts,
   lapseConditions,
   type CharacterEvent,
   type CharacterState,
   type ItemLookup,
+  type LapseUnit,
   type Sheet,
 } from '@open-tabletop/character-engine'
 import {
@@ -334,8 +336,14 @@ export function partyItems(
 ): Record<string, unknown> {
   const all = [...(s.party?.items ?? []), ...(s.members ?? []).flatMap((m) => m.items ?? [])]
   const held = itemsFacts(undefined, { values: {}, items: all }).items
+  // One nobody has reads as its catalogue's entry: its tags and numbers (`nivel`), at 0.
   const none = Object.fromEntries(
-    (rules.itemIds ?? []).map((id) => [id, { count: 0, unknown: 0, known: 0, tags: [] }]),
+    (rules.itemIds ?? []).map((id) => {
+      const entry = rules.items?.(id)?.item
+      const facts: Record<string, unknown> = entry ? { ...entryFacts(id, entry) } : { tags: [] }
+      delete facts.fields
+      return [id, { ...facts, count: 0, unknown: 0, known: 0 }]
+    }),
   )
   return { ...none, ...held }
 }
@@ -399,19 +407,21 @@ export function keptNumbers(
 /**
  * Conditions given for a while counted down (in place), as a fight goes: a new round's
  * (`rounds`, everyone in it), one's own turn (`turns`, only `who`), or the fight over (`end`,
- * everyone); or a place entered (`places`). The party's, its members' and (but for places,
+ * everyone); or a place entered (`places`), or the trip's time passing (`minutes`). The party's, its members' and (but for places,
  * which they don't travel) those present here.
  */
 export function lapseStates(
   s: PartyTarget,
   rules: PartyRules,
-  unit: 'rounds' | 'turns' | 'places' | 'end',
+  unit: LapseUnit,
   who?: string,
+  /** How many pass at once: the minutes of the trip's time gone by. */
+  by = 1,
 ): CharacterEvent[] {
   const events: CharacterEvent[] = []
   const lapse = (sheet: Sheet | undefined, c: CharacterState) => {
     if (!sheet || (who !== undefined && c.id !== who)) return c
-    const done = lapseConditions(sheet, c, unit)
+    const done = lapseConditions(sheet, c, unit, by)
     events.push(...done.events)
     return done.state
   }

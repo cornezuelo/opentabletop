@@ -1183,7 +1183,7 @@ actions:
   # it's spent: one action for whatever the Marches give to drink.
   drink:
     name: Drink it
-    description: 'An item’s Use (the hedge-witches’ cordial): whoever holds the flask drinks it. The Company’s fatigue is gone; but one flask in six has turned, and wearies it (+1) instead.'
+    description: 'An item’s Use (the hedge-witches’ cordial): whoever holds the flask drinks it. The Company’s fatigue is gone, and the drinker has +1 Survival for four hours; but one flask in six has turned, and wearies it (+1) instead.'
     needs: { acting: { exists: true } }
     do:
       - { when: { 'acting.items[params.item].id': cordial }, roll: table.cordial }

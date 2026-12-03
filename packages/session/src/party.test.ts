@@ -216,9 +216,10 @@ describe('the party is its members', () => {
     const { session } = startTrip({ system: band, location: 'a' })
     expect(session.stats).toMatchObject({ navigation: 0, mouths: 0 })
     expect(session.members).toBeUndefined()
-    // Every item of the system's catalogues is there, at 0 while nobody has it.
+    // Every item of the system's catalogues is there, at 0 while nobody has it, with its
+    // catalogue's tags and numbers.
     expect(tripFacts({ system: band, world }, session)).toMatchObject({
-      party: { items: { ration: { count: 0 } } },
+      party: { items: { ration: { count: 0, id: 'ration', tags: ['food'] } } },
     })
     // What it gains is its own sheet's.
     const s = applyResult(session, { effects: { 'party.items.ration': 3 } }, {}, party)

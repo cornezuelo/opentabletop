@@ -5,6 +5,7 @@
     type CharacterState,
     type Sheet,
   } from '@open-tabletop/character-engine'
+  import { durationText } from '@open-tabletop/ui-kit'
   import { characterValueView } from './display'
   import { translator } from './i18n'
   import { idName, sheetText } from './texts'
@@ -66,7 +67,10 @@
     Object.entries(character.conditions).map(([id, held]) => ({
       id,
       name: sheetText(sheet?.conditions[id]?.name, locale) ?? idName(id),
-      left: held.left,
+      left:
+        held.left !== undefined && sheet?.conditions[id]?.lasts === 'minutes'
+          ? durationText(held.left)
+          : held.left,
     })),
   )
 </script>

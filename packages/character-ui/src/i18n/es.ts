@@ -45,6 +45,8 @@ export const es: Messages<typeof en> = {
   lastsUnit: { rounds: 'rondas', turns: 'sus propios turnos' },
   lastsPlaces:
     'Se da por un número de lugares: se descuenta uno al entrar el grupo en cada lugar, y se va al no quedar ninguno, haya combate o no. Lo que queda se lee como {key}.',
+  lastsMinutes:
+    'Se da por unos minutos del tiempo del viaje: se descuentan según pasa el tiempo (marchando, descansando, esperando), no por las rondas de un combate, y se va al no quedar ninguno. Lo que queda se lee como {key}.',
   left: 'quedan {n}',
   min: 'Como mínimo {min}.',
   max: 'Como máximo {max}.',

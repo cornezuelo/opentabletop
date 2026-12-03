@@ -15,6 +15,7 @@
     type Sheet,
   } from '@open-tabletop/character-engine'
   import {
+    durationText,
     ImageSlot,
     InfoTip,
     SuggestInput,
@@ -198,6 +199,9 @@
       .filter(Boolean)
       .join('\n\n')
   }
+  /** What's left of a condition given for a while: a time when it lasts minutes. */
+  const leftText = (id: string, left: number) =>
+    sheet.conditions[id]?.lasts === 'minutes' ? durationText(left) : left
   function conditionHelp(id: string): string {
     const def = sheet.conditions[id]
     return [
@@ -208,7 +212,9 @@
       def.lasts &&
         (def.lasts === 'places'
           ? t('lastsPlaces', { key: `\`${where}.left.${id}\`` })
-          : t('lasts', { unit: t(`lastsUnit.${def.lasts}`), key: `\`${where}.left.${id}\`` })),
+          : def.lasts === 'minutes'
+            ? t('lastsMinutes', { key: `\`${where}.left.${id}\`` })
+            : t('lasts', { unit: t(`lastsUnit.${def.lasts}`), key: `\`${where}.left.${id}\`` })),
       t('readAs', { keys: `\`${where}.conditions: ${id}\`` }),
     ]
       .filter(Boolean)
@@ -345,7 +351,9 @@
                   /></span
                 >
                 {#if character.conditions[id]?.left !== undefined}
-                  <small class="left">{t('left', { n: character.conditions[id].left })}</small>
+                  <small class="left"
+                    >{t('left', { n: leftText(id, character.conditions[id].left!) })}</small
+                  >
                 {/if}
               </label>
             {/each}

@@ -43,7 +43,6 @@
   import { formatClock } from '@open-tabletop/time'
   import {
     changesText,
-    durationText,
     entryClock,
     entryText,
     eventName,
@@ -80,6 +79,7 @@
     confirmAction,
     DiceThrow,
     downloadText,
+    durationText,
     fileNameOf,
     portal,
     DICE_ROLLS,

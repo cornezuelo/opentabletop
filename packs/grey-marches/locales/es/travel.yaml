@@ -301,7 +301,7 @@ travel-rules/default:
       description: 'Al abrir un cofre: lo que guardaba, tirado (_En el cofre_).'
     drink:
       name: Bebérselo
-      description: 'El Usar de un objeto (el cordial de las brujas): quien lleva el frasco se lo bebe. Se va la fatiga de la Compañía; pero uno de cada seis frascos se ha echado a perder, y la cansa (+1) en vez de eso.'
+      description: 'El Usar de un objeto (el cordial de las brujas): quien lleva el frasco se lo bebe. Se va la fatiga de la Compañía, y quien lo bebe tiene +1 a Supervivencia durante cuatro horas; pero uno de cada seis frascos se ha echado a perder, y la cansa (+1) en vez de eso.'
     taste:
       name: Probar un frasco
       description: 'Para un compañero con un frasco tapado que nadie conoce: diez minutos y un sorbo con cuidado. 2d6 y su Supervivencia, 8 o más: se sabe qué es.'

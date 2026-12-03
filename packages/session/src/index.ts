@@ -1259,6 +1259,17 @@ export function createSession(options: {
       /** A pause the player chose to skip: the journal says it, and the trip goes on. */
       const skipped = (time: number, data: Record<string, unknown>) =>
         add(s, entries, { source: 'travel', code: 'PAUSE_SKIPPED', time, data })
+      /** The trip's time counted down until `lapsedTo`: what lasts some minutes. */
+      let lapsedTo = s.travel.time
+      const catchUp = (time: number | undefined) => {
+        if (time === undefined || !(time > lapsedTo)) return
+        const gone = lapseStates(s, party, 'minutes', undefined, time - lapsedTo)
+        lapsedTo = time
+        if (gone.length) {
+          told(s, entries, gone, time)
+          settle()
+        }
+      }
       /**
        * Resolves a check in the travel engine: the moment's next checks are decided then,
        * seeing what it set (today's weather, values…), and come after it in the same step.
@@ -1298,6 +1309,8 @@ export function createSession(options: {
           result.events.flatMap((e) => (e.type === 'LIMIT_REACHED' ? [e.path] : [])),
         )
         for (const event of result.events) {
+          // What lasts some minutes counts them down as the trip's time reaches each event.
+          catchUp('time' in event ? event.time : undefined)
           journalEvent(s, entries, event)
           // A choice listed from what the host knows, read again now the steps before it are
           // applied (the acting one's new level).
@@ -1842,6 +1855,8 @@ export function createSession(options: {
         if (!next) break
         act = next
       }
+      // Time the step passed after its last event (a wait, a march) counted down too.
+      catchUp(s.travel.time)
       // A reaction for a member waiting for the player keeps them acting until it's done.
       if (actingBefore && (s.travel.waiting || s.travel.moving?.held)) {
         s.reactingFor = { ...actingBefore }

@@ -49,6 +49,7 @@ const raw = {
     dazed: { name: 'Dazed', lasts: 'rounds' },
     braced: { name: 'Braced', lasts: 'turns' },
     hidden: { name: 'Hidden', lasts: 'places' },
+    steady: { name: 'Steady', lasts: 'minutes' },
   },
   relations: {
     bond: { name: 'Bond', value: { min: 0, max: 10 } },
@@ -351,6 +352,12 @@ describe('characters', () => {
       braced: {},
       hidden: { left: 2 },
     })
+    // One counted in the trip's minutes outlasts the fight too, and passes by as many at once.
+    c = change(over.state, { 'conditions.steady': 60 }).state
+    expect(lapseConditions(sheet!, c, 'end').state.conditions.steady).toEqual({ left: 60 })
+    const later = lapseConditions(sheet!, c, 'minutes', 45).state
+    expect(later.conditions.steady).toEqual({ left: 15 })
+    expect(lapseConditions(sheet!, later, 'minutes', 20).state.conditions.steady).toBeUndefined()
     // One that holds by itself isn't given for a while.
     expect(
       parseSheet({ ...raw, conditions: { odd: { when: { wits: 1 }, lasts: 'rounds' } } }).errors,

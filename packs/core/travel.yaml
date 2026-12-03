@@ -291,10 +291,17 @@ actions:
   # button of its own. Drunk unknown, it's known first.
   drink:
     name: Drink it
-    description: 'An item’s Use (the healing draught): whoever holds the potion drinks it, and gets 2 health back.'
+    description: 'An item’s Use (the healing draught): whoever holds the potion drinks it, gets 2 health back and is steadied (+1 guard) for an hour.'
     do:
-      - { effects: { acting.values.health: 2, 'acting.items[params.item]': -1 } }
-      - { id: drunk, say: '{{acting.name}} drinks it: 2 health back.' }
+      - {
+          effects:
+            {
+              acting.values.health: 2,
+              acting.conditions.steadied: 60,
+              'acting.items[params.item]': -1,
+            },
+        }
+      - { id: drunk, say: '{{acting.name}} drinks it: 2 health back, and steadied for an hour.' }
   # After a rest, for each member (`for: party.members`), each acting in turn: whoever still
   # stands gets 1 health back.
   mend:

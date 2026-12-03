@@ -411,7 +411,7 @@
           label: t('sheet.lasts'),
           help: t('sheet.lastsHelp'),
           type: 'select',
-          choices: ['rounds', 'turns', 'places'],
+          choices: ['rounds', 'turns', 'places', 'minutes'],
           off: (row) => row.when !== undefined,
         },
         {

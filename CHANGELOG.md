@@ -8,8 +8,12 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 - **Choosing as a character is made**: a sheet may have a new character choose among a catalogue's entries (a weapon, two things of a kit): Characters' **New character** lists them, with what each is, and waits until each choice is made; what's chosen is in its items. A character made on a trip or a token gets what the sheet gives by default. Packs' **Sheet** edits them under **Chosen as it's made**.
 
+- **Conditions that last some time of the journey**: a sheet's condition may last minutes of the trip's time (`lasts: minutes`), counted down as the party marches, rests or waits, fight or not; the character's card shows the time left (_1 h 15 left_). Packs' sheet form offers it.
+- **Packs**: a table or condition reads an item of the system's catalogues that nobody holds with its catalogue's tags and numbers (`party.items[params.spell].level`).
+
 ### Packs
 
+- **The Grey Marches**: the hedge-witches' cordial also leaves whoever drinks it _Heartened_, +1 Survival for four hours. **Core**: the healing draught leaves them _Steadied_, +1 guard for an hour.
 - **The Grey Marches**: a new companion chooses two of a rope, a torch and a backpack (a rope and a torch when made on a trip). **Core**: a rope or a torch.
 - **The Grey Marches**: as a companion rises, only the skills not at their top yet are offered; with one left, it's taken without asking.
 

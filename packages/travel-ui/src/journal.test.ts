@@ -4,11 +4,11 @@ import { entryLevel, travelSystems, type JournalEntry } from '@open-tabletop/ses
 import { corePack, coreSystem, greyMarchesPack } from '../../session/src/core.testing'
 import { defaultCalendar } from '@open-tabletop/time'
 import { describe, expect, it } from 'vitest'
+import { durationText } from '@open-tabletop/ui-kit'
 import { translator } from './i18n'
 import {
   failedText,
   actionNothingOf,
-  durationText,
   entryText,
   filterJournal,
   journalByDay,

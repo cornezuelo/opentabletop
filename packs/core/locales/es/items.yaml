@@ -20,6 +20,6 @@ items/gear:
       }
     draught:
       name: Poción curativa
-      description: Al beberla, 2 de salud.
+      description: Al beberla, 2 de salud y +1 a la guardia durante una hora.
       unknown: { name: Una poción extraña, description: ¿Quién sabe qué hace? Bébela y verás. }
     tough: { name: Duro, description: Más recio que la mayoría; un punto más de salud máxima. }

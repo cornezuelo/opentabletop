@@ -51,6 +51,8 @@ export const en = {
   lastsUnit: { rounds: 'rounds', turns: 'its own turns' },
   lastsPlaces:
     'Given for a number of places: counted down as the party enters each, gone at none, fight or not. What’s left is read as {key}.',
+  lastsMinutes:
+    'Given for some minutes of the trip’s time: counted down as time passes (marching, resting, waiting), not by a fight’s rounds, gone at none. What’s left is read as {key}.',
   left: '{n} left',
   less: 'Less {name}',
   more: 'More {name}',

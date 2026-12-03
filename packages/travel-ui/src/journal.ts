@@ -24,7 +24,7 @@ import {
   type Unavailable,
 } from '@open-tabletop/travel-engine'
 import { defaultCalendar, formatClock, type Calendar } from '@open-tabletop/time'
-import { againstLine } from '@open-tabletop/ui-kit'
+import { againstLine, durationText } from '@open-tabletop/ui-kit'
 import { idText, type Translate, type TravelUiKey } from './i18n'
 
 /** What turns journal entries into text: the host names hexes and Oracle definitions. */
@@ -89,15 +89,6 @@ const firstText = (text: unknown): string =>
 /** Whether an effect's path is about characters, or the world (factions, clocks): named apart. */
 const isMemberPath = (path: string) =>
   MEMBER_PATH.test(path) || /^(factions\.[^.]+|world\.clocks)\./.test(path)
-
-/** Minutes as "3 h", "1 h 30" or "45 min". */
-export function durationText(minutes: number): string {
-  const whole = Math.round(minutes)
-  const h = Math.floor(whole / 60)
-  const m = whole % 60
-  if (!h) return `${m} min`
-  return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`
-}
 
 /** One pair of a condition that stopped something, as the engine tells it. */
 interface FailedPair {

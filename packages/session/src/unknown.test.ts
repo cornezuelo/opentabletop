@@ -99,10 +99,14 @@ describe('items held unknown, and used', () => {
     })
     expect(drunk.entries.map((e) => e.data?.path)).toContain('characters.kael.items.draught')
     expect(drunk.entries.find((e) => e.code === 'SAID')?.data?.text).toMatchObject({
-      en: 'Kael drinks it: 2 health back.',
+      en: 'Kael drinks it: 2 health back, and steadied for an hour.',
     })
     s = drunk.state
     expect(s.members![0].values.health).toBe(3)
+    // Steadied for an hour of the trip (`lasts: minutes`): +1 guard while it lasts.
+    expect(s.members![0].conditions.steadied).toMatchObject({ left: 60 })
+    const later = stepTrip(options, s, { type: 'wait', until: s.travel.time + 61 }).state
+    expect(later.members![0].conditions.steadied).toBeUndefined()
     expect(held(s, 'kael').filter(([id]) => id === 'draught')).toEqual([])
     // The step begins with the line that said what it was.
     expect(s.lastStep).toBe(Number(drunk.entries[0].id.slice(1)))
@@ -151,7 +155,13 @@ describe('items held unknown, and used', () => {
     const drunk = stepTrip(options, s, { type: 'use', who: 'kael', item: key })
     expect(drunk.entries.map((e) => e.code)).not.toContain('ITEM_IDENTIFIED')
     const cordial = effectsOf(drunk.entries.find((e) => e.data?.event === 'table.cordial')!)
-    expect([{ 'party.stats.fatigue': 1 }, { 'party.stats.fatigue': '=0' }]).toContainEqual(cordial)
+    expect([
+      { 'party.stats.fatigue': 1 },
+      { 'party.stats.fatigue': '=0', 'acting.conditions.heartened': 240 },
+    ]).toContainEqual(cordial)
+    // A good one: heartened for four hours of the trip, +1 Survival meanwhile.
+    if (cordial['acting.conditions.heartened'])
+      expect(drunk.state.members![0].conditions.heartened).toMatchObject({ left: 240 })
     expect(drunk.state.party!.values.fatigue).toBe(cordial['party.stats.fatigue'] === 1 ? 4 : 0)
     expect(held(drunk.state, 'kael').filter(([id]) => id === 'cordial')).toEqual([])
   })

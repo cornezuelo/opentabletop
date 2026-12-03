@@ -124,10 +124,10 @@ travel-rules/default:
           say: 'Y una poción extraña.'
     drink:
       name: Bebérsela
-      description: 'El Usar de un objeto (la poción curativa): quien lleva la poción se la bebe, y recupera 2 de salud.'
+      description: 'El Usar de un objeto (la poción curativa): quien lleva la poción se la bebe, recupera 2 de salud y queda entonado (+1 a la guardia) durante una hora.'
       do:
         drunk:
-          say: '{{acting.name}} se la bebe: 2 de salud.'
+          say: '{{acting.name}} se la bebe: 2 de salud, y entonado durante una hora.'
     search:
       name: Registrar al caído
       description: 'Cuando cae un enemigo: lo que llevaba, tirado.'

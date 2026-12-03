@@ -11,10 +11,10 @@ import {
   type RolledNode,
   type SessionState,
 } from '@open-tabletop/session'
+import { durationText } from '@open-tabletop/ui-kit'
 import { idText } from './i18n'
 import {
   changeParts,
-  durationText,
   entryText,
   eventName,
   filterJournal,

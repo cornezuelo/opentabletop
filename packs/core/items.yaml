@@ -30,7 +30,7 @@ items:
   # until it's drunk; its Use takes the rules' Drink it (`use:`), and it's known first.
   draught:
     name: Healing draught
-    description: Drunk, 2 health back.
+    description: Drunk, 2 health back and +1 guard for an hour.
     unknown: { name: A strange potion, description: Who knows what it does? Drink it and see. }
     use: actions.drink
     tags: [potion]

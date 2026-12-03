@@ -20,7 +20,7 @@ const PACK = [
 kind: sheet
 id: companion
 values: { survival: { default: 1 } }
-conditions: { wary: { lasts: places }, dazed: { lasts: rounds } }
+conditions: { wary: { lasts: places }, dazed: { lasts: rounds }, heartened: { lasts: minutes } }
 ---
 kind: sheet
 id: company
@@ -54,6 +54,7 @@ actions:
   flee: { do: [{ effects: { party.conditions.routed: true } }] }
   scout:
     do: [{ effects: { party.conditions.scouted: 2, party.members.conditions.wary: 1, party.members.conditions.dazed: 3 } }]
+  toast: { do: [{ effects: { party.members.conditions.heartened: 90 } }, { time: 30 }] }
 checks: [{ event: GLOOM, at: '07:00' }]
 values: { lost: { blocks: [travel.move] } }
 ---
@@ -212,5 +213,36 @@ describe('conditions that last a number of places', () => {
     s = toC.state
     expect(s.travel.location).toBe('c')
     expect(s.party?.conditions.scouted).toBeUndefined()
+  })
+
+  it('what lasts minutes is counted down as the trip’s time passes, gone when none are left', () => {
+    const { session } = startTrip({ system: band, location: 'a', time: 8 * 60 })
+    session.members = [newMember(partyOf(band), { id: 'kael' })]
+    refreshParty(session, partyOf(band))
+    // Given 90, then half an hour passes in the same action: 60 left.
+    let s = stepTrip({ system: band, world: line }, session, { type: 'action', id: 'toast' }).state
+    expect(s.members?.[0].conditions.heartened).toMatchObject({ left: 60 })
+    // An hour's rest spends the rest, and the journal says it's gone.
+    const rested = stepTrip({ system: band, world: line }, s, { type: 'action', id: 'rest' })
+    s = rested.state
+    expect(s.members?.[0].conditions.heartened).toBeUndefined()
+    expect(rested.entries).toContainEqual(
+      expect.objectContaining({
+        code: 'CHANGED',
+        data: { path: 'characters.kael.conditions.heartened', from: 1, to: 0 },
+      }),
+    )
+    // A wait counts too: given again, part of a march spends part of it.
+    s = applyResult(
+      s,
+      { effects: { 'characters.kael.conditions.heartened': 120 } },
+      {},
+      partyOf(band),
+    )
+    s = stepTrip({ system: band, world: line }, s, {
+      type: 'wait',
+      until: s.travel.time + 45,
+    }).state
+    expect(s.members?.[0].conditions.heartened).toMatchObject({ left: 75 })
   })
 })

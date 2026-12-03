@@ -209,7 +209,7 @@ const condition = z
      * (more given adds up); gone when none is left, or when the fight ends. `true` gives it
      * with no end.
      */
-    lasts: z.enum(['rounds', 'turns', 'places']).optional(),
+    lasts: z.enum(['rounds', 'turns', 'places', 'minutes']).optional(),
     /**
      * What it adds to the character's values while it has it (`adds: { dodge: -10 }`): read
      * so by tables, conditions and the card, within each value's bounds; the value itself
@@ -1354,25 +1354,30 @@ function settle(
   }
 }
 
+/** What conditions given for a while are counted down by (`lasts`), or a fight over (`end`). */
+export type LapseUnit = 'rounds' | 'turns' | 'places' | 'minutes' | 'end'
+
 /**
  * Conditions given for a while (`lasts`) counted down (a new round begins: `rounds`; the
- * character's own turn: `turns`; a place entered: `places`), each gone when none is left;
- * or those of a fight's rounds and turns all gone, the fight over (`end`). Those given with
- * no end stay.
+ * character's own turn: `turns`; a place entered: `places`; the trip's time passing:
+ * `minutes`, `by` of them), each gone when none is left; or those of a fight's rounds and
+ * turns all gone, the fight over (`end`). Those given with no end stay.
  */
 export function lapseConditions(
   sheet: Sheet,
   input: CharacterState,
-  unit: 'rounds' | 'turns' | 'places' | 'end',
+  unit: LapseUnit,
+  by = 1,
 ): { state: CharacterState; events: CharacterEvent[] } {
   const events: CharacterEvent[] = []
   let state = input
   for (const [id, c] of Object.entries(input.conditions)) {
     const lasts = sheet.conditions[id]?.lasts
     if (lasts === undefined || c.left === undefined) continue
-    if (unit === 'end' ? lasts === 'places' : unit !== lasts) continue
+    // A fight over ends what lasts its rounds and turns, not places nor the trip's time.
+    if (unit === 'end' ? lasts === 'places' || lasts === 'minutes' : unit !== lasts) continue
     if (state === input) state = structuredClone(input)
-    const left = unit === 'end' ? 0 : c.left - 1
+    const left = unit === 'end' ? 0 : c.left - by
     if (left > 0) state.conditions[id] = { ...c, left }
     else {
       delete state.conditions[id]

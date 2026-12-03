@@ -185,3 +185,4 @@ export {
   type DragHandleOptions,
   type DropTargetOptions,
 } from './dragDrop'
+export { durationText } from './duration'
