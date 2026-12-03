@@ -4,6 +4,8 @@
   /**
    * A list's filter by tags: the tags its entries have, as pills; choosing some keeps only
    * the entries that have every one chosen (`hasTags`). Nothing is shown when no entry has a tag.
+   * Many tags are folded to the first few (those chosen first) and a pill that shows the rest
+   * (`+N`), so they don't push the list far down (on a phone, a whole screen of them).
    */
   let {
     tags,
@@ -22,7 +24,19 @@
     onchange: (chosen: string[]) => void
   } = $props()
 
-  const shown = $derived([...new Set([...chosen, ...tags])].sort((a, b) => a.localeCompare(b)))
+  /** How many pills are shown while folded. */
+  const FOLDED = 12
+  let open = $state(false)
+  const all = $derived([...new Set([...chosen, ...tags])].sort((a, b) => a.localeCompare(b)))
+  const folds = $derived(all.length > FOLDED + 2)
+  const shown = $derived(
+    !folds || open
+      ? all
+      : [
+          ...chosen,
+          ...all.filter((t) => !chosen.includes(t)).slice(0, Math.max(0, FOLDED - chosen.length)),
+        ].sort((a, b) => a.localeCompare(b)),
+  )
   const toggle = (tag: string) =>
     onchange(chosen.includes(tag) ? chosen.filter((t) => t !== tag) : [...chosen, tag])
 </script>
@@ -37,6 +51,14 @@
         onclick={() => toggle(tag)}>{tag}</button
       >
     {/each}
+    {#if folds}
+      <button
+        class="pill more"
+        aria-expanded={open}
+        aria-label={label}
+        onclick={() => (open = !open)}>{open ? '−' : `+${all.length - shown.length}`}</button
+      >
+    {/if}
     {#if chosen.length}
       <button class="clear" use:tooltip={clear} aria-label={clear} onclick={() => onchange([])}
         >×</button
@@ -72,5 +94,20 @@
 
   .clear {
     border-color: transparent;
+  }
+
+  .more {
+    border-style: dashed;
+  }
+
+  /* Pills a finger can hit. */
+  @media (pointer: coarse) {
+    .pill,
+    .clear {
+      padding: 0 10px;
+      font-size: 13px;
+      line-height: 28px;
+      border-radius: 14px;
+    }
   }
 </style>

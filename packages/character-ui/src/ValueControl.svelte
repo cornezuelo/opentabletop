@@ -344,4 +344,28 @@
   .marks button:disabled {
     cursor: default;
   }
+
+  /* A finger's size on a touch screen: boxes, pips, the bar and its − and +; those only
+     drawn (a card at a glance) stay small. */
+  @media (pointer: coarse) {
+    .marks:has(button:enabled) {
+      gap: 6px;
+    }
+
+    .marks button:enabled {
+      width: 28px;
+      height: 28px;
+    }
+
+    .bar:not(.drawn) {
+      height: 28px;
+      border-radius: 14px;
+    }
+
+    .step {
+      min-width: 36px;
+      min-height: 36px;
+      font-size: 18px;
+    }
+  }
 </style>

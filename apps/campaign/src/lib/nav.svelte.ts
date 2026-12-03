@@ -1,4 +1,4 @@
-import { newSceneUrl, parseNewScene } from '@open-tabletop/ui-kit'
+import { newSceneUrl, parseNewScene, showView } from '@open-tabletop/ui-kit'
 
 /**
  * What the main area shows, mirrored in the URL hash so views can be linked (the other
@@ -65,9 +65,7 @@ export const nav = $state<{ view: View }>({ view: parseView(location.hash) })
 export function go(view: View, replace = false): void {
   nav.view = view
   const hash = formatView(view)
-  if (location.hash === hash) return
-  if (replace) history.replaceState(null, '', hash)
-  else history.pushState(null, '', hash)
+  showView(hash, replace)
 }
 
 window.addEventListener('popstate', () => {

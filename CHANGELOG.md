@@ -9,6 +9,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 - **Map with your fingers**: a finger on a token drags it (the party too, walking there on a trip), as the mouse does; elsewhere it still drags the map.
 - **Packs on a phone**: a form's fields one under another wherever two don't fit (on a phone or a narrow panel, in the Oracle's editors too); lists that are a table on a wide screen become folded cards, and tables read across (weather and land models, a calendar's months) scroll sideways inside their box; nothing in Packs is wider than the screen any more.
 - **Travel on a phone**: on a trip, what you play comes first (the day, the actions, the journal and the party), the way under it, once the way has more than one cell.
+- **Characters, Campaign and Notes on a phone**: tapping the entry already open in a list (in every app) shows it, instead of nothing; a character's boxes, dots, bars and an item's buttons a finger's size, an item's fields in one row; a long filter by tags folded to the first dozen and **+N**; a note read in one scroll, what links to it under the page; less room kept for scrollbars on a touch screen.
 
 ## [0.89.0] - 2026-12-03
 

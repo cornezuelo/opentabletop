@@ -284,10 +284,23 @@
     padding: 24px;
   }
 
+  /* Narrow (a phone): the page, then what links to it, in one scroll; the editor most of the
+     screen's height. */
   @media (width < 900px) {
     .body {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: max-content;
       overflow: auto;
+    }
+
+    main,
+    aside {
+      overflow: visible;
+    }
+
+    main.writing {
+      height: 70vh;
+      overflow: hidden;
     }
 
     aside {

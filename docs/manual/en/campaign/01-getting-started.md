@@ -24,7 +24,7 @@ Each app uses it: Campaign opens it; Map opens a map of it when it starts (the l
 - **Header**: the app switcher (nine dots: every app, Campaign first, your data's backups and exports, and links to the source code, to report a problem and to what's new), **Playing** ([above](#the-campaign-you-play-in)), the keyboard (**Keyboard shortcuts**, also the <kbd>?</kbd> key: every key of the app, those every app shares last), the gear (**Preferences**: language, notes app and whether dice tumble as they're rolled and are heard on the table, and who rolls the dice of trips and scenes, shared by every app) and **?** for this manual. The small tabs on the edges of the middle column (‹ ›) fold the campaigns list and the help column away, and bring them back.
 - **Campaigns** (left): **New campaign**, a search box and the campaigns this browser keeps, the last changed first, each with its system and, once its world clock goes, its date. Under the list, **Make or edit systems** opens the Packs app.
 - **The campaign** (center): the one chosen in the list, with its tabs.
-- **On a phone**: the list or the campaign, one at a time, chosen in the tabs at the bottom (**Campaigns**, **Campaign**); choosing one opens it. A tablet shows the list beside it, and the help (**?**, or a dotted label tapped) slides up from the bottom over them, closed with **✕**.
+- **On a phone**: the list or the campaign, one at a time, chosen in the tabs at the bottom (**Campaigns**, **Campaign**); choosing one opens it (the one open already too). A tablet shows the list beside it, and the help (**?**, or a dotted label tapped) slides up from the bottom over them, closed with **✕**.
 
 Labels underlined with dots have an explanation: click one and the help column opens on it.
 

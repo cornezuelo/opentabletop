@@ -597,7 +597,30 @@
   }
 
   .item-field {
+    flex: 0 1 6em;
     min-width: 5em;
+  }
+
+  .item > select {
+    flex: 1 1 7em;
+    min-width: 0;
+  }
+
+  .item > .icon {
+    align-self: center;
+  }
+
+  /* No pointing on a touch screen: an empty picture's slot always shows, faintly, so it can be
+     tapped; the buttons a finger's size. */
+  @media (pointer: coarse) {
+    .item-picture.empty {
+      opacity: 0.5;
+    }
+
+    .icon {
+      min-width: 36px;
+      min-height: 36px;
+    }
   }
 
   .empty {

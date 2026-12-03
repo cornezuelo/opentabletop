@@ -1,3 +1,4 @@
+import { showView } from '@open-tabletop/ui-kit'
 /**
  * What the main area shows, mirrored in the URL hash so views can be linked:
  * #/def/<pack>/<id>, #/pack/<folder>.
@@ -32,9 +33,7 @@ export const nav = $state<{ view: View }>({ view: parse(location.hash) })
 export function go(view: View, replace = false): void {
   nav.view = view
   const hash = format(view)
-  if (location.hash === hash) return
-  if (replace) history.replaceState(null, '', hash)
-  else history.pushState(null, '', hash)
+  showView(hash, replace)
 }
 
 window.addEventListener('popstate', () => {

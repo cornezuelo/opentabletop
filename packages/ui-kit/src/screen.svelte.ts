@@ -45,6 +45,21 @@ if (typeof history !== 'undefined' && !(history.pushState as { opened?: true }).
   history.pushState = pushState
 }
 
+/**
+ * Puts an app's view into the address (`#/…`), as every app's `go` does: pushed, so the
+ * browser's back returns to it, or put in place of the current one (`replace`). Opening again
+ * what's open already (a tap on the list's chosen entry) changes no address but still shows the
+ * view on a phone.
+ */
+export function showView(hash: string, replace = false): void {
+  if (location.hash === hash) {
+    if (!replace) window.dispatchEvent(new Event(OPENED))
+    return
+  }
+  if (replace) history.replaceState(null, '', hash)
+  else history.pushState(null, '', hash)
+}
+
 /** Whether the address names something open (the apps keep it in the hash). */
 const named = () => typeof location !== 'undefined' && location.hash.replace(/^#\/?/, '') !== ''
 

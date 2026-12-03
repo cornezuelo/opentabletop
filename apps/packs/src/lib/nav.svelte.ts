@@ -1,3 +1,4 @@
+import { showView } from '@open-tabletop/ui-kit'
 import { TABS } from './tabs'
 
 /**
@@ -90,9 +91,7 @@ export function go(view: View, replace = false): void {
   // What a pack holds is found in the Packs list.
   if (IN_PACKS.includes(view.name)) side.view = 'packs'
   const hash = format(view)
-  if (location.hash === hash) return
-  if (replace) history.replaceState(null, '', hash)
-  else history.pushState(null, '', hash)
+  showView(hash, replace)
 }
 
 window.addEventListener('popstate', () => {

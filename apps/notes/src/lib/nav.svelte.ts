@@ -1,3 +1,4 @@
+import { showView } from '@open-tabletop/ui-kit'
 import { pageHash } from '@open-tabletop/notes-ui'
 
 /**
@@ -51,9 +52,7 @@ export const nav = $state<{ view: View }>({
 export function go(view: View, replace = false): void {
   nav.view = view
   const hash = formatView(view)
-  if (location.hash === hash) return
-  if (replace) history.replaceState(null, '', hash)
-  else history.pushState(null, '', hash)
+  showView(hash, replace)
 }
 
 if (typeof window !== 'undefined') {

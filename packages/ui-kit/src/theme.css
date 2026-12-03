@@ -53,6 +53,13 @@
   scrollbar-color: var(--scroll-thumb) transparent;
 }
 
+/* A touch screen's scrollbars are thin and come and go: little room kept for them. */
+@media (pointer: coarse) {
+  :root {
+    --scroll-room: 4px;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 14px;
   height: 14px;
