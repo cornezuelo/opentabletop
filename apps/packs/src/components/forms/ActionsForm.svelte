@@ -571,6 +571,7 @@
             <StepCard
               {step}
               index={i}
+              list={`step-${id}`}
               count={steps(id).length}
               ctx={stepContext(id)}
               {disabled}

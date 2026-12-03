@@ -16,7 +16,15 @@
     type Place,
     type Sheet,
   } from '@open-tabletop/character-engine'
-  import { ImageSlot, InfoTip, Markdown, SuggestInput, tooltip } from '@open-tabletop/ui-kit'
+  import {
+    DragGrip,
+    dropTarget,
+    ImageSlot,
+    InfoTip,
+    Markdown,
+    SuggestInput,
+    tooltip,
+  } from '@open-tabletop/ui-kit'
   import { itemPicture } from './pictures'
   import { valueView } from './display'
   import { translator } from './i18n'
@@ -102,31 +110,18 @@
   /** The places an item may be moved to (where it is, and those with room for it). */
   const fitting = (item: ItemState) => places.filter((p) => takes(p, item))
 
+  /** Items are dropped only on the places of their own character's list. */
+  const uid = $props.id()
+  const dragList = `items-${uid}`
   /** The item being dragged, if any; a drop with Shift held moves only one of it. */
   let dragging = $state<ItemState>()
   /** The place a drag is over (`''`: in no place). */
   let dragOver = $state<string>()
-  const DRAG = 'application/x-opentabletop-item'
   const accepts = (place: Place | undefined, item: ItemState, one = false) =>
     place === undefined ? item.place !== undefined || one : takes(place, item, one ? 1 : item.count)
-  function startDrag(e: DragEvent, item: ItemState) {
-    dragging = item
-    e.dataTransfer?.setData(DRAG, item.key)
-    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
-  }
-  function overPlace(e: DragEvent, place: Place | undefined) {
-    if (!dragging || !e.dataTransfer?.types.includes(DRAG)) return
-    if (!accepts(place, dragging, e.shiftKey)) return
-    e.preventDefault()
-    e.dataTransfer.dropEffect = 'move'
-    dragOver = place?.id ?? ''
-  }
-  function dropOn(e: DragEvent, place: Place | undefined) {
-    const item = dragging
-    dragging = dragOver = undefined
-    if (!item || !accepts(place, item, e.shiftKey)) return
-    e.preventDefault()
-    const one = e.shiftKey && item.count > 1
+  /** An item dropped on a place (`undefined`: in no place); with Shift held, only one of it. */
+  function dropOn(item: ItemState, place: Place | undefined, shiftKey: boolean) {
+    const one = shiftKey && item.count > 1
     if (place?.id === item.place && !one) return
     onaction({
       type: 'moveItem',
@@ -243,9 +238,16 @@
       class:target={dragOver === (group.place?.id ?? '')}
       class:dimmed={dragging && !accepts(group.place, dragging)}
       aria-label={group.place ? placeName(group.place) : t('items.nowhere')}
-      ondragover={(e) => overPlace(e, group.place)}
-      ondragleave={() => (dragOver = undefined)}
-      ondrop={(e) => dropOn(e, group.place)}
+      use:dropTarget={{
+        list: dragList,
+        disabled,
+        accepts: ({ data, shiftKey }) => accepts(group.place, data as ItemState, shiftKey),
+        onover: (v) => {
+          if (v) dragOver = group.place?.id ?? ''
+          else if (dragOver === (group.place?.id ?? '')) dragOver = undefined
+        },
+        ondrop: ({ data, shiftKey }) => dropOn(data as ItemState, group.place, shiftKey),
+      }}
     >
       {#if group.place}
         {@const room = group.place.room}
@@ -311,16 +313,14 @@
         {:else}
           <div class="item" class:moving={dragging?.key === item.key} class:loose={item.loose}>
             {#if !disabled && (places.length || item.count > 1)}
-              <span
-                class="grip"
-                role="button"
-                tabindex="-1"
-                aria-label={t('items.drag')}
-                draggable="true"
-                ondragstart={(e) => startDrag(e, item)}
-                ondragend={() => (dragging = dragOver = undefined)}
-                use:tooltip={t('items.drag')}>⠿</span
-              >
+              <DragGrip
+                list={dragList}
+                data={item}
+                label={t('items.drag')}
+                ghost=".item"
+                onstart={() => (dragging = item)}
+                onend={() => (dragging = dragOver = undefined)}
+              />
             {/if}
             {@render picture(item)}
             <span class="item-name" class:unknown={item.unknown}
@@ -532,14 +532,6 @@
 
   .item.moving {
     opacity: 0.6;
-  }
-
-  .grip {
-    align-self: center;
-    padding: 0 2px;
-    color: var(--text-muted);
-    cursor: grab;
-    user-select: none;
   }
 
   .item {

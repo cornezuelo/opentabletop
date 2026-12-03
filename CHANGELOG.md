@@ -4,6 +4,10 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **Dragging with a finger**: a character's items between their places, and Packs' cards whose order matters (checks, actions and their steps, factions, ways of travelling…) and ordered tags, move by their handle ⠿ with a finger as with the mouse: a copy follows the finger, the list scrolls by itself near its edges, and the places an item doesn't fit are dimmed. On a touch screen the handle is a finger's size.
+
 ## [0.90.1] - 2026-12-03
 
 ### Fixes

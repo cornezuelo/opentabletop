@@ -176,3 +176,12 @@ export {
   setDefinitionPicture,
 } from './definitionPictures.svelte'
 export { downloadBytes, downloadText, fileNameOf } from './download'
+export { default as DragGrip } from './DragGrip.svelte'
+export { edgeScroll, isDrag, moveEntry } from './drag'
+export {
+  dragHandle,
+  dropTarget,
+  type DragInfo,
+  type DragHandleOptions,
+  type DropTargetOptions,
+} from './dragDrop'

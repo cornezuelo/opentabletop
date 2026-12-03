@@ -18,7 +18,7 @@
 
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { tooltip } from '@open-tabletop/ui-kit'
+  import { DragGrip, dropTarget, tooltip } from '@open-tabletop/ui-kit'
   import { translator } from './i18n'
 
   /**
@@ -52,48 +52,29 @@
 
   const t = translator(() => locale)
 
-  const DRAG = $derived(`application/x-opentabletop-${order?.list ?? 'card'}`)
   /** Another card of the list dragged over this one. */
   let over = $state(false)
-  function dragStart(e: DragEvent) {
-    if (!order) return
-    e.dataTransfer?.setData(DRAG, String(order.index))
-    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
-  }
-  function dragOver(e: DragEvent) {
-    if (!order || disabled || !e.dataTransfer?.types.includes(DRAG)) return
-    e.preventDefault()
-    e.dataTransfer.dropEffect = 'move'
-    over = true
-  }
-  function drop(e: DragEvent) {
-    over = false
-    if (!order || disabled || !e.dataTransfer?.types.includes(DRAG)) return
-    const from = Number(e.dataTransfer.getData(DRAG))
-    if (!Number.isInteger(from)) return
-    e.preventDefault()
-    if (from !== order.index) order.ondrop(from)
-  }
 </script>
 
 <div
   class="head"
   class:over
   role="group"
-  ondragover={dragOver}
-  ondragleave={() => (over = false)}
-  ondrop={drop}
+  use:dropTarget={{
+    list: `card-${order?.list ?? ''}`,
+    disabled: !order || disabled,
+    accepts: ({ data }) => data !== order?.index,
+    onover: (v) => (over = v),
+    ondrop: ({ data }) => order?.ondrop(data as number),
+  }}
 >
   {#if order && !disabled}
-    <span
-      class="grip"
-      role="button"
-      tabindex="-1"
-      aria-label={t('cards.drag')}
-      draggable="true"
-      ondragstart={dragStart}
-      use:tooltip={t('cards.drag')}>⠿</span
-    >
+    <DragGrip
+      list={`card-${order.list}`}
+      data={order.index}
+      label={t('cards.drag')}
+      ghost=".head"
+    />
   {/if}
   <button
     class="title"
@@ -136,13 +117,6 @@
 
   .head.over {
     box-shadow: 0 -2px 0 var(--accent);
-  }
-
-  .grip {
-    padding: 0 2px;
-    color: var(--text-muted);
-    cursor: grab;
-    user-select: none;
   }
 
   .title {

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { moveEntry } from './drag'
+  import { dragHandle, dropTarget } from './dragDrop'
   import { addTags, tagChoices, type TagSeparator } from './tags'
 
   /**
@@ -35,17 +37,11 @@
     onchange: (items: string[]) => void
   } = $props()
 
-  /** The pill being dragged, and the one it's over. */
+  /** The pill being dragged, and the one it's over; pills move only within this list. */
   let dragged = $state<number | null>(null)
   let over = $state<number | null>(null)
-  function drop(to: number) {
-    const from = dragged
-    dragged = over = null
-    if (from === null || from === to) return
-    const next = [...value]
-    const [moved] = next.splice(from, 1)
-    next.splice(to, 0, moved)
-    onchange(next)
+  function drop(from: number, to: number) {
+    if (from !== to) onchange(moveEntry(value, from, to))
   }
 
   let input: HTMLInputElement
@@ -53,6 +49,7 @@
   let focused = $state(false)
   let active = $state(0)
   const listId = $props.id()
+  const dragList = `tags-${listId}`
 
   const groups = $derived(focused ? tagChoices(choices, text, value) : [])
   const flat = $derived(groups.flatMap((g) => g.items))
@@ -92,22 +89,23 @@
         class:grab={reorder && !disabled}
         class:over={over === i && dragged !== i}
         role="listitem"
-        draggable={reorder && !disabled}
-        ondragstart={(e) => {
-          dragged = i
-          if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
+        use:dragHandle={{
+          list: dragList,
+          data: i,
+          ghost: '.pill',
+          disabled: !reorder || disabled,
+          onstart: () => (dragged = i),
+          onend: () => (dragged = over = null),
         }}
-        ondragover={(e) => {
-          if (dragged === null) return
-          e.preventDefault()
-          over = i
+        use:dropTarget={{
+          list: dragList,
+          disabled: !reorder || disabled,
+          onover: (v) => {
+            if (v) over = i
+            else if (over === i) over = null
+          },
+          ondrop: ({ data }) => drop(data as number, i),
         }}
-        ondragleave={() => (over = null)}
-        ondrop={(e) => {
-          e.preventDefault()
-          drop(i)
-        }}
-        ondragend={() => (dragged = over = null)}
       >
         {item}
         {#if !disabled}

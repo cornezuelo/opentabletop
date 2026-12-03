@@ -1,6 +1,13 @@
 <script lang="ts">
   import { STEP_KINDS, WORLD_DO_TURN, type ActionStep } from '@open-tabletop/travel-engine'
-  import { InfoTip, showToast, SuggestInput, tooltip } from '@open-tabletop/ui-kit'
+  import {
+    DragGrip,
+    dropTarget,
+    InfoTip,
+    showToast,
+    SuggestInput,
+    tooltip,
+  } from '@open-tabletop/ui-kit'
   import {
     ConditionEditor,
     conditionWords,
@@ -28,6 +35,7 @@
   let {
     step,
     index,
+    list,
     count,
     ctx,
     disabled = false,
@@ -40,6 +48,8 @@
   }: {
     step: ActionStep
     index: number
+    /** Its action's list of steps: a step is only dropped on the steps of its own action. */
+    list: string
     count: number
     ctx: StepContext
     disabled?: boolean
@@ -57,25 +67,6 @@
   let yaml = $state(false)
   /** Another step dragged over this card. */
   let over = $state(false)
-  /** Steps are dragged by their handle, between the cards of one action. */
-  const DRAG = 'application/x-opentabletop-step'
-  function dragStart(e: DragEvent) {
-    e.dataTransfer?.setData(DRAG, String(index))
-    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
-  }
-  function dragOver(e: DragEvent) {
-    if (disabled || !e.dataTransfer?.types.includes(DRAG)) return
-    e.preventDefault()
-    e.dataTransfer.dropEffect = 'move'
-    over = true
-  }
-  function drop(e: DragEvent) {
-    over = false
-    const from = Number(e.dataTransfer?.getData(DRAG))
-    if (disabled || !e.dataTransfer?.types.includes(DRAG) || !Number.isInteger(from)) return
-    e.preventDefault()
-    if (from !== index) ondropstep(from)
-  }
   const s = $derived(step as Raw)
   const kind = $derived(stepKind(step))
   const value = $derived(kind && s[kind])
@@ -141,21 +132,17 @@
   class="card"
   class:open
   class:over
-  ondragover={dragOver}
-  ondragleave={() => (over = false)}
-  ondrop={drop}
+  use:dropTarget={{
+    list,
+    disabled,
+    accepts: ({ data }) => data !== index,
+    onover: (v) => (over = v),
+    ondrop: ({ data }) => ondropstep(data as number),
+  }}
 >
   <div class="head">
     {#if !disabled}
-      <span
-        class="grip"
-        role="button"
-        tabindex="-1"
-        aria-label={t('steps.drag')}
-        draggable="true"
-        ondragstart={dragStart}
-        use:tooltip={t('steps.drag')}>⠿</span
-      >
+      <DragGrip {list} data={index} label={t('steps.drag')} ghost=".head" />
     {/if}
     <button
       class="title"
@@ -432,13 +419,6 @@
   .card.over {
     border-color: var(--accent);
     box-shadow: 0 -2px 0 var(--accent);
-  }
-
-  .grip {
-    padding: 0 2px;
-    color: var(--text-muted);
-    cursor: grab;
-    user-select: none;
   }
 
   .head {
