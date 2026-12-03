@@ -3,7 +3,7 @@ import { seeded } from '@open-tabletop/random'
 import { createCharacter } from '@open-tabletop/character-engine'
 import type { TravelWorld } from '@open-tabletop/travel-engine'
 import { describe, expect, it } from 'vitest'
-import { startTrip, stepTrip, travelSystems } from './trip'
+import { startTrip, stepTrip, travelSystems, tripAvailability } from './trip'
 
 /**
  * A made-up system (docs/advancement.md): knacks are items in a place of their own, each
@@ -51,6 +51,13 @@ actions:
     params:
       who: { from: party.members, where: { 'characters[candidate].values.level': { gte: 2 } } }
     do: [{ ask: params.who }]
+  # Asked first: the trip panel offers it while its catalogue has something to choose.
+  study:
+    params:
+      knack: { name: Which knack?, from: items.knacks, where: { item.tags: rare } }
+    do:
+      - { ask: params.knack }
+      - { effects: { 'acting.items[params.knack]': 1 } }
   rise:
     params:
       knack: { name: Which knack?, from: items.knacks, where: { not: { item.tags: rare } } }
@@ -98,6 +105,8 @@ describe('advancement: a choice listed from a catalogue', () => {
     const { options, session } = begin()
     // Level 1 → 2: Quick and Sure-footed (tier 2 needs level 2, met by the step before);
     // Grim needs 3; Lucky is rare, left out by where.
+    // Offered as a button: its catalogue has something to choose (the trip panel's availability).
+    expect(tripAvailability(options, session).study).toBeUndefined()
     let done = stepTrip(options, session, { type: 'action', id: 'rise' })
     expect(done.state.travel.waiting).toMatchObject({ ask: 'knack', choices: ['quick', 'sure'] })
     done = stepTrip(options, done.state, { type: 'resume', choice: 'sure' })

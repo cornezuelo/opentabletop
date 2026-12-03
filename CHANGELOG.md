@@ -4,6 +4,10 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Fixes
+
+- **Trips**: an action whose first question lists a catalogue's entries (buying, learning an ability) is offered while there's something to choose; it was greyed out, as if there were nothing.
+
 ## [0.90.0] - 2026-12-03
 
 ### Apps

@@ -218,11 +218,25 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
     expect(unhealed).toBeGreaterThan(30)
   })
 
-  /** Urth fights those given, attacking the first of them with a sword each turn. */
-  function fight(foes: Record<string, number>, seed: string, values: Record<string, number> = {}) {
+  /** Urth fights those given, attacking the first of them with a sword in hand each turn. */
+  function fight(
+    foes: Record<string, number>,
+    seed: string,
+    values: Record<string, number> = {},
+    gear: Record<string, number> = { espada: 1 },
+    weapon = 'espada',
+  ) {
     const rules = partyOf(system())
     const present = Object.fromEntries(Object.entries(foes).map(([t, n]) => [`present.${t}`, n]))
-    let s = applyResult({ ...withUrth(values), foesAtOnce: true }, { effects: present }, {}, rules)
+    const carried = Object.fromEntries(
+      Object.entries(gear).map(([id, n]) => [`characters.urth.items.${id}`, n]),
+    )
+    let s = applyResult(
+      { ...withUrth(values), foesAtOnce: true },
+      { effects: { ...carried, ...present } },
+      {},
+      rules,
+    )
     const opts = options(seed)
     let done = stepTrip(opts, s, { type: 'action', id: 'fight' })
     const entries = [...done.entries]
@@ -232,7 +246,7 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
       else {
         const foe = s.present!.find((p) => p.at === s.travel.location)!.character.id
         const action = urth(s).conditions.inmovilizado ? 'break-free' : 'attack'
-        done = stepTrip(opts, s, { type: 'action', id: action, with: { foe, weapon: 'medium' } })
+        done = stepTrip(opts, s, { type: 'action', id: action, with: { foe, weapon } })
       }
       entries.push(...done.entries)
     }
@@ -274,8 +288,12 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
     let crits = 0
     for (let i = 0; i < 300; i++) {
       const r = engine.resolve('kal-arath/attack', {
-        params: { foe: 'k', weapon: 'medium' },
-        acting: { values: { fue: 2, castigo: 0 }, conditions: {} },
+        params: { foe: 'k', weapon: 'espada' },
+        acting: {
+          values: { fue: 2, castigo: 0, critico: 0 },
+          conditions: {},
+          items: { espada: { name: 'Espada', count: 1, tags: ['weapon', 'mediana'] } },
+        },
         characters: {
           k: {
             name: 'Kuyu',
@@ -287,10 +305,10 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
       }).resolution
       const v = r.value as Record<string, unknown>
       const hit = v.hit as Record<string, unknown>
-      if (hit.hit !== 1) continue
+      if (hit.lands !== 1) continue
       const blade = Number(v.blade)
-      expect(Number(v.dealt)).toBe(Math.max(0, blade * Number(hit.crit) - 1))
-      if (hit.crit === 2) crits++
+      expect(Number(v.dealt)).toBe(Math.max(0, blade * Number(hit.mult) - 1))
+      if (hit.mult === 2) crits++
     }
     expect(crits).toBeGreaterThan(0)
   })
@@ -326,6 +344,243 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
         .filter((e) => e.code === 'CHANGED' && String(e.data?.path) === 'characters.urth.values.pv')
       expect(changed.length).toBeGreaterThan(0)
     }
+  })
+
+  /** A generator's fields as a test reads them, its tables' own fields inside. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  type Fields = Record<string, any>
+  /** Urth carrying the items given (each to the first place it fits), and the session. */
+  const geared = (gear: Record<string, number>, values: Record<string, number> = {}) =>
+    applyResult(
+      withUrth(values),
+      {
+        effects: Object.fromEntries(
+          Object.entries(gear).map(([id, n]) => [`characters.urth.items.${id}`, n]),
+        ),
+      },
+      {},
+      partyOf(system()),
+    )
+  const sheet = () => system().sheet!.def
+  const now = (s: SessionState) => valuesNow(sheet(), urth(s))
+
+  it('gear: armour worn and a shield in hand count, FUE + 8 items carried, more overloads, double stops', () => {
+    const s = geared({ espada: 1, escudo: 1, 'armadura-ligera': 1, yelmo: 1, amuleto: 1 })
+    const u = urth(s)
+    const place = (id: string) => u.items!.find((i) => i.id === id)!.place
+    expect(place('espada')).toBe('manos')
+    expect(place('escudo')).toBe('manos')
+    expect(place('armadura-ligera')).toBe('cuerpo')
+    expect(place('yelmo')).toBe('cabeza')
+    expect(place('amuleto')).toBe('cuello')
+    // Leather 1, shield 1, amulet 1.
+    expect(now(s).armadura).toBe(3)
+    expect(now(s).capacidad).toBe(10)
+    expect(now(s).carga).toBe(5)
+    expect(u.conditions.sobrecargado).toBeUndefined()
+    // A great axe takes both hands: with a sword and shield there, it goes to the bag.
+    const axe = geared({ espada: 1, escudo: 1, 'gran-hacha': 1 })
+    expect(urth(axe).items!.find((i) => i.id === 'gran-hacha')!.place).toBe('bolsa')
+    // Eleven things for FUE 2: overloaded; twenty, no moving.
+    const heavy = geared({ lingote: 11 })
+    expect(urth(heavy).conditions.sobrecargado).toBeDefined()
+    expect(urth(heavy).conditions.aplastado).toBeUndefined()
+    const stuck = geared({ lingote: 20 })
+    expect(urth(stuck).conditions.aplastado).toBeDefined()
+  })
+
+  it('attacks with the weapon in hand: its size gives its die, a flail ignores shields, two weapons roll both', () => {
+    const engine = createOracleEngine({ registry, random: seeded('gear') })
+    const items = {
+      'gran-hacha': { name: 'Gran hacha', count: 1, tags: ['weapon', 'pesada', 'derriba'] },
+      mayal: {
+        name: 'Mayal',
+        count: 1,
+        tags: ['weapon', 'mediana', 'contundente', 'ignora-escudos'],
+      },
+      daga: { name: 'Daga', count: 1, tags: ['weapon', 'ligera', 'lanzable'] },
+      espada: { name: 'Espada', count: 1, tags: ['weapon', 'mediana', 'contraataque'] },
+      'espada-maestra': {
+        name: 'Espada maestra',
+        count: 1,
+        dano: 1,
+        tags: ['weapon', 'mediana', 'obra-maestra'],
+      },
+    }
+    const attack = (
+      weapon: string,
+      values: Record<string, number> = {},
+      foe: Record<string, number> = {},
+      como?: string,
+    ) =>
+      engine.resolve('kal-arath/attack', {
+        params: { foe: 'k', weapon, ...(como && { como }) },
+        acting: {
+          name: 'Urth',
+          values: { fue: 3, agi: 0, castigo: 0, critico: 0, ...values },
+          conditions: {},
+          items,
+        },
+        characters: {
+          k: {
+            name: 'Kuyu',
+            values: { armadura: 1, escudo: 1, 'pv-max': 30, pv: 30, ...foe },
+            tags: [],
+            conditions: {},
+          },
+        },
+      }).resolution.value as Fields
+    let heavy = 0
+    let light = 0
+    let dual = 0
+    let fell = 0
+    for (let i = 0; i < 400; i++) {
+      const axe = attack('gran-hacha')
+      if (axe.hit.lands === 1) {
+        heavy += Number(axe.blade)
+        expect(axe.arm.mode).toBe(1)
+        if (axe.hit.mult === 2) {
+          // The great axe's critical: double damage, and down it goes.
+          expect(axe.critical.times).toBe(2)
+          expect(String(axe.critical.effects?.['characters[foe].conditions.derribado'])).toBe(
+            'true',
+          )
+          fell++
+        }
+      }
+      const dagger = attack('daga')
+      if (dagger.hit.lands === 1) light += Number(dagger.blade)
+      // A flail: the Kuyu's armour 1 is its shield, so nothing stops it.
+      const flail = attack('mayal')
+      if (flail.hit.lands === 1) expect(flail.guard).toBe(0)
+      const sword = attack('espada')
+      if (sword.hit.lands === 1) expect(sword.guard).toBe(1)
+      // A masterwork sword: +1 damage.
+      const fine = attack('espada-maestra')
+      if (fine.hit.lands === 1 && fine.hit.mult === 1)
+        expect(fine.dealt).toBe(Math.max(0, Number(fine.blade) + 1 - 1))
+      // A dagger and a sword in hand: two dice of damage, the better kept.
+      const both = attack('espada', { ligeras: 1, medianas: 1, dobles: 2 })
+      if (both.hit.lands === 1) {
+        dual++
+        expect(both.other).toBeDefined()
+        expect(both.base).toBe(Math.max(Number(both.blade), Number(both.other)))
+      }
+      // Thrown, a dagger uses AGI.
+      expect(attack('daga', {}, {}, 'lanzar').arm.stat).toBe('agi')
+    }
+    expect(heavy).toBeGreaterThan(light)
+    expect(dual).toBeGreaterThan(0)
+    expect(fell).toBeGreaterThan(0)
+    // With the weapon's effect preferred, a mace's critical stuns instead of doubling.
+    const mace = { name: 'Maza', count: 1, tags: ['weapon', 'mediana', 'contundente', 'aturde'] }
+    let stunned = 0
+    for (let i = 0; i < 400; i++) {
+      const r = engine.resolve('kal-arath/attack', {
+        params: { foe: 'k', weapon: 'maza' },
+        acting: {
+          values: { fue: 3, castigo: 0, critico: 1 },
+          conditions: {},
+          items: { maza: mace },
+        },
+        characters: {
+          k: {
+            name: 'Kuyu',
+            values: { armadura: 0, 'pv-max': 30, pv: 30 },
+            tags: [],
+            conditions: {},
+          },
+        },
+      }).resolution.value as Fields
+      if (r.hit.mult !== 2) continue
+      expect(r.critical.times).toBe(1)
+      expect(Number(r.critical.effects['characters[foe].conditions.aturdido'])).toBe(1)
+      stunned++
+    }
+    expect(stunned).toBeGreaterThan(0)
+  })
+
+  it('a shield sacrificed takes a blow whole and breaks; a fight with gear plays to its end', () => {
+    let broke = 0
+    for (let i = 0; i < 20 && !broke; i++) {
+      const { state, entries } = fight(
+        { 'pit-fighter': 1 },
+        `shield-${i}`,
+        { fue: 2, agi: 0, pv: 30, 'pv-max': 30, sacrificar: 1 },
+        { espada: 1, escudo: 1, 'armadura-ligera': 1 },
+      )
+      const hits = tables(entries).filter((r) => r.source === 'kal-arath/pc-hurt')
+      if (!hits.length) continue
+      expect(hits[0]!.entry).toBe('shield')
+      expect(urth(state).items!.some((it) => it.id === 'escudo')).toBe(false)
+      expect(urth(state).values.sacrificar).toBe(0)
+      broke++
+    }
+    expect(broke).toBe(1)
+  })
+
+  it('every treasure gives an item of the catalogue, to the bag of whoever has room', () => {
+    const ids = partyOf(system()).itemIds ?? []
+    expect(ids.length).toBeGreaterThan(50)
+    const table = registry.definitions.get('kal-arath/treasure-items') as unknown as {
+      entries: { key: string; effects?: Record<string, unknown> }[]
+    }
+    expect(table.entries).toHaveLength(36)
+    for (const e of table.entries) {
+      if (e.key === 'r64') continue
+      const keys = Object.keys(e.effects ?? {})
+      expect(keys, e.key).toHaveLength(1)
+      expect(ids, e.key).toContain(keys[0]!.replace('party.items.', ''))
+    }
+    const s = applyResult(withUrth(), { effects: { 'party.items.tela': 3 } }, {}, partyOf(system()))
+    expect(urth(s).items!.find((i) => i.id === 'tela')).toMatchObject({ count: 3, place: 'bolsa' })
+  })
+
+  it('trades in a settlement: buys at the price rolled if the silver reaches, sells at its worth', () => {
+    const town: TravelWorld = {
+      ...plains,
+      place: (hex) => (hex === '0' ? { terrain: 'grassland', tags: ['asentamiento'] } : null),
+    }
+    const opts = (seed: string) => ({ ...options(seed), world: town })
+    // Offered in a settlement only.
+    expect(
+      tripAvailability(opts('a'), { ...withUrth({ plata: 60 }), acting: 'urth' })['buy-2'],
+    ).toBeUndefined()
+    expect(tripAvailability(options('b'), { ...withUrth(), acting: 'urth' })['buy-2']).toBeDefined()
+    let bought = 0
+    let short = 0
+    for (let i = 0; i < 20; i++) {
+      let done = stepTrip(
+        opts(`buy-${i}`),
+        { ...withUrth({ plata: 35 }), acting: 'urth' },
+        {
+          type: 'action',
+          id: 'buy-2',
+          with: { item: 'escudo' },
+        },
+      )
+      if (done.state.travel.waiting)
+        done = stepTrip(opts(`buy-${i}`), done.state, { type: 'resume', choice: 'escudo' })
+      const u = urth(done.state)
+      const has = u.items?.some((it) => it.id === 'escudo') ?? false
+      if (has) {
+        bought++
+        expect(u.values.plata).toBeLessThan(35)
+      } else {
+        short++
+        expect(u.values.plata).toBe(35)
+      }
+    }
+    expect(bought).toBeGreaterThan(0)
+    expect(short).toBeGreaterThan(0)
+    const rich = { ...geared({ 'collar-oro': 1 }, { plata: 10 }), acting: 'urth' }
+    const sold = stepTrip(opts('sell'), rich, {
+      type: 'action',
+      id: 'sell',
+      with: { item: 'collar-oro' },
+    })
+    expect(urth(sold.state).values.plata).toBe(70)
+    expect(urth(sold.state).items?.some((it) => it.id === 'collar-oro') ?? false).toBe(false)
   })
 
   it('a spider webs, a serpent coils, a ghoul paralyses: their own turns', () => {

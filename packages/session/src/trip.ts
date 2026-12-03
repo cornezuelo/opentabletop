@@ -2089,6 +2089,8 @@ export function tripAvailability(
     calendar: calendarOf(options.system),
     stats: options.system.bindings?.stats,
     kept: keptNumbers(session, partyOf(options.system)),
+    // A parameter listing a catalogue's entries is offered with them, as the trip asks it.
+    listChoices: catalogueChoices(options.system),
   })
   const current = copyOf(session)
   refreshParty(current, partyOf(options.system))
