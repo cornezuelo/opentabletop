@@ -323,6 +323,27 @@ dl.facts dd {
   margin: 0;
 }
 
+/* Fields two by two (a form's fields, an unfolded card's): `<div class="field-grid">`, with
+   `.wide` for a field across both. One column where two don't fit (a phone, a narrow panel),
+   by the room the grid has, not the screen's. */
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(15em, calc(50% - 8px))), 1fr));
+  gap: 8px 16px;
+  align-items: start;
+}
+
+.field-grid > .wide {
+  grid-column: 1 / -1;
+}
+
+/* A table wider than the room it has (a phone): it scrolls sideways inside this box, the
+   page never wider than the screen. `<div class="scroll-x"><table>…</table></div>`. */
+.scroll-x {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 /* A modal dialog (`<dialog class="modal">`, its width its own) and its buttons at the foot
    (`.dialog-buttons`): Cancel and the like plain, the one that does it `primary`, one that
    deletes or replaces `danger`. */

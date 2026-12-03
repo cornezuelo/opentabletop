@@ -360,7 +360,7 @@
           {#if words.when}<p><strong>{t('actions.when')}:</strong> {words.when}</p>{/if}
           {#if words.unless}<p><strong>{t('actions.unless')}:</strong> {words.unless}</p>{/if}
         </div>
-        <div class="fields">
+        <div class="fields field-grid">
           <label>
             <span>{t('forms.id')}</span>
             <input
@@ -634,14 +634,6 @@
     background: var(--panel);
     border: 1px solid var(--panel-border);
     border-radius: 6px;
-  }
-
-  /* The same two columns as a check's card: id · moment, name · description… */
-  .fields {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px 16px;
-    align-items: start;
   }
 
   .fields > .first {

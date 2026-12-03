@@ -210,7 +210,7 @@
               >
             {/if}
             {#if (open[name] ?? hasExtras(field)) && !doc.translating}
-              <div class="extras">
+              <div class="extras field-grid">
                 {#each ['when', 'unless'] as const as key (key)}
                   <div class="extra">
                     <span>{t(`edit.${key}`)}<InfoTip text={t('edit.fieldWhenHelp')} /></span>
@@ -392,10 +392,6 @@
   }
 
   .extras {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px 16px;
-    align-items: start;
     margin-top: 4px;
   }
 

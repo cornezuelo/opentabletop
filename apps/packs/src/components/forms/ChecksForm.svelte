@@ -331,7 +331,7 @@
             {/if}
           </CardHead>
           {#if open}
-            <div class="fields">
+            <div class="fields field-grid">
               <div class="row">
                 <label>
                   <span>{t('checks.event')}</span>
@@ -716,14 +716,6 @@
     background: var(--panel);
     border: 1px solid var(--panel-border);
     border-radius: 6px;
-  }
-
-  /* One grid for the card's fields, so every row lines up in the same two columns. */
-  .fields {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px 16px;
-    align-items: start;
   }
 
   .row,

@@ -88,6 +88,7 @@
   import {
     confirmAction,
     InfoTip,
+    screen,
     showToast,
     SuggestInput,
     TagInput,
@@ -137,7 +138,7 @@
     exclude?: string[]
     /** Where each row's id is used in the system's packs: a "Used by" column. */
     uses?: { of: (id: string) => Use[]; system: TravelSystem }
-    /** Cards or a table; by default cards when a column is big or there are many. */
+    /** Cards or a table; by default cards on a phone, or when a column is big or there are many. */
     cards?: boolean
     /**
      * Where order decides something (the first way of travelling is a new trip's, factions
@@ -155,7 +156,8 @@
   } = $props()
 
   const cards = $derived(
-    asCards ?? (columns.some((c) => BIG.includes(c.type)) || columns.length > 4),
+    // On a phone always cards: a table's columns don't fit its width (docs/mobile.md §2.3).
+    asCards ?? (screen.phone || columns.some((c) => BIG.includes(c.type)) || columns.length > 4),
   )
   /** The cards shown unfolded (folded by default). */
   const unfolded = new SvelteSet<string>(untrack(() => unfold))
@@ -461,7 +463,7 @@
           {@render removeButton(id)}
         </CardHead>
         {#if open}
-          <div class="fields">
+          <div class="fields field-grid">
             <label class="field">
               <span>{idLabel}</span>
               {@render idBox(id)}
@@ -597,14 +599,6 @@
     background: var(--panel);
     border: 1px solid var(--panel-border);
     border-radius: 6px;
-  }
-
-  /* The same two columns as actions' and checks' cards. */
-  .fields {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px 16px;
-    align-items: start;
   }
 
   .field {

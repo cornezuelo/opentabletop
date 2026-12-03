@@ -111,127 +111,130 @@
 </script>
 
 {#if items.length}
-  <table class="rows">
-    <thead>
-      <tr>
-        <th>{idLabel}</th>
-        {#each columns as c (c.field)}
-          <th
-            >{c.label}{#if c.help}<InfoTip text={c.help} />{/if}</th
-          >
-        {/each}
-        {#if uses}<th>{t('uses.title')}<InfoTip text={t('uses.help')} /></th>{/if}
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each items as item, i (`${i}/${String(item?.id)}`)}
+  <div class="scroll-x">
+    <table class="rows">
+      <thead>
         <tr>
-          <td>
-            <input
-              class="id"
-              type="text"
-              value={ids[i]}
-              aria-label={idLabel}
-              {disabled}
-              onchange={(e) => rename(i, e.currentTarget.value)}
-            />
-          </td>
+          <th>{idLabel}</th>
           {#each columns as c (c.field)}
-            <td class={c.type}>
-              {#if c.type === 'select'}
-                <select
-                  aria-label={c.label}
-                  value={shown(i, c)}
-                  {disabled}
-                  onchange={(e) => set(i, c, e.currentTarget.value)}
-                >
-                  <option value="">{c.placeholder ?? ''}</option>
-                  {#each c.choices ?? [] as choice (choice)}<option value={choice}>{choice}</option
-                    >{/each}
-                </select>
-              {:else if c.type === 'suggest'}
-                <SuggestInput
-                  label={c.label}
-                  placeholder={c.placeholder}
-                  value={shown(i, c)}
-                  list={c.choices}
-                  {disabled}
-                  onchange={(text) => set(i, c, text)}
-                />
-              {:else if c.type === 'words'}
-                <TagInput
-                  label={c.label}
-                  placeholder={c.placeholder}
-                  value={Array.isArray(item?.[c.field])
-                    ? (item?.[c.field] as unknown[]).map(String)
-                    : []}
-                  choices={c.choices}
-                  removeLabel={t('forms.removeItem')}
-                  {disabled}
-                  onchange={(words) =>
-                    doc.edit(kind, [...at, i, c.field], words.length ? words : undefined)}
-                />
-              {:else}
-                <input
-                  type={c.type === 'number' ? 'number' : c.type === 'time' ? 'time' : 'text'}
-                  aria-label={c.label}
-                  min={c.min}
-                  step="any"
-                  placeholder={c.type === 'text' && doc.translating
-                    ? doc.baseText(item?.[c.field]) || c.placeholder
-                    : c.placeholder}
-                  value={shown(i, c)}
-                  {disabled}
-                  onchange={(e) => set(i, c, e.currentTarget.value)}
-                />
-              {/if}
-            </td>
+            <th
+              >{c.label}{#if c.help}<InfoTip text={c.help} />{/if}</th
+            >
           {/each}
-          {#if uses}
+          {#if uses}<th>{t('uses.title')}<InfoTip text={t('uses.help')} /></th>{/if}
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each items as item, i (`${i}/${String(item?.id)}`)}
+          <tr>
             <td>
-              <UsedBy
-                uses={uses.of(ids[i])}
-                open={usesOpen === ids[i]}
-                ontoggle={() => (usesOpen = usesOpen === ids[i] ? null : ids[i])}
+              <input
+                class="id"
+                type="text"
+                value={ids[i]}
+                aria-label={idLabel}
+                {disabled}
+                onchange={(e) => rename(i, e.currentTarget.value)}
               />
             </td>
-          {/if}
-          <td class="tools">
-            {#if !disabled}
-              <button
-                class="icon"
-                aria-label={t('forms.moveUp')}
-                use:tooltip={t('forms.moveUp')}
-                disabled={i === 0}
-                onclick={() => doc.move(kind, at, i, i - 1)}>↑</button
-              >
-              <button
-                class="icon"
-                aria-label={t('forms.moveDown')}
-                use:tooltip={t('forms.moveDown')}
-                disabled={i === items.length - 1}
-                onclick={() => doc.move(kind, at, i, i + 1)}>↓</button
-              >
-              <button
-                class="icon"
-                aria-label={t('forms.remove')}
-                use:tooltip={t('forms.remove')}
-                onclick={() => remove(i)}>×</button
-              >
+            {#each columns as c (c.field)}
+              <td class={c.type}>
+                {#if c.type === 'select'}
+                  <select
+                    aria-label={c.label}
+                    value={shown(i, c)}
+                    {disabled}
+                    onchange={(e) => set(i, c, e.currentTarget.value)}
+                  >
+                    <option value="">{c.placeholder ?? ''}</option>
+                    {#each c.choices ?? [] as choice (choice)}<option value={choice}
+                        >{choice}</option
+                      >{/each}
+                  </select>
+                {:else if c.type === 'suggest'}
+                  <SuggestInput
+                    label={c.label}
+                    placeholder={c.placeholder}
+                    value={shown(i, c)}
+                    list={c.choices}
+                    {disabled}
+                    onchange={(text) => set(i, c, text)}
+                  />
+                {:else if c.type === 'words'}
+                  <TagInput
+                    label={c.label}
+                    placeholder={c.placeholder}
+                    value={Array.isArray(item?.[c.field])
+                      ? (item?.[c.field] as unknown[]).map(String)
+                      : []}
+                    choices={c.choices}
+                    removeLabel={t('forms.removeItem')}
+                    {disabled}
+                    onchange={(words) =>
+                      doc.edit(kind, [...at, i, c.field], words.length ? words : undefined)}
+                  />
+                {:else}
+                  <input
+                    type={c.type === 'number' ? 'number' : c.type === 'time' ? 'time' : 'text'}
+                    aria-label={c.label}
+                    min={c.min}
+                    step="any"
+                    placeholder={c.type === 'text' && doc.translating
+                      ? doc.baseText(item?.[c.field]) || c.placeholder
+                      : c.placeholder}
+                    value={shown(i, c)}
+                    {disabled}
+                    onchange={(e) => set(i, c, e.currentTarget.value)}
+                  />
+                {/if}
+              </td>
+            {/each}
+            {#if uses}
+              <td>
+                <UsedBy
+                  uses={uses.of(ids[i])}
+                  open={usesOpen === ids[i]}
+                  ontoggle={() => (usesOpen = usesOpen === ids[i] ? null : ids[i])}
+                />
+              </td>
             {/if}
-          </td>
-        </tr>
-        {#if uses && usesOpen === ids[i]}
-          <tr>
-            <td colspan={columns.length + 3}
-              ><UsesList uses={uses.of(ids[i])} system={uses.system} /></td
-            >
+            <td class="tools">
+              {#if !disabled}
+                <button
+                  class="icon"
+                  aria-label={t('forms.moveUp')}
+                  use:tooltip={t('forms.moveUp')}
+                  disabled={i === 0}
+                  onclick={() => doc.move(kind, at, i, i - 1)}>↑</button
+                >
+                <button
+                  class="icon"
+                  aria-label={t('forms.moveDown')}
+                  use:tooltip={t('forms.moveDown')}
+                  disabled={i === items.length - 1}
+                  onclick={() => doc.move(kind, at, i, i + 1)}>↓</button
+                >
+                <button
+                  class="icon"
+                  aria-label={t('forms.remove')}
+                  use:tooltip={t('forms.remove')}
+                  onclick={() => remove(i)}>×</button
+                >
+              {/if}
+            </td>
           </tr>
-        {/if}
-      {/each}
-    </tbody>
-  </table>
+          {#if uses && usesOpen === ids[i]}
+            <tr>
+              <td colspan={columns.length + 3}
+                ><UsesList uses={uses.of(ids[i])} system={uses.system} /></td
+              >
+            </tr>
+          {/if}
+        {/each}
+      </tbody>
+    </table>
+  </div>
 {/if}
 {#if !disabled}
   <button class="add" onclick={add}>{t('forms.add')}</button>

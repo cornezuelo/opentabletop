@@ -83,7 +83,13 @@ import {
 import { editor } from '../store/editor.svelte'
 import { getSystem } from '../play/systems'
 import { drawnTokens, isCopy, partyElsewhere, toldParty } from '../play/present'
-import { currentTool, grabsToken, pathVertexPoint, type PointerInfo, type Tool } from '../tools/tools'
+import {
+  currentTool,
+  grabsToken,
+  pathVertexPoint,
+  type PointerInfo,
+  type Tool,
+} from '../tools/tools'
 
 /** Each side of a ragged cell is cut in this many pieces (walls follow the same points). */
 const RAGGED_STEPS = 5

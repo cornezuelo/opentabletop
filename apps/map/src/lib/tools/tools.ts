@@ -294,9 +294,7 @@ export function grabsToken(tool: string, cell: Offset, world: Point): boolean {
   if (editor.isLocked('tokens')) return false
   if (tool === 'select') return !!hitTestToken(world)
   if (tool !== 'token' && tool !== 'play') return false
-  return (
-    !!hitTestToken(world) || (inBounds(cell, editor.map.grid) && !!nearestTokenIn(cell, world))
-  )
+  return !!hitTestToken(world) || (inBounds(cell, editor.map.grid) && !!nearestTokenIn(cell, world))
 }
 
 const tokenTool = new TokenTool(true)

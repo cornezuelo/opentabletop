@@ -258,6 +258,7 @@
 
   .exit {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     align-items: center;
     margin-bottom: 4px;

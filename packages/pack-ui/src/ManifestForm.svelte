@@ -39,7 +39,7 @@
 
 <details>
   <summary>{t('pack.edit')}<InfoTip text={t('pack.editHelp')} /></summary>
-  <div class="grid">
+  <div class="grid field-grid">
     {#each FIELDS as [key, label] (key)}
       <label>
         <span>{t(label)}</span>
@@ -87,10 +87,6 @@
   }
 
   .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 16px;
-    align-items: start;
     margin-top: 10px;
   }
 

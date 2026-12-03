@@ -186,41 +186,44 @@
             >
           {/if}
         </div>
-        <table class="matrix">
-          <thead>
-            <tr>
-              <th class="corner">{t('weather.fromTo')}<InfoTip text={t('weather.matrixHelp')} /></th
-              >
-              {#each states as to (to)}<th>{stateName(to)}</th>{/each}
-            </tr>
-          </thead>
-          <tbody>
-            {#each states as from (from)}
+        <div class="scroll-x">
+          <table class="matrix">
+            <thead>
               <tr>
-                <th>{stateName(from)}</th>
-                {#each states as to (to)}
-                  <td>
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
-                      aria-label={`${stateName(from)} → ${stateName(to)}`}
-                      value={weight(season, from, to)}
-                      {disabled}
-                      onchange={(e) => setWeight(season, from, to, e.currentTarget.value)}
-                    />
-                  </td>
-                {/each}
+                <th class="corner"
+                  >{t('weather.fromTo')}<InfoTip text={t('weather.matrixHelp')} /></th
+                >
+                {#each states as to (to)}<th>{stateName(to)}</th>{/each}
               </tr>
-            {/each}
-            {#if shares?.[season]}
-              <tr class="shares">
-                <th>{t('weather.shares')}<InfoTip text={t('weather.sharesHelp')} /></th>
-                {#each states as s (s)}<td>{percent(shares[season][s])}</td>{/each}
-              </tr>
-            {/if}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {#each states as from (from)}
+                <tr>
+                  <th>{stateName(from)}</th>
+                  {#each states as to (to)}
+                    <td>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        aria-label={`${stateName(from)} → ${stateName(to)}`}
+                        value={weight(season, from, to)}
+                        {disabled}
+                        onchange={(e) => setWeight(season, from, to, e.currentTarget.value)}
+                      />
+                    </td>
+                  {/each}
+                </tr>
+              {/each}
+              {#if shares?.[season]}
+                <tr class="shares">
+                  <th>{t('weather.shares')}<InfoTip text={t('weather.sharesHelp')} /></th>
+                  {#each states as s (s)}<td>{percent(shares[season][s])}</td>{/each}
+                </tr>
+              {/if}
+            </tbody>
+          </table>
+        </div>
         {#if !disabled}
           <button
             class="link"
@@ -280,6 +283,7 @@
 
   .head {
     display: flex;
+    flex-wrap: wrap;
     gap: 16px;
     align-items: end;
   }

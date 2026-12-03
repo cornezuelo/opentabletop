@@ -7,6 +7,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 ### Apps
 
 - **Map with your fingers**: a finger on a token drags it (the party too, walking there on a trip), as the mouse does; elsewhere it still drags the map.
+- **Packs on a phone**: a form's fields one under another wherever two don't fit (on a phone or a narrow panel, in the Oracle's editors too); lists that are a table on a wide screen become folded cards, and tables read across (weather and land models, a calendar's months) scroll sideways inside their box; nothing in Packs is wider than the screen any more.
 
 ## [0.89.0] - 2026-12-03
 

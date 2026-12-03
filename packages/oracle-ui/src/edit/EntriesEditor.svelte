@@ -254,7 +254,7 @@
       {#if open[i] && !doc.translating}
         <tr class="more">
           <td colspan="5">
-            <div class="more-grid">
+            <div class="more-grid field-grid">
               <div class="field">
                 <span>{t('edit.when')}<InfoTip text={t('edit.whenHelp')} /></span>
                 <ConditionEditor
@@ -435,10 +435,6 @@
 
   /* Two columns, as Packs' cards: Only if · Unless, Sets · Changes, then the limits. */
   .more-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px 16px;
-    align-items: start;
     padding: 8px;
     background: rgb(255 255 255 / 0.03);
     border: 1px solid var(--panel-border);

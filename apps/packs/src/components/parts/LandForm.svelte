@@ -154,69 +154,73 @@
 
   <section>
     <h3>{t('land.rows')}<InfoTip text={t('land.rowsHelp')} /></h3>
-    <table class="matrix">
-      <thead>
-        <tr>
-          <th class="corner">{t('land.fromTo')}</th>
-          {#each terrains as to (to)}<th>{terrainName(to)}</th>{/each}
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each terrains as from (from)}
+    <div class="scroll-x">
+      <table class="matrix">
+        <thead>
           <tr>
-            <th><span class="swatch" style:background={colour(from)}></span>{terrainName(from)}</th>
+            <th class="corner">{t('land.fromTo')}</th>
+            {#each terrains as to (to)}<th>{terrainName(to)}</th>{/each}
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each terrains as from (from)}
+            <tr>
+              <th
+                ><span class="swatch" style:background={colour(from)}></span>{terrainName(from)}</th
+              >
+              {#each terrains as to (to)}
+                <td>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    aria-label={`${terrainName(from)} → ${terrainName(to)}`}
+                    value={from in next ? weight(from, to) : ''}
+                    {disabled}
+                    onchange={(e) => setWeight(from, to, e.currentTarget.value)}
+                  />
+                </td>
+              {/each}
+              <td>
+                {#if !disabled && from in next}
+                  <button
+                    class="icon"
+                    aria-label={t('forms.remove')}
+                    use:tooltip={t('forms.remove')}
+                    onclick={() => removeTerrain(from)}>×</button
+                  >
+                {/if}
+              </td>
+            </tr>
+          {/each}
+          <tr class="start">
+            <th>{t('land.start')}<InfoTip text={t('land.startHelp')} /></th>
             {#each terrains as to (to)}
               <td>
                 <input
                   type="number"
                   min="0"
                   step="any"
-                  aria-label={`${terrainName(from)} → ${terrainName(to)}`}
-                  value={from in next ? weight(from, to) : ''}
+                  aria-label={`${t('land.start')} → ${terrainName(to)}`}
+                  value={weight(null, to)}
                   {disabled}
-                  onchange={(e) => setWeight(from, to, e.currentTarget.value)}
+                  onchange={(e) => setWeight(null, to, e.currentTarget.value)}
                 />
               </td>
             {/each}
-            <td>
-              {#if !disabled && from in next}
-                <button
-                  class="icon"
-                  aria-label={t('forms.remove')}
-                  use:tooltip={t('forms.remove')}
-                  onclick={() => removeTerrain(from)}>×</button
-                >
-              {/if}
-            </td>
-          </tr>
-        {/each}
-        <tr class="start">
-          <th>{t('land.start')}<InfoTip text={t('land.startHelp')} /></th>
-          {#each terrains as to (to)}
-            <td>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                aria-label={`${t('land.start')} → ${terrainName(to)}`}
-                value={weight(null, to)}
-                {disabled}
-                onchange={(e) => setWeight(null, to, e.currentTarget.value)}
-              />
-            </td>
-          {/each}
-          <td></td>
-        </tr>
-        {#if shares}
-          <tr class="shares">
-            <th>{t('land.shares')}<InfoTip text={t('land.sharesHelp')} /></th>
-            {#each terrains as s (s)}<td>{percent(shares.get(s))}</td>{/each}
             <td></td>
           </tr>
-        {/if}
-      </tbody>
-    </table>
+          {#if shares}
+            <tr class="shares">
+              <th>{t('land.shares')}<InfoTip text={t('land.sharesHelp')} /></th>
+              {#each terrains as s (s)}<td>{percent(shares.get(s))}</td>{/each}
+              <td></td>
+            </tr>
+          {/if}
+        </tbody>
+      </table>
+    </div>
     {#if !disabled}
       <select
         class="palette"
