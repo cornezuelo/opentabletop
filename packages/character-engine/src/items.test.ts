@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   applyCharacter,
   carriedOf,
+  choiceCount,
+  choiceEntries,
+  choicesDone,
   countOf,
   characterFacts,
   createCharacter,
@@ -746,5 +749,86 @@ describe('items held unknown (docs/traps-locks.md §3C)', () => {
       ['heal-2', 1, false],
     ])
     expect(items(s).heal).toMatchObject({ count: 3, unknown: 2, known: 1 })
+  })
+})
+
+describe('choices as a character is made (items.choose)', () => {
+  const { catalogue } = parseCatalogue({
+    kind: 'items',
+    id: 'arms',
+    items: {
+      club: { tags: ['weapon'], heft: 1 },
+      spear: { tags: ['weapon'], heft: 2 },
+      bow: { tags: ['weapon', 'ranged'], heft: 1 },
+      rope: { tags: ['gear'] },
+    },
+  })
+  const lookup = lookupItems([{ id: 'made-up/items.arms', def: catalogue! }])
+  const { sheet: chooser, errors: chooserErrors } = parseSheet({
+    kind: 'sheet',
+    id: 'chooser',
+    items: {
+      fields: { heft: { default: 0 } },
+      choose: {
+        weapon: {
+          name: 'Weapon',
+          from: 'items.arms',
+          where: { 'item.tags': 'weapon' },
+          default: 'club',
+        },
+        kit: { from: 'items.arms', where: { 'item.heft': { lte: 1 } }, count: 2 },
+      },
+    },
+  })
+
+  it('reads, and lists what each choice offers by its condition', () => {
+    expect(chooserErrors).toEqual([])
+    const [weapon, kit] = Object.values(chooser!.items!.choose!)
+    expect(choiceEntries(weapon!, catalogue!)).toEqual(['club', 'spear', 'bow'])
+    expect(choiceEntries(kit!, catalogue!)).toEqual(['club', 'bow'])
+    expect(choiceCount(kit!)).toBe(2)
+  })
+
+  it('gives what was chosen, and the default where nobody chose', () => {
+    const made = createCharacter(chooser!, 'chooser', { id: 'a' }, lookup, {
+      weapon: ['spear'],
+      kit: ['club', 'bow'],
+    })
+    expect(made.items?.map((i) => [i.id, i.count])).toEqual([
+      ['spear', 1],
+      ['club', 1],
+      ['bow', 1],
+    ])
+    const elsewhere = createCharacter(chooser!, 'chooser', { id: 'b' }, lookup)
+    expect(elsewhere.items?.map((i) => i.id)).toEqual(['club'])
+    // Items given (a copy, a trip's own) leave the choices out.
+    expect(createCharacter(chooser!, 'chooser', { id: 'c', items: [] }, lookup).items).toEqual([])
+  })
+
+  it('is done once each choice has its count, or all it offers', () => {
+    const choices = [
+      { id: 'weapon', choice: chooser!.items!.choose!.weapon!, entries: ['club', 'spear'] },
+      { id: 'kit', choice: chooser!.items!.choose!.kit!, entries: ['club'] },
+    ]
+    expect(choicesDone(choices, { weapon: ['spear'] })).toBe(false)
+    expect(choicesDone(choices, { weapon: ['spear'], kit: ['club'] })).toBe(true)
+    expect(choicesDone(choices, { weapon: ['rope'], kit: ['club'] })).toBe(false)
+  })
+
+  it('refuses a choice of no catalogue or a default past its count', () => {
+    const { errors } = parseSheet({
+      kind: 'sheet',
+      id: 'bad',
+      items: {
+        choose: {
+          a: { from: 'gear' },
+          b: { from: 'items.arms', default: ['club', 'spear'] },
+        },
+      },
+    })
+    expect(errors).toEqual([
+      `items.choose.a.from: a catalogue, 'items.<id>' ("gear")`,
+      'items.choose.b.default: more than its count (1)',
+    ])
   })
 })

@@ -637,6 +637,20 @@ export const es: Messages<typeof en> = {
     startHelp:
       'Lo que lleva un personaje nuevo de esta hoja, de los catálogos del sistema (la pestaña **Objetos**), una fila cada cosa: el objeto y cuántos. En la hoja del propio grupo, con lo que empieza cada viaje nuevo (las reservas de un grupo sin personajes).\n• `ration` · `2` — dos raciones cada uno\n• `torch` · `1`',
     startItem: 'Objeto',
+    choose: 'Elegido al crearlo',
+    chooseHelp:
+      'Lo que un personaje nuevo elige entre las entradas de un catálogo al crearlo, cada elección una fila: **Nuevo personaje** en Personajes lista las entradas y no crea el personaje hasta que se elija cada una; lo elegido queda entre sus objetos, donde quepa.\n• **De**: el catálogo que se lista.\n• **Cuáles**: una condición sobre cada entrada, leída como `item.*`: `item.tags: weapon` — sus armas; `item.id: [rope, torch]` — esas dos; `item.price: { lte: 2 }` — las de un campo de 2 o menos.\n• **Cuántas**: entradas distintas que elegir (1 si está vacío).\n• **Por defecto**: lo que recibe uno creado donde nadie elige (en un viaje, una ficha), y lo elegido de entrada en Nuevo personaje; vacío: nada.',
+    chooseName: 'Nombre',
+    chooseFrom: 'De',
+    chooseFromHelp: 'El catálogo cuyas entradas se ofrecen (`items.<id>`), uno de los del sistema.',
+    chooseWhere: 'Cuáles',
+    chooseWhereHelp:
+      'Una condición sobre cada entrada, leída como `item.*` (su id, etiquetas y números): `item.tags: weapon` — las que tienen la etiqueta weapon; `item.id: [rope, torch]` — esas dos. Vacía: todo el catálogo.',
+    chooseCount: 'Cuántas',
+    chooseCountHelp: 'Cuántas entradas distintas se eligen: `2` — dos de ellas. Vacío: una.',
+    chooseDefault: 'Por defecto',
+    chooseDefaultHelp:
+      'Entradas que recibe uno creado donde nadie elige (en un viaje, una ficha), y elegidas de entrada al crearlo en Personajes; no más de **Cuántas**. Vacío: nada.',
     relationName: 'Nombre',
     relationMin: 'Número desde',
     relationMax: 'hasta',

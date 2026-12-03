@@ -71,6 +71,27 @@
   const catalogueIds = $derived([
     ...new Set((system?.items ?? []).flatMap((c) => Object.keys(c.def.items))),
   ])
+  /**
+   * The catalogues a choice may list (`items.<id>`, another pack's `<pack>/items.<id>`), and
+   * what its condition reads of an entry.
+   */
+  const catalogueRefs = $derived(
+    (system?.items ?? []).map((c) => {
+      const [pack, id] = c.id.includes('/') ? c.id.split('/') : [system.pack, c.id]
+      return pack === system.pack ? `items.${id}` : `${pack}/items.${id}`
+    }),
+  )
+  const entryHints = $derived({
+    'item.id': catalogueIds,
+    'item.tags': [
+      ...new Set(
+        (system?.items ?? []).flatMap((c) =>
+          Object.values(c.def.items).flatMap((e) => e.tags ?? []),
+        ),
+      ),
+    ],
+    ...Object.fromEntries(itemFields.map((f) => [`item.${f}`, []])),
+  })
   /** The points a new character spreads (`build`), and a number of it written or cleared. */
   const build = $derived((data?.build as Record<string, unknown> | undefined) ?? {})
   const numberOf = (v: unknown) => (typeof v === 'number' ? String(v) : '')
@@ -601,6 +622,51 @@
           doc.edit('', ['items', 'start'], map && Object.keys(map).length ? map : undefined)}
       />
     </div>
+    <h4>{t('sheet.choose')}<InfoTip markdown={t('sheet.chooseHelp')} /></h4>
+    <RecordRows
+      {doc}
+      at={['items', 'choose']}
+      idLabel={t('forms.id')}
+      suggestions={['weapon', 'kit', 'armour', 'gift']}
+      columns={[
+        { field: 'name', label: t('sheet.chooseName'), type: 'text' },
+        {
+          field: 'description',
+          label: t('forms.description'),
+          help: t('forms.descriptionHelp'),
+          type: 'text',
+        },
+        {
+          field: 'from',
+          label: t('sheet.chooseFrom'),
+          help: t('sheet.chooseFromHelp'),
+          type: 'select',
+          choices: catalogueRefs,
+        },
+        {
+          field: 'where',
+          label: t('sheet.chooseWhere'),
+          help: t('sheet.chooseWhereHelp'),
+          type: 'condition',
+          hints: entryHints,
+        },
+        {
+          field: 'count',
+          label: t('sheet.chooseCount'),
+          help: t('sheet.chooseCountHelp'),
+          type: 'number',
+          min: 1,
+          placeholder: '1',
+        },
+        {
+          field: 'default',
+          label: t('sheet.chooseDefault'),
+          help: t('sheet.chooseDefaultHelp'),
+          type: 'list',
+          choices: catalogueIds,
+        },
+      ]}
+    />
   </section>
 
   <section>

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { systemName } from '@open-tabletop/session'
-  import { buildProblems } from '@open-tabletop/character-engine'
-  import { BuildPoints, sheetText } from '@open-tabletop/character-ui'
+  import { startChoices, systemName } from '@open-tabletop/session'
+  import { buildProblems, choicesDone } from '@open-tabletop/character-engine'
+  import { BuildPoints, sheetText, StartChoices } from '@open-tabletop/character-ui'
   import {
     appUrl,
     InfoTip,
@@ -25,12 +25,18 @@
   /** The points spread among the sheet's values, when it has a build (`build`). */
   let built = $state<Record<string, number>>({})
   const building = $derived(!party && chosen?.sheet?.def.build ? chosen.sheet.def : undefined)
-  // Another system starts its points afresh.
+  /** What it chooses among the catalogues (the sheet's `items.choose`), by choice. */
+  let picked = $state<Record<string, string[]>>({})
+  const choices = $derived(!party && chosen ? startChoices(chosen) : [])
+  // Another system starts its points and choices afresh.
   $effect(() => {
     void system
     built = {}
+    picked = {}
   })
-  const unbuilt = $derived(!!building && buildProblems(building, built).length > 0)
+  const unbuilt = $derived(
+    (!!building && buildProblems(building, built).length > 0) || !choicesDone(choices, picked),
+  )
 
   function create() {
     if (!chosen || !name.trim()) return
@@ -42,6 +48,7 @@
         name.trim(),
         party && !!chosen.partySheet,
         building ? built : undefined,
+        choices.length ? picked : undefined,
       ),
     })
   }
@@ -93,6 +100,14 @@
     </label>
     {#if building}
       <BuildPoints sheet={building} locale={getLocale()} bind:values={built} />
+    {/if}
+    {#if choices.length}
+      <StartChoices
+        {choices}
+        catalogues={chosen?.items ?? []}
+        locale={getLocale()}
+        bind:chosen={picked}
+      />
     {/if}
   </NewForm>
 {:else}

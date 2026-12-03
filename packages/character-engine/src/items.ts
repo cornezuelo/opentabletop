@@ -203,6 +203,11 @@ export interface SheetItems {
   share?: 'even' | 'order'
   /** What a new character of this sheet carries, from the system's catalogues. */
   start?: Record<string, number>
+  /** What a new character chooses among a catalogue's entries as it's made, by choice. */
+  choose?: Record<
+    string,
+    { from: string; where?: unknown; count?: number; default?: string | string[] }
+  >
   /** Whether places (and the total room) take more than fits (`allow`, the default) or not (`refuse`). */
   over?: Over
   /** How much a character carries in all, measured by `size` over every item (absent: no total). */
@@ -1293,5 +1298,14 @@ export function sheetItemsErrors(
   if (typeof items.room === 'string') errors.push(...ownErrors(items.room, 'items.room'))
   if (items.size !== undefined && !items.fields?.[items.size])
     errors.push(`items.size: no item field "${items.size}" (items.fields)`)
+  for (const [id, c] of Object.entries(items.choose ?? {})) {
+    if (!/^(?:[a-z0-9][a-z0-9-]*\/)?items\.[^.\s]+$/.test(c.from))
+      errors.push(`items.choose.${id}.from: a catalogue, 'items.<id>' ("${c.from}")`)
+    const given = c.default === undefined ? [] : [c.default].flat()
+    if (given.length > (c.count ?? 1))
+      errors.push(`items.choose.${id}.default: more than its count (${c.count ?? 1})`)
+    if (new Set(given).size !== given.length)
+      errors.push(`items.choose.${id}.default: an entry twice`)
+  }
   return errors
 }

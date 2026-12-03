@@ -625,6 +625,20 @@ export const en = {
     startHelp:
       "What a new character of this sheet carries, from the system's catalogues (the **Items** tab), one row each: the item and how many. On the party's own sheet, what every new trip starts with (the stores of a party without characters).\n• `ration` · `2` — two rations each\n• `torch` · `1`",
     startItem: 'Item',
+    choose: 'Chosen as it’s made',
+    chooseHelp:
+      "What a new character chooses among a catalogue's entries as it's made, each choice a row: Characters' **New character** lists the entries and won't make the character until each is chosen; what's chosen is in its items, where it fits.\n• **From**: the catalogue listed.\n• **Which**: a condition on each entry, read as `item.*`: `item.tags: weapon` — its weapons; `item.id: [rope, torch]` — those two; `item.price: { lte: 2 }` — those of a field 2 or less.\n• **How many**: different entries to choose (1 if empty).\n• **By default**: what's given to one made where nobody chooses (on a trip, a token), and chosen to begin with in New character; empty: nothing.",
+    chooseName: 'Name',
+    chooseFrom: 'From',
+    chooseFromHelp: "The catalogue whose entries are offered (`items.<id>`), one of the system's.",
+    chooseWhere: 'Which',
+    chooseWhereHelp:
+      'A condition on each entry, read as `item.*` (its id, tags and numbers): `item.tags: weapon` — those tagged weapon; `item.id: [rope, torch]` — those two. Empty: all of the catalogue.',
+    chooseCount: 'How many',
+    chooseCountHelp: 'How many different entries are chosen: `2` — two of them. Empty: one.',
+    chooseDefault: 'By default',
+    chooseDefaultHelp:
+      "Entries given to one made where nobody chooses (on a trip, a token), and chosen to begin with when it's made in Characters; no more than **How many**. Empty: nothing.",
     relationName: 'Name',
     relationMin: 'Number from',
     relationMax: 'to',

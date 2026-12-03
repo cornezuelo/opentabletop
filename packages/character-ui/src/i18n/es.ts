@@ -159,6 +159,13 @@ export const es: Messages<typeof en> = {
     less: 'Uno menos',
     more: 'Uno más',
   },
+  choose: {
+    several: '{name} ({count})',
+    help: 'La hoja hace que un personaje nuevo elija entre estos al crearlo; lo elegido queda entre sus objetos al crearlo. **Crear** espera a que se haga cada elección. Creado en otro sitio (en un viaje, una ficha), recibe lo que la hoja da por defecto.',
+    left: 'Elige {left}',
+    done: 'Elegido',
+    none: 'Nada de los catálogos del sistema que elegir aquí.',
+  },
   startRolls: {
     title: 'Tirado al crearlo',
     help: "Valores cuyo inicio tira la hoja (`default: '{{3d6}}'`), tal como le salieron a este personaje. **Volver a tirar** los tira de nuevo, y lo que empieza a partir de ellos (una salud que empieza en un máximo tirado) vuelve a empezar; lo demás se queda. Se ofrece hasta que algo los cambia: un viaje, una edición.",

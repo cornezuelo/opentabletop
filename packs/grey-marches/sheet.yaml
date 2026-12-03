@@ -42,7 +42,10 @@ description: |-
   their blows (`torch-in-hand`, `relic-in-hand`); every part with a description,
   shown as its help where the sheet is met; two points a new companion spreads among their
   skills as they're made (`build: { points: 2, values: [survival, charisma, pathfinding,
-  stealth], max: 2 }`), asked by Characters' New character.
+  stealth], max: 2 }`), asked by Characters' New character; two things of their kit chosen
+  as they're made among the catalogue's (`choose: { kit: { from: items.gear, where: { item.id:
+  [rope, torch, backpack] }, count: 2, default: [rope, torch] } }`), a rope and a torch for
+  one made on a trip.
 # A new companion spreads two points among their skills as they're made (Characters' New
 # character asks for them): none above 2, none below where it starts (`lower: 0`).
 build:
@@ -351,6 +354,16 @@ items:
   share: even
   # A new companion sets out with two rations (from the catalogue).
   start: { ration: 2 }
+  # And with two of the kit they choose as they're made (Characters' New character); one
+  # made elsewhere (on a trip, a token) takes a rope and a torch.
+  choose:
+    kit:
+      name: Kit
+      description: Two things a companion sets out with, besides their rations.
+      from: items.gear
+      where: { item.id: [rope, torch, backpack] }
+      count: 2
+      default: [rope, torch]
 relations:
   bond:
     name: Bond

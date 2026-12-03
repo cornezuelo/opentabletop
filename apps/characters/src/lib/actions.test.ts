@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { roster } from '@open-tabletop/character-ui'
-import { emptyRoster, rosterToOtd } from '@open-tabletop/session'
+import { emptyRoster, newMember, partyOf, rosterToOtd, startChoices } from '@open-tabletop/session'
 import { validateBundle } from '@open-tabletop/schema'
 import {
   deleteImage,
@@ -11,7 +11,7 @@ import {
   withCarriedImages,
   type LibraryImage,
 } from '@open-tabletop/storage'
-import { applyCharacter, buildProblems } from '@open-tabletop/character-engine'
+import { applyCharacter, buildProblems, choicesDone } from '@open-tabletop/character-engine'
 import {
   createCharacter,
   deleteCharacter,
@@ -67,6 +67,24 @@ describe('the roster in the Characters app', () => {
     expect(made.values).toMatchObject({ survival: 2, pathfinding: 1, charisma: 0, stealth: 1 })
     // Its description in Spanish from the pack's overlay.
     expect(sheet.build?.description).toMatchObject({ es: expect.stringContaining('Compañía') })
+  })
+
+  it('a companion chooses two of their kit as made; one made elsewhere takes the defaults', () => {
+    const [kit] = startChoices(marches())
+    expect(kit!.entries).toEqual(['rope', 'torch', 'backpack'])
+    expect(kit!.choice.name).toMatchObject({ es: 'Equipo' })
+    expect(choicesDone([kit!], { kit: ['rope'] })).toBe(false)
+    const made = entryOf(
+      createCharacter(marches(), 'Kael', false, undefined, { kit: ['torch', 'backpack'] }),
+    )!.character
+    expect(made.items?.map((i) => i.id).sort()).toEqual(['backpack', 'ration', 'torch'])
+    expect(made.items?.find((i) => i.id === 'backpack')?.place).toBe('back')
+    const elsewhere = newMember(partyOf(marches()), { id: 'on-a-trip' })
+    expect(elsewhere.items?.map((i) => i.id).sort()).toEqual(['ration', 'rope', 'torch'])
+    // Core's smallest: one of a rope or a torch, a torch by default.
+    const core = systems.list.find((s) => s.id === 'core')!
+    expect(startChoices(core)[0]!.entries).toEqual(['rope', 'torch'])
+    expect(newMember(partyOf(core), { id: 'c' }).items?.map((i) => i.id)).toEqual(['torch'])
   })
 
   it('makes a character with its system’s sheet, duplicates and deletes it', () => {

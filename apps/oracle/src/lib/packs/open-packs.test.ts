@@ -29,6 +29,9 @@ import { bundledPacks } from '@open-tabletop/pack-ui/bundled'
 import { engineFiles } from '@open-tabletop/pack-ui'
 import { contextVariables, parseContext } from '@open-tabletop/oracle-ui'
 
+/** Made with nothing chosen (`items.choose`): only what the sheet starts with. */
+const BARE = { kit: [] as string[] }
+
 describe('bundled open packs', () => {
   const { registry, diagnostics } = loadPacks(engineFiles(bundledPacks.filter((p) => !p.personal)))
 
@@ -315,8 +318,8 @@ describe('bundled open packs', () => {
   describe('the Grey Marches: the Company, its roles and its homes', () => {
     const system = marches()
     const company = () => [
-      newMember(partyOf(system), { id: 'kael', values: { pathfinding: 2, stealth: 1 } }),
-      newMember(partyOf(system), { id: 'mara', values: { stealth: 2 } }),
+      newMember(partyOf(system), { id: 'kael', values: { pathfinding: 2, stealth: 1 } }, BARE),
+      newMember(partyOf(system), { id: 'mara', values: { stealth: 2 } }, BARE),
     ]
     const options = (cells: Record<string, unknown>[], seed = 'company') => ({
       system,
@@ -1037,7 +1040,7 @@ describe('bundled open packs', () => {
     const world = row([{ terrain: 'plains' }, { terrain: 'plains', tags: ['ford'] }])
     /** The ford's roll, the same dice, for a party of one companion with or without a rope. */
     const crossing = (roped: boolean) => {
-      const kael = newMember(partyOf(system), { id: 'kael' })
+      const kael = newMember(partyOf(system), { id: 'kael' }, BARE)
       if (roped)
         kael.items = [
           {

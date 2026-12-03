@@ -6,6 +6,7 @@ export { characterValueView, valueView, type Looks, type ValueView } from './dis
 export { default as SheetOrigin } from './SheetOrigin.svelte'
 export { default as StartRolls } from './StartRolls.svelte'
 export { default as BuildPoints } from './BuildPoints.svelte'
+export { default as StartChoices } from './StartChoices.svelte'
 export { translator, type CharacterUiKey, type Translate } from './i18n'
 export { idName, initialsOf, itemId, itemName, sheetText } from './texts'
 export { characterPicture, itemPicture, itemPictureRef, templatePictureRef } from './pictures'

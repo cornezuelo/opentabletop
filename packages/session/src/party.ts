@@ -247,13 +247,17 @@ function ensureMap(s: PartyTarget, rules: PartyRules): void {
   else if (s.map?.sheet !== rules.mapSheet.id) s.map = newMapSheet(rules, MAP_ID)
 }
 
-/** A new member of the system's sheet, with its defaults and `init`. */
+/**
+ * A new member of the system's sheet, with its defaults and `init`, and what was chosen for
+ * its sheet's `items.choose` (by choice; a choice left out gives its `default`).
+ */
 export function newMember(
   rules: PartyRules,
   init: Partial<CharacterState> & { id: string },
+  chosen?: Record<string, string[]>,
 ): CharacterState {
   if (!rules.sheet) throw new Error('This system has no sheet for its members')
-  return createCharacter(rules.sheet.def, rules.sheet.id, init, rules.items)
+  return createCharacter(rules.sheet.def, rules.sheet.id, init, rules.items, chosen)
 }
 
 /**

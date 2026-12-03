@@ -28,6 +28,7 @@ import { z } from 'zod'
 import {
   addItem,
   changeItem,
+  entryFacts,
   identifyItem,
   itemEffect,
   itemsFacts,
@@ -41,6 +42,7 @@ import {
   removeItem,
   settleLoose,
   sheetItemsErrors,
+  type Catalogue,
   type ItemEvent,
   type ItemPart,
   type ItemLookup,
@@ -288,6 +290,34 @@ const sheetItems = z
     /** What a new character of this sheet carries, from the system's catalogues: `{ ration: 2 }`. */
     start: z.record(z.string().min(1), z.number().int().positive()).optional(),
     /**
+     * What a new character chooses among a catalogue's entries as it's made, each choice by
+     * id (`weapon: { from: items.gear, where: { item.tags: weapon } }`): `count` of them (one
+     * by default), and its `default`, given to one made where nobody chooses (a trip, a token).
+     */
+    choose: z
+      .record(
+        z.string().min(1),
+        z
+          .object({
+            name: text.optional(),
+            description: text.optional(),
+            /** The catalogue listed (`items.<catalogue>`). */
+            from: z.string().min(1),
+            /** Which of its entries, a condition on each (`item.tags`, `item.id`, its numbers). */
+            where: z
+              .custom<Condition>((v) => typeof v === 'object' && v !== null && !Array.isArray(v), {
+                message: 'a condition',
+              })
+              .optional(),
+            /** How many different ones are chosen (one by default). */
+            count: z.number().int().positive().optional(),
+            /** What one made where nobody chooses is given: an entry's id, or several. */
+            default: z.union([z.string().min(1), z.array(z.string().min(1))]).optional(),
+          })
+          .strict(),
+      )
+      .optional(),
+    /**
      * Whether a place takes more than its room: `allow` (the room is only shown; the default)
      * or `refuse` (nothing goes in that hasn't room left). Each place may say otherwise; the
      * total `room` follows this one.
@@ -369,6 +399,42 @@ export const sheetSchema = z
   .strict()
 
 export type Sheet = z.infer<typeof sheetSchema>
+/** A choice a new character makes among a catalogue's entries (the sheet's `items.choose`). */
+export type ItemChoice = NonNullable<NonNullable<Sheet['items']>['choose']>[string]
+
+/** What a choice gives a character made where nobody chooses: its `default`, as a list. */
+export const choiceDefault = (choice: ItemChoice): string[] =>
+  choice.default === undefined ? [] : [choice.default].flat()
+
+/**
+ * The entries of a catalogue a choice offers: those its `where` holds for, each read as
+ * `item.*` (its id, tags and numbers) and `candidate` (its id), in the catalogue's order.
+ */
+export function choiceEntries(choice: ItemChoice, catalogue: Catalogue): string[] {
+  return Object.entries(catalogue.items)
+    .filter(
+      ([id, entry]) =>
+        !choice.where || matches(choice.where, { item: entryFacts(id, entry), candidate: id }),
+    )
+    .map(([id]) => id)
+}
+
+/** How many entries a choice takes: its `count`, one by default. */
+export const choiceCount = (choice: ItemChoice): number => choice.count ?? 1
+
+/**
+ * Whether every choice has what it takes chosen: its `count` of the entries it offers (all
+ * of them, when it offers fewer).
+ */
+export const choicesDone = (
+  choices: { id: string; choice: ItemChoice; entries: string[] }[],
+  chosen: Record<string, string[]>,
+): boolean =>
+  choices.every(
+    (c) =>
+      (chosen[c.id] ?? []).filter((e) => c.entries.includes(e)).length >=
+      Math.min(choiceCount(c.choice), c.entries.length),
+  )
 export type SheetValue = z.infer<typeof value>
 
 /** Reads a `kind: sheet` definition: the sheet, or the problems found (`path: message`). */
@@ -811,6 +877,11 @@ export function createCharacter(
   init: Partial<CharacterState> & { id: string },
   /** The system's catalogues: a new character without items gets the sheet's `items.start`. */
   items?: ItemLookup,
+  /**
+   * What was chosen for each of the sheet's `items.choose`, by its id (entries' ids); a
+   * choice not here gives its `default`.
+   */
+  chosen?: Record<string, string[]>,
 ): CharacterState {
   // In the sheet's order, each default reading the values given and those before it
   // (`default: '{{self.values.toughness}}'`: health starting at a maximum rolled).
@@ -836,6 +907,10 @@ export function createCharacter(
   if (init.items === undefined && items)
     for (const [id, count] of Object.entries(sheet.items?.start ?? {}))
       itemEffect(sheet.items, made, id, count, items, [])
+  if (init.items === undefined && items)
+    for (const [id, choice] of Object.entries(sheet.items?.choose ?? {}))
+      for (const entry of chosen?.[id] ?? choiceDefault(choice))
+        itemEffect(sheet.items, made, entry, 1, items, [])
   settle(sheet, made, [], {})
   // What it rolled, as it reads once settled (within its bounds).
   if (made.rolled)

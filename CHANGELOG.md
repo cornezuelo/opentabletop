@@ -4,6 +4,14 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **Choosing as a character is made**: a sheet may have a new character choose among a catalogue's entries (a weapon, two things of a kit): Characters' **New character** lists them, with what each is, and waits until each choice is made; what's chosen is in its items. A character made on a trip or a token gets what the sheet gives by default. Packs' **Sheet** edits them under **Chosen as it's made**.
+
+### Packs
+
+- **The Grey Marches**: a new companion chooses two of a rope, a torch and a backpack (a rope and a torch when made on a trip). **Core**: a rope or a torch.
+
 ## [0.91.0] - 2026-12-03
 
 ### Apps

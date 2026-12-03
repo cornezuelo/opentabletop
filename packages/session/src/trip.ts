@@ -43,6 +43,7 @@ import {
 } from '@open-tabletop/travel-engine'
 import {
   applyCharacter,
+  choiceEntries,
   entryFacts,
   ITEM_KEYS,
   lookupItems,
@@ -54,6 +55,7 @@ import {
   type Bestiary,
   type Catalogue,
   type CharacterState,
+  type ItemChoice,
   type ItemState,
   type Sheet,
 } from '@open-tabletop/character-engine'
@@ -1541,6 +1543,26 @@ export function catalogueChoices(system: TravelSystem) {
       return [id]
     })
   }
+}
+
+/** A choice of the members' sheet's `items.choose`, with the entries it offers. */
+export interface StartChoice {
+  id: string
+  choice: ItemChoice
+  /** The entries it offers, in their catalogue's order (none when no catalogue has its id). */
+  entries: string[]
+}
+
+/**
+ * What a new member of the system chooses as it's made (its sheet's `items.choose`): each
+ * choice with the entries of its catalogue its `where` keeps.
+ */
+export function startChoices(system: TravelSystem): StartChoice[] {
+  return Object.entries(system.sheet?.def.items?.choose ?? {}).map(([id, choice]) => {
+    const full = fromCatalogue(choice.from) ? definitionId(choice.from, system.pack) : undefined
+    const catalogue = system.items?.find((c) => c.id === full)
+    return { id, choice, entries: catalogue ? choiceEntries(choice, catalogue.def) : [] }
+  })
 }
 
 export const partyOf = (system: TravelSystem, locale?: string): PartyRules => ({

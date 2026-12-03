@@ -40,7 +40,9 @@ sheet/companion:
     cada parte con su descripción, que se ve como su ayuda donde aparece la hoja; dos puntos
     que un compañero nuevo reparte entre sus habilidades al crearlo (`build: { points: 2,
     values: [survival, charisma, pathfinding, stealth], max: 2 }`), que pide Nuevo personaje
-    en Personajes.
+    en Personajes; dos cosas de su equipo que elige al crearlo entre las del catálogo
+    (`choose: { kit: { from: items.gear, where: { item.id: [rope, torch, backpack] }, count: 2,
+    default: [rope, torch] } }`), una cuerda y una antorcha si se crea en un viaje.
   build:
     description: Lo que un compañero aprendió antes de unirse a la Compañía.
   values:
@@ -172,6 +174,10 @@ sheet/companion:
         name: Activa
         description: Si está activa; una acción la activa, y las reglas la leen mientras lo está.
         levels: { idle: Inactiva, active: Activa }
+    choose:
+      kit:
+        name: Equipo
+        description: Dos cosas con las que sale un compañero, además de sus raciones.
     places:
       hands: Manos
       body: { name: Cuerpo, description: Lo que se lleva puesto. }

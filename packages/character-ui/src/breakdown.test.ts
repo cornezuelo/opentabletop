@@ -16,6 +16,9 @@ import CharacterGlance from './CharacterGlance.svelte'
 import { translator } from './i18n'
 import ValueBreakdown from './ValueBreakdown.svelte'
 
+/** Made with nothing chosen (`items.choose`): only what the sheet starts with. */
+const BARE = { kit: [] as string[] }
+
 const { registry } = loadPacks([...corePack(), ...greyMarchesPack()])
 const marches = travelSystems(registry).systems.find((s) => s.id === 'grey-marches')!
 const rules = partyOf(marches)
@@ -29,7 +32,7 @@ const names = {
 
 describe("a value's breakdown, on the Grey Marches' companion", () => {
   const t = translator(() => 'en')
-  const kael = newMember(rules, { id: 'kael', name: 'Kael', values: { stealth: 3 } })
+  const kael = newMember(rules, { id: 'kael', name: 'Kael', values: { stealth: 3 } }, BARE)
 
   /** A breakdown's rows as `label amount` (a signed one with its sign). */
   const said = (id: string, character: typeof kael) =>
@@ -69,7 +72,7 @@ describe("a value's breakdown, on the Grey Marches' companion", () => {
   })
 
   it("what's worn adds to a value kept (plus): Base 2, the fen-walker's cloak +1, Now 3", () => {
-    const mara = newMember(rules, { id: 'mara', name: 'Mara', values: { stealth: 2 } })
+    const mara = newMember(rules, { id: 'mara', name: 'Mara', values: { stealth: 2 } }, BARE)
     const cloaked = applyCharacter(
       sheet,
       mara,

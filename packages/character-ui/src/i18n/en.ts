@@ -157,6 +157,13 @@ export const en = {
     less: 'One less',
     more: 'One more',
   },
+  choose: {
+    several: '{name} ({count})',
+    help: 'The sheet has a new character choose among these as it’s made; what’s chosen is in its items once it’s made. **Create** waits until each choice is made. Made elsewhere (on a trip, a token), it gets what the sheet gives by default.',
+    left: 'Choose {left}',
+    done: 'Chosen',
+    none: 'Nothing of the system’s catalogues to choose here.',
+  },
   startRolls: {
     title: 'Rolled as it was made',
     help: "Values whose start the sheet rolls (`default: '{{3d6}}'`), as they came up for this character. **Roll again** rolls them anew, and what starts from them (a health starting at a rolled maximum) starts again; the rest stays. It's offered until something changes them: a trip, an edit.",

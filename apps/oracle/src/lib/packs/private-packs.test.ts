@@ -4,6 +4,7 @@ import {
   applyResult,
   newMember,
   partyOf,
+  startChoices,
   startTrip,
   stepTrip,
   travelSystems,
@@ -121,6 +122,18 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
       expect(tough.values.pv).toBe(max)
       expect([10, 20, 30, 40, 50, 60]).toContain(tough.values.plata)
     }
+  })
+
+  it('chooses a weapon of the price list as the character is made, none given elsewhere', () => {
+    const [arma] = startChoices(system())
+    expect(arma!.id).toBe('arma')
+    expect(arma!.entries).toContain('espada')
+    expect(arma!.entries).toContain('arco-largo')
+    expect(arma!.entries).not.toContain('espada-runica')
+    expect(arma!.entries).not.toContain('escudo')
+    const made = newMember(partyOf(system()), { id: 'w' }, { arma: ['lanza'] })
+    expect(made.items?.find((i) => i.id === 'lanza')?.place).toBe('manos')
+    expect(newMember(partyOf(system()), { id: 'x' }).items ?? []).toEqual([])
   })
 
   /** A trip with one character, Urth, standing in the plains. */

@@ -22,6 +22,9 @@ import {
   tripFacts,
 } from './trip'
 
+/** Made with nothing chosen (`items.choose`): only what the sheet starts with. */
+const BARE = { kit: [] as string[] }
+
 /**
  * Trips whose foes play their turns one after another at once (**Foes' turns at once**): what
  * these tests read is each fight's whole round; waiting for Next is tested apart.
@@ -48,8 +51,8 @@ const heath: TravelWorld = {
 const people = (system: typeof marches) => {
   const rules = partyOf(system)
   return [
-    newMember(rules, { id: 'kael', name: 'Kael', values: { stealth: 3 } }),
-    newMember(rules, { id: 'mara', name: 'Mara', values: { stealth: 0 } }),
+    newMember(rules, { id: 'kael', name: 'Kael', values: { stealth: 3 } }, BARE),
+    newMember(rules, { id: 'mara', name: 'Mara', values: { stealth: 0 } }, BARE),
   ]
 }
 
@@ -91,8 +94,8 @@ describe('the bundled packs make foes from their bestiaries', () => {
   it('the Grey Marches: wolves come with their leader, are driven off, and the pack breaks', () => {
     const rules = partyOf(marches)
     const members = [
-      newMember(rules, { id: 'kael', name: 'Kael', values: { survival: 2 } }),
-      newMember(rules, { id: 'mara', name: 'Mara' }),
+      newMember(rules, { id: 'kael', name: 'Kael', values: { survival: 2 } }, BARE),
+      newMember(rules, { id: 'mara', name: 'Mara' }, BARE),
     ]
     const { session } = startTrip({ system: marches, location: 'a', members, seed: 'x' })
     const facts = tripFacts({ system: marches, world: heath }, session)
@@ -152,7 +155,7 @@ describe('the bundled packs make foes from their bestiaries', () => {
 
   it('the Grey Marches: a lone wolf put here has no leader to lose, and stays', () => {
     const rules = partyOf(marches)
-    const members = [newMember(rules, { id: 'kael', name: 'Kael' })]
+    const members = [newMember(rules, { id: 'kael', name: 'Kael' }, BARE)]
     const { session } = startTrip({ system: marches, location: 'a', members, seed: 'x' })
     const s = applyResult(session, { effects: { 'present.grey-wolf': 1 } }, {}, rules)
     const oracle = createOracleEngine({ registry, random: seeded(1) })
@@ -168,8 +171,8 @@ describe('the bundled packs make foes from their bestiaries', () => {
       system: marches,
       location: 'a',
       members: [
-        newMember(partyOf(marches), { id: 'kael', name: 'Kael', values: { survival: 2 } }),
-        newMember(partyOf(marches), { id: 'mara', name: 'Mara' }),
+        newMember(partyOf(marches), { id: 'kael', name: 'Kael', values: { survival: 2 } }, BARE),
+        newMember(partyOf(marches), { id: 'mara', name: 'Mara' }, BARE),
       ],
       seed: 'd',
       time: 9 * 60,
@@ -223,7 +226,11 @@ describe('the bundled packs make foes from their bestiaries', () => {
         location: 'a',
         ...(members && {
           members: [
-            newMember(partyOf(marches), { id: 'kael', name: 'Kael', values: { survival: 2 } }),
+            newMember(
+              partyOf(marches),
+              { id: 'kael', name: 'Kael', values: { survival: 2 } },
+              BARE,
+            ),
           ],
         }),
         seed: trip,
@@ -284,7 +291,7 @@ describe('the bundled packs make foes from their bestiaries', () => {
 
   it('the Grey Marches: bandits and their chief are bought off with rations', () => {
     const rules = partyOf(marches)
-    const members = [newMember(rules, { id: 'kael', name: 'Kael' })]
+    const members = [newMember(rules, { id: 'kael', name: 'Kael' }, BARE)]
     const { session } = startTrip({ system: marches, location: 'a', members, seed: 'x' })
     const hills = { ...heath, place: () => ({ terrain: 'hills', fields: { danger: '4' } }) }
     const facts = tripFacts({ system: marches, world: hills }, session)
@@ -310,7 +317,7 @@ describe('the bundled packs make foes from their bestiaries', () => {
 
   it('the Grey Marches: a traveller who wants an escort pays at Fort Keld, and walks off if refused', () => {
     const rules = partyOf(marches)
-    const members = [newMember(rules, { id: 'kael', name: 'Kael' })]
+    const members = [newMember(rules, { id: 'kael', name: 'Kael' }, BARE)]
     const road: TravelWorld = {
       km: () => 1,
       place: (id) => ({ terrain: 'plains', danger: 2, tags: id === 'fort' ? ['garrison'] : [] }),
@@ -400,7 +407,7 @@ describe('the bundled packs make foes from their bestiaries', () => {
   it('the fallen leave gear worn down: the newest one given, not the one already held', () => {
     // Core's dented shield, to a character already holding one whole.
     const coreRules = partyOf(core)
-    const hero = newMember(coreRules, { id: 'ana', name: 'Ana' })
+    const hero = newMember(coreRules, { id: 'ana', name: 'Ana' }, BARE)
     let c = startTrip({ system: core, location: 'a', members: [hero], seed: 'x' }).session
     c = applyResult(c, { effects: { 'party.items.shield': 1 } }, {}, coreRules)
     const dented = rollUntil('core/table.fallen', 'shield', {})
@@ -411,7 +418,7 @@ describe('the bundled packs make foes from their bestiaries', () => {
     ])
     // The Grey Marches' restless dead: a mail shirt rusted a step, the one worn untouched.
     const rules = partyOf(marches)
-    const kael = newMember(rules, { id: 'kael', name: 'Kael' })
+    const kael = newMember(rules, { id: 'kael', name: 'Kael' }, BARE)
     let s = startTrip({ system: marches, location: 'a', members: [kael], seed: 'x' }).session
     s = applyResult(s, { effects: { 'party.items.mail': 1 } }, {}, rules)
     const rusted = rollUntil('grey-marches/table.fallen', 'barrow-mail', {
@@ -428,7 +435,7 @@ describe('the bundled packs make foes from their bestiaries', () => {
 
   it('the Grey Marches: the fallen are stripped as they leave, by who they were', () => {
     const rules = partyOf(marches)
-    const members = [newMember(rules, { id: 'kael', name: 'Kael' })]
+    const members = [newMember(rules, { id: 'kael', name: 'Kael' }, BARE)]
     const { session } = startTrip({ system: marches, location: 'a', members, seed: 'x' })
     const hills = { ...heath, place: () => ({ terrain: 'hills', fields: { danger: '4' } }) }
     const bandits = rollUntil(
@@ -696,7 +703,7 @@ describe('beset by foes', () => {
   it('the Grey Marches: bandits met kindly don’t beset the Company, until it stands and fights', () => {
     const options = { system: marches, world: road }
     const rules = partyOf(marches)
-    const members = [newMember(rules, { id: 'kael', name: 'Kael' })]
+    const members = [newMember(rules, { id: 'kael', name: 'Kael' }, BARE)]
     const { session } = startTrip({ system: marches, location: 'a', members, seed: 'b' })
     const hills = { ...road, place: () => ({ terrain: 'hills', fields: { danger: '4' } }) }
     const facts = tripFacts({ system: marches, world: hills }, session)
@@ -1793,7 +1800,7 @@ describe('the bundled packs fight in turns', () => {
 })
 
 describe('a turn of a fight and what it sets off', () => {
-  const kael = () => [newMember(partyOf(marches), { id: 'kael', name: 'Kael' })]
+  const kael = () => [newMember(partyOf(marches), { id: 'kael', name: 'Kael' }, BARE)]
   const options = (seed: number) => ({
     system: marches,
     world: heath,
@@ -1919,7 +1926,7 @@ describe("things present that don't fight", () => {
       oracle: createOracleEngine({ registry, random: seeded(1) }),
     }
     const rules = partyOf(core)
-    const members = [newMember(rules, { id: 'kael', name: 'Kael' })]
+    const members = [newMember(rules, { id: 'kael', name: 'Kael' }, BARE)]
     const { session } = startTrip({ system: core, location: 'a', seed: 'c', time: 9 * 60, members })
     let s = settleTrip(
       options,
@@ -1957,7 +1964,7 @@ describe("things present that don't fight", () => {
       oracle: createOracleEngine({ registry, random: seeded(1) }),
     }
     const rules = partyOf(core)
-    const members = [newMember(rules, { id: 'kael', name: 'Kael' })]
+    const members = [newMember(rules, { id: 'kael', name: 'Kael' }, BARE)]
     const { session } = startTrip({ system: core, location: 'a', seed: 'c', time: 9 * 60, members })
     let s = applyResult(
       { ...session, foesAtOnce: true },
@@ -1978,8 +1985,8 @@ describe("things present that don't fight", () => {
     const crypt = rollUntil('grey-marches/table.crypt-contents', 'grave-goods', {})
     expect(crypt.value.effects).toEqual({ 'present.grave-chest': 1 })
     const members = [
-      newMember(rules, { id: 'kael', name: 'Kael', values: { survival: 2, stealth: 3 } }),
-      newMember(rules, { id: 'mara', name: 'Mara' }),
+      newMember(rules, { id: 'kael', name: 'Kael', values: { survival: 2, stealth: 3 } }, BARE),
+      newMember(rules, { id: 'mara', name: 'Mara' }, BARE),
     ]
     const options = {
       system: marches,
@@ -2059,7 +2066,7 @@ describe("things present that don't fight", () => {
 
   it('the Grey Marches: travellers and a chest beside bandits are no side of the fight', () => {
     const rules = partyOf(marches)
-    const members = [newMember(rules, { id: 'kael', name: 'Kael' })]
+    const members = [newMember(rules, { id: 'kael', name: 'Kael' }, BARE)]
     const options = {
       system: marches,
       world: road,

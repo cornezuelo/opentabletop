@@ -32,6 +32,8 @@ export function createCharacter(
   party = false,
   /** The points spread among its values as it's made (the sheet's `build`). */
   values?: Record<string, number>,
+  /** What it chose among the catalogues as it's made (the sheet's `items.choose`), by choice. */
+  chosen?: Record<string, string[]>,
 ): string {
   const id = characterId(
     name,
@@ -43,11 +45,15 @@ export function createCharacter(
     roster.set(kept.roster)
     return kept.id
   }
-  const character = newMember(partyOf(system), {
-    id,
-    ...(name && { name }),
-    ...(values && { values }),
-  })
+  const character = newMember(
+    partyOf(system),
+    {
+      id,
+      ...(name && { name }),
+      ...(values && { values }),
+    },
+    chosen,
+  )
   roster.set(keepInRoster(roster.roster, character, now()).roster)
   return id
 }
