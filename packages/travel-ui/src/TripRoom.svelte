@@ -180,7 +180,7 @@
 </script>
 
 <div class="room">
-  <div class="play">
+  <div class="play" class:playing={playing && !!session && trip.saved.way.length > 1}>
     <section class="left">
       <!-- What's set once, in one line; Change… unfolds it. -->
       <details class="setup">
@@ -406,6 +406,13 @@
   @container (max-width: 760px) {
     .play {
       grid-template-columns: 1fr;
+    }
+
+    /* One column (a phone): on a trip with a way to go, what's played first (the day, the
+       actions, the tabs), the way after it; with one cell yet, the way first, to lay it
+       (docs/mobile.md §2.4). */
+    .playing .right {
+      order: -1;
     }
   }
 </style>
