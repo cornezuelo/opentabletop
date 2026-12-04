@@ -26,6 +26,8 @@ import {
   type CharacterState,
   rollAgain,
   startRolls,
+  arrangeBuild,
+  arrayLeft,
   buildProblems,
   buildSpent,
 } from './index'
@@ -813,6 +815,39 @@ describe('a condition that adds to values while it holds (adds)', () => {
     })
   })
 
+  it('lowers a bound that reads the value it adds to: momentum under a max each debility lowers', () => {
+    const debts = parseSheet({
+      kind: 'sheet',
+      id: 'debts',
+      values: {
+        momentumMax: { default: 10, min: 0 },
+        reset: { default: 2, min: 0 },
+        momentum: { default: 2, min: -6, max: '{{self.values.momentumMax}}' },
+      },
+      conditions: {
+        wounded: { adds: { momentumMax: -1, reset: -1 } },
+        shaken: { adds: { momentumMax: -1, reset: -1 } },
+        cursed: { adds: { momentumMax: -1, reset: -1 } },
+      },
+    }).sheet!
+    let s = createCharacter(debts, 'test/debts', { id: 'ana' })
+    s = applyCharacter(debts, s, { type: 'change', effects: { 'values.momentum': 8 } }).state
+    expect(s.values.momentum).toBe(10)
+    s = applyCharacter(debts, s, { type: 'change', effects: { 'conditions.wounded': true } }).state
+    // Its max reads 9 now, so momentum falls to it; and can't rise past it.
+    expect(s.values.momentum).toBe(9)
+    expect(boundsOf(debts, s, 'momentum').max).toBe(9)
+    s = applyCharacter(debts, s, {
+      type: 'change',
+      effects: { 'conditions.shaken': true, 'conditions.cursed': true },
+    }).state
+    expect(s.values.momentum).toBe(7)
+    // The reset: 2, then 1, then 0 however many more (its min).
+    expect(valuesNow(debts, s).reset).toBe(0)
+    s = applyCharacter(debts, s, { type: 'change', effects: { 'conditions.cursed': false } }).state
+    expect(boundsOf(debts, s, 'momentum').max).toBe(8)
+  })
+
   it('names only values of its sheet', () => {
     const { errors } = parseSheet({
       kind: 'sheet',
@@ -960,6 +995,54 @@ describe('points spread as a character is made (build)', () => {
     const plain = createCharacter(sheet, 'p/hero', { id: 'kael' })
     // The same die (seeded by the id), with Might added.
     expect(made.values.health).toBe(plain.values.health! + 2)
+  })
+
+  it('arranges an array among the values, each number once, then the points on top', () => {
+    const arr = parseSheet({
+      ...raw,
+      build: { array: [2, 1, 0], values: ['might', 'wits', 'grace'] },
+    }).sheet!
+    expect(arrayLeft(arr, {})).toEqual([2, 1, 0])
+    expect(buildProblems(arr, {}, {})).toEqual([{ code: 'ARRAY_LEFT', left: [2, 1, 0] }])
+    let at = arrangeBuild(arr, {}, {}, 'might', 2)
+    at = arrangeBuild(arr, at.arranged, at.values, 'wits', 1)
+    expect(arrayLeft(arr, at.arranged)).toEqual([0])
+    // Giving Grace the 2 already placed swaps it: Might takes what Grace had (nothing yet).
+    const swapped = arrangeBuild(arr, at.arranged, at.values, 'grace', 2)
+    expect(swapped.arranged).toEqual({ wits: 1, grace: 2 })
+    at = arrangeBuild(arr, at.arranged, at.values, 'grace', 0)
+    expect(at.values).toEqual({ might: 2, wits: 1, grace: 0 })
+    expect(buildProblems(arr, at.values, at.arranged)).toEqual([])
+    // Then swapping two placed ones: each takes the other's.
+    const back = arrangeBuild(arr, at.arranged, at.values, 'grace', 2)
+    expect(back.arranged).toEqual({ might: 0, wits: 1, grace: 2 })
+    // No points to spread: raising one is too many.
+    expect(buildProblems(arr, { ...at.values, wits: 2 }, at.arranged)).toEqual([
+      { code: 'POINTS_OVER', over: 1 },
+    ])
+    // With points too, they raise the numbers arranged, and stay raised as they swap.
+    const both = parseSheet({
+      ...raw,
+      build: { array: [2, 1, 0], points: 1, values: ['might', 'wits', 'grace'], max: 3 },
+    }).sheet!
+    const raised = { ...at.values, grace: 1 }
+    expect(buildSpent(both, raised, at.arranged)).toBe(1)
+    expect(buildProblems(both, raised, at.arranged)).toEqual([])
+    // Might takes Grace's 0, Grace Might's 2 with the point it had: 3.
+    expect(arrangeBuild(both, at.arranged, raised, 'might', 0).values).toEqual({
+      might: 0,
+      wits: 1,
+      grace: 3,
+    })
+  })
+
+  it('refuses an array that is not one number for each value, or no build at all', () => {
+    expect(
+      parseSheet({ ...raw, build: { array: [2, 1], values: ['might', 'wits', 'grace'] } }).errors,
+    ).toEqual(['build.array: 2 numbers for 3 values (one for each)'])
+    expect(parseSheet({ ...raw, build: { values: ['might'] } }).errors).toEqual([
+      'build: points to spread, an array to arrange, or both',
+    ])
   })
 
   it('refuses a build on values it cannot spread', () => {

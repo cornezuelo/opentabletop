@@ -15,7 +15,7 @@ sheet/companion:
     pavor como casillas que se ponen rojas, el temple como un dado que sube de paso de d4 a d12
     (`steps: [4, 6, 8, 10, 12]`, `display: die`), el número de un vínculo como puntos), un valor que sale de otros (las
     heridas, `from: '{{self.values.maxHealth - self.values.health}}'`), grupos con nombre, estados que bloquean una
-    acción, una forma de viajar o el propio viaje (uno, _Cargado_, que además quita un punto de Sigilo mientras dura, `adds: { stealth: -1 }`), un valor al que suma lo que se lleva puesto (Sigilo, una capa de caminante del pantano puesta, `plus: { sum: items.stealth, where: { place.tags: worn } }`), un estado que se da por unas rondas de un
+    acción, una forma de viajar o el propio viaje (uno, _Cargado_, que además quita un punto de Sigilo mientras dura, `adds: { stealth: -1 }`; otro, _Herido_, un punto a la salud máxima que limita la salud, `adds: { maxHealth: -1 }`: la salud baja hasta ella), un valor al que suma lo que se lleva puesto (Sigilo, una capa de caminante del pantano puesta, `plus: { sum: items.stealth, where: { place.tags: worn } }`), un estado que se da por unas rondas de un
     combate (_Aturdido_, `lasts: rounds`), estados que se cumplen por sí solos (`when:`:
     _Aterrado_ mientras el pavor está lleno, _Mareado_ mientras el grupo viaja en barco, leyendo el
     mundo, _Cargado_ mientras la carga pasa de la capacidad), tipos de relación (un vínculo con un
@@ -37,10 +37,11 @@ sheet/companion:
     activa y se desactiva (el campo `active` de un objeto, con nombre por `levels`, leído en un
     valor hecho de él, `where: { item.id: night-eyes, item.active: 1 }`); lo que tiene en las
     manos, que dice de qué son sus golpes (`torch-in-hand`, `relic-in-hand`);
-    cada parte con su descripción, que se ve como su ayuda donde aparece la hoja; dos puntos
-    que un compañero nuevo reparte entre sus habilidades al crearlo (`build: { points: 2,
-    values: [survival, charisma, pathfinding, stealth], max: 2 }`), que pide Nuevo personaje
-    en Personajes; dos cosas de su equipo que elige al crearlo entre las del catálogo
+    cada parte con su descripción, que se ve como su ayuda donde aparece la hoja; las dos
+    habilidades en que se entrenó un compañero nuevo y luego dos puntos que reparte entre
+    ellas al crearlo (`build: { array: [1, 1, 0, 0], points: 2, values: [survival, charisma,
+    pathfinding, stealth], max: 2 }`: los números colocados, uno a cada habilidad, y los
+    puntos encima), que pide Nuevo personaje en Personajes; dos cosas de su equipo que elige al crearlo entre las del catálogo
     (`choose: { kit: { from: items.gear, where: { item.id: [rope, torch, backpack] }, count: 2,
     default: [rope, torch] } }`), una cuerda y una antorcha si se crea en un viaje.
   build:
@@ -128,7 +129,7 @@ sheet/companion:
         loses: '{{name}} baja el escudo'
     wounded:
       name: Herido
-      description: Malherido y sangrando. No puede forzar la marcha ni marchar de noche; no cuenta para la Supervivencia del grupo.
+      description: Malherido y sangrando. No puede forzar la marcha ni marchar de noche; no cuenta para la Supervivencia del grupo; su salud máxima es uno menos hasta que lo curen.
       told:
         gains: '{{name}} sangra por una herida'
         loses: '{{name}} deja de sangrar'

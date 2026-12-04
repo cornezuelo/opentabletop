@@ -2828,13 +2828,63 @@ describe.skipIf(!iron)('Ironsworn', () => {
     expect(own.map(formatDiagnostic)).toEqual([])
   })
 
+  const system = () => travelSystems(registry).systems.find((s) => s.id === 'ironsworn')!
+
+  it('makes a character as the book: 3, 2, 2, 1, 1 arranged, health, spirit and supply at +5, momentum +2', () => {
+    const sheet = system().sheet!.def
+    expect(buildProblems(sheet, {}, {})).toEqual([{ code: 'ARRAY_LEFT', left: [3, 2, 2, 1, 1] }])
+    const arranged = { filo: 3, corazon: 2, hierro: 2, sombra: 1, ingenio: 1 }
+    expect(buildProblems(sheet, arranged, arranged)).toEqual([])
+    // Nothing on top: an array alone.
+    expect(buildProblems(sheet, { ...arranged, sombra: 2 }, arranged)).toContainEqual({
+      code: 'POINTS_OVER',
+      over: 1,
+    })
+    const pc = newMember(partyOf(system()), { id: 'kira', values: arranged })
+    expect(pc.values).toMatchObject({
+      filo: 3,
+      ingenio: 1,
+      salud: 5,
+      espiritu: 5,
+      impulso: 2,
+      'impulso-max': 10,
+      reinicio: 2,
+      experiencia: 0,
+      vinculos: 0,
+    })
+    expect(system().partySheet!.def.values.suministros.default).toBe(5)
+  })
+
+  it('lowers max momentum by one for each debility, and the reset to +1, then 0', () => {
+    const sheet = system().sheet!.def
+    let pc = newMember(partyOf(system()), { id: 'kira' })
+    const mark = (effects: Record<string, string | number | boolean>) =>
+      (pc = applyCharacter(sheet, pc, { type: 'change', effects }).state)
+    mark({ 'values.impulso': 8 })
+    expect(pc.values.impulso).toBe(10)
+    mark({ 'conditions.herido': true })
+    expect(valuesNow(sheet, pc)).toMatchObject({ 'impulso-max': 9, reinicio: 1, impulso: 9 })
+    mark({ 'conditions.choque': true, 'conditions.maldito': true })
+    expect(valuesNow(sheet, pc)).toMatchObject({ 'impulso-max': 7, reinicio: 0, impulso: 7 })
+    // It can't rise past its max.
+    mark({ 'values.impulso': 3 })
+    expect(pc.values.impulso).toBe(7)
+    // Cleared, the max and the reset come back.
+    mark({ 'conditions.herido': false, 'conditions.choque': false, 'conditions.maldito': false })
+    expect(valuesNow(sheet, pc)).toMatchObject({ 'impulso-max': 10, reinicio: 2 })
+    // Momentum goes no lower than -6.
+    mark({ 'values.impulso': -20 })
+    expect(pc.values.impulso).toBe(-6)
+  })
+
   it('reads an action against two challenge dice: strong, weak or a miss', () => {
     const engine = createOracleEngine({ registry, random: seeded('iron') })
     const seen = new Set<string>()
     for (let i = 0; i < 200; i++) {
       const { resolution } = engine.resolve('ironsworn/action-roll', { stat: 3 })
-      const { action, c1, c2 } = resolution.value as Record<string, number>
-      const wins = [c1, c2].filter((c) => action > c).length
+      const { accion, desafio1, desafio2 } = resolution.value as Record<string, number>
+      expect(accion).toBeLessThanOrEqual(10)
+      const wins = [desafio1, desafio2].filter((c) => accion > c).length
       expect(resolution.text).toContain(['Fallo', 'Acierto débil', 'Acierto fuerte'][wins])
       seen.add(String(wins))
     }

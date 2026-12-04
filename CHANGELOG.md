@@ -4,6 +4,16 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **Numbers to arrange as a character is made**: a sheet may give a new character a set of numbers to arrange among some values, one each (`3, 2, 2, 1, 1`), alone or before the points it spreads. Characters' **New character** shows each value with the numbers as buttons, a number another value has swapping them; Packs' sheet form has **Numbers** beside **Points**.
+- **A max that conditions lower**: a value bounded by another (health under its max, momentum under a max momentum) reads that one with what conditions and items add to it: a condition that takes a point off the max takes the value down to it.
+
+### Packs
+
+- **The Grey Marches**: a new companion arranges 1, 1, 0, 0 among their skills (the two they were trained in), then spreads their 2 points.
+- **The Grey Marches**: a wounded companion's max health is one less until they're tended, and their health falls to it.
+
 ## [0.93.0] - 2026-12-04
 
 ### Apps

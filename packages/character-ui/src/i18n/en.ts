@@ -145,8 +145,19 @@ export const en = {
     tokenColor: 'Colour',
   },
   build: {
+    titleArray: 'Arrange {numbers}',
+    titleBoth: 'Arrange {numbers}, then spread {points} points',
+    helpArray:
+      'The sheet gives a new character these numbers to arrange among its values, one each: click a number by a value to give it that one. A number already given to another value swaps them.',
+    helpAfter:
+      "**Create** waits until it's all done. What the sheet rolls from them (a health from a stat) is rolled after, with them.",
+    toPlace: 'To place: {numbers}',
+    placed: 'All placed',
+    numbersOf: 'Numbers for {name}',
+    give: 'Give it {number}',
+    swap: 'Give it {number} (swaps with the value that has it)',
     title: 'Spread {points} points',
-    help: "The sheet gives a new character points to spread among these values: each point raises one a step above where it starts{lower}. **Create** waits until every point is spent and each value is within what it may be as it's made. What the sheet rolls from them (a health from a stat) is rolled after, with them.",
+    help: 'The sheet gives a new character points to spread among these values: each point raises one a step above where it starts{lower}, and each value stays within what it may be as it’s made.',
     lowerAny: ', and one taken below its start gives a point back',
     lowerSome: ', and taking one below its start gives a point back ({lower} at most)',
     lowerNone: '',

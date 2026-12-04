@@ -147,8 +147,19 @@ export const es: Messages<typeof en> = {
     tokenColor: 'Color',
   },
   build: {
+    titleArray: 'Coloca {numbers}',
+    titleBoth: 'Coloca {numbers} y reparte {points} puntos',
+    helpArray:
+      'La hoja da a un personaje nuevo estos números para colocar entre sus valores, uno a cada uno: pulsa un número junto a un valor para dárselo. Un número que ya tiene otro valor los intercambia.',
+    helpAfter:
+      '**Crear** espera a que esté todo hecho. Lo que la hoja tira a partir de ellos (una salud a partir de un atributo) se tira después, con ellos.',
+    toPlace: 'Por colocar: {numbers}',
+    placed: 'Todos colocados',
+    numbersOf: 'Números para {name}',
+    give: 'Darle {number}',
+    swap: 'Darle {number} (se intercambia con el valor que lo tiene)',
     title: 'Reparte {points} puntos',
-    help: 'La hoja da a un personaje nuevo puntos que repartir entre estos valores: cada punto sube uno un paso por encima de donde empieza{lower}. **Crear** espera a que se gasten todos y a que cada valor esté dentro de lo que puede ser al crearlo. Lo que la hoja tira a partir de ellos (una salud a partir de un atributo) se tira después, con ellos.',
+    help: 'La hoja da a un personaje nuevo puntos que repartir entre estos valores: cada punto sube uno un paso por encima de donde empieza{lower}, y cada valor queda dentro de lo que puede ser al crearlo.',
     lowerAny: ', y bajar uno por debajo de su inicio devuelve un punto',
     lowerSome: ', y bajar uno por debajo de su inicio devuelve un punto ({lower} como mucho)',
     lowerNone: '',

@@ -11,7 +11,12 @@ import {
   withCarriedImages,
   type LibraryImage,
 } from '@open-tabletop/storage'
-import { applyCharacter, buildProblems, choicesDone } from '@open-tabletop/character-engine'
+import {
+  applyCharacter,
+  arrangeBuild,
+  buildProblems,
+  choicesDone,
+} from '@open-tabletop/character-engine'
 import {
   createCharacter,
   deleteCharacter,
@@ -46,25 +51,33 @@ describe('the roster in the Characters app', () => {
     expect(up.state.conditions).not.toHaveProperty('down')
   })
 
-  it('a Grey Marches companion spreads two points among their skills as made', () => {
+  it('a Grey Marches companion arranges 1, 1, 0, 0 among their skills, then spreads two points', () => {
     const sheet = marches().sheet.def
-    expect(sheet.build?.points).toBe(2)
-    // Their skills as they start: Survival 1, Stealth 1, the others 0.
-    expect(buildProblems(sheet, {})).toEqual([{ code: 'POINTS_LEFT', left: 2 }])
-    expect(buildProblems(sheet, { survival: 3 })).toContainEqual({
+    expect(sheet.build).toMatchObject({ array: [1, 1, 0, 0], points: 2 })
+    expect(buildProblems(sheet, {}, {})).toContainEqual({ code: 'ARRAY_LEFT', left: [1, 1, 0, 0] })
+    // Trained in Charisma and Pathfinding: Survival and Stealth start at 0.
+    let at = { arranged: {} as Record<string, number>, values: {} as Record<string, number> }
+    for (const [id, n] of [
+      ['charisma', 1],
+      ['pathfinding', 1],
+      ['survival', 0],
+      ['stealth', 0],
+    ] as const)
+      at = arrangeBuild(sheet, at.arranged, at.values, id, n)
+    expect(buildProblems(sheet, at.values, at.arranged)).toEqual([{ code: 'POINTS_LEFT', left: 2 }])
+    expect(buildProblems(sheet, { ...at.values, charisma: 3 }, at.arranged)).toContainEqual({
       code: 'ABOVE_MAX',
-      value: 'survival',
+      value: 'charisma',
       max: 2,
     })
-    // None below where it starts.
-    expect(buildProblems(sheet, { survival: 2, pathfinding: 2, stealth: 0 })).toContainEqual({
-      code: 'TOO_MANY_LOWER',
-      lower: 0,
-    })
-    const built = { survival: 2, pathfinding: 1 }
-    expect(buildProblems(sheet, built)).toEqual([])
+    // None below the number it was given.
+    expect(
+      buildProblems(sheet, { ...at.values, charisma: 2, pathfinding: 2, stealth: -1 }, at.arranged),
+    ).toContainEqual({ code: 'TOO_MANY_LOWER', lower: 0 })
+    const built = { ...at.values, charisma: 2, survival: 1 }
+    expect(buildProblems(sheet, built, at.arranged)).toEqual([])
     const made = entryOf(createCharacter(marches(), 'Brenna', false, built))!.character
-    expect(made.values).toMatchObject({ survival: 2, pathfinding: 1, charisma: 0, stealth: 1 })
+    expect(made.values).toMatchObject({ survival: 1, pathfinding: 1, charisma: 2, stealth: 0 })
     // Its description in Spanish from the pack's overlay.
     expect(sheet.build?.description).toMatchObject({ es: expect.stringContaining('Compañía') })
   })

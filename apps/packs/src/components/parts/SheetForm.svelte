@@ -92,8 +92,12 @@
     ],
     ...Object.fromEntries(itemFields.map((f) => [`item.${f}`, []])),
   })
-  /** The points a new character spreads (`build`), and a number of it written or cleared. */
+  /**
+   * How a new character's values are made (`build`): numbers it arranges, points it spreads,
+   * and a number of it written or cleared.
+   */
   const build = $derived((data?.build as Record<string, unknown> | undefined) ?? {})
+  const building = $derived(build.points !== undefined || build.array !== undefined)
   const numberOf = (v: unknown) => (typeof v === 'number' ? String(v) : '')
   /** Values the points may go to: those starting from a number, not made of others. */
   const spreadable = $derived(
@@ -104,9 +108,19 @@
   function setBuild(field: string, written: string) {
     const n = written.trim() === '' ? undefined : Number(written)
     if (n !== undefined && Number.isNaN(n)) return
-    // No points: no build at all.
-    if (field === 'points' && n === undefined) return doc.edit('', ['build'], undefined)
+    // Neither points nor numbers: no build at all.
+    if (field === 'points' && n === undefined && build.array === undefined)
+      return doc.edit('', ['build'], undefined)
     doc.edit('', ['build', field], n)
+  }
+  /** The numbers to arrange, written `3, 2, 2, 1, 1`; none, and no points, no build. */
+  const arrayText = $derived(Array.isArray(build.array) ? (build.array as number[]).join(', ') : '')
+  function setArray(written: string) {
+    const parts = written.split(/[,\s]+/).filter(Boolean)
+    const numbers = parts.map(Number)
+    if (numbers.some(Number.isNaN)) return
+    if (!numbers.length && build.points === undefined) return doc.edit('', ['build'], undefined)
+    doc.edit('', ['build', 'array'], numbers.length ? numbers : undefined)
   }
 
   /** Tones suggested after a threshold (`0: danger`). */
@@ -289,6 +303,17 @@
     <h3>{t('sheet.build')}<InfoTip markdown={t('sheet.buildHelp')} /></h3>
     <div class="build">
       <label class="name">
+        <span>{t('sheet.buildArray')}</span>
+        <input
+          type="text"
+          inputmode="numeric"
+          placeholder="2, 1, 1, 0"
+          value={arrayText}
+          {disabled}
+          onchange={(e) => setArray(e.currentTarget.value)}
+        />
+      </label>
+      <label class="name">
         <span>{t('sheet.buildPoints')}</span>
         <input
           type="number"
@@ -304,7 +329,7 @@
           <input
             type="number"
             value={numberOf(build[field])}
-            disabled={disabled || build.points === undefined}
+            disabled={disabled || !building}
             onchange={(e) => setBuild(field, e.currentTarget.value)}
           />
         </label>
@@ -317,7 +342,7 @@
         value={Array.isArray(build.values) ? (build.values as string[]) : []}
         choices={spreadable}
         removeLabel={t('forms.removeItem')}
-        disabled={disabled || build.points === undefined}
+        disabled={disabled || !building}
         onchange={(items) => doc.edit('', ['build', 'values'], items.length ? items : undefined)}
       />
     </div>
@@ -326,7 +351,7 @@
       <input
         type="text"
         value={typeof build.description === 'string' ? build.description : ''}
-        disabled={disabled || build.points === undefined}
+        disabled={disabled || !building}
         onchange={(e) =>
           doc.edit('', ['build', 'description'], e.currentTarget.value.trim() || undefined)}
       />

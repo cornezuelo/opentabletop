@@ -595,9 +595,10 @@ export const en = {
     shareHelp:
       "How what the party spends or gains of an item (`party.items.ration: -3`, `party.items.ration: 2`) is shared out among the characters of this sheet: the party's own items go first, then theirs.\n• **even** (the default): taken from whoever has most, given to whoever has least, one at a time\n• **in order**: the first character gives (or takes) all it can, then the next\nWithout characters, the party's own sheet keeps them.",
     shareEven: 'even (default)',
-    build: 'Points to spread',
+    build: 'Numbers and points to give',
     buildHelp:
-      "Points a new character spreads among some values as it's made (a point-buy): each point raises one a step above where it starts, and one taken below its start gives a point back. Characters' **New character** asks for them, and won't make it until every point is spent; what the sheet rolls from them (a health from a stat) is rolled after.\n• **Points** `4` — how many to spread\n• **Among** `might`, `wits`, `grace` — the values they go to, each starting from a number\n• **At most** `2` — none higher as it's made (empty: each value's own max)\n• **At least** `-1` — none lower as it's made (empty: each value's own min)\n• **Below start** `1` — how many may end below where they start (empty: any; `0`: none)\nEmpty **Points**: no points to spread.",
+      "How a new character's values are made: numbers it arranges among some values, one each (an array), points it spreads among them (a point-buy), or both, the points raising the numbers arranged. Each point raises a value a step above where it starts, and one taken below its start gives a point back. Characters' **New character** asks for them, and won't make it until every number is placed and every point spent; what the sheet rolls from them (a health from a stat) is rolled after.\n• **Numbers** `2, 1, 1, 0` — one for each of the values, each given once\n• **Points** `4` — how many to spread\n• **Among** `might`, `wits`, `grace` — the values they go to, each starting from a number\n• **At most** `2` — none higher as it's made (empty: each value's own max)\n• **At least** `-1` — none lower as it's made (empty: each value's own min)\n• **Below start** `1` — how many may end below where they start (empty: any; `0`: none)\nEmpty **Numbers** and **Points**: nothing to give.",
+    buildArray: 'Numbers',
     buildPoints: 'Points',
     buildValues: 'Among',
     buildMax: 'At most',

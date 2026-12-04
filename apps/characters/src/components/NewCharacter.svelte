@@ -22,8 +22,9 @@
   /** Its characters' sheet, or its party sheet (a party, its members chosen afterwards). */
   let party = $state(false)
   const chosen = $derived(systems.list.find((s) => s.id === system))
-  /** The points spread among the sheet's values, when it has a build (`build`). */
+  /** The values made by the sheet's build (`build`): its array arranged, its points spread. */
   let built = $state<Record<string, number>>({})
+  let arranged = $state<Record<string, number>>({})
   const building = $derived(!party && chosen?.sheet?.def.build ? chosen.sheet.def : undefined)
   /** What it chooses among the catalogues (the sheet's `items.choose`), by choice. */
   let picked = $state<Record<string, string[]>>({})
@@ -32,10 +33,12 @@
   $effect(() => {
     void system
     built = {}
+    arranged = {}
     picked = {}
   })
   const unbuilt = $derived(
-    (!!building && buildProblems(building, built).length > 0) || !choicesDone(choices, picked),
+    (!!building && buildProblems(building, built, arranged).length > 0) ||
+      !choicesDone(choices, picked),
   )
 
   function create() {
@@ -99,7 +102,7 @@
       />
     </label>
     {#if building}
-      <BuildPoints sheet={building} locale={getLocale()} bind:values={built} />
+      <BuildPoints sheet={building} locale={getLocale()} bind:values={built} bind:arranged />
     {/if}
     {#if choices.length}
       <StartChoices

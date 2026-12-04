@@ -18,7 +18,7 @@ description: |-
   `default: '{{1d3+2}}'`, shown in Characters as it came up, with Roll again), each value shown its own way (skills as pips, health as
   a bar whose tone falls with it, dread as boxes that turn red,
   nerve as a die that steps from d4 to d12 (`steps: [4, 6, 8, 10, 12]`, `display: die`), a bond's number as pips), a
-  value made of others (wounds, `from: '{{self.values.maxHealth - self.values.health}}'`), named groups, conditions that block an action (one, _Burdened_, also taking a point off Stealth while it holds, `adds: { stealth: -1 }`), a value that what's worn adds to (Stealth, a fen-walker's cloak worn, `plus: { sum: items.stealth, where: { place.tags: worn } }`), a
+  value made of others (wounds, `from: '{{self.values.maxHealth - self.values.health}}'`), named groups, conditions that block an action (one, _Burdened_, also taking a point off Stealth while it holds, `adds: { stealth: -1 }`; another, _Wounded_, a point off the max health that bounds health, `adds: { maxHealth: -1 }`: health falls to it), a value that what's worn adds to (Stealth, a fen-walker's cloak worn, `plus: { sum: items.stealth, where: { place.tags: worn } }`), a
   way of travelling or travel itself, a condition given for some rounds of a fight (_Rattled_,
   `lasts: rounds`), conditions that hold by themselves (`when:`: _Terrified_
   while dread is full, _Seasick_ while the party travels by boat, reading the world, _Burdened_
@@ -40,15 +40,19 @@ description: |-
   item's field `active`, named by `levels`, read in a value made of it,
   `where: { item.id: night-eyes, item.active: 1 }`); what's in their hands naming the kind of
   their blows (`torch-in-hand`, `relic-in-hand`); every part with a description,
-  shown as its help where the sheet is met; two points a new companion spreads among their
-  skills as they're made (`build: { points: 2, values: [survival, charisma, pathfinding,
-  stealth], max: 2 }`), asked by Characters' New character; two things of their kit chosen
+  shown as its help where the sheet is met; the two skills a new companion was trained in,
+  then two points they spread among their skills as they're made (`build: { array: [1, 1,
+  0, 0], points: 2, values: [survival, charisma, pathfinding, stealth], max: 2 }`: the
+  numbers arranged, one to each skill, then the points on top), asked by Characters' New
+  character; two things of their kit chosen
   as they're made among the catalogue's (`choose: { kit: { from: items.gear, where: { item.id:
   [rope, torch, backpack] }, count: 2, default: [rope, torch] } }`), a rope and a torch for
   one made on a trip.
-# A new companion spreads two points among their skills as they're made (Characters' New
-# character asks for them): none above 2, none below where it starts (`lower: 0`).
+# A new companion arranges 1, 1, 0, 0 among their skills (the two they were trained in),
+# then spreads two points among them as they're made (Characters' New character asks for
+# them): none above 2, none below the number it was given (`lower: 0`).
 build:
+  array: [1, 1, 0, 0]
   points: 2
   values: [survival, charisma, pathfinding, stealth]
   max: 2
@@ -236,11 +240,13 @@ conditions:
     lasts: turns
     told: { gains: '{{name}} braces behind a shield', loses: '{{name}} lowers the shield' }
   # A wounded companion can't push on (blocks two of the system's actions) nor guide
-  # (the party's Survival leaves the wounded out).
+  # (the party's Survival leaves the wounded out). Their max health reads one less while
+  # it lasts (`adds:`), and health, bound by it, falls to it.
   wounded:
     name: Wounded
-    description: Hurt and bleeding. Can't force a march or march by night; doesn't count for the party's Survival.
+    description: Hurt and bleeding. Can't force a march or march by night; doesn't count for the party's Survival; their max health is one less until it's tended.
     blocks: [actions.forced-march, actions.night-march]
+    adds: { maxHealth: -1 }
     # How a fight tells it, in the Marches' words (`told:`).
     told: { gains: '{{name}} is wounded, and bleeding', loses: '{{name}} stops bleeding' }
   # A sprained ankle stops the whole party until it's tended.

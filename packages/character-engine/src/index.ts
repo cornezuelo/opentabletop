@@ -349,13 +349,17 @@ const relation = z
   .strict()
 
 /**
- * Points a new character spreads among some values as it's made (a point-buy): each point
- * raises one of them a step above its start, and one taken below its start gives a point back.
+ * How a new character's values are made (a point-buy, an array, or both): with `array`, each
+ * of the values takes one of its numbers, each number once (a standard array); with `points`,
+ * each point raises one of them a step above its start (the number arranged, or its default),
+ * and one taken below its start gives a point back.
  */
 const build = z
   .object({
     /** How many points a new character spreads. */
-    points: z.number().int().positive(),
+    points: z.number().int().positive().optional(),
+    /** Numbers a new character arranges among the values, each once (one for each value). */
+    array: z.array(z.number()).min(1).optional(),
     /** The values they go to (each with a number to start from). */
     values: z.array(z.string().min(1)).min(1),
     /** The most any of them may be as it's made; absent, each value's own max. */
@@ -717,49 +721,126 @@ function buildErrors(sheet: Sheet, b: SheetBuild): string[] {
   })
   if (b.min !== undefined && b.max !== undefined && b.min > b.max)
     errors.push('build.min: more than its max')
+  if (b.points === undefined && b.array === undefined)
+    errors.push('build: points to spread, an array to arrange, or both')
+  if (b.array && b.array.length !== b.values.length)
+    errors.push(
+      `build.array: ${b.array.length} numbers for ${b.values.length} values (one for each)`,
+    )
   return errors
 }
 
 /** Why the points a new character spreads (`build`) aren't right yet: one entry each. */
 export type BuildProblem =
+  | { code: 'ARRAY_LEFT'; left: number[] }
   | { code: 'POINTS_LEFT'; left: number }
   | { code: 'POINTS_OVER'; over: number }
   | { code: 'ABOVE_MAX'; value: string; max: number }
   | { code: 'BELOW_MIN'; value: string; min: number }
   | { code: 'TOO_MANY_LOWER'; lower: number }
 
-/** Where a value of the build starts, and the least and most it may be as it's made. */
+/**
+ * The numbers of a build's `array` given to its values so far (`arranged`, by value), read
+ * where they are: each value's start, the numbers not placed yet. Without an array, nothing.
+ */
+export type BuildArranged = Record<string, number>
+
+/**
+ * Where a value of the build starts (the number of the array it was given, else its
+ * default), and the least and most it may be as it's made.
+ */
 export function buildRange(
   sheet: Sheet,
   id: string,
+  arranged: BuildArranged = {},
 ): { start: number; min?: number; max?: number } {
   const v = sheet.values[id]
-  const start = typeof v?.default === 'number' ? v.default : 0
+  const start = arranged[id] ?? (typeof v?.default === 'number' ? v.default : 0)
   const own = (b: unknown) => (typeof b === 'number' ? b : undefined)
   const min = sheet.build?.min ?? own(v?.min)
   const max = sheet.build?.max ?? own(v?.max)
   return { start, ...(min !== undefined && { min }), ...(max !== undefined && { max }) }
 }
 
-/** How many points of a sheet's `build` the values given spend (a value under its start gives one back). */
-export function buildSpent(sheet: Sheet, values: Record<string, number>): number {
-  return (sheet.build?.values ?? []).reduce(
-    (n, id) => n + (values[id] ?? buildRange(sheet, id).start) - buildRange(sheet, id).start,
-    0,
-  )
+/** The numbers of a build's `array` not given to any value yet, in the array's order. */
+export function arrayLeft(sheet: Sheet, arranged: BuildArranged = {}): number[] {
+  const left = [...(sheet.build?.array ?? [])]
+  for (const id of sheet.build?.values ?? []) {
+    if (arranged[id] === undefined) continue
+    const at = left.indexOf(arranged[id])
+    if (at >= 0) left.splice(at, 1)
+  }
+  return left
 }
 
 /**
- * Why the values given aren't a new character's build yet (points left or too many spent, a
- * value past what it may be as made, too many below their start); empty when they're right.
+ * Gives a value of the build one of its array's numbers: when none of that number is left,
+ * the value that holds one takes this value's number instead (they swap). The points raised
+ * on each stay raised on its new start.
  */
-export function buildProblems(sheet: Sheet, values: Record<string, number>): BuildProblem[] {
+export function arrangeBuild(
+  sheet: Sheet,
+  arranged: BuildArranged,
+  values: Record<string, number>,
+  id: string,
+  n: number,
+): { arranged: BuildArranged; values: Record<string, number> } {
+  const next = { ...arranged }
+  const out = { ...values }
+  const raise = (key: string) =>
+    (values[key] ?? buildRange(sheet, key, arranged).start) - buildRange(sheet, key, arranged).start
+  const give = (key: string, number: number | undefined) => {
+    const raised = raise(key)
+    if (number === undefined) {
+      delete next[key]
+      delete out[key]
+    } else {
+      next[key] = number
+      out[key] = number + raised
+    }
+  }
+  if (!arrayLeft(sheet, arranged).includes(n) && arranged[id] !== n) {
+    const holder = (sheet.build?.values ?? []).find((k) => k !== id && arranged[k] === n)
+    if (holder) give(holder, arranged[id])
+  }
+  give(id, n)
+  return { arranged: next, values: out }
+}
+
+/** How many points of a sheet's `build` the values given spend (a value under its start gives one back). */
+export function buildSpent(
+  sheet: Sheet,
+  values: Record<string, number>,
+  arranged: BuildArranged = {},
+): number {
+  return (sheet.build?.values ?? []).reduce((n, id) => {
+    const { start } = buildRange(sheet, id, arranged)
+    return n + (values[id] ?? start) - start
+  }, 0)
+}
+
+/**
+ * Why the values given aren't a new character's build yet (numbers of its array not placed,
+ * points left or too many spent, a value past what it may be as made, too many below their
+ * start); empty when they're right. `arranged` is what each value was given of the array.
+ */
+export function buildProblems(
+  sheet: Sheet,
+  values: Record<string, number>,
+  arranged: BuildArranged = {},
+): BuildProblem[] {
   const b = sheet.build
   if (!b) return []
   const problems: BuildProblem[] = []
+  if (b.array) {
+    const left = arrayLeft(sheet, arranged)
+    const placed = b.values.filter((id) => arranged[id] !== undefined).length
+    // A number placed that the array hasn't (or too many of one) leaves more than are missing.
+    if (left.length > 0 || placed < b.values.length) problems.push({ code: 'ARRAY_LEFT', left })
+  }
   let lower = 0
   for (const id of b.values) {
-    const { start, min, max } = buildRange(sheet, id)
+    const { start, min, max } = buildRange(sheet, id, arranged)
     const n = values[id] ?? start
     if (max !== undefined && n > max) problems.push({ code: 'ABOVE_MAX', value: id, max })
     if (min !== undefined && n < min) problems.push({ code: 'BELOW_MIN', value: id, min })
@@ -767,9 +848,10 @@ export function buildProblems(sheet: Sheet, values: Record<string, number>): Bui
   }
   if (b.lower !== undefined && lower > b.lower)
     problems.push({ code: 'TOO_MANY_LOWER', lower: b.lower })
-  const spent = buildSpent(sheet, values)
-  if (spent < b.points) problems.push({ code: 'POINTS_LEFT', left: b.points - spent })
-  if (spent > b.points) problems.push({ code: 'POINTS_OVER', over: spent - b.points })
+  const points = b.points ?? 0
+  const spent = buildSpent(sheet, values, arranged)
+  if (spent < points) problems.push({ code: 'POINTS_LEFT', left: points - spent })
+  if (spent > points) problems.push({ code: 'POINTS_OVER', over: spent - points })
   return problems
 }
 
@@ -1084,12 +1166,15 @@ export function ownValue(bound: unknown): string | undefined {
   return variableOf(bound)?.match(/^self\.values\.(.+)$/)?.[1]
 }
 
-/** The bounds of a value now: its numbers, or the values its variables name. */
+/**
+ * The bounds of a value now: its numbers, or the values its variables name, each read as it
+ * reads now, with what its conditions and items add (a max momentum each debility lowers).
+ */
 export function boundsOf(sheet: Sheet, state: CharacterState, id: string): Bounds {
   const def = sheet.values[id]
   if (!def) return {}
   const read = (b: number | string | undefined): number | undefined =>
-    typeof b === 'number' ? b : b === undefined ? undefined : readOwn(b, state.values)
+    typeof b === 'number' ? b : b === undefined ? undefined : readOwn(b, addedValues(sheet, state))
   if (def.steps) {
     const steps = [...def.steps].sort((a, b) => a - b)
     return { min: steps[0], max: steps.at(-1)!, steps }
@@ -1431,6 +1516,19 @@ function plusParts(sheet: Sheet, state: CharacterState, plus: ItemsFrom): ItemPa
   return itemsParts(plus, state.items ?? [], placesOf(sheet.items, state), self).filter(
     (p) => p.amount !== 0,
   )
+}
+
+/**
+ * The character's values with what its conditions and items add to each, not held by their
+ * bounds (which may read these): what another value's bound reads.
+ */
+function addedValues(sheet: Sheet, state: CharacterState): Record<string, number> {
+  const out = { ...state.values }
+  for (const id of Object.keys(sheet.values)) {
+    const n = addedTo(sheet, state, id)
+    if (n) out[id] = (out[id] ?? 0) + n
+  }
+  return out
 }
 
 /** Each condition the character has that adds to a value now, with what it adds. */
