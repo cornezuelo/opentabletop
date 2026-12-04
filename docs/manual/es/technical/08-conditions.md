@@ -45,8 +45,9 @@ Un valor escrito como `'{{nombre}}'` es una **variable**: otro valor del context
 | `place.tags: '{{wanted}}'`                                  | la casilla tiene alguna de las etiquetas de la lista `wanted` |
 | `party.stats.wits: { gte: '{{1d20}}' }`                     | un d20 saca el ingenio del grupo o menos                      |
 | `place.danger: { gt: '{{1d6}}' }`                           | un d6 saca menos que el peligro                               |
+| `acting.items.tags: 'help-{{params.move}}'`                 | un objeto tiene la etiqueta `help-` y el movimiento elegido   |
 
-Una variable que no está (o que no es un número, tras `gte`…) nunca se cumple. Solo un valor entero es una variable: `'the {{rival}}'` es ese texto, tal cual.
+Una variable que no está (o que no es un número, tras `gte`…) nunca se cumple. Un texto con variables dentro se lee con cada una escrita en su sitio, como los textos en todas partes: con `params.move` a `strike`, `'help-{{params.move}}'` es `help-strike`, así una sola condición encuentra la etiqueta del movimiento que se haga (`acting.items.tags: ['help-{{params.move}}', 'help-{{params.move}}-{{params.stat}}']`, cualquiera de las dos). Tras `gte`, `lt`… solo va un `{{…}}` entero: escribe el cálculo dentro (`'{{party.stats.stealth + 2}}'`).
 
 **Una parte nombrada por otro valor.** Una parte de un nombre entre corchetes se lee primero, y nombra esa parte: `acting.values[params.skill]` es el valor de quien actúa que nombra el parámetro `skill` (`acting.values.stealth` si el jugador eligió el sigilo), así que una tabla prueba la habilidad que una acción haya preguntado. Vale en claves y en variables por igual. En YAML, una clave con corchetes se escribe fuera de llaves, o entre comillas dentro de ellas (ahí los corchetes abren una lista):
 

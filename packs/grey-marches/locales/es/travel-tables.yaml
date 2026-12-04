@@ -173,9 +173,9 @@ desertion:
 scouting:
   name: Explorando el camino
   description: |-
-    La tira _Explorar el camino_: un d6 igual o menor que la habilidad que eligió el jugador, de quien actúa.
+    La tira _Explorar el camino_: un d6 igual o menor que la habilidad que eligió el jugador, de quien actúa; se tira dos veces y se queda el más bajo si lleva algo que ayuda a esa habilidad (el mapa de las Colinas Huecas, por el terreno).
 
-    **Enseña:** una prueba que nombra su habilidad con un parámetro (`acting.values[params.skill]`): una tabla para cada habilidad que la acción pueda preguntar; una tirada por debajo declarada como aquello contra lo que se tira la tabla (`against: { lte: '{{acting.values[params.skill]}}' }`): la mesa de dados dice _Necesitas 3 o menos_ al lanzarlos, y las entradas no necesitan rango, solo cómo fue (`against.success`); un estado de la Compañía que se da por dos lugares, este y el siguiente (`party.conditions.scouted: 2`, el `lasts: places` de su hoja), que hace que la tirada de encuentro del siguiente lugar tome por sí sola un modo de tirada (_¿Quién va?_, _Sobre aviso_).
+    **Enseña:** una prueba que nombra su habilidad con un parámetro (`acting.values[params.skill]`): una tabla para cada habilidad que la acción pueda preguntar; una tirada por debajo declarada como aquello contra lo que se tira la tabla (`against: { lte: '{{acting.values[params.skill]}}' }`): la mesa de dados dice _Necesitas 3 o menos_ al lanzarlos, y las entradas no necesitan rango, solo cómo fue (`against.success`); un estado de la Compañía que se da por dos lugares, este y el siguiente (`party.conditions.scouted: 2`, el `lasts: places` de su hoja), que hace que la tirada de encuentro del siguiente lugar tome por sí sola un modo de tirada (_¿Quién va?_, _Sobre aviso_); un modo de tirada que se toma por sí solo por una etiqueta que nombra la habilidad elegida, escrita dentro de la condición (`modeWhen: { roll-modes.aided: { acting.items.tags: 'scouts-{{params.skill}}' } }`: un objeto con la etiqueta `scouts-pathfinding` ayuda por el terreno).
   entries:
     clear: 'El camino está despejado ({{roll}} contra {{against.target}})'
     nothing: 'No hay nada que sacar de ahí fuera ({{roll}} contra {{against.target}})'

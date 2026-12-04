@@ -4,6 +4,18 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **Variables inside a condition's text**: a condition's value with a variable inside reads with it written in its place (`acting.items.tags: 'help-{{params.move}}'`), as `set:` and texts already did; only a whole `'{{…}}'` was read before.
+
+### Packs
+
+- **The Grey Marches**: the map of the Hollow Hills found in a hoard is now kept as gear; scouting by the lie of the land with it, the d6 is rolled twice and the lower kept (_Well equipped_).
+
+### Fixes
+
+- **Trips**: a choice listed from a catalogue reads the action's parameters in its `where:` when it's asked; they were missing then, so it could list nothing.
+
 ## [0.94.0] - 2026-12-04
 
 ### Apps

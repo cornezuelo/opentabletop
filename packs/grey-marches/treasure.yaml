@@ -43,6 +43,8 @@ entries:
       range: 76-90,
       result: 'A map of the Hollow Hills; a note says {{result}}',
       table: table.rumours,
+      # Kept by whoever finds it (items.yaml): it helps scouting by the lie of the land.
+      effects: { acting.items.hill-map: 1 },
     }
   - {
       id: potion,

@@ -43,6 +43,8 @@ kind: travel-rules
 travel: { hoursPerDay: 8, start: '07:00' }
 terrains: { plains: { multiplier: 1 } }
 modes: { walk: { kmPerDay: 24 } }
+values:
+  first: { name: First letter }
 actions:
   march: { do: [{ travel.move: destination }] }
   train: { do: [{ effects: { acting.items.grim: 1 } }] }
@@ -63,6 +65,15 @@ actions:
       knack: { name: Which knack?, from: items.knacks, where: { not: { item.tags: rare } } }
     do:
       - { effects: { acting.values.level: 1 } }
+      - { ask: params.knack }
+      - { effects: { 'acting.items[params.knack]': 1 } }
+  # The catalogue's list read with the day's values and the parameters written into a text.
+  seek:
+    params:
+      kind: { choices: [are, nope] }
+      knack: { name: Which knack?, from: items.knacks, where: { item.tags: '{{today.first}}{{params.kind}}' } }
+    do:
+      - { set: { first: r } }
       - { ask: params.knack }
       - { effects: { 'acting.items[params.knack]': 1 } }
   # A reaction for each member that waits for a choice: still theirs when it goes on.
@@ -149,6 +160,18 @@ describe('advancement: a choice listed from a catalogue', () => {
     expect(done.entries.find((e) => e.code === 'ITEM_NEEDS_UNMET')?.data).toEqual({
       path: 'characters.ana.items.grim',
     })
+  })
+
+  it('where: reads the values of the day and variables written into a text', () => {
+    const { options, session } = begin()
+    // `r` + `are`: the rare one alone, so it's that one.
+    let done = stepTrip(options, session, { type: 'action', id: 'seek', with: { kind: 'are' } })
+    expect(done.state.travel.waiting).toMatchObject({ ask: 'knack', choices: ['lucky'] })
+    done = stepTrip(options, done.state, { type: 'resume', choice: 'lucky' })
+    expect(done.state.members![0].items!.map((i) => i.id)).toEqual(['lucky'])
+    // `r` + `nope`: nothing listed, nothing asked.
+    done = stepTrip(options, session, { type: 'action', id: 'seek', with: { kind: 'nope' } })
+    expect(done.state.travel.waiting).toBeUndefined()
   })
 
   it('where: keeps the listed ones of the trip it holds for, each read as candidate', () => {

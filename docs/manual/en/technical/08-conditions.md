@@ -45,8 +45,9 @@ A value written as `'{{name}}'` is a **variable**: another value of the context,
 | `place.tags: '{{wanted}}'`                                  | the cell has any of the tags the list `wanted` holds |
 | `party.stats.wits: { gte: '{{1d20}}' }`                     | a d20 rolls the party's wits or under                |
 | `place.danger: { gt: '{{1d6}}' }`                           | a d6 rolls under the danger                          |
+| `acting.items.tags: 'help-{{params.move}}'`                 | an item has the tag `help-` and the move chosen      |
 
-A variable that isn't there (or isn't a number, after `gte`…) never holds. Only a whole value is a variable: `'the {{rival}}'` is that text, as written.
+A variable that isn't there (or isn't a number, after `gte`…) never holds. A text with variables inside reads with each written in its place, as texts do everywhere: with `params.move` set to `strike`, `'help-{{params.move}}'` is `help-strike`, so one condition finds the tag of whatever move is made (`acting.items.tags: ['help-{{params.move}}', 'help-{{params.move}}-{{params.stat}}']`, either tag). After `gte`, `lt`… only a whole `{{…}}` goes: write a calculation inside it (`'{{party.stats.stealth + 2}}'`).
 
 **A part named by another value.** A part of a name in brackets is read first, and names the part: `acting.values[params.skill]` is the value of whoever acts that the parameter `skill` names (`acting.values.stealth` when the player chose stealth), so one table tests whichever skill an action asked for. It goes in keys and in variables alike. In YAML, a key with brackets is written outside braces, or quoted inside them (brackets start a list there):
 

@@ -122,7 +122,20 @@ describe('variables and rolls ({{…}})', () => {
     expect(matches({ danger: { gt: '{{faction}}' } }, context)).toBe(false)
     expect(matches({ faction: '{{nothing}}' }, context)).toBe(false)
     expect(matches({ note: '$5' }, context)).toBe(true)
+  })
+
+  it('write themselves into a text with more around them', () => {
+    const seen = { ...context, move: 'strike', stat: 'iron', tags: ['help-strike-iron', 'ford'] }
     expect(matches({ faction: 'the {{rival}}' }, context)).toBe(false)
+    expect(matches({ tags: 'help-{{move}}-{{stat}}' }, seen)).toBe(true)
+    expect(matches({ tags: 'help-{{move}}' }, seen)).toBe(false)
+    expect(matches({ tags: ['help-{{move}}', 'help-{{move}}-{{stat}}'] }, seen)).toBe(true)
+    expect(matches({ tags: { not: 'help-{{move}}-{{stat}}' } }, seen)).toBe(false)
+    expect(matches({ tags: { in: ['{{nothing}}-iron'] } }, seen)).toBe(false)
+    // A roll inside a text is rolled, once, by the roller given.
+    expect(
+      matches({ tags: 'help-strike-{{1d1}}' }, { tags: ['help-strike-4'] }, { roller: () => 4 }),
+    ).toBe(true)
   })
 
   it('roll dice with the roller given, and never hold without one', () => {

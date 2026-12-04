@@ -9,6 +9,9 @@ roll-modes/default:
     charm:
       name: Con buena labia
       description: 'Tira dos veces y quédate con el total más bajo: donde bajo es bueno, ayuda.'
+    aided:
+      name: Bien equipado
+      description: 'El equipo adecuado: tira dos veces y quédate con el total más bajo.'
     warned:
       name: Sobre aviso
       description: 'Se exploró el camino: tira dos veces y quédate con el total más bajo, el encuentro más amistoso.'

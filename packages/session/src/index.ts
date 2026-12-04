@@ -1323,11 +1323,13 @@ export function createSession(options: {
             ? options.rules?.actions?.[s.travel.waiting!.action]?.params?.[asking]
             : undefined
           if (param?.from && options.listChoices && s.travel.waiting) {
-            const choices = options.listChoices(
-              param.from,
-              param.where as Condition | undefined,
-              worldOf(s),
-            )
+            // Read as the engine read it: with the action's parameters and its moment's facts.
+            const frame = s.travel.moving?.frames.find((f) => f.action === s.travel.waiting!.action)
+            const choices = options.listChoices(param.from, param.where as Condition | undefined, {
+              ...worldOf(s),
+              ...frame?.facts,
+              params: frame?.params ?? {},
+            })
             if (choices) s.travel = { ...s.travel, waiting: { ...s.travel.waiting, choices } }
           }
           // An action of the moment for each member: played for each in turn (`react`).

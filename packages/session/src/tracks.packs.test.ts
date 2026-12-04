@@ -115,4 +115,19 @@ describe('the Grey Marches: tracks and scouting that matter', () => {
     expect(modes).toEqual(['grey-marches/warned', undefined])
     expect(s.party!.conditions.scouted).toBeUndefined()
   })
+
+  it('the map helps scouting by the lie of the land only: its tag names the skill', () => {
+    const modes = (skill: string, map: boolean) => {
+      let s = start(`map-${skill}`)
+      if (map) s = applyResult(s, { effects: { 'characters.kael.items.hill-map': 1 } }, {}, rules)
+      s = stepTrip(options, s, { type: 'action', id: 'scout' }).state
+      const done = stepTrip(options, s, { type: 'resume', choice: skill })
+      return (done.entries as { code: string; data?: Record<string, unknown> }[])
+        .filter((e) => e.code === 'ROLLED')
+        .map((e) => (e.data?.rolls as { mode?: string }[] | undefined)?.[0]?.mode)
+    }
+    expect(modes('pathfinding', true)).toEqual(['grey-marches/aided'])
+    expect(modes('stealth', true)).toEqual([undefined])
+    expect(modes('pathfinding', false)).toEqual([undefined])
+  })
 })

@@ -12,9 +12,16 @@
  *
  * Array context values (e.g. tags) match when they contain the expected value. A value
  * written as a whole `{{…}}` is a variable (the context's value with that name) or a roll
- * (dice, rolled by the `roller` the caller gives: see `@open-tabletop/variables`).
+ * (dice, rolled by the `roller` the caller gives: see `@open-tabletop/variables`); a text
+ * with some inside (`'help-{{params.move}}'`) reads with each written in its place.
  */
-import { lookupIn, resolvePath, variableOf, type Roller } from '@open-tabletop/variables'
+import {
+  evaluate as evaluateValue,
+  lookupIn,
+  resolvePath,
+  variableOf,
+  type Roller,
+} from '@open-tabletop/variables'
 
 export { resolvePath }
 
@@ -75,16 +82,16 @@ function evaluate(
 }
 
 /**
- * A written value as the condition means it: a variable or a roll (`'{{…}}'`) reads what
- * it names, anything else is itself.
+ * A written value as the condition means it: a whole variable or roll (`'{{…}}'`) reads
+ * what it names, a text with some inside reads with each written in its place
+ * (`'help-{{params.move}}'` → `help-strike`), anything else is itself.
  */
 export function valueOf(
   written: unknown,
   context: Record<string, unknown>,
   roller?: Roller,
 ): unknown {
-  const expression = variableOf(written)
-  return expression === undefined ? written : lookupIn(context, roller)(expression)
+  return evaluateValue(written, lookupIn(context, roller))
 }
 
 function matchValue(
