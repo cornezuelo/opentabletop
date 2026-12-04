@@ -2848,11 +2848,13 @@ describe.skipIf(!iron)('Ironsworn', () => {
     locale: 'es',
   })
   /** A trip with one Ironsworn, Kira, acting. */
-  const withKira = (values: Record<string, number> = {}) => {
+  const withKira = (values: Record<string, number> = {}, bare = false) => {
     const kira = newMember(partyOf(system()), {
       id: 'kira',
       name: 'Kira',
       values: { filo: 3, corazon: 2, hierro: 2, sombra: 1, ingenio: 1, ...values },
+      // Without the three assets one made on a trip is given.
+      ...(bare && { items: [] }),
     })
     const { session } = startTrip({
       system: system(),
@@ -2881,7 +2883,10 @@ describe.skipIf(!iron)('Ironsworn', () => {
       const w = done.state.travel.waiting
       const key = `${w.action}.${w.ask ?? 'pause'}`
       asked.push(key)
-      const choice = w.ask ? (answers[key] ?? w.choices?.[0]) : undefined
+      // An asset is leveraged only when the test says so.
+      const choice = w.ask
+        ? (answers[key] ?? (key === 'tirada.usar' ? 'no' : w.choices?.[0]))
+        : undefined
       if (w.ask && choice === undefined) throw new Error(`no answer for ${key}`)
       done = stepTrip(opts, done.state, { type: 'resume', ...(choice && { choice }) })
       entries.push(...done.entries)
@@ -2946,7 +2951,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
       const { state, asked } = play(`danger-${i}`, withKira(), 'face-danger', {
         'face-danger.stat': 'filo',
         'face-danger.coste': 'impulso',
-        'tirada.quemar': 'no',
+        'tirada-dados.quemar': 'no',
         'pay-the-price.como': 'tabla',
         'pay-the-price.coste': 'impulso',
         'pay-the-price.cuanto': '2',
@@ -2975,11 +2980,11 @@ describe.skipIf(!iron)('Ironsworn', () => {
       const { state, asked } = play(`burn-${i}`, s, 'secure-advantage', {
         'secure-advantage.stat': 'sombra',
         'secure-advantage.opcion': 'preparar',
-        'tirada.quemar': 'si',
+        'tirada-dados.quemar': 'si',
         'pay-the-price.como': 'obvio',
         'pay-the-price.coste': 'nada',
       })
-      if (!asked.includes('tirada.quemar')) continue
+      if (!asked.includes('tirada-dados.quemar')) continue
       burnt++
       // 10 beats any die it doesn't tie: a strong hit, unless a 10 came up.
       expect(outcome(state, 'accion')).toBe(10)
@@ -2993,7 +2998,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
     const s = withKira({ mas: 1 })
     const { state } = play('forward', s, 'gather-information', {
       'gather-information.vinculo': 'si',
-      'tirada.quemar': 'no',
+      'tirada-dados.quemar': 'no',
       'pay-the-price.como': 'obvio',
       'pay-the-price.coste': 'nada',
     })
@@ -3010,7 +3015,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
         'endure-harm.dano': '3',
         'endure-harm.opcion': 'abrazar',
         'endure-harm.grave': 'herido',
-        'tirada.quemar': 'no',
+        'tirada-dados.quemar': 'no',
       })
       const k = kira(state)
       expect(k.values.salud).toBe(0)
@@ -3036,7 +3041,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
       'pay-the-price.cuanto': '2',
       'endure-harm.opcion': 'abrazar',
       'endure-harm.grave': 'herido',
-      'tirada.quemar': 'no',
+      'tirada-dados.quemar': 'no',
     })
     expect(entries.some((e) => e.data?.table === 'ironsworn/pay-the-price')).toBe(true)
     expect(asked).not.toContain('endure-harm.dano')
@@ -3070,7 +3075,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
       const { state, asked } = play(`camp-${i}`, s, 'make-camp', {
         'make-camp.uno': 'recuperarse',
         'make-camp.dos': 'relajarse',
-        'tirada.quemar': 'no',
+        'tirada-dados.quemar': 'no',
         'pay-the-price.como': 'obvio',
         'pay-the-price.coste': 'nada',
       })
@@ -3120,7 +3125,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
         'swear-vow.rango': '3',
         'swear-vow.vinculo': 'no',
         'swear-vow.fallo': 'seguir',
-        'tirada.quemar': 'no',
+        'tirada-dados.quemar': 'no',
       })
       const r = outcome(state, 'r-juramento') as string
       seen.add(r)
@@ -3147,7 +3152,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
       const { state, asked } = play(`fulfill-${i}`, s, 'fulfill-vow', {
         'fulfill-vow.fallo': 'recomprometerse',
       })
-      expect(asked).not.toContain('tirada.quemar')
+      expect(asked).not.toContain('tirada-dados.quemar')
       expect(outcome(state, 'accion')).toBe(7)
       const r = outcome(state, 'r-cumplir') as string
       seen.add(r)
@@ -3166,7 +3171,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
     const { state, asked } = play('forsake', s, 'forsake-vow', {
       'endure-stress.opcion': 'abrazar',
       'endure-stress.grave': 'choque',
-      'tirada.quemar': 'no',
+      'tirada-dados.quemar': 'no',
     })
     expect(vowsOf(state)).toEqual([])
     expect(asked).not.toContain('endure-stress.estres')
@@ -3183,7 +3188,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
         'undertake-journey.rango': '1',
         'undertake-journey.vinculo': 'no',
         'undertake-journey.opcion': 'recursos',
-        'tirada.quemar': 'no',
+        'tirada-dados.quemar': 'no',
         'pay-the-price.como': 'obvio',
         'pay-the-price.coste': 'nada',
       })
@@ -3218,7 +3223,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
         'reach-destination.opcion': 'impulso',
         'reach-destination.sigue': 'sigue',
       })
-      expect(asked).not.toContain('tirada.quemar')
+      expect(asked).not.toContain('tirada-dados.quemar')
       expect(outcome(state, 'accion')).toBe(6)
       const r = outcome(state, 'r-destino') as string
       seen.add(r)
@@ -3245,7 +3250,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
         'sojourn.dos': 'consorte',
         'sojourn.tres': 'plan',
         'sojourn.foco': 'consorte',
-        'tirada.quemar': 'no',
+        'tirada-dados.quemar': 'no',
         'pay-the-price.como': 'obvio',
         'pay-the-price.coste': 'nada',
       })
@@ -3270,7 +3275,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
   it('compels: +heart with a bond only when charming, +1 momentum on a strong hit', () => {
     const { asked } = play('compel', withKira(), 'compel', {
       'compel.stat': 'hierro',
-      'tirada.quemar': 'no',
+      'tirada-dados.quemar': 'no',
       'pay-the-price.como': 'obvio',
       'pay-the-price.coste': 'nada',
     })
@@ -3283,7 +3288,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
       const { state } = play(`bond-${i}`, withKira(), 'forge-bond', {
         'forge-bond.premio': 'impulso',
         'forge-bond.piden': 'hacerlo',
-        'tirada.quemar': 'no',
+        'tirada-dados.quemar': 'no',
         'pay-the-price.como': 'obvio',
         'pay-the-price.coste': 'nada',
       })
@@ -3302,7 +3307,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
         'draw-circle.alarde1': 'ceder',
         'draw-circle.alarde2': 'muerte',
         'draw-circle.alarde3': 'ninguno',
-        'tirada.quemar': 'no',
+        'tirada-dados.quemar': 'no',
         'pay-the-price.como': 'obvio',
         'pay-the-price.coste': 'nada',
       })
@@ -3338,7 +3343,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
       const { state } = play(`fray-${i}`, facing('wolf'), 'enter-fray', {
         'enter-fray.stat': 'corazon',
         'enter-fray.opcion': 'iniciativa',
-        'tirada.quemar': 'no',
+        'tirada-dados.quemar': 'no',
         'pay-the-price.como': 'obvio',
         'pay-the-price.coste': 'nada',
       })
@@ -3359,7 +3364,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
       expect(foeOf(s)?.values.rango).toBe(2)
       const { state } = play(`strike-${i}`, s, 'strike', {
         'strike.stat': 'hierro',
-        'tirada.quemar': 'no',
+        'tirada-dados.quemar': 'no',
         'pay-the-price.como': 'obvio',
         'pay-the-price.coste': 'nada',
       })
@@ -3395,6 +3400,232 @@ describe.skipIf(!iron)('Ironsworn', () => {
       expect(foeOf(state) === undefined).toBe(r !== 'fallo')
     }
     expect(seen.size).toBe(3)
+  })
+
+  /** Kira, with the assets and abilities given (catalogue ids), and these values. */
+  const withAssets = (ids: string[], values: Record<string, number> = {}) => {
+    let s: SessionState = withKira(values, true)
+    for (const id of ids)
+      s = applyResult(s, { effects: { [`characters.kira.items.${id}`]: 1 } }, {}, partyOf(system()))
+    return s
+  }
+  const held = (s: SessionState, id: string) => kira(s).items?.find((i) => i.id === id)
+  /** A troublesome foe here, and Kira with the initiative. */
+  const foeFray = () => (s: SessionState) =>
+    applyResult(
+      s,
+      { effects: { 'present.troublesome': 1, 'characters.kira.conditions.iniciativa': true } },
+      {},
+      partyOf(system()),
+    )
+  const foeProgress = (s: SessionState) =>
+    s.present?.find((p) => p.at === s.travel.location)?.character?.values.progreso
+
+  it('makes a character with three assets, each a card under Assets with its first ability', () => {
+    const sheet = system().sheet!.def
+    const choice = sheet.items!.choose!.bazas!
+    expect(choice.count).toBe(3)
+    const pc = newMember(partyOf(system()), { id: 'kira' })
+    expect((pc.items ?? []).map((i) => i.id).sort()).toEqual(['arquero', 'guia', 'sabueso'])
+    expect(pc.items!.every((i) => i.place === 'bazas')).toBe(true)
+    // A companion keeps its health on its card.
+    expect(pc.items!.find((i) => i.id === 'sabueso')!.fields).toEqual({ salud: 4 })
+    // Vows keep their rank and progress; assets don't take them.
+    expect(pc.items!.find((i) => i.id === 'guia')!.fields).toEqual({})
+  })
+
+  it('advances: a new asset for 3 experience, another ability for 2, 1 less where an asset says', () => {
+    let { state } = play('advance', withAssets(['caballo'], { experiencia: 6 }), 'advance', {
+      'advance.que': 'mejora',
+      'advance.capacidad': 'caballo-2',
+    })
+    expect(held(state, 'caballo-2')?.place).toBe('bazas')
+    expect(kira(state).values.experiencia).toBe(4)
+    const second = play('advance-2', state, 'advance', {
+      'advance.que': 'nueva',
+      'advance.baza': 'augur',
+    })
+    state = second.state
+    expect(second.asked).toEqual(['advance.que', 'advance.baza'])
+    expect(held(state, 'augur')).toBeDefined()
+    expect(kira(state).values.experiencia).toBe(1)
+    // Animal Kin II: a companion's ability for 1.
+    ;({ state } = play(
+      'advance-3',
+      withAssets(['caballo', 'afin-animales', 'afin-animales-2'], { experiencia: 1 }),
+      'advance',
+      {
+        'advance.que': 'mejora',
+        'advance.capacidad': 'caballo-3',
+      },
+    ))
+    expect(held(state, 'caballo-3')).toBeDefined()
+    expect(kira(state).values.experiencia).toBe(0)
+  })
+
+  it('offers only abilities of the assets held, not held yet, and assets whose need holds', () => {
+    const s = withAssets(['caballo', 'caballo-2'], { experiencia: 10 })
+    const opts = options('offers')
+    let done = stepTrip(opts, s, { type: 'action', id: 'advance' })
+    done = stepTrip(opts, done.state, { type: 'resume', choice: 'mejora' })
+    const offered = done.state.travel.waiting?.choices ?? []
+    expect(offered).toContain('caballo-3')
+    expect(offered).not.toContain('caballo-2')
+    expect(offered).not.toContain('sabueso-2')
+    done = stepTrip(opts, s, { type: 'action', id: 'advance' })
+    done = stepTrip(opts, done.state, { type: 'resume', choice: 'nueva' })
+    const assets = done.state.travel.waiting?.choices ?? []
+    expect(assets).toContain('sabueso')
+    expect(assets).not.toContain('caballo')
+    // Battle-Scarred only once maimed.
+    expect(assets).not.toContain('marcado-batalla')
+  })
+
+  it('leverages an asset in a move: its add before the roll, its momentum on a hit', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 30; i++) {
+      const { state, asked } = play(`hound-${i}`, withAssets(['sabueso']), 'gather-information', {
+        'gather-information.vinculo': 'no',
+        'tirada.usar': 'si',
+        'tirada.baza': 'sabueso',
+        'tirada-dados.quemar': 'no',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+      })
+      expect(asked).toContain('tirada.usar')
+      const r = outcome(state, 'r-informacion') as string
+      seen.add(r)
+      // Wits 1 + the Hound's +1: at least 3.
+      expect(outcome(state, 'accion')).toBeGreaterThanOrEqual(3)
+      expect(kira(state).values.mas).toBe(0)
+      // +2 or +1 for the move, +1 more from the Hound on a hit.
+      expect(kira(state).values.impulso).toBe({ fuerte: 5, debil: 4, fallo: 2 }[r])
+    }
+    expect(seen.size).toBe(3)
+    // Not asked where no asset helps (Endure Stress, with Sharp alone).
+    const { asked } = play('no-help', withAssets(['sabueso']), 'endure-stress', {
+      'endure-stress.estres': '1',
+      'endure-stress.opcion': 'abrazar',
+      'tirada-dados.quemar': 'no',
+    })
+    expect(asked).not.toContain('tirada.usar')
+  })
+
+  it('rolls the stat an asset names, and adds its harm to a strike', () => {
+    const fray = foeFray()
+    for (let i = 0; i < 30; i++) {
+      const { state } = play(
+        `spear-${i}`,
+        fray(withAssets(['brazo-largo'], { hierro: 1 })),
+        'strike',
+        {
+          'strike.stat': 'hierro',
+          'tirada.usar': 'si',
+          'tirada.baza': 'brazo-largo',
+          'tirada-dados.quemar': 'no',
+          'pay-the-price.como': 'obvio',
+          'pay-the-price.coste': 'nada',
+        },
+      )
+      // Edge 3 (not iron 1) and +1: at least 5.
+      expect(outcome(state, 'accion')).toBeGreaterThanOrEqual(5)
+    }
+    // A wyvern's 3 harm: on a weak hit, 3 marked on a troublesome foe's track (12 ticks each).
+    let weak = 0
+    for (let i = 0; i < 40; i++) {
+      const s = fray(withAssets(['guiverno', 'guiverno-3']))
+      const { state } = play(`wyvern-${i}`, s, 'strike', {
+        'strike.stat': 'hierro',
+        'tirada.usar': 'si',
+        'tirada.baza': 'guiverno-3',
+        'tirada-dados.quemar': 'no',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+      })
+      if (outcome(state, 'r-atacar') !== 'debil') continue
+      weak++
+      expect(foeProgress(state)).toBe(36)
+    }
+    expect(weak).toBeGreaterThan(0)
+  })
+
+  it('makes a companion endure harm: health lost, the rest from momentum, its death by a 1', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 40; i++) {
+      const s = withAssets(['sabueso', 'sabueso-2'], { experiencia: 0 })
+      const { state } = play(`companion-${i}`, s, 'companion-endure-harm', {
+        'companion-endure-harm.dano': '5',
+        'tirada-dados.quemar': 'no',
+      })
+      const r = outcome(state, 'r-acompanante') as string
+      seen.add(r)
+      const hound = held(state, 'sabueso')
+      // 4 health, 5 harm: 1 from momentum.
+      if (r === 'fuerte') expect(hound!.fields.salud).toBe(1)
+      if (r === 'fuerte') expect(kira(state).values.impulso).toBe(1)
+      if (r === 'debil') expect(hound!.fields.salud).toBe(0)
+      if (r === 'fallo' && outcome(state, 'dado') === 1) {
+        // Dead: 1 experience for each ability marked, the asset gone.
+        expect(hound).toBeUndefined()
+        expect(held(state, 'sabueso-2')).toBeUndefined()
+        expect(kira(state).values.experiencia).toBe(2)
+      } else if (r === 'fallo') expect(kira(state).values.impulso).toBe(0)
+    }
+    expect(seen.size).toBe(3)
+  })
+
+  it('heals companions in camp and with Heal Your Companion', () => {
+    let s = withAssets(['caballo'])
+    s = applyResult(
+      s,
+      { effects: { 'characters.kira.items.caballo.salud': '=1' } },
+      {},
+      partyOf(system()),
+    )
+    const { state } = play('heal-horse', s, 'heal-companion', {
+      'heal-companion.coste': 'impulso',
+      'tirada.usar': 'no',
+      'tirada-dados.quemar': 'no',
+      'pay-the-price.como': 'obvio',
+      'pay-the-price.coste': 'nada',
+    })
+    const r = outcome(state, 'r-curar-acompanante')
+    expect(held(state, 'caballo')!.fields.salud).toBe(r === 'fallo' ? 1 : 3)
+  })
+
+  it('performs a ritual: its own stat, its third ability helping, the backlash on a miss', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 40; i++) {
+      const s = withAssets(['augur', 'augur-2', 'augur-3', 'hijo-sombra-2'])
+      const { state, asked, entries } = play(`augur-${i}`, s, 'asset-move', {
+        'tirada.usar': 'si',
+        'tirada.baza': 'augur-3',
+        'tirada-dados.quemar': 'no',
+      })
+      expect(asked[0]).toBe('tirada.usar')
+      const r = outcome(state, 'r-baza') as string
+      seen.add(r)
+      // Wits 1 + Augur III's +1.
+      expect(outcome(state, 'accion')).toBeGreaterThanOrEqual(3)
+      // +2 or +1, and +1 more from Augur III on a hit; the crows guide the next journey.
+      expect(kira(state).values.impulso).toBe({ fuerte: 5, debil: 4, fallo: 2 }[r])
+      expect(kira(state).values.preparado).toBe(r === 'fallo' ? 0 : 1)
+      if (r === 'fallo')
+        expect(entries.some((e) => e.data?.table === 'ironsworn/mystic-backlash')).toBe(true)
+    }
+    expect(seen.size).toBe(3)
+  })
+
+  it('fills an asset track by a ritual: Lightbearer sets its light', () => {
+    for (let i = 0; i < 20; i++) {
+      const { state } = play(`light-${i}`, withAssets(['portador-luz']), 'asset-move', {
+        'tirada-dados.quemar': 'no',
+      })
+      const r = outcome(state, 'r-baza') as string
+      expect(held(state, 'portador-luz')!.fields.marcador).toBe(
+        { fuerte: 6, debil: 3, fallo: 0 }[r],
+      )
+    }
   })
 
   it('asks the oracle with the odds chosen', () => {
