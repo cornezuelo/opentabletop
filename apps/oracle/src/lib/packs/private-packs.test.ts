@@ -3693,3 +3693,59 @@ describe.skipIf(!iron)('Ironsworn', () => {
     expect(english.resolve('ironsworn/character').resolution.text).toContain('wants to')
   })
 })
+
+const ironWorld = personal.some((p) => p.root === 'ironsworn-world')
+
+describe.skipIf(!ironWorld)('Ironsworn, your world (CC BY-NC-SA, a pack of its own)', () => {
+  const { registry, diagnostics } = loadPacks(engineFiles(bundledPacks))
+
+  it('loads without problems, apart from Ironsworn', () => {
+    const own = diagnostics.map(formatDiagnostic).filter((d) => d.includes('ironsworn-world'))
+    expect(own).toEqual([])
+  })
+
+  it('rolls the eleven truths at once, each one of its three options with its quest starter', () => {
+    const engine = createOracleEngine({ registry, random: seeded('truths') })
+    const text = engine.resolve('ironsworn-world/verdades').resolution.text ?? ''
+    expect(text.match(/Ejemplo de búsqueda:/g)).toHaveLength(11)
+    expect(text).toContain('**Abominaciones.**')
+    const english = createOracleEngine({ registry, random: seeded('truths'), locale: 'en' })
+    const en = english.resolve('ironsworn-world/verdades').resolution.text ?? ''
+    expect(en.match(/Quest starter:/g)).toHaveLength(11)
+    expect(en).toContain('**Horrors.**')
+  })
+
+  it('what you see here: the impressions of the region the place is in, by its name', () => {
+    const engine = createOracleEngine({ registry, random: seeded('here') })
+    const seen = (region?: string) =>
+      engine.resolve('ironsworn-world/aqui', region ? { place: { region } } : {}).resolution
+    // The region tables of the map's regions, and the region oracle's names, are the same.
+    // The names of Ironsworn's region oracle (and its map's regions) each find their table.
+    const names = new Set<string>()
+    for (let i = 0; i < 400; i++)
+      names.add(engine.resolve('ironsworn/region').resolution.text ?? '')
+    names.delete('En otra parte')
+    expect(names.size).toBe(9)
+    const slug: Record<string, string> = {
+      'Las Islas del Escudo': 'islas-escudo',
+      'La Costa Quebrada': 'costa-quebrada',
+      'Los Bosques Primigenios': 'bosques-primigenios',
+      'Las Tierras Anegadas': 'tierras-anegadas',
+      'El Refugio': 'refugio',
+      'El Interior': 'interior',
+      'Las Colinas de la Tempestad': 'colinas-tempestad',
+      'Las Montañas de los Velos': 'montanas-velos',
+      'Los Yermos de la Devastación': 'yermos-devastacion',
+    }
+    for (const region of names) {
+      const r = seen(region)
+      expect(r.entry, region).toBe(slug[region])
+      expect(r.children[0]?.source, region).toBe(`ironsworn-world/region-${slug[region]}`)
+    }
+    // Outside the nine: a region at random.
+    expect(seen().entry).toBe('otra')
+    expect(seen('Los Yermos de la Devastación').text).toMatch(
+      /hielo|grietas|Frío|Calma|Abominaciones/,
+    )
+  })
+})
