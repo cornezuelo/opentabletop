@@ -3085,7 +3085,7 @@ describe.skipIf(!iron)('Ironsworn', () => {
 
   /** Kira, with the vows given: each one's rank and progress (ticks). */
   const sworn = (vows: { rango: number; progreso?: number }[]) => {
-    let s = withKira()
+    let s: SessionState = withKira()
     for (const v of vows)
       s = applyResult(
         s,
@@ -3104,7 +3104,13 @@ describe.skipIf(!iron)('Ironsworn', () => {
   const vowsOf = (s: SessionState) =>
     (kira(s).items ?? [])
       .filter((i) => i.id === 'voto')
-      .map((i) => ({ key: i.key ?? i.id, ...i.fields }))
+      .map(
+        (i) =>
+          ({ key: i.key ?? i.id, ...(i.fields as Record<string, number> | undefined) }) as Record<
+            string,
+            number
+          > & { key: string },
+      )
 
   it('swears an iron vow: a card of its rank under Vows, then +heart', () => {
     const seen = new Set<string>()
