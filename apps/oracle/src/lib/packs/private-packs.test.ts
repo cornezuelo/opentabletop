@@ -3083,6 +3083,90 @@ describe.skipIf(!iron)('Ironsworn', () => {
     expect(seen.size).toBeGreaterThan(1)
   })
 
+  /** Kira, with the vows given: each one's rank and progress (ticks). */
+  const sworn = (vows: { rango: number; progreso?: number }[]) => {
+    let s = withKira()
+    for (const v of vows)
+      s = applyResult(
+        s,
+        {
+          effects: {
+            'characters.kira.items.voto': 1,
+            'characters.kira.items.voto.newest.rango': `=${v.rango}`,
+            'characters.kira.items.voto.newest.progreso': `=${v.progreso ?? 0}`,
+          },
+        },
+        {},
+        partyOf(system()),
+      )
+    return s
+  }
+  const vowsOf = (s: SessionState) =>
+    (kira(s).items ?? [])
+      .filter((i) => i.id === 'voto')
+      .map((i) => ({ key: i.key ?? i.id, ...i.fields }))
+
+  it('swears an iron vow: a card of its rank under Vows, then +heart', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 30; i++) {
+      const { state } = play(`swear-${i}`, withKira(), 'swear-vow', {
+        'swear-vow.rango': '3',
+        'swear-vow.vinculo': 'no',
+        'swear-vow.fallo': 'seguir',
+        'tirada.quemar': 'no',
+      })
+      const r = outcome(state, 'r-juramento') as string
+      seen.add(r)
+      expect(vowsOf(state)).toEqual([expect.objectContaining({ rango: 3, progreso: 0 })])
+      expect(kira(state).items!.find((v) => v.id === 'voto')!.place).toBe('votos')
+      expect(kira(state).values.impulso).toBe({ fuerte: 4, debil: 3, fallo: 0 }[r])
+    }
+    expect(seen.size).toBe(3)
+  })
+
+  it('marks progress by rank: three boxes of a troublesome vow, a tick of an epic one', () => {
+    const s = sworn([{ rango: 1 }, { rango: 5 }])
+    const [troublesome, epic] = vowsOf(s).map((v) => v.key)
+    let done = play('milestone', s, 'reach-milestone', { 'reach-milestone.voto': troublesome! })
+    done = play('milestone-2', done.state, 'reach-milestone', { 'reach-milestone.voto': epic! })
+    expect(vowsOf(done.state).map((v) => v.progreso)).toEqual([12, 1])
+  })
+
+  it('fulfills a vow with a progress roll: its boxes against the dice, experience by rank', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 40; i++) {
+      // Formidable, 7 boxes filled: momentum doesn't count.
+      const s = sworn([{ rango: 3, progreso: 28 }])
+      const { state, asked } = play(`fulfill-${i}`, s, 'fulfill-vow', {
+        'fulfill-vow.fallo': 'recomprometerse',
+      })
+      expect(asked).not.toContain('tirada.quemar')
+      expect(outcome(state, 'accion')).toBe(7)
+      const r = outcome(state, 'r-cumplir') as string
+      seen.add(r)
+      const xp = kira(state).values.experiencia
+      if (r === 'fuerte') expect([xp, vowsOf(state).length]).toEqual([3, 0])
+      if (r === 'debil') expect([xp, vowsOf(state).length]).toEqual([2, 0])
+      // Recommitted: one box left, extreme now.
+      if (r === 'fallo')
+        expect(vowsOf(state)).toEqual([expect.objectContaining({ rango: 4, progreso: 4 })])
+    }
+    expect(seen.size).toBe(3)
+  })
+
+  it('forsakes a vow: gone, and Endure Stress as much as its rank', () => {
+    const s = sworn([{ rango: 2 }])
+    const { state, asked } = play('forsake', s, 'forsake-vow', {
+      'endure-stress.opcion': 'abrazar',
+      'endure-stress.grave': 'choque',
+      'tirada.quemar': 'no',
+    })
+    expect(vowsOf(state)).toEqual([])
+    expect(asked).not.toContain('endure-stress.estres')
+    expect(kira(state).values.espiritu).toBeLessThanOrEqual(4)
+    expect(kira(state).values.espiritu).toBeGreaterThanOrEqual(3)
+  })
+
   it('asks the oracle with the odds chosen', () => {
     const { entries } = play('ask', withKira(), 'ask-the-oracle', {
       'ask-the-oracle.odds': 'almost-certain',
