@@ -2832,11 +2832,12 @@ describe.skipIf(!iron)('Ironsworn', () => {
 
   const system = () => travelSystems(registry).systems.find((s) => s.id === 'ironsworn')!
 
+  /** Ten cells in a row, 0 to 9. */
   const flat: TravelWorld = {
     km: () => 10,
-    place: (hex) => (['0', '1', '2'].includes(hex) ? { terrain: 'plains' } : null),
+    place: (hex) => (+hex >= 0 && +hex < 10 ? { terrain: 'plains' } : null),
     neighbors: (hex) =>
-      [String(Number(hex) - 1), String(Number(hex) + 1)].filter((h) => +h >= 0 && +h < 3),
+      [String(Number(hex) - 1), String(Number(hex) + 1)].filter((h) => +h >= 0 && +h < 10),
     distance: (a, b) => Math.abs(Number(a) - Number(b)),
     connections: () => [],
   }
@@ -3171,6 +3172,62 @@ describe.skipIf(!iron)('Ironsworn', () => {
     expect(asked).not.toContain('endure-stress.estres')
     expect(kira(state).values.espiritu).toBeLessThanOrEqual(4)
     expect(kira(state).values.espiritu).toBeGreaterThanOrEqual(3)
+  })
+
+  it('undertakes a journey: its rank, a waypoint marks progress and moves the party as far along its route', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 30; i++) {
+      let s: SessionState = withKira()
+      s = stepTrip(options('to-9'), s, { type: 'setDestination', place: '9' }).state
+      const { state, asked } = play(`journey-${i}`, s, 'undertake-journey', {
+        'undertake-journey.rango': '1',
+        'undertake-journey.vinculo': 'no',
+        'undertake-journey.opcion': 'recursos',
+        'tirada.quemar': 'no',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+      })
+      expect(asked.slice(0, 2)).toEqual(['undertake-journey.rango', 'undertake-journey.vinculo'])
+      const r = outcome(state, 'r-viaje') as string
+      seen.add(r)
+      expect(state.party?.values?.['rango-viaje']).toBe(1)
+      if (r === 'fallo') {
+        expect(state.party?.values?.viaje).toBe(0)
+        expect(state.travel.location).toBe('0')
+      } else {
+        // Troublesome: three boxes; nine cells left, three of every ten boxes: 3 cells.
+        expect(state.party?.values?.viaje).toBe(12)
+        expect(state.travel.location).toBe('3')
+        expect(state.party?.values?.suministros).toBe(r === 'debil' ? 4 : 5)
+      }
+    }
+    expect(seen.size).toBe(3)
+  })
+
+  it('reaches its destination with a progress roll: there on a hit, the journey over', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 40; i++) {
+      let s: SessionState = applyResult(
+        withKira(),
+        { effects: { 'party.values.rango-viaje': '=2', 'party.values.viaje': '=24' } },
+        {},
+        partyOf(system()),
+      )
+      s = stepTrip(options('to-5'), s, { type: 'setDestination', place: '5' }).state
+      const { state, asked } = play(`arrive-${i}`, s, 'reach-destination', {
+        'reach-destination.opcion': 'impulso',
+        'reach-destination.sigue': 'sigue',
+      })
+      expect(asked).not.toContain('tirada.quemar')
+      expect(outcome(state, 'accion')).toBe(6)
+      const r = outcome(state, 'r-destino') as string
+      seen.add(r)
+      if (r !== 'fallo') {
+        expect(state.travel.location).toBe('5')
+        expect(state.party?.values).toMatchObject({ 'rango-viaje': 0, viaje: 0 })
+      } else expect(state.party?.values).toMatchObject({ 'rango-viaje': 3, viaje: 4 })
+    }
+    expect(seen.size).toBe(3)
   })
 
   it('asks the oracle with the odds chosen', () => {
