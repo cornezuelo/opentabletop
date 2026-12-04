@@ -3317,6 +3317,86 @@ describe.skipIf(!iron)('Ironsworn', () => {
     expect(outcome(state, 'accion')).toBe(5)
   })
 
+  /** Kira, with a foe of the chapter here. */
+  const facing = (foe: string, values: Record<string, number> = {}, init = false) =>
+    applyResult(
+      withKira(values),
+      {
+        effects: {
+          [`present.${foe}`]: 1,
+          ...(init && { 'characters.kira.conditions.iniciativa': true }),
+        },
+      },
+      {},
+      partyOf(system()),
+    )
+  const foeOf = (s: SessionState) => s.present?.find((p) => p.at === s.travel.location)?.character
+
+  it('enters the fray: initiative on a strong hit, a choice on a weak one', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 30; i++) {
+      const { state } = play(`fray-${i}`, facing('wolf'), 'enter-fray', {
+        'enter-fray.stat': 'corazon',
+        'enter-fray.opcion': 'iniciativa',
+        'tirada.quemar': 'no',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+      })
+      const r = outcome(state, 'r-refriega') as string
+      seen.add(r)
+      expect(kira(state).conditions.iniciativa !== undefined).toBe(r !== 'fallo')
+    }
+    expect(seen.size).toBe(3)
+    // Without a foe here, there's nothing to enter.
+    expect(tripAvailability(options('x'), withKira())['enter-fray']).toBeDefined()
+  })
+
+  it('strikes with initiative: harm marked on the foe by its rank, +1 on a strong hit', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 30; i++) {
+      // A wolf is dangerous: two boxes (8 ticks) a harm; a sword harms 2.
+      const s = facing('wolf', {}, true)
+      expect(foeOf(s)?.values.rango).toBe(2)
+      const { state } = play(`strike-${i}`, s, 'strike', {
+        'strike.stat': 'hierro',
+        'tirada.quemar': 'no',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+      })
+      const r = outcome(state, 'r-atacar') as string
+      seen.add(r)
+      expect(foeOf(state)?.values.progreso).toBe({ fuerte: 24, debil: 16, fallo: 0 }[r])
+      expect(kira(state).conditions.iniciativa !== undefined).toBe(r === 'fuerte')
+    }
+    expect(seen.size).toBe(3)
+    // Without initiative, Clash instead.
+    expect(tripAvailability(options('x'), facing('wolf'))['strike']).toBeDefined()
+  })
+
+  it('ends the fight with a progress roll against the foe: out of it on a hit', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 30; i++) {
+      let s: SessionState = facing('bear')
+      const bear = foeOf(s)!.id
+      s = applyResult(
+        s,
+        { effects: { [`characters.${bear}.values.progreso`]: '=28' } },
+        {},
+        partyOf(system()),
+      )
+      const { state } = play(`end-${i}`, s, 'end-fight', {
+        'end-fight.coste': 'venganza',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+      })
+      expect(outcome(state, 'accion')).toBe(7)
+      const r = outcome(state, 'r-pelea') as string
+      seen.add(r)
+      expect(foeOf(state) === undefined).toBe(r !== 'fallo')
+    }
+    expect(seen.size).toBe(3)
+  })
+
   it('asks the oracle with the odds chosen', () => {
     const { entries } = play('ask', withKira(), 'ask-the-oracle', {
       'ask-the-oracle.odds': 'almost-certain',
