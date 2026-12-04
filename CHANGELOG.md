@@ -4,6 +4,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+## [0.94.0] - 2026-12-04
+
 ### Apps
 
 - **Numbers to arrange as a character is made**: a sheet may give a new character a set of numbers to arrange among some values, one each (`3, 2, 2, 1, 1`), alone or before the points it spreads. Characters' **New character** shows each value with the numbers as buttons, a number another value has swapping them; Packs' sheet form has **Numbers** beside **Points**.
