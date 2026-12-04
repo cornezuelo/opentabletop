@@ -3949,3 +3949,52 @@ describe('a position inside a place of several (a room played as one place)', ()
     expect(state.time - defaultCalendar.at(1, '08:00')).toBe(10)
   })
 })
+
+describe('values set by a step, and an action taken by another', () => {
+  const { rules, errors } = parseTravelRules({
+    kind: 'travel-rules',
+    travel: DAY,
+    terrains: { steppe: { multiplier: 1 } },
+    modes: { foot: { kmPerDay: 30 } },
+    resources: { food: { min: 0 } },
+    values: { stock: {}, left: {}, inner: {} },
+    actions: {
+      ...DAY_ACTIONS,
+      count: {
+        params: { much: { choices: ['1', '2'] } },
+        do: [
+          { set: { stock: '{{party.values.food}}', left: '{{party.values.food - params.much}}' } },
+          { do: 'actions.helper' },
+        ],
+      },
+      // Only taken by another action: hidden as a button, its conditions see that one.
+      helper: {
+        when: { 'trip.doing': 'count' },
+        hideWhenUnavailable: true,
+        do: [{ set: { inner: '{{trip.doing}}' } }],
+      },
+    },
+  })
+  const eng = createTravelEngine({ world, rules: rules! })
+  const begin = () =>
+    initialTravelState({
+      location: '0,0',
+      mode: 'foot',
+      time: defaultCalendar.at(1, '06:00'),
+      resources: { food: 5 },
+    })
+
+  it('are valid', () => expect(errors).toEqual([]))
+
+  it('reads a set step’s variables as it runs', () => {
+    const done = eng.apply(begin(), { type: 'action', id: 'count', with: { much: '2' } })
+    expect(done.state.today).toMatchObject({ stock: 5, left: 3 })
+  })
+
+  it('lets an action taken by another see it under way, and not by itself', () => {
+    const done = eng.apply(begin(), { type: 'action', id: 'count' })
+    expect(done.state.today).toMatchObject({ inner: 'count' })
+    const alone = eng.apply(begin(), { type: 'action', id: 'helper' })
+    expect(alone.events).toContainEqual(expect.objectContaining({ type: 'ACTION_UNAVAILABLE' }))
+  })
+})

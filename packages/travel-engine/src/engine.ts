@@ -2452,8 +2452,13 @@ export function createTravelEngine(options: {
     const params = paramsOf(actions.all[id], options.with)
     // The dice its own conditions rolled to let it be taken: told with it, so they're seen.
     const rolled: DiceResult[] = []
-    const because = unavailable(state, id, hostFacts, { ...options.facts, params }, (r) =>
-      rolled.push(r),
+    // Taken by another action's step, its conditions see that one under way (`trip.doing`).
+    const because = unavailable(
+      state,
+      id,
+      hostFacts,
+      { ...doingFacts(), ...options.facts, params },
+      (r) => rolled.push(r),
     )
     if (because) {
       if (!options.quiet) events.push({ type: 'ACTION_UNAVAILABLE', action: id, because })
@@ -2677,7 +2682,12 @@ export function createTravelEngine(options: {
             check,
             check ? undefined : step.roll,
           )
-      } else if (step.set) state.today = { ...state.today, ...step.set }
+      } else if (step.set)
+        // Its values as they read now (`'{{today.resultado}}'`: what a roll just gave).
+        state.today = {
+          ...state.today,
+          ...Object.fromEntries(Object.entries(step.set).map(([k, v]) => [k, read(v)])),
+        }
       else if (step.say !== undefined)
         events.push({ type: 'SAID', action: id, text: written(step.say), time: state.time })
       else if (step.pause !== undefined || step.ask !== undefined) {

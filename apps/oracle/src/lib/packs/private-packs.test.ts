@@ -2826,9 +2826,71 @@ describe.skipIf(!iron)('Ironsworn', () => {
   it('loads without problems', () => {
     const own = diagnostics.filter((d) => d.pack === 'ironsworn')
     expect(own.map(formatDiagnostic)).toEqual([])
+    const problems = travelSystems(registry).problems.filter((d) => d.pack === 'ironsworn')
+    expect(problems.map(formatDiagnostic)).toEqual([])
   })
 
   const system = () => travelSystems(registry).systems.find((s) => s.id === 'ironsworn')!
+
+  const flat: TravelWorld = {
+    km: () => 10,
+    place: (hex) => (['0', '1', '2'].includes(hex) ? { terrain: 'plains' } : null),
+    neighbors: (hex) =>
+      [String(Number(hex) - 1), String(Number(hex) + 1)].filter((h) => +h >= 0 && +h < 3),
+    distance: (a, b) => Math.abs(Number(a) - Number(b)),
+    connections: () => [],
+  }
+  const options = (seed: string) => ({
+    system: system(),
+    world: flat,
+    oracle: createOracleEngine({ registry, random: seeded(seed) }),
+    locale: 'es',
+  })
+  /** A trip with one Ironsworn, Kira, acting. */
+  const withKira = (values: Record<string, number> = {}) => {
+    const kira = newMember(partyOf(system()), {
+      id: 'kira',
+      name: 'Kira',
+      values: { filo: 3, corazon: 2, hierro: 2, sombra: 1, ingenio: 1, ...values },
+    })
+    const { session } = startTrip({
+      system: system(),
+      location: '0',
+      season: 'spring',
+      members: [kira],
+    })
+    return { ...session, acting: 'kira' }
+  }
+  const kira = (s: SessionState) => s.members!.find((m) => m.id === 'kira')!
+  /**
+   * Takes a move and answers what it asks, by `action.param` (the first of its choices
+   * listed by the trip where none is given); says what it asked, in order.
+   */
+  const play = (
+    seed: string,
+    state: SessionState,
+    id: string,
+    answers: Record<string, string> = {},
+  ) => {
+    const opts = options(seed)
+    let done = stepTrip(opts, state, { type: 'action', id })
+    const asked: string[] = []
+    const entries = [...done.entries]
+    for (let i = 0; i < 30 && done.state.travel.waiting; i++) {
+      const w = done.state.travel.waiting
+      const key = `${w.action}.${w.ask ?? 'pause'}`
+      asked.push(key)
+      const choice = w.ask ? (answers[key] ?? w.choices?.[0]) : undefined
+      if (w.ask && choice === undefined) throw new Error(`no answer for ${key}`)
+      done = stepTrip(opts, done.state, { type: 'resume', ...(choice && { choice }) })
+      entries.push(...done.entries)
+    }
+    return { state: done.state, asked, entries }
+  }
+  /** How a move's roll came out, as the day keeps it (yesterday's, past midnight). */
+  const outcome = (s: SessionState, key: string) =>
+    (s.travel.today as Record<string, unknown> | undefined)?.[key] ??
+    (s.travel.yesterday as Record<string, unknown> | undefined)?.[key]
 
   it('makes a character as the book: 3, 2, 2, 1, 1 arranged, health, spirit and supply at +5, momentum +2', () => {
     const sheet = system().sheet!.def
@@ -2875,6 +2937,157 @@ describe.skipIf(!iron)('Ironsworn', () => {
     // Momentum goes no lower than -6.
     mark({ 'values.impulso': -20 })
     expect(pc.values.impulso).toBe(-6)
+  })
+
+  it('faces danger: the stat chosen, +1 momentum on a strong hit, a cost on a weak one, the price on a miss', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 40; i++) {
+      const { state, asked } = play(`danger-${i}`, withKira(), 'face-danger', {
+        'face-danger.stat': 'filo',
+        'face-danger.coste': 'impulso',
+        'tirada.quemar': 'no',
+        'pay-the-price.como': 'tabla',
+        'pay-the-price.coste': 'impulso',
+        'pay-the-price.cuanto': '2',
+      })
+      expect(state.travel.waiting).toBeUndefined()
+      const r = outcome(state, 'r-peligro') as string
+      seen.add(r)
+      const momentum = kira(state).values.impulso
+      if (r === 'fuerte') expect(momentum).toBe(3)
+      if (r === 'debil') expect(momentum).toBe(1)
+      if (r === 'fallo') {
+        expect(asked).toContain('pay-the-price.como')
+        expect(momentum).toBe(0)
+      }
+      // The action score: the action die + Edge 3, at most 10.
+      expect(outcome(state, 'accion')).toBeLessThanOrEqual(9)
+      expect(outcome(state, 'accion')).toBeGreaterThanOrEqual(4)
+    }
+    expect([...seen].sort()).toEqual(['debil', 'fallo', 'fuerte'])
+  })
+
+  it('burns momentum when it beats a challenge die the action did not, and resets it', () => {
+    let burnt = 0
+    for (let i = 0; i < 40; i++) {
+      const s = withKira({ impulso: 10 })
+      const { state, asked } = play(`burn-${i}`, s, 'secure-advantage', {
+        'secure-advantage.stat': 'sombra',
+        'secure-advantage.opcion': 'preparar',
+        'tirada.quemar': 'si',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+      })
+      if (!asked.includes('tirada.quemar')) continue
+      burnt++
+      // 10 beats any die it doesn't tie: a strong hit, unless a 10 came up.
+      expect(outcome(state, 'accion')).toBe(10)
+      // Reset to +2, then +2 for preparing (or +1 on a weak hit).
+      expect([3, 4]).toContain(kira(state).values.impulso)
+    }
+    expect(burnt).toBeGreaterThan(0)
+  })
+
+  it('takes +1 forward from Secure an Advantage into the next roll, then spends it', () => {
+    const s = withKira({ mas: 1 })
+    const { state } = play('forward', s, 'gather-information', {
+      'gather-information.vinculo': 'si',
+      'tirada.quemar': 'no',
+      'pay-the-price.como': 'obvio',
+      'pay-the-price.coste': 'nada',
+    })
+    expect(kira(state).values.mas).toBe(0)
+    // Wits 1, +1 forward and +1 for the bond: at least 4.
+    expect(outcome(state, 'accion')).toBeGreaterThanOrEqual(4)
+  })
+
+  it('endures harm: health lost, the rest from momentum; at 0 a miss marks wounded or rolls the table', () => {
+    let marked = 0
+    for (let i = 0; i < 40; i++) {
+      const s = withKira({ salud: 1 })
+      const { state, asked } = play(`harm-${i}`, s, 'endure-harm', {
+        'endure-harm.dano': '3',
+        'endure-harm.opcion': 'abrazar',
+        'endure-harm.grave': 'herido',
+        'tirada.quemar': 'no',
+      })
+      const k = kira(state)
+      expect(k.values.salud).toBe(0)
+      // Iron 2 beats health 0: it rolls +iron, unasked.
+      expect(asked).not.toContain('endure-harm.stat')
+      const r = outcome(state, 'r-dano')
+      // 2 - 2 of harm past health, then +1 or -1.
+      if (r === 'fuerte') expect(k.values.impulso).toBe(1)
+      if (r === 'debil') expect(k.values.impulso).toBe(0)
+      if (r === 'fallo') {
+        expect(k.values.impulso).toBe(-1)
+        expect(k.conditions.herido).toBeDefined()
+        marked++
+      }
+    }
+    expect(marked).toBeGreaterThan(0)
+  })
+
+  it('pays the price from the table, and harm through Endure Harm', () => {
+    const { state, entries, asked } = play('price', withKira(), 'pay-the-price', {
+      'pay-the-price.como': 'tabla',
+      'pay-the-price.coste': 'dano',
+      'pay-the-price.cuanto': '2',
+      'endure-harm.opcion': 'abrazar',
+      'endure-harm.grave': 'herido',
+      'tirada.quemar': 'no',
+    })
+    expect(entries.some((e) => e.data?.table === 'ironsworn/pay-the-price')).toBe(true)
+    expect(asked).not.toContain('endure-harm.dano')
+    expect(kira(state).values.salud).toBeLessThanOrEqual(4)
+  })
+
+  it('runs out of supply: everyone unprepared, then each -supply taken from another track', () => {
+    const s = applyResult(
+      withKira(),
+      { effects: { 'party.values.suministros': '=1' } },
+      {},
+      partyOf(system()),
+    )
+    let done = play('supply', s, 'lose-supply', { 'lose-supply.cuanto': '1' })
+    expect(done.state.party?.values?.suministros).toBe(0)
+    done = play('supply-2', done.state, 'lose-supply', {
+      'lose-supply.cuanto': '2',
+      'lose-supply.cambio': 'impulso',
+    })
+    expect(kira(done.state).conditions.desprovisto).toBeDefined()
+    expect(kira(done.state).values.impulso).toBe(0)
+    // Unprepared, no Resupply.
+    expect(tripAvailability(options('x'), done.state)['resupply']).toBeDefined()
+  })
+
+  it('makes camp at night: two choices on a strong hit, one on a weak one, till morning', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 30; i++) {
+      let s: SessionState = withKira({ salud: 2, espiritu: 2 })
+      s = stepTrip(options(`night-${i}`), s, { type: 'advanceTime', minutes: 14 * 60 }).state
+      const { state, asked } = play(`camp-${i}`, s, 'make-camp', {
+        'make-camp.uno': 'recuperarse',
+        'make-camp.dos': 'relajarse',
+        'tirada.quemar': 'no',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+      })
+      const r = outcome(state, 'r-acampar') as string
+      seen.add(r)
+      const k = kira(state)
+      if (r === 'fuerte') expect([k.values.salud, k.values.espiritu]).toEqual([3, 3])
+      if (r === 'debil') expect([k.values.salud, k.values.espiritu]).toEqual([3, 2])
+      if (r !== 'fuerte') expect(asked).not.toContain('make-camp.dos')
+    }
+    expect(seen.size).toBeGreaterThan(1)
+  })
+
+  it('asks the oracle with the odds chosen', () => {
+    const { entries } = play('ask', withKira(), 'ask-the-oracle', {
+      'ask-the-oracle.odds': 'almost-certain',
+    })
+    expect(entries.some((e) => e.data?.table === 'ironsworn/ask')).toBe(true)
   })
 
   it('reads an action against two challenge dice: strong, weak or a miss', () => {

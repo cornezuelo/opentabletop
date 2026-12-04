@@ -14,6 +14,11 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 - **The Grey Marches**: a new companion arranges 1, 1, 0, 0 among their skills (the two they were trained in), then spreads their 2 points.
 - **The Grey Marches**: a wounded companion's max health is one less until they're tended, and their health falls to it.
 
+### Fixes
+
+- **Trips**: an action's `set:` step reads its variables (`'{{today.result}}'`); it kept them as written.
+- **Trips**: an action taken by another's step sees that one under way (`trip.doing`) in its own conditions.
+
 ## [0.93.0] - 2026-12-04
 
 ### Apps
