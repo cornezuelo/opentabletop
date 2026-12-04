@@ -3749,3 +3749,56 @@ describe.skipIf(!ironWorld)('Ironsworn, your world (CC BY-NC-SA, a pack of its o
     )
   })
 })
+
+describe.skipIf(!iron)('Ironsworn in English', () => {
+  const { registry } = loadPacks(engineFiles(bundledPacks))
+  const system = () => travelSystems(registry).systems.find((s) => s.id === 'ironsworn')!
+
+  /**
+   * The texts a player reads, wherever they are: each in Spanish (the base) and in English
+   * (from the rulebook), so the whole system plays in either language.
+   */
+  function untranslated(value: unknown, path: string, out: string[]): string[] {
+    const TEXT = new Set(['name', 'description', 'say', 'pause', 'label'])
+    if (Array.isArray(value)) value.forEach((v, i) => untranslated(v, `${path}[${i}]`, out))
+    else if (value && typeof value === 'object') {
+      const o = value as Record<string, unknown>
+      if (typeof o.es === 'string') {
+        if (typeof o.en !== 'string' || !o.en) out.push(path)
+        return out
+      }
+      for (const [k, v] of Object.entries(o)) {
+        if (TEXT.has(k) && typeof v === 'string' && v.trim()) out.push(`${path}.${k}`)
+        else untranslated(v, `${path}.${k}`, out)
+      }
+    }
+    return out
+  }
+
+  it('every text of its rules, sheets, items and foes is in English too', () => {
+    const s = system()
+    const missing = untranslated(
+      {
+        name: s.name,
+        description: s.description,
+        rules: s.rules,
+        sheet: s.sheet?.def,
+        partySheet: s.partySheet?.def,
+        items: s.items,
+        bestiary: s.bestiary,
+      },
+      'ironsworn',
+      [],
+    )
+    expect(missing).toEqual([])
+  })
+
+  it('its oracles and tables read in English: the moves, the oracles and the world', () => {
+    const english = createOracleEngine({ registry, random: seeded('en'), locale: 'en' })
+    expect(english.resolve('ironsworn/pay-the-price').resolution.text).toMatch(/[A-Za-z]/)
+    expect(english.resolve('ironsworn/endure-harm').resolution.text).not.toMatch(/[áéíóúñ¿]/)
+    expect(english.resolve('ironsworn/action-roll', { stat: 2 }).resolution.text).toMatch(
+      /Strong hit|Weak hit|Miss/,
+    )
+  })
+})
