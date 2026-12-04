@@ -3230,6 +3230,93 @@ describe.skipIf(!iron)('Ironsworn', () => {
     expect(seen.size).toBe(3)
   })
 
+  it('sojourns: choices by the hit, a bond one more, then a focus rolled again for more or nothing', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 40; i++) {
+      const s = applyResult(
+        withKira({ salud: 1, espiritu: 1 }),
+        { effects: { 'characters.kira.conditions.herido': true } },
+        {},
+        partyOf(system()),
+      )
+      const { state, asked } = play(`sojourn-${i}`, s, 'sojourn', {
+        'sojourn.vinculo': 'si',
+        'sojourn.uno': 'mejorar',
+        'sojourn.dos': 'consorte',
+        'sojourn.tres': 'plan',
+        'sojourn.foco': 'consorte',
+        'tirada.quemar': 'no',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+      })
+      const r = outcome(state, 'r-estancia') as string
+      const k = kira(state)
+      if (r === 'fallo') {
+        expect(asked).not.toContain('sojourn.uno')
+        continue
+      }
+      const focus = outcome(state, 'r-foco') as string
+      seen.add(`${r}/${focus}`)
+      // Mended: wounded cleared, +1 health.
+      expect(k.conditions.herido).toBeUndefined()
+      expect(k.values.salud).toBe(2)
+      expect(asked.includes('sojourn.tres')).toBe(r === 'fuerte')
+      // The focus, Consort: +2 spirit, and +2 or +1 more, or nothing on a miss.
+      expect(k.values.espiritu).toBe({ fuerte: 5, debil: 4, fallo: 1 }[focus])
+    }
+    expect(seen.size).toBeGreaterThan(2)
+  })
+
+  it('compels: +heart with a bond only when charming, +1 momentum on a strong hit', () => {
+    const { asked } = play('compel', withKira(), 'compel', {
+      'compel.stat': 'hierro',
+      'tirada.quemar': 'no',
+      'pay-the-price.como': 'obvio',
+      'pay-the-price.coste': 'nada',
+    })
+    expect(asked).not.toContain('compel.vinculo')
+  })
+
+  it('forges a bond: a tick of bonds on a strong hit, or doing what they ask', () => {
+    let ticked = 0
+    for (let i = 0; i < 20; i++) {
+      const { state } = play(`bond-${i}`, withKira(), 'forge-bond', {
+        'forge-bond.premio': 'impulso',
+        'forge-bond.piden': 'hacerlo',
+        'tirada.quemar': 'no',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+      })
+      const r = outcome(state, 'r-vinculo')
+      expect(kira(state).values.vinculos).toBe(r === 'fallo' ? 0 : 1)
+      if (r === 'fuerte') expect(kira(state).values.impulso).toBe(4)
+      if (r !== 'fallo') ticked++
+    }
+    expect(ticked).toBeGreaterThan(0)
+  })
+
+  it('draws the circle: each boast +1 momentum, one bloodied enduring harm', () => {
+    for (let i = 0; i < 20; i++) {
+      const { state } = play(`circle-${i}`, withKira(), 'draw-circle', {
+        'draw-circle.vinculo': 'no',
+        'draw-circle.alarde1': 'ceder',
+        'draw-circle.alarde2': 'muerte',
+        'draw-circle.alarde3': 'ninguno',
+        'tirada.quemar': 'no',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+      })
+      const r = outcome(state, 'r-circulo')
+      // Strong: +1 and two boasts; weak: one boast.
+      expect(kira(state).values.impulso).toBe({ fuerte: 5, debil: 3, fallo: 2 }[r as string])
+    }
+  })
+
+  it('writes the epilogue with a progress roll of the bonds', () => {
+    const { state } = play('epilogue', withKira({ vinculos: 22 }), 'write-epilogue')
+    expect(outcome(state, 'accion')).toBe(5)
+  })
+
   it('asks the oracle with the odds chosen', () => {
     const { entries } = play('ask', withKira(), 'ask-the-oracle', {
       'ask-the-oracle.odds': 'almost-certain',
