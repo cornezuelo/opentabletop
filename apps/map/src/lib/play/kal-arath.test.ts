@@ -121,13 +121,13 @@ describe.skipIf(!here)('Kal-Arath dungeons', () => {
             play.walkTo(cells[(i * 7) % cells.length] as HexKey)
             settle()
           }
-          if (said().includes('Salta la trampa')) sprung = said()
+          if (said().includes('The trap goes off')) sprung = said()
         }
       }
       // A trap went off as its area was first entered, and Urth tested against it (or the moss
       // drank, or the bridge fell).
-      expect(sprung).toMatch(/Salta la trampa/)
-      expect(sprung).toMatch(/Urth (la supera|falla)|el musgo|puente/)
+      expect(sprung).toMatch(/The trap goes off/)
+      expect(sprung).toMatch(/Urth (beats it|fails)|the moss|bridge/)
       // It stays there: walked away and back, it's rolled again.
       const [room] = Object.entries(session().placeSheets!.sheets).find(
         ([, sheet]) => (sheet.values.trampa ?? 0) >= 2,

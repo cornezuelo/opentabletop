@@ -1172,6 +1172,25 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
     expect(urth(t).values.destino).toBe(fate + 1)
   })
 
+  it('reads in English: the oracle, the herbs, the sheet, the skills, the spells and the bestiary', () => {
+    const english = createOracleEngine({ registry, random: seeded('en'), locale: 'en' })
+    expect(english.resolve('kal-arath/si-no', { odds: 'igualada' }).resolution.text).toMatch(
+      /^(Yes|No)/,
+    )
+    expect(english.resolve('kal-arath/herbs').resolution.text).toMatch(/s\)\.$/)
+    expect(english.resolve('kal-arath/historia').resolution.text).toMatch(/^[A-Z][a-z]+$/)
+    const en = (t: unknown) => (t as Record<string, string>).en
+    const sheet = system().sheet!.def
+    expect(en(sheet.values.res!.name)).toBe('Toughness')
+    expect(en(sheet.conditions!.derribado!.name)).toBe('Knocked down')
+    const lookup = partyOf(system()).items!
+    const named = (id: string) => en(lookup(id)?.item.name)
+    expect(named('forrajeador')).toBe('Forager')
+    expect(named('vacio-loto')).toBe('Void of the Black Lotus')
+    expect(named('condena-metal')).toBe('Doom: no metal')
+    expect(named('zharum')).toBe("Zhar'um")
+  })
+
   it("the bosses' rooms: each boss fights as the book says", { timeout: 60_000 }, () => {
     const strong = { fue: 3, agi: 2, res: 2, int: 1, pre: 1, pv: 80, 'pv-max': 80 }
     const seen = (foes: Record<string, number>, n = 6) => {
