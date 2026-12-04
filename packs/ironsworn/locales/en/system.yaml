@@ -1,0 +1,4 @@
+# English overlay for system.yaml.
+system/default:
+  name: Ironsworn
+  description: 'Dark fantasy, solo: you swear iron vows and fulfill them by making moves.'

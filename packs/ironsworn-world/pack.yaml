@@ -1,0 +1,11 @@
+# Ironsworn's chapter "Your world": your campaign's truths and the impressions of each region
+# of the Ironlands. Its licence (CC BY-NC-SA) is the rulebook's, not the SRD's, so it's a pack
+# apart from Ironsworn's (CC BY).
+id: ironsworn-world
+name: Ironsworn — Tu mundo
+version: 0.1.0
+format: 15
+locale: es
+license: CC BY-NC-SA 4.0
+attribution: 'Ironsworn ©2018 Shawn Tomkin (ironswornrpg.com), CC BY-NC-SA 4.0; Spanish edition ©2022 The Hills Press (thehillspress.es), translated by M. Alfonso García and Pedro Calvo, CC BY-NC-SA 4.0'
+dependencies: { ironsworn: '>=0.1.0' }

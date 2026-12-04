@@ -1,0 +1,268 @@
+# English overlay for foes.yaml, from the rulebook (CC BY 4.0).
+sheet/enemigo:
+  name: Foe
+  description: 'An Ironsworn foe: its rank, progress track and the harm it inflicts.'
+  values:
+    rango:
+      name: Rank
+      description: 'How much progress each harm you inflict marks, and how much harm it inflicts.'
+      levels:
+        problematico: 'Troublesome (3 progress per harm; inflicts 1 harm)'
+        peligroso: 'Dangerous (2 progress per harm; inflicts 2 harm)'
+        formidable: 'Formidable (1 progress per harm; inflicts 3 harm)'
+        extremo: 'Extreme (2 ticks per harm; inflicts 4 harm)'
+        epico: 'Epic (1 tick per harm; inflicts 5 harm)'
+    progreso:
+      {
+        name: Progress,
+        description: 'What you have done to it: when you End the Fight, its filled boxes against the challenge dice.',
+      }
+    dano: { name: Harm it inflicts, description: 'Its rank.' }
+  conditions:
+    vencido:
+      {
+        name: Out of the fight,
+        description: 'Dead, out of action, fled or surrendered.',
+        told: { gains: '{{name}} is out of the fight' },
+      }
+bestiary/enemigos:
+  name: Foes
+  description: 'The foes of chapter 5, of a typical rank: a more powerful one, a rank up; a lesser one, a rank down. For a pack, raise it one (3 to 5) or two (6 to 10).'
+  templates:
+    troublesome: { name: Troublesome foe, description: 'Any troublesome foe.' }
+    dangerous: { name: Dangerous foe, description: 'Any dangerous foe.' }
+    formidable: { name: Formidable foe, description: 'Any formidable foe.' }
+    extreme: { name: Extreme foe, description: 'Any extreme foe.' }
+    epic: { name: Epic foe, description: 'Any epic foe.' }
+    broken:
+      name: Broken
+      description: |-
+        **Features:** Crazed eyes; Painted skin; Feral screams; Scavenged clothing and weapons.
+
+        **Drives:** Show my power; Share my pain.
+
+        **Tactics:** Spring from hiding; Ferocious attacks.
+    common-folk:
+      name: Common folk
+      description: |-
+        **Features:** Diverse looks; Weary and worried; Suspicious of strangers.
+
+        **Drives:** Prepare for the winter; Protect family.
+
+        **Tactics:** Desperate defense; Stand together.
+    hunter:
+      name: Hunter
+      description: |-
+        **Features:** Wearing hides and furs to ward away the cold; Steely gaze; At home in the woodlands.
+
+        **Drives:** A clean kill; Survive the hunt.
+
+        **Tactics:** Set traps; Keep to the shadows; Deadly shot.
+    mystic:
+      name: Mystic
+      description: |-
+        **Features:** Knowing eyes; Tattooed skin.
+
+        **Drives:** Respect the old ways; Seek the paths of power.
+
+        **Tactics:** Foresee the intent of my enemies; Prepare rituals; Use trickery.
+    raider:
+      name: Raider
+      description: |-
+        **Features:** Geared for war; Battle fervor.
+
+        **Drives:** What is theirs will be ours; Stand with my kin; Die a glorious death.
+
+        **Tactics:** Intimidate; Shield wall; Burn it down.
+    warrior:
+      name: Warrior
+      description: |-
+        **Features:** Battle-hardened; Scarred.
+
+        **Drives:** The thrill of the fight; Protect those in my charge; Survive another day.
+
+        **Tactics:** Maneuver for advantage; Find an opening.
+    elf:
+      name: Elf
+      description: |-
+        **Features:** Large, luminous eyes seen through a wooden mask; Gray-green skin the texture of dry leaves; Sonorous voice; Wielding bow and spear.
+
+        **Drives:** Protect the wilds; Drive out trespassers, or see them pay.
+
+        **Tactics:** Strike from shadow; Force their surrender; Turn the forest against them.
+    giant:
+      name: Giant
+      description: |-
+        **Features:** Dark hair and ruddy skin; Twice the size of a tall human, or more; Wearing layers of wool, hide, and furs; Stoic and observant.
+
+        **Drives:** Survive the winter; Protect the herd.
+
+        **Tactics:** Fight as a last resort; Sweeping strike; Make them flee.
+    primordial:
+      name: Primordial
+      description: |-
+        **Features:** Personification of the natural world; Turbulent, changing visage; Vaguely human-like or animal-like form.
+
+        **Drives:** Embody chaos; Cling to vestiges of power.
+
+        **Tactics:** Control the elements; Destroy with primal rage.
+    troll:
+      name: Troll
+      description: |-
+        **Features:** Long limbs; Sunken, beady eyes; Translucent skin camouflaged to the environment; Keen sense of smell; Speaks in gibberish.
+
+        **Drives:** Find pretty things; Keep it secret.
+
+        **Tactics:** Be sneaky; Bite and claw; Run and hide.
+    varou:
+      name: Varou
+      description: |-
+        **Features:** Yellow eyes shining in moonlight; Pointed ears and snout-like face.
+
+        **Drives:** Take their land; Defend my kin; Keep the bloodcall at bay.
+
+        **Tactics:** Strike at night; Leap into combat; Let loose the bloodcall.
+    bear:
+      name: Bear
+      description: |-
+        **Features:** Fearsome teeth and claws; Thick hide.
+
+        **Drives:** Find food; Defend cubs.
+
+        **Tactics:** Roar; Pin down; Maul with savage force.
+    boar:
+      name: Boar
+      description: |-
+        **Features:** Wiry coat; Long tusks; Vicious.
+
+        **Drives:** Forage; Protect territory; Defend sows.
+
+        **Tactics:** Charge and gore; Circle and attack again.
+    gaunt:
+      name: Gaunt
+      description: |-
+        **Features:** Horse-like creature with a lean, skeletal frame; Ghostly pale eyes; Black, scaled hide.
+
+        **Drives:** Run like the wind.
+
+        **Tactics:** Rear up; Charge; Trample.
+    marsh-rat:
+      name: Marsh rat
+      description: |-
+        **Features:** Beady eyes; Long tail.
+
+        **Drives:** Eat everything; Breed.
+
+        **Tactics:** Swarm and bite.
+    wolf:
+      name: Wolf
+      description: |-
+        **Features:** Keen senses.
+
+        **Drives:** Fight rivals; Mark territory; Run with the pack.
+
+        **Tactics:** Stalk; Pack rush; Drag to the ground.
+    basilisk:
+      name: Basilisk
+      description: |-
+        **Features:** Giant snake; Dull yellow-brown skin; Vibrant yellow eyes.
+
+        **Drives:** Devour.
+
+        **Tactics:** Lay in wait; Mesmerizing gaze; Sudden bite; Crush.
+    elder-beast:
+      name: Elder beast
+      description: |-
+        **Features:** Twice the size of their common kin, or more.
+
+        **Drives:** Dominate; Protect territory.
+
+        **Tactics:** Intimidating display; Overwhelming attack.
+    harrow-spider:
+      name: Harrow spider
+      description: |-
+        **Features:** Massive fangs; Long legs and bloated body; Eight iridescent black eyes.
+
+        **Drives:** Lurk; Feed.
+
+        **Tactics:** Drop atop prey; Bite with pincers; Trap in webbing.
+    leviathan:
+      name: Leviathan
+      description: |-
+        **Features:** Massive bulk; Flesh as tough as iron; Cold black eyes; Sinuous grace.
+
+        **Drives:** Slumber in the depths; Destroy those who trespass.
+
+        **Tactics:** Rise from the depths; Ram and swamp ships; Devour prey whole.
+    mammoth:
+      name: Mammoth
+      description: |-
+        **Features:** Woolly fur; Large head and curved tusks; Prehensile trunk.
+
+        **Drives:** Migrate to fertile ground; Forage for food; Protect the young of the herd.
+
+        **Tactics:** Form a protective circle; Charge; Trample; Gore.
+    wyvern:
+      name: Wyvern
+      description: |-
+        **Features:** Huge, bat-like wings; Rows of knife-sized teeth; Thick hide with a metallic sheen; Long tail.
+
+        **Drives:** Watch for prey from high above; Feed.
+
+        **Tactics:** Swoop down; Snap up prey; Fearsome roar; Bash with tail.
+    bonewalker:
+      name: Bonewalker
+      description: |-
+        **Features:** Skeletal corpse; Yellowed bones; Tattered remains of clothing and armor.
+
+        **Drives:** Destroy life.
+
+        **Tactics:** Rush with unexpected speed; Attack with the weapons they bore in life; Grasp and claw.
+    chimera:
+      name: Chimera
+      description: |-
+        **Features:** Shambling mass of dead creatures and offal; Rotting stench.
+
+        **Drives:** Insatiable hunger.
+
+        **Tactics:** Horrifying wail; Relentless assault; Claw, bite and rend.
+    frostbound:
+      name: Frostbound
+      description: |-
+        **Features:** Mummified, desiccated flesh; Frozen blue eyes; A sorrowful, hollow scream.
+
+        **Drives:** Absorb the warmth of the living.
+
+        **Tactics:** Sense heat; Life-draining grasp.
+    haunt:
+      name: Haunt
+      description: |-
+        **Features:** Subtle, unsettling manifestations; Appear as they did in life; Lay bare the ravages of death; Stench of the grave.
+
+        **Drives:** Torment the living; Find rest.
+
+        **Tactics:** Vanish and reappear; Horrifying visage; Unleash chaos.
+    hollow:
+      name: Hollow
+      description: |-
+        **Features:** Vaguely humanoid shape formed of earth, plants, and insects; Empty black eyes behind an elven mask; Smells of wet soil and dead things.
+
+        **Drives:** See justice done.
+
+        **Tactics:** Bash with savage strength; Draw in a whirlwind of materials to reform and enlarge; Envelop and suffocate.
+    iron-revenant:
+      name: Iron revenant
+      description: |-
+        **Features:** Empty, patchwork shell of armor and other hunks of metal; Wielding iron weapons; A low, reverberating voice.
+
+        **Drives:** Fulfill the vow; Destroy any who stand in their way.
+
+        **Tactics:** Steadfast attacks; Pull in iron with an unyielding, magnetic force.
+    sodden:
+      name: Sodden
+      description: |-
+        **Features:** Milky eyes; Mottled flesh.
+
+        **Drives:** Drown the living.
+
+        **Tactics:** Draw victims to the water; Grab and scratch with jagged claws; Chilling embrace; Drag into the depths.

@@ -1,0 +1,418 @@
+# Ironsworn's oracles (the Spanish SRD, part five, CC BY 4.0). Matches only count in Ask the
+# Oracle: every other table ignores them.
+kind: oracle
+id: ask
+tags: [questions]
+name: Preguntar al Oráculo
+description: |-
+  Una pregunta de sí o no: elige la probabilidad de un «sí» y tira. Con una coincidencia en los dados (11, 22… 00), se ha producido un resultado extremo o un giro.
+
+  **Enseña:** las coincidencias del libro como dobles de los dados (`dice.doubles`), y una entrada por probabilidad (`variants`).
+inputs:
+  odds:
+    label: Probabilidad
+    options: [almost-certain, likely, fifty-fifty, unlikely, small-chance]
+    labels:
+      almost-certain: Casi seguro
+      likely: Probable
+      fifty-fifty: 50/50
+      unlikely: Improbable
+      small-chance: Pequeña posibilidad
+    default: fifty-fifty
+roll: d100
+variants:
+  almost-certain:
+    entries:
+      - {
+          id: yes-twist,
+          range: 11-100,
+          when: { dice.doubles: true },
+          result: 'Sí, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: yes, range: 11-100, result: 'Sí ({{roll}})' }
+      - {
+          id: no-twist,
+          range: 1-10,
+          when: { dice.doubles: true },
+          result: 'No, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: no, range: 1-10, result: 'No ({{roll}})' }
+  likely:
+    entries:
+      - {
+          id: yes-twist,
+          range: 26-100,
+          when: { dice.doubles: true },
+          result: 'Sí, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: yes, range: 26-100, result: 'Sí ({{roll}})' }
+      - {
+          id: no-twist,
+          range: 1-25,
+          when: { dice.doubles: true },
+          result: 'No, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: no, range: 1-25, result: 'No ({{roll}})' }
+  fifty-fifty:
+    entries:
+      - {
+          id: yes-twist,
+          range: 51-100,
+          when: { dice.doubles: true },
+          result: 'Sí, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: yes, range: 51-100, result: 'Sí ({{roll}})' }
+      - {
+          id: no-twist,
+          range: 1-50,
+          when: { dice.doubles: true },
+          result: 'No, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: no, range: 1-50, result: 'No ({{roll}})' }
+  unlikely:
+    entries:
+      - {
+          id: yes-twist,
+          range: 76-100,
+          when: { dice.doubles: true },
+          result: 'Sí, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: yes, range: 76-100, result: 'Sí ({{roll}})' }
+      - {
+          id: no-twist,
+          range: 1-75,
+          when: { dice.doubles: true },
+          result: 'No, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: no, range: 1-75, result: 'No ({{roll}})' }
+  small-chance:
+    entries:
+      - {
+          id: yes-twist,
+          range: 91-100,
+          when: { dice.doubles: true },
+          result: 'Sí, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: yes, range: 91-100, result: 'Sí ({{roll}})' }
+      - {
+          id: no-twist,
+          range: 1-90,
+          when: { dice.doubles: true },
+          result: 'No, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: no, range: 1-90, result: 'No ({{roll}})' }
+---
+kind: table
+id: action
+tags: [ideas]
+name: Acción
+description: |-
+  Para inspirar un descubrimiento, un evento, la meta de un personaje o una situación; se combina con un **Tema**.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Intrigar' }
+  - { id: r2, range: 2, result: 'Contraatacar' }
+  - { id: r3, range: 3, result: 'Debilitar' }
+  - { id: r4, range: 4, result: 'Iniciar' }
+  - { id: r5, range: 5, result: 'Crear' }
+  - { id: r6, range: 6, result: 'Jurar' }
+  - { id: r7, range: 7, result: 'Vengar' }
+  - { id: r8, range: 8, result: 'Vigilar' }
+  - { id: r9, range: 9, result: 'Derrotar' }
+  - { id: r10, range: 10, result: 'Controlar' }
+  - { id: r11, range: 11, result: 'Romper' }
+  - { id: r12, range: 12, result: 'Arriesgar' }
+  - { id: r13, range: 13, result: 'Rendir' }
+  - { id: r14, range: 14, result: 'Inspeccionar' }
+  - { id: r15, range: 15, result: 'Incursionar' }
+  - { id: r16, range: 16, result: 'Evadir' }
+  - { id: r17, range: 17, result: 'Agredir' }
+  - { id: r18, range: 18, result: 'Desviar' }
+  - { id: r19, range: 19, result: 'Amenazar' }
+  - { id: r20, range: 20, result: 'Atacar' }
+  - { id: r21, range: 21, result: 'Dejar' }
+  - { id: r22, range: 22, result: 'Preservar' }
+  - { id: r23, range: 23, result: 'Manipular' }
+  - { id: r24, range: 24, result: 'Remover' }
+  - { id: r25, range: 25, result: 'Eliminar' }
+  - { id: r26, range: 26, result: 'Retirar' }
+  - { id: r27, range: 27, result: 'Abandonar' }
+  - { id: r28, range: 28, result: 'Investigar' }
+  - { id: r29, range: 29, result: 'Retener' }
+  - { id: r30, range: 30, result: 'Concentrar' }
+  - { id: r31, range: 31, result: 'Destapar' }
+  - { id: r32, range: 32, result: 'Infringir' }
+  - { id: r33, range: 33, result: 'Auxiliar' }
+  - { id: r34, range: 34, result: 'Apoyar' }
+  - { id: r35, range: 35, result: 'Titubear' }
+  - { id: r36, range: 36, result: 'Reprimir' }
+  - { id: r37, range: 37, result: 'Cazar' }
+  - { id: r38, range: 38, result: 'Compartir' }
+  - { id: r39, range: 39, result: 'Destruir' }
+  - { id: r40, range: 40, result: 'Evitar' }
+  - { id: r41, range: 41, result: 'Rechazar' }
+  - { id: r42, range: 42, result: 'Pedir' }
+  - { id: r43, range: 43, result: 'Explorar' }
+  - { id: r44, range: 44, result: 'Reforzar' }
+  - { id: r45, range: 45, result: 'Aprovechar' }
+  - { id: r46, range: 46, result: 'Lamentar' }
+  - { id: r47, range: 47, result: 'Revelar' }
+  - { id: r48, range: 48, result: 'Reunir' }
+  - { id: r49, range: 49, result: 'Desafiar' }
+  - { id: r50, range: 50, result: 'Transformar' }
+  - { id: r51, range: 51, result: 'Perseverar' }
+  - { id: r52, range: 52, result: 'Servir' }
+  - { id: r53, range: 53, result: 'Comenzar' }
+  - { id: r54, range: 54, result: 'Mover' }
+  - { id: r55, range: 55, result: 'Coordinar' }
+  - { id: r56, range: 56, result: 'Resistir' }
+  - { id: r57, range: 57, result: 'Esperar' }
+  - { id: r58, range: 58, result: 'Impresionar' }
+  - { id: r59, range: 59, result: 'Agarrar' }
+  - { id: r60, range: 60, result: 'Oponer' }
+  - { id: r61, range: 61, result: 'Capturar' }
+  - { id: r62, range: 62, result: 'Aplastar' }
+  - { id: r63, range: 63, result: 'Retar' }
+  - { id: r64, range: 64, result: 'Adquirir' }
+  - { id: r65, range: 65, result: 'Salvaguardar' }
+  - { id: r66, range: 66, result: 'Terminar' }
+  - { id: r67, range: 67, result: 'Fortalecer' }
+  - { id: r68, range: 68, result: 'Restaurar' }
+  - { id: r69, range: 69, result: 'Mejorar' }
+  - { id: r70, range: 70, result: 'Mandar' }
+  - { id: r71, range: 71, result: 'Negar' }
+  - { id: r72, range: 72, result: 'Encontrar' }
+  - { id: r73, range: 73, result: 'Entregar' }
+  - { id: r74, range: 74, result: 'Esconder' }
+  - { id: r75, range: 75, result: 'Fortificar' }
+  - { id: r76, range: 76, result: 'Delatar' }
+  - { id: r77, range: 77, result: 'Asegurar' }
+  - { id: r78, range: 78, result: 'Llegar' }
+  - { id: r79, range: 79, result: 'Afectar' }
+  - { id: r80, range: 80, result: 'Cambiar' }
+  - { id: r81, range: 81, result: 'Defender' }
+  - { id: r82, range: 82, result: 'Debatir' }
+  - { id: r83, range: 83, result: 'Respaldar' }
+  - { id: r84, range: 84, result: 'Seguir' }
+  - { id: r85, range: 85, result: 'Construir' }
+  - { id: r86, range: 86, result: 'Localizar' }
+  - { id: r87, range: 87, result: 'Soportar' }
+  - { id: r88, range: 88, result: 'Liberar' }
+  - { id: r89, range: 89, result: 'Perder' }
+  - { id: r90, range: 90, result: 'Reducir' }
+  - { id: r91, range: 91, result: 'Escalar' }
+  - { id: r92, range: 92, result: 'Distraer' }
+  - { id: r93, range: 93, result: 'Viajar' }
+  - { id: r94, range: 94, result: 'Escoltar' }
+  - { id: r95, range: 95, result: 'Aprender' }
+  - { id: r96, range: 96, result: 'Comunicar' }
+  - { id: r97, range: 97, result: 'Salir' }
+  - { id: r98, range: 98, result: 'Buscar' }
+  - { id: r99, range: 99, result: 'Cargar' }
+  - { id: r100, range: 100, result: 'Convocar' }
+---
+kind: table
+id: theme
+tags: [ideas]
+name: Tema
+description: |-
+  Una tabla para interpretar, como la de **Acción**: juntas dan sugerencias para casi cualquier situación.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Riesgo' }
+  - { id: r2, range: 2, result: 'Capacidad' }
+  - { id: r3, range: 3, result: 'Precio' }
+  - { id: r4, range: 4, result: 'Aliada' }
+  - { id: r5, range: 5, result: 'Batalla' }
+  - { id: r6, range: 6, result: 'Seguridad' }
+  - { id: r7, range: 7, result: 'Supervivencia' }
+  - { id: r8, range: 8, result: 'Arma' }
+  - { id: r9, range: 9, result: 'Herida' }
+  - { id: r10, range: 10, result: 'Albergue' }
+  - { id: r11, range: 11, result: 'Líder' }
+  - { id: r12, range: 12, result: 'Miedo' }
+  - { id: r13, range: 13, result: 'Tiempo' }
+  - { id: r14, range: 14, result: 'Deber' }
+  - { id: r15, range: 15, result: 'Secreto' }
+  - { id: r16, range: 16, result: 'Inocencia' }
+  - { id: r17, range: 17, result: 'Renombre' }
+  - { id: r18, range: 18, result: 'Dirección' }
+  - { id: r19, range: 19, result: 'Muerte' }
+  - { id: r20, range: 20, result: 'Honor' }
+  - { id: r21, range: 21, result: 'Trabajo' }
+  - { id: r22, range: 22, result: 'Solución' }
+  - { id: r23, range: 23, result: 'Herramienta' }
+  - { id: r24, range: 24, result: 'Equilibrio' }
+  - { id: r25, range: 25, result: 'Amor' }
+  - { id: r26, range: 26, result: 'Barrera' }
+  - { id: r27, range: 27, result: 'Creación' }
+  - { id: r28, range: 28, result: 'Pudrición' }
+  - { id: r29, range: 29, result: 'Comercio' }
+  - { id: r30, range: 30, result: 'Vínculo' }
+  - { id: r31, range: 31, result: 'Esperanza' }
+  - { id: r32, range: 32, result: 'Superstición' }
+  - { id: r33, range: 33, result: 'Paz' }
+  - { id: r34, range: 34, result: 'Engaño' }
+  - { id: r35, range: 35, result: 'Historia' }
+  - { id: r36, range: 36, result: 'Mundo' }
+  - { id: r37, range: 37, result: 'Juramento' }
+  - { id: r38, range: 38, result: 'Protección' }
+  - { id: r39, range: 39, result: 'Naturaleza' }
+  - { id: r40, range: 40, result: 'Opinión' }
+  - { id: r41, range: 41, result: 'Carga' }
+  - { id: r42, range: 42, result: 'Venganza' }
+  - { id: r43, range: 43, result: 'Oportunidad' }
+  - { id: r44, range: 44, result: 'Facción' }
+  - { id: r45, range: 45, result: 'Peligro' }
+  - { id: r46, range: 46, result: 'Corrupción' }
+  - { id: r47, range: 47, result: 'Libertad' }
+  - { id: r48, range: 48, result: 'Deuda' }
+  - { id: r49, range: 49, result: 'Odio' }
+  - { id: r50, range: 50, result: 'Posesión' }
+  - { id: r51, range: 51, result: 'Extraño' }
+  - { id: r52, range: 52, result: 'Paso' }
+  - { id: r53, range: 53, result: 'Tierra' }
+  - { id: r54, range: 54, result: 'Criatura' }
+  - { id: r55, range: 55, result: 'Enfermedad' }
+  - { id: r56, range: 56, result: 'Ventaja' }
+  - { id: r57, range: 57, result: 'Sangre' }
+  - { id: r58, range: 58, result: 'Idioma' }
+  - { id: r59, range: 59, result: 'Rumor' }
+  - { id: r60, range: 60, result: 'Debilidad' }
+  - { id: r61, range: 61, result: 'Codicia' }
+  - { id: r62, range: 62, result: 'Familia' }
+  - { id: r63, range: 63, result: 'Recurso' }
+  - { id: r64, range: 64, result: 'Estructura' }
+  - { id: r65, range: 65, result: 'Sueño' }
+  - { id: r66, range: 66, result: 'Comunidad' }
+  - { id: r67, range: 67, result: 'Guerra' }
+  - { id: r68, range: 68, result: 'Presagio' }
+  - { id: r69, range: 69, result: 'Premio' }
+  - { id: r70, range: 70, result: 'Destino' }
+  - { id: r71, range: 71, result: 'Impulso' }
+  - { id: r72, range: 72, result: 'Poder' }
+  - { id: r73, range: 73, result: 'Memoria' }
+  - { id: r74, range: 74, result: 'Ruina' }
+  - { id: r75, range: 75, result: 'Misticismo' }
+  - { id: r76, range: 76, result: 'Rival' }
+  - { id: r77, range: 77, result: 'Problema' }
+  - { id: r78, range: 78, result: 'Idea' }
+  - { id: r79, range: 79, result: 'Revancha' }
+  - { id: r80, range: 80, result: 'Salud' }
+  - { id: r81, range: 81, result: 'Compañerismo' }
+  - { id: r82, range: 82, result: 'Enemigo' }
+  - { id: r83, range: 83, result: 'Religión' }
+  - { id: r84, range: 84, result: 'Espíritu' }
+  - { id: r85, range: 85, result: 'Fama' }
+  - { id: r86, range: 86, result: 'Desolación' }
+  - { id: r87, range: 87, result: 'Fuerza' }
+  - { id: r88, range: 88, result: 'Conocimiento' }
+  - { id: r89, range: 89, result: 'Verdad' }
+  - { id: r90, range: 90, result: 'Misión' }
+  - { id: r91, range: 91, result: 'Orgullo' }
+  - { id: r92, range: 92, result: 'Pérdida' }
+  - { id: r93, range: 93, result: 'Ley' }
+  - { id: r94, range: 94, result: 'Camino' }
+  - { id: r95, range: 95, result: 'Advertencia' }
+  - { id: r96, range: 96, result: 'Relación' }
+  - { id: r97, range: 97, result: 'Riqueza' }
+  - { id: r98, range: 98, result: 'Hogar' }
+  - { id: r99, range: 99, result: 'Estrategia' }
+  - { id: r100, range: 100, result: 'Suministro' }
+---
+kind: table
+id: combat-action
+tags: [ideas]
+name: Acciones de combate
+description: |-
+  Lo que hace un PNJ en combate cuando no sabes qué hará tu enemigo, sobre todo si tiene la iniciativa.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Forzar una rendición.' }
+  - { id: r4, range: 4-6, result: 'Se coordina con aliados.' }
+  - { id: r7, range: 7-9, result: 'Reúne refuerzos.' }
+  - { id: r10, range: 10-13, result: 'Se aprovecha de algo o de alguien.' }
+  - { id: r14, range: 14-17, result: 'Provoca una respuesta imprudente.' }
+  - { id: r18, range: 18-21, result: 'Intimida o asusta.' }
+  - { id: r22, range: 22-25, result: 'Revela una verdad sorprendente.' }
+  - { id: r26, range: 26-29, result: 'Dirigir la atención a alguien o algo más.' }
+  - { id: r30, range: 30-33, result: 'Destruye algo o lo inutiliza.' }
+  - { id: r34, range: 34-39, result: 'Realiza una acción decisiva.' }
+  - { id: r40, range: 40-45, result: 'Refuerza su defensa.' }
+  - { id: r46, range: 46-52, result: 'Prepara una acción.' }
+  - { id: r53, range: 53-60, result: 'Usa el terreno para ganar ventaja.' }
+  - { id: r61, range: 61-68, result: 'Aprovecha la ventaja de un arma o habilidad.' }
+  - { id: r69, range: 69-78, result: 'Crea una oportunidad.' }
+  - { id: r79, range: 79-89, result: 'Ataca con precisión.' }
+  - { id: r90, range: 90-99, result: 'Atacar con poder' }
+  - {
+      id: r100,
+      range: 100,
+      result: 'Toma una acción completamente inesperada. Ironsworn SRD en Español | 136',
+    }
+---
+kind: table
+id: plot-twist
+tags: [ideas]
+name: Giros en la trama principal
+description: |-
+  Una sorpresa o una revelación en la historia, casi siempre para mal: para un momento crucial, como una coincidencia de dieces en los dados de desafío.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Todo fue una distracción.' }
+  - { id: r6, range: 6-10, result: 'Se revela un secreto oscuro.' }
+  - { id: r11, range: 11-15, result: 'Se lanza una trampa.' }
+  - { id: r16, range: 16-20, result: 'Se revela que una suposición es falsa.' }
+  - { id: r21, range: 21-25, result: 'Se revela una alianza secreta.' }
+  - { id: r26, range: 26-30, result: 'Tus acciones benefician a un enemigo.' }
+  - { id: r31, range: 31-35, result: 'Alguien regresa inesperadamente.' }
+  - { id: r36, range: 36-40, result: 'Se revela un enemigo más peligroso.' }
+  - { id: r41, range: 41-45, result: 'Tú y un enemigo comparten un objetivo común.' }
+  - { id: r46, range: 46-50, result: 'Se revela una verdadera identidad.' }
+  - { id: r51, range: 51-55, result: 'Eres traicionado por alguien en quien confiaban.' }
+  - { id: r56, range: 56-60, result: 'Llegas muy tarde.' }
+  - { id: r61, range: 61-65, result: 'El verdadero enemigo se revela.' }
+  - { id: r66, range: 66-70, result: 'El enemigo gana nuevos aliados.' }
+  - { id: r71, range: 71-75, result: 'Aparece un nuevo peligro.' }
+  - { id: r76, range: 76-80, result: 'Alguien o algo se desaparece.' }
+  - {
+      id: r81,
+      range: 81-85,
+      result: 'La verdad de una relación se revela.. Ironsworn SRD en Español | 137',
+    }
+  - {
+      id: r86,
+      range: 86-90,
+      result: 'Se muestra que dos situaciones aparentemente no relacionadas están conectadas.',
+    }
+  - { id: r91, range: 91-95, result: 'Se revelan poderes o habilidades inesperados.' }
+  - {
+      id: r96,
+      range: 96-100,
+      result: 'Tira dos veces más en esta tabla. Se producen ambos resultados. Si son el mismo resultado, hazlo más dramático.',
+    }
+---
+kind: table
+id: challenge-rank
+tags: [ideas]
+name: Rango de desafío
+description: |-
+  El rango de una misión, un viaje o una pelea, al azar.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Problemático' }
+  - { id: r21, range: 21-55, result: 'Peligroso' }
+  - { id: r56, range: 56-80, result: 'Formidable' }
+  - { id: r81, range: 81-93, result: 'Extremo' }
+  - { id: r94, range: 94-100, result: 'Épico' }
+---
+kind: generator
+id: action-theme
+tags: [ideas]
+name: Acción y tema
+description: |-
+  Una **Acción** y un **Tema** a la vez, para leerlos juntos.
+fields:
+  action: { table: table.action }
+  theme: { table: table.theme }
+template: '{{action.text}} · {{theme.text}}'

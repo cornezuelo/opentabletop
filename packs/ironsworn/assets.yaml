@@ -1,0 +1,1947 @@
+# Ironsworn's assets (the Ironsworn Assets Master Set, whose text Tomkin Press published under
+# CC BY 4.0; translated by us from the English, since the Spanish translation of the cards is
+# CC BY-NC-SA). Each asset is a card with its first ability; each further ability bought with
+# Advance is another card beside it (`<asset>-2`, `<asset>-3`), which needs the asset.
+#
+# What an ability does in a roll is said by its tags, and done by the action roll
+# (rules.yaml, `tirada`) if you choose it as you roll:
+#   ayuda-<move>                  which moves it helps (with any stat)
+#   ayuda-<move>-<stat>           which moves it helps, only rolling that stat
+#   ayuda-ritual                  any ritual you perform
+#   mas-1, mas-2                  adds to the roll
+#   impulso-1, impulso-2          momentum on a hit
+#   impulso-fuerte-1              momentum on a strong hit
+#   dano-1, dano-2                more harm on a hit (Strike, Clash)
+#   dano-fuerte-1                 more harm on a strong hit
+#   golpe-3                       your harm is 3 on a hit
+#   tira-<stat>                   you roll that stat instead of the move's
+#   cuesta-impulso-1              -1 momentum to use it (before rolling)
+#   suministros-1                 -1 supply to use it (before rolling)
+#   estres-2                      then, Endure Stress (2)
+#   estres-debil-1                on a weak hit, Endure Stress (1)
+#   debil-es-fallo                a weak hit counts as a miss
+# An effect followed by `-<move>` (`impulso-2-resupply`) holds only in that move.
+# The rest (rerolls, benefits in the fiction, choices) is played by hand, from its text.
+#
+# Other tags: baza (the card), capacidad (an upgrade), acompanante, senda, talento, ritual;
+# animal (animal or beast companions), de-animal, de-ritual, de-talento (upgrades of those:
+# the discounts of Animal Kin, Ritualist and Weaponmaster); movimiento (has a move of its own:
+# An asset's move); requisito (not chosen as the character is made).
+kind: items
+id: bazas
+name: Bazas
+description: |-
+  Las bazas de Ironsworn: acompañantes, sendas, talentos de combate y rituales. Cada una con tres capacidades: la primera al tomarla, las otras al Mejorar.
+items:
+  # COMPANIONS: with their health (0 to what their card says). Give the card a name.
+  leon-cavernas:
+    name: León de las cavernas
+    description: |-
+      _Tu felino abate a su presa._ Acompañante (salud 4): ponle nombre.
+
+      **Ávido:** Cuando tu felino persigue caza mayor, puedes Reabastecer con +filo (en vez de +ingenio). Si lo haces, con un acierto fuerte toma +1 suministros o +1 impulso.
+
+      Mejoras: _Ineludible_, _Protector_.
+    tags: [baza, acompanante, animal, ayuda-resupply, tira-filo]
+    salud: 4
+    needs: { not: { self.items.leon-cavernas.count: { gte: 1 } } }
+  leon-cavernas-2:
+    name: 'León de las cavernas: Ineludible'
+    description: 'Cuando Entras a la Refriega o Atacas mandando a tu felino al ataque, tira +filo. Con un acierto, toma +2 impulso.'
+    tags: [capacidad, de-animal, ayuda-enter-fray, ayuda-strike, tira-filo, impulso-2]
+    needs:
+      {
+        self.items.leon-cavernas.count: { gte: 1 },
+        not: { self.items.leon-cavernas-2.count: { gte: 1 } },
+      }
+  leon-cavernas-3:
+    name: 'León de las cavernas: Protector'
+    description: 'Cuando Acampas, tu felino vigila. Si tú o un aliado elegís relajaros, tomad +1 espíritu; si te concentras, toma +1 impulso.'
+    tags: [capacidad, de-animal]
+    needs:
+      {
+        self.items.leon-cavernas.count: { gte: 1 },
+        not: { self.items.leon-cavernas-3.count: { gte: 1 } },
+      }
+  halcon:
+    name: Halcón
+    description: |-
+      _Tu halcón puede ayudarte mientras vuela._ Acompañante (salud 3): ponle nombre.
+
+      **Vista lejana:** Cuando Emprendes un Viaje, o cuando Reabasteces cazando caza menor, suma +1.
+
+      Mejoras: _Fiero_, _Vigilante_.
+    tags: [baza, acompanante, animal, ayuda-undertake-journey, ayuda-resupply, mas-1]
+    salud: 3
+    needs: { not: { self.items.halcon.count: { gte: 1 } } }
+  halcon-2:
+    name: 'Halcón: Fiero'
+    description: 'Cuando Aseguras una Ventaja +filo usando a tu halcón para hostigar y distraer a tus enemigos, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-animal, ayuda-secure-advantage-filo, mas-1, impulso-1]
+    needs: { self.items.halcon.count: { gte: 1 }, not: { self.items.halcon-2.count: { gte: 1 } } }
+  halcon-3:
+    name: 'Halcón: Vigilante'
+    description: 'Cuando Enfrentas el Peligro +ingenio para detectar una amenaza que se acerca, o cuando Entras a la Refriega +ingenio contra una emboscada, suma +2.'
+    tags: [capacidad, de-animal, ayuda-face-danger-ingenio, ayuda-enter-fray-ingenio, mas-2]
+    needs: { self.items.halcon.count: { gte: 1 }, not: { self.items.halcon-3.count: { gte: 1 } } }
+  caballo:
+    name: Caballo
+    description: |-
+      _Tu caballo y tú cabalgáis como uno._ Acompañante (salud 5): ponle nombre.
+
+      **Veloz:** Cuando Enfrentas el Peligro +filo aprovechando la velocidad y la gracia de tu caballo, o cuando Emprendes un Viaje, suma +1.
+
+      Mejoras: _Intrépido_, _Poderoso_.
+    tags: [baza, acompanante, animal, ayuda-face-danger-filo, ayuda-undertake-journey, mas-1]
+    salud: 5
+    needs: { not: { self.items.caballo.count: { gte: 1 } } }
+  caballo-2:
+    name: 'Caballo: Intrépido'
+    description: 'Cuando Entras a la Refriega o Aseguras una Ventaja +corazón cargando contra el enemigo, suma +1 y toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-animal,
+        ayuda-enter-fray-corazon,
+        ayuda-secure-advantage-corazon,
+        mas-1,
+        impulso-1,
+      ]
+    needs: { self.items.caballo.count: { gte: 1 }, not: { self.items.caballo-2.count: { gte: 1 } } }
+  caballo-3:
+    name: 'Caballo: Poderoso'
+    description: 'Cuando Atacas o Contraatacas cuerpo a cuerpo montado, suma +1 e inflige +1 daño con un acierto.'
+    tags: [capacidad, de-animal, ayuda-strike-hierro, ayuda-clash-hierro, mas-1, dano-1]
+    needs: { self.items.caballo.count: { gte: 1 }, not: { self.items.caballo-3.count: { gte: 1 } } }
+  sabueso:
+    name: Sabueso
+    description: |-
+      _Tu sabueso es tu fiel compañero._ Acompañante (salud 4): ponle nombre.
+
+      **Agudo:** Cuando Reúnes Información usando los finos sentidos de tu sabueso para rastrear a tu presa o investigar un lugar, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _Feroz_, _Leal_.
+    tags: [baza, acompanante, animal, ayuda-gather-information, mas-1, impulso-1]
+    salud: 4
+    needs: { not: { self.items.sabueso.count: { gte: 1 } } }
+  sabueso-2:
+    name: 'Sabueso: Feroz'
+    description: 'Cuando Atacas o Contraatacas junto a tu sabueso y aciertas, inflige +1 daño o toma +1 impulso.'
+    tags: [capacidad, de-animal, ayuda-strike, ayuda-clash, dano-1]
+    needs: { self.items.sabueso.count: { gte: 1 }, not: { self.items.sabueso-2.count: { gte: 1 } } }
+  sabueso-3:
+    name: 'Sabueso: Leal'
+    description: 'Cuando Resistes el Estrés en compañía de tu sabueso, suma +1.'
+    tags: [capacidad, de-animal, ayuda-endure-stress, mas-1]
+    needs: { self.items.sabueso.count: { gte: 1 }, not: { self.items.sabueso-3.count: { gte: 1 } } }
+  camarada:
+    name: Camarada
+    description: |-
+      _Tu amigo está a tu lado._ Acompañante (salud 4): ponle nombre y escribe su pericia.
+
+      **Hábil:** Cuando haces un movimiento fuera del combate con la ayuda de la pericia de tu acompañante, suma +1.
+
+      Mejoras: _Escudo hermano_, _Unidos_.
+    tags:
+      [
+        baza,
+        acompanante,
+        ayuda-face-danger,
+        ayuda-secure-advantage,
+        ayuda-gather-information,
+        ayuda-heal,
+        ayuda-heal-companion,
+        ayuda-resupply,
+        ayuda-make-camp,
+        ayuda-compel,
+        ayuda-sojourn,
+        ayuda-undertake-journey,
+        mas-1,
+      ]
+    salud: 4
+    needs: { not: { self.items.camarada.count: { gte: 1 } } }
+  camarada-2:
+    name: 'Camarada: Escudo hermano'
+    description: 'Cuando Contraatacas o Peleas junto a tu acompañante, o cuando Enfrentas el Peligro contra un ataque haciéndole frente juntos, suma +1.'
+    tags: [capacidad, ayuda-clash, ayuda-battle, ayuda-face-danger, mas-1]
+    needs:
+      { self.items.camarada.count: { gte: 1 }, not: { self.items.camarada-2.count: { gte: 1 } } }
+  camarada-3:
+    name: 'Camarada: Unidos'
+    description: 'Una vez que marques un vínculo con tu acompañante, suma +1 cuando Enfrentes la Desolación en su presencia.'
+    tags: [capacidad, ayuda-face-desolation, mas-1]
+    needs:
+      { self.items.camarada.count: { gte: 1 }, not: { self.items.camarada-3.count: { gte: 1 } } }
+  mamut:
+    name: Mamut
+    description: |-
+      _Tu mamut sigue un camino resuelto._ Acompañante (salud 5): ponle nombre.
+
+      **Pesado:** Cuando tu mamut viaja contigo al Emprender un Viaje, puedes sumar +2 pero sufres -1 impulso (decídelo antes de tirar).
+
+      Mejoras: _Bestia de carga_, _Arrollador_.
+    tags: [baza, acompanante, animal, ayuda-undertake-journey, mas-2, cuesta-impulso-1]
+    salud: 5
+    needs: { not: { self.items.mamut.count: { gte: 1 } } }
+  mamut-2:
+    name: 'Mamut: Bestia de carga'
+    description: 'Cuando hagas un movimiento que te pida tirar +suministros, puedes tirar en su lugar +la salud de tu mamut.'
+    tags: [capacidad, de-animal]
+    needs: { self.items.mamut.count: { gte: 1 }, not: { self.items.mamut-2.count: { gte: 1 } } }
+  mamut-3:
+    name: 'Mamut: Arrollador'
+    description: 'Cuando Atacas o Contraatacas montado en tu mamut contra un grupo de enemigos, suma +1 e inflige +1 daño con un acierto.'
+    tags: [capacidad, de-animal, ayuda-strike, ayuda-clash, mas-1, dano-1]
+    needs: { self.items.mamut.count: { gte: 1 }, not: { self.items.mamut-3.count: { gte: 1 } } }
+  buho:
+    name: Búho
+    description: |-
+      _Tu búho surca la oscuridad._ Acompañante (salud 3): ponle nombre.
+
+      **Nocturno:** Si Reabasteces de noche mandando a tu búho a cazar, toma +2 impulso con un acierto. Cuando Entras a la Refriega +ingenio contra una emboscada en la oscuridad, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _Sabio_, _Encarnación_.
+    tags:
+      [
+        baza,
+        acompanante,
+        animal,
+        ayuda-resupply,
+        impulso-2-resupply,
+        ayuda-enter-fray-ingenio,
+        mas-1-enter-fray,
+        impulso-1-enter-fray,
+      ]
+    salud: 3
+    needs: { not: { self.items.buho.count: { gte: 1 } } }
+  buho-2:
+    name: 'Búho: Sabio'
+    description: 'Cuando aprovechas el saber secreto de tu búho para realizar un ritual, suma +1 o toma +1 impulso con un acierto (decídelo antes de tirar).'
+    tags: [capacidad, de-animal, ayuda-ritual, mas-1]
+    needs: { self.items.buho.count: { gte: 1 }, not: { self.items.buho-2.count: { gte: 1 } } }
+  buho-3:
+    name: 'Búho: Encarnación'
+    description: 'Cuando Enfrentas la Muerte, toma como +impulso la salud de tu búho antes de tirar.'
+    tags: [capacidad, de-animal]
+    needs: { self.items.buho.count: { gte: 1 }, not: { self.items.buho-3.count: { gte: 1 } } }
+  cuervo:
+    name: Cuervo
+    description: |-
+      _Tu cuervo acude a tu llamada._ Acompañante (salud 2): ponle nombre.
+
+      **Astuto:** Cuando Aseguras una Ventaja o Enfrentas el Peligro +sombra usando a tu cuervo para un engaño (crear una distracción, robar un objeto pequeño…), suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _Sabedor_, _Diligente_.
+    tags:
+      [
+        baza,
+        acompanante,
+        animal,
+        ayuda-secure-advantage-sombra,
+        ayuda-face-danger-sombra,
+        mas-1,
+        impulso-1,
+      ]
+    salud: 2
+    needs: { not: { self.items.cuervo.count: { gte: 1 } } }
+  cuervo-2:
+    name: 'Cuervo: Sabedor'
+    description: 'Cuando Enfrentas la Muerte, suma +2 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-animal, ayuda-face-death, mas-2, impulso-1]
+    needs: { self.items.cuervo.count: { gte: 1 }, not: { self.items.cuervo-2.count: { gte: 1 } } }
+  cuervo-3:
+    name: 'Cuervo: Diligente'
+    description: 'Cuando tu cuervo lleva tus mensajes, puedes Asegurar una Ventaja, Reunir Información o Forzar a distancia.'
+    tags: [capacidad, de-animal]
+    needs: { self.items.cuervo.count: { gte: 1 }, not: { self.items.cuervo-3.count: { gte: 1 } } }
+  arana:
+    name: Araña gigante
+    description: |-
+      _Tu araña desvela secretos._ Acompañante (salud 4): ponle nombre.
+
+      **Discreta:** Cuando Aseguras una Ventaja mandando a tu araña a explorar un lugar, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _Atravesar el alma_, _Tejedora de trampas_.
+    tags: [baza, acompanante, animal, ayuda-secure-advantage, mas-1, impulso-1]
+    salud: 4
+    needs: { not: { self.items.arana.count: { gte: 1 } } }
+  arana-2:
+    name: 'Araña gigante: Atravesar el alma'
+    description: 'Puedes Enfrentar el Peligro +sombra mandando a tu araña a estudiar a alguien en secreto. Con un acierto, vuelve y te revela los miedos más hondos de su objetivo en el reflejo de sus ojos vidriosos: úsalo para Reunir Información y vuelve a tirar los dados que quieras.'
+    tags: [capacidad, de-animal]
+    needs: { self.items.arana.count: { gte: 1 }, not: { self.items.arana-2.count: { gte: 1 } } }
+  arana-3:
+    name: 'Araña gigante: Tejedora de trampas'
+    description: 'Cuando tu araña tiende una trampa, suma +1 al Entrar a la Refriega +sombra. Con un acierto fuerte, inflige además 2 de daño.'
+    tags: [capacidad, de-animal, ayuda-enter-fray-sombra, mas-1]
+    needs: { self.items.arana.count: { gte: 1 }, not: { self.items.arana-3.count: { gte: 1 } } }
+  guiverno:
+    name: Guiverno joven
+    description: |-
+      _Tu guiverno no te devorará. Por ahora._ Acompañante (salud 5): ponle nombre.
+
+      **Insaciable:** Cuando Emprendes un Viaje y aciertas, puedes sufrir -1 suministros a cambio de +2 impulso.
+
+      Mejoras: _Indomable_, _Salvaje_.
+    tags: [baza, acompanante, animal]
+    salud: 5
+    needs: { not: { self.items.guiverno.count: { gte: 1 } } }
+  guiverno-2:
+    name: 'Guiverno joven: Indomable'
+    description: 'Cuando haces El Acompañante Resiste Daño por tu guiverno, suma +2 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-animal, ayuda-companion-endure-harm, mas-2, impulso-1]
+    needs:
+      { self.items.guiverno.count: { gte: 1 }, not: { self.items.guiverno-2.count: { gte: 1 } } }
+  guiverno-3:
+    name: 'Guiverno joven: Salvaje'
+    description: 'Cuando Atacas ordenando a tu guiverno que ataque, tira +corazón. Tu guiverno inflige 3 de daño con un acierto.'
+    tags: [capacidad, de-animal, ayuda-strike, tira-corazon, golpe-3]
+    needs:
+      { self.items.guiverno.count: { gte: 1 }, not: { self.items.guiverno-3.count: { gte: 1 } } }
+
+  # PATHS
+  alquimista:
+    name: Alquimista
+    description: |-
+      Cuando creas un elixir, elige un efecto: destreza (filo), audacia (corazón), vigor (hierro), astucia (sombra) o claridad (ingenio). Luego sufre -1 suministros y tira +ingenio (**Movimiento de una baza**). Con un acierto fuerte, creas una dosis. Quien la toma debe Enfrentar el Peligro +hierro y acertar; luego suma +1 a los movimientos con esa estadística hasta que su salud, espíritu o impulso bajen de +1. Con un acierto débil, igual, pero sufres -1 suministros más.
+
+      Mejoras: _II_ (dos efectos o dos dosis), _III_ (+1 al prepararlo).
+    tags: [baza, senda, movimiento]
+    needs: { not: { self.items.alquimista.count: { gte: 1 } } }
+  alquimista-2:
+    name: Alquimista II
+    description: 'Como arriba, y puedes elegir dos efectos para una dosis, o crear dos dosis del mismo efecto.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.alquimista.count: { gte: 1 },
+        not: { self.items.alquimista-2.count: { gte: 1 } },
+      }
+  alquimista-3:
+    name: Alquimista III
+    description: 'Cuando preparas un elixir, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, ayuda-b-alquimista, mas-1, impulso-1]
+    needs:
+      {
+        self.items.alquimista.count: { gte: 1 },
+        not: { self.items.alquimista-3.count: { gte: 1 } },
+      }
+  afin-animales:
+    name: Afín a los animales
+    description: |-
+      Cuando haces un movimiento para apaciguar, calmar, controlar, ayudar o ahuyentar a un animal (o a un acompañante animal o bestia), suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (compañeros animales más baratos), _III_ (volver a tirar).
+    tags:
+      [
+        baza,
+        senda,
+        ayuda-face-danger,
+        ayuda-secure-advantage,
+        ayuda-compel,
+        ayuda-heal-companion,
+        mas-1,
+        impulso-1,
+      ]
+    needs: { not: { self.items.afin-animales.count: { gte: 1 } } }
+  afin-animales-2:
+    name: Afín a los animales II
+    description: 'Tomar o mejorar un acompañante animal o bestia te cuesta 1 de experiencia menos. Una vez que marques todas sus capacidades, puedes Forjar un Vínculo con él con un acierto fuerte automático: marca dos vínculos y toma 1 de experiencia.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.afin-animales.count: { gte: 1 },
+        not: { self.items.afin-animales-2.count: { gte: 1 } },
+      }
+  afin-animales-3:
+    name: Afín a los animales III
+    description: 'Una vez por pelea, cuando aprovechas a tu acompañante animal o bestia para hacer un movimiento, vuelve a tirar los dados que quieras. Con un acierto, toma +1 impulso.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.afin-animales.count: { gte: 1 },
+        not: { self.items.afin-animales-3.count: { gte: 1 } },
+      }
+  bandera-jurada:
+    name: Bandera jurada
+    description: |-
+      _Una vez que marcas un vínculo con un líder o una facción…_ Escribe su nombre en la carta.
+
+      Cuando Haces un Juramento de Hierro para servir a tu líder o facción en una misión, puedes volver a tirar los dados que quieras. Cuando Cumples tu Juramento y marcas experiencia, toma +1 de experiencia.
+
+      Mejoras: _II_ (estancia y campamento con los tuyos), _III_ (con tu estandarte en la refriega).
+    tags: [baza, senda]
+    needs: { not: { self.items.bandera-jurada.count: { gte: 1 } } }
+  bandera-jurada-2:
+    name: Bandera jurada II
+    description: 'Cuando Realizas una Estancia o Acampas en compañía de los tuyos, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, ayuda-sojourn, ayuda-make-camp, mas-1, impulso-1]
+    needs:
+      {
+        self.items.bandera-jurada.count: { gte: 1 },
+        not: { self.items.bandera-jurada-2.count: { gte: 1 } },
+      }
+  bandera-jurada-3:
+    name: Bandera jurada III
+    description: 'Cuando Entras a la Refriega llevando tu estandarte, suma +1 y toma +1 impulso con un acierto. Cuando quemas el impulso llevando tu estandarte en combate, toma +1 impulso tras el reinicio.'
+    tags: [capacidad, ayuda-enter-fray, mas-1, impulso-1]
+    needs:
+      {
+        self.items.bandera-jurada.count: { gte: 1 },
+        not: { self.items.bandera-jurada-3.count: { gte: 1 } },
+      }
+  marcado-batalla:
+    name: Marcado por la batalla
+    description: |-
+      _Una vez que quedas mutilado…_
+
+      **Concentras tus energías:** baja tu filo o tu hierro en 1 y suma +2 a tu ingenio o a tu corazón, o +1 a cada uno (hasta +4 como mucho).
+
+      Mejoras: _II_ (superas tus límites), _III_ (ya miraste a la muerte a los ojos).
+    tags: [baza, senda, requisito]
+    needs: { self.conditions: mutilado, not: { self.items.marcado-batalla.count: { gte: 1 } } }
+  marcado-batalla-2:
+    name: Marcado por la batalla II
+    description: '**Superas tus límites:** baja tu salud máxima en 1. Mutilado ya no cuenta como debilidad, ni baja tu impulso máximo ni tu reinicio. Cuando Resistes el Estrés +corazón, toma +1 impulso con un acierto fuerte.'
+    tags: [capacidad, ayuda-endure-stress-corazon, impulso-fuerte-1]
+    needs:
+      {
+        self.items.marcado-batalla.count: { gte: 1 },
+        not: { self.items.marcado-batalla-2.count: { gte: 1 } },
+      }
+  marcado-batalla-3:
+    name: Marcado por la batalla III
+    description: '**Ya miraste a la muerte a los ojos:** cuando estás a 0 de salud y Resistes Daño, puedes tirar +ingenio o +corazón (en vez de +salud o +hierro). Si lo haces, toma +1 impulso con un acierto.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.marcado-batalla.count: { gte: 1 },
+        not: { self.items.marcado-batalla-3.count: { gte: 1 } },
+      }
+  atado-espada:
+    name: Atado a la espada
+    description: |-
+      _Una vez que marcas un vínculo con una espada ancestral, un arma consciente con el espíritu de tu antepasado…_ Escribe su nombre.
+
+      Cuando Entras a la Refriega o Dibujas el Círculo empuñando tu espada ancestral, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (sus susurros), _III_ (daño salvaje).
+    tags: [baza, senda, ayuda-enter-fray, ayuda-draw-circle, mas-1, impulso-1]
+    needs: { not: { self.items.atado-espada.count: { gte: 1 } } }
+  atado-espada-2:
+    name: Atado a la espada II
+    description: 'Cuando Reúnes Información escuchando los susurros de tu espada ancestral, suma +1 y toma +2 impulso con un acierto. Luego, Resiste el Estrés (2).'
+    tags: [capacidad, ayuda-gather-information, mas-1, impulso-2, estres-2]
+    needs:
+      {
+        self.items.atado-espada.count: { gte: 1 },
+        not: { self.items.atado-espada-2.count: { gte: 1 } },
+      }
+  atado-espada-3:
+    name: Atado a la espada III
+    description: 'Cuando Atacas con tu espada ancestral para infligir un daño salvaje (decídelo antes de tirar), suma +1 e inflige +2 daño con un acierto. Luego, Resiste el Estrés (2).'
+    tags: [capacidad, ayuda-strike, mas-1, dano-2, estres-2]
+    needs:
+      {
+        self.items.atado-espada.count: { gte: 1 },
+        not: { self.items.atado-espada-3.count: { gte: 1 } },
+      }
+  vinculado:
+    name: Vinculado
+    description: |-
+      Cuando haces un movimiento que te da una bonificación por compartir un vínculo, suma +1 más.
+
+      Mejoras: _II_ (lo que te enseñan tus relaciones), _III_ (aferrarte a los tuyos).
+    tags: [baza, senda]
+    needs: { not: { self.items.vinculado.count: { gte: 1 } } }
+  vinculado-2:
+    name: Vinculado II
+    description: 'Cuando llenas del todo una casilla de tu marcador de vínculos, imagina lo que te han enseñado tus relaciones. Luego toma 1 de experiencia y +2 impulso.'
+    tags: [capacidad]
+    needs:
+      { self.items.vinculado.count: { gte: 1 }, not: { self.items.vinculado-2.count: { gte: 1 } } }
+  vinculado-3:
+    name: Vinculado III
+    description: 'Cuando haces un movimiento en un momento crucial y fallas, puedes aferrarte al recuerdo de los tuyos para tener valor o ánimo. Si lo haces, vuelve a tirar los dados que quieras. Si vuelves a fallar, además de lo que diga el movimiento, marca estado de choque o corrompido; si ya tienes las dos, Enfrenta la Desolación.'
+    tags: [capacidad]
+    needs:
+      { self.items.vinculado.count: { gte: 1 }, not: { self.items.vinculado-3.count: { gte: 1 } } }
+  comandante:
+    name: Comandante
+    description: |-
+      Diriges una partida de guerra con +4 de fuerza (su marcador). Tira +fuerza cuando ordenas a tu partida Enfrentar el Peligro, Asegurar una Ventaja, Forzar o Pelear. Cuando afrontas lo malo de cualquier movimiento, puedes sufrir -1 fuerza como coste. Cuando Acampas o Realizas una Estancia y aciertas, toma +1 fuerza. A 0 de fuerza, esta baza cuenta como una debilidad.
+
+      Mejoras: _II_ (exploradores), _III_ (vínculo con tu partida).
+    tags: [baza, senda]
+    marcador: 4
+    needs: { not: { self.items.comandante.count: { gte: 1 } } }
+  comandante-2:
+    name: Comandante II
+    description: 'Puedes mandar exploradores de tu partida para Reunir Información o Reabastecer; si lo haces, tira +fuerza.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.comandante.count: { gte: 1 },
+        not: { self.items.comandante-2.count: { gte: 1 } },
+      }
+  comandante-3:
+    name: Comandante III
+    description: 'Una vez que Forjes un Vínculo con tu partida de guerra, toma +1 impulso con un acierto cuando aproveches una capacidad de la partida.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.comandante.count: { gte: 1 },
+        not: { self.items.comandante-3.count: { gte: 1 } },
+      }
+  danzante:
+    name: Danzante
+    description: |-
+      Cuando Aseguras una Ventaja +filo bailando para un público, suma +1 y toma +2 impulso con un acierto. Con un acierto fuerte, suma además +2 (una sola vez) si haces un movimiento para tratar con alguien del público.
+
+      Mejoras: _II_ (esquivar en la pelea), _III_ (la danza que lo celebra).
+    tags: [baza, senda, ayuda-secure-advantage-filo, mas-1, impulso-2]
+    needs: { not: { self.items.danzante.count: { gte: 1 } } }
+  danzante-2:
+    name: Danzante II
+    description: 'Cuando Enfrentas el Peligro +filo en una pelea esquivando con agilidad los ataques de tu enemigo, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, ayuda-face-danger-filo, mas-1, impulso-1]
+    needs:
+      { self.items.danzante.count: { gte: 1 }, not: { self.items.danzante-2.count: { gte: 1 } } }
+  danzante-3:
+    name: Danzante III
+    description: 'Cuando tú o un aliado hacéis un movimiento de progreso y acertáis, puedes bailar para celebrarlo (**Movimiento de una baza**): tira +filo. Con un acierto fuerte, tú y cada uno de tus aliados tomáis +2 impulso y +1 espíritu. Con un acierto débil, tú tomas +1 impulso o +1 espíritu, pero tus aliados no se conmueven.'
+    tags: [capacidad, movimiento]
+    needs:
+      { self.items.danzante.count: { gte: 1 }, not: { self.items.danzante-3.count: { gte: 1 } } }
+  investido:
+    name: Investido
+    description: |-
+      Escribe tu título o linaje en la carta.
+
+      Cuando Realizas una Estancia y sacas un acierto débil o un fallo, puedes reclamar la hospitalidad que merece tu título o linaje. Si lo haces, vuelve a tirar todos los dados y suma +1. Con un fallo, te la niegan y tu presunción causa un problema nuevo e importante.
+
+      Mejoras: _II_ (forzar con tu título), _III_ (como un igual).
+    tags: [baza, senda]
+    needs: { not: { self.items.investido.count: { gte: 1 } } }
+  investido-2:
+    name: Investido II
+    description: 'Cuando haces valer tu título o linaje para Forzar, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, ayuda-compel, mas-1, impulso-1]
+    needs:
+      { self.items.investido.count: { gte: 1 }, not: { self.items.investido-2.count: { gte: 1 } } }
+  investido-3:
+    name: Investido III
+    description: 'Cuando renuncias a tu título o linaje y Forjas un Vínculo como un igual, o cuando Haces un Juramento de Hierro para servir a alguien de menor rango, suma +1 y toma +1 impulso o +1 espíritu con un acierto.'
+    tags: [capacidad, ayuda-forge-bond, ayuda-swear-vow, mas-1, impulso-1]
+    needs:
+      { self.items.investido.count: { gte: 1 }, not: { self.items.investido-3.count: { gte: 1 } } }
+  predestinado:
+    name: Predestinado
+    description: |-
+      Cuando Enfrentas la Muerte o la Desolación con tu juramento de trasfondo épico sin cumplir, aún no ha llegado tu hora: en vez de tirar, puedes tomar un acierto fuerte automático. Si lo haces, esta baza cuenta como una debilidad (y pierdes esta protección) hasta que Alcances un Hito en tu juramento de trasfondo.
+
+      Mejoras: _II_ (hitos), _III_ (tu destino).
+    tags: [baza, senda]
+    needs: { not: { self.items.predestinado.count: { gte: 1 } } }
+  predestinado-2:
+    name: Predestinado II
+    description: 'Cuando Alcanzas un Hito en tu juramento de trasfondo, toma +2 impulso o +1 espíritu.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.predestinado.count: { gte: 1 },
+        not: { self.items.predestinado-2.count: { gte: 1 } },
+      }
+  predestinado-3:
+    name: Predestinado III
+    description: 'Por cada dos casillas llenas del progreso de tu juramento de trasfondo, toma 1 de experiencia. Cuando lo Cumples, tu destino ha llegado: imagina tu sacrificio final y vuelve a tirar los dados que quieras.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.predestinado.count: { gte: 1 },
+        not: { self.items.predestinado-3.count: { gte: 1 } },
+      }
+  cazafortunas:
+    name: Cazafortunas
+    description: |-
+      Cuando Haces un Juramento de Hierro a alguien con la promesa de una paga, suma +1 y ponle a la misión una marca especial. Cuando Cumples tu Juramento con ellos, toma +riqueza (su marcador) igual al rango de la misión. Si aprovechas tu riqueza al hacer un movimiento en el que cuentan los recursos, suma +riqueza y sufre -1 riqueza.
+
+      Mejoras: _II_ (comerciar), _III_ (un objeto de valor).
+    tags: [baza, senda, ayuda-swear-vow, mas-1]
+    marcador: 0
+    needs: { not: { self.items.cazafortunas.count: { gte: 1 } } }
+  cazafortunas-2:
+    name: Cazafortunas II
+    description: 'En una comunidad o comerciando, puedes sufrir -1 riqueza y tomar +2 suministros.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.cazafortunas.count: { gte: 1 },
+        not: { self.items.cazafortunas-2.count: { gte: 1 } },
+      }
+  cazafortunas-3:
+    name: Cazafortunas III
+    description: 'Cuando Reabasteces rebuscando o saqueando y sacas un acierto fuerte con coincidencia, puedes imaginar que encuentras un objeto de valor. Si lo haces, toma +1 suministros (en vez de +2) y +1 riqueza.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.cazafortunas.count: { gte: 1 },
+        not: { self.items.cazafortunas-3.count: { gte: 1 } },
+      }
+  herborista:
+    name: Herborista
+    description: |-
+      Cuando intentas Curar con remedios de hierbas y tienes al menos +1 suministros, elige uno (antes de tirar): suma +2; o, con un acierto, toma o da +1 salud más.
+
+      Mejoras: _II_ (curar a otros), _III_ (una comida reparadora).
+    tags: [baza, senda, ayuda-heal, ayuda-heal-companion, mas-2]
+    needs: { not: { self.items.herborista.count: { gte: 1 } } }
+  herborista-2:
+    name: Herborista II
+    description: 'Cuando Curas a un acompañante, un aliado u otro personaje y aciertas, toma +1 espíritu o +1 impulso.'
+    tags: [capacidad, ayuda-heal, ayuda-heal-companion, impulso-1]
+    needs:
+      {
+        self.items.herborista.count: { gte: 1 },
+        not: { self.items.herborista-2.count: { gte: 1 } },
+      }
+  herborista-3:
+    name: Herborista III
+    description: 'Cuando Acampas y eliges consumir, puedes preparar una comida reparadora. Si lo haces, tú y tus acompañantes tomáis +1 salud. Los aliados que elijan consumir también toman +1 salud, y no sufren -suministros.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.herborista.count: { gte: 1 },
+        not: { self.items.herborista-3.count: { gte: 1 } },
+      }
+  atado-honor:
+    name: Atado al honor
+    description: |-
+      Cuando Reviertes la Situación, imagina cómo te dan fuerza tus juramentos en ese momento. Luego, al hacer tu movimiento, suma +2 (en vez de +1) y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (una verdad dura), _III_ (un juramento fallido).
+    tags: [baza, senda]
+    needs: { not: { self.items.atado-honor.count: { gte: 1 } } }
+  atado-honor-2:
+    name: Atado al honor II
+    description: 'Cuando Aseguras una Ventaja o Fuerzas diciendo una verdad dura, suma +1 y toma +1 impulso con un acierto. Con un acierto débil o un fallo, imagina cómo esa verdad complica tu situación.'
+    tags: [capacidad, ayuda-secure-advantage, ayuda-compel, mas-1, impulso-1]
+    needs:
+      {
+        self.items.atado-honor.count: { gte: 1 },
+        not: { self.items.atado-honor-2.count: { gte: 1 } },
+      }
+  atado-honor-3:
+    name: Atado al honor III
+    description: 'Cuando Cumples tu Juramento y fallas, puedes volver a tirar un dado de desafío. Si vuelves a fallar, baja tu espíritu máximo en 1; lo recuperas la próxima vez que Cumplas tu Juramento con un acierto fuerte.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.atado-honor.count: { gte: 1 },
+        not: { self.items.atado-honor-3.count: { gte: 1 } },
+      }
+  improvisador:
+    name: Improvisador
+    description: |-
+      Cuando Revisas tu Equipo (Ironsworn: Delve), puedes tirar +ingenio (en vez de +suministros). Si lo haces, imagina cómo te apañas con una solución ingeniosa, y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (una herramienta improvisada), _III_ (un impulso temerario).
+    tags: [baza, senda]
+    needs: { not: { self.items.improvisador.count: { gte: 1 } } }
+  improvisador-2:
+    name: Improvisador II
+    description: 'Cuando Aseguras una Ventaja o Enfrentas el Peligro apañando una herramienta o un artilugio improvisado, suma +1 y toma +1 impulso con un acierto. Tras tirar, puedes además sufrir -1 suministros y sumar +1 más.'
+    tags: [capacidad, ayuda-secure-advantage, ayuda-face-danger, mas-1, impulso-1]
+    needs:
+      {
+        self.items.improvisador.count: { gte: 1 },
+        not: { self.items.improvisador-2.count: { gte: 1 } },
+      }
+  improvisador-3:
+    name: Improvisador III
+    description: 'Cuando te lanzas sin pensar a un movimiento impulsivo en una situación arriesgada, puedes sumar +2. Si lo haces, toma +1 impulso con un acierto fuerte, pero un acierto débil cuenta como fallo.'
+    tags:
+      [
+        capacidad,
+        ayuda-face-danger,
+        ayuda-secure-advantage,
+        ayuda-gather-information,
+        ayuda-compel,
+        ayuda-enter-fray,
+        ayuda-strike,
+        ayuda-clash,
+        ayuda-battle,
+        mas-2,
+        impulso-fuerte-1,
+        debil-es-fallo,
+      ]
+    needs:
+      {
+        self.items.improvisador.count: { gte: 1 },
+        not: { self.items.improvisador-3.count: { gte: 1 } },
+      }
+  infiltrado:
+    name: Infiltrado
+    description: |-
+      Cuando haces un movimiento para abrirte paso, atravesar u ocultarte en una zona controlada por el enemigo, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (observar al enemigo), _III_ (saquear su zona).
+    tags: [baza, senda, ayuda-face-danger, mas-1, impulso-1]
+    needs: { not: { self.items.infiltrado.count: { gte: 1 } } }
+  infiltrado-2:
+    name: Infiltrado II
+    description: 'Cuando Reúnes Información en una zona enemiga para descubrir sus posiciones, planes o métodos, o cuando Aseguras una Ventaja en ella observando, puedes tirar +sombra (en vez de +ingenio). Si lo haces, toma +1 impulso con un acierto.'
+    tags: [capacidad, ayuda-gather-information, ayuda-secure-advantage, tira-sombra, impulso-1]
+    needs:
+      {
+        self.items.infiltrado.count: { gte: 1 },
+        not: { self.items.infiltrado-2.count: { gte: 1 } },
+      }
+  infiltrado-3:
+    name: Infiltrado III
+    description: 'Cuando Reabasteces en una zona enemiga rebuscando o saqueando, puedes tirar +sombra (en vez de +ingenio). Si lo haces, toma +1 impulso o +1 suministros con un acierto.'
+    tags: [capacidad, ayuda-resupply, tira-sombra, impulso-1]
+    needs:
+      {
+        self.items.infiltrado.count: { gte: 1 },
+        not: { self.items.infiltrado-3.count: { gte: 1 } },
+      }
+  guardian-saber:
+    name: Guardián del saber
+    description: |-
+      Llevas contigo un archivo místico. Cuando Aseguras una Ventaja o Reúnes Información con lo que recuerdas de tus estudios, suma +1 (+2 si tienes unas horas para buscar en el archivo). Con un acierto, imagina el saber oscuro pero útil que usas (Pregunta al Oráculo si no lo sabes) y toma +1 impulso.
+
+      Mejoras: _II_ (saber perdido), _III_ (las profundidades prohibidas).
+    tags: [baza, senda, ayuda-secure-advantage, ayuda-gather-information, mas-1, impulso-1]
+    needs: { not: { self.items.guardian-saber.count: { gte: 1 } } }
+  guardian-saber-2:
+    name: Guardián del saber II
+    description: 'Cuando sabes de un lugar u objeto que guarda un saber perdido y Haces un Juramento de Hierro para recuperarlo para el archivo, vuelve a tirar los dados que quieras. Cuando Cumples tu Juramento y marcas experiencia, toma +1 de experiencia.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.guardian-saber.count: { gte: 1 },
+        not: { self.items.guardian-saber-2.count: { gte: 1 } },
+      }
+  guardian-saber-3:
+    name: Guardián del saber III
+    description: 'Una sola vez, puedes hurgar en las profundidades prohibidas del archivo. Si lo haces, sube tu ingenio en 1 y tira un dado de acción. Con 1-3, marca además corrompido o Enfrenta la Desolación (sin contar el impulso).'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.guardian-saber.count: { gte: 1 },
+        not: { self.items.guardian-saber-3.count: { gte: 1 } },
+      }
+  devoto:
+    name: Devoto
+    description: |-
+      Escribe en la carta el nombre de tu dios y su estadística.
+
+      Cuando rezas tus oraciones diarias, puedes Asegurar una Ventaja pidiéndole a tu dios una bendición. Si lo haces, tira +la estadística de tu dios. Con un acierto, toma +2 impulso.
+
+      Mejoras: _II_ (una misión divina), _III_ (predicar).
+    tags: [baza, senda, ayuda-secure-advantage, impulso-2]
+    needs: { not: { self.items.devoto.count: { gte: 1 } } }
+  devoto-2:
+    name: Devoto II
+    description: 'Cuando Haces un Juramento de Hierro para servir a tu dios en una misión divina, puedes tirar +la estadística de tu dios y volver a tirar los dados que quieras. Cuando Cumples tu Juramento y marcas experiencia, toma +1 de experiencia.'
+    tags: [capacidad]
+    needs: { self.items.devoto.count: { gte: 1 }, not: { self.items.devoto-2.count: { gte: 1 } } }
+  devoto-3:
+    name: Devoto III
+    description: 'Cuando Realizas una Estancia predicando la palabra de tu dios, puedes tirar +la estadística de tu dios. Si lo haces, toma +1 impulso con un acierto.'
+    tags: [capacidad, ayuda-sojourn, impulso-1]
+    needs: { self.items.devoto.count: { gte: 1 }, not: { self.items.devoto-3.count: { gte: 1 } } }
+  enmascarado:
+    name: Enmascarado
+    description: |-
+      _Una vez que marcas un vínculo con los elfos, y te regalan una máscara de preciosa madera antigua…_ Elige su madera: de trueno (filo / salud), de sangre (hierro / salud), fantasma (sombra / espíritu) o susurrante (ingenio / espíritu).
+
+      Cuando llevas la máscara y haces un movimiento con su estadística, suma +1. Si sacas un 1 en el dado de acción, sufre -1 en su marcador (además de lo que diga el movimiento).
+
+      Mejoras: _II_ (+2), _III_ (ante la muerte).
+    tags: [baza, senda]
+    needs: { not: { self.items.enmascarado.count: { gte: 1 } } }
+  enmascarado-2:
+    name: Enmascarado II
+    description: 'Como arriba, y puedes sumar +2 en su lugar y sufrir -2 (decídelo antes de tirar).'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.enmascarado.count: { gte: 1 },
+        not: { self.items.enmascarado-2.count: { gte: 1 } },
+      }
+  enmascarado-3:
+    name: Enmascarado III
+    description: 'Cuando Enfrentas la Muerte o la Desolación llevando la máscara, puedes tirar +su estadística (en vez de +corazón).'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.enmascarado.count: { gte: 1 },
+        not: { self.items.enmascarado-3.count: { gte: 1 } },
+      }
+  perjuro:
+    name: Perjuro
+    description: |-
+      _Una vez que Renuncias a tu Juramento…_
+
+      Esta baza cuenta como una debilidad. Una sola vez, cuando Haces un Juramento de Hierro para redimirte (extremo o más), ponle una marca especial. Cuando Alcances un Hito en ese juramento, toma +2 impulso.
+
+      Mejoras: _II_ (reafirmarte), _III_ (la redención).
+    tags: [baza, senda, requisito]
+    needs: { not: { self.items.perjuro.count: { gte: 1 } } }
+  perjuro-2:
+    name: Perjuro II
+    description: 'Cuando Aseguras una Ventaja o Fuerzas reafirmando tu compromiso con tu juramento marcado, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, ayuda-secure-advantage, ayuda-compel, mas-1, impulso-1]
+    needs: { self.items.perjuro.count: { gte: 1 }, not: { self.items.perjuro-2.count: { gte: 1 } } }
+  perjuro-3:
+    name: Perjuro III
+    description: 'Cuando Cumples tu Juramento en tu misión marcada y aciertas, encuentras la redención y tomas esta capacidad sin coste. Luego puedes subir una de tus estadísticas en +1 y descartar esta baza.'
+    tags: [capacidad]
+    needs: { self.items.perjuro.count: { gte: 1 }, not: { self.items.perjuro-3.count: { gte: 1 } } }
+  paria:
+    name: Paria
+    description: |-
+      Cuando tus suministros bajan a 0, sufre como -impulso lo que quede de -suministros. Luego tira +ingenio. Con un acierto fuerte, te las apañas y tomas +1 suministros. Con un acierto débil, puedes sufrir -2 impulso a cambio de +1 suministros. Con un fallo, estás Sin Suministros.
+
+      Mejoras: _II_ (pocas necesidades), _III_ (un lugar que reconoces).
+    tags: [baza, senda]
+    needs: { not: { self.items.paria.count: { gte: 1 } } }
+  paria-2:
+    name: Paria II
+    description: 'Cuando Realizas una Estancia, puedes volver a tirar los dados que quieras. Si lo haces (decídelo antes de tu primera tirada), necesitas poco, pero tu aislamiento te aparta de los demás: un acierto fuerte cuenta como débil.'
+    tags: [capacidad]
+    needs: { self.items.paria.count: { gte: 1 }, not: { self.items.paria-2.count: { gte: 1 } } }
+  paria-3:
+    name: Paria III
+    description: 'Cuando Alcanzas tu Destino con un acierto fuerte, recuerdas o reconoces algo útil de este lugar. Imagina qué es, y toma +2 impulso.'
+    tags: [capacidad]
+    needs: { self.items.paria.count: { gte: 1 }, not: { self.items.paria-3.count: { gte: 1 } } }
+  impostor:
+    name: Impostor
+    description: |-
+      Cuando te inventas una identidad falsa, tira +sombra (**Movimiento de una baza**). Con un acierto fuerte, puedes sumar +2 cuando hagas movimientos con esa identidad para engañar o influir en otros. Si sacas un 1 en el dado de acción usándola, alguien duda de ti: haz los movimientos que hagan falta para tranquilizarlo o impedir que revele la verdad. Con un acierto débil, igual, pero sumas +1 (en vez de +2).
+
+      Mejoras: _II_ (estancia con tu identidad falsa), _III_ (revelar quién eres).
+    tags: [baza, senda, movimiento]
+    needs: { not: { self.items.impostor.count: { gte: 1 } } }
+  impostor-2:
+    name: Impostor II
+    description: 'Como arriba, y puedes tirar +sombra (en vez de +corazón) cuando Realizas una Estancia con tu identidad falsa. Si lo haces, toma +1 impulso con un acierto.'
+    tags: [capacidad, ayuda-sojourn, tira-sombra, impulso-1]
+    needs:
+      { self.items.impostor.count: { gte: 1 }, not: { self.items.impostor-2.count: { gte: 1 } } }
+  impostor-3:
+    name: Impostor III
+    description: 'Cuando Aseguras una Ventaja revelando quién eres en realidad en un momento dramático, vuelve a tirar los dados que quieras.'
+    tags: [capacidad]
+    needs:
+      { self.items.impostor.count: { gte: 1 }, not: { self.items.impostor-3.count: { gte: 1 } } }
+  aparecido:
+    name: Aparecido
+    description: |-
+      _Una vez que Enfrentas la Muerte y vuelves al mundo de los vivos…_
+
+      Cuando estás a 0 de salud y Resistes Daño o Enfrentas la Muerte, suma +1. Si luego quemas el impulso para mejorar el resultado, imagina qué vínculo o juramento te ata a este mundo, y toma +2 impulso tras el reinicio.
+
+      Mejoras: _II_ (horrores y espíritus), _III_ (traer la muerte).
+    tags: [baza, senda, requisito, ayuda-endure-harm, ayuda-face-death, mas-1]
+    needs: { not: { self.items.aparecido.count: { gte: 1 } } }
+  aparecido-2:
+    name: Aparecido II
+    description: 'Cuando haces un movimiento para investigar, oponerte o tratar con un horror, un espíritu u otro ser no muerto, suma +1.'
+    tags:
+      [
+        capacidad,
+        ayuda-face-danger,
+        ayuda-secure-advantage,
+        ayuda-gather-information,
+        ayuda-compel,
+        ayuda-enter-fray,
+        ayuda-strike,
+        ayuda-clash,
+        ayuda-battle,
+        mas-1,
+      ]
+    needs:
+      { self.items.aparecido.count: { gte: 1 }, not: { self.items.aparecido-2.count: { gte: 1 } } }
+  aparecido-3:
+    name: Aparecido III
+    description: 'Cuando le traes la muerte a tu enemigo para Terminar la Pelea, puedes quemar el impulso para anular uno (no los dos) de los dados de desafío si tu impulso es mayor que ese dado. Si lo haces, Resiste el Estrés (2).'
+    tags: [capacidad]
+    needs:
+      { self.items.aparecido.count: { gte: 1 }, not: { self.items.aparecido-3.count: { gte: 1 } } }
+  jinete:
+    name: Jinete
+    description: |-
+      _Si estás con tu caballo…_
+
+      Cuando Curas a tu caballo, o cuando Enfrentas el Peligro para calmarlo o animarlo, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (forzar al caballo), _III_ (desde la silla).
+    tags: [baza, senda, ayuda-heal-companion, ayuda-face-danger, mas-1, impulso-1]
+    needs: { not: { self.items.jinete.count: { gte: 1 } } }
+  jinete-2:
+    name: Jinete II
+    description: 'Cuando Emprendes un Viaje, puedes forzar a tu caballo y sumar +1 (tras tirar). Si lo haces, haz El Acompañante Resiste Daño (1).'
+    tags: [capacidad]
+    needs: { self.items.jinete.count: { gte: 1 }, not: { self.items.jinete-2.count: { gte: 1 } } }
+  jinete-3:
+    name: Jinete III
+    description: 'Cuando Aseguras una Ventaja +ingenio evaluando una situación peligrosa desde la silla, eres uno con los instintos de tu caballo. Suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, ayuda-secure-advantage-ingenio, mas-1, impulso-1]
+    needs: { self.items.jinete.count: { gte: 1 }, not: { self.items.jinete-3.count: { gte: 1 } } }
+  ritualista:
+    name: Ritualista
+    description: |-
+      _Una vez que Cumples tu Juramento (formidable o más) al servicio de un anciano místico, y Forjas un Vínculo para aprender con él…_
+
+      Cuando Aseguras una Ventaja para prepararte para un ritual, imagina cómo te preparas. Luego suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (sacrificar provisiones), _III_ (tatuajes de rituales).
+    tags: [baza, senda, requisito, ayuda-secure-advantage, mas-1, impulso-1]
+    needs: { not: { self.items.ritualista.count: { gte: 1 } } }
+  ritualista-2:
+    name: Ritualista II
+    description: 'Cuando realizas un ritual, puedes sufrir -1 suministros y sumar +1 (decídelo antes de tirar).'
+    tags: [capacidad, ayuda-ritual, mas-1, suministros-1]
+    needs:
+      {
+        self.items.ritualista.count: { gte: 1 },
+        not: { self.items.ritualista-2.count: { gte: 1 } },
+      }
+  ritualista-3:
+    name: Ritualista III
+    description: 'Cuando te tatúas la esencia de un ritual nuevo en la piel, imagina la marca que creas. Luego puedes comprar y mejorar esa baza de ritual por 1 de experiencia menos.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.ritualista.count: { gte: 1 },
+        not: { self.items.ritualista-3.count: { gte: 1 } },
+      }
+  hijo-sombra:
+    name: Hijo de la sombra
+    description: |-
+      _Una vez que quedas corrompido…_
+
+      **Endureces tu corazón:** baja tu corazón en 1 y suma hasta +2 a tu sombra (hasta +4 como mucho).
+
+      Mejoras: _II_ (los reinos de la sombra), _III_ (los caminos de la muerte).
+    tags: [baza, senda, requisito]
+    needs: { self.conditions: corrompido, not: { self.items.hijo-sombra.count: { gte: 1 } } }
+  hijo-sombra-2:
+    name: Hijo de la sombra II
+    description: '**Estás en sintonía con los reinos de la sombra:** cuando realizas un ritual, suma +1.'
+    tags: [capacidad, ayuda-ritual, mas-1]
+    needs:
+      {
+        self.items.hijo-sombra.count: { gte: 1 },
+        not: { self.items.hijo-sombra-2.count: { gte: 1 } },
+      }
+  hijo-sombra-3:
+    name: Hijo de la sombra III
+    description: '**Conoces los caminos taimados de la muerte:** cuando Enfrentas la Muerte, puedes tirar +sombra (en vez de +corazón). Con un acierto débil, si eliges emprender una misión ligada a la muerte, puedes tirar +sombra (en vez de +corazón) y volver a tirar los dados que quieras al Hacer el Juramento de Hierro. Cuando Cumplas tu Juramento en esa misión y marques experiencia, toma +2 de experiencia.'
+    tags: [capacidad, ayuda-face-death, tira-sombra]
+    needs:
+      {
+        self.items.hijo-sombra.count: { gte: 1 },
+        not: { self.items.hijo-sombra-3.count: { gte: 1 } },
+      }
+  leal:
+    name: Leal
+    description: |-
+      Cuando Ayudas a tu Aliado, suma +1 y toma +1 impulso con un acierto, además de lo que gana tu aliado.
+
+      Mejoras: _II_ (el estrés de un aliado), _III_ (a su lado en el progreso).
+    tags: [baza, senda, ayuda-secure-advantage, mas-1, impulso-1]
+    needs: { not: { self.items.leal.count: { gte: 1 } } }
+  leal-2:
+    name: Leal II
+    description: 'Cuando un aliado Resiste el Estrés en tu compañía, suma +1, y tú tomas +1 impulso con su acierto.'
+    tags: [capacidad]
+    needs: { self.items.leal.count: { gte: 1 }, not: { self.items.leal-2.count: { gte: 1 } } }
+  leal-3:
+    name: Leal III
+    description: 'Cuando estás con tu aliado mientras hace un movimiento de progreso, imagina cómo lo apoyas. Luego tira un dado de desafío. Con 1-9, tu aliado puede cambiar uno de sus dados de desafío por el tuyo. Con 10, imagina cómo entorpeces sin querer lo que hace: tu aliado debe cambiar su dado de desafío más bajo por el tuyo.'
+    tags: [capacidad]
+    needs: { self.items.leal.count: { gte: 1 }, not: { self.items.leal-3.count: { gte: 1 } } }
+  matador:
+    name: Matador
+    description: |-
+      Cuando Reúnes Información rastreando a una bestia o un horror, o cuando Aseguras una Ventaja preparándote para luchar contra ellos, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (jurar matarlo), _III_ (un trofeo).
+    tags: [baza, senda, ayuda-gather-information, ayuda-secure-advantage, mas-1, impulso-1]
+    needs: { not: { self.items.matador.count: { gte: 1 } } }
+  matador-2:
+    name: Matador II
+    description: 'Cuando Haces un Juramento de Hierro para matar a una bestia o un horror, puedes volver a tirar los dados que quieras. Cuando Cumples tu Juramento y marcas experiencia, toma +1 de experiencia.'
+    tags: [capacidad]
+    needs: { self.items.matador.count: { gte: 1 }, not: { self.items.matador-2.count: { gte: 1 } } }
+  matador-3:
+    name: Matador III
+    description: 'Cuando matas a una bestia o un horror (formidable o más), puedes tomar un trofeo y elegir uno. **Alimentar un ritual:** cuando tú o un aliado hacéis un movimiento de ritual, volved a tirar los dados que queráis (una sola vez). **Demostrar tu valía:** cuando Realizas una Estancia, vuelve a tirar los dados que quieras (una sola vez).'
+    tags: [capacidad]
+    needs: { self.items.matador.count: { gte: 1 }, not: { self.items.matador-3.count: { gte: 1 } } }
+  vidente:
+    name: Vidente
+    description: |-
+      Cuando Enfrentas el Peligro o Reúnes Información para identificar o detectar fuerzas místicas, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (otros místicos), _III_ (atravesar el velo).
+    tags: [baza, senda, ayuda-face-danger, ayuda-gather-information, mas-1, impulso-1]
+    needs: { not: { self.items.vidente.count: { gte: 1 } } }
+  vidente-2:
+    name: Vidente II
+    description: 'Cuando Fuerzas, Forjas un Vínculo o Pones a Prueba tu Vínculo con otro místico o un ser místico, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, ayuda-compel, ayuda-forge-bond, ayuda-test-bond, mas-1, impulso-1]
+    needs: { self.items.vidente.count: { gte: 1 }, not: { self.items.vidente-2.count: { gte: 1 } } }
+  vidente-3:
+    name: Vidente III
+    description: 'Cuando Aseguras una Ventaja estudiando a alguien o algo en una situación tensa, suma +1 y toma +1 impulso con un acierto. Si además atraviesas el velo para explorar verdades más hondas (decídelo antes de tirar), puedes volver a tirar los dados que quieras; si lo haces, un acierto débil cuenta como fallo.'
+    tags: [capacidad, ayuda-secure-advantage, mas-1, impulso-1]
+    needs: { self.items.vidente.count: { gte: 1 }, not: { self.items.vidente-3.count: { gte: 1 } } }
+  atado-espiritu:
+    name: Atado a un espíritu
+    description: |-
+      Te persigue el espíritu de alguien cuya muerte causaste con tus actos o tus fallos. Cuando lo consultas para Asegurar una Ventaja o Reunir Información, suma +1 y toma +2 impulso con un acierto. Con un acierto débil, Resiste además el Estrés (1).
+
+      Mejoras: _II_ (guiado ante la muerte), _III_ (dejarlo ir).
+    tags:
+      [
+        baza,
+        senda,
+        ayuda-secure-advantage,
+        ayuda-gather-information,
+        mas-1,
+        impulso-2,
+        estres-debil-1,
+      ]
+    needs: { not: { self.items.atado-espiritu.count: { gte: 1 } } }
+  atado-espiritu-2:
+    name: Atado a un espíritu II
+    description: 'Cuando Enfrentas la Muerte guiado por el espíritu, suma +1. Con un acierto fuerte, imagina lo que aprendes y toma 1 de experiencia.'
+    tags: [capacidad, ayuda-face-death, mas-1]
+    needs:
+      {
+        self.items.atado-espiritu.count: { gte: 1 },
+        not: { self.items.atado-espiritu-2.count: { gte: 1 } },
+      }
+  atado-espiritu-3:
+    name: Atado a un espíritu III
+    description: 'Una sola vez, cuando Cumples tu Juramento (formidable o más) al servicio del espíritu, elige uno. **Dejarlo ir:** toma 2 de experiencia por cada capacidad marcada y descarta esta baza. **Ahondar en el vínculo:** suma +1 más cuando aproveches esta baza.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.atado-espiritu.count: { gte: 1 },
+        not: { self.items.atado-espiritu-3.count: { gte: 1 } },
+      }
+  embaucador:
+    name: Embaucador
+    description: |-
+      Cuando Enfrentas el Peligro, Aseguras una Ventaja o Fuerzas mintiendo, fanfarroneando, robando o haciendo trampas, suma +1.
+
+      Mejoras: _II_ (un plan retorcido), _III_ (un vínculo con una mentira).
+    tags: [baza, senda, ayuda-face-danger, ayuda-secure-advantage, ayuda-compel, mas-1]
+    needs: { not: { self.items.embaucador.count: { gte: 1 } } }
+  embaucador-2:
+    name: Embaucador II
+    description: 'Cuando Reúnes Información investigando un plan retorcido, puedes tirar +sombra (en vez de +ingenio). Si lo haces, toma +2 impulso con un acierto.'
+    tags: [capacidad, ayuda-gather-information, tira-sombra, impulso-2]
+    needs:
+      {
+        self.items.embaucador.count: { gte: 1 },
+        not: { self.items.embaucador-2.count: { gte: 1 } },
+      }
+  embaucador-3:
+    name: Embaucador III
+    description: 'Cuando Forjas un Vínculo en una relación basada en una mentira, elige uno. **Guardar tu secreto:** tira +sombra (en vez de +corazón). **Revelar la verdad:** tira +corazón; con un acierto fuerte, marca dos vínculos y toma 1 de experiencia; un acierto débil cuenta como fallo.'
+    tags: [capacidad, ayuda-forge-bond, tira-sombra]
+    needs:
+      {
+        self.items.embaucador.count: { gte: 1 },
+        not: { self.items.embaucador-3.count: { gte: 1 } },
+      }
+  tejedor:
+    name: Tejedor de historias
+    description: |-
+      Cuando Aseguras una Ventaja, Fuerzas o Forjas un Vínculo compartiendo una canción, un poema o un relato que inspire o ilumine, imagina la historia que cuentas. Luego suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (historias junto al fuego), _III_ (en una comunidad con vínculo).
+    tags: [baza, senda, ayuda-secure-advantage, ayuda-compel, ayuda-forge-bond, mas-1, impulso-1]
+    needs: { not: { self.items.tejedor.count: { gte: 1 } } }
+  tejedor-2:
+    name: Tejedor de historias II
+    description: 'Cuando Acampas y eliges relajarte, puedes contarles una historia a tus aliados, o componer una nueva si estás solo. Si lo haces, imagina la historia y toma +1 espíritu o +1 impulso. Los aliados que elijan relajarse contigo también pueden tomar +1 espíritu o +1 impulso.'
+    tags: [capacidad]
+    needs: { self.items.tejedor.count: { gte: 1 }, not: { self.items.tejedor-2.count: { gte: 1 } } }
+  tejedor-3:
+    name: Tejedor de historias III
+    description: 'Cuando Realizas una Estancia en una comunidad con la que compartes un vínculo, suma +2 (en vez de +1).'
+    tags: [capacidad, ayuda-sojourn, mas-1]
+    needs: { self.items.tejedor.count: { gte: 1 }, not: { self.items.tejedor-3.count: { gte: 1 } } }
+  veterano:
+    name: Veterano
+    description: |-
+      Cuando quemas el impulso para mejorar tu resultado en combate, imagina cómo tu experiencia ganada a pulso te da ventaja. Luego toma +1 impulso tras el reinicio, y suma +1 a tu próximo movimiento. Una vez por pelea, tomas además la iniciativa cuando quemas el impulso para convertir un fallo en un acierto débil.
+
+      Mejoras: _II_ (quien luchó a tu lado), _III_ (saquear a los muertos).
+    tags: [baza, senda]
+    needs: { not: { self.items.veterano.count: { gte: 1 } } }
+  veterano-2:
+    name: Veterano II
+    description: 'Cuando Haces un Juramento de Hierro a alguien que luchó a tu lado, o Forjas un Vínculo con él, suma +2 y toma +2 impulso con un acierto.'
+    tags: [capacidad, ayuda-swear-vow, ayuda-forge-bond, mas-2, impulso-2]
+    needs:
+      { self.items.veterano.count: { gte: 1 }, not: { self.items.veterano-2.count: { gte: 1 } } }
+  veterano-3:
+    name: Veterano III
+    description: 'Cuando Reabasteces saqueando a los muertos en un campo de batalla, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, ayuda-resupply, mas-1, impulso-1]
+    needs:
+      { self.items.veterano.count: { gte: 1 }, not: { self.items.veterano-3.count: { gte: 1 } } }
+  nacido-agua:
+    name: Nacido del agua
+    description: |-
+      Cuando Enfrentas el Peligro, Reúnes Información o Aseguras una Ventaja con lo que sabes de barcos, de viajar por el agua o de lugares y criaturas acuáticos, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (viajar en barco), _III_ (refriega a bordo).
+    tags:
+      [
+        baza,
+        senda,
+        ayuda-face-danger,
+        ayuda-gather-information,
+        ayuda-secure-advantage,
+        mas-1,
+        impulso-1,
+      ]
+    needs: { not: { self.items.nacido-agua.count: { gte: 1 } } }
+  nacido-agua-2:
+    name: Nacido del agua II
+    description: 'Cuando Emprendes un Viaje en barco o en nave, suma +1. Con un acierto fuerte, elige además uno. **Viento a favor:** marca dos veces el progreso. **Fondeadero seguro:** Acampa ahora y vuelve a tirar los dados que quieras. **La generosidad del agua:** Reabastece ahora y vuelve a tirar los dados que quieras.'
+    tags: [capacidad, ayuda-undertake-journey, mas-1]
+    needs:
+      {
+        self.items.nacido-agua.count: { gte: 1 },
+        not: { self.items.nacido-agua-2.count: { gte: 1 } },
+      }
+  nacido-agua-3:
+    name: Nacido del agua III
+    description: 'Cuando Entras a la Refriega a bordo de un barco o una nave, vuelve a tirar los dados que quieras.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.nacido-agua.count: { gte: 1 },
+        not: { self.items.nacido-agua-3.count: { gte: 1 } },
+      }
+  guia:
+    name: Guía
+    description: |-
+      Cuando Emprendes un Viaje, toma +1 impulso con un acierto fuerte. Si quemas el impulso para mejorar el resultado, toma además +1 impulso tras el reinicio.
+
+      Mejoras: _II_ (explorar por delante), _III_ (guiar a alguien).
+    tags: [baza, senda, ayuda-undertake-journey, impulso-fuerte-1]
+    needs: { not: { self.items.guia.count: { gte: 1 } } }
+  guia-2:
+    name: Guía II
+    description: 'Cuando Aseguras una Ventaja o Reúnes Información examinando con cuidado el terreno o explorando por delante, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, ayuda-secure-advantage, ayuda-gather-information, mas-1, impulso-1]
+    needs: { self.items.guia.count: { gte: 1 }, not: { self.items.guia-2.count: { gte: 1 } } }
+  guia-3:
+    name: Guía III
+    description: 'Cuando Haces un Juramento de Hierro para guiar a alguien a salvo en un viaje peligroso, puedes volver a tirar los dados que quieras. Cuando Cumples tu Juramento y marcas experiencia, toma +1 de experiencia.'
+    tags: [capacidad]
+    needs: { self.items.guia.count: { gte: 1 }, not: { self.items.guia-3.count: { gte: 1 } } }
+  maestro-armas:
+    name: Maestro de armas
+    description: |-
+      _Una vez que Cumples tu Juramento (formidable o más) al servicio de un guerrero curtido, y Forjas un Vínculo para entrenar con él…_
+
+      Cuando Aseguras una Ventaja tomándole la medida a tu enemigo en una pelea, o en una situación tensa que puede acabar en pelea, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (aprender otra arma), _III_ (un cambio de arma repentino).
+    tags: [baza, senda, requisito, ayuda-secure-advantage, mas-1, impulso-1]
+    needs: { not: { self.items.maestro-armas.count: { gte: 1 } } }
+  maestro-armas-2:
+    name: Maestro de armas II
+    description: 'Cuando estudias o entrenas una nueva arma o técnica, puedes tomar y mejorar ese talento de combate por 1 de experiencia menos.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.maestro-armas.count: { gte: 1 },
+        not: { self.items.maestro-armas-2.count: { gte: 1 } },
+      }
+  maestro-armas-3:
+    name: Maestro de armas III
+    description: 'Cuando Reviertes la Situación con un cambio repentino de arma o de técnica, y tu siguiente movimiento es Atacar, suma +1 e inflige +2 daño con un acierto fuerte.'
+    tags: [capacidad]
+    needs:
+      {
+        self.items.maestro-armas.count: { gte: 1 },
+        not: { self.items.maestro-armas-3.count: { gte: 1 } },
+      }
+  artesano:
+    name: Artesano
+    description: |-
+      Escribe tu especialidad en la carta.
+
+      Cuando Aseguras una Ventaja fabricando algo útil con tu especialidad, o cuando Enfrentas el Peligro para crear o reparar algo en una situación peligrosa, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (con suministros), _III_ (un regalo).
+    tags: [baza, senda, ayuda-secure-advantage, ayuda-face-danger, mas-1, impulso-1]
+    needs: { not: { self.items.artesano.count: { gte: 1 } } }
+  artesano-2:
+    name: Artesano II
+    description: 'Como arriba, y puedes sufrir -1 suministros (tras tirar) para sumar +1 más.'
+    tags: [capacidad]
+    needs:
+      { self.items.artesano.count: { gte: 1 }, not: { self.items.artesano-2.count: { gte: 1 } } }
+  artesano-3:
+    name: Artesano III
+    description: 'Cuando regalas algo que has creado para celebrar un acontecimiento o una relación importante, puedes (una sola vez) volver a tirar los dados que quieras cuando Fuerzas, Forjas un Vínculo o Pones a Prueba tu Vínculo.'
+    tags: [capacidad]
+    needs:
+      { self.items.artesano.count: { gte: 1 }, not: { self.items.artesano-3.count: { gte: 1 } } }
+  sangre-salvaje:
+    name: Sangre salvaje
+    description: |-
+      Cuando Enfrentas el Peligro, Aseguras una Ventaja o Reúnes Información con lo que sabes de rastrear, de los bosques o de sus criaturas, suma +1.
+
+      Mejoras: _II_ (oculto en el bosque), _III_ (acampar en el bosque).
+    tags: [baza, senda, ayuda-face-danger, ayuda-secure-advantage, ayuda-gather-information, mas-1]
+    needs: { not: { self.items.sangre-salvaje.count: { gte: 1 } } }
+  sangre-salvaje-2:
+    name: Sangre salvaje II
+    description: 'Cuando Enfrentas el Peligro o Aseguras una Ventaja ocultándote o moviéndote a escondidas por el bosque, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, ayuda-face-danger, ayuda-secure-advantage, mas-1, impulso-1]
+    needs:
+      {
+        self.items.sangre-salvaje.count: { gte: 1 },
+        not: { self.items.sangre-salvaje-2.count: { gte: 1 } },
+      }
+  sangre-salvaje-3:
+    name: Sangre salvaje III
+    description: 'Cuando Acampas en el bosque, puedes tirar +ingenio (en vez de +suministros). Si lo haces, tú y tus aliados elegís cada uno una opción más con un acierto.'
+    tags: [capacidad, ayuda-make-camp, tira-ingenio]
+    needs:
+      {
+        self.items.sangre-salvaje.count: { gte: 1 },
+        not: { self.items.sangre-salvaje-3.count: { gte: 1 } },
+      }
+
+  # COMBAT TALENTS: only with the weapon each one says.
+  arquero:
+    name: Arquero
+    description: |-
+      _Si empuñas un arco…_
+
+      Cuando Aseguras una Ventaja tomándote un momento para apuntar, elige cómo y suma +1. **Confía en tu instinto:** tira +ingenio, y toma +2 impulso con un acierto fuerte. **Alinea tu disparo:** tira +filo, y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (más disparos), _III_ (cazar).
+    tags: [baza, talento, ayuda-secure-advantage-ingenio, ayuda-secure-advantage-filo, mas-1]
+    needs: { not: { self.items.arquero.count: { gte: 1 } } }
+  arquero-2:
+    name: Arquero II
+    description: 'Una vez por pelea, cuando Atacas o Contraatacas, puedes hacer más disparos y sufrir -1 suministros (decídelo antes de tirar). Si lo haces, vuelve a tirar los dados que quieras. Con un acierto, inflige +2 daño y toma +1 impulso.'
+    tags: [capacidad, de-talento, ayuda-strike, ayuda-clash, suministros-1, dano-2, impulso-1]
+    needs: { self.items.arquero.count: { gte: 1 }, not: { self.items.arquero-2.count: { gte: 1 } } }
+  arquero-3:
+    name: Arquero III
+    description: 'Cuando Reabasteces cazando, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-talento, ayuda-resupply, mas-1, impulso-1]
+    needs: { self.items.arquero.count: { gte: 1 }, not: { self.items.arquero-3.count: { gte: 1 } } }
+  duelista:
+    name: Duelista
+    description: |-
+      _Si empuñas un arma con filo en cada mano…_
+
+      Cuando Atacas o Contraatacas, puedes sumar +2. Si lo haces (decídelo antes de tirar), inflige +1 daño con un acierto fuerte, y un acierto débil cuenta como fallo.
+
+      Mejoras: _II_ (una exhibición audaz), _III_ (en el círculo).
+    tags: [baza, talento, ayuda-strike, ayuda-clash, mas-2, dano-fuerte-1, debil-es-fallo]
+    needs: { not: { self.items.duelista.count: { gte: 1 } } }
+  duelista-2:
+    name: Duelista II
+    description: 'Una vez por pelea, cuando Aseguras una Ventaja +filo con una exhibición audaz de tu destreza en combate, puedes volver a tirar los dados que quieras.'
+    tags: [capacidad, de-talento]
+    needs:
+      { self.items.duelista.count: { gte: 1 }, not: { self.items.duelista-2.count: { gte: 1 } } }
+  duelista-3:
+    name: Duelista III
+    description: 'Cuando Dibujas el Círculo, elige uno (antes de tirar): suma +2; o toma +2 impulso con un acierto.'
+    tags: [capacidad, de-talento, ayuda-draw-circle, mas-2]
+    needs:
+      { self.items.duelista.count: { gte: 1 }, not: { self.items.duelista-3.count: { gte: 1 } } }
+  degollador:
+    name: Degollador
+    description: |-
+      _Si empuñas una daga o un cuchillo…_
+
+      Cuando estás en posición de Atacar a un enemigo desprevenido, elige uno (antes de tirar): suma +2 y toma +1 impulso con un acierto; o inflige +2 daño con un acierto.
+
+      Mejoras: _II_ (a punta de cuchillo), _III_ (una finta).
+    tags: [baza, talento, ayuda-strike, mas-2, impulso-1]
+    needs: { not: { self.items.degollador.count: { gte: 1 } } }
+  degollador-2:
+    name: Degollador II
+    description: 'Cuando Fuerzas a alguien a punta de cuchillo, o cuando confías en tu hoja para Enfrentar el Peligro, suma +1.'
+    tags: [capacidad, de-talento, ayuda-compel, ayuda-face-danger, mas-1]
+    needs:
+      {
+        self.items.degollador.count: { gte: 1 },
+        not: { self.items.degollador-2.count: { gte: 1 } },
+      }
+  degollador-3:
+    name: Degollador III
+    description: 'Una vez por pelea, cuando Aseguras una Ventaja +sombra con una finta o un engaño, vuelve a tirar los dados que quieras y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-talento, ayuda-secure-advantage-sombra, impulso-1]
+    needs:
+      {
+        self.items.degollador.count: { gte: 1 },
+        not: { self.items.degollador-3.count: { gte: 1 } },
+      }
+  pendenciero:
+    name: Pendenciero
+    description: |-
+      _Si vas desarmado o con un arma no mortal…_
+
+      Cuando Aseguras una Ventaja +hierro peleando cuerpo a cuerpo (puñetazos, zancadillas, agarres…), suma +1. Si aciertas, puedes infligir además 1 de daño.
+
+      Mejoras: _II_ (con intención de matar), _III_ (contra una pelea a puñetazos).
+    tags: [baza, talento, ayuda-secure-advantage-hierro, mas-1]
+    needs: { not: { self.items.pendenciero.count: { gte: 1 } } }
+  pendenciero-2:
+    name: Pendenciero II
+    description: 'Cuando usas un ataque desarmado o un arma simple para Atacar con intención de matar, suma +2 e inflige 2 de daño con un acierto (en vez de 1). Con un acierto débil o un fallo, sufre -1 impulso (además de lo que diga el movimiento).'
+    tags: [capacidad, de-talento, ayuda-strike, mas-2, dano-1]
+    needs:
+      {
+        self.items.pendenciero.count: { gte: 1 },
+        not: { self.items.pendenciero-2.count: { gte: 1 } },
+      }
+  pendenciero-3:
+    name: Pendenciero III
+    description: 'Cuando Enfrentas el Peligro o Contraatacas contra un ataque a puñetazos, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-talento, ayuda-face-danger, ayuda-clash, mas-1, impulso-1]
+    needs:
+      {
+        self.items.pendenciero.count: { gte: 1 },
+        not: { self.items.pendenciero-3.count: { gte: 1 } },
+      }
+  berserker:
+    name: Berserker
+    description: |-
+      _Si solo vistes pieles de animal…_
+
+      Cuando Aseguras una Ventaja o Fuerzas encarnando tu naturaleza salvaje, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (desatar tu ira), _III_ (el dolor).
+    tags: [baza, talento, ayuda-secure-advantage, ayuda-compel, mas-1, impulso-1]
+    needs: { not: { self.items.berserker.count: { gte: 1 } } }
+  berserker-2:
+    name: Berserker II
+    description: 'Cuando Atacas o Contraatacas desatando tu ira (decídelo antes de tirar), inflige +1 daño con un acierto. Luego elige uno. **Llegar al límite:** Resiste Daño (1). **Perderte:** Resiste el Estrés (1).'
+    tags: [capacidad, de-talento, ayuda-strike, ayuda-clash, dano-1]
+    needs:
+      { self.items.berserker.count: { gte: 1 }, not: { self.items.berserker-2.count: { gte: 1 } } }
+  berserker-3:
+    name: Berserker III
+    description: 'Cuando Resistes Daño en una pelea con la salud por encima de 0, puedes dejar que el dolor inflame tu lado salvaje (decídelo antes de tirar). Si sacas un acierto fuerte y eliges abrazar el dolor, toma +impulso igual a la salud que te queda. Un acierto débil cuenta como fallo.'
+    tags: [capacidad, de-talento]
+    needs:
+      { self.items.berserker.count: { gte: 1 }, not: { self.items.berserker-3.count: { gte: 1 } } }
+  flechero:
+    name: Flechero
+    description: |-
+      Cuando Aseguras una Ventaja fabricando flechas de buena calidad, suma +1. Luego toma +1 suministros o +1 impulso con un acierto.
+
+      Mejoras: _II_ (recoger flechas), _III_ (una flecha para un enemigo).
+    tags: [baza, talento, ayuda-secure-advantage, mas-1, impulso-1]
+    needs: { not: { self.items.flechero.count: { gte: 1 } } }
+  flechero-2:
+    name: Flechero II
+    description: 'Cuando Reabasteces recuperando o recogiendo flechas tras una batalla, suma +2.'
+    tags: [capacidad, de-talento, ayuda-resupply, mas-2]
+    needs:
+      { self.items.flechero.count: { gte: 1 }, not: { self.items.flechero-2.count: { gte: 1 } } }
+  flechero-3:
+    name: Flechero III
+    description: 'Cuando fabricas una sola flecha destinada a un enemigo concreto, imagina el proceso y los materiales, y tira +ingenio (**Movimiento de una baza**). Con un acierto fuerte, las dos; con uno débil, elige una. **Buscadora:** cuando un tirador la usa para Atacar o Contraatacar contra ese enemigo, vuelve a tirar los dados que quiera (una sola vez). **Devastadora:** cuando un tirador la usa para infligir daño a ese enemigo, inflige +1d6 daño (una sola vez).'
+    tags: [capacidad, de-talento, movimiento]
+    needs:
+      { self.items.flechero.count: { gte: 1 }, not: { self.items.flechero-3.count: { gte: 1 } } }
+  acorazado:
+    name: Acorazado
+    description: |-
+      _Si llevas armadura…_
+
+      Cuando te pones o ajustas la armadura, elige uno. **Con armadura ligera:** cuando Resistes Daño en una pelea, suma +1 y toma +1 impulso con un acierto. **Pertrechado para la guerra:** marca sobrecargado; cuando Resistes Daño en una pelea, suma +2 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (contraatacar pertrechado), _III_ (la fuerza de las armas).
+    tags: [baza, talento, ayuda-endure-harm, mas-1, impulso-1]
+    needs: { not: { self.items.acorazado.count: { gte: 1 } } }
+  acorazado-2:
+    name: Acorazado II
+    description: 'Cuando Contraatacas pertrechado para la guerra, suma +1.'
+    tags: [capacidad, de-talento, ayuda-clash, mas-1]
+    needs:
+      { self.items.acorazado.count: { gte: 1 }, not: { self.items.acorazado-2.count: { gte: 1 } } }
+  acorazado-3:
+    name: Acorazado III
+    description: 'Cuando Fuerzas en una situación en la que cuenta la fuerza de las armas, suma +2.'
+    tags: [capacidad, de-talento, ayuda-compel, mas-2]
+    needs:
+      { self.items.acorazado.count: { gte: 1 }, not: { self.items.acorazado-3.count: { gte: 1 } } }
+  portador-escudo:
+    name: Portador de escudo
+    description: |-
+      _Si empuñas un escudo…_
+
+      Cuando Enfrentas el Peligro cubriéndote con el escudo, suma +1. Cuando Contraatacas cuerpo a cuerpo, toma +1 impulso con un acierto fuerte.
+
+      Mejoras: _II_ (un símbolo pintado), _III_ (sacrificar el escudo).
+    tags:
+      [
+        baza,
+        talento,
+        ayuda-face-danger,
+        mas-1-face-danger,
+        ayuda-clash-hierro,
+        impulso-fuerte-1-clash,
+      ]
+    needs: { not: { self.items.portador-escudo.count: { gte: 1 } } }
+  portador-escudo-2:
+    name: Portador de escudo II
+    description: 'Cuando pintas tu escudo con un símbolo que significa algo, imagina lo que creas. Luego, si Resistes el Estrés al plantar cara a un enemigo temible, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-talento, ayuda-endure-stress, mas-1, impulso-1]
+    needs:
+      {
+        self.items.portador-escudo.count: { gte: 1 },
+        not: { self.items.portador-escudo-2.count: { gte: 1 } },
+      }
+  portador-escudo-3:
+    name: Portador de escudo III
+    description: 'Cuando debas Resistir Daño en una pelea, puedes sacrificar tu escudo en su lugar y no sufrir ningún daño. Si lo haces, el escudo queda destruido. Una vez por pelea, tomas además la iniciativa cuando sacrificas tu escudo así.'
+    tags: [capacidad, de-talento]
+    needs:
+      {
+        self.items.portador-escudo.count: { gte: 1 },
+        not: { self.items.portador-escudo-3.count: { gte: 1 } },
+      }
+  brazo-largo:
+    name: Brazo largo
+    description: |-
+      _Si empuñas una vara…_
+
+      En tus manos, una humilde vara es un arma mortal (2 de daño). Cuando la usas como arma simple (1 de daño), puedes Atacar o Contraatacar +filo (en vez de +hierro). Si lo haces, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (desarmar, derribar), _III_ (consuelo en el camino).
+    tags: [baza, talento, ayuda-strike, ayuda-clash, tira-filo, mas-1, impulso-1]
+    needs: { not: { self.items.brazo-largo.count: { gte: 1 } } }
+  brazo-largo-2:
+    name: Brazo largo II
+    description: 'Cuando Aseguras una Ventaja +filo usando tu vara para desarmar, derribar, empujar o aturdir a tu enemigo, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-talento, ayuda-secure-advantage-filo, mas-1, impulso-1]
+    needs:
+      {
+        self.items.brazo-largo.count: { gte: 1 },
+        not: { self.items.brazo-largo-2.count: { gte: 1 } },
+      }
+  brazo-largo-3:
+    name: Brazo largo III
+    description: 'Cuando Emprendes un Viaje y sacas un acierto fuerte, o si acompañas a un aliado que lo saca en ese movimiento, tu vara te da apoyo y consuelo en el camino: toma +1 impulso.'
+    tags: [capacidad, de-talento, ayuda-undertake-journey, impulso-fuerte-1]
+    needs:
+      {
+        self.items.brazo-largo.count: { gte: 1 },
+        not: { self.items.brazo-largo-3.count: { gte: 1 } },
+      }
+  hostigador:
+    name: Hostigador
+    description: |-
+      _Si empuñas una lanza…_
+
+      Cuando Enfrentas el Peligro manteniendo a raya a un enemigo con el alcance de tu lanza, tira +hierro o +filo. Si aciertas, puedes… **Hierro:** Atacar (si tienes la iniciativa) o Contraatacar ahora, y sumar +1. **Filo:** tomar +1 impulso.
+
+      Mejoras: _II_ (clavar la lanza), _III_ (contra una carga).
+    tags: [baza, talento, ayuda-face-danger-filo, impulso-1]
+    needs: { not: { self.items.hostigador.count: { gte: 1 } } }
+  hostigador-2:
+    name: Hostigador II
+    description: 'Cuando Atacas cuerpo a cuerpo, puedes intentar clavar la lanza a fondo (decídelo antes de tirar). Si lo haces, suma +1 e inflige +2 daño con un acierto. Si aciertas y la pelea sigue, Enfrenta el Peligro +hierro para recuperar tu lanza.'
+    tags: [capacidad, de-talento, ayuda-strike, mas-1, dano-2]
+    needs:
+      {
+        self.items.hostigador.count: { gte: 1 },
+        not: { self.items.hostigador-2.count: { gte: 1 } },
+      }
+  hostigador-3:
+    name: Hostigador III
+    description: 'Cuando Aseguras una Ventaja afianzando tu lanza contra un enemigo que carga, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-talento, ayuda-secure-advantage, mas-1, impulso-1]
+    needs:
+      {
+        self.items.hostigador.count: { gte: 1 },
+        not: { self.items.hostigador-3.count: { gte: 1 } },
+      }
+  hendedor:
+    name: Hendedor
+    description: |-
+      _Si empuñas un hacha…_
+
+      Cuando Atacas o Contraatacas cuerpo a cuerpo, puedes sufrir -1 impulso e infligir +1 daño con un acierto (decídelo antes de tirar).
+
+      Mejoras: _II_ (la promesa de violencia), _III_ (una runa en el mango).
+    tags: [baza, talento, ayuda-strike-hierro, ayuda-clash-hierro, cuesta-impulso-1, dano-1]
+    needs: { not: { self.items.hendedor.count: { gte: 1 } } }
+  hendedor-2:
+    name: Hendedor II
+    description: 'Cuando tienes el hacha en la mano y usas la promesa de violencia para Forzar o Asegurar una Ventaja, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-talento, ayuda-compel, ayuda-secure-advantage, mas-1, impulso-1]
+    needs:
+      { self.items.hendedor.count: { gte: 1 }, not: { self.items.hendedor-2.count: { gte: 1 } } }
+  hendedor-3:
+    name: Hendedor III
+    description: 'Cuando honras a un enemigo caído (formidable o más) tallando una runa en el mango de tu hacha, tira +corazón (**Movimiento de una baza**). Con un acierto fuerte, inflige +1d6 daño (una sola vez) cuando Ataques o Contraataques. Con un acierto débil, igual, pero esa muerte te pesa: Resiste el Estrés (2).'
+    tags: [capacidad, de-talento, movimiento]
+    needs:
+      { self.items.hendedor.count: { gte: 1 }, not: { self.items.hendedor-3.count: { gte: 1 } } }
+  hondero:
+    name: Hondero
+    description: |-
+      _Si empuñas una honda…_
+
+      Lanzada con una honda, una simple piedra es mortal (2 de daño). Cuando Entras a la Refriega acribillando a tu enemigo con proyectiles, inflígele tu daño con un acierto fuerte.
+
+      Mejoras: _II_ (contener o golpear fuerte), _III_ (piedras especiales).
+    tags: [baza, talento]
+    needs: { not: { self.items.hondero.count: { gte: 1 } } }
+  hondero-2:
+    name: Hondero II
+    description: 'Cuando Atacas lanzando piedras a un enemigo que avanza, puedes elegir uno (antes de tirar). **Contenerlo:** mantienes la iniciativa con un acierto débil, pero solo infliges 1 de daño. **Golpear fuerte:** inflige +1 daño con un acierto, pero sufre -1 impulso.'
+    tags: [capacidad, de-talento]
+    needs: { self.items.hondero.count: { gte: 1 }, not: { self.items.hondero-2.count: { gte: 1 } } }
+  hondero-3:
+    name: Hondero III
+    description: 'Cuando Aseguras una Ventaja preparando piedras de una calidad o un material especial, suma +1. Luego toma +1 impulso o +1 suministros con un acierto.'
+    tags: [capacidad, de-talento, ayuda-secure-advantage, mas-1, impulso-1]
+    needs: { self.items.hondero.count: { gte: 1 }, not: { self.items.hondero-3.count: { gte: 1 } } }
+  maestro-esgrima:
+    name: Maestro de esgrima
+    description: |-
+      _Si empuñas una espada…_
+
+      Cuando Atacas o Contraatacas y quemas el impulso para mejorar el resultado, inflige +2 daño. Si la pelea sigue, suma +1 a tu próximo movimiento.
+
+      Mejoras: _II_ (encadenar), _III_ (de rodillas).
+    tags: [baza, talento]
+    needs: { not: { self.items.maestro-esgrima.count: { gte: 1 } } }
+  maestro-esgrima-2:
+    name: Maestro de esgrima II
+    description: 'Cuando Contraatacas y sacas un acierto fuerte, suma +1 si Atacas justo después.'
+    tags: [capacidad, de-talento]
+    needs:
+      {
+        self.items.maestro-esgrima.count: { gte: 1 },
+        not: { self.items.maestro-esgrima-2.count: { gte: 1 } },
+      }
+  maestro-esgrima-3:
+    name: Maestro de esgrima III
+    description: 'Cuando Haces un Juramento de Hierro arrodillado y agarrando la hoja de tu espada, suma +1 y toma +1 impulso con un acierto. Si dejas que el filo te haga sangrar las manos, Resiste Daño (1) a cambio de +1 impulso más con un acierto.'
+    tags: [capacidad, de-talento, ayuda-swear-vow, mas-1, impulso-1]
+    needs:
+      {
+        self.items.maestro-esgrima.count: { gte: 1 },
+        not: { self.items.maestro-esgrima-3.count: { gte: 1 } },
+      }
+  portador-trueno:
+    name: Portador del trueno
+    description: |-
+      _Si empuñas un martillo poderoso…_
+
+      Cuando Enfrentas el Peligro, Aseguras una Ventaja o Fuerzas golpeando o rompiendo un objeto, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _II_ (derribar), _III_ (toda tu furia).
+    tags: [baza, talento, ayuda-face-danger, ayuda-secure-advantage, ayuda-compel, mas-1, impulso-1]
+    needs: { not: { self.items.portador-trueno.count: { gte: 1 } } }
+  portador-trueno-2:
+    name: Portador del trueno II
+    description: 'Cuando Atacas a un enemigo para hacerlo retroceder, aturdirlo o desequilibrarlo, inflige 1 de daño (en vez de 2) y toma +2 impulso con un acierto. Con un acierto fuerte, creas además una abertura y sumas +1 a tu próximo movimiento.'
+    tags: [capacidad, de-talento, ayuda-strike, impulso-2]
+    needs:
+      {
+        self.items.portador-trueno.count: { gte: 1 },
+        not: { self.items.portador-trueno-2.count: { gte: 1 } },
+      }
+  portador-trueno-3:
+    name: Portador del trueno III
+    description: 'Cuando Reviertes la Situación, puedes Atacar con toda la furia y la fuerza que puedas reunir. Si lo haces (decídelo antes de tirar), puedes volver a tirar los dados que quieras e infligir +2 daño con un acierto fuerte, pero un acierto débil cuenta como fallo.'
+    tags: [capacidad, de-talento]
+    needs:
+      {
+        self.items.portador-trueno.count: { gte: 1 },
+        not: { self.items.portador-trueno-3.count: { gte: 1 } },
+      }
+
+  # RITUALS: each is a move (An asset's move). If it goes wrong, the mystic backlash.
+  despertar:
+    name: Despertar
+    description: |-
+      Cuando creas un simulacro, tira +corazón. Con un acierto fuerte, tu creación cobra una vida antinatural. Si te ayuda al hacer un movimiento para asaltar o superar un obstáculo con fuerza, suma +2. Tiene 3 de salud (su marcador) y sufre daño como corresponda, pero no es un acompañante y no se puede curar. A 0 de salud, muere. Con un acierto débil, igual, pero si sacas un 1 en el dado de acción con su ayuda, debes Enfrentar el Peligro +corazón para que no se vuelva contra ti (como un enemigo formidable).
+
+      Mejoras: _II_ (6 de salud), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    marcador: 0
+    needs: { not: { self.items.despertar.count: { gte: 1 } } }
+  despertar-2:
+    name: Despertar II
+    description: 'Tu simulacro tiene 6 de salud.'
+    tags: [capacidad, de-ritual]
+    needs:
+      { self.items.despertar.count: { gte: 1 }, not: { self.items.despertar-2.count: { gte: 1 } } }
+  despertar-3:
+    name: Despertar III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-despertar, mas-1, impulso-1]
+    needs:
+      { self.items.despertar.count: { gte: 1 }, not: { self.items.despertar-3.count: { gte: 1 } } }
+  augur:
+    name: Augur
+    description: |-
+      Cuando convocas a una bandada de cuervos y haces una sola pregunta, tira +ingenio. Con un acierto fuerte, interpretas sus graznidos como un presagio útil: imagina la respuesta (Pregunta al Oráculo si no la sabes) y toma +2 impulso. Con un acierto débil, los cuervos no hacen caso de tu pregunta y te dan una pista sobre otro problema u oportunidad de la zona: imagina lo que descubres (Pregunta al Oráculo si no lo sabes) y toma +1 impulso.
+
+      Mejoras: _II_ (te guían), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.augur.count: { gte: 1 } } }
+  augur-2:
+    name: Augur II
+    description: 'Como arriba, y los cuervos te ayudan además a encontrar el buen camino: con un acierto, suma +1 en el próximo tramo cuando Emprendas un Viaje.'
+    tags: [capacidad, de-ritual]
+    needs: { self.items.augur.count: { gte: 1 }, not: { self.items.augur-2.count: { gte: 1 } } }
+  augur-3:
+    name: Augur III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-augur, mas-1, impulso-1]
+    needs: { self.items.augur.count: { gte: 1 }, not: { self.items.augur-3.count: { gte: 1 } } }
+  comunion:
+    name: Comunión
+    description: |-
+      Cuando rodeas de velas encendidas los restos de una criatura inteligente muerta hace poco, y convocas a su espíritu, tira +corazón (+1 si compartís un vínculo). Con un acierto fuerte, el espíritu aparece y podéis hablar unos minutos: haz los movimientos que hagan falta (suma +1). Con un acierto débil, igual, pero el espíritu te trae además noticias inquietantes que no tienen que ver con lo que buscas: imagina qué te dice (Pregunta al Oráculo si no lo sabes) y Resiste el Estrés (1).
+
+      Mejoras: _II_ (los muertos de antaño), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.comunion.count: { gte: 1 } } }
+  comunion-2:
+    name: Comunión II
+    description: 'Como arriba, y puedes comulgar también con los muertos hace mucho.'
+    tags: [capacidad, de-ritual]
+    needs:
+      { self.items.comunion.count: { gte: 1 }, not: { self.items.comunion-2.count: { gte: 1 } } }
+  comunion-3:
+    name: Comunión III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-comunion, mas-1, impulso-1]
+    needs:
+      { self.items.comunion.count: { gte: 1 }, not: { self.items.comunion-3.count: { gte: 1 } } }
+  unir:
+    name: Unir
+    description: |-
+      Cuando te pones una piel de animal y bailas a la luz de la luna, tira +ingenio. Con un acierto fuerte, tú o un aliado podéis llevar la piel y sumar +1 al hacer movimientos con su estadística (lobo, filo; oso, hierro; ciervo, corazón; zorro, sombra; jabalí, ingenio). Si quien la lleva saca un 1 en el dado de acción en un movimiento con la piel, la magia se gasta. Con un acierto débil, igual, pero lo salvaje te llama mientras bailas: Resiste el Estrés (2).
+
+      Mejoras: _II_ (la piel de una bestia), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.unir.count: { gte: 1 } } }
+  unir-2:
+    name: Unir II
+    description: 'Como arriba, y puedes realizar este ritual con la piel de una bestia. Si lo haces, nombra la estadística y suma +2 (en vez de +1).'
+    tags: [capacidad, de-ritual]
+    needs: { self.items.unir.count: { gte: 1 }, not: { self.items.unir-2.count: { gte: 1 } } }
+  unir-3:
+    name: Unir III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-unir, mas-1, impulso-1]
+    needs: { self.items.unir.count: { gte: 1 }, not: { self.items.unir-3.count: { gte: 1 } } }
+  adivinacion:
+    name: Adivinación
+    description: |-
+      Cuando tomas una gota de sangre de alguien dispuesto (no de ti) y lanzas las piedras de runas, tira +corazón. Con un acierto fuerte, puedes leer las runas para saber de esa persona y de los suyos, también lo que ni tú ni ella sabéis. Si usas lo que lees para Reunir Información, Forzar o Forjar un Vínculo, suma +1. Con un acierto débil, igual, pero las runas solo revelan sus secretos con más tiempo y atención: sufre -2 impulso.
+
+      Mejoras: _II_ (su futuro), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.adivinacion.count: { gte: 1 } } }
+  adivinacion-2:
+    name: Adivinación II
+    description: 'Como arriba, y tu adivinación también puede revelar algo del futuro de esa persona.'
+    tags: [capacidad, de-ritual]
+    needs:
+      {
+        self.items.adivinacion.count: { gte: 1 },
+        not: { self.items.adivinacion-2.count: { gte: 1 } },
+      }
+  adivinacion-3:
+    name: Adivinación III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-adivinacion, mas-1, impulso-1]
+    needs:
+      {
+        self.items.adivinacion.count: { gte: 1 },
+        not: { self.items.adivinacion-3.count: { gte: 1 } },
+      }
+  endecha:
+    name: Endecha
+    description: |-
+      Cuando sostienes un arma y le cantas una endecha a los que ha matado, tira +corazón. Con un acierto fuerte, quien la empuña inflige +1 daño cuando Ataca o Contraataca. Si saca un 1 en el dado de acción en un movimiento para infligir daño, la magia se gasta. Con un acierto débil, igual, pero las voces de los que mató se unen a tu canto: Resiste el Estrés (2).
+
+      Mejoras: _II_ (al entrar en combate), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.endecha.count: { gte: 1 } } }
+  endecha-2:
+    name: Endecha II
+    description: 'Como arriba, y quien la empuña puede además (una sola vez) sumar +1 y tomar +2 impulso con un acierto cuando Dibuja el Círculo, Entra a la Refriega o Pelea.'
+    tags: [capacidad, de-ritual]
+    needs: { self.items.endecha.count: { gte: 1 }, not: { self.items.endecha-2.count: { gte: 1 } } }
+  endecha-3:
+    name: Endecha III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-endecha, mas-1, impulso-1]
+    needs: { self.items.endecha.count: { gte: 1 }, not: { self.items.endecha-3.count: { gte: 1 } } }
+  invocar:
+    name: Invocar
+    description: |-
+      Cuando consumes la esencia mística de lo que te rodea, tira +ingenio. Con un acierto fuerte, suma el valor de tu dado de acción a tu esencia (su marcador, 6 como mucho). Luego puedes Asegurar una Ventaja o Enfrentar el Peligro +esencia para crear pequeños efectos místicos o ilusiones; si lo haces, sufre -1 esencia y toma +1 impulso con un acierto. Con un acierto débil, igual, pero capturar esas energías es angustioso: Resiste el Estrés (2).
+
+      Mejoras: _II_ (una demostración de poder), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    marcador: 0
+    needs: { not: { self.items.invocar.count: { gte: 1 } } }
+  invocar-2:
+    name: Invocar II
+    description: 'Puedes Forzar +esencia (y sufrir -1 esencia) con una demostración de poder.'
+    tags: [capacidad, de-ritual]
+    needs: { self.items.invocar.count: { gte: 1 }, not: { self.items.invocar-2.count: { gte: 1 } } }
+  invocar-3:
+    name: Invocar III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 esencia con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-invocar, mas-1]
+    needs: { self.items.invocar.count: { gte: 1 }, not: { self.items.invocar-3.count: { gte: 1 } } }
+  sanguijuela:
+    name: Sanguijuela
+    description: |-
+      Cuando te marcas las manos o el arma con una intrincada runa de sangre, tira +hierro. Con un acierto fuerte, la runa tiene sed de sangre fresca: una sola vez, cuando hagas un movimiento para infligir daño, vuelve a tirar los dados que quieras e inflige +2 daño con un acierto. Luego, por cada punto de daño infligido, toma +1 y repártelo entre +salud y +impulso. Con un acierto débil, igual, pero esta baza cuenta como una debilidad hasta que se sacie la sed de la runa.
+
+      Mejoras: _II_ (compartirlo), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.sanguijuela.count: { gte: 1 } } }
+  sanguijuela-2:
+    name: Sanguijuela II
+    description: 'Como arriba, y puedes además tocar a un aliado o acompañante y dejar que tome los puntos que queden como +salud o +impulso.'
+    tags: [capacidad, de-ritual]
+    needs:
+      {
+        self.items.sanguijuela.count: { gte: 1 },
+        not: { self.items.sanguijuela-2.count: { gte: 1 } },
+      }
+  sanguijuela-3:
+    name: Sanguijuela III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-sanguijuela, mas-1, impulso-1]
+    needs:
+      {
+        self.items.sanguijuela.count: { gte: 1 },
+        not: { self.items.sanguijuela-3.count: { gte: 1 } },
+      }
+  portador-luz:
+    name: Portador de luz
+    description: |-
+      Cuando te concentras en una fuente de luz y capturas su esencia, tira +ingenio. Con un acierto fuerte, pon tu luz (su marcador) a +6; con uno débil, a +3. Luego, cuando hagas un movimiento para superar la oscuridad o moverte en ella, puedes sumar +2 y sufrir -1 luz.
+
+      Mejoras: _II_ (atacar con la luz), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    marcador: 0
+    needs: { not: { self.items.portador-luz.count: { gte: 1 } } }
+  portador-luz-2:
+    name: Portador de luz II
+    description: 'Puedes usar tu luz para Atacar o Contraatacar a un enemigo que vive en la oscuridad. Elige cuánta luz desatas, y tira +luz (en vez de +hierro o +filo). Sufre -luz igual a esa cantidad. Con un acierto, tu daño es 1 + la luz desatada.'
+    tags: [capacidad, de-ritual]
+    needs:
+      {
+        self.items.portador-luz.count: { gte: 1 },
+        not: { self.items.portador-luz-2.count: { gte: 1 } },
+      }
+  portador-luz-3:
+    name: Portador de luz III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-portador-luz, mas-1, impulso-1]
+    needs:
+      {
+        self.items.portador-luz.count: { gte: 1 },
+        not: { self.items.portador-luz-3.count: { gte: 1 } },
+      }
+  paso-sombra:
+    name: Paso de sombra
+    description: |-
+      Cuando te envuelves en el velo vaporoso de los reinos de la sombra, tira +sombra. Con un acierto fuerte, toma +1 impulso. Luego, vuelve a tirar los dados que quieras (una sola vez) cuando hagas un movimiento tendiendo una emboscada, ocultándote o moviéndote a escondidas. Con un acierto débil, igual, pero las sombras intentan extraviarte: primero debes Enfrentar el Peligro para encontrar el camino.
+
+      Mejoras: _II_ (los caminos ocultos), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.paso-sombra.count: { gte: 1 } } }
+  paso-sombra-2:
+    name: Paso de sombra II
+    description: 'Como arriba, y puedes además viajar por los caminos ocultos de los reinos de la sombra para Emprender un Viaje con +sombra (en vez de +ingenio). Si lo haces, Resiste el Estrés (1) y marca dos veces el progreso con un acierto fuerte.'
+    tags: [capacidad, de-ritual, ayuda-undertake-journey, tira-sombra]
+    needs:
+      {
+        self.items.paso-sombra.count: { gte: 1 },
+        not: { self.items.paso-sombra-2.count: { gte: 1 } },
+      }
+  paso-sombra-3:
+    name: Paso de sombra III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-paso-sombra, mas-1, impulso-1]
+    needs:
+      {
+        self.items.paso-sombra.count: { gte: 1 },
+        not: { self.items.paso-sombra-3.count: { gte: 1 } },
+      }
+  escrutar:
+    name: Escrutar
+    description: |-
+      Cuando miras en las llamas para estudiar a una persona o un lugar lejanos, tira +sombra. Tú o alguien que esté contigo debe conocer el objetivo. Con un acierto fuerte, puedes Reunir Información observando con +sombra o +ingenio. Con un acierto débil, igual, pero las llamas tienen hambre: elige qué sacrificar. **Tu sangre:** Resiste Daño (2). **Algo preciado:** Resiste el Estrés (2). **Provisiones:** sufre -2 suministros.
+
+      Mejoras: _II_ (el pasado), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.escrutar.count: { gte: 1 } } }
+  escrutar-2:
+    name: Escrutar II
+    description: 'Como arriba, y puedes estudiar en su lugar un hecho del pasado.'
+    tags: [capacidad, de-ritual]
+    needs:
+      { self.items.escrutar.count: { gte: 1 }, not: { self.items.escrutar-2.count: { gte: 1 } } }
+  escrutar-3:
+    name: Escrutar III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-escrutar, mas-1, impulso-1]
+    needs:
+      { self.items.escrutar.count: { gte: 1 }, not: { self.items.escrutar-3.count: { gte: 1 } } }
+  talisman:
+    name: Talismán
+    description: |-
+      Cuando haces un amuleto, imagínalo y nombra a la persona o criatura concreta contra la que protege. Luego tira +ingenio. Con un acierto fuerte, cuando quien lo lleva se opone a ese objetivo con un movimiento, suma +2. Si saca un 1 en el dado de acción en un movimiento con el amuleto, la magia se gasta. Con un acierto débil, igual, pero quien lo lleva suma +1 (en vez de +2).
+
+      Mejoras: _II_ (contra lo sobrenatural), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.talisman.count: { gte: 1 } } }
+  talisman-2:
+    name: Talismán II
+    description: 'Como arriba, y puedes hacer en su lugar un amuleto que ayude a quien lo lleve contra toda amenaza sobrenatural, como rituales místicos u horrores.'
+    tags: [capacidad, de-ritual]
+    needs:
+      { self.items.talisman.count: { gte: 1 }, not: { self.items.talisman-2.count: { gte: 1 } } }
+  talisman-3:
+    name: Talismán III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-talisman, mas-1, impulso-1]
+    needs:
+      { self.items.talisman.count: { gte: 1 }, not: { self.items.talisman-3.count: { gte: 1 } } }
+  atadura:
+    name: Atadura
+    description: |-
+      Cuando comulgas con los espíritus de un lugar, tira +corazón (+1 si compartes un vínculo con alguien de allí). Con un acierto fuerte, quedas atado a él. Cuando Emprendas un Viaje para volver, puedes tirar +espíritu o +corazón (en vez de +ingenio), y tomar +1 impulso con un acierto. Cuando Alcances tu Destino, toma +2 impulso con un acierto fuerte. La atadura se pierde si realizas este ritual en otro sitio, o cuando Enfrentas la Desolación. Con un acierto débil, igual, pero los espíritus te revelan algo inquietante del lugar: Resiste el Estrés (2).
+
+      Mejoras: _II_ (estancias en ese lugar), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.atadura.count: { gte: 1 } } }
+  atadura-2:
+    name: Atadura II
+    description: 'Como arriba, y puedes además volver a tirar los dados que quieras cuando Realizas una Estancia en el lugar al que estás atado.'
+    tags: [capacidad, de-ritual]
+    needs: { self.items.atadura.count: { gte: 1 }, not: { self.items.atadura-2.count: { gte: 1 } } }
+  atadura-3:
+    name: Atadura III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-atadura, mas-1, impulso-1]
+    needs: { self.items.atadura.count: { gte: 1 }, not: { self.items.atadura-3.count: { gte: 1 } } }
+  influjo:
+    name: Influjo
+    description: |-
+      Cuando dices al viento tres veces el nombre de una persona, tira +ingenio. Con un acierto fuerte, el viento te susurra lo que necesita esa persona: imagina lo que oyes (Pregunta al Oráculo si no lo sabes). Si usas esa información o cubres esa necesidad cuando la Fuerzas, puedes volver a tirar los dados que quieras (una sola vez). Con un acierto débil, igual, pero lo que necesita crea un dilema o una complicación inquietante: Resiste el Estrés (1).
+
+      Mejoras: _II_ (lo que sabe), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.influjo.count: { gte: 1 } } }
+  influjo-2:
+    name: Influjo II
+    description: 'Como arriba, y si sacas un acierto fuerte al Forzarla, puedes además volver a tirar los dados que quieras (una sola vez) cuando Reúnas Información de esa persona.'
+    tags: [capacidad, de-ritual]
+    needs: { self.items.influjo.count: { gte: 1 }, not: { self.items.influjo-2.count: { gte: 1 } } }
+  influjo-3:
+    name: Influjo III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-influjo, mas-1, impulso-1]
+    needs: { self.items.influjo.count: { gte: 1 }, not: { self.items.influjo-3.count: { gte: 1 } } }
+  semblante:
+    name: Semblante
+    description: |-
+      Cuando te pintas con sangre y ceniza, tira +ingenio. Con un acierto fuerte, puedes sumar +2 y tomar +1 impulso con un acierto cuando Aseguras una Ventaja o Fuerzas con miedo o intimidación. Si sacas un 1 en el dado de acción en un movimiento con tu semblante, la magia se gasta. Con un acierto débil, igual, pero la sangre debe ser la tuya: Resiste Daño (2).
+
+      Mejoras: _II_ (en la pelea), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.semblante.count: { gte: 1 } } }
+  semblante-2:
+    name: Semblante II
+    description: 'Como arriba, y puedes además sumar +1 cuando Atacas, Contraatacas o Peleas.'
+    tags: [capacidad, de-ritual]
+    needs:
+      { self.items.semblante.count: { gte: 1 }, not: { self.items.semblante-2.count: { gte: 1 } } }
+  semblante-3:
+    name: Semblante III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-semblante, mas-1, impulso-1]
+    needs:
+      { self.items.semblante.count: { gte: 1 }, not: { self.items.semblante-3.count: { gte: 1 } } }
+  totem:
+    name: Tótem
+    description: |-
+      Cuando sostienes un tótem de tu acompañante animal o bestia y te concentras en él, tira +corazón. Con un acierto fuerte, quedáis unidos: suma +1 y toma +1 impulso con un acierto cuando uses una capacidad del acompañante. Si sacas un 1 en el dado de acción al usar una capacidad del acompañante, la magia se gasta. Con un acierto débil, igual, pero crear esa conexión es perturbador: Resiste el Estrés (1).
+
+      Mejoras: _II_ (sus sentidos), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.totem.count: { gte: 1 } } }
+  totem-2:
+    name: Tótem II
+    description: 'Como arriba, y puedes además percibir el mundo con los sentidos de tu acompañante mientras haces movimientos con su ayuda (aunque estéis separados).'
+    tags: [capacidad, de-ritual]
+    needs: { self.items.totem.count: { gte: 1 }, not: { self.items.totem-2.count: { gte: 1 } } }
+  totem-3:
+    name: Tótem III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-totem, mas-1, impulso-1]
+    needs: { self.items.totem.count: { gte: 1 }, not: { self.items.totem-3.count: { gte: 1 } } }
+  salvaguarda:
+    name: Salvaguarda
+    description: |-
+      Cuando recorres un círculo amplio espolvoreando sal en el suelo, tira +ingenio. Con un acierto fuerte, elige dos; con uno débil, elige uno. Cuando un enemigo cruza por primera vez el límite, toma +1 impulso. Cuando infliges daño por primera vez a un enemigo dentro del límite, inflige +1 daño. Tu salvaguarda tiene _probable_ (Pregunta al Oráculo) atrapar a un enemigo dentro.
+
+      Mejoras: _II_ (más fuerte), _III_ (+1 al realizarlo).
+    tags: [baza, ritual, movimiento]
+    needs: { not: { self.items.salvaguarda.count: { gte: 1 } } }
+  salvaguarda-2:
+    name: Salvaguarda II
+    description: 'Como arriba, y mejora el efecto de tu salvaguarda (+2 impulso, +2 daño y _casi seguro_).'
+    tags: [capacidad, de-ritual]
+    needs:
+      {
+        self.items.salvaguarda.count: { gte: 1 },
+        not: { self.items.salvaguarda-2.count: { gte: 1 } },
+      }
+  salvaguarda-3:
+    name: Salvaguarda III
+    description: 'Cuando realizas este ritual, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-ritual, ayuda-b-salvaguarda, mas-1, impulso-1]
+    needs:
+      {
+        self.items.salvaguarda.count: { gte: 1 },
+        not: { self.items.salvaguarda-3.count: { gte: 1 } },
+      }

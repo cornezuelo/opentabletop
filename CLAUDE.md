@@ -70,6 +70,8 @@ packs/                      # open data packs
   grey-marches/             # showcase setting: a travel system and tables using every feature, with an example map (maps/)
   names/                    # name generators for any game (people, villages, inns, landmarks, ships, worlds); no rules
   azgaar-relief/            # images alone: Azgaar's relief icons (MIT), for map styles to draw with
+  ironsworn/                # Ironsworn (CC BY 4.0): the whole system, its oracles and the Ironlands' map
+  ironsworn-world/          # Ironsworn's "Your world" (CC BY-NC-SA 4.0): truths and regions' impressions
   kal-arath/                # README only (the pack is personal use: see below)
 packs-private/              # (git-ignored) checkout of the private packs repo
 docs/

@@ -14,7 +14,6 @@ export interface Variable {
   needed?: true
 }
 
-const TEMPLATE = /\{\{\s*([\w.]+)\s*\}\}/g
 const OPERATORS = new Set(['all', 'any', 'not'])
 const COMPARISONS = new Set(['eq', 'not', 'in', 'gt', 'gte', 'lt', 'lte', 'exists'])
 
@@ -28,14 +27,19 @@ export function contextVariables(registry: Registry, id: string): Variable[] {
   const needed = new Set<string>()
   const produced = new Set<string>()
   const visited = new Set<string>()
+  /** Read before anything here produced them: asked for, even if set later. */
+  const readFirst = new Set<string>()
   const use = (name: string) => {
+    if (!produced.has(name.split('.')[0]!)) readFirst.add(name)
     if (!used.has(name)) used.set(name, new Set())
     return used.get(name)!
   }
   const scanText = (text: unknown) => {
     if (typeof text !== 'string') return
-    // Inline dice ({{2d6}}) are rolled, not asked for.
-    for (const m of text.matchAll(TEMPLATE)) if (!isDiceTerm(m[1])) use(m[1])
+    // Inline dice ({{2d6}}) are rolled, not asked for; a worked-out value
+    // (`{{floor(acting.values.progress / 4)}}`) reads every name in it.
+    for (const m of text.matchAll(/\{\{([^}]*)\}\}/g))
+      if (!isDiceTerm(m[1]!.trim())) for (const name of namesIn(m[1]!)) use(name)
   }
   /**
    * A roll, or the number it's rolled against: every name it reads, even worked out
@@ -58,7 +62,9 @@ export function contextVariables(registry: Registry, id: string): Variable[] {
       }
       const set = use(key)
       const add = (v: unknown) => {
-        if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean')
+        // A value written with variables (`gt: '{{challenge}}'`) reads them.
+        if (typeof v === 'string' && v.includes('{{')) scanText(v)
+        else if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean')
           set.add(String(v))
       }
       if (Array.isArray(value)) value.forEach(add)
@@ -82,11 +88,11 @@ export function contextVariables(registry: Registry, id: string): Variable[] {
       scanRoll(String(list.against.value))
       produced.add('against')
     }
-    for (const e of list.entries) {
-      scanCondition(e.when)
-      follow(e.ref)
-      for (const key of Object.keys(e.set ?? {})) produced.add(key)
-    }
+    // Its entries' conditions read the context as it came: what an entry sets is there only
+    // once it's chosen (`set: { total: '{{total}}' }` passes on a value it was given).
+    for (const e of list.entries) scanCondition(e.when)
+    for (const e of list.entries) for (const key of Object.keys(e.set ?? {})) produced.add(key)
+    for (const e of list.entries) follow(e.ref)
   }
   const visit = (def: Compiled | undefined): void => {
     if (!def || visited.has(def.id)) return
@@ -110,12 +116,11 @@ export function contextVariables(registry: Registry, id: string): Variable[] {
         }
         break
       case 'deck':
-        for (const card of def.cards) {
-          follow(card.ref)
-          for (const key of Object.keys(card.set ?? {})) produced.add(key)
-        }
         // A reversible deck's card says which way up it came, for what it leads to.
         if (def.reversible !== undefined) produced.add('reversed')
+        for (const card of def.cards)
+          for (const key of Object.keys(card.set ?? {})) produced.add(key)
+        for (const card of def.cards) follow(card.ref)
         break
     }
   }
@@ -123,7 +128,7 @@ export function contextVariables(registry: Registry, id: string): Variable[] {
   return (
     [...used]
       // Dotted names (token.fare, who.text) are produced when their root is.
-      .filter(([name]) => !produced.has(name.split('.')[0]))
+      .filter(([name]) => readFirst.has(name) || !produced.has(name.split('.')[0]!))
       // A whole object (party) is asked for through its values (party.stats.morale).
       .filter(([name]) => ![...used.keys()].some((other) => other.startsWith(`${name}.`)))
       .map(([name, values]) => ({

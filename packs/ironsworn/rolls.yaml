@@ -1,0 +1,200 @@
+# The action roll (SRD, chapter 1): the action die (1d6) + your stat + your adds, at most 10,
+# against the two challenge dice (d10). Above both, a strong hit; above one, a weak hit; neither,
+# a miss. Both challenge dice alike, a match. With negative momentum, an action die equal to it
+# (as a positive number) is cancelled. By hand in the Oracle, with the stat and adds you give.
+kind: generator
+id: action-roll
+name: Tirada de acción
+tags: [rules]
+description: |-
+  **1d6 + estadística + bonificaciones** (como mucho 10) contra **dos d10**: más que los dos, acierto fuerte; más que uno, acierto débil; ninguno, fallo. Los dos d10 iguales son una coincidencia.
+fields:
+  dado: { roll: 1d6 }
+  accion: { value: '{{min(dado + stat + max(mas, 0), 10)}}' }
+  desafio1: { roll: 1d10 }
+  desafio2: { roll: 1d10 }
+  salida: { table: table.action-outcome }
+template: '{{salida}}'
+---
+# A move's, on a trip: the action die + the stat the move asks of whoever acts (`params.stat`)
+# + their add to the next roll (Secure an Advantage) and the move's (`params.mas`), at most 10.
+# With negative momentum, the die equal to it is cancelled (counts 0).
+kind: generator
+id: move-roll
+name: Tirada de un movimiento
+tags: [rules]
+description: |-
+  La tirada de acción de un movimiento: **1d6 + la estadística que pide + tus bonificaciones**, como mucho 10, contra dos d10. Con el impulso negativo, si el dado de acción es igual a él, se anula.
+fields:
+  dado: { roll: 1d6 }
+  anulado: { value: '{{dado}}', when: { dado: '{{0 - acting.values.impulso}}' } }
+  accion:
+    value: '{{min(dado - max(anulado, 0) + acting.values[params.stat] + acting.values.mas + max(params.mas, 0), 10)}}'
+  desafio1: { roll: 1d10 }
+  desafio2: { roll: 1d10 }
+  salida: { table: table.action-outcome }
+template: '{{salida}}'
+---
+# How it went: what it says, and what it leaves for the move's steps (`today.resultado`,
+# `today.accion`, `today.desafio1`, `today.desafio2`, `today.coincidencia`, `today.dado`: the
+# action die, which puts a companion at risk on a 1). It reads the action and the challenge
+# dice by their names: those of the generator that rolls it, or the day's when read again
+# after burning momentum.
+kind: table
+id: action-outcome
+name: Resultado de la acción
+tags: [rules]
+# No roll of its own: each entry says when it comes up, and only one holds each time.
+entries:
+  - id: strong-match
+    when:
+      {
+        all:
+          [
+            { accion: { gt: '{{desafio1}}' } },
+            { accion: { gt: '{{desafio2}}' } },
+            { desafio1: '{{desafio2}}' },
+          ],
+      }
+    result: 'Acierto fuerte, con coincidencia ({{accion}} contra {{desafio1}} y {{desafio2}})'
+    set:
+      {
+        resultado: fuerte,
+        coincidencia: true,
+        accion: '{{accion}}',
+        desafio1: '{{desafio1}}',
+        desafio2: '{{desafio2}}',
+        dado: '{{dado}}',
+      }
+  - id: strong
+    when:
+      {
+        all:
+          [
+            { accion: { gt: '{{desafio1}}' } },
+            { accion: { gt: '{{desafio2}}' } },
+            { not: { desafio1: '{{desafio2}}' } },
+          ],
+      }
+    result: 'Acierto fuerte ({{accion}} contra {{desafio1}} y {{desafio2}})'
+    set:
+      {
+        resultado: fuerte,
+        coincidencia: false,
+        accion: '{{accion}}',
+        desafio1: '{{desafio1}}',
+        desafio2: '{{desafio2}}',
+        dado: '{{dado}}',
+      }
+  - id: weak
+    when:
+      any:
+        - all: [{ accion: { gt: '{{desafio1}}' } }, { accion: { lte: '{{desafio2}}' } }]
+        - all: [{ accion: { lte: '{{desafio1}}' } }, { accion: { gt: '{{desafio2}}' } }]
+    result: 'Acierto débil ({{accion}} contra {{desafio1}} y {{desafio2}})'
+    set:
+      {
+        resultado: debil,
+        coincidencia: false,
+        accion: '{{accion}}',
+        desafio1: '{{desafio1}}',
+        desafio2: '{{desafio2}}',
+        dado: '{{dado}}',
+      }
+  - id: miss-match
+    when:
+      {
+        all:
+          [
+            { accion: { lte: '{{desafio1}}' } },
+            { accion: { lte: '{{desafio2}}' } },
+            { desafio1: '{{desafio2}}' },
+          ],
+      }
+    result: 'Fallo, con coincidencia ({{accion}} contra {{desafio1}} y {{desafio2}})'
+    set:
+      {
+        resultado: fallo,
+        coincidencia: true,
+        accion: '{{accion}}',
+        desafio1: '{{desafio1}}',
+        desafio2: '{{desafio2}}',
+        dado: '{{dado}}',
+      }
+  - id: miss
+    when:
+      {
+        all:
+          [
+            { accion: { lte: '{{desafio1}}' } },
+            { accion: { lte: '{{desafio2}}' } },
+            { not: { desafio1: '{{desafio2}}' } },
+          ],
+      }
+    result: 'Fallo ({{accion}} contra {{desafio1}} y {{desafio2}})'
+    set:
+      {
+        resultado: fallo,
+        coincidencia: false,
+        accion: '{{accion}}',
+        desafio1: '{{desafio1}}',
+        desafio2: '{{desafio2}}',
+        dado: '{{dado}}',
+      }
+---
+# A progress roll (Fulfill Your Vow): the filled boxes of the vow chosen (`params.voto`)
+# against the two challenge dice; momentum doesn't count.
+kind: generator
+id: progress-roll
+name: Tirada de progreso
+tags: [rules]
+description: |-
+  **Las casillas llenas** de un marcador de progreso contra **dos d10**; el impulso no cuenta.
+fields:
+  accion: { value: '{{floor(acting.items[params.voto].progreso / 4)}}' }
+  desafio1: { roll: 1d10 }
+  desafio2: { roll: 1d10 }
+  salida: { table: table.action-outcome }
+template: '{{salida}}'
+---
+# Reach Your Destination: the filled boxes of the party's journey against the two challenge dice.
+kind: generator
+id: journey-roll
+name: Tirada de progreso del viaje
+tags: [rules]
+description: |-
+  **Las casillas llenas** del viaje del grupo contra **dos d10**; el impulso no cuenta.
+fields:
+  accion: { value: '{{floor(party.values.viaje / 4)}}' }
+  desafio1: { roll: 1d10 }
+  desafio2: { roll: 1d10 }
+  salida: { table: table.action-outcome }
+template: '{{salida}}'
+---
+# Write Your Epilogue: the filled boxes of the bonds of whoever acts.
+kind: generator
+id: epilogue-roll
+name: Tirada de progreso de los vínculos
+tags: [rules]
+description: |-
+  **Las casillas llenas** de tus vínculos contra **dos d10**; el impulso no cuenta.
+fields:
+  accion: { value: '{{floor(acting.values.vinculos / 4)}}' }
+  desafio1: { roll: 1d10 }
+  desafio2: { roll: 1d10 }
+  salida: { table: table.action-outcome }
+template: '{{salida}}'
+---
+# End the Fight: the filled boxes of the foe chosen (`params.foe`).
+kind: generator
+id: fight-roll
+name: Tirada de progreso de la pelea
+tags: [rules]
+description: |-
+  **Las casillas llenas** del progreso contra un enemigo, contra **dos d10**; el impulso no cuenta.
+fields:
+  accion: { value: '{{floor(characters[params.foe].values.progreso / 4)}}' }
+  desafio1: { roll: 1d10 }
+  desafio2: { roll: 1d10 }
+  salida: { table: table.action-outcome }
+template: '{{salida}}'

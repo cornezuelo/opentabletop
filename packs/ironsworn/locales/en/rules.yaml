@@ -1,0 +1,936 @@
+# English overlay for rules.yaml: the moves in the rulebook's words (Ironsworn, CC BY 4.0),
+# shortened as the Spanish ones are; what the app adds (values, questions) written for it.
+travel-rules/default:
+  values:
+    resultado:
+      name: Roll outcome
+      description: 'fuerte (strong hit), debil (weak hit) or fallo (miss): the last action roll.'
+    coincidencia:
+      name: Match
+      description: The two challenge dice of the last roll came up the same.
+    accion:
+      name: Action
+      description: The action score of the last roll (or the momentum burned).
+    desafio1:
+      name: First challenge die
+    desafio2:
+      name: Second challenge die
+    odds:
+      name: Odds
+      description: The ones chosen to Ask the Oracle.
+    grave:
+      name: The worst
+      description: What came up on the Endure Harm or Endure Stress table.
+    r-peligro:
+      name: Face Danger
+    r-ventaja:
+      name: Secure an Advantage
+    r-informacion:
+      name: Gather Information
+    r-curar:
+      name: Heal
+    r-reabastecer:
+      name: Resupply
+    r-acampar:
+      name: Make Camp
+    r-dano:
+      name: Endure Harm
+    r-estres:
+      name: Endure Stress
+    r-muerte:
+      name: Face Death
+    r-desolacion:
+      name: Face Desolation
+    r-juramento:
+      name: Swear an Iron Vow
+    r-viaje:
+      name: Undertake a Journey
+    r-forzar:
+      name: Compel
+    r-refriega:
+      name: Enter the Fray
+    r-atacar:
+      name: Strike
+    r-contraatacar:
+      name: Clash
+    r-pelea:
+      name: End the Fight
+    r-pelear:
+      name: Battle
+    r-estancia:
+      name: Sojourn
+    r-foco:
+      name: Focus on the sojourn
+    r-circulo:
+      name: Draw the Circle
+    r-vinculo:
+      name: Forge a Bond
+    r-prueba:
+      name: Test Your Bond
+    r-epilogo:
+      name: Write Your Epilogue
+    r-destino:
+      name: Reach Your Destination
+    avance:
+      name: Cells of the map a waypoint moves on
+    r-cumplir:
+      name: Fulfill Your Vow
+    estres-voto:
+      name: The rank of the vow forsaken
+    dado:
+      name: Action die
+      description: The action die of the last roll (a 1 puts your companion at risk).
+    danobaza:
+      name: Harm added by an asset
+      description: What the asset you leveraged in the last roll adds to your attack.
+    estresbaza:
+      name: Stress from an asset
+      description: What you must endure for the asset you leveraged in the last roll.
+    r-baza:
+      name: An asset's move
+    r-acompanante:
+      name: Companion Endure Harm
+    r-curar-acompanante:
+      name: Heal Your Companion
+    coste:
+      name: Experience cost
+      description: What you take when you Advance costs.
+  groups:
+    aventura:
+      name: Adventure
+      description: 'Adventure moves: traveling through perilous situations, investigating, and dealing with threats.'
+    sufrimiento:
+      name: Suffer
+      description: 'What happens to you and how you weather the trauma: made because of other moves, or when the story calls for them.'
+    combate:
+      name: Combat
+      description: Entering combat, striking and clashing with or without the initiative, and ending the fight.
+    relacion:
+      name: Relationship
+      description: Persuading, staying in a community, challenging to a duel, forging and testing bonds, and your epilogue.
+    viaje:
+      name: Journey
+      description: Undertaking a Journey through perilous or unfamiliar lands, and Reaching Your Destination.
+    mision:
+      name: Quest
+      description: Swearing iron vows, making progress on them and fulfilling them.
+    destino:
+      name: Fate
+      description: Paying the Price and Asking the Oracle.
+    bazas:
+      name: Assets
+      description: Advancing with your experience, the moves of your assets (rituals and some paths) and your companions.
+  modes:
+    foot:
+      name: On foot
+    horse:
+      name: On horseback
+  actions:
+    march:
+      name: March
+      description: "March along the route while it isn't night, eight hours a day: to the destination or one cell."
+      params:
+        until:
+          name: How far
+          choices:
+            destination: To the destination
+            place: One cell
+    sleep:
+      name: Sleep
+      description: Spend the night until morning, nothing more. To recover, Make Camp.
+    tirada:
+      name: Action roll
+      description: The action die + the stat + your adds (10 at most) against two d10, with what one of your assets gives if you leverage it. If your momentum would improve the outcome, you may burn it.
+      params:
+        mov:
+          name: Move
+        clase:
+          name: Kind of move
+        stat:
+          name: Stat
+        mas:
+          name: Add
+        usar:
+          name: Do you leverage an asset?
+          description: "One of your assets helps with this move, if what you do fits what it says. Leveraging it is your choice: if it's a companion and you roll a 1 on your action die, the move's negative outcome falls on it."
+          choices:
+            no: No
+            si: Yes
+        baza:
+          name: Which asset?
+      do:
+        weak-miss:
+          say: Because of your asset, the weak hit counts as a miss.
+        companion-risk:
+          say: "A 1 on your action die with your companion: the move's negative outcome falls on it."
+    tirada-dados:
+      name: Action roll dice
+      description: The action die + the stat + your adds (10 at most) against two d10. If your momentum would improve the outcome, you may burn it.
+      params:
+        stat:
+          name: Stat
+        mas:
+          name: Add
+        quemar:
+          name: Burn momentum?
+          description: Your momentum replaces your action score and improves the outcome; then it resets.
+          choices:
+            no: No
+            si: Burn it
+      do:
+        burnt:
+          say: You burn your momentum.
+    face-danger:
+      name: Face Danger
+      description: 'When you attempt something risky or react to an imminent threat. Strong hit: +1 momentum. Weak hit: you succeed, but face a troublesome cost. Miss: Pay the Price.'
+      params:
+        stat:
+          name: How do you act?
+          choices:
+            filo: With speed, agility, or precision (+edge)
+            corazon: With charm, loyalty, or courage (+heart)
+            hierro: With aggressive action, forceful defense, strength, or endurance (+iron)
+            sombra: With deception, stealth, or trickery (+shadow)
+            ingenio: With expertise, insight, or observation (+wits)
+        coste:
+          name: What cost?
+          description: You succeed, but face a troublesome cost.
+          choices:
+            impulso: 'You are delayed, lose advantage, or face a new danger: -1 momentum'
+            dano: 'You are tired or hurt: Endure Harm (1)'
+            estres: 'You are dispirited or afraid: Endure Stress (1)'
+            suministros: 'You sacrifice resources: -1 supply'
+    secure-advantage:
+      name: Secure an Advantage
+      description: 'When you assess a situation, make preparations, or attempt to gain leverage (for yourself, or in direct support of an ally: Aid Your Ally). Strong hit: +1 on their next move, or +2 momentum. Weak hit: +1 momentum. Miss: Pay the Price.'
+      params:
+        stat:
+          name: How do you do it?
+          choices:
+            filo: With speed, agility, or precision (+edge)
+            corazon: With charm, loyalty, or courage (+heart)
+            hierro: With aggressive action, forceful defense, strength, or endurance (+iron)
+            sombra: With deception, stealth, or trickery (+shadow)
+            ingenio: With expertise, insight, or observation (+wits)
+        opcion:
+          name: You gain the advantage
+          choices:
+            control: 'Take control: +1 on their next move (not a progress move)'
+            preparar: 'Prepare to act: +2 momentum'
+        para:
+          name: For whom? (Aid Your Ally)
+          description: In direct support of an ally, they take what the move gives.
+    gather-information:
+      name: Gather Information
+      description: 'When you search an area, ask questions, conduct an investigation, or follow a track: +wits (+1 in a community or with someone you share a bond with). Strong hit: +2 momentum. Weak hit: +1 momentum. Miss: Pay the Price.'
+      params:
+        vinculo:
+          name: Are you in a community, or asking someone you share a bond with?
+          choices:
+            no: No
+            si: Yes (+1)
+      do:
+        strong:
+          say: "You discover something helpful and specific: the path you must follow is made clear (Ask the Oracle if you don't know what)."
+        weak:
+          say: The information complicates your quest or introduces a new danger (Ask the Oracle if you don't know what).
+    heal:
+      name: Heal
+      description: 'When you treat an injury or ailment: +wits (healing yourself, the lower of wits and iron). Strong hit: clear wounded and +2 health. Weak hit: the same, but -1 supply or -1 momentum. Miss: Pay the Price.'
+      params:
+        quien:
+          name: Whom do you heal?
+        stat:
+          name: Stat
+        coste:
+          name: What do you pay?
+          choices:
+            suministros: -1 supply
+            impulso: -1 momentum
+    resupply:
+      name: Resupply
+      description: "When you hunt, forage, or scavenge: +wits. Strong hit: +2 supply. Weak hit: up to +2 supply, -1 momentum for each. Miss: Pay the Price. Unprepared, you can't."
+      params:
+        cuanto:
+          name: How much supply do you take?
+          description: -1 momentum for each.
+          choices:
+            '0': None
+            '1': +1 supply (-1 momentum)
+            '2': +2 supply (-2 momentum)
+    make-camp:
+      name: Make Camp
+      description: 'When you rest and recover for several hours in the wild: +supply, until morning. Strong hit: choose two. Weak hit: choose one. Miss: you take no comfort; Pay the Price.'
+      params:
+        uno:
+          name: You choose
+          choices:
+            recuperarse: 'Recuperate: +1 health (and your companions)'
+            consumir: 'Partake: -1 supply and +1 health (and your companions)'
+            relajarse: 'Relax: +1 spirit'
+            concentrarse: 'Focus: +1 momentum'
+            prepararse: 'Prepare: +1 when you Undertake a Journey as you break camp'
+        dos:
+          name: And also
+          choices:
+            recuperarse: 'Recuperate: +1 health (and your companions)'
+            consumir: 'Partake: -1 supply and +1 health (and your companions)'
+            relajarse: 'Relax: +1 spirit'
+            concentrarse: 'Focus: +1 momentum'
+            prepararse: 'Prepare: +1 when you Undertake a Journey as you break camp'
+        acomp:
+          name: Which companion?
+    endure-harm:
+      name: Endure Harm
+      description: 'When you face physical damage: -health (at 0, -momentum for the rest), and roll +health or +iron, whichever is higher. Strong hit: -1 momentum for +1 health, or +1 momentum. Miss: -1 momentum; at 0 health, wounded, maimed or the table.'
+      params:
+        dano:
+          name: How much harm?
+          description: Your foe's rank, or what fits the situation.
+        stat:
+          name: Stat
+        opcion:
+          name: You choose
+          choices:
+            abrazar: 'Embrace the pain: +1 momentum'
+            quitar: 'Shake it off: -1 momentum, +1 health'
+        grave:
+          name: At 0 health
+          choices:
+            herido: Mark wounded
+            mutilado: Mark maimed
+            tabla: Roll on the table
+      do:
+        onward:
+          say: You press on.
+    face-death:
+      name: Face Death
+      description: 'When you are brought to the brink of death and glimpse the world beyond: +heart. Strong hit: death rejects you. Weak hit: a noble sacrifice, or a quest in exchange for your life (cursed). Miss: you are dead.'
+      params:
+        eleccion:
+          name: You choose
+          choices:
+            mision: 'Death desires something of you in exchange for your life: Swear an Iron Vow (formidable or extreme) to complete it; you return, cursed'
+            sacrificio: You die, but not before making a noble sacrifice
+      do:
+        rejected:
+          say: 'Death rejects you: you are cast back into the mortal world.'
+        quest:
+          say: Envision what death wants (Ask the Oracle if you don't know) and Swear an Iron Vow, formidable or extreme. If you fail to score a hit when you swear it, or refuse the quest, you are dead.
+        sacrifice:
+          say: Envision your final moments.
+    endure-stress:
+      name: Endure Stress
+      description: 'When you face mental shock or despair: -spirit (at 0, -momentum for the rest), and roll +spirit or +heart, whichever is higher. Strong hit: -1 momentum for +1 spirit, or +1 momentum. Miss: -1 momentum; at 0 spirit, shaken, corrupted or the table.'
+      params:
+        estres:
+          name: How much stress?
+          description: Your foe's rank, or what fits the situation.
+        stat:
+          name: Stat
+        opcion:
+          name: You choose
+          choices:
+            abrazar: 'Embrace the darkness: +1 momentum'
+            quitar: 'Shake it off: -1 momentum, +1 spirit'
+        grave:
+          name: At 0 spirit
+          choices:
+            choque: Mark shaken
+            corrompido: Mark corrupted
+            tabla: Roll on the table
+      do:
+        onward:
+          say: You press on.
+        give-up:
+          say: Forsake one of your vows (Quest → Forsake Your Vow), if you can one that has to do with this crisis.
+    face-desolation:
+      name: Face Desolation
+      description: 'When you are brought to the brink of desolation: +heart. Strong hit: you resist and press on. Weak hit: a noble sacrifice, or a vision you swear to prevent (tormented). Miss: you are lost.'
+      params:
+        eleccion:
+          name: You choose
+          choices:
+            vision: 'You see a dreaded future: Swear an Iron Vow (formidable or extreme) to prevent it; you come back to yourself, tormented'
+            sacrificio: Your spirit breaks, but not before you make a noble sacrifice
+      do:
+        resist:
+          say: You resist and press on.
+        vision:
+          say: Envision that dark future (Ask the Oracle if you don't know) and Swear an Iron Vow, formidable or extreme, to prevent it. If you fail to score a hit when you swear it, or refuse the quest, you are lost.
+        sacrifice:
+          say: Envision your final moments.
+    lose-supply:
+      name: Lose supply
+      description: You suffer -supply, everyone's. Unprepared, each one becomes -health, -spirit or -momentum (Out of Supply).
+      params:
+        cuanto:
+          name: How much?
+        cambio:
+          name: 'Unprepared: what do you suffer instead?'
+          choices:
+            impulso: -momentum
+            salud: -health
+            espiritu: -spirit
+    out-of-supply:
+      name: Out of Supply
+      description: When your supply is exhausted (reduced to 0), you all mark unprepared.
+    face-setback:
+      name: Face a Setback
+      description: 'With momentum at its minimum (-6), when you suffer more -momentum: exchange each for -health, -spirit or -supply, or for progress lost on a quest, a journey or a fight.'
+      params:
+        cuanto:
+          name: How much momentum beyond?
+        cambio:
+          name: What do you suffer instead?
+          choices:
+            salud: -health
+            espiritu: -spirit
+            suministros: -supply
+            progreso: Progress lost on a quest, a journey or a fight
+      do:
+        progress:
+          say: "Envision what undermines your progress (Ask the Oracle if you don't know) and clear it from that track: for each, what its rank marks."
+    enter-fray:
+      name: Enter the Fray
+      description: 'When you enter into combat (each foe with its rank): +heart facing off against your foe, +shadow against an unaware foe or without warning, +wits in an ambush. Strong hit: +2 momentum and the initiative. Weak hit: +2 momentum, or the initiative. Miss: combat begins with you at a disadvantage; Pay the Price.'
+      params:
+        stat:
+          name: How do you enter?
+          choices:
+            corazon: Facing off against your foe (+heart)
+            sombra: Moving into position against an unaware foe, or striking without warning (+shadow)
+            ingenio: Ambushed, or ambushing (+wits)
+        opcion:
+          name: Choose
+          choices:
+            posicion: 'Bolster your position: +2 momentum'
+            iniciativa: 'Prepare to act: take initiative'
+      do:
+        miss:
+          say: Combat begins with you at a disadvantage.
+    strike:
+      name: Strike
+      description: 'With the initiative, you attack: +iron at close quarters, +edge at range. Strong hit: your harm +1, and you retain the initiative. Weak hit: your harm, and you lose it. Miss: your attack fails; Pay the Price, and your foe has the initiative.'
+      params:
+        foe:
+          name: Whom?
+        stat:
+          name: How?
+          choices:
+            hierro: In close quarters (+iron)
+            filo: At range (+edge)
+    clash:
+      name: Clash
+      description: 'When your foe has the initiative, you fight with them: +iron in close combat, +edge at range. Strong hit: your harm, you take the initiative, and +1 momentum or +1 harm. Weak hit: your harm, but Pay the Price. Miss: you are outmatched; Pay the Price.'
+      params:
+        foe:
+          name: Against whom?
+        stat:
+          name: How?
+          choices:
+            hierro: In close combat (+iron)
+            filo: Trading volleys, or shooting at an advancing foe (+edge)
+        opcion:
+          name: Choose
+          choices:
+            impulso: 'You bolster your advantage: +1 momentum'
+            dano: 'You find an opening: +1 harm'
+    inflict-harm:
+      name: Inflict harm
+      params:
+        foe:
+          name: Foe
+        dano:
+          name: Harm
+    turn-the-tide:
+      name: Turn the Tide
+      description: 'Once per fight, when you risk it all: you steal the initiative from your foe to make a move (not a progress move), with +1 and +1 momentum on a hit. If you fail to score a hit, something terrible happens: Pay the Price.'
+      do:
+        move:
+          say: 'Make your move now, with +1: on a hit, +1 momentum; if not, Pay the Price.'
+    end-fight:
+      name: End the Fight
+      description: "Progress move: after a strong hit on a decisive action, your foe's progress against the two challenge dice (momentum doesn't count). Strong hit: they are no longer in the fight. Weak hit: the same, with a cost you choose. Miss: you lose this fight; Pay the Price."
+      params:
+        foe:
+          name: Against whom?
+        coste:
+          name: Choose
+          choices:
+            dano: "It's worse than you thought: Endure Harm"
+            estres: 'You are overcome: Endure Stress'
+            breve: 'Your victory is short-lived: a new danger or foe appears, or one worsens'
+            colateral: 'You suffer collateral damage: something of value is lost or broken, or someone important pays the price'
+            objetivo: "You'll pay for it: an objective falls out of reach"
+            venganza: "Others won't forget: you are marked for vengeance"
+      do:
+        lost:
+          say: You lose this fight.
+    fight-over:
+      name: The fight is over
+    battle:
+      name: Battle
+      description: 'When you fight a battle that needs less detail: your objective and +edge at range or with the terrain, +heart with courage or allies, +iron in close, +shadow with trickery, +wits with tactics. Strong hit: you achieve it, +2 momentum. Weak hit: you achieve it at a cost; Pay the Price. Miss: you are defeated; Pay the Price.'
+      params:
+        stat:
+          name: How do you mainly fight?
+          choices:
+            filo: At range, or using your speed and the terrain (+edge)
+            corazon: Depending on your courage, leadership, or companions (+heart)
+            hierro: In close to overpower your opponents (+iron)
+            sombra: Using trickery to befuddle your opponents (+shadow)
+            ingenio: Using careful tactics to outsmart your opponents (+wits)
+      do:
+        won:
+          say: You achieve your objective unconditionally.
+        cost:
+          say: You achieve your objective, but not without cost.
+        lost:
+          say: You are defeated and the objective is lost to you.
+    compel:
+      name: Compel
+      description: "When you attempt to persuade someone to do something: +heart with charm or negotiation (+1 with a bond), +iron threatening, +shadow lying. Strong hit: they'll do it, +1 momentum. Weak hit: they'll do it, but ask something in return. Miss: Pay the Price."
+      params:
+        stat:
+          name: How do you approach them?
+          choices:
+            corazon: Charm, pacify, barter, or convince (+heart)
+            hierro: Threaten or incite (+iron)
+            sombra: Lie or swindle (+shadow)
+        vinculo:
+          name: Do you share a bond?
+          choices:
+            no: No
+            si: Yes (+1)
+      do:
+        strong:
+          say: They'll do what you want or share what they know. If you use it to Gather Information, make that move now with +1.
+        weak:
+          say: They'll do it, but ask something of you in return (Ask the Oracle if you don't know what).
+    sojourn:
+      name: Sojourn
+      description: 'When you spend time in a community seeking assistance: +heart (+1 with a bond). Strong hit: choose two; weak hit: one (one more with a bond). Then focus on one and roll +heart again: strong +2 more, weak +1 more, miss you lose it. Miss: you find no help; Pay the Price.'
+      params:
+        vinculo:
+          name: Do you share a bond with this community?
+          choices:
+            no: No
+            si: Yes (+1, and one more)
+        uno:
+          name: You choose
+          choices:
+            nada: Nothing more
+            mejorar: 'Mend: clear wounded and +1 health'
+            animarse: 'Hearten: clear shaken and +1 spirit'
+            equiparse: 'Equip: clear unprepared and +1 supply'
+            reponerse: 'Recuperate: +2 health'
+            consorte: 'Consort: +2 spirit'
+            provision: 'Provision: +2 supply'
+            plan: 'Plan: +2 momentum'
+            mision: 'Take a quest: what this community needs; if you help, Swear an Iron Vow with +1'
+        dos:
+          name: And also
+          choices:
+            nada: Nothing more
+            mejorar: 'Mend: clear wounded and +1 health'
+            animarse: 'Hearten: clear shaken and +1 spirit'
+            equiparse: 'Equip: clear unprepared and +1 supply'
+            reponerse: 'Recuperate: +2 health'
+            consorte: 'Consort: +2 spirit'
+            provision: 'Provision: +2 supply'
+            plan: 'Plan: +2 momentum'
+            mision: 'Take a quest: what this community needs; if you help, Swear an Iron Vow with +1'
+        tres:
+          name: And one more
+          choices:
+            nada: Nothing more
+            mejorar: 'Mend: clear wounded and +1 health'
+            animarse: 'Hearten: clear shaken and +1 spirit'
+            equiparse: 'Equip: clear unprepared and +1 supply'
+            reponerse: 'Recuperate: +2 health'
+            consorte: 'Consort: +2 spirit'
+            provision: 'Provision: +2 supply'
+            plan: 'Plan: +2 momentum'
+            mision: 'Take a quest: what this community needs; if you help, Swear an Iron Vow with +1'
+        foco:
+          name: What do you focus on?
+          description: 'Roll +heart again: strong hit, +2 more; weak hit, +1 more; miss, you lose it.'
+          choices:
+            nada: Nothing more
+            mejorar: 'Mend: clear wounded and +1 health'
+            animarse: 'Hearten: clear shaken and +1 spirit'
+            equiparse: 'Equip: clear unprepared and +1 supply'
+            reponerse: 'Recuperate: +2 health'
+            consorte: 'Consort: +2 spirit'
+            provision: 'Provision: +2 supply'
+            plan: 'Plan: +2 momentum'
+            mision: 'Take a quest: what this community needs; if you help, Swear an Iron Vow with +1'
+      do:
+        lost:
+          say: It goes badly and you lose what your focus gave you.
+        none:
+          say: You find no help here.
+    sojourn-benefit:
+      name: Recovery in the community
+      params:
+        que:
+          name: What
+        extra:
+          name: More
+        acomp:
+          name: Which companion?
+      do:
+        quest:
+          say: Envision what this community needs or what trouble it faces (Ask the Oracle if you don't know); if you help, Swear an Iron Vow, with +1.
+    draw-circle:
+      name: Draw the Circle
+      description: 'When you challenge someone to a formal duel, or accept a challenge: +heart (+1 with a bond with this community). Strong hit: +1 momentum, and up to three boasts, +1 momentum each. Weak hit: one boast for +1 momentum. Miss: you begin at a disadvantage; Pay the Price.'
+      params:
+        vinculo:
+          name: Do you share a bond with this community?
+          choices:
+            no: No
+            si: Yes (+1)
+        alarde1:
+          name: A boast? (+1 momentum)
+          choices:
+            ninguno: None
+            ceder: 'Grant first strike: your foe has initiative'
+            sin-proteccion: "Bare yourself: take no benefit of armor or shield; your foe's harm is +1"
+            sin-hierro: 'Hold no iron: take no benefit of weapons; your harm is 1'
+            sangre: 'Bleed: Endure Harm (1)'
+            muerte: 'To the death: one way or another, this fight must end with death'
+        alarde2:
+          name: Another boast? (+1 momentum)
+          choices:
+            ninguno: None
+            ceder: 'Grant first strike: your foe has initiative'
+            sin-proteccion: "Bare yourself: take no benefit of armor or shield; your foe's harm is +1"
+            sin-hierro: 'Hold no iron: take no benefit of weapons; your harm is 1'
+            sangre: 'Bleed: Endure Harm (1)'
+            muerte: 'To the death: one way or another, this fight must end with death'
+        alarde3:
+          name: A third boast? (+1 momentum)
+          choices:
+            ninguno: None
+            ceder: 'Grant first strike: your foe has initiative'
+            sin-proteccion: "Bare yourself: take no benefit of armor or shield; your foe's harm is +1"
+            sin-hierro: 'Hold no iron: take no benefit of weapons; your harm is 1'
+            sangre: 'Bleed: Endure Harm (1)'
+            muerte: 'To the death: one way or another, this fight must end with death'
+      do:
+        miss:
+          say: 'You begin the duel at a disadvantage: your foe has initiative.'
+        then:
+          say: Then, make moves to resolve the fight. Whoever wins may make a demand; whoever refuses the challenge, yields or loses must comply or forfeit their honor.
+    forge-bond:
+      name: Forge a Bond
+      description: "When you spend significant time with a person or community, stand together to face hardships, or make sacrifices for their cause: +heart. Strong hit: the bond, a tick on your bonds, and +1 spirit or +2 momentum. Weak hit: they ask something more of you first; do it and it's yours, or Pay the Price. Miss: they reject you; Pay the Price."
+      params:
+        premio:
+          name: Choose
+          choices:
+            impulso: +2 momentum
+            espiritu: +1 spirit
+        piden:
+          name: They ask something more of you first
+          choices:
+            hacerlo: 'You do it (or Swear an Iron Vow): the bond is yours'
+            rechazar: 'You decline: Pay the Price'
+      do:
+        note:
+          say: 'Note the bond: a relation on your sheet with that person or community.'
+    test-bond:
+      name: Test Your Bond
+      description: 'When your bond is tested through conflict, betrayal, or circumstance: +heart. Strong hit: it is stronger; +1 spirit or +2 momentum. Weak hit: prove your loyalty, or you lose the bond and Pay the Price. Miss: you lose the bond; Pay the Price.'
+      params:
+        premio:
+          name: Choose
+          choices:
+            impulso: +2 momentum
+            espiritu: +1 spirit
+        lealtad:
+          name: Your bond is fragile
+          choices:
+            demostrar: You prove your loyalty (what they ask, or an Iron Vow)
+            romper: "You don't: the bond is broken; Pay the Price"
+      do:
+        broken:
+          say: "The bond is broken: remove it from your sheet's relations."
+    write-epilogue:
+      name: Write Your Epilogue
+      description: 'Progress move: when you retire from your life as Ironsworn, envision what you hope and what you fear, and roll your bonds against the two challenge dice. Strong hit: what you hoped for. Weak hit: an unexpected turn, not necessarily for the worse. Miss: your fears are realized.'
+      do:
+        hoped:
+          say: Things come to pass as you hoped.
+        twist:
+          say: "Your life takes an unexpected turn, but not necessarily for the worse: you find yourself spending your days with someone or in a place you did not foresee (Ask the Oracle if you don't know)."
+        feared:
+          say: Your fears are realized.
+    undertake-journey:
+      name: Undertake a Journey
+      description: "When you travel across hazardous or unfamiliar lands: the journey's rank as you set off, and for each segment +wits (+1 setting off from a community you share a bond with). Strong hit: a waypoint and progress (or progress, +1 momentum and -1 supply). Weak hit: a waypoint and progress, -1 supply. Miss: Pay the Price."
+      params:
+        rango:
+          name: What rank is the journey?
+          description: How far and how dangerous it is. Most are troublesome or dangerous; an epic one is the journey of a lifetime.
+          choices:
+            '1': 'Troublesome: 3 progress per waypoint'
+            '2': 'Dangerous: 2 progress per waypoint'
+            '3': 'Formidable: 1 progress per waypoint'
+            '4': 'Extreme: 2 ticks per waypoint'
+            '5': 'Epic: 1 tick per waypoint'
+        vinculo:
+          name: Are you setting off from a community you share a bond with?
+          choices:
+            no: No
+            si: Yes (+1)
+        opcion:
+          name: You reach a waypoint
+          choices:
+            recursos: 'You make good use of your resources: mark progress'
+            velocidad: 'You move at speed: mark progress and +1 momentum, but -1 supply'
+      do:
+        waypoint:
+          say: You reach a waypoint (envision it, or Ask the Oracle).
+    journey-progress:
+      name: Journey progress
+    reach-destination:
+      name: Reach Your Destination
+      description: "Progress move: when your journey comes to an end, its filled boxes against the two challenge dice (momentum doesn't count). Strong hit: the situation favors you (+1 on your next move, or +1 momentum). Weak hit: you arrive, but face a hazard or complication. Miss: you have gone astray; if you go on, clear all but one filled progress and raise its rank by one."
+      params:
+        opcion:
+          name: The situation at your destination favors you
+          choices:
+            mas: +1 on your next move (not a progress move)
+            impulso: +1 momentum
+        sigue:
+          name: You have gone hopelessly astray, your objective is lost, or you were misled about your destination
+          choices:
+            sigue: 'The journey goes on: clear all but one filled progress, and raise its rank by one'
+            acaba: The journey ends here
+      do:
+        trouble:
+          say: You arrive, but face an unforeseen hazard or complication (Ask the Oracle if you don't know what).
+    swear-vow:
+      name: Swear an Iron Vow
+      description: 'When you swear upon iron to complete a quest: write it and give it a rank, and roll +heart (+1 to someone you share a bond with). Strong hit: +2 momentum. Weak hit: +1 momentum. Miss: an obstacle; -2 momentum, or give up.'
+      params:
+        rango:
+          name: What rank is the quest?
+          choices:
+            '1': 'Troublesome: 3 progress per milestone'
+            '2': 'Dangerous: 2 progress per milestone'
+            '3': 'Formidable: 1 progress per milestone'
+            '4': 'Extreme: 2 ticks per milestone'
+            '5': 'Epic: 1 tick per milestone'
+        vinculo:
+          name: Do you swear it to someone you share a bond with?
+          choices:
+            no: No
+            si: Yes (+1)
+        fallo:
+          name: You face a significant obstacle before you can begin
+          choices:
+            seguir: 'You press on: -2 momentum, and do what you must to overcome it'
+            rendirse: 'You give up: Forsake Your Vow'
+      do:
+        write:
+          say: 'Write your vow: name it on its card, under Vows.'
+        strong:
+          say: You are emboldened and it is clear what you must do next (Ask the Oracle if you don't know).
+        weak:
+          say: 'You are determined but begin your quest with more questions than answers: envision what you do to find a path forward.'
+    reach-milestone:
+      name: Reach a Milestone
+      description: 'When you make significant progress in your quest (overcoming a critical obstacle, completing a perilous journey, solving a complex mystery, defeating a powerful threat, gaining vital support, or acquiring a crucial item): mark progress per its rank.'
+      params:
+        voto:
+          name: On which vow?
+    mark-progress:
+      name: Mark progress
+      params:
+        voto:
+          name: Vow
+        veces:
+          name: Times
+    fulfill-vow:
+      name: Fulfill Your Vow
+      description: "Progress move: when you believe you have fulfilled your quest, its filled boxes against the two challenge dice (momentum doesn't count). Strong hit: fulfilled, experience per its rank. Weak hit: there is more to be done; one less experience. Miss: you recommit, or give up."
+      params:
+        voto:
+          name: Which vow?
+        fallo:
+          name: Your quest is undone
+          choices:
+            recomprometerse: 'You recommit: clear all but one filled progress, and raise its rank by one (if not epic)'
+            rendirse: 'You give up: Forsake Your Vow'
+      do:
+        done:
+          say: Your quest is complete.
+        more:
+          say: There is more to be done, or you realize the truth of your quest (Ask the Oracle if you don't know what). You may Swear an Iron Vow to set things right, with +1.
+    forsake-vow:
+      name: Forsake Your Vow
+      description: 'When you renounce your quest, betray your promise, or the goal is lost to you: clear the vow and Endure Stress as much as its rank (troublesome 1 … epic 5).'
+      params:
+        voto:
+          name: Which vow do you forsake?
+    lose-progress:
+      name: Lose progress
+      description: 'Something undermines your progress on a quest: clear, for each time, what its rank marks (troublesome 3 boxes … epic 1 tick).'
+      params:
+        voto:
+          name: On which vow?
+        veces:
+          name: How many times?
+    advance:
+      name: Advance
+      description: 'When you focus on your skills, receive training, find inspiration, earn a reward, or gain a companion: 3 experience for a new asset, or 2 for another ability of one of your assets (1 less if one of your assets says so).'
+      params:
+        que:
+          name: What do you take?
+          choices:
+            nueva: A new asset (3 experience)
+            mejora: Another ability of one of your assets (2 experience)
+        baza:
+          name: Which asset?
+        capacidad:
+          name: Which ability?
+    asset-move:
+      name: An asset's move
+      description: "The move of one of your assets: a ritual, or Alchemist's, Pretender's, Dancer III, Fletcher III or Sunderer III. Its card says what it gives; on a miss, a ritual goes wrong (the mystic backlash), and anything else is Pay the Price."
+      params:
+        cual:
+          name: Which move?
+        vinculo:
+          name: Do you share a bond with the spirit, or with someone there?
+          choices:
+            no: No
+            si: Yes (+1)
+        sacrificio:
+          name: The flames are hungry
+          choices:
+            sangre: 'Your blood: Endure Harm (2)'
+            algo: 'Something precious: Endure Stress (2)'
+            provisiones: 'Provisions: -2 supply'
+        danza:
+          name: You take
+          choices:
+            impulso: +1 momentum
+            espiritu: +1 spirit
+      do:
+        astray:
+          say: 'The shadows try to lead you astray: first Face Danger to find the way.'
+        done:
+          say: "You succeed: your asset's card says what it gives."
+        backlash:
+          say: 'The ritual goes wrong: the mystic backlash.'
+    companion-endure-harm:
+      name: Companion Endure Harm
+      description: "When your companion faces physical damage: -health (at 0, -momentum for the rest), and roll +heart or +its health, whichever is higher. Strong hit: +1 health. Weak hit: at 0 it can't assist you until it has +1. Miss: -1 momentum; at 0, out of action (without help it dies in an hour or two); with a 1 on your action die, it dies."
+      params:
+        acomp:
+          name: Which companion?
+        dano:
+          name: How much harm?
+      do:
+        rallies:
+          say: Your companion rallies.
+        battered:
+          say: "Your companion is battered: it can't assist you until it has at least +1 health."
+        out:
+          say: 'Your companion is out of action: without aid, it dies within an hour or two.'
+    companion-dies:
+      name: Your companion dies
+      description: 'When your companion dies: take 1 experience for each marked ability on its asset, and discard it. If you encounter one like it again in your story, you may take it again at the normal cost.'
+      params:
+        acomp:
+          name: Which companion?
+      do:
+        dies:
+          say: Your companion dies.
+    heal-companion:
+      name: Heal Your Companion
+      description: "When you treat your companion's wounds: +wits. Strong hit: +2 health. Weak hit: the same, but -1 supply or -1 momentum. Miss: Pay the Price."
+      params:
+        acomp:
+          name: Which companion?
+        coste:
+          name: What do you pay?
+          choices:
+            suministros: -1 supply
+            impulso: -1 momentum
+    pay-the-price:
+      name: Pay the Price
+      description: 'When you suffer the outcome of a move: the most obvious, the Oracle between two, or the table; then its cost (-health, -spirit, -supply or -momentum; if in doubt, -2).'
+      params:
+        como:
+          name: How do you know what happens?
+          choices:
+            tabla: Roll on the table
+            obvio: The most obvious thing that could happen
+            oraculo: Envision two; Ask the Oracle whether the likely one happens
+        coste:
+          name: What does it cost you?
+          choices:
+            dano: 'A physical hardship or injury: Endure Harm'
+            estres: 'Discouragement or fear: Endure Stress'
+            suministros: 'You lose equipment or resources: -supply'
+            impulso: 'You lose precious time or are put at a disadvantage: -momentum'
+            nada: Only what the story tells
+        cuanto:
+          name: How much?
+          description: If in doubt, 2.
+      do:
+        obvious:
+          say: Make the most obvious negative outcome happen.
+        oracle:
+          say: 'Envision two negative outcomes, one likely, and Ask the Oracle: if yes, that one happens; if not, the other.'
+    ask-the-oracle:
+      name: Ask the Oracle
+      description: 'When you seek to resolve questions, discover details, or trigger twists: choose the odds of a yes and roll (a match, an extreme result or a twist).'
+      params:
+        odds:
+          name: How likely is a yes?
+          choices:
+            fifty-fifty: 50/50
+            almost-certain: Almost certain
+            likely: Likely
+            unlikely: Unlikely
+            small-chance: Small chance
+pay-the-price:
+  name: Pay the Price
+  entries:
+    worse: Roll again and apply that result but make it worse. If you roll this result yet again, think of something dreadful that changes the course of your quest (Ask the Oracle if unsure) and make it happen.
+    trust: A person or community you trusted loses faith in you, or acts against you.
+    exposed: A person or community you care about is exposed to danger.
+    separated: You are separated from something or someone.
+    unintended: Your action has an unintended effect.
+    lost: Something of value is lost or destroyed.
+    worsens: The current situation worsens.
+    new-danger: A new danger or foe is revealed.
+    delay: It causes a delay or puts you at a disadvantage.
+    harmful: It is harmful.
+    stressful: It is stressful.
+    surprise: A surprising development complicates your quest.
+    wasteful: It wastes resources.
+    against: It forces you to act against your best intentions.
+    ally: A friend, companion, or ally is put in harm's way (or you are, if alone).
+    twice: 'Roll twice more on this table: both results occur. If they are the same result, make it worse.'
+endure-harm:
+  name: Endure Harm
+  entries:
+    mortal: 'The harm is mortal: Face Death.'
+    dying: 'You are dying: you need to Heal within an hour or two, or Face Death.'
+    unconscious: You are unconscious and out of action. If left alone, you come back to your senses in an hour or two; vulnerable to a foe not inclined to show mercy, Face Death.
+    reeling: You are reeling and fighting to stay conscious. If you engage in any vigorous activity (such as running or fighting) before taking a breather for a few minutes, roll on this table again.
+    standing: You are still standing.
+endure-stress:
+  name: Endure Stress
+  entries:
+    overwhelmed: 'You are overwhelmed: Face Desolation.'
+    give-up: 'You give up: Forsake Your Vow (if possible, one relevant to your current crisis).'
+    give-in: You give in to a fear or compulsion, and act against your better instincts.
+    persevere: You persevere.

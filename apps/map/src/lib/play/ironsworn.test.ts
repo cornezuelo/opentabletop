@@ -10,12 +10,7 @@ import { parseMapFile } from '../io/otd'
 import { clickHex, partyLocation, sessionOf, setMode } from './play'
 import { rollContext } from './oracle'
 
-/** Personal-use packs here: only on machines with packs-private/. */
-const here =
-  bundledPacks.some((p) => p.personal && p.root === 'ironsworn') &&
-  bundledPacks.some((p) => p.personal && p.root === 'ironsworn-world')
-
-describe.skipIf(!here)('Ironsworn: the Ironlands map', () => {
+describe('Ironsworn: the Ironlands map', () => {
   const example = () => exampleMaps().find((m) => m.id === 'ironlands1')!
 
   it('comes with Ironsworn: its nine regions, played with its rules', () => {

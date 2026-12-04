@@ -1,0 +1,10 @@
+# English overlay for vows.yaml, from the rulebook (CC BY 4.0).
+items/votos:
+  name: Vows
+  description: 'Iron vows: quests you swore to fulfill. Each with its rank and progress track; its name is what you swear.'
+  items:
+    voto:
+      {
+        name: Iron vow,
+        description: 'A quest you swore to fulfill. Write what you swear as its name.',
+      }

@@ -1,0 +1,333 @@
+# Ironsworn's character (SRD, chapter 2, CC BY 4.0): five stats, health, spirit, momentum with
+# its max and reset, which debilities lower, experience and bonds. Supply is the party's (its
+# sheet, below): everyone travelling together shares it.
+kind: sheet
+id: ironsworn
+name: Juramentado
+description: |-
+  Un personaje de Ironsworn: sus cinco estadísticas, su salud, su espíritu y su impulso, sus debilidades, su experiencia y sus vínculos.
+# "To begin, assign these bonuses to your five stats in any order: 3, 2, 2, 1, 1" (p. 35).
+build:
+  array: [3, 2, 2, 1, 1]
+  values: [filo, corazon, hierro, sombra, ingenio]
+  description: Para empezar, reparte 3, 2, 2, 1, 1 entre tus cinco estadísticas, en el orden que quieras.
+main: salud
+groups:
+  stats: { name: Estadísticas }
+  estado: { name: Estado }
+  impulso: { name: Impulso }
+  progreso: { name: Progreso }
+values:
+  filo:
+    {
+      name: Filo,
+      description: 'Rapidez, agilidad y destreza en el combate a distancia.',
+      default: 1,
+      min: 1,
+      max: 3,
+      display: pips,
+      group: stats,
+    }
+  corazon:
+    {
+      name: Corazón,
+      description: 'Valor, voluntad, empatía, sociabilidad y lealtad.',
+      default: 1,
+      min: 1,
+      max: 3,
+      display: pips,
+      group: stats,
+    }
+  hierro:
+    {
+      name: Hierro,
+      description: 'Fuerza física, resistencia, agresividad y destreza en el combate cuerpo a cuerpo.',
+      default: 1,
+      min: 1,
+      max: 3,
+      display: pips,
+      group: stats,
+    }
+  sombra:
+    {
+      name: Sombra,
+      description: 'Sigilo, engaño y astucia.',
+      default: 1,
+      min: 1,
+      max: 3,
+      display: pips,
+      group: stats,
+    }
+  ingenio:
+    {
+      name: Ingenio,
+      description: 'Pericia, conocimiento y observación.',
+      default: 1,
+      min: 1,
+      max: 3,
+      display: pips,
+      group: stats,
+    }
+  salud:
+    name: Salud
+    description: 'Tu estado físico y tu aguante, de 0 a +5. La baja Resistir Daño; herido, no puede subir. A 0, un fallo al Resistir Daño te pone en riesgo de sufrir una debilidad o de morir.'
+    default: 5
+    min: 0
+    max: 5
+    display: pips
+    tones: { 0: danger, 2: warning, 4: good }
+    group: estado
+  espiritu:
+    name: Espíritu
+    description: 'Tu estado mental, de 0 a +5. Lo baja Resistir Estrés; en estado de choque, no puede subir. A 0, un fallo al Resistir Estrés te pone en riesgo de sufrir una debilidad o de caer en la desolación.'
+    default: 5
+    min: 0
+    max: 5
+    display: pips
+    tones: { 0: danger, 2: warning, 4: good }
+    group: estado
+  # Momentum, between -6 and its max: +10 less one for each debility marked (each one's `adds` to
+  # the max, which bounds it); its reset, +2, +1 with one debility and 0 with more.
+  impulso:
+    name: Impulso
+    description: 'Cómo te va en tus misiones, de -6 a tu impulso máximo. Para empezar, +2. Puedes quemarlo para cambiar tu acción por él; luego vuelve a tu reinicio.'
+    default: 2
+    min: -6
+    max: '{{self.values.impulso-max}}'
+    tones: { -6: danger, 0: warning, 1: good }
+    group: impulso
+  impulso-max:
+    name: Impulso máximo
+    description: '+10, menos uno por cada debilidad marcada.'
+    default: 10
+    min: 0
+    max: 10
+    group: impulso
+  reinicio:
+    name: Reinicio del impulso
+    description: 'A lo que vuelve el impulso al quemarlo: +2; +1 con una debilidad marcada, 0 con más de una.'
+    default: 2
+    min: 0
+    max: 2
+    group: impulso
+  # The harm you inflict with Strike or Clash (p. 86): 2 with a deadly weapon (sword, axe, spear,
+  # bow), 1 unarmed or with a simple or improvised one (shield, stick, club, stones).
+  dano:
+    name: Tu daño
+    description: '2 con un arma mortal (espada, hacha, lanza, arco); 1 desarmado o con un arma simple o improvisada (escudo, palo, garrote, piedras).'
+    default: 2
+    min: 1
+    max: 2
+    display: levels
+    levels:
+      - { id: simple, name: 'Simple o desarmado (1)' }
+      - { id: mortal, name: 'Arma mortal (2)' }
+    group: stats
+  # +1 to your next move (Secure an Advantage: taking control), spent as you roll.
+  mas:
+    name: Bonificación a tu próxima tirada
+    description: 'Lo que suma a tu próxima tirada de acción (Asegurar una Ventaja: tomar el control); se gasta al tirar.'
+    default: 0
+    min: 0
+    group: impulso
+  # Make Camp: prepare; +1 to the next Undertake a Journey.
+  preparado:
+    name: Preparado para el viaje
+    description: '+1 al Emprender un Viaje al levantar el campamento (Acampar: prepararse).'
+    default: 0
+    min: 0
+    max: 1
+    group: impulso
+  experiencia:
+    name: Experiencia
+    description: 'La que se gana al Cumplir un Juramento y se gasta al Mejorar en bazas nuevas o mejoras. Treinta como mucho.'
+    default: 0
+    min: 0
+    max: 30
+    display: boxes
+    group: progreso
+  # The bonds' progress track (p. 37): ten boxes of four ticks, a tick for each bond forged; up
+  # to three from your background as you start.
+  vinculos:
+    name: Vínculos
+    description: 'Una raya por cada vínculo forjado (Forjar un Vínculo); al Escribir tu Epílogo, las casillas llenas son tu progreso. Para empezar, hasta tres rayas de vínculos de trasfondo.'
+    default: 0
+    min: 0
+    max: 40
+    display: ticks
+    group: progreso
+# The debilities (pp. 36-38): each takes one off max momentum and the reset (which doesn't go
+# below 0). Wounded, shaken and unprepared keep their track from rising (the moves look at
+# them); banes are for ever; burdens are cleared by fulfilling their quest.
+# Vows are cards (vows.yaml): their rank, Troublesome to Epic, and their progress track, ten
+# boxes of four ticks. They weigh nothing and aren't carried.
+items:
+  fields:
+    # No default value: each catalogue says which fields its items have (vows, rank and progress;
+    # companions, their health; some assets, their track).
+    rango:
+      name: Rango
+      min: 1
+      max: 5
+      display: levels
+      levels:
+        - { id: problematico, name: Problemático }
+        - { id: peligroso, name: Peligroso }
+        - { id: formidable, name: Formidable }
+        - { id: extremo, name: Extremo }
+        - { id: epico, name: Épico }
+    progreso: { name: Progreso, min: 0, max: 40, display: ticks }
+    salud:
+      {
+        name: Salud del acompañante,
+        description: 'La de un acompañante, de 0 a la que dice su carta. A 0 no puede ayudarte.',
+        min: 0,
+        max: 5,
+        display: pips,
+        tones: { 0: danger, 2: warning, 4: good },
+      }
+    marcador:
+      {
+        name: Marcador,
+        description: 'El de una baza que lleva la cuenta de algo: la fuerza de tu partida de guerra, tu riqueza, tu esencia, tu luz, la salud de tu simulacro.',
+        min: 0,
+        max: 6,
+        display: pips,
+      }
+  places:
+    votos:
+      {
+        name: Juramentos,
+        tags: [votos],
+        carried: false,
+        display: cards,
+        takes: { item.tags: voto },
+      }
+    # The assets (assets.yaml): each a card with its first ability, and each further ability
+    # bought another card beside it.
+    bazas:
+      {
+        name: Bazas,
+        tags: [bazas],
+        carried: false,
+        display: cards,
+        takes: { item.tags: [baza, capacidad] },
+      }
+  # Three assets as it's made (p. 41), of those that don't need something that hasn't happened yet.
+  choose:
+    bazas:
+      name: Tus tres bazas
+      description: 'Elige tres bazas: compañeros, sendas, talentos de combate o rituales, como te imagines a tu personaje.'
+      from: items.bazas
+      where: { item.tags: baza, not: { item.tags: requisito } }
+      count: 3
+      default: [sabueso, guia, arquero]
+conditions:
+  herido:
+    {
+      name: Herido,
+      description: 'Condición. Muy malherido: necesitas tratamiento para recuperarte. No puedes subir tu salud.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  choque:
+    {
+      name: Estado de choque,
+      description: 'Condición. Desesperado o angustiado: necesitas consuelo para recuperarte. No puedes subir tu espíritu.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  desprovisto:
+    {
+      name: Desprovisto,
+      description: 'Condición. Sin suministros, junto a tus aliados. No podéis subir los suministros.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  sobrecargado:
+    {
+      name: Sobrecargado,
+      description: 'Condición. Llevas un peso excesivo o incómodo; se quita al aligerar la carga.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  mutilado:
+    {
+      name: Mutilado,
+      description: 'Perdición, para siempre. Una herida que te da problemas físicos continuos, o cicatrices horribles.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  corrompido:
+    {
+      name: Corrompido,
+      description: 'Perdición, para siempre. Cicatrices emocionales: estás en el umbral de perderte en la oscuridad.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  maldito:
+    {
+      name: Maldito,
+      description: 'Carga. Volviste de Enfrentarte a la Muerte con una misión atada al alma; se quita al cumplirla.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  # In combat: who is in control (Enter the Fray, Strike, Clash), and Turn the Tide, once a
+  # fight. Cleared as it ends (rules.yaml).
+  iniciativa:
+    {
+      name: Con la iniciativa,
+      description: 'Tienes el control de la pelea: Atacar; sin ella, Contraatacar.',
+    }
+  revertido:
+    { name: Situación revertida, description: 'Ya has usado Revertir la Situación en esta pelea.' }
+  # The end of their story: not debilities.
+  muerto: { name: Muerto, description: 'Ha muerto: su historia termina.' }
+  perdido:
+    { name: Perdido, description: 'Sucumbió a la desesperación o al horror: su historia termina.' }
+  atormentado:
+    {
+      name: Atormentado,
+      description: 'Carga. Al Enfrentarte a la Desolación emprendiste una misión para evitar un futuro terrible; se quita al cumplirla.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+# Bonds with people and communities (Forge a Bond): the sheet's relations with anything (a
+# character, a place, a region, a note); the map draws them as threads.
+relations:
+  vinculo:
+    {
+      name: Vínculo,
+      description: 'Una persona o comunidad con la que compartes un vínculo: +1 al Reunir Información, Forzar, Realizar una Estancia… con ella.',
+    }
+---
+# The party's supply (p. 35): those travelling together share the same value; when one raises
+# or lowers it, it changes for all.
+kind: sheet
+id: grupo
+name: Grupo
+description: 'Lo que comparten los que viajan juntos: sus suministros.'
+values:
+  suministros:
+    name: Suministros
+    description: 'Lo preparados que estáis (provisiones, munición, equipo), de 0 a +5, compartido por todos. Lo baja Emprender un Viaje; lo sube Reabastecerse. A 0, Sin Suministros. Para empezar, +5.'
+    default: 5
+    min: 0
+    max: 5
+    display: pips
+    tones: { 0: danger, 2: warning, 4: good }
+  # The journey under way (Undertake a Journey): its rank, and its progress track, shared by all
+  # who travel together. 0, none.
+  rango-viaje:
+    name: Rango del viaje
+    description: 'El del viaje en curso, que dice cuánto progreso marca cada punto de interés; ninguno, sin viaje.'
+    default: 0
+    min: 0
+    max: 5
+    display: levels
+    levels:
+      - { id: ninguno, name: Sin viaje }
+      - { id: problematico, name: Problemático }
+      - { id: peligroso, name: Peligroso }
+      - { id: formidable, name: Formidable }
+      - { id: extremo, name: Extremo }
+      - { id: epico, name: Épico }
+  viaje:
+    name: Progreso del viaje
+    description: 'El marcador de progreso del viaje en curso: diez casillas de cuatro rayas. Al llegar, Alcanzar tu Destino tira sus casillas llenas.'
+    default: 0
+    min: 0
+    max: 40
+    display: ticks

@@ -93,6 +93,30 @@ cards:
     ])
   })
 
+  it("asks for what a table's own conditions read, though its entries pass it on", () => {
+    const { registry: outcome } = loadPacks([
+      files[0]!,
+      {
+        path: 'p/o.yaml',
+        content: `kind: table
+id: outcome
+entries:
+  - { when: { action: { gt: '{{challenge}}' } }, result: Hit, set: { action: '{{action}}', how: hit } }
+  - { result: Miss, set: { action: '{{action}}', how: miss }, table: table.after }
+---
+kind: table
+id: after
+entries:
+  - { when: { how: miss }, result: Ouch }
+`,
+      },
+    ])
+    expect(contextVariables(outcome, 'p/outcome')).toEqual([
+      { name: 'action', suggestions: [] },
+      { name: 'challenge', suggestions: [] },
+    ])
+  })
+
   it('a name with a part in brackets, typed whole, gives that part a stand-in', () => {
     const typed = parseContext({ 'acting.items[params.piece].wear': '6' })
     expect(resolvePath(typed, 'acting.items[params.piece].wear')).toBe(6)

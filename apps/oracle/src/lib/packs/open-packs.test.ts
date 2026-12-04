@@ -63,10 +63,17 @@ describe('bundled open packs', () => {
           .filter((v) => v.needed)
           .map((v) => [v.name, '6']),
       )
-      const outcome =
+      const roll = (context: Record<string, string>) =>
         def.kind === 'deck'
           ? engine.draw(def.id, undefined, {}, { locale: 'es' })
-          : engine.resolve(def.id, parseContext(needed), undefined, { locale: 'es' })
+          : engine.resolve(def.id, parseContext(context), undefined, { locale: 'es' })
+      let outcome = roll(needed)
+      // A table that only its conditions decide (a roll's outcome, given its dice: Ironsworn's
+      // action-outcome) says nothing without them: every value it asks for given, as a 6.
+      if (!outcome.resolution.text)
+        outcome = roll(
+          Object.fromEntries(contextVariables(registry, def.id).map((v) => [v.name, '6'])),
+        )
       expect(outcome.resolution.text, def.id).toBeTruthy()
     }
   })

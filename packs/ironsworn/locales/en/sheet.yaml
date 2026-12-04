@@ -1,0 +1,177 @@
+# English overlay for sheet.yaml, from the rulebook (CC BY 4.0).
+sheet/ironsworn:
+  name: Ironsworn
+  description: 'An Ironsworn character: their five stats, health, spirit and momentum, their debilities, experience and bonds.'
+  build:
+    description: To start, arrange 3, 2, 2, 1, 1 across your five stats in any order.
+  groups:
+    stats: { name: Stats }
+    estado: { name: Status }
+    impulso: { name: Momentum }
+    progreso: { name: Progress }
+  values:
+    filo: { name: Edge, description: 'Quickness, agility, and prowess in ranged combat.' }
+    corazon: { name: Heart, description: 'Courage, willpower, empathy, sociability, and loyalty.' }
+    hierro:
+      {
+        name: Iron,
+        description: 'Physical strength, endurance, aggressiveness, and prowess in close combat.',
+      }
+    sombra: { name: Shadow, description: 'Sneakiness, deceptiveness, and cunning.' }
+    ingenio: { name: Wits, description: 'Expertise, knowledge, and observation.' }
+    salud:
+      {
+        name: Health,
+        description: "Your physical condition and stamina, from 0 to +5. Endure Harm lowers it; wounded, it can't rise. At 0, a miss on Endure Harm puts you at risk of a debility or death.",
+      }
+    espiritu:
+      {
+        name: Spirit,
+        description: "Your mental state, from 0 to +5. Endure Stress lowers it; shaken, it can't rise. At 0, a miss on Endure Stress puts you at risk of a debility or desolation.",
+      }
+    impulso:
+      {
+        name: Momentum,
+        description: 'How you are faring in your quests, from -6 to your max momentum. To start, +2. Burn it to replace your action score; then it resets.',
+      }
+    impulso-max: { name: Max momentum, description: '+10, less one for every marked debility.' }
+    reinicio:
+      {
+        name: Momentum reset,
+        description: 'Where momentum goes back to when burnt: +2; +1 with one debility marked, 0 with more than one.',
+      }
+    dano:
+      {
+        name: Your harm,
+        description: '2 with a deadly weapon (sword, axe, spear, bow); 1 unarmed or with a simple or improvised weapon (shield, stick, club, rocks).',
+        levels: { simple: 'Simple or unarmed (1)', mortal: 'Deadly weapon (2)' },
+      }
+    mas:
+      {
+        name: Bonus to your next roll,
+        description: 'What adds to your next action roll (Secure an Advantage: take action); spent as you roll.',
+      }
+    preparado:
+      {
+        name: Ready for the journey,
+        description: '+1 to Undertake a Journey as you break camp (Make Camp: prepare).',
+      }
+    experiencia:
+      {
+        name: Experience,
+        description: 'Earned as you Fulfill Your Vow and spent as you Advance on new assets or upgrades. Thirty at most.',
+      }
+    vinculos:
+      {
+        name: Bonds,
+        description: 'A tick for every bond forged (Forge a Bond); when you Write Your Epilogue, the filled boxes are your progress. To start, up to three ticks of background bonds.',
+      }
+  items:
+    fields:
+      rango:
+        name: Rank
+        levels:
+          {
+            problematico: Troublesome,
+            peligroso: Dangerous,
+            formidable: Formidable,
+            extremo: Extreme,
+            epico: Epic,
+          }
+      progreso: { name: Progress }
+      salud:
+        {
+          name: Companion health,
+          description: "A companion's, from 0 to what its card says. At 0 it can't aid you.",
+        }
+      marcador:
+        {
+          name: Track,
+          description: "An asset's that keeps count of something: your warband's strength, your wealth, your essence, your light, your simulacrum's health.",
+        }
+    places:
+      votos: { name: Vows }
+      bazas: { name: Assets }
+    choose:
+      bazas:
+        {
+          name: Your three assets,
+          description: 'Choose three assets: companions, paths, combat talents or rituals, as you envision your character.',
+        }
+  conditions:
+    herido:
+      {
+        name: Wounded,
+        description: "Condition. Severely injured: you need treatment to recover. You can't increase health.",
+      }
+    choque:
+      {
+        name: Shaken,
+        description: "Condition. Despairing or distraught: you need comfort to recover. You can't increase spirit.",
+      }
+    desprovisto:
+      {
+        name: Unprepared,
+        description: "Condition. Out of supply, with your allies. You can't increase supply.",
+      }
+    sobrecargado:
+      {
+        name: Encumbered,
+        description: 'Condition. Carrying excessive or cumbersome weight; cleared as you lighten your load.',
+      }
+    mutilado:
+      {
+        name: Maimed,
+        description: 'Bane, permanent. A wound with ongoing physical challenges, or horrific scars.',
+      }
+    corrompido:
+      {
+        name: Corrupted,
+        description: 'Bane, permanent. Emotionally scarred: at the threshold of losing yourself to darkness.',
+      }
+    maldito:
+      {
+        name: Cursed,
+        description: 'Burden. You returned from Face Death with a soul-bound quest; cleared by completing it.',
+      }
+    iniciativa: { name: In control, description: 'You have initiative: Strike; without it, Clash.' }
+    revertido: { name: Tide turned, description: 'You have already turned the tide in this fight.' }
+    muerto: { name: Dead, description: 'Dead: their story ends.' }
+    perdido: { name: Lost, description: 'Succumbed to despair or horror: their story ends.' }
+    atormentado:
+      {
+        name: Tormented,
+        description: 'Burden. You Faced Desolation and undertook a quest to prevent a dire future; cleared by completing it.',
+      }
+  relations:
+    vinculo:
+      {
+        name: Bond,
+        description: 'A person or community you share a bond with: +1 to Gather Information, Compel, Sojourn… with them.',
+      }
+sheet/grupo:
+  name: Party
+  description: 'What those who travel together share: their supply.'
+  values:
+    suministros:
+      {
+        name: Supply,
+        description: 'Your preparedness (provisions, ammo, gear), from 0 to +5, shared by all. Undertake a Journey lowers it; Resupply raises it. At 0, Out of Supply. To start, +5.',
+      }
+    rango-viaje:
+      name: Journey rank
+      description: "The current journey's, which says how much progress each waypoint marks; none, no journey."
+      levels:
+        {
+          ninguno: No journey,
+          problematico: Troublesome,
+          peligroso: Dangerous,
+          formidable: Formidable,
+          extremo: Extreme,
+          epico: Epic,
+        }
+    viaje:
+      {
+        name: Journey progress,
+        description: "The current journey's progress track: ten boxes of four ticks. On arrival, Reach Your Destination rolls its filled boxes.",
+      }

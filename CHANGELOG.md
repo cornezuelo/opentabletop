@@ -10,10 +10,12 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Packs
 
+- **Ironsworn**, bundled: Shawn Tomkin's game as a whole system (the character, every move, vows, journeys, bonds, fights without turns, the 78 assets), its oracles and an example map of the Ironlands, in Spanish and English (CC BY 4.0); and **Ironsworn — Your world**, the rulebook's truths and regions' impressions (CC BY-NC-SA 4.0), a pack of its own. See the manual's _Bundled packs_ → _Ironsworn_.
 - **The Grey Marches**: the map of the Hollow Hills found in a hoard is now kept as gear; scouting by the lie of the land with it, the d6 is rolled twice and the lower kept (_Well equipped_).
 
 ### Fixes
 
+- **Oracle**: **Context** asks for the values a table reads in its conditions' values (`gt: '{{challenge}}'`) and in worked-out values (`{{floor(…)}}`), and for those its own conditions read though an entry passes them on with `set:`; such a table rolled by hand said nothing.
 - **Trips**: a choice listed from a catalogue reads the action's parameters in its `where:` when it's asked; they were missing then, so it could list nothing.
 
 ## [0.94.0] - 2026-12-04

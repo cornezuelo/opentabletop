@@ -1,0 +1,436 @@
+# The rulebook's other oracles in English, as the rulebook has them (CC BY 4.0).
+region:
+  name: Region
+  description: The region of the Ironlands something is in.
+  entries:
+    r1: Barrier Islands
+    r13: Ragged Coast
+    r25: Deep Wilds
+    r35: Flooded Lands
+    r47: Havens
+    r61: Hinterlands
+    r73: Tempest Hills
+    r85: Veiled Mountains
+    r95: Shattered Wastes
+    r100: Elsewhere
+location:
+  name: Location
+  description: 'An inland location: where something happens or where a journey leads.'
+  entries:
+    r1: Hideout
+    r2: Ruin
+    r3: Mine
+    r4: Waste
+    r5: Mystical Site
+    r6: Path
+    r7: Outpost
+    r8: Wall
+    r9: Battlefield
+    r10: Hovel
+    r11: Spring
+    r12: Lair
+    r13: Fort
+    r14: Bridge
+    r15: Camp
+    r16: Cairn/Grave
+    r17: Caravan
+    r19: Waterfall
+    r21: Cave
+    r23: Swamp
+    r25: Fen
+    r27: Ravine
+    r29: Road
+    r31: Tree
+    r33: Pond
+    r35: Fields
+    r37: Marsh
+    r39: Steading
+    r41: Rapids
+    r43: Pass
+    r45: Trail
+    r47: Glade
+    r49: Plain
+    r51: Ridge
+    r53: Cliff
+    r55: Grove
+    r57: Village
+    r59: Moor
+    r61: Thicket
+    r63: River Ford
+    r65: Valley
+    r67: Bay/Fjord
+    r69: Foothills
+    r71: Lake
+    r73: River
+    r76: Forest
+    r80: Coast
+    r84: Hill
+    r89: Mountain
+    r94: Woods
+    r100: Anomaly
+coastal:
+  name: Coastal waters location
+  description: A location at sea or along the coast.
+  entries:
+    r1: Fleet
+    r2: Sargassum
+    r3: Flotsam
+    r4: Mystical Site
+    r5: Lair
+    r6: Wreck
+    r11: Harbor
+    r16: Ship
+    r24: Rocks
+    r31: Fjord
+    r39: Estuary
+    r47: Cove
+    r55: Bay
+    r63: Ice
+    r71: Island
+    r86: Open Water
+    r100: Anomaly
+location-descriptor:
+  name: Location descriptor
+  description: What a location is like; combined with **Location** or **Coastal waters location**.
+  entries:
+    r1: High
+    r3: Remote
+    r5: Exposed
+    r7: Small
+    r9: Broken
+    r11: Diverse
+    r13: Rough
+    r15: Dark
+    r17: Shadowy
+    r19: Contested
+    r21: Grim
+    r23: Wild
+    r25: Fertile
+    r27: Blocked
+    r29: Ancient
+    r31: Perilous
+    r33: Hidden
+    r35: Occupied
+    r37: Rich
+    r39: Big
+    r41: Savage
+    r43: Defended
+    r45: Withered
+    r47: Mystical
+    r49: Inaccessible
+    r51: Protected
+    r53: Abandoned
+    r55: Wide
+    r57: Foul
+    r59: Dead
+    r61: Ruined
+    r63: Barren
+    r65: Cold
+    r67: Blighted
+    r69: Low
+    r71: Beautiful
+    r73: Abundant
+    r75: Lush
+    r77: Flooded
+    r79: Empty
+    r81: Strange
+    r83: Corrupted
+    r85: Peaceful
+    r87: Forgotten
+    r89: Expansive
+    r91: Settled
+    r93: Dense
+    r95: Civilized
+    r97: Desolate
+    r99: Isolated
+settlement-trouble:
+  name: Settlement trouble
+  description: The trouble a settlement faces when you arrive.
+  entries:
+    r1: Outsiders rejected
+    r3: Dangerous discovery
+    r5: Dreadful omens
+    r7: Natural disaster
+    r9: Old wounds reopened
+    r11: Important object is lost
+    r13: Someone is captured
+    r15: Mysterious phenomenon
+    r17: Revolt against a leader
+    r19: Vengeful outcast
+    r21: Rival settlement
+    r23: Nature strikes back
+    r25: Someone is missing
+    r27: Production halts
+    r29: Mysterious murders
+    r31: Debt comes due
+    r33: Unjust leadership
+    r35: Disastrous accident
+    r37: In league with the enemy
+    r39: Raiders prey on the weak
+    r41: Cursed past
+    r43: An innocent is accused
+    r45: Corrupted by dark magic
+    r47: Isolated by brutal weather
+    r49: Provisions are scarce
+    r51: Sickness run amok
+    r53: Allies become enemies
+    r55: Attack is imminent
+    r57: Lost caravan
+    r59: Dark secret revealed
+    r61: Urgent expedition
+    r63: A leader falls
+    r65: Families in conflict
+    r67: Incompetent leadership
+    r69: Reckless warmongering
+    r71: Beast on the hunt
+    r73: Betrayed from within
+    r75: Broken truce
+    r77: Wrathful haunt
+    r79: Conflict with firstborn
+    r81: Trade route blocked
+    r83: In the crossfire
+    r85: Stranger causes discord
+    r87: Important event threatened
+    r89: Dangerous tradition
+    r91: Roll twice
+role:
+  name: Character role
+  description: What someone does.
+  entries:
+    r1: Criminal
+    r3: Healer
+    r5: Bandit
+    r7: Guide
+    r10: Performer
+    r13: Miner
+    r16: Mercenary
+    r19: Outcast
+    r22: Vagrant
+    r25: Forester
+    r28: Traveler
+    r31: Mystic
+    r34: Priest
+    r37: Sailor
+    r40: Pilgrim
+    r43: Thief
+    r46: Adventurer
+    r49: Forager
+    r52: Leader
+    r55: Guard
+    r59: Artisan
+    r63: Scout
+    r67: Herder
+    r71: Fisher
+    r75: Warrior
+    r80: Hunter
+    r85: Raider
+    r90: Trader
+    r95: Farmer
+    r100: Unusual role
+goal:
+  name: Character goal
+  description: What someone wants.
+  entries:
+    r1: Obtain an object
+    r4: Make an agreement
+    r7: Build a relationship
+    r10: Undermine a relationship
+    r13: Seek a truth
+    r16: Pay a debt
+    r19: Refute a falsehood
+    r22: Harm a rival
+    r25: Cure an ill
+    r28: Find a person
+    r31: Find a home
+    r34: Seize power
+    r37: Restore a relationship
+    r40: Create an item
+    r43: Travel to a place
+    r46: Secure provisions
+    r49: Rebel against power
+    r52: Collect a debt
+    r55: Protect a secret
+    r58: Spread faith
+    r61: Enrich themselves
+    r64: Protect a person
+    r67: Protect the status quo
+    r70: Advance status
+    r73: Defend a place
+    r76: Avenge a wrong
+    r79: Fulfill a duty
+    r82: Gain knowledge
+    r85: Prove worthiness
+    r88: Find redemption
+    r91: Escape from something
+    r93: Resolve a dispute
+    r96: Roll twice
+descriptor:
+  name: Character descriptor
+  description: What someone is like.
+  entries:
+    r1: Stoic
+    r2: Attractive
+    r3: Passive
+    r4: Aloof
+    r5: Affectionate
+    r6: Generous
+    r7: Smug
+    r8: Armed
+    r9: Clever
+    r10: Brave
+    r11: Ugly
+    r12: Sociable
+    r13: Doomed
+    r14: Connected
+    r15: Bold
+    r16: Jealous
+    r17: Angry
+    r18: Active
+    r19: Suspicious
+    r20: Hostile
+    r21: Hardhearted
+    r22: Successful
+    r23: Talented
+    r24: Experienced
+    r25: Deceitful
+    r26: Ambitious
+    r27: Aggressive
+    r28: Conceited
+    r29: Proud
+    r30: Stern
+    r31: Dependent
+    r32: Wary
+    r33: Strong
+    r34: Insightful
+    r35: Dangerous
+    r36: Quirky
+    r37: Cheery
+    r38: Disfigured
+    r39: Intolerant
+    r40: Skilled
+    r41: Stingy
+    r42: Timid
+    r43: Insensitive
+    r44: Wild
+    r45: Bitter
+    r46: Cunning
+    r47: Remorseful
+    r48: Kind
+    r49: Charming
+    r50: Oblivious
+    r51: Critical
+    r52: Cautious
+    r53: Resourceful
+    r54: Weary
+    r55: Wounded
+    r56: Anxious
+    r57: Powerful
+    r58: Athletic
+    r59: Driven
+    r60: Cruel
+    r61: Quiet
+    r62: Honest
+    r63: Infamous
+    r64: Dying
+    r65: Reclusive
+    r66: Artistic
+    r67: Disabled
+    r68: Confused
+    r69: Manipulative
+    r70: Relaxed
+    r71: Stealthy
+    r72: Confident
+    r73: Weak
+    r74: Friendly
+    r75: Wise
+    r76: Influential
+    r77: Young
+    r78: Adventurous
+    r79: Oppressed
+    r80: Vengeful
+    r81: Cooperative
+    r82: Armored
+    r83: Apathetic
+    r84: Determined
+    r85: Loyal
+    r86: Sick
+    r87: Religious
+    r88: Selfish
+    r89: Old
+    r90: Fervent
+    r91: Violent
+    r92: Agreeable
+    r93: Hot-tempered
+    r94: Stubborn
+    r95: Incompetent
+    r96: Greedy
+    r97: Cowardly
+    r98: Obsessed
+    r99: Careless
+    r100: Ironsworn
+mystic-backlash:
+  name: Mystic backlash
+  description: What goes wrong when a ritual fails, or when a move asks you to pay the price of magic.
+  entries:
+    r1: Your ritual has the opposite affect.
+    r5: You are sapped of strength.
+    r9: Your friend, ally, or companion is adversely affected.
+    r13: You destroy an important object.
+    r17: You inadvertently summon a horror.
+    r21: You collapse, and drift into a troubled sleep.
+    r25: You undergo a physical torment which leaves its mark upon you.
+    r29: You hear ghostly voices whispering of dark portents.
+    r33: You are lost in shadow, and find yourself in another place without memory of how you got there.
+    r37: You alert someone or something to your presence.
+    r41: You are not yourself, and act against a friend, ally, or companion.
+    r45: You affect or damage your surroundings, causing a disturbance or potential harm.
+    r49: You waste resources.
+    r53: You suffer the loss of a sense for several hours.
+    r57: You lose your connection to magic for a day or so, and cannot perform rituals.
+    r61: Your ritual affects the target in an unexpected and problematic way.
+    r65: Your ritual reveals a surprising and troubling truth.
+    r69: You are tempted by dark powers.
+    r73: You see a troubling vision of your future.
+    r77: You can't perform this ritual again until you acquire an important component.
+    r81: You develop a strange fear or compulsion.
+    r85: Your ritual causes creatures to exhibit strange or aggressive behavior.
+    r89: You are tormented by an apparition from your past.
+    r93: You are wracked with sudden sickness.
+    r97: Roll twice more on this table. Both results occur. If they are the same result, make it worse.
+ironlander-names-1:
+  name: Ironlander names (1)
+  description: Names of the people of the Ironlands; there are two tables.
+ironlander-names-2:
+  name: Ironlander names (2)
+  description: Names of the people of the Ironlands; there are two tables.
+elf-names:
+  name: Elf names
+  description: Names of the elves.
+giant-names:
+  name: Giant names
+  description: Names of the giants.
+varou-names:
+  name: Varou names
+  description: Names of the varou.
+troll-names:
+  name: Troll names
+  description: Names of the trolls.
+settlement-prefix:
+  name: 'Quick settlement name: prefix'
+  description: The first part of a settlement name.
+settlement-suffix:
+  name: 'Quick settlement name: suffix'
+  description: The second part of a settlement name.
+ironlander-names:
+  name: Ironlander names
+  description: A name of the people of the Ironlands, from either of the rulebook's two tables.
+quick-settlement-name:
+  name: Quick settlement name
+  description: 'A prefix and a suffix together, as in the rulebook: _Wolf_ and _crag_ make _Wolfcrag_.'
+character:
+  name: A character
+  description: 'Someone you cross paths with: their role, their goal and what they are like, to read together.'
+  template: '{{name.text}}: {{role.text}}, {{descriptor.text}}; wants to {{goal.text}}'
+place:
+  name: A place
+  description: A location with its descriptor and its region, to read together.

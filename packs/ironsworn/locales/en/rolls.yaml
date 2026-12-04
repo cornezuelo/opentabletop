@@ -1,0 +1,27 @@
+# English overlay for rolls.yaml: the rolls in the rulebook's words (Ironsworn, CC BY 4.0).
+action-roll:
+  name: Action roll
+  description: '**1d6 + stat + adds** (10 at most) against **two d10**: beat both, a strong hit; beat one, a weak hit; neither, a miss. Both d10 the same are a match.'
+move-roll:
+  name: A move's roll
+  description: 'The action roll of a move: **1d6 + the stat it asks for + your adds**, 10 at most, against two d10. With negative momentum, if your action die equals it, the die is cancelled.'
+action-outcome:
+  name: Action outcome
+  entries:
+    strong-match: Strong hit, with a match ({{accion}} against {{desafio1}} and {{desafio2}})
+    strong: Strong hit ({{accion}} against {{desafio1}} and {{desafio2}})
+    weak: Weak hit ({{accion}} against {{desafio1}} and {{desafio2}})
+    miss-match: Miss, with a match ({{accion}} against {{desafio1}} and {{desafio2}})
+    miss: Miss ({{accion}} against {{desafio1}} and {{desafio2}})
+progress-roll:
+  name: Progress roll
+  description: "**The filled boxes** of a progress track against **two d10**; momentum doesn't count."
+journey-roll:
+  name: Journey progress roll
+  description: "**The filled boxes** of the party's journey against **two d10**; momentum doesn't count."
+epilogue-roll:
+  name: Bonds progress roll
+  description: "**The filled boxes** of your bonds against **two d10**; momentum doesn't count."
+fight-roll:
+  name: Fight progress roll
+  description: "**The filled boxes** of your progress against a foe, against **two d10**; momentum doesn't count."

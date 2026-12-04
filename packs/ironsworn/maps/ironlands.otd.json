@@ -1,0 +1,3111 @@
+{
+  "parties": [],
+  "factions": [],
+  "clocks": [],
+  "log": [],
+  "otd": "0.2.0",
+  "campaign": {
+    "id": "ironlands",
+    "type": "campaign",
+    "name": "Las Tierras del Hierro",
+    "system": "ironsworn",
+    "ext": {
+      "map": {
+        "created": "2026-12-04T12:00:00.000Z",
+        "modified": "2026-12-04T12:00:00.000Z"
+      }
+    }
+  },
+  "characters": [],
+  "maps": [
+    {
+      "id": "ironlands1",
+      "type": "map",
+      "name": "Las Tierras del Hierro",
+      "grid": {
+        "orientation": "flat",
+        "width": 26,
+        "height": 30,
+        "coordFormat": "CCRR"
+      },
+      "scale": {
+        "cellKm": 20
+      },
+      "terrains": [
+        {
+          "id": "plains",
+          "color": "#a8c070",
+          "glyph": "game:grass"
+        },
+        {
+          "id": "heath",
+          "color": "#8e7d8a",
+          "glyph": "game:flowers"
+        },
+        {
+          "id": "forest",
+          "color": "#4f7a3a",
+          "glyph": "game:pine-tree"
+        },
+        {
+          "id": "dense-forest",
+          "color": "#2f5530",
+          "glyph": "game:forest"
+        },
+        {
+          "id": "taiga",
+          "color": "#3f5f4a",
+          "glyph": "game:pine-tree"
+        },
+        {
+          "id": "swamp",
+          "color": "#5f6e4a",
+          "glyph": "game:reed"
+        },
+        {
+          "id": "marsh",
+          "color": "#738a5c",
+          "glyph": "game:lotus-flower"
+        },
+        {
+          "id": "hills",
+          "color": "#a08a5a",
+          "glyph": "game:hills"
+        },
+        {
+          "id": "mountains",
+          "color": "#7d7468",
+          "glyph": "game:mountains"
+        },
+        {
+          "id": "peaks",
+          "color": "#b9b3ab",
+          "glyph": "game:peaks"
+        },
+        {
+          "id": "tundra",
+          "color": "#b9c3b4",
+          "glyph": "game:snowing"
+        },
+        {
+          "id": "snow",
+          "color": "#e6ecef",
+          "glyph": "game:snowflake-1"
+        },
+        {
+          "id": "glacier",
+          "color": "#cfe4ec",
+          "glyph": "game:iceberg"
+        },
+        {
+          "id": "coast",
+          "color": "#dccb9c",
+          "glyph": "game:seagull"
+        },
+        {
+          "id": "lake",
+          "color": "#5b8fb0",
+          "water": true,
+          "glyph": "game:waves"
+        },
+        {
+          "id": "sea",
+          "color": "#36668a",
+          "water": true,
+          "glyph": "game:wave-crest"
+        },
+        {
+          "id": "deep-sea",
+          "color": "#244a6b",
+          "water": true,
+          "glyph": "game:big-wave"
+        }
+      ],
+      "hexes": {
+        "0,0": {
+          "terrain": "deep-sea"
+        },
+        "0,1": {
+          "terrain": "deep-sea"
+        },
+        "0,2": {
+          "terrain": "deep-sea"
+        },
+        "0,3": {
+          "terrain": "deep-sea"
+        },
+        "0,4": {
+          "terrain": "deep-sea"
+        },
+        "0,5": {
+          "terrain": "deep-sea"
+        },
+        "0,6": {
+          "terrain": "deep-sea"
+        },
+        "0,7": {
+          "terrain": "deep-sea"
+        },
+        "0,8": {
+          "terrain": "deep-sea"
+        },
+        "0,9": {
+          "terrain": "deep-sea"
+        },
+        "0,10": {
+          "terrain": "deep-sea"
+        },
+        "0,11": {
+          "terrain": "deep-sea"
+        },
+        "0,12": {
+          "terrain": "deep-sea"
+        },
+        "0,13": {
+          "terrain": "deep-sea"
+        },
+        "0,14": {
+          "terrain": "deep-sea"
+        },
+        "0,15": {
+          "terrain": "deep-sea"
+        },
+        "0,16": {
+          "terrain": "deep-sea"
+        },
+        "0,17": {
+          "terrain": "deep-sea"
+        },
+        "0,18": {
+          "terrain": "deep-sea"
+        },
+        "0,19": {
+          "terrain": "deep-sea"
+        },
+        "0,20": {
+          "terrain": "deep-sea"
+        },
+        "0,21": {
+          "terrain": "deep-sea"
+        },
+        "0,22": {
+          "terrain": "deep-sea"
+        },
+        "0,23": {
+          "terrain": "deep-sea"
+        },
+        "0,24": {
+          "terrain": "deep-sea"
+        },
+        "0,25": {
+          "terrain": "deep-sea"
+        },
+        "0,26": {
+          "terrain": "deep-sea"
+        },
+        "0,27": {
+          "terrain": "deep-sea"
+        },
+        "0,28": {
+          "terrain": "deep-sea"
+        },
+        "0,29": {
+          "terrain": "deep-sea"
+        },
+        "1,0": {
+          "terrain": "deep-sea"
+        },
+        "1,1": {
+          "terrain": "deep-sea"
+        },
+        "1,2": {
+          "terrain": "deep-sea"
+        },
+        "1,3": {
+          "terrain": "sea"
+        },
+        "1,4": {
+          "terrain": "sea"
+        },
+        "1,5": {
+          "terrain": "deep-sea"
+        },
+        "1,6": {
+          "terrain": "deep-sea"
+        },
+        "1,7": {
+          "terrain": "deep-sea"
+        },
+        "1,8": {
+          "terrain": "deep-sea"
+        },
+        "1,9": {
+          "terrain": "deep-sea"
+        },
+        "1,10": {
+          "terrain": "deep-sea"
+        },
+        "1,11": {
+          "terrain": "deep-sea"
+        },
+        "1,12": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "1,13": {
+          "terrain": "deep-sea"
+        },
+        "1,14": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "1,15": {
+          "terrain": "deep-sea"
+        },
+        "1,16": {
+          "terrain": "deep-sea"
+        },
+        "1,17": {
+          "terrain": "deep-sea"
+        },
+        "1,18": {
+          "terrain": "deep-sea"
+        },
+        "1,19": {
+          "terrain": "deep-sea"
+        },
+        "1,20": {
+          "terrain": "deep-sea"
+        },
+        "1,21": {
+          "terrain": "deep-sea"
+        },
+        "1,22": {
+          "terrain": "deep-sea"
+        },
+        "1,23": {
+          "terrain": "deep-sea"
+        },
+        "1,24": {
+          "terrain": "deep-sea"
+        },
+        "1,25": {
+          "terrain": "deep-sea"
+        },
+        "1,26": {
+          "terrain": "deep-sea"
+        },
+        "1,27": {
+          "terrain": "deep-sea"
+        },
+        "1,28": {
+          "terrain": "deep-sea"
+        },
+        "1,29": {
+          "terrain": "deep-sea"
+        },
+        "2,0": {
+          "terrain": "deep-sea"
+        },
+        "2,1": {
+          "terrain": "deep-sea"
+        },
+        "2,2": {
+          "terrain": "deep-sea"
+        },
+        "2,3": {
+          "terrain": "sea"
+        },
+        "2,4": {
+          "terrain": "sea"
+        },
+        "2,5": {
+          "terrain": "sea"
+        },
+        "2,6": {
+          "terrain": "sea"
+        },
+        "2,7": {
+          "terrain": "sea"
+        },
+        "2,8": {
+          "terrain": "sea"
+        },
+        "2,9": {
+          "terrain": "sea"
+        },
+        "2,10": {
+          "terrain": "sea"
+        },
+        "2,11": {
+          "terrain": "sea"
+        },
+        "2,12": {
+          "terrain": "sea"
+        },
+        "2,13": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "2,14": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "2,15": {
+          "terrain": "sea"
+        },
+        "2,16": {
+          "terrain": "deep-sea"
+        },
+        "2,17": {
+          "terrain": "deep-sea"
+        },
+        "2,18": {
+          "terrain": "tundra",
+          "region": "islasescudo"
+        },
+        "2,19": {
+          "terrain": "deep-sea"
+        },
+        "2,20": {
+          "terrain": "deep-sea"
+        },
+        "2,21": {
+          "terrain": "deep-sea"
+        },
+        "2,22": {
+          "terrain": "deep-sea"
+        },
+        "2,23": {
+          "terrain": "deep-sea"
+        },
+        "2,24": {
+          "terrain": "deep-sea"
+        },
+        "2,25": {
+          "terrain": "deep-sea"
+        },
+        "2,26": {
+          "terrain": "deep-sea"
+        },
+        "2,27": {
+          "terrain": "deep-sea"
+        },
+        "2,28": {
+          "terrain": "deep-sea"
+        },
+        "2,29": {
+          "terrain": "deep-sea"
+        },
+        "3,0": {
+          "terrain": "deep-sea"
+        },
+        "3,1": {
+          "terrain": "deep-sea"
+        },
+        "3,2": {
+          "terrain": "deep-sea"
+        },
+        "3,3": {
+          "terrain": "sea"
+        },
+        "3,4": {
+          "terrain": "sea"
+        },
+        "3,5": {
+          "terrain": "sea"
+        },
+        "3,6": {
+          "terrain": "sea"
+        },
+        "3,7": {
+          "terrain": "sea"
+        },
+        "3,8": {
+          "terrain": "sea"
+        },
+        "3,9": {
+          "terrain": "sea"
+        },
+        "3,10": {
+          "terrain": "sea"
+        },
+        "3,11": {
+          "terrain": "sea"
+        },
+        "3,12": {
+          "terrain": "sea"
+        },
+        "3,13": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "3,14": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "3,15": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "3,16": {
+          "terrain": "sea"
+        },
+        "3,17": {
+          "terrain": "tundra",
+          "region": "islasescudo"
+        },
+        "3,18": {
+          "terrain": "sea"
+        },
+        "3,19": {
+          "terrain": "deep-sea"
+        },
+        "3,20": {
+          "terrain": "deep-sea"
+        },
+        "3,21": {
+          "terrain": "deep-sea"
+        },
+        "3,22": {
+          "terrain": "deep-sea"
+        },
+        "3,23": {
+          "terrain": "deep-sea"
+        },
+        "3,24": {
+          "terrain": "deep-sea"
+        },
+        "3,25": {
+          "terrain": "deep-sea"
+        },
+        "3,26": {
+          "terrain": "deep-sea"
+        },
+        "3,27": {
+          "terrain": "deep-sea"
+        },
+        "3,28": {
+          "terrain": "deep-sea"
+        },
+        "3,29": {
+          "terrain": "deep-sea"
+        },
+        "4,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "4,1": {
+          "terrain": "deep-sea"
+        },
+        "4,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "4,3": {
+          "terrain": "sea"
+        },
+        "4,4": {
+          "terrain": "sea"
+        },
+        "4,5": {
+          "terrain": "sea"
+        },
+        "4,6": {
+          "terrain": "sea"
+        },
+        "4,7": {
+          "terrain": "sea"
+        },
+        "4,8": {
+          "terrain": "sea"
+        },
+        "4,9": {
+          "terrain": "sea"
+        },
+        "4,10": {
+          "terrain": "sea"
+        },
+        "4,11": {
+          "terrain": "sea"
+        },
+        "4,12": {
+          "terrain": "sea"
+        },
+        "4,13": {
+          "terrain": "sea"
+        },
+        "4,14": {
+          "terrain": "sea"
+        },
+        "4,15": {
+          "terrain": "sea"
+        },
+        "4,16": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "4,17": {
+          "terrain": "sea"
+        },
+        "4,18": {
+          "terrain": "sea"
+        },
+        "4,19": {
+          "terrain": "sea"
+        },
+        "4,20": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "4,21": {
+          "terrain": "deep-sea"
+        },
+        "4,22": {
+          "terrain": "deep-sea"
+        },
+        "4,23": {
+          "terrain": "deep-sea"
+        },
+        "4,24": {
+          "terrain": "deep-sea"
+        },
+        "4,25": {
+          "terrain": "deep-sea"
+        },
+        "4,26": {
+          "terrain": "deep-sea"
+        },
+        "4,27": {
+          "terrain": "deep-sea"
+        },
+        "4,28": {
+          "terrain": "deep-sea"
+        },
+        "4,29": {
+          "terrain": "deep-sea"
+        },
+        "5,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "5,1": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "5,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "5,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "5,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "5,5": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "5,6": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "5,7": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "5,8": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "5,9": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "5,10": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "5,11": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "5,12": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "5,13": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "5,14": {
+          "terrain": "coast",
+          "region": "costaquebrada"
+        },
+        "5,15": {
+          "terrain": "hills",
+          "region": "costaquebrada"
+        },
+        "5,16": {
+          "terrain": "sea"
+        },
+        "5,17": {
+          "terrain": "sea"
+        },
+        "5,18": {
+          "terrain": "sea"
+        },
+        "5,19": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "5,20": {
+          "terrain": "sea"
+        },
+        "5,21": {
+          "terrain": "sea"
+        },
+        "5,22": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "5,23": {
+          "terrain": "deep-sea"
+        },
+        "5,24": {
+          "terrain": "deep-sea"
+        },
+        "5,25": {
+          "terrain": "deep-sea"
+        },
+        "5,26": {
+          "terrain": "deep-sea"
+        },
+        "5,27": {
+          "terrain": "deep-sea"
+        },
+        "5,28": {
+          "terrain": "deep-sea"
+        },
+        "5,29": {
+          "terrain": "deep-sea"
+        },
+        "6,0": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "6,1": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "6,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "6,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "6,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "6,5": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "6,6": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "6,7": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "6,8": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "6,9": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "6,10": {
+          "terrain": "mountains",
+          "region": "colinas"
+        },
+        "6,11": {
+          "terrain": "mountains",
+          "region": "colinas"
+        },
+        "6,12": {
+          "terrain": "forest",
+          "region": "interior"
+        },
+        "6,13": {
+          "terrain": "forest",
+          "region": "interior"
+        },
+        "6,14": {
+          "terrain": "hills",
+          "region": "interior"
+        },
+        "6,15": {
+          "terrain": "coast",
+          "region": "costaquebrada"
+        },
+        "6,16": {
+          "terrain": "taiga",
+          "region": "costaquebrada"
+        },
+        "6,17": {
+          "terrain": "taiga",
+          "region": "costaquebrada"
+        },
+        "6,18": {
+          "terrain": "coast",
+          "region": "costaquebrada"
+        },
+        "6,19": {
+          "terrain": "sea"
+        },
+        "6,20": {
+          "terrain": "sea"
+        },
+        "6,21": {
+          "terrain": "tundra",
+          "region": "islasescudo"
+        },
+        "6,22": {
+          "terrain": "sea"
+        },
+        "6,23": {
+          "terrain": "sea"
+        },
+        "6,24": {
+          "terrain": "deep-sea"
+        },
+        "6,25": {
+          "terrain": "deep-sea"
+        },
+        "6,26": {
+          "terrain": "deep-sea"
+        },
+        "6,27": {
+          "terrain": "deep-sea"
+        },
+        "6,28": {
+          "terrain": "deep-sea"
+        },
+        "6,29": {
+          "terrain": "deep-sea"
+        },
+        "7,0": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "7,1": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "7,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "7,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "7,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "7,5": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "7,6": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "7,7": {
+          "terrain": "snow",
+          "region": "montanasvelos"
+        },
+        "7,8": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "7,9": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "7,10": {
+          "terrain": "mountains",
+          "region": "colinas"
+        },
+        "7,11": {
+          "terrain": "forest",
+          "region": "interior"
+        },
+        "7,12": {
+          "terrain": "hills",
+          "region": "interior"
+        },
+        "7,13": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "7,14": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "7,15": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "7,16": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "7,17": {
+          "terrain": "coast",
+          "region": "costaquebrada"
+        },
+        "7,18": {
+          "terrain": "hills",
+          "region": "costaquebrada"
+        },
+        "7,19": {
+          "terrain": "taiga",
+          "region": "costaquebrada"
+        },
+        "7,20": {
+          "terrain": "sea"
+        },
+        "7,21": {
+          "terrain": "sea"
+        },
+        "7,22": {
+          "terrain": "sea"
+        },
+        "7,23": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "7,24": {
+          "terrain": "sea"
+        },
+        "7,25": {
+          "terrain": "deep-sea"
+        },
+        "7,26": {
+          "terrain": "deep-sea"
+        },
+        "7,27": {
+          "terrain": "deep-sea"
+        },
+        "7,28": {
+          "terrain": "deep-sea"
+        },
+        "7,29": {
+          "terrain": "deep-sea"
+        },
+        "8,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "8,1": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "8,2": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "8,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "8,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "8,5": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "8,6": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "8,7": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "8,8": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "8,9": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "8,10": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "8,11": {
+          "terrain": "mountains",
+          "region": "colinas"
+        },
+        "8,12": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "8,13": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "8,14": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "8,15": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "8,16": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "8,17": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "8,18": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "8,19": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "8,20": {
+          "terrain": "coast",
+          "region": "costaquebrada"
+        },
+        "8,21": {
+          "terrain": "coast",
+          "region": "costaquebrada"
+        },
+        "8,22": {
+          "terrain": "taiga",
+          "region": "costaquebrada"
+        },
+        "8,23": {
+          "terrain": "sea"
+        },
+        "8,24": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "8,25": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "8,26": {
+          "terrain": "deep-sea"
+        },
+        "8,27": {
+          "terrain": "deep-sea"
+        },
+        "8,28": {
+          "terrain": "deep-sea"
+        },
+        "8,29": {
+          "terrain": "deep-sea"
+        },
+        "9,0": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "9,1": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "9,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "9,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "9,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "9,5": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "9,6": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "9,7": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "9,8": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "9,9": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "9,10": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "9,11": {
+          "terrain": "mountains",
+          "region": "colinas"
+        },
+        "9,12": {
+          "terrain": "forest",
+          "region": "interior"
+        },
+        "9,13": {
+          "terrain": "forest",
+          "region": "interior"
+        },
+        "9,14": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "9,15": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "9,16": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "9,17": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "9,18": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "9,19": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "9,20": {
+          "terrain": "coast",
+          "region": "costaquebrada"
+        },
+        "9,21": {
+          "terrain": "taiga",
+          "region": "costaquebrada"
+        },
+        "9,22": {
+          "terrain": "coast",
+          "region": "costaquebrada"
+        },
+        "9,23": {
+          "terrain": "hills",
+          "region": "costaquebrada"
+        },
+        "9,24": {
+          "terrain": "sea"
+        },
+        "9,25": {
+          "terrain": "sea"
+        },
+        "9,26": {
+          "terrain": "tundra",
+          "region": "islasescudo"
+        },
+        "9,27": {
+          "terrain": "deep-sea"
+        },
+        "9,28": {
+          "terrain": "deep-sea"
+        },
+        "9,29": {
+          "terrain": "deep-sea"
+        },
+        "10,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "10,1": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "10,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "10,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "10,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "10,5": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "10,6": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "10,7": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "10,8": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "10,9": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "10,10": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "10,11": {
+          "terrain": "mountains",
+          "region": "colinas"
+        },
+        "10,12": {
+          "terrain": "forest",
+          "region": "interior"
+        },
+        "10,13": {
+          "terrain": "forest",
+          "region": "interior"
+        },
+        "10,14": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "10,15": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "10,16": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "10,17": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "10,18": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "10,19": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "10,20": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "10,21": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "10,22": {
+          "terrain": "coast",
+          "region": "costaquebrada"
+        },
+        "10,23": {
+          "terrain": "hills",
+          "region": "costaquebrada"
+        },
+        "10,24": {
+          "terrain": "coast",
+          "region": "costaquebrada"
+        },
+        "10,25": {
+          "terrain": "sea"
+        },
+        "10,26": {
+          "terrain": "sea"
+        },
+        "10,27": {
+          "terrain": "hills",
+          "region": "islasescudo"
+        },
+        "10,28": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "10,29": {
+          "terrain": "deep-sea"
+        },
+        "11,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "11,1": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "11,2": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "11,3": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "11,4": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "11,5": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "11,6": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "11,7": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "11,8": {
+          "terrain": "snow",
+          "region": "montanasvelos"
+        },
+        "11,9": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "11,10": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "11,11": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "11,12": {
+          "terrain": "hills",
+          "region": "interior"
+        },
+        "11,13": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "11,14": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "11,15": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "11,16": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "11,17": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "11,18": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "11,19": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "11,20": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "11,21": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "11,22": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "11,23": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "11,24": {
+          "terrain": "hills",
+          "region": "costaquebrada"
+        },
+        "11,25": {
+          "terrain": "sea"
+        },
+        "11,26": {
+          "terrain": "sea"
+        },
+        "11,27": {
+          "terrain": "tundra",
+          "region": "islasescudo"
+        },
+        "11,28": {
+          "terrain": "heath",
+          "region": "islasescudo"
+        },
+        "11,29": {
+          "terrain": "deep-sea"
+        },
+        "12,0": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "12,1": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "12,2": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "12,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "12,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "12,5": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "12,6": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "12,7": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "12,8": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "12,9": {
+          "terrain": "snow",
+          "region": "montanasvelos"
+        },
+        "12,10": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "12,11": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "12,12": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "12,13": {
+          "terrain": "hills",
+          "region": "interior"
+        },
+        "12,14": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "12,15": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "12,16": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "12,17": {
+          "terrain": "lake",
+          "region": "refugio"
+        },
+        "12,18": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "12,19": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "12,20": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "12,21": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "12,22": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "12,23": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "12,24": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "12,25": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "12,26": {
+          "terrain": "coast",
+          "region": "costaquebrada"
+        },
+        "12,27": {
+          "terrain": "sea"
+        },
+        "12,28": {
+          "terrain": "tundra",
+          "region": "islasescudo"
+        },
+        "12,29": {
+          "terrain": "sea"
+        },
+        "13,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "13,1": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "13,2": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "13,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "13,4": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "13,5": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "13,6": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "13,7": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "13,8": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "13,9": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "13,10": {
+          "terrain": "mountains",
+          "region": "colinas"
+        },
+        "13,11": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "13,12": {
+          "terrain": "forest",
+          "region": "interior"
+        },
+        "13,13": {
+          "terrain": "forest",
+          "region": "interior"
+        },
+        "13,14": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "13,15": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "13,16": {
+          "terrain": "heath",
+          "region": "refugio"
+        },
+        "13,17": {
+          "terrain": "hills",
+          "region": "refugio"
+        },
+        "13,18": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "13,19": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "13,20": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "13,21": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "13,22": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "13,23": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "13,24": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "13,25": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "13,26": {
+          "terrain": "hills",
+          "region": "costaquebrada"
+        },
+        "13,27": {
+          "terrain": "taiga",
+          "region": "costaquebrada"
+        },
+        "13,28": {
+          "terrain": "sea"
+        },
+        "13,29": {
+          "terrain": "sea"
+        },
+        "14,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "14,1": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "14,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "14,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "14,4": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "14,5": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "14,6": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "14,7": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "14,8": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "14,9": {
+          "terrain": "mountains",
+          "region": "colinas"
+        },
+        "14,10": {
+          "terrain": "mountains",
+          "region": "colinas"
+        },
+        "14,11": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "14,12": {
+          "terrain": "forest",
+          "region": "interior"
+        },
+        "14,13": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "14,14": {
+          "terrain": "hills",
+          "region": "interior"
+        },
+        "14,15": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "14,16": {
+          "terrain": "forest",
+          "region": "refugio"
+        },
+        "14,17": {
+          "terrain": "hills",
+          "region": "refugio"
+        },
+        "14,18": {
+          "terrain": "lake",
+          "region": "refugio"
+        },
+        "14,19": {
+          "terrain": "forest",
+          "region": "refugio"
+        },
+        "14,20": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "14,21": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "14,22": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "14,23": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "14,24": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "14,25": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "14,26": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "14,27": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "14,28": {
+          "terrain": "coast",
+          "region": "costaquebrada"
+        },
+        "14,29": {
+          "terrain": "sea"
+        },
+        "15,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "15,1": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "15,2": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "15,3": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "15,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "15,5": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "15,6": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "15,7": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "15,8": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "15,9": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "15,10": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "15,11": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "15,12": {
+          "terrain": "hills",
+          "region": "interior"
+        },
+        "15,13": {
+          "terrain": "hills",
+          "region": "interior"
+        },
+        "15,14": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "15,15": {
+          "terrain": "hills",
+          "region": "refugio"
+        },
+        "15,16": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "15,17": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "15,18": {
+          "terrain": "hills",
+          "region": "refugio"
+        },
+        "15,19": {
+          "terrain": "heath",
+          "region": "refugio"
+        },
+        "15,20": {
+          "terrain": "forest",
+          "region": "refugio"
+        },
+        "15,21": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "15,22": {
+          "terrain": "lake",
+          "region": "refugio"
+        },
+        "15,23": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "15,24": {
+          "terrain": "dense-forest",
+          "region": "bosques"
+        },
+        "15,25": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "15,26": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "15,27": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "15,28": {
+          "terrain": "hills",
+          "region": "costaquebrada"
+        },
+        "15,29": {
+          "terrain": "coast",
+          "region": "costaquebrada"
+        },
+        "16,0": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "16,1": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "16,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "16,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "16,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "16,5": {
+          "terrain": "snow",
+          "region": "montanasvelos"
+        },
+        "16,6": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "16,7": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "16,8": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "16,9": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "16,10": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "16,11": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "16,12": {
+          "terrain": "hills",
+          "region": "interior"
+        },
+        "16,13": {
+          "terrain": "forest",
+          "region": "interior"
+        },
+        "16,14": {
+          "terrain": "forest",
+          "region": "interior"
+        },
+        "16,15": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "16,16": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "16,17": {
+          "terrain": "lake",
+          "region": "refugio"
+        },
+        "16,18": {
+          "terrain": "lake",
+          "region": "refugio"
+        },
+        "16,19": {
+          "terrain": "heath",
+          "region": "refugio"
+        },
+        "16,20": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "16,21": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "16,22": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "16,23": {
+          "terrain": "lake",
+          "region": "anegadas"
+        },
+        "16,24": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "16,25": {
+          "terrain": "forest",
+          "region": "bosques"
+        },
+        "16,26": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "16,27": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "16,28": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "16,29": {
+          "terrain": "sea"
+        },
+        "17,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "17,1": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "17,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "17,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "17,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "17,5": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "17,6": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "17,7": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "17,8": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "17,9": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "17,10": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "17,11": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "17,12": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "17,13": {
+          "terrain": "hills",
+          "region": "interior"
+        },
+        "17,14": {
+          "terrain": "forest",
+          "region": "refugio"
+        },
+        "17,15": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "17,16": {
+          "terrain": "heath",
+          "region": "refugio"
+        },
+        "17,17": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "17,18": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "17,19": {
+          "terrain": "lake",
+          "region": "anegadas"
+        },
+        "17,20": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "17,21": {
+          "terrain": "lake",
+          "region": "anegadas"
+        },
+        "17,22": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "17,23": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "17,24": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "17,25": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "17,26": {
+          "terrain": "lake",
+          "region": "anegadas"
+        },
+        "17,27": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "17,28": {
+          "terrain": "sea"
+        },
+        "17,29": {
+          "terrain": "sea"
+        },
+        "18,0": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "18,1": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "18,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "18,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "18,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "18,5": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "18,6": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "18,7": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "18,8": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "18,9": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "18,10": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "18,11": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "18,12": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "18,13": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "18,14": {
+          "terrain": "forest",
+          "region": "interior"
+        },
+        "18,15": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "18,16": {
+          "terrain": "heath",
+          "region": "refugio"
+        },
+        "18,17": {
+          "terrain": "heath",
+          "region": "refugio"
+        },
+        "18,18": {
+          "terrain": "hills",
+          "region": "refugio"
+        },
+        "18,19": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "18,20": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "18,21": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "18,22": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "18,23": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "18,24": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "18,25": {
+          "terrain": "lake",
+          "region": "anegadas"
+        },
+        "18,26": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "18,27": {
+          "terrain": "sea"
+        },
+        "18,28": {
+          "terrain": "sea"
+        },
+        "18,29": {
+          "terrain": "sea"
+        },
+        "19,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "19,1": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "19,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "19,3": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "19,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "19,5": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "19,6": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "19,7": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "19,8": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "19,9": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "19,10": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "19,11": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "19,12": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "19,13": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "19,14": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "19,15": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "19,16": {
+          "terrain": "heath",
+          "region": "refugio"
+        },
+        "19,17": {
+          "terrain": "forest",
+          "region": "refugio"
+        },
+        "19,18": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "19,19": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "19,20": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "19,21": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "19,22": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "19,23": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "19,24": {
+          "terrain": "sea"
+        },
+        "19,25": {
+          "terrain": "sea"
+        },
+        "19,26": {
+          "terrain": "sea"
+        },
+        "19,27": {
+          "terrain": "sea"
+        },
+        "19,28": {
+          "terrain": "deep-sea"
+        },
+        "19,29": {
+          "terrain": "deep-sea"
+        },
+        "20,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "20,1": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "20,2": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "20,3": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "20,4": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "20,5": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "20,6": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "20,7": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "20,8": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "20,9": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "20,10": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "20,11": {
+          "terrain": "taiga",
+          "region": "colinas"
+        },
+        "20,12": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "20,13": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "20,14": {
+          "terrain": "taiga",
+          "region": "interior"
+        },
+        "20,15": {
+          "terrain": "hills",
+          "region": "refugio"
+        },
+        "20,16": {
+          "terrain": "forest",
+          "region": "refugio"
+        },
+        "20,17": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "20,18": {
+          "terrain": "plains",
+          "region": "refugio"
+        },
+        "20,19": {
+          "terrain": "hills",
+          "region": "refugio"
+        },
+        "20,20": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "20,21": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "20,22": {
+          "terrain": "swamp",
+          "region": "anegadas"
+        },
+        "20,23": {
+          "terrain": "marsh",
+          "region": "anegadas"
+        },
+        "20,24": {
+          "terrain": "sea"
+        },
+        "20,25": {
+          "terrain": "sea"
+        },
+        "20,26": {
+          "terrain": "sea"
+        },
+        "20,27": {
+          "terrain": "deep-sea"
+        },
+        "20,28": {
+          "terrain": "deep-sea"
+        },
+        "20,29": {
+          "terrain": "deep-sea"
+        },
+        "21,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "21,1": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "21,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "21,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "21,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "21,5": {
+          "terrain": "snow",
+          "region": "montanasvelos"
+        },
+        "21,6": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "21,7": {
+          "terrain": "snow",
+          "region": "montanasvelos"
+        },
+        "21,8": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "21,9": {
+          "terrain": "sea"
+        },
+        "21,10": {
+          "terrain": "sea"
+        },
+        "21,11": {
+          "terrain": "hills",
+          "region": "colinas"
+        },
+        "21,12": {
+          "terrain": "hills",
+          "region": "interior"
+        },
+        "21,13": {
+          "terrain": "sea"
+        },
+        "21,14": {
+          "terrain": "sea"
+        },
+        "21,15": {
+          "terrain": "heath",
+          "region": "refugio"
+        },
+        "21,16": {
+          "terrain": "forest",
+          "region": "refugio"
+        },
+        "21,17": {
+          "terrain": "sea"
+        },
+        "21,18": {
+          "terrain": "heath",
+          "region": "refugio"
+        },
+        "21,19": {
+          "terrain": "sea"
+        },
+        "21,20": {
+          "terrain": "sea"
+        },
+        "21,21": {
+          "terrain": "sea"
+        },
+        "21,22": {
+          "terrain": "sea"
+        },
+        "21,23": {
+          "terrain": "sea"
+        },
+        "21,24": {
+          "terrain": "sea"
+        },
+        "21,25": {
+          "terrain": "deep-sea"
+        },
+        "21,26": {
+          "terrain": "deep-sea"
+        },
+        "21,27": {
+          "terrain": "deep-sea"
+        },
+        "21,28": {
+          "terrain": "deep-sea"
+        },
+        "21,29": {
+          "terrain": "deep-sea"
+        },
+        "22,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "22,1": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "22,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "22,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "22,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "22,5": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "22,6": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "22,7": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "22,8": {
+          "terrain": "sea"
+        },
+        "22,9": {
+          "terrain": "sea"
+        },
+        "22,10": {
+          "terrain": "sea"
+        },
+        "22,11": {
+          "terrain": "sea"
+        },
+        "22,12": {
+          "terrain": "sea"
+        },
+        "22,13": {
+          "terrain": "sea"
+        },
+        "22,14": {
+          "terrain": "sea"
+        },
+        "22,15": {
+          "terrain": "sea"
+        },
+        "22,16": {
+          "terrain": "sea"
+        },
+        "22,17": {
+          "terrain": "sea"
+        },
+        "22,18": {
+          "terrain": "sea"
+        },
+        "22,19": {
+          "terrain": "sea"
+        },
+        "22,20": {
+          "terrain": "sea"
+        },
+        "22,21": {
+          "terrain": "sea"
+        },
+        "22,22": {
+          "terrain": "sea"
+        },
+        "22,23": {
+          "terrain": "sea"
+        },
+        "22,24": {
+          "terrain": "deep-sea"
+        },
+        "22,25": {
+          "terrain": "deep-sea"
+        },
+        "22,26": {
+          "terrain": "deep-sea"
+        },
+        "22,27": {
+          "terrain": "deep-sea"
+        },
+        "22,28": {
+          "terrain": "deep-sea"
+        },
+        "22,29": {
+          "terrain": "deep-sea"
+        },
+        "23,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "23,1": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "23,2": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "23,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "23,4": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "23,5": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "23,6": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "23,7": {
+          "terrain": "sea"
+        },
+        "23,8": {
+          "terrain": "sea"
+        },
+        "23,9": {
+          "terrain": "sea"
+        },
+        "23,10": {
+          "terrain": "sea"
+        },
+        "23,11": {
+          "terrain": "sea"
+        },
+        "23,12": {
+          "terrain": "sea"
+        },
+        "23,13": {
+          "terrain": "sea"
+        },
+        "23,14": {
+          "terrain": "sea"
+        },
+        "23,15": {
+          "terrain": "sea"
+        },
+        "23,16": {
+          "terrain": "sea"
+        },
+        "23,17": {
+          "terrain": "sea"
+        },
+        "23,18": {
+          "terrain": "sea"
+        },
+        "23,19": {
+          "terrain": "sea"
+        },
+        "23,20": {
+          "terrain": "sea"
+        },
+        "23,21": {
+          "terrain": "sea"
+        },
+        "23,22": {
+          "terrain": "deep-sea"
+        },
+        "23,23": {
+          "terrain": "deep-sea"
+        },
+        "23,24": {
+          "terrain": "deep-sea"
+        },
+        "23,25": {
+          "terrain": "deep-sea"
+        },
+        "23,26": {
+          "terrain": "deep-sea"
+        },
+        "23,27": {
+          "terrain": "deep-sea"
+        },
+        "23,28": {
+          "terrain": "deep-sea"
+        },
+        "23,29": {
+          "terrain": "deep-sea"
+        },
+        "24,0": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "24,1": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "24,2": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "24,3": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "24,4": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "24,5": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "24,6": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "24,7": {
+          "terrain": "sea"
+        },
+        "24,8": {
+          "terrain": "deep-sea"
+        },
+        "24,9": {
+          "terrain": "deep-sea"
+        },
+        "24,10": {
+          "terrain": "deep-sea"
+        },
+        "24,11": {
+          "terrain": "deep-sea"
+        },
+        "24,12": {
+          "terrain": "deep-sea"
+        },
+        "24,13": {
+          "terrain": "deep-sea"
+        },
+        "24,14": {
+          "terrain": "deep-sea"
+        },
+        "24,15": {
+          "terrain": "deep-sea"
+        },
+        "24,16": {
+          "terrain": "deep-sea"
+        },
+        "24,17": {
+          "terrain": "deep-sea"
+        },
+        "24,18": {
+          "terrain": "deep-sea"
+        },
+        "24,19": {
+          "terrain": "deep-sea"
+        },
+        "24,20": {
+          "terrain": "deep-sea"
+        },
+        "24,21": {
+          "terrain": "deep-sea"
+        },
+        "24,22": {
+          "terrain": "deep-sea"
+        },
+        "24,23": {
+          "terrain": "deep-sea"
+        },
+        "24,24": {
+          "terrain": "deep-sea"
+        },
+        "24,25": {
+          "terrain": "deep-sea"
+        },
+        "24,26": {
+          "terrain": "deep-sea"
+        },
+        "24,27": {
+          "terrain": "deep-sea"
+        },
+        "24,28": {
+          "terrain": "deep-sea"
+        },
+        "24,29": {
+          "terrain": "deep-sea"
+        },
+        "25,0": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "25,1": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "25,2": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "25,3": {
+          "terrain": "snow",
+          "region": "yermos"
+        },
+        "25,4": {
+          "terrain": "glacier",
+          "region": "yermos"
+        },
+        "25,5": {
+          "terrain": "peaks",
+          "region": "montanasvelos"
+        },
+        "25,6": {
+          "terrain": "mountains",
+          "region": "montanasvelos"
+        },
+        "25,7": {
+          "terrain": "deep-sea"
+        },
+        "25,8": {
+          "terrain": "deep-sea"
+        },
+        "25,9": {
+          "terrain": "deep-sea"
+        },
+        "25,10": {
+          "terrain": "deep-sea"
+        },
+        "25,11": {
+          "terrain": "deep-sea"
+        },
+        "25,12": {
+          "terrain": "deep-sea"
+        },
+        "25,13": {
+          "terrain": "deep-sea"
+        },
+        "25,14": {
+          "terrain": "deep-sea"
+        },
+        "25,15": {
+          "terrain": "deep-sea"
+        },
+        "25,16": {
+          "terrain": "deep-sea"
+        },
+        "25,17": {
+          "terrain": "deep-sea"
+        },
+        "25,18": {
+          "terrain": "deep-sea"
+        },
+        "25,19": {
+          "terrain": "deep-sea"
+        },
+        "25,20": {
+          "terrain": "deep-sea"
+        },
+        "25,21": {
+          "terrain": "deep-sea"
+        },
+        "25,22": {
+          "terrain": "deep-sea"
+        },
+        "25,23": {
+          "terrain": "deep-sea"
+        },
+        "25,24": {
+          "terrain": "deep-sea"
+        },
+        "25,25": {
+          "terrain": "deep-sea"
+        },
+        "25,26": {
+          "terrain": "deep-sea"
+        },
+        "25,27": {
+          "terrain": "deep-sea"
+        },
+        "25,28": {
+          "terrain": "deep-sea"
+        },
+        "25,29": {
+          "terrain": "deep-sea"
+        }
+      },
+      "paths": [],
+      "ext": {
+        "map": {
+          "version": 40,
+          "created": "2026-12-04T12:00:00.000Z",
+          "modified": "2026-12-04T12:00:00.000Z",
+          "hexSize": 40,
+          "showCoords": true,
+          "glyphs": 0.45,
+          "print": {
+            "hexMm": 25,
+            "paper": null,
+            "landscape": false,
+            "marginMm": 10,
+            "customPaper": {
+              "width": 500,
+              "height": 700
+            }
+          },
+          "layers": {
+            "terrain": {
+              "visible": true,
+              "locked": false
+            },
+            "grid": {
+              "visible": true,
+              "locked": false
+            },
+            "walls": {
+              "visible": true,
+              "locked": false
+            },
+            "regions": {
+              "visible": true,
+              "locked": false
+            },
+            "factions": {
+              "visible": true,
+              "locked": false
+            },
+            "paths": {
+              "visible": true,
+              "locked": false
+            },
+            "roofs": {
+              "visible": true,
+              "locked": false
+            },
+            "connections": {
+              "visible": true,
+              "locked": false
+            },
+            "icons": {
+              "visible": true,
+              "locked": false
+            },
+            "coords": {
+              "visible": true,
+              "locked": false
+            },
+            "labels": {
+              "visible": true,
+              "locked": false
+            },
+            "party": {
+              "visible": true,
+              "locked": false
+            },
+            "relations": {
+              "visible": false,
+              "locked": false
+            },
+            "tokens": {
+              "visible": true,
+              "locked": false
+            },
+            "markers": {
+              "visible": true,
+              "locked": false
+            }
+          },
+          "labels": [],
+          "regions": [
+            {
+              "id": "islasescudo",
+              "name": "Las Islas del Escudo",
+              "color": "#5d7a8c",
+              "showName": true
+            },
+            {
+              "id": "costaquebrada",
+              "name": "La Costa Quebrada",
+              "color": "#6e6a5e",
+              "showName": true
+            },
+            {
+              "id": "bosques",
+              "name": "Los Bosques Primigenios",
+              "color": "#2f5530",
+              "showName": true
+            },
+            {
+              "id": "anegadas",
+              "name": "Las Tierras Anegadas",
+              "color": "#5f6e4a",
+              "showName": true
+            },
+            {
+              "id": "refugio",
+              "name": "El Refugio",
+              "color": "#8a7a3a",
+              "showName": true
+            },
+            {
+              "id": "interior",
+              "name": "El Interior",
+              "color": "#3f5f4a",
+              "showName": true
+            },
+            {
+              "id": "colinas",
+              "name": "Las Colinas de la Tempestad",
+              "color": "#7a6a4a",
+              "showName": true
+            },
+            {
+              "id": "montanasvelos",
+              "name": "Las Montañas de los Velos",
+              "color": "#6b6470",
+              "showName": true
+            },
+            {
+              "id": "yermos",
+              "name": "Los Yermos de la Devastación",
+              "color": "#7aa0b0",
+              "showName": true
+            }
+          ],
+          "captions": {
+            "hexNames": {
+              "show": true,
+              "font": "fell",
+              "size": 1,
+              "italic": false,
+              "halo": true,
+              "haloColor": "#f4eedd"
+            },
+            "regionNames": {
+              "show": true,
+              "font": "fell",
+              "size": 1,
+              "italic": true,
+              "halo": true,
+              "haloColor": "#f4eedd"
+            },
+            "tokenNames": {
+              "show": true,
+              "font": "fell",
+              "size": 1,
+              "italic": false,
+              "halo": true,
+              "haloColor": "#f4eedd"
+            }
+          },
+          "regionStyle": {
+            "fill": 0.14,
+            "border": 0.09,
+            "dashed": false,
+            "borderOpacity": 0.85
+          },
+          "style": "core/parchment",
+          "assets": [],
+          "icons": {}
+        }
+      }
+    }
+  ],
+  "pois": [],
+  "state": {}
+}

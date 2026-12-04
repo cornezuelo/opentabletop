@@ -1,0 +1,15 @@
+# Vows (SRD, pp. 98-101): each is a card in the sheet's _Juramentos_, with its rank and its
+# progress track (sheet.yaml); what you swear is its name, written on the card.
+kind: items
+id: votos
+name: Juramentos
+description: |-
+  Los juramentos de hierro: misiones que has jurado cumplir. Cada uno con su rango y su marcador de progreso; su nombre es lo que juras.
+items:
+  voto:
+    name: Juramento de hierro
+    description: 'Una misión que juraste cumplir. Escribe lo que juras como su nombre.'
+    tags: [voto]
+    fits: { place.tags: votos }
+    rango: 1
+    progreso: 0

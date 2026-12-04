@@ -1,0 +1,334 @@
+# The foes (SRD and rulebook, chapter 5, CC BY 4.0): each a progress track of its rank, which
+# Strike and Clash fill with the harm you inflict (rules.yaml), and the harm it inflicts, its
+# rank. The book's, with their features, drives and tactics (translated by us from the
+# English), and a plain one of each rank for any other.
+kind: sheet
+id: enemigo
+name: Enemigo
+description: 'Un enemigo de Ironsworn: su rango, su marcador de progreso y el daño que inflige.'
+main: progreso
+values:
+  rango:
+    name: Rango
+    description: 'Cuánto progreso marca cada punto de daño que le haces, y cuánto daño inflige.'
+    default: 1
+    min: 1
+    max: 5
+    display: levels
+    levels:
+      - { id: problematico, name: 'Problemático (3 progresos por daño; inflige 1)' }
+      - { id: peligroso, name: 'Peligroso (2 progresos por daño; inflige 2)' }
+      - { id: formidable, name: 'Formidable (1 progreso por daño; inflige 3)' }
+      - { id: extremo, name: 'Extremo (2 rayas por daño; inflige 4)' }
+      - { id: epico, name: 'Épico (1 raya por daño; inflige 5)' }
+  progreso:
+    {
+      name: Progreso,
+      description: 'Lo que le has hecho: al Terminar la Pelea, sus casillas llenas contra los dados de desafío.',
+      default: 0,
+      min: 0,
+      max: 40,
+      display: ticks,
+    }
+  dano: { name: Daño que inflige, description: 'Su rango.', from: '{{self.values.rango}}' }
+conditions:
+  vencido:
+    name: Fuera de la pelea
+    description: 'Muerto, fuera de combate, huido o rendido.'
+    told: { gains: '{{name}} queda fuera de la pelea' }
+    leaves: true
+---
+kind: bestiary
+id: enemigos
+name: Enemigos
+description: |-
+  Los enemigos del capítulo 5, de rango típico: uno más poderoso, un rango más; uno menor, uno menos. Para un grupo, súbelo uno (3 a 5) o dos (6 a 10).
+sheet: sheet.enemigo
+templates:
+  troublesome:
+    {
+      name: Enemigo problemático,
+      description: 'Cualquier enemigo de rango problemático.',
+      values: { rango: 1 },
+    }
+  dangerous:
+    {
+      name: Enemigo peligroso,
+      description: 'Cualquier enemigo de rango peligroso.',
+      values: { rango: 2 },
+    }
+  formidable:
+    {
+      name: Enemigo formidable,
+      description: 'Cualquier enemigo de rango formidable.',
+      values: { rango: 3 },
+    }
+  extreme:
+    {
+      name: Enemigo extremo,
+      description: 'Cualquier enemigo de rango extremo.',
+      values: { rango: 4 },
+    }
+  epic:
+    { name: Enemigo épico, description: 'Cualquier enemigo de rango épico.', values: { rango: 5 } }
+  broken:
+    name: Quebrantado
+    description: |-
+      **Rasgos:** Ojos enloquecidos; Piel pintada; Gritos salvajes; Ropas y armas rapiñadas.
+
+      **Impulsos:** Mostrar mi poder; Compartir mi dolor.
+
+      **Tácticas:** Saltar desde un escondite; Ataques feroces.
+    values: { rango: 1 }
+  common-folk:
+    name: Gente común
+    description: |-
+      **Rasgos:** Aspectos diversos; Cansados y preocupados; Desconfían de los extraños.
+
+      **Impulsos:** Prepararse para el invierno; Proteger a la familia.
+
+      **Tácticas:** Defensa desesperada; Hacer piña.
+    values: { rango: 1 }
+  hunter:
+    name: Cazador
+    description: |-
+      **Rasgos:** Viste pieles para guardarse del frío; Mirada de acero; Como en casa en los bosques.
+
+      **Impulsos:** Una muerte limpia; Sobrevivir a la cacería.
+
+      **Tácticas:** Tender trampas; Mantenerse en las sombras; Disparo mortal.
+    values: { rango: 2 }
+  mystic:
+    name: Místico
+    description: |-
+      **Rasgos:** Ojos que saben; Piel tatuada.
+
+      **Impulsos:** Respetar las viejas costumbres; Buscar los caminos del poder.
+
+      **Tácticas:** Prever las intenciones de sus enemigos; Preparar rituales; Recurrir a engaños.
+    values: { rango: 2 }
+  raider:
+    name: Saqueador
+    description: |-
+      **Rasgos:** Equipado para la guerra; Fervor de batalla.
+
+      **Impulsos:** Lo suyo será nuestro; Estar con los míos; Morir con gloria.
+
+      **Tácticas:** Intimidar; Muro de escudos; Quemarlo todo.
+    values: { rango: 2 }
+  warrior:
+    name: Guerrero
+    description: |-
+      **Rasgos:** Curtido en batalla; Lleno de cicatrices.
+
+      **Impulsos:** La emoción de la lucha; Proteger a quienes están a mi cargo; Sobrevivir un día más.
+
+      **Tácticas:** Maniobrar para sacar ventaja; Encontrar una abertura.
+    values: { rango: 2 }
+  elf:
+    name: Elfo
+    description: |-
+      **Rasgos:** Ojos grandes y luminosos tras una máscara de madera; Piel verde grisácea con textura de hoja seca; Voz sonora; Arco y lanza.
+
+      **Impulsos:** Proteger lo salvaje; Echar a los intrusos, o hacérselo pagar.
+
+      **Tácticas:** Atacar desde las sombras; Forzar su rendición; Volver el bosque en su contra.
+    values: { rango: 2 }
+  giant:
+    name: Gigante
+    description: |-
+      **Rasgos:** Pelo oscuro y piel rojiza; El doble de alto que un humano alto, o más; Capas de lana, cuero y pieles; Estoico y observador.
+
+      **Impulsos:** Sobrevivir al invierno; Proteger el rebaño.
+
+      **Tácticas:** Luchar como último recurso; Golpe de barrido; Hacerlos huir.
+    values: { rango: 4 }
+  primordial:
+    name: Primordial
+    description: |-
+      **Rasgos:** La personificación del mundo natural; Un semblante turbulento y cambiante; Forma vagamente humana o animal.
+
+      **Impulsos:** Encarnar el caos; Aferrarse a los vestigios de su poder.
+
+      **Tácticas:** Dominar los elementos; Destruir con furia primigenia.
+    values: { rango: 4 }
+  troll:
+    name: Trol
+    description: |-
+      **Rasgos:** Extremidades largas; Ojillos hundidos; Piel traslúcida que se camufla con el entorno; Olfato fino; Habla en jerigonza.
+
+      **Impulsos:** Encontrar cosas bonitas; Mantenerlo en secreto.
+
+      **Tácticas:** Ser sigiloso; Morder y arañar; Huir y esconderse.
+    values: { rango: 3 }
+  varou:
+    name: Varou
+    description: |-
+      **Rasgos:** Ojos amarillos que brillan a la luz de la luna; Orejas puntiagudas y cara de hocico.
+
+      **Impulsos:** Tomar su tierra; Defender a los míos; Contener la llamada de la sangre.
+
+      **Tácticas:** Atacar de noche; Saltar al combate; Dar rienda suelta a la llamada de la sangre.
+    values: { rango: 2 }
+  bear:
+    name: Oso
+    description: |-
+      **Rasgos:** Dientes y garras temibles; Piel gruesa.
+
+      **Impulsos:** Encontrar comida; Defender a sus crías.
+
+      **Tácticas:** Rugir; Inmovilizar; Destrozar con fuerza salvaje.
+    values: { rango: 3 }
+  boar:
+    name: Jabalí
+    description: |-
+      **Rasgos:** Pelaje hirsuto; Colmillos largos; Despiadado.
+
+      **Impulsos:** Hozar; Proteger su territorio; Defender a las hembras.
+
+      **Tácticas:** Cargar y cornear; Rodear y volver a atacar.
+    values: { rango: 2 }
+  gaunt:
+    name: Escuálido
+    description: |-
+      **Rasgos:** Como un caballo, flaco y esquelético; Ojos pálidos y fantasmales; Piel negra y escamosa.
+
+      **Impulsos:** Correr como el viento.
+
+      **Tácticas:** Encabritarse; Cargar; Pisotear.
+    values: { rango: 2 }
+  marsh-rat:
+    name: Rata de pantano
+    description: |-
+      **Rasgos:** Ojillos brillantes; Cola larga.
+
+      **Impulsos:** Comérselo todo; Criar.
+
+      **Tácticas:** Enjambrar y morder.
+    values: { rango: 1 }
+  wolf:
+    name: Lobo
+    description: |-
+      **Rasgos:** Sentidos agudos.
+
+      **Impulsos:** Luchar contra sus rivales; Marcar su territorio; Correr con la manada.
+
+      **Tácticas:** Acechar; Embestida de la manada; Derribar a la presa.
+    values: { rango: 2 }
+  basilisk:
+    name: Basilisco
+    description: |-
+      **Rasgos:** Serpiente gigante; Piel de un amarillo pardo apagado; Ojos de un amarillo intenso.
+
+      **Impulsos:** Devorar.
+
+      **Tácticas:** Esperar al acecho; Mirada hipnótica; Mordisco repentino; Aplastar.
+    values: { rango: 4 }
+  elder-beast:
+    name: Bestia anciana
+    description: |-
+      **Rasgos:** El doble de grande que los de su especie, o más.
+
+      **Impulsos:** Dominar; Proteger su territorio.
+
+      **Tácticas:** Exhibición intimidante; Ataque arrollador.
+    values: { rango: 4 }
+  harrow-spider:
+    name: Araña rastrera
+    description: |-
+      **Rasgos:** Colmillos enormes; Patas largas y cuerpo hinchado; Ocho ojos negros iridiscentes.
+
+      **Impulsos:** Acechar; Alimentarse.
+
+      **Tácticas:** Caer sobre su presa; Morder con sus pinzas; Atrapar en su tela.
+    values: { rango: 2 }
+  leviathan:
+    name: Leviatán
+    description: |-
+      **Rasgos:** Una mole enorme; Carne dura como el hierro; Fríos ojos negros; Gracia sinuosa.
+
+      **Impulsos:** Dormir en las profundidades; Destruir a quienes invaden su dominio.
+
+      **Tácticas:** Alzarse de las profundidades; Embestir y hundir barcos; Devorar a su presa entera.
+    values: { rango: 5 }
+  mammoth:
+    name: Mamut
+    description: |-
+      **Rasgos:** Pelaje lanudo; Cabeza grande y colmillos curvos; Trompa prensil.
+
+      **Impulsos:** Migrar a tierras fértiles; Buscar comida; Proteger a las crías de la manada.
+
+      **Tácticas:** Formar un círculo protector; Cargar; Pisotear; Cornear.
+    values: { rango: 4 }
+  wyvern:
+    name: Guiverno
+    description: |-
+      **Rasgos:** Enormes alas de murciélago; Hileras de dientes como cuchillos; Piel gruesa con brillo metálico; Cola larga.
+
+      **Impulsos:** Vigilar a sus presas desde lo alto; Alimentarse.
+
+      **Tácticas:** Lanzarse en picado; Atrapar a su presa; Rugido temible; Golpear con la cola.
+    values: { rango: 4 }
+  bonewalker:
+    name: Caminante de huesos
+    description: |-
+      **Rasgos:** Cadáver esquelético; Huesos amarillentos; Restos raídos de ropa y armadura.
+
+      **Impulsos:** Destruir la vida.
+
+      **Tácticas:** Acometer con una rapidez inesperada; Atacar con las armas que llevó en vida; Agarrar y arañar.
+    values: { rango: 2 }
+  chimera:
+    name: Quimera
+    description: |-
+      **Rasgos:** Masa tambaleante de criaturas muertas y despojos; Hedor a podredumbre.
+
+      **Impulsos:** Hambre insaciable.
+
+      **Tácticas:** Aullido espantoso; Asalto implacable; Arañar, morder y desgarrar.
+    values: { rango: 4 }
+  frostbound:
+    name: Atado por la escarcha
+    description: |-
+      **Rasgos:** Carne momificada y reseca; Ojos azules helados; Un grito hueco y lastimero.
+
+      **Impulsos:** Absorber el calor de los vivos.
+
+      **Tácticas:** Sentir el calor; Abrazo que roba la vida.
+    values: { rango: 3 }
+  haunt:
+    name: Aparecido
+    description: |-
+      **Rasgos:** Manifestaciones sutiles e inquietantes; Se muestra como era en vida; Deja ver los estragos de la muerte; Hedor a tumba.
+
+      **Impulsos:** Atormentar a los vivos; Encontrar descanso.
+
+      **Tácticas:** Desvanecerse y reaparecer; Semblante horrible; Desatar el caos.
+    values: { rango: 3 }
+  hollow:
+    name: Hueco
+    description: |-
+      **Rasgos:** Forma vagamente humana hecha de tierra, plantas e insectos; Ojos negros y vacíos tras una máscara élfica; Huele a tierra mojada y a cosas muertas.
+
+      **Impulsos:** Que se haga justicia.
+
+      **Tácticas:** Golpear con fuerza salvaje; Atraer un torbellino de materia para rehacerse y crecer; Envolver y asfixiar.
+    values: { rango: 4 }
+  iron-revenant:
+    name: Aparecido de hierro
+    description: |-
+      **Rasgos:** Un caparazón vacío de armaduras y otros pedazos de metal; Empuña armas de hierro; Una voz grave que resuena.
+
+      **Impulsos:** Cumplir el juramento; Destruir a cualquiera que se interponga.
+
+      **Tácticas:** Ataques inquebrantables; Atraer el hierro con una fuerza magnética implacable.
+    values: { rango: 4 }
+  sodden:
+    name: Empapado
+    description: |-
+      **Rasgos:** Ojos lechosos; Carne moteada.
+
+      **Impulsos:** Ahogar a los vivos.
+
+      **Tácticas:** Atraer a sus víctimas al agua; Agarrar y arañar con garras melladas; Abrazo helado; Arrastrar a las profundidades.
+    values: { rango: 3 }

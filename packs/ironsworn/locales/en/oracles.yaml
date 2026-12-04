@@ -1,0 +1,287 @@
+# The SRD's oracles in English, from the rulebook (CC BY 4.0).
+ask:
+  name: Ask the Oracle
+  description: |-
+    A yes or no question: choose the odds of a yes and roll. With a match on the dice (11, 22… 00), an extreme result or a twist has occurred.
+
+    **Shows:** the rulebook's matches as doubles on the dice (`dice.doubles`), and an entry per odds (`variants`).
+  inputs:
+    odds:
+      label: Odds
+      labels:
+        almost-certain: Almost certain
+        likely: Likely
+        fifty-fifty: 50/50
+        unlikely: Unlikely
+        small-chance: Small chance
+  entries:
+    yes-twist: Yes, and it is extreme, or a twist ({{roll}})
+    'yes': Yes ({{roll}})
+    no-twist: No, and it is extreme, or a twist ({{roll}})
+    'no': No ({{roll}})
+action:
+  name: Action
+  description: To inspire a discovery, an event, a character's goal or a situation; combined with a **Theme**.
+  entries:
+    r1: Scheme
+    r2: Clash
+    r3: Weaken
+    r4: Initiate
+    r5: Create
+    r6: Swear
+    r7: Avenge
+    r8: Guard
+    r9: Defeat
+    r10: Control
+    r11: Break
+    r12: Risk
+    r13: Surrender
+    r14: Inspect
+    r15: Raid
+    r16: Evade
+    r17: Assault
+    r18: Deflect
+    r19: Threaten
+    r20: Attack
+    r21: Leave
+    r22: Preserve
+    r23: Manipulate
+    r24: Remove
+    r25: Eliminate
+    r26: Withdraw
+    r27: Abandon
+    r28: Investigate
+    r29: Hold
+    r30: Focus
+    r31: Uncover
+    r32: Breach
+    r33: Aid
+    r34: Uphold
+    r35: Falter
+    r36: Suppress
+    r37: Hunt
+    r38: Share
+    r39: Destroy
+    r40: Avoid
+    r41: Reject
+    r42: Demand
+    r43: Explore
+    r44: Bolster
+    r45: Seize
+    r46: Mourn
+    r47: Reveal
+    r48: Gather
+    r49: Defy
+    r50: Transform
+    r51: Persevere
+    r52: Serve
+    r53: Begin
+    r54: Move
+    r55: Coordinate
+    r56: Resist
+    r57: Await
+    r58: Impress
+    r59: Take
+    r60: Oppose
+    r61: Capture
+    r62: Overwhelm
+    r63: Challenge
+    r64: Acquire
+    r65: Protect
+    r66: Finish
+    r67: Strengthen
+    r68: Restore
+    r69: Advance
+    r70: Command
+    r71: Refuse
+    r72: Find
+    r73: Deliver
+    r74: Hide
+    r75: Fortify
+    r76: Betray
+    r77: Secure
+    r78: Arrive
+    r79: Affect
+    r80: Change
+    r81: Defend
+    r82: Debate
+    r83: Support
+    r84: Follow
+    r85: Construct
+    r86: Locate
+    r87: Endure
+    r88: Release
+    r89: Lose
+    r90: Reduce
+    r91: Escalate
+    r92: Distract
+    r93: Journey
+    r94: Escort
+    r95: Learn
+    r96: Communicate
+    r97: Depart
+    r98: Search
+    r99: Charge
+    r100: Summon
+theme:
+  name: Theme
+  description: 'A table to interpret, like **Action**: together they give prompts for almost any situation.'
+  entries:
+    r1: Risk
+    r2: Ability
+    r3: Price
+    r4: Ally
+    r5: Battle
+    r6: Safety
+    r7: Survival
+    r8: Weapon
+    r9: Wound
+    r10: Shelter
+    r11: Leader
+    r12: Fear
+    r13: Time
+    r14: Duty
+    r15: Secret
+    r16: Innocence
+    r17: Renown
+    r18: Direction
+    r19: Death
+    r20: Honor
+    r21: Labor
+    r22: Solution
+    r23: Tool
+    r24: Balance
+    r25: Love
+    r26: Barrier
+    r27: Creation
+    r28: Decay
+    r29: Trade
+    r30: Bond
+    r31: Hope
+    r32: Superstition
+    r33: Peace
+    r34: Deception
+    r35: History
+    r36: World
+    r37: Vow
+    r38: Protection
+    r39: Nature
+    r40: Opinion
+    r41: Burden
+    r42: Vengeance
+    r43: Opportunity
+    r44: Faction
+    r45: Danger
+    r46: Corruption
+    r47: Freedom
+    r48: Debt
+    r49: Hate
+    r50: Possession
+    r51: Stranger
+    r52: Passage
+    r53: Land
+    r54: Creature
+    r55: Disease
+    r56: Advantage
+    r57: Blood
+    r58: Language
+    r59: Rumor
+    r60: Weakness
+    r61: Greed
+    r62: Family
+    r63: Resource
+    r64: Structure
+    r65: Dream
+    r66: Community
+    r67: War
+    r68: Portent
+    r69: Prize
+    r70: Destiny
+    r71: Momentum
+    r72: Power
+    r73: Memory
+    r74: Ruin
+    r75: Mysticism
+    r76: Rival
+    r77: Problem
+    r78: Idea
+    r79: Revenge
+    r80: Health
+    r81: Fellowship
+    r82: Enemy
+    r83: Religion
+    r84: Spirit
+    r85: Fame
+    r86: Desolation
+    r87: Strength
+    r88: Knowledge
+    r89: Truth
+    r90: Quest
+    r91: Pride
+    r92: Loss
+    r93: Law
+    r94: Path
+    r95: Warning
+    r96: Relationship
+    r97: Wealth
+    r98: Home
+    r99: Strategy
+    r100: Supply
+combat-action:
+  name: Combat action
+  description: What an NPC does in combat when you aren't sure what your foe will do, especially when they have initiative.
+  entries:
+    r1: Compel a surrender.
+    r4: Coordinate with allies.
+    r7: Gather reinforcements.
+    r10: Seize something or someone.
+    r14: Provoke a reckless response.
+    r18: Intimidate or frighten.
+    r22: Reveal a surprising truth.
+    r26: Shift focus to someone or something else.
+    r30: Destroy something, or render it useless.
+    r34: Take a decisive action.
+    r40: Reinforce defenses.
+    r46: Ready an action.
+    r53: Use the terrain to gain advantage.
+    r61: Leverage the advantage of a weapon or ability.
+    r69: Create an opportunity.
+    r79: Attack with precision.
+    r90: Attack with power.
+    r100: Take a completely unexpected action.
+plot-twist:
+  name: Major plot twist
+  description: 'A surprise or a revelation in the story, nearly always for the worse: for a pivotal moment, such as a match of tens on the challenge dice.'
+  entries:
+    r1: It was all a diversion.
+    r6: A dark secret is revealed.
+    r11: A trap is sprung.
+    r16: An assumption is revealed to be false.
+    r21: A secret alliance is revealed.
+    r26: Your actions benefit an enemy.
+    r31: Someone returns unexpectedly.
+    r36: A more dangerous foe is revealed.
+    r41: You and an enemy share a common goal.
+    r46: A true identity is revealed.
+    r51: You are betrayed by someone who was trusted.
+    r56: You are too late.
+    r61: The true enemy is revealed.
+    r66: The enemy gains new allies.
+    r71: A new danger appears.
+    r76: Someone or something goes missing.
+    r81: The truth of a relationship is revealed.
+    r86: Two seemingly unrelated situations are shown to be connected.
+    r91: Unexpected powers or abilities are revealed.
+    r96: Roll twice more on this table. Both results occur. If they are the same result, make it more dramatic.
+challenge-rank:
+  name: Challenge rank
+  description: The rank of a quest, a journey or a fight, at random.
+  entries:
+    r1: Troublesome
+    r21: Dangerous
+    r56: Formidable
+    r81: Extreme
+    r94: Epic
+action-theme:
+  name: Action and theme
+  description: An **Action** and a **Theme** at once, to read together.

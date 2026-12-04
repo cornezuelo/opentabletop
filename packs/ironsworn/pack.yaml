@@ -1,0 +1,8 @@
+id: ironsworn
+name: Ironsworn
+version: 0.1.0
+format: 15
+locale: es
+license: CC BY 4.0
+attribution: 'Ironsworn by Shawn Tomkin (ironswornrpg.com), CC BY 4.0; Spanish translation of the SRD by La esquina del rol (laesquinadelrol.com), CC BY 4.0'
+dependencies: { core: '>=0.4.0' }

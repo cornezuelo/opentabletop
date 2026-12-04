@@ -64,7 +64,7 @@ packages/   hex, random, dice, conditions, time        building blocks
             ui-kit, pack-ui, oracle-ui, travel-ui,      shared Svelte pieces
             character-ui, manual-ui
 apps/       map, campaign, oracle, travel, characters, systems, manual, cli
-packs/      core, grey-marches, names
+packs/      core, grey-marches, names, azgaar-relief, ironsworn, ironsworn-world
 docs/       design notes, the manual (docs/manual/<language>/<app>/), the backlog
 ```
 
@@ -80,4 +80,4 @@ One version for the whole repository (semver); what each brings is in [CHANGELOG
 
 ## License
 
-The code and the open packs are [MIT](LICENSE). Bundled third-party assets (icons, fonts) keep their own licenses: see [CREDITS.md](CREDITS.md). Packs record their license and attribution in their `pack.yaml`.
+The code and our own open packs are [MIT](LICENSE). Bundled third-party assets (icons, fonts) and games keep their own licenses: see [CREDITS.md](CREDITS.md). Packs record their license and attribution in their `pack.yaml`: Ironsworn is CC BY 4.0, and Ironsworn — Your world CC BY-NC-SA 4.0.

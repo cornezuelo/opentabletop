@@ -1,0 +1,971 @@
+# Ironsworn's rulebook's other oracles (chapter 6, CC BY 4.0), translated by us from the
+# English (the Spanish rulebook is CC BY-NC-SA and this pack is CC BY): places, settlements,
+# characters and names. Proper names stay as the book has them.
+---
+kind: table
+id: region
+tags: [places]
+name: Región
+description: |-
+  La región de las Tierras de Hierro en la que está algo (con los nombres del libro en español).
+roll: d100
+entries:
+  - { id: r1, range: 1-12, result: 'Las Islas del Escudo' }
+  - { id: r13, range: 13-24, result: 'La Costa Quebrada' }
+  - { id: r25, range: 25-34, result: 'Los Bosques Primigenios' }
+  - { id: r35, range: 35-46, result: 'Las Tierras Anegadas' }
+  - { id: r47, range: 47-60, result: 'El Refugio' }
+  - { id: r61, range: 61-72, result: 'El Interior' }
+  - { id: r73, range: 73-84, result: 'Las Colinas de la Tempestad' }
+  - { id: r85, range: 85-94, result: 'Las Montañas de los Velos' }
+  - { id: r95, range: 95-99, result: 'Los Yermos de la Devastación' }
+  - { id: r100, range: 100, result: 'En otra parte' }
+---
+kind: table
+id: location
+tags: [places]
+name: Lugar
+description: |-
+  Un lugar del interior: dónde ocurre algo o adónde lleva un viaje.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Escondite' }
+  - { id: r2, range: 2, result: 'Ruina' }
+  - { id: r3, range: 3, result: 'Mina' }
+  - { id: r4, range: 4, result: 'Erial' }
+  - { id: r5, range: 5, result: 'Lugar místico' }
+  - { id: r6, range: 6, result: 'Senda' }
+  - { id: r7, range: 7, result: 'Puesto de avanzada' }
+  - { id: r8, range: 8, result: 'Muralla' }
+  - { id: r9, range: 9, result: 'Campo de batalla' }
+  - { id: r10, range: 10, result: 'Choza' }
+  - { id: r11, range: 11, result: 'Manantial' }
+  - { id: r12, range: 12, result: 'Guarida' }
+  - { id: r13, range: 13, result: 'Fuerte' }
+  - { id: r14, range: 14, result: 'Puente' }
+  - { id: r15, range: 15, result: 'Campamento' }
+  - { id: r16, range: 16, result: 'Túmulo o tumba' }
+  - { id: r17, range: 17-18, result: 'Caravana' }
+  - { id: r19, range: 19-20, result: 'Cascada' }
+  - { id: r21, range: 21-22, result: 'Cueva' }
+  - { id: r23, range: 23-24, result: 'Ciénaga' }
+  - { id: r25, range: 25-26, result: 'Turbera' }
+  - { id: r27, range: 27-28, result: 'Barranco' }
+  - { id: r29, range: 29-30, result: 'Camino' }
+  - { id: r31, range: 31-32, result: 'Árbol' }
+  - { id: r33, range: 33-34, result: 'Estanque' }
+  - { id: r35, range: 35-36, result: 'Campos' }
+  - { id: r37, range: 37-38, result: 'Marisma' }
+  - { id: r39, range: 39-40, result: 'Granja' }
+  - { id: r41, range: 41-42, result: 'Rápidos' }
+  - { id: r43, range: 43-44, result: 'Paso' }
+  - { id: r45, range: 45-46, result: 'Sendero' }
+  - { id: r47, range: 47-48, result: 'Claro' }
+  - { id: r49, range: 49-50, result: 'Llanura' }
+  - { id: r51, range: 51-52, result: 'Cresta' }
+  - { id: r53, range: 53-54, result: 'Acantilado' }
+  - { id: r55, range: 55-56, result: 'Arboleda' }
+  - { id: r57, range: 57-58, result: 'Aldea' }
+  - { id: r59, range: 59-60, result: 'Páramo' }
+  - { id: r61, range: 61-62, result: 'Matorral' }
+  - { id: r63, range: 63-64, result: 'Vado' }
+  - { id: r65, range: 65-66, result: 'Valle' }
+  - { id: r67, range: 67-68, result: 'Bahía o fiordo' }
+  - { id: r69, range: 69-70, result: 'Estribaciones' }
+  - { id: r71, range: 71-72, result: 'Lago' }
+  - { id: r73, range: 73-75, result: 'Río' }
+  - { id: r76, range: 76-79, result: 'Bosque' }
+  - { id: r80, range: 80-83, result: 'Costa' }
+  - { id: r84, range: 84-88, result: 'Colina' }
+  - { id: r89, range: 89-93, result: 'Montaña' }
+  - { id: r94, range: 94-99, result: 'Espesura' }
+  - { id: r100, range: 100, result: 'Anomalía' }
+---
+kind: table
+id: coastal
+tags: [places]
+name: Lugar en aguas costeras
+description: |-
+  Un lugar en el mar o junto a la costa.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Flota' }
+  - { id: r2, range: 2, result: 'Sargazos' }
+  - { id: r3, range: 3, result: 'Restos flotantes' }
+  - { id: r4, range: 4, result: 'Lugar místico' }
+  - { id: r5, range: 5, result: 'Guarida' }
+  - { id: r6, range: 6-10, result: 'Pecio' }
+  - { id: r11, range: 11-15, result: 'Puerto' }
+  - { id: r16, range: 16-23, result: 'Barco' }
+  - { id: r24, range: 24-30, result: 'Rocas' }
+  - { id: r31, range: 31-38, result: 'Fiordo' }
+  - { id: r39, range: 39-46, result: 'Estuario' }
+  - { id: r47, range: 47-54, result: 'Cala' }
+  - { id: r55, range: 55-62, result: 'Bahía' }
+  - { id: r63, range: 63-70, result: 'Hielo' }
+  - { id: r71, range: 71-85, result: 'Isla' }
+  - { id: r86, range: 86-99, result: 'Mar abierto' }
+  - { id: r100, range: 100, result: 'Anomalía' }
+---
+kind: table
+id: location-descriptor
+tags: [places]
+name: Descriptor de un lugar
+description: |-
+  Cómo es un lugar; se combina con **Lugar** o **Lugar en aguas costeras**.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'Alto' }
+  - { id: r3, range: 3-4, result: 'Remoto' }
+  - { id: r5, range: 5-6, result: 'Expuesto' }
+  - { id: r7, range: 7-8, result: 'Pequeño' }
+  - { id: r9, range: 9-10, result: 'Roto' }
+  - { id: r11, range: 11-12, result: 'Diverso' }
+  - { id: r13, range: 13-14, result: 'Abrupto' }
+  - { id: r15, range: 15-16, result: 'Oscuro' }
+  - { id: r17, range: 17-18, result: 'Sombrío' }
+  - { id: r19, range: 19-20, result: 'Disputado' }
+  - { id: r21, range: 21-22, result: 'Lúgubre' }
+  - { id: r23, range: 23-24, result: 'Salvaje' }
+  - { id: r25, range: 25-26, result: 'Fértil' }
+  - { id: r27, range: 27-28, result: 'Bloqueado' }
+  - { id: r29, range: 29-30, result: 'Antiguo' }
+  - { id: r31, range: 31-32, result: 'Peligroso' }
+  - { id: r33, range: 33-34, result: 'Oculto' }
+  - { id: r35, range: 35-36, result: 'Ocupado' }
+  - { id: r37, range: 37-38, result: 'Rico' }
+  - { id: r39, range: 39-40, result: 'Grande' }
+  - { id: r41, range: 41-42, result: 'Feroz' }
+  - { id: r43, range: 43-44, result: 'Defendido' }
+  - { id: r45, range: 45-46, result: 'Marchito' }
+  - { id: r47, range: 47-48, result: 'Místico' }
+  - { id: r49, range: 49-50, result: 'Inaccesible' }
+  - { id: r51, range: 51-52, result: 'Protegido' }
+  - { id: r53, range: 53-54, result: 'Abandonado' }
+  - { id: r55, range: 55-56, result: 'Amplio' }
+  - { id: r57, range: 57-58, result: 'Inmundo' }
+  - { id: r59, range: 59-60, result: 'Muerto' }
+  - { id: r61, range: 61-62, result: 'En ruinas' }
+  - { id: r63, range: 63-64, result: 'Yermo' }
+  - { id: r65, range: 65-66, result: 'Frío' }
+  - { id: r67, range: 67-68, result: 'Agostado' }
+  - { id: r69, range: 69-70, result: 'Bajo' }
+  - { id: r71, range: 71-72, result: 'Hermoso' }
+  - { id: r73, range: 73-74, result: 'Abundante' }
+  - { id: r75, range: 75-76, result: 'Frondoso' }
+  - { id: r77, range: 77-78, result: 'Inundado' }
+  - { id: r79, range: 79-80, result: 'Vacío' }
+  - { id: r81, range: 81-82, result: 'Extraño' }
+  - { id: r83, range: 83-84, result: 'Corrompido' }
+  - { id: r85, range: 85-86, result: 'Apacible' }
+  - { id: r87, range: 87-88, result: 'Olvidado' }
+  - { id: r89, range: 89-90, result: 'Extenso' }
+  - { id: r91, range: 91-92, result: 'Poblado' }
+  - { id: r93, range: 93-94, result: 'Denso' }
+  - { id: r95, range: 95-96, result: 'Civilizado' }
+  - { id: r97, range: 97-98, result: 'Desolado' }
+  - { id: r99, range: 99-100, result: 'Aislado' }
+---
+kind: table
+id: settlement-trouble
+tags: [places]
+name: Problema de un asentamiento
+description: |-
+  El problema que tiene un asentamiento cuando llegas.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'Rechazo a los forasteros' }
+  - { id: r3, range: 3-4, result: 'Un descubrimiento peligroso' }
+  - { id: r5, range: 5-6, result: 'Presagios terribles' }
+  - { id: r7, range: 7-8, result: 'Un desastre natural' }
+  - { id: r9, range: 9-10, result: 'Se reabren viejas heridas' }
+  - { id: r11, range: 11-12, result: 'Se pierde un objeto importante' }
+  - { id: r13, range: 13-14, result: 'Alguien es capturado' }
+  - { id: r15, range: 15-16, result: 'Un fenómeno misterioso' }
+  - { id: r17, range: 17-18, result: 'Revuelta contra un líder' }
+  - { id: r19, range: 19-20, result: 'Un desterrado vengativo' }
+  - { id: r21, range: 21-22, result: 'Un asentamiento rival' }
+  - { id: r23, range: 23-24, result: 'La naturaleza contraataca' }
+  - { id: r25, range: 25-26, result: 'Alguien ha desaparecido' }
+  - { id: r27, range: 27-28, result: 'La producción se detiene' }
+  - { id: r29, range: 29-30, result: 'Asesinatos misteriosos' }
+  - { id: r31, range: 31-32, result: 'Vence una deuda' }
+  - { id: r33, range: 33-34, result: 'Un liderazgo injusto' }
+  - { id: r35, range: 35-36, result: 'Un accidente desastroso' }
+  - { id: r37, range: 37-38, result: 'Aliados con el enemigo' }
+  - { id: r39, range: 39-40, result: 'Los saqueadores atacan a los débiles' }
+  - { id: r41, range: 41-42, result: 'Un pasado maldito' }
+  - { id: r43, range: 43-44, result: 'Acusan a un inocente' }
+  - { id: r45, range: 45-46, result: 'Corrompido por la magia oscura' }
+  - { id: r47, range: 47-48, result: 'Aislado por un clima brutal' }
+  - { id: r49, range: 49-50, result: 'Escasean las provisiones' }
+  - { id: r51, range: 51-52, result: 'Una enfermedad desatada' }
+  - { id: r53, range: 53-54, result: 'Los aliados se vuelven enemigos' }
+  - { id: r55, range: 55-56, result: 'Un ataque inminente' }
+  - { id: r57, range: 57-58, result: 'Una caravana perdida' }
+  - { id: r59, range: 59-60, result: 'Se revela un oscuro secreto' }
+  - { id: r61, range: 61-62, result: 'Una expedición urgente' }
+  - { id: r63, range: 63-64, result: 'Cae un líder' }
+  - { id: r65, range: 65-66, result: 'Familias enfrentadas' }
+  - { id: r67, range: 67-68, result: 'Un liderazgo incompetente' }
+  - { id: r69, range: 69-70, result: 'Belicismo imprudente' }
+  - { id: r71, range: 71-72, result: 'Una bestia de caza' }
+  - { id: r73, range: 73-74, result: 'Traicionados desde dentro' }
+  - { id: r75, range: 75-76, result: 'Una tregua rota' }
+  - { id: r77, range: 77-78, result: 'Una aparición iracunda' }
+  - { id: r79, range: 79-80, result: 'Conflicto con los primogénitos' }
+  - { id: r81, range: 81-82, result: 'Una ruta comercial cortada' }
+  - { id: r83, range: 83-84, result: 'Entre dos fuegos' }
+  - { id: r85, range: 85-86, result: 'Un forastero siembra la discordia' }
+  - { id: r87, range: 87-88, result: 'Peligra un acontecimiento importante' }
+  - { id: r89, range: 89-90, result: 'Una tradición peligrosa' }
+  - { id: r91, range: 91-100, result: 'Tira dos veces' }
+---
+kind: table
+id: role
+tags: [people]
+name: Rol de un personaje
+description: |-
+  A qué se dedica alguien.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'Criminal' }
+  - { id: r3, range: 3-4, result: 'Sanador' }
+  - { id: r5, range: 5-6, result: 'Bandido' }
+  - { id: r7, range: 7-9, result: 'Guía' }
+  - { id: r10, range: 10-12, result: 'Artista ambulante' }
+  - { id: r13, range: 13-15, result: 'Minero' }
+  - { id: r16, range: 16-18, result: 'Mercenario' }
+  - { id: r19, range: 19-21, result: 'Desterrado' }
+  - { id: r22, range: 22-24, result: 'Vagabundo' }
+  - { id: r25, range: 25-27, result: 'Guardabosques' }
+  - { id: r28, range: 28-30, result: 'Viajero' }
+  - { id: r31, range: 31-33, result: 'Místico' }
+  - { id: r34, range: 34-36, result: 'Sacerdote' }
+  - { id: r37, range: 37-39, result: 'Marinero' }
+  - { id: r40, range: 40-42, result: 'Peregrino' }
+  - { id: r43, range: 43-45, result: 'Ladrón' }
+  - { id: r46, range: 46-48, result: 'Aventurero' }
+  - { id: r49, range: 49-51, result: 'Recolector' }
+  - { id: r52, range: 52-54, result: 'Líder' }
+  - { id: r55, range: 55-58, result: 'Guardia' }
+  - { id: r59, range: 59-62, result: 'Artesano' }
+  - { id: r63, range: 63-66, result: 'Explorador' }
+  - { id: r67, range: 67-70, result: 'Pastor' }
+  - { id: r71, range: 71-74, result: 'Pescador' }
+  - { id: r75, range: 75-79, result: 'Guerrero' }
+  - { id: r80, range: 80-84, result: 'Cazador' }
+  - { id: r85, range: 85-89, result: 'Saqueador' }
+  - { id: r90, range: 90-94, result: 'Comerciante' }
+  - { id: r95, range: 95-99, result: 'Granjero' }
+  - { id: r100, range: 100, result: 'Un rol inusual' }
+---
+kind: table
+id: goal
+tags: [people]
+name: Propósito de un personaje
+description: |-
+  Qué quiere alguien.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Conseguir un objeto' }
+  - { id: r4, range: 4-6, result: 'Llegar a un acuerdo' }
+  - { id: r7, range: 7-9, result: 'Forjar una relación' }
+  - { id: r10, range: 10-12, result: 'Socavar una relación' }
+  - { id: r13, range: 13-15, result: 'Buscar una verdad' }
+  - { id: r16, range: 16-18, result: 'Saldar una deuda' }
+  - { id: r19, range: 19-21, result: 'Desmentir una falsedad' }
+  - { id: r22, range: 22-24, result: 'Dañar a un rival' }
+  - { id: r25, range: 25-27, result: 'Curar un mal' }
+  - { id: r28, range: 28-30, result: 'Encontrar a una persona' }
+  - { id: r31, range: 31-33, result: 'Encontrar un hogar' }
+  - { id: r34, range: 34-36, result: 'Hacerse con el poder' }
+  - { id: r37, range: 37-39, result: 'Restaurar una relación' }
+  - { id: r40, range: 40-42, result: 'Crear un objeto' }
+  - { id: r43, range: 43-45, result: 'Viajar a un lugar' }
+  - { id: r46, range: 46-48, result: 'Asegurarse provisiones' }
+  - { id: r49, range: 49-51, result: 'Rebelarse contra el poder' }
+  - { id: r52, range: 52-54, result: 'Cobrar una deuda' }
+  - { id: r55, range: 55-57, result: 'Proteger un secreto' }
+  - { id: r58, range: 58-60, result: 'Difundir su fe' }
+  - { id: r61, range: 61-63, result: 'Enriquecerse' }
+  - { id: r64, range: 64-66, result: 'Proteger a una persona' }
+  - { id: r67, range: 67-69, result: 'Mantener las cosas como están' }
+  - { id: r70, range: 70-72, result: 'Mejorar su posición' }
+  - { id: r73, range: 73-75, result: 'Defender un lugar' }
+  - { id: r76, range: 76-78, result: 'Vengar una afrenta' }
+  - { id: r79, range: 79-81, result: 'Cumplir con un deber' }
+  - { id: r82, range: 82-84, result: 'Adquirir conocimiento' }
+  - { id: r85, range: 85-87, result: 'Demostrar su valía' }
+  - { id: r88, range: 88-90, result: 'Encontrar la redención' }
+  - { id: r91, range: 91-92, result: 'Escapar de algo' }
+  - { id: r93, range: 93-95, result: 'Resolver una disputa' }
+  - { id: r96, range: 96-100, result: 'Tira dos veces' }
+---
+kind: table
+id: descriptor
+tags: [people]
+name: Descriptor de un personaje
+description: |-
+  Cómo es alguien.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Estoico' }
+  - { id: r2, range: 2, result: 'Atractivo' }
+  - { id: r3, range: 3, result: 'Pasivo' }
+  - { id: r4, range: 4, result: 'Distante' }
+  - { id: r5, range: 5, result: 'Afectuoso' }
+  - { id: r6, range: 6, result: 'Generoso' }
+  - { id: r7, range: 7, result: 'Engreído' }
+  - { id: r8, range: 8, result: 'Armado' }
+  - { id: r9, range: 9, result: 'Listo' }
+  - { id: r10, range: 10, result: 'Valiente' }
+  - { id: r11, range: 11, result: 'Feo' }
+  - { id: r12, range: 12, result: 'Sociable' }
+  - { id: r13, range: 13, result: 'Condenado' }
+  - { id: r14, range: 14, result: 'Bien relacionado' }
+  - { id: r15, range: 15, result: 'Audaz' }
+  - { id: r16, range: 16, result: 'Celoso' }
+  - { id: r17, range: 17, result: 'Enfadado' }
+  - { id: r18, range: 18, result: 'Activo' }
+  - { id: r19, range: 19, result: 'Suspicaz' }
+  - { id: r20, range: 20, result: 'Hostil' }
+  - { id: r21, range: 21, result: 'Despiadado' }
+  - { id: r22, range: 22, result: 'Próspero' }
+  - { id: r23, range: 23, result: 'Talentoso' }
+  - { id: r24, range: 24, result: 'Experimentado' }
+  - { id: r25, range: 25, result: 'Mentiroso' }
+  - { id: r26, range: 26, result: 'Ambicioso' }
+  - { id: r27, range: 27, result: 'Agresivo' }
+  - { id: r28, range: 28, result: 'Vanidoso' }
+  - { id: r29, range: 29, result: 'Orgulloso' }
+  - { id: r30, range: 30, result: 'Severo' }
+  - { id: r31, range: 31, result: 'Dependiente' }
+  - { id: r32, range: 32, result: 'Receloso' }
+  - { id: r33, range: 33, result: 'Fuerte' }
+  - { id: r34, range: 34, result: 'Perspicaz' }
+  - { id: r35, range: 35, result: 'Peligroso' }
+  - { id: r36, range: 36, result: 'Excéntrico' }
+  - { id: r37, range: 37, result: 'Alegre' }
+  - { id: r38, range: 38, result: 'Desfigurado' }
+  - { id: r39, range: 39, result: 'Intolerante' }
+  - { id: r40, range: 40, result: 'Hábil' }
+  - { id: r41, range: 41, result: 'Tacaño' }
+  - { id: r42, range: 42, result: 'Tímido' }
+  - { id: r43, range: 43, result: 'Insensible' }
+  - { id: r44, range: 44, result: 'Salvaje' }
+  - { id: r45, range: 45, result: 'Amargado' }
+  - { id: r46, range: 46, result: 'Astuto' }
+  - { id: r47, range: 47, result: 'Arrepentido' }
+  - { id: r48, range: 48, result: 'Amable' }
+  - { id: r49, range: 49, result: 'Encantador' }
+  - { id: r50, range: 50, result: 'Despistado' }
+  - { id: r51, range: 51, result: 'Crítico' }
+  - { id: r52, range: 52, result: 'Cauto' }
+  - { id: r53, range: 53, result: 'Ingenioso' }
+  - { id: r54, range: 54, result: 'Cansado' }
+  - { id: r55, range: 55, result: 'Herido' }
+  - { id: r56, range: 56, result: 'Ansioso' }
+  - { id: r57, range: 57, result: 'Poderoso' }
+  - { id: r58, range: 58, result: 'Atlético' }
+  - { id: r59, range: 59, result: 'Decidido a todo' }
+  - { id: r60, range: 60, result: 'Cruel' }
+  - { id: r61, range: 61, result: 'Callado' }
+  - { id: r62, range: 62, result: 'Honesto' }
+  - { id: r63, range: 63, result: 'Infame' }
+  - { id: r64, range: 64, result: 'Moribundo' }
+  - { id: r65, range: 65, result: 'Solitario' }
+  - { id: r66, range: 66, result: 'Artista' }
+  - { id: r67, range: 67, result: 'Con una discapacidad' }
+  - { id: r68, range: 68, result: 'Confundido' }
+  - { id: r69, range: 69, result: 'Manipulador' }
+  - { id: r70, range: 70, result: 'Relajado' }
+  - { id: r71, range: 71, result: 'Sigiloso' }
+  - { id: r72, range: 72, result: 'Seguro de sí' }
+  - { id: r73, range: 73, result: 'Débil' }
+  - { id: r74, range: 74, result: 'Amistoso' }
+  - { id: r75, range: 75, result: 'Sabio' }
+  - { id: r76, range: 76, result: 'Influyente' }
+  - { id: r77, range: 77, result: 'Joven' }
+  - { id: r78, range: 78, result: 'Aventurero' }
+  - { id: r79, range: 79, result: 'Oprimido' }
+  - { id: r80, range: 80, result: 'Vengativo' }
+  - { id: r81, range: 81, result: 'Colaborador' }
+  - { id: r82, range: 82, result: 'Acorazado' }
+  - { id: r83, range: 83, result: 'Apático' }
+  - { id: r84, range: 84, result: 'Resuelto' }
+  - { id: r85, range: 85, result: 'Leal' }
+  - { id: r86, range: 86, result: 'Enfermo' }
+  - { id: r87, range: 87, result: 'Religioso' }
+  - { id: r88, range: 88, result: 'Egoísta' }
+  - { id: r89, range: 89, result: 'Viejo' }
+  - { id: r90, range: 90, result: 'Ferviente' }
+  - { id: r91, range: 91, result: 'Violento' }
+  - { id: r92, range: 92, result: 'Complaciente' }
+  - { id: r93, range: 93, result: 'Irascible' }
+  - { id: r94, range: 94, result: 'Testarudo' }
+  - { id: r95, range: 95, result: 'Incompetente' }
+  - { id: r96, range: 96, result: 'Codicioso' }
+  - { id: r97, range: 97, result: 'Cobarde' }
+  - { id: r98, range: 98, result: 'Obsesionado' }
+  - { id: r99, range: 99, result: 'Descuidado' }
+  - { id: r100, range: 100, result: 'Juramentado' }
+---
+kind: table
+id: mystic-backlash
+tags: [rules]
+name: Contragolpe místico
+description: |-
+  Lo que sale mal cuando un ritual falla, o cuando un movimiento te pide pagar el precio de la magia.
+roll: d100
+entries:
+  - { id: r1, range: 1-4, result: 'Tu ritual tiene el efecto contrario.' }
+  - { id: r5, range: 5-8, result: 'Te quedas sin fuerzas.' }
+  - { id: r9, range: 9-12, result: 'Tu amigo, aliado o compañero sufre las consecuencias.' }
+  - { id: r13, range: 13-16, result: 'Destruyes un objeto importante.' }
+  - { id: r17, range: 17-20, result: 'Sin querer, invocas un horror.' }
+  - { id: r21, range: 21-24, result: 'Te desplomas y caes en un sueño inquieto.' }
+  - { id: r25, range: 25-28, result: 'Sufres un tormento físico que te deja su marca.' }
+  - { id: r29, range: 29-32, result: 'Oyes voces fantasmales que susurran oscuros presagios.' }
+  - {
+      id: r33,
+      range: 33-36,
+      result: 'Te pierdes en la sombra y apareces en otro lugar, sin recordar cómo llegaste allí.',
+    }
+  - { id: r37, range: 37-40, result: 'Alertas de tu presencia a alguien o a algo.' }
+  - {
+      id: r41,
+      range: 41-44,
+      result: 'No eres tú mismo, y actúas contra un amigo, aliado o compañero.',
+    }
+  - {
+      id: r45,
+      range: 45-48,
+      result: 'Afectas o dañas lo que te rodea, y causas un alboroto o un posible daño.',
+    }
+  - { id: r49, range: 49-52, result: 'Malgastas recursos.' }
+  - { id: r53, range: 53-56, result: 'Pierdes un sentido durante varias horas.' }
+  - {
+      id: r57,
+      range: 57-60,
+      result: 'Pierdes tu conexión con la magia durante un día o así, y no puedes hacer rituales.',
+    }
+  - {
+      id: r61,
+      range: 61-64,
+      result: 'Tu ritual afecta al objetivo de una manera inesperada y problemática.',
+    }
+  - { id: r65, range: 65-68, result: 'Tu ritual revela una verdad sorprendente e inquietante.' }
+  - { id: r69, range: 69-72, result: 'Te tientan los poderes oscuros.' }
+  - { id: r73, range: 73-76, result: 'Tienes una visión inquietante de tu futuro.' }
+  - {
+      id: r77,
+      range: 77-80,
+      result: 'No puedes volver a hacer este ritual hasta que consigas un componente importante.',
+    }
+  - { id: r81, range: 81-84, result: 'Desarrollas un miedo o una compulsión extraños.' }
+  - {
+      id: r85,
+      range: 85-88,
+      result: 'Tu ritual hace que las criaturas se comporten de forma extraña o agresiva.',
+    }
+  - { id: r89, range: 89-92, result: 'Te atormenta una aparición de tu pasado.' }
+  - { id: r93, range: 93-96, result: 'Te sacude una enfermedad repentina.' }
+  - {
+      id: r97,
+      range: 97-100,
+      result: 'Tira dos veces más en esta tabla. Se dan ambos resultados. Si son el mismo resultado, empeóralo.',
+    }
+---
+kind: table
+id: ironlander-names-1
+tags: [names]
+name: Nombres del pueblo de hierro (1)
+description: |-
+  Nombres de la gente de las Tierras de Hierro; hay dos tablas.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Solana' }
+  - { id: r2, range: 2, result: 'Keelan' }
+  - { id: r3, range: 3, result: 'Cadigan' }
+  - { id: r4, range: 4, result: 'Sola' }
+  - { id: r5, range: 5, result: 'Kodroth' }
+  - { id: r6, range: 6, result: 'Kione' }
+  - { id: r7, range: 7, result: 'Katja' }
+  - { id: r8, range: 8, result: 'Tio' }
+  - { id: r9, range: 9, result: 'Artiga' }
+  - { id: r10, range: 10, result: 'Eos' }
+  - { id: r11, range: 11, result: 'Bastien' }
+  - { id: r12, range: 12, result: 'Elli' }
+  - { id: r13, range: 13, result: 'Maura' }
+  - { id: r14, range: 14, result: 'Haleema' }
+  - { id: r15, range: 15, result: 'Abella' }
+  - { id: r16, range: 16, result: 'Morter' }
+  - { id: r17, range: 17, result: 'Wulan' }
+  - { id: r18, range: 18, result: 'Mai' }
+  - { id: r19, range: 19, result: 'Farina' }
+  - { id: r20, range: 20, result: 'Pearce' }
+  - { id: r21, range: 21, result: 'Wynne' }
+  - { id: r22, range: 22, result: 'Haf' }
+  - { id: r23, range: 23, result: 'Aeddon' }
+  - { id: r24, range: 24, result: 'Khinara' }
+  - { id: r25, range: 25, result: 'Milla' }
+  - { id: r26, range: 26, result: 'Nakata' }
+  - { id: r27, range: 27, result: 'Kynan' }
+  - { id: r28, range: 28, result: 'Kiah' }
+  - { id: r29, range: 29, result: 'Jaggar' }
+  - { id: r30, range: 30, result: 'Beca' }
+  - { id: r31, range: 31, result: 'Ikram' }
+  - { id: r32, range: 32, result: 'Melia' }
+  - { id: r33, range: 33, result: 'Sidan' }
+  - { id: r34, range: 34, result: 'Deshi' }
+  - { id: r35, range: 35, result: 'Tessa' }
+  - { id: r36, range: 36, result: 'Sibila' }
+  - { id: r37, range: 37, result: 'Morien' }
+  - { id: r38, range: 38, result: 'Mona' }
+  - { id: r39, range: 39, result: 'Padma' }
+  - { id: r40, range: 40, result: 'Avella' }
+  - { id: r41, range: 41, result: 'Naila' }
+  - { id: r42, range: 42, result: 'Lio' }
+  - { id: r43, range: 43, result: 'Cera' }
+  - { id: r44, range: 44, result: 'Ithela' }
+  - { id: r45, range: 45, result: 'Zhan' }
+  - { id: r46, range: 46, result: 'Kaivan' }
+  - { id: r47, range: 47, result: 'Valeri' }
+  - { id: r48, range: 48, result: 'Hirsham' }
+  - { id: r49, range: 49, result: 'Pemba' }
+  - { id: r50, range: 50, result: 'Edda' }
+  - { id: r51, range: 51, result: 'Lestara' }
+  - { id: r52, range: 52, result: 'Lago' }
+  - { id: r53, range: 53, result: 'Elstan' }
+  - { id: r54, range: 54, result: 'Saskia' }
+  - { id: r55, range: 55, result: 'Kabeera' }
+  - { id: r56, range: 56, result: 'Caldas' }
+  - { id: r57, range: 57, result: 'Nisus' }
+  - { id: r58, range: 58, result: 'Serene' }
+  - { id: r59, range: 59, result: 'Chenda' }
+  - { id: r60, range: 60, result: 'Themon' }
+  - { id: r61, range: 61, result: 'Erin' }
+  - { id: r62, range: 62, result: 'Alban' }
+  - { id: r63, range: 63, result: 'Parcell' }
+  - { id: r64, range: 64, result: 'Jelma' }
+  - { id: r65, range: 65, result: 'Willa' }
+  - { id: r66, range: 66, result: 'Nadira' }
+  - { id: r67, range: 67, result: 'Gwen' }
+  - { id: r68, range: 68, result: 'Amara' }
+  - { id: r69, range: 69, result: 'Masias' }
+  - { id: r70, range: 70, result: 'Kanno' }
+  - { id: r71, range: 71, result: 'Razeena' }
+  - { id: r72, range: 72, result: 'Mira' }
+  - { id: r73, range: 73, result: 'Perella' }
+  - { id: r74, range: 74, result: 'Myrick' }
+  - { id: r75, range: 75, result: 'Qamar' }
+  - { id: r76, range: 76, result: 'Kormak' }
+  - { id: r77, range: 77, result: 'Zura' }
+  - { id: r78, range: 78, result: 'Zanita' }
+  - { id: r79, range: 79, result: 'Brynn' }
+  - { id: r80, range: 80, result: 'Tegan' }
+  - { id: r81, range: 81, result: 'Pendry' }
+  - { id: r82, range: 82, result: 'Quinn' }
+  - { id: r83, range: 83, result: 'Fanir' }
+  - { id: r84, range: 84, result: 'Glain' }
+  - { id: r85, range: 85, result: 'Emelyn' }
+  - { id: r86, range: 86, result: 'Kendi' }
+  - { id: r87, range: 87, result: 'Althus' }
+  - { id: r88, range: 88, result: 'Leela' }
+  - { id: r89, range: 89, result: 'Ishana' }
+  - { id: r90, range: 90, result: 'Flint' }
+  - { id: r91, range: 91, result: 'Delkash' }
+  - { id: r92, range: 92, result: 'Nia' }
+  - { id: r93, range: 93, result: 'Nan' }
+  - { id: r94, range: 94, result: 'Keeara' }
+  - { id: r95, range: 95, result: 'Katania' }
+  - { id: r96, range: 96, result: 'Morell' }
+  - { id: r97, range: 97, result: 'Temir' }
+  - { id: r98, range: 98, result: 'Bas' }
+  - { id: r99, range: 99, result: 'Sabine' }
+  - { id: r100, range: 100, result: 'Tallus' }
+---
+kind: table
+id: ironlander-names-2
+tags: [names]
+name: Nombres del pueblo de hierro (2)
+description: |-
+  Nombres de la gente de las Tierras de Hierro; hay dos tablas.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Segura' }
+  - { id: r2, range: 2, result: 'Gethin' }
+  - { id: r3, range: 3, result: 'Bataar' }
+  - { id: r4, range: 4, result: 'Basira' }
+  - { id: r5, range: 5, result: 'Joa' }
+  - { id: r6, range: 6, result: 'Glynn' }
+  - { id: r7, range: 7, result: 'Toran' }
+  - { id: r8, range: 8, result: 'Arasen' }
+  - { id: r9, range: 9, result: 'Kuron' }
+  - { id: r10, range: 10, result: 'Griff' }
+  - { id: r11, range: 11, result: 'Owena' }
+  - { id: r12, range: 12, result: 'Adda' }
+  - { id: r13, range: 13, result: 'Euros' }
+  - { id: r14, range: 14, result: 'Kova' }
+  - { id: r15, range: 15, result: 'Kara' }
+  - { id: r16, range: 16, result: 'Morgan' }
+  - { id: r17, range: 17, result: 'Nanda' }
+  - { id: r18, range: 18, result: 'Tamara' }
+  - { id: r19, range: 19, result: 'Asha' }
+  - { id: r20, range: 20, result: 'Delos' }
+  - { id: r21, range: 21, result: 'Torgan' }
+  - { id: r22, range: 22, result: 'Makari' }
+  - { id: r23, range: 23, result: 'Selva' }
+  - { id: r24, range: 24, result: 'Kimura' }
+  - { id: r25, range: 25, result: 'Rhian' }
+  - { id: r26, range: 26, result: 'Tristan' }
+  - { id: r27, range: 27, result: 'Siorra' }
+  - { id: r28, range: 28, result: 'Sayer' }
+  - { id: r29, range: 29, result: 'Cortina' }
+  - { id: r30, range: 30, result: 'Vesna' }
+  - { id: r31, range: 31, result: 'Kataka' }
+  - { id: r32, range: 32, result: 'Keyshia' }
+  - { id: r33, range: 33, result: 'Mila' }
+  - { id: r34, range: 34, result: 'Lili' }
+  - { id: r35, range: 35, result: 'Vigo' }
+  - { id: r36, range: 36, result: 'Sadia' }
+  - { id: r37, range: 37, result: 'Malik' }
+  - { id: r38, range: 38, result: 'Dag' }
+  - { id: r39, range: 39, result: 'Kuno' }
+  - { id: r40, range: 40, result: 'Reva' }
+  - { id: r41, range: 41, result: 'Kai' }
+  - { id: r42, range: 42, result: 'Kalina' }
+  - { id: r43, range: 43, result: 'Jihan' }
+  - { id: r44, range: 44, result: 'Hennion' }
+  - { id: r45, range: 45, result: 'Abram' }
+  - { id: r46, range: 46, result: 'Aida' }
+  - { id: r47, range: 47, result: 'Myrtle' }
+  - { id: r48, range: 48, result: 'Nekun' }
+  - { id: r49, range: 49, result: 'Menna' }
+  - { id: r50, range: 50, result: 'Tahir' }
+  - { id: r51, range: 51, result: 'Sarria' }
+  - { id: r52, range: 52, result: 'Nakura' }
+  - { id: r53, range: 53, result: 'Akiya' }
+  - { id: r54, range: 54, result: 'Talan' }
+  - { id: r55, range: 55, result: 'Mattick' }
+  - { id: r56, range: 56, result: 'Okoth' }
+  - { id: r57, range: 57, result: 'Khulan' }
+  - { id: r58, range: 58, result: 'Verena' }
+  - { id: r59, range: 59, result: 'Beltran' }
+  - { id: r60, range: 60, result: 'Del' }
+  - { id: r61, range: 61, result: 'Ranna' }
+  - { id: r62, range: 62, result: 'Alina' }
+  - { id: r63, range: 63, result: 'Muna' }
+  - { id: r64, range: 64, result: 'Mura' }
+  - { id: r65, range: 65, result: 'Torrens' }
+  - { id: r66, range: 66, result: 'Yuda' }
+  - { id: r67, range: 67, result: 'Nazmi' }
+  - { id: r68, range: 68, result: 'Ghalen' }
+  - { id: r69, range: 69, result: 'Sarda' }
+  - { id: r70, range: 70, result: 'Shona' }
+  - { id: r71, range: 71, result: 'Kalidas' }
+  - { id: r72, range: 72, result: 'Wena' }
+  - { id: r73, range: 73, result: 'Sendra' }
+  - { id: r74, range: 74, result: 'Kori' }
+  - { id: r75, range: 75, result: 'Setara' }
+  - { id: r76, range: 76, result: 'Lucia' }
+  - { id: r77, range: 77, result: 'Maya' }
+  - { id: r78, range: 78, result: 'Reema' }
+  - { id: r79, range: 79, result: 'Yorath' }
+  - { id: r80, range: 80, result: 'Rhoddri' }
+  - { id: r81, range: 81, result: 'Shekhar' }
+  - { id: r82, range: 82, result: 'Servan' }
+  - { id: r83, range: 83, result: 'Reese' }
+  - { id: r84, range: 84, result: 'Kenrick' }
+  - { id: r85, range: 85, result: 'Indirra' }
+  - { id: r86, range: 86, result: 'Giliana' }
+  - { id: r87, range: 87, result: 'Jebran' }
+  - { id: r88, range: 88, result: 'Kotama' }
+  - { id: r89, range: 89, result: 'Fara' }
+  - { id: r90, range: 90, result: 'Katrin' }
+  - { id: r91, range: 91, result: 'Namba' }
+  - { id: r92, range: 92, result: 'Lona' }
+  - { id: r93, range: 93, result: 'Taylah' }
+  - { id: r94, range: 94, result: 'Kato' }
+  - { id: r95, range: 95, result: 'Esra' }
+  - { id: r96, range: 96, result: 'Eleri' }
+  - { id: r97, range: 97, result: 'Irsia' }
+  - { id: r98, range: 98, result: 'Kayu' }
+  - { id: r99, range: 99, result: 'Bevan' }
+  - { id: r100, range: 100, result: 'Chandra' }
+---
+kind: table
+id: elf-names
+tags: [names]
+name: Nombres élficos
+description: |-
+  Nombres de los elfos.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'Arsula' }
+  - { id: r3, range: 3-4, result: 'Naidita' }
+  - { id: r5, range: 5-6, result: 'Belesunna' }
+  - { id: r7, range: 7-8, result: 'Vidarna' }
+  - { id: r9, range: 9-10, result: 'Ninsunu' }
+  - { id: r11, range: 11-12, result: 'Balathu' }
+  - { id: r13, range: 13-14, result: 'Dorosi' }
+  - { id: r15, range: 15-16, result: 'Gezera' }
+  - { id: r17, range: 17-18, result: 'Zursan' }
+  - { id: r19, range: 19-20, result: 'Seleeku' }
+  - { id: r21, range: 21-22, result: 'Utamara' }
+  - { id: r23, range: 23-24, result: 'Nebakay' }
+  - { id: r25, range: 25-26, result: 'Dismashk' }
+  - { id: r27, range: 27-28, result: 'Mitunu' }
+  - { id: r29, range: 29-30, result: 'Atani' }
+  - { id: r31, range: 31-32, result: 'Kinzura' }
+  - { id: r33, range: 33-34, result: 'Sumula' }
+  - { id: r35, range: 35-36, result: 'Ukames' }
+  - { id: r37, range: 37-38, result: 'Ahmeshki' }
+  - { id: r39, range: 39-40, result: 'Ilsit' }
+  - { id: r41, range: 41-42, result: 'Mayatanay' }
+  - { id: r43, range: 43-44, result: 'Etana' }
+  - { id: r45, range: 45-46, result: 'Gamanna' }
+  - { id: r47, range: 47-48, result: 'Nessana' }
+  - { id: r49, range: 49-50, result: 'Uralar' }
+  - { id: r51, range: 51-52, result: 'Tishetu' }
+  - { id: r53, range: 53-54, result: 'Leucia' }
+  - { id: r55, range: 55-56, result: 'Sutahe' }
+  - { id: r57, range: 57-58, result: 'Dotani' }
+  - { id: r59, range: 59-60, result: 'Uktannu' }
+  - { id: r61, range: 61-62, result: 'Retenay' }
+  - { id: r63, range: 63-64, result: 'Kendalanu' }
+  - { id: r65, range: 65-66, result: 'Tahuta' }
+  - { id: r67, range: 67-68, result: 'Mattissa' }
+  - { id: r69, range: 69-70, result: 'Anatu' }
+  - { id: r71, range: 71-72, result: 'Aralu' }
+  - { id: r73, range: 73-74, result: 'Arakhi' }
+  - { id: r75, range: 75-76, result: 'Ibrahem' }
+  - { id: r77, range: 77-78, result: 'Sinosu' }
+  - { id: r79, range: 79-80, result: 'Jemshida' }
+  - { id: r81, range: 81-82, result: 'Visapni' }
+  - { id: r83, range: 83-84, result: 'Hullata' }
+  - { id: r85, range: 85-86, result: 'Sidura' }
+  - { id: r87, range: 87-88, result: 'Kerihu' }
+  - { id: r89, range: 89-90, result: 'Ereshki' }
+  - { id: r91, range: 91-92, result: 'Cybela' }
+  - { id: r93, range: 93-94, result: 'Anunna' }
+  - { id: r95, range: 95-96, result: 'Otani' }
+  - { id: r97, range: 97-98, result: 'Ditani' }
+  - { id: r99, range: 99-100, result: 'Faraza' }
+---
+kind: table
+id: giant-names
+tags: [names]
+name: Nombres de gigantes
+description: |-
+  Nombres de los gigantes.
+roll: d100
+entries:
+  - { id: r1, range: 1-4, result: 'Chony' }
+  - { id: r5, range: 5-8, result: 'Banda' }
+  - { id: r9, range: 9-12, result: 'Jochu' }
+  - { id: r13, range: 13-16, result: 'Kira' }
+  - { id: r17, range: 17-20, result: 'Khatir' }
+  - { id: r21, range: 21-24, result: 'Chaidu' }
+  - { id: r25, range: 25-28, result: 'Atan' }
+  - { id: r29, range: 29-32, result: 'Buandu' }
+  - { id: r33, range: 33-36, result: 'Javyn' }
+  - { id: r37, range: 37-40, result: 'Khashin' }
+  - { id: r41, range: 41-44, result: 'Bayara' }
+  - { id: r45, range: 45-48, result: 'Temura' }
+  - { id: r49, range: 49-52, result: 'Kidha' }
+  - { id: r53, range: 53-56, result: 'Kathos' }
+  - { id: r57, range: 57-60, result: 'Tanua' }
+  - { id: r61, range: 61-64, result: 'Bashtu' }
+  - { id: r65, range: 65-68, result: 'Jaran' }
+  - { id: r69, range: 69-72, result: 'Othos' }
+  - { id: r73, range: 73-76, result: 'Khutan' }
+  - { id: r77, range: 77-80, result: 'Otaan' }
+  - { id: r81, range: 81-84, result: 'Martu' }
+  - { id: r85, range: 85-88, result: 'Baku' }
+  - { id: r89, range: 89-92, result: 'Tuban' }
+  - { id: r93, range: 93-96, result: 'Qudan' }
+  - { id: r97, range: 97-100, result: 'Denua' }
+---
+kind: table
+id: varou-names
+tags: [names]
+name: Nombres de los varou
+description: |-
+  Nombres de los varou.
+roll: d100
+entries:
+  - { id: r1, range: 1-4, result: 'Vata' }
+  - { id: r5, range: 5-8, result: 'Zora' }
+  - { id: r9, range: 9-12, result: 'Jasna' }
+  - { id: r13, range: 13-16, result: 'Charna' }
+  - { id: r17, range: 17-20, result: 'Tana' }
+  - { id: r21, range: 21-24, result: 'Soveen' }
+  - { id: r25, range: 25-28, result: 'Radka' }
+  - { id: r29, range: 29-32, result: 'Zlata' }
+  - { id: r33, range: 33-36, result: 'Leesla' }
+  - { id: r37, range: 37-40, result: 'Byna' }
+  - { id: r41, range: 41-44, result: 'Meeka' }
+  - { id: r45, range: 45-48, result: 'Iskra' }
+  - { id: r49, range: 49-52, result: 'Jarek' }
+  - { id: r53, range: 53-56, result: 'Darva' }
+  - { id: r57, range: 57-60, result: 'Neda' }
+  - { id: r61, range: 61-64, result: 'Keha' }
+  - { id: r65, range: 65-68, result: 'Zhivka' }
+  - { id: r69, range: 69-72, result: 'Kvata' }
+  - { id: r73, range: 73-76, result: 'Staysa' }
+  - { id: r77, range: 77-80, result: 'Evka' }
+  - { id: r81, range: 81-84, result: 'Vuksha' }
+  - { id: r85, range: 85-88, result: 'Muko' }
+  - { id: r89, range: 89-92, result: 'Dreko' }
+  - { id: r93, range: 93-96, result: 'Aleko' }
+  - { id: r97, range: 97-100, result: 'Vojan' }
+---
+kind: table
+id: troll-names
+tags: [names]
+name: Nombres de trols
+description: |-
+  Nombres de los trols.
+roll: d100
+entries:
+  - { id: r1, range: 1-4, result: 'Rattle' }
+  - { id: r5, range: 5-8, result: 'Scratch' }
+  - { id: r9, range: 9-12, result: 'Wallow' }
+  - { id: r13, range: 13-16, result: 'Groak' }
+  - { id: r17, range: 17-20, result: 'Gimble' }
+  - { id: r21, range: 21-24, result: 'Scar' }
+  - { id: r25, range: 25-28, result: 'Cratch' }
+  - { id: r29, range: 29-32, result: 'Creech' }
+  - { id: r33, range: 33-36, result: 'Shush' }
+  - { id: r37, range: 37-40, result: 'Glush' }
+  - { id: r41, range: 41-44, result: 'Slar' }
+  - { id: r45, range: 45-48, result: 'Gnash' }
+  - { id: r49, range: 49-52, result: 'Stoad' }
+  - { id: r53, range: 53-56, result: 'Grig' }
+  - { id: r57, range: 57-60, result: 'Bleat' }
+  - { id: r61, range: 61-64, result: 'Chortle' }
+  - { id: r65, range: 65-68, result: 'Cluck' }
+  - { id: r69, range: 69-72, result: 'Slith' }
+  - { id: r73, range: 73-76, result: 'Mongo' }
+  - { id: r77, range: 77-80, result: 'Creak' }
+  - { id: r81, range: 81-84, result: 'Burble' }
+  - { id: r85, range: 85-88, result: 'Vrusk' }
+  - { id: r89, range: 89-92, result: 'Snuffle' }
+  - { id: r93, range: 93-96, result: 'Leech' }
+  - { id: r97, range: 97-100, result: 'Herk' }
+---
+kind: table
+id: settlement-prefix
+tags: [names]
+name: 'Nombre rápido de asentamiento: principio'
+description: |-
+  La primera parte de un nombre de asentamiento (en inglés, como en el libro).
+roll: d100
+entries:
+  - { id: r1, range: 1-4, result: 'Bleak' }
+  - { id: r5, range: 5-8, result: 'Green' }
+  - { id: r9, range: 9-12, result: 'Wolf' }
+  - { id: r13, range: 13-16, result: 'Raven' }
+  - { id: r17, range: 17-20, result: 'Gray' }
+  - { id: r21, range: 21-24, result: 'Red' }
+  - { id: r25, range: 25-28, result: 'Axe' }
+  - { id: r29, range: 29-32, result: 'Great' }
+  - { id: r33, range: 33-36, result: 'Wood' }
+  - { id: r37, range: 37-40, result: 'Low' }
+  - { id: r41, range: 41-44, result: 'White' }
+  - { id: r45, range: 45-48, result: 'Storm' }
+  - { id: r49, range: 49-52, result: 'Black' }
+  - { id: r53, range: 53-56, result: 'Mourn' }
+  - { id: r57, range: 57-60, result: 'New' }
+  - { id: r61, range: 61-64, result: 'Stone' }
+  - { id: r65, range: 65-68, result: 'Grim' }
+  - { id: r69, range: 69-72, result: 'Lost' }
+  - { id: r73, range: 73-76, result: 'High' }
+  - { id: r77, range: 77-80, result: 'Rock' }
+  - { id: r81, range: 81-84, result: 'Shield' }
+  - { id: r85, range: 85-88, result: 'Sword' }
+  - { id: r89, range: 89-92, result: 'Frost' }
+  - { id: r93, range: 93-96, result: 'Thorn' }
+  - { id: r97, range: 97-100, result: 'Long' }
+---
+kind: table
+id: settlement-suffix
+tags: [names]
+name: 'Nombre rápido de asentamiento: final'
+description: |-
+  La segunda parte de un nombre de asentamiento (en inglés, como en el libro).
+roll: d100
+entries:
+  - { id: r1, range: 1-4, result: 'moor' }
+  - { id: r5, range: 5-8, result: 'ford' }
+  - { id: r9, range: 9-12, result: 'crag' }
+  - { id: r13, range: 13-16, result: 'watch' }
+  - { id: r17, range: 17-20, result: 'hope' }
+  - { id: r21, range: 21-24, result: 'wood' }
+  - { id: r25, range: 25-28, result: 'ridge' }
+  - { id: r29, range: 29-32, result: 'stone' }
+  - { id: r33, range: 33-36, result: 'haven' }
+  - { id: r37, range: 37-40, result: 'fall(s)' }
+  - { id: r41, range: 41-44, result: 'river' }
+  - { id: r45, range: 45-48, result: 'field' }
+  - { id: r49, range: 49-52, result: 'hill' }
+  - { id: r53, range: 53-56, result: 'bridge' }
+  - { id: r57, range: 57-60, result: 'mark' }
+  - { id: r61, range: 61-64, result: 'cairn' }
+  - { id: r65, range: 65-68, result: 'land' }
+  - { id: r69, range: 69-72, result: 'hall' }
+  - { id: r73, range: 73-76, result: 'mount' }
+  - { id: r77, range: 77-80, result: 'rock' }
+  - { id: r81, range: 81-84, result: 'brook' }
+  - { id: r85, range: 85-88, result: 'barrow' }
+  - { id: r89, range: 89-92, result: 'stead' }
+  - { id: r93, range: 93-96, result: 'home' }
+  - { id: r97, range: 97-100, result: 'wick' }
+---
+kind: table
+id: ironlander-names
+tags: [names]
+name: Nombres del pueblo de hierro
+description: |-
+  Un nombre de la gente de las Tierras de Hierro, de cualquiera de las dos tablas del libro.
+entries:
+  - { id: first, table: table.ironlander-names-1 }
+  - { id: second, table: table.ironlander-names-2 }
+---
+kind: generator
+id: quick-settlement-name
+tags: [names]
+name: Nombre rápido de asentamiento
+description: |-
+  Un principio y un final juntos, como en el libro: _Wolf_ y _crag_ dan _Wolfcrag_.
+fields:
+  prefix: { table: table.settlement-prefix }
+  suffix: { table: table.settlement-suffix }
+template: '{{prefix.text}}{{suffix.text}}'
+---
+kind: generator
+id: character
+tags: [people]
+name: Un personaje
+description: |-
+  Alguien con quien te cruzas: su rol, su propósito y cómo es, para leerlos juntos.
+fields:
+  role: { table: table.role }
+  goal: { table: table.goal }
+  descriptor: { table: table.descriptor }
+  name: { table: table.ironlander-names }
+template: '{{name.text}}: {{role.text}}, {{descriptor.text}}; quiere {{goal.text}}'
+---
+kind: generator
+id: place
+tags: [places]
+name: Un lugar
+description: |-
+  Un lugar con su descriptor y su región, para leerlos juntos.
+fields:
+  descriptor: { table: table.location-descriptor }
+  location: { table: table.location }
+  region: { table: table.region }
+template: '{{location.text}} ({{descriptor.text}}), {{region.text}}'

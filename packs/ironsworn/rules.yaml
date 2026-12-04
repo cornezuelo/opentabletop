@@ -1,0 +1,3074 @@
+# Ironsworn's rules as data (SRD, chapters 1 and 3, CC BY 4.0): the moves are actions of
+# whoever acts. Each rolls the action (`actions.tirada`: the action die + its stat + adds, at
+# most 10, against two d10, with momentum to burn if it betters the outcome), keeps how it
+# went under its own name (`r-<move>`, so what another move does inside it doesn't change it)
+# and does its part by outcome. Travelling on the map is Core's for now (Ironsworn's journeys
+# below).
+kind: travel-rules
+id: default
+travel:
+  hoursPerDay: 8
+  cellKm: 10
+  start: time.part.morning
+  onward: { do: actions.march, with: { until: destination } }
+  halt: { at: time.part.night, do: actions.sleep }
+# Any terrain is crossed at the normal speed.
+terrains: {}
+modes:
+  foot: { name: A pie, kmPerDay: 30 }
+  horse: { name: A caballo, kmPerDay: 50 }
+groups:
+  aventura:
+    {
+      name: Aventura,
+      description: 'Los movimientos de aventura: viajar a través de situaciones peligrosas, investigar y ocuparse de las amenazas.',
+    }
+  sufrimiento:
+    {
+      name: Sufrimiento,
+      description: 'Lo que te pasa y cómo aguantas el trauma: se hacen por el resultado de otros movimientos, o cuando la historia lo pide.',
+    }
+  combate:
+    {
+      name: Combate,
+      description: 'Entrar en combate, atacar y contraatacar con o sin la iniciativa, y terminar la pelea.',
+    }
+  relacion:
+    {
+      name: Relación,
+      description: 'Persuadir, quedarse en una comunidad, retar a un duelo, forjar y probar vínculos, y el epílogo.',
+    }
+  viaje:
+    {
+      name: Viaje,
+      description: 'Emprender un Viaje por tierras peligrosas o desconocidas, y Alcanzar tu Destino.',
+    }
+  mision:
+    { name: Misión, description: 'Hacer juramentos de hierro, avanzar en ellos y cumplirlos.' }
+  destino: { name: Destino, description: 'Pagar el Precio y Preguntar al Oráculo.' }
+  bazas:
+    {
+      name: Bazas,
+      description: 'Mejorar con tu experiencia, los movimientos propios de tus bazas (rituales y algunas sendas) y tus acompañantes.',
+    }
+# What an action roll keeps for the steps after it, and how each move went.
+values:
+  resultado:
+    {
+      name: Resultado de la tirada,
+      description: 'fuerte, debil o fallo: la última tirada de acción.',
+    }
+  coincidencia:
+    {
+      name: Coincidencia,
+      description: 'Los dos dados de desafío de la última tirada salieron iguales.',
+    }
+  accion:
+    {
+      name: Acción,
+      description: 'La puntuación de acción de la última tirada (o el impulso quemado).',
+    }
+  desafio1: { name: Primer dado de desafío }
+  desafio2: { name: Segundo dado de desafío }
+  odds: { name: Probabilidad, description: 'La que se eligió al Preguntar al Oráculo.' }
+  grave:
+    {
+      name: Lo grave,
+      description: 'Lo que salió en la tabla de Resistir Daño o Resistir el Estrés.',
+    }
+  r-peligro: { name: Enfrentar el Peligro }
+  r-ventaja: { name: Asegurar una Ventaja }
+  r-informacion: { name: Reunir Información }
+  r-curar: { name: Curar }
+  r-reabastecer: { name: Reabastecer }
+  r-acampar: { name: Acampar }
+  r-dano: { name: Resistir Daño }
+  r-estres: { name: Resistir el Estrés }
+  r-muerte: { name: Enfrentar la Muerte }
+  r-desolacion: { name: Enfrentar la Desolación }
+  r-juramento: { name: Hacer un Juramento de Hierro }
+  r-viaje: { name: Emprender un Viaje }
+  r-forzar: { name: Forzar }
+  r-refriega: { name: Entrar a la Refriega }
+  r-atacar: { name: Atacar }
+  r-contraatacar: { name: Contraatacar }
+  r-pelea: { name: Terminar la Pelea }
+  r-pelear: { name: Pelear }
+  r-estancia: { name: Realizar una Estancia }
+  r-foco: { name: Centrarse en la estancia }
+  r-circulo: { name: Dibujar el Círculo }
+  r-vinculo: { name: Forjar un Vínculo }
+  r-prueba: { name: Poner a Prueba tu Vínculo }
+  r-epilogo: { name: Escribir tu Epílogo }
+  r-destino: { name: Alcanzar tu Destino }
+  avance: { name: Casillas del mapa que adelanta un punto de interés }
+  r-cumplir: { name: Cumplir tu Juramento }
+  estres-voto: { name: El rango del juramento al que se renuncia }
+  dado:
+    {
+      name: Dado de acción,
+      description: 'El dado de acción de la última tirada (un 1 pone en riesgo a tu acompañante).',
+    }
+  danobaza:
+    {
+      name: Daño de más por una baza,
+      description: 'El que suma a tu ataque la baza que aprovechaste en la última tirada.',
+    }
+  estresbaza:
+    {
+      name: Estrés por una baza,
+      description: 'El que debes resistir por la baza que aprovechaste en la última tirada.',
+    }
+  r-baza: { name: Movimiento de una baza }
+  r-acompanante: { name: El Acompañante Resiste Daño }
+  r-curar-acompanante: { name: Curar a tu Acompañante }
+  coste: { name: Coste en experiencia, description: 'Lo que cuesta lo que tomas al Mejorar.' }
+actions:
+  # Moving, as in Core: marching while it isn't night, eight hours a day, and sleeping at night
+  # (not the Make Camp move: this one only passes the night).
+  march:
+    name: Marchar
+    description: 'Marcha por la ruta mientras no es de noche, ocho horas al día: hasta el destino o una casilla.'
+    params:
+      until:
+        name: Hasta dónde
+        choices:
+          - { id: destination, name: Hasta el destino }
+          - { id: place, name: Una casilla }
+    when:
+      time.tags: { not: dark }
+      trip.marched: { lt: '{{system.hoursPerDay}}' }
+    do:
+      - { travel.move: '{{params.until}}' }
+  sleep:
+    name: Dormir
+    description: 'Pasar la noche hasta la mañana, sin más. Para recuperarte, Acampar.'
+    do:
+      - { time: time.part.morning }
+
+  # A move's action roll (not a button: the moves make it, saying which they are with `mov`). If
+  # one of your assets helps (assets.yaml: those naming that move in their tags, `ayuda-<mov>` or
+  # `ayuda-<mov>-<stat>`), it asks whether you leverage it; what it adds goes to your add to the
+  # next roll, and what it gives on a hit is taken after. It rolls (`tirada-dados`) with the
+  # move's stat, or the one the asset says.
+  tirada:
+    name: Tirada de acción
+    description: 'El dado de acción + la estadística + tus bonificaciones (como mucho 10) contra dos d10, con lo que te dé una de tus bazas si la aprovechas. Si tu impulso mejora el resultado, puedes quemarlo.'
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      mov:
+        {
+          name: Movimiento,
+          choices:
+            [
+              face-danger,
+              secure-advantage,
+              gather-information,
+              heal,
+              heal-companion,
+              resupply,
+              make-camp,
+              endure-harm,
+              face-death,
+              endure-stress,
+              face-desolation,
+              enter-fray,
+              strike,
+              clash,
+              battle,
+              compel,
+              sojourn,
+              foco,
+              draw-circle,
+              forge-bond,
+              test-bond,
+              undertake-journey,
+              swear-vow,
+              companion-endure-harm,
+              b-alquimista,
+              b-impostor,
+              b-danzante,
+              b-flechero,
+              b-hendedor,
+              b-despertar,
+              b-augur,
+              b-comunion,
+              b-unir,
+              b-adivinacion,
+              b-endecha,
+              b-invocar,
+              b-sanguijuela,
+              b-portador-luz,
+              b-paso-sombra,
+              b-escrutar,
+              b-talisman,
+              b-atadura,
+              b-influjo,
+              b-semblante,
+              b-totem,
+              b-salvaguarda,
+            ],
+        }
+      # A ritual: what helps any ritual (`ayuda-ritual`) helps it too.
+      clase: { name: Clase de movimiento, choices: [ninguna, ritual] }
+      stat:
+        name: Estadística
+        choices: [filo, corazon, hierro, sombra, ingenio, salud, espiritu, suministros]
+      mas:
+        name: Bonificación
+        choices: ['0', '1', '2', '3', '4', '5']
+      usar:
+        name: ¿Aprovechas una baza?
+        description: 'Una de tus bazas te ayuda en este movimiento, si lo que haces encaja con lo que dice. Aprovecharla es una opción: si es un acompañante y sacas un 1 en el dado de acción, lo malo del movimiento le alcanza a él.'
+        choices:
+          - { id: 'no', name: No }
+          - { id: si, name: Sí }
+      baza:
+        name: ¿Qué baza?
+        from: acting.places.bazas.keys
+        where:
+          {
+            'acting.items[candidate].tags':
+              [
+                'ayuda-{{params.mov}}',
+                'ayuda-{{params.mov}}-{{params.stat}}',
+                'ayuda-{{params.clase}}',
+              ],
+          }
+    do:
+      - set: { danobaza: 0, estresbaza: 0 }
+      - {
+          when:
+            {
+              acting.items.tags:
+                [
+                  'ayuda-{{params.mov}}',
+                  'ayuda-{{params.mov}}-{{params.stat}}',
+                  'ayuda-{{params.clase}}',
+                ],
+            },
+          ask: params.usar,
+        }
+      - { when: { params.usar: si }, ask: params.baza }
+      # Before rolling: what it adds, and what it costs.
+      - {
+          when:
+            { params.usar: si, 'acting.items[params.baza].tags': [mas-1, 'mas-1-{{params.mov}}'] },
+          effects: { acting.values.mas: 1 },
+        }
+      - {
+          when:
+            { params.usar: si, 'acting.items[params.baza].tags': [mas-2, 'mas-2-{{params.mov}}'] },
+          effects: { acting.values.mas: 2 },
+        }
+      - {
+          when: { params.usar: si, 'acting.items[params.baza].tags': cuesta-impulso-1 },
+          effects: { acting.values.impulso: -1 },
+        }
+      - {
+          when: { params.usar: si, 'acting.items[params.baza].tags': suministros-1 },
+          do: actions.lose-supply,
+          with: { cuanto: '1' },
+        }
+      # The roll, with the stat the asset says or the move's.
+      - unless:
+          {
+            params.usar: si,
+            'acting.items[params.baza].tags':
+              [tira-filo, tira-corazon, tira-hierro, tira-sombra, tira-ingenio],
+          }
+        do: actions.tirada-dados
+        with: { stat: '{{params.stat}}', mas: '{{params.mas}}' }
+      - {
+          when: { params.usar: si, 'acting.items[params.baza].tags': tira-filo },
+          do: actions.tirada-dados,
+          with: { stat: filo, mas: '{{params.mas}}' },
+        }
+      - {
+          when: { params.usar: si, 'acting.items[params.baza].tags': tira-corazon },
+          do: actions.tirada-dados,
+          with: { stat: corazon, mas: '{{params.mas}}' },
+        }
+      - {
+          when: { params.usar: si, 'acting.items[params.baza].tags': tira-hierro },
+          do: actions.tirada-dados,
+          with: { stat: hierro, mas: '{{params.mas}}' },
+        }
+      - {
+          when: { params.usar: si, 'acting.items[params.baza].tags': tira-sombra },
+          do: actions.tirada-dados,
+          with: { stat: sombra, mas: '{{params.mas}}' },
+        }
+      - {
+          when: { params.usar: si, 'acting.items[params.baza].tags': tira-ingenio },
+          do: actions.tirada-dados,
+          with: { stat: ingenio, mas: '{{params.mas}}' },
+        }
+      # After: what it gives on a hit.
+      - {
+          id: weak-miss,
+          when:
+            {
+              params.usar: si,
+              today.resultado: debil,
+              'acting.items[params.baza].tags': debil-es-fallo,
+            },
+          say: 'Por tu baza, el acierto débil cuenta como fallo.',
+        }
+      - {
+          when:
+            {
+              params.usar: si,
+              today.resultado: debil,
+              'acting.items[params.baza].tags': debil-es-fallo,
+            },
+          set: { resultado: fallo },
+        }
+      - {
+          when:
+            {
+              params.usar: si,
+              today.resultado: [fuerte, debil],
+              'acting.items[params.baza].tags': [impulso-1, 'impulso-1-{{params.mov}}'],
+            },
+          effects: { acting.values.impulso: 1 },
+        }
+      - {
+          when:
+            {
+              params.usar: si,
+              today.resultado: [fuerte, debil],
+              'acting.items[params.baza].tags': [impulso-2, 'impulso-2-{{params.mov}}'],
+            },
+          effects: { acting.values.impulso: 2 },
+        }
+      - {
+          when:
+            {
+              params.usar: si,
+              today.resultado: fuerte,
+              'acting.items[params.baza].tags':
+                [impulso-fuerte-1, 'impulso-fuerte-1-{{params.mov}}'],
+            },
+          effects: { acting.values.impulso: 1 },
+        }
+      # The extra harm (Strike and Clash add it) and the stress it costs (the move does that: a roll
+      # can't make another move that rolls).
+      - {
+          when:
+            {
+              params.usar: si,
+              today.resultado: [fuerte, debil],
+              'acting.items[params.baza].tags': dano-1,
+            },
+          set: { danobaza: 1 },
+        }
+      - {
+          when:
+            {
+              params.usar: si,
+              today.resultado: [fuerte, debil],
+              'acting.items[params.baza].tags': dano-2,
+            },
+          set: { danobaza: 2 },
+        }
+      - {
+          when:
+            {
+              params.usar: si,
+              today.resultado: fuerte,
+              'acting.items[params.baza].tags': dano-fuerte-1,
+            },
+          set: { danobaza: 1 },
+        }
+      - {
+          when:
+            {
+              params.usar: si,
+              today.resultado: [fuerte, debil],
+              'acting.items[params.baza].tags': golpe-3,
+            },
+          set: { danobaza: '{{3 - acting.values.dano}}' },
+        }
+      - {
+          when: { params.usar: si, 'acting.items[params.baza].tags': estres-2 },
+          set: { estresbaza: 2 },
+        }
+      - {
+          when:
+            {
+              params.usar: si,
+              today.resultado: debil,
+              'acting.items[params.baza].tags': estres-debil-1,
+            },
+          set: { estresbaza: 1 },
+        }
+      # A companion with a 1 on the action die: the move's bad outcome reaches it.
+      - {
+          id: companion-risk,
+          when:
+            {
+              params.usar: si,
+              today.dado: 1,
+              today.resultado: [debil, fallo],
+              'acting.items[params.baza].tags': acompanante,
+            },
+          say: 'Un 1 en el dado de acción con tu acompañante: lo malo del movimiento le alcanza a él.',
+        }
+
+  # The action roll's dice (not a button). It burns momentum if that's higher than the action
+  # and beats a challenge die the action didn't (asking), and spends the add to the next roll.
+  tirada-dados:
+    name: Dados de la tirada de acción
+    description: 'El dado de acción + la estadística + tus bonificaciones (como mucho 10) contra dos d10. Si tu impulso mejora el resultado, puedes quemarlo.'
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      stat:
+        name: Estadística
+        choices: [filo, corazon, hierro, sombra, ingenio, salud, espiritu, suministros]
+      mas:
+        name: Bonificación
+        choices: ['0', '1', '2', '3', '4', '5']
+      quemar:
+        name: ¿Quemar el impulso?
+        description: 'Tu impulso sustituye a tu puntuación de acción y mejora el resultado; luego vuelve a tu reinicio.'
+        choices:
+          - { id: 'no', name: No }
+          - { id: si, name: Quemarlo }
+    do:
+      - { roll: generator.move-roll }
+      - { when: { acting.values.mas: { gt: 0 } }, effects: { acting.values.mas: '=0' } }
+      - when:
+          all:
+            - { today.resultado: [debil, fallo] }
+            - any:
+                - all:
+                    [
+                      { acting.values.impulso: { gt: '{{today.desafio1}}' } },
+                      { today.accion: { lte: '{{today.desafio1}}' } },
+                    ]
+                - all:
+                    [
+                      { acting.values.impulso: { gt: '{{today.desafio2}}' } },
+                      { today.accion: { lte: '{{today.desafio2}}' } },
+                    ]
+        ask: params.quemar
+      - { when: { params.quemar: si }, set: { accion: '{{acting.values.impulso}}' } }
+      - {
+          when: { params.quemar: si },
+          effects: { acting.values.impulso: '={{acting.values.reinicio}}' },
+        }
+      - { id: burnt, when: { params.quemar: si }, say: 'Quemas tu impulso.' }
+      - { when: { params.quemar: si }, roll: table.action-outcome }
+
+  # ADVENTURE MOVES
+  face-danger:
+    name: Enfrentar el Peligro
+    group: groups.aventura
+    description: 'Cuando intentas algo arriesgado o reaccionas a una amenaza inminente. Fuerte: +1 impulso. Débil: lo logras con un coste que eliges. Fallo: Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    params:
+      stat:
+        name: ¿Cómo actúas?
+        choices:
+          - { id: filo, name: 'Con rapidez, agilidad o precisión (+filo)' }
+          - { id: corazon, name: 'Con encanto, lealtad o coraje (+corazón)' }
+          - {
+              id: hierro,
+              name: 'Con acción agresiva, defensa contundente, fuerza o resistencia (+hierro)',
+            }
+          - { id: sombra, name: 'Con astucia, sigilo o engaño (+sombra)' }
+          - { id: ingenio, name: 'Con experiencia, conocimiento u observación (+ingenio)' }
+      coste:
+        name: ¿Qué coste?
+        description: 'Lo logras, pero con un coste problemático.'
+        choices:
+          - {
+              id: impulso,
+              name: 'Te retrasas, pierdes ventaja o te enfrentas a un nuevo peligro: -1 impulso',
+            }
+          - { id: dano, name: 'Estás cansado o herido: Resistir Daño (1)' }
+          - { id: estres, name: 'Estás desanimado o asustado: Resistir el Estrés (1)' }
+          - { id: suministros, name: 'Sacrificas recursos: -1 suministros' }
+    do:
+      - { ask: params.stat }
+      - { do: actions.tirada, with: { mov: face-danger, stat: '{{params.stat}}' } }
+      - { set: { r-peligro: '{{today.resultado}}' } }
+      - { when: { today.r-peligro: fuerte }, effects: { acting.values.impulso: 1 } }
+      - { when: { today.r-peligro: debil }, ask: params.coste }
+      - {
+          when: { today.r-peligro: debil, params.coste: impulso },
+          effects: { acting.values.impulso: -1 },
+        }
+      - {
+          when: { today.r-peligro: debil, params.coste: dano },
+          do: actions.endure-harm,
+          with: { dano: '1' },
+        }
+      - {
+          when: { today.r-peligro: debil, params.coste: estres },
+          do: actions.endure-stress,
+          with: { estres: '1' },
+        }
+      - {
+          when: { today.r-peligro: debil, params.coste: suministros },
+          do: actions.lose-supply,
+          with: { cuanto: '1' },
+        }
+      - { when: { today.r-peligro: fallo }, do: actions.pay-the-price }
+
+  secure-advantage:
+    name: Asegurar una Ventaja
+    group: groups.aventura
+    description: 'Cuando evalúas una situación, te preparas o intentas sacar provecho (para ti, o en apoyo directo de un aliado: Ayudar a tu Aliado). Fuerte: +1 a su próximo movimiento, o +2 impulso. Débil: +1 impulso. Fallo: Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    params:
+      stat:
+        name: ¿Cómo lo haces?
+        choices:
+          - { id: filo, name: 'Con rapidez, agilidad o precisión (+filo)' }
+          - { id: corazon, name: 'Con encanto, lealtad o coraje (+corazón)' }
+          - {
+              id: hierro,
+              name: 'Con acción agresiva, defensa contundente, fuerza o resistencia (+hierro)',
+            }
+          - { id: sombra, name: 'Con astucia, sigilo o engaño (+sombra)' }
+          - { id: ingenio, name: 'Con experiencia, conocimiento u observación (+ingenio)' }
+      opcion:
+        name: Ganas ventaja
+        choices:
+          - {
+              id: control,
+              name: 'Toma el control: +1 a su próximo movimiento (que no sea de progreso)',
+            }
+          - { id: preparar, name: 'Prepárate para actuar: +2 impulso' }
+      # Aid Your Ally (p. 76): in direct support of an ally, what it gives is theirs.
+      para:
+        name: ¿Para quién? (Ayudar a tu Aliado)
+        description: 'En apoyo directo de un aliado, él se lleva lo que da el movimiento.'
+        from: party.members
+    do:
+      - { ask: params.para }
+      - { ask: params.stat }
+      - { do: actions.tirada, with: { mov: secure-advantage, stat: '{{params.stat}}' } }
+      - { set: { r-ventaja: '{{today.resultado}}' } }
+      - {
+          when: { today.estresbaza: { gt: 0 } },
+          do: actions.endure-stress,
+          with: { estres: '{{today.estresbaza}}' },
+        }
+      - { when: { today.r-ventaja: fuerte }, ask: params.opcion }
+      - {
+          when: { today.r-ventaja: fuerte, params.opcion: control },
+          effects: { 'characters[params.para].values.mas': 1 },
+        }
+      - {
+          when: { today.r-ventaja: fuerte, params.opcion: preparar },
+          effects: { 'characters[params.para].values.impulso': 2 },
+        }
+      - {
+          when: { today.r-ventaja: debil },
+          effects: { 'characters[params.para].values.impulso': 1 },
+        }
+      - { when: { today.r-ventaja: fallo }, do: actions.pay-the-price }
+
+  gather-information:
+    name: Reunir Información
+    group: groups.aventura
+    description: 'Cuando buscas en un área, haces preguntas, investigas o sigues una pista: +ingenio (+1 en una comunidad o con alguien con quien tienes un vínculo). Fuerte: +2 impulso. Débil: +1 impulso. Fallo: Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    params:
+      vinculo:
+        name: ¿Actúas en una comunidad, o preguntas a alguien con quien tienes un vínculo?
+        choices:
+          - { id: 'no', name: No }
+          - { id: si, name: 'Sí (+1)' }
+    do:
+      - { ask: params.vinculo }
+      - {
+          when: { params.vinculo: 'no' },
+          do: actions.tirada,
+          with: { mov: gather-information, stat: ingenio },
+        }
+      - {
+          when: { params.vinculo: si },
+          do: actions.tirada,
+          with: { mov: gather-information, stat: ingenio, mas: '1' },
+        }
+      - { set: { r-informacion: '{{today.resultado}}' } }
+      - {
+          when: { today.estresbaza: { gt: 0 } },
+          do: actions.endure-stress,
+          with: { estres: '{{today.estresbaza}}' },
+        }
+      - {
+          id: strong,
+          when: { today.r-informacion: fuerte },
+          say: 'Descubres algo útil y específico: el camino se aclara (Pregunta al Oráculo si no sabes qué).',
+        }
+      - { when: { today.r-informacion: fuerte }, effects: { acting.values.impulso: 2 } }
+      - {
+          id: weak,
+          when: { today.r-informacion: debil },
+          say: 'Lo que descubres complica tu misión o trae un nuevo peligro (Pregunta al Oráculo si no sabes qué).',
+        }
+      - { when: { today.r-informacion: debil }, effects: { acting.values.impulso: 1 } }
+      - { when: { today.r-informacion: fallo }, do: actions.pay-the-price }
+
+  # Heal: +wits; healing yourself, +wits or +iron, the lower.
+  heal:
+    name: Curar
+    group: groups.aventura
+    description: 'Cuando tratas una lesión o dolencia: +ingenio (curándote a ti, el menor de ingenio y hierro). Fuerte: quita herido y +2 salud. Débil: igual, pero -1 suministros o -1 impulso. Fallo: Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    params:
+      quien: { name: ¿A quién curas?, from: party.members }
+      stat:
+        name: Estadística
+        choices: [ingenio, hierro]
+        # Healing another, wits; yourself, the lower (wits if they're equal).
+        where:
+          any:
+            - { candidate: ingenio, not: { params.quien: '{{acting.id}}' } }
+            - { candidate: ingenio, acting.values.ingenio: { lte: '{{acting.values.hierro}}' } }
+            - {
+                candidate: hierro,
+                params.quien: '{{acting.id}}',
+                acting.values.hierro: { lt: '{{acting.values.ingenio}}' },
+              }
+      coste:
+        name: ¿Qué pagas?
+        choices:
+          - { id: suministros, name: '-1 suministros' }
+          - { id: impulso, name: '-1 impulso' }
+    do:
+      - { ask: params.quien }
+      - { ask: params.stat }
+      - { do: actions.tirada, with: { mov: heal, stat: '{{params.stat}}' } }
+      - { set: { r-curar: '{{today.resultado}}' } }
+      - when: { today.r-curar: [fuerte, debil] }
+        effects:
+          {
+            'characters[params.quien].conditions.herido': false,
+            'characters[params.quien].values.salud': 2,
+          }
+      - { when: { today.r-curar: debil }, ask: params.coste }
+      - {
+          when: { today.r-curar: debil, params.coste: impulso },
+          effects: { acting.values.impulso: -1 },
+        }
+      - {
+          when: { today.r-curar: debil, params.coste: suministros },
+          do: actions.lose-supply,
+          with: { cuanto: '1' },
+        }
+      - { when: { today.r-curar: fallo }, do: actions.pay-the-price }
+
+  # Resupply: not while unprepared (seek help in a community).
+  resupply:
+    name: Reabastecer
+    group: groups.aventura
+    description: 'Cuando cazas, forrajeas o hurgas: +ingenio. Fuerte: +2 suministros. Débil: hasta +2 suministros, -1 impulso por cada uno. Fallo: Pagar el Precio. Desprovisto, no puedes.'
+    needs: { acting: { exists: true } }
+    unless: { acting.conditions: desprovisto }
+    params:
+      cuanto:
+        name: ¿Cuántos suministros tomas?
+        description: '-1 impulso por cada uno.'
+        choices:
+          - { id: '0', name: Ninguno }
+          - { id: '1', name: '+1 suministros (-1 impulso)' }
+          - { id: '2', name: '+2 suministros (-2 impulso)' }
+    do:
+      - { do: actions.tirada, with: { mov: resupply, stat: ingenio } }
+      - { set: { r-reabastecer: '{{today.resultado}}' } }
+      - { when: { today.r-reabastecer: fuerte }, effects: { party.values.suministros: 2 } }
+      - { when: { today.r-reabastecer: debil }, ask: params.cuanto }
+      - when: { today.r-reabastecer: debil }
+        effects:
+          {
+            party.values.suministros: '{{params.cuanto}}',
+            acting.values.impulso: '-{{params.cuanto}}',
+          }
+      - { when: { today.r-reabastecer: fallo }, do: actions.pay-the-price }
+
+  # Make Camp: +supply, several hours (until morning). Strong hit, two different choices; weak,
+  # one. Chosen by whoever acts (each ally's own, by hand).
+  make-camp:
+    name: Acampar
+    group: groups.aventura
+    description: 'Cuando descansas y te recuperas varias horas en un lugar remoto: +suministros, hasta la mañana. Fuerte: elige dos. Débil: elige una. Fallo: no te recuperas; Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    when: { time.tags: dark }
+    params:
+      uno:
+        name: Eliges
+        choices:
+          - { id: recuperarse, name: 'Recuperarse: +1 salud (y a tus acompañantes)' }
+          - { id: consumir, name: 'Consumir: -1 suministros y +1 salud (y a tus acompañantes)' }
+          - { id: relajarse, name: 'Relajarse: +1 espíritu' }
+          - { id: concentrarse, name: 'Concentrarse: +1 impulso' }
+          - {
+              id: prepararse,
+              name: 'Prepararse: +1 al Emprender un Viaje al levantar el campamento',
+            }
+        # Wounded raises no health, shaken no spirit.
+        where:
+          any:
+            - { candidate: [concentrarse, prepararse] }
+            - { candidate: [recuperarse, consumir], not: { acting.conditions: herido } }
+            - { candidate: relajarse, not: { acting.conditions: choque } }
+      dos:
+        name: Y además
+        choices:
+          - { id: recuperarse, name: 'Recuperarse: +1 salud (y a tus acompañantes)' }
+          - { id: consumir, name: 'Consumir: -1 suministros y +1 salud (y a tus acompañantes)' }
+          - { id: relajarse, name: 'Relajarse: +1 espíritu' }
+          - { id: concentrarse, name: 'Concentrarse: +1 impulso' }
+          - {
+              id: prepararse,
+              name: 'Prepararse: +1 al Emprender un Viaje al levantar el campamento',
+            }
+        # One other than the first.
+        where:
+          all:
+            - { not: { candidate: '{{params.uno}}' } }
+            - any:
+                - { candidate: [concentrarse, prepararse] }
+                - { candidate: [recuperarse, consumir], not: { acting.conditions: herido } }
+                - { candidate: relajarse, not: { acting.conditions: choque } }
+      # Your companions recover with you.
+      acomp:
+        {
+          name: ¿Qué acompañante?,
+          from: acting.places.bazas.keys,
+          where: { 'acting.items[candidate].tags': acompanante },
+        }
+    do:
+      - { do: actions.tirada, with: { mov: make-camp, stat: suministros } }
+      - { set: { r-acampar: '{{today.resultado}}' } }
+      - { when: { today.r-acampar: [fuerte, debil] }, ask: params.uno }
+      - { when: { today.r-acampar: fuerte }, ask: params.dos }
+      - {
+          when: { today.r-acampar: [fuerte, debil], params.uno: recuperarse },
+          effects: { acting.values.salud: 1 },
+        }
+      - {
+          when: { today.r-acampar: fuerte, params.dos: recuperarse },
+          effects: { acting.values.salud: 1 },
+        }
+      - {
+          when: { today.r-acampar: [fuerte, debil], params.uno: consumir },
+          effects: { acting.values.salud: 1 },
+        }
+      - {
+          when: { today.r-acampar: fuerte, params.dos: consumir },
+          effects: { acting.values.salud: 1 },
+        }
+      - {
+          when: { today.r-acampar: [fuerte, debil], params.uno: consumir },
+          do: actions.lose-supply,
+          with: { cuanto: '1' },
+        }
+      - {
+          when: { today.r-acampar: fuerte, params.dos: consumir },
+          do: actions.lose-supply,
+          with: { cuanto: '1' },
+        }
+      - {
+          when: { today.r-acampar: [fuerte, debil], params.uno: relajarse },
+          effects: { acting.values.espiritu: 1 },
+        }
+      - {
+          when: { today.r-acampar: fuerte, params.dos: relajarse },
+          effects: { acting.values.espiritu: 1 },
+        }
+      - {
+          when: { today.r-acampar: [fuerte, debil], params.uno: concentrarse },
+          effects: { acting.values.impulso: 1 },
+        }
+      - {
+          when: { today.r-acampar: fuerte, params.dos: concentrarse },
+          effects: { acting.values.impulso: 1 },
+        }
+      - {
+          when: { today.r-acampar: [fuerte, debil], params.uno: prepararse },
+          effects: { acting.values.preparado: '=1' },
+        }
+      - {
+          when: { today.r-acampar: fuerte, params.dos: prepararse },
+          effects: { acting.values.preparado: '=1' },
+        }
+      # Recuperate and Partake: your companions too.
+      - {
+          when:
+            {
+              any:
+                [
+                  { today.r-acampar: [fuerte, debil], params.uno: [recuperarse, consumir] },
+                  { today.r-acampar: fuerte, params.dos: [recuperarse, consumir] },
+                ],
+            },
+          ask: params.acomp,
+        }
+      - {
+          when:
+            {
+              today.r-acampar: [fuerte, debil],
+              params.uno: [recuperarse, consumir],
+              params.acomp: { exists: true },
+            },
+          effects: { 'acting.items[params.acomp].salud': 1 },
+        }
+      - {
+          when:
+            {
+              today.r-acampar: fuerte,
+              params.dos: [recuperarse, consumir],
+              params.acomp: { exists: true },
+            },
+          effects: { 'acting.items[params.acomp].salud': 1 },
+        }
+      - { when: { today.r-acampar: fallo }, do: actions.pay-the-price }
+      - { time: time.part.morning }
+
+  # SUFFER MOVES
+  # Endure Harm: -health (what doesn't fit, -momentum), then +health or +iron, the higher.
+  endure-harm:
+    name: Resistir Daño
+    group: groups.sufrimiento
+    description: 'Cuando te enfrentas a un daño físico: -salud (a 0, -impulso por el resto), y tiras +salud o +hierro, el mayor. Fuerte: -1 impulso por +1 salud, o +1 impulso. Fallo: -1 impulso; a 0 de salud, herido, mutilado o la tabla.'
+    needs: { acting: { exists: true } }
+    params:
+      dano:
+        name: ¿Cuánto daño?
+        description: 'El rango de tu enemigo, o lo que corresponda a la situación.'
+        choices: ['1', '2', '3', '4', '5']
+      stat:
+        name: Estadística
+        choices: [salud, hierro]
+        where:
+          any:
+            - { candidate: hierro, acting.values.hierro: { gte: '{{acting.values.salud}}' } }
+            - { candidate: salud, acting.values.salud: { gt: '{{acting.values.hierro}}' } }
+      opcion:
+        name: Eliges
+        choices:
+          - { id: abrazar, name: 'Abraza el dolor: +1 impulso' }
+          - { id: quitar, name: 'Quítatelo de encima: -1 impulso, +1 salud' }
+        # Shake it off, with health above 0 and not wounded.
+        where:
+          any:
+            - { candidate: abrazar }
+            - {
+                candidate: quitar,
+                acting.values.salud: { gt: 0 },
+                not: { acting.conditions: herido },
+              }
+      grave:
+        name: A 0 de salud
+        choices:
+          - { id: herido, name: Marcar herido }
+          - { id: mutilado, name: Marcar mutilado }
+          - { id: tabla, name: Tirar en la tabla }
+        where:
+          any:
+            - { candidate: tabla }
+            - { candidate: herido, not: { acting.conditions: herido } }
+            - { candidate: mutilado, not: { acting.conditions: mutilado } }
+    do:
+      # As a button, it asks how much; from another move, it's told.
+      - { when: { trip.doing: endure-harm }, ask: params.dano }
+      - effects:
+          acting.values.impulso: '-{{max(params.dano - acting.values.salud, 0)}}'
+          acting.values.salud: '-{{params.dano}}'
+      - { ask: params.stat }
+      - { do: actions.tirada, with: { mov: endure-harm, stat: '{{params.stat}}' } }
+      - { set: { r-dano: '{{today.resultado}}' } }
+      - { when: { today.r-dano: fuerte }, ask: params.opcion }
+      - {
+          when: { today.r-dano: fuerte, params.opcion: abrazar },
+          effects: { acting.values.impulso: 1 },
+        }
+      - {
+          when: { today.r-dano: fuerte, params.opcion: quitar },
+          effects: { acting.values.impulso: -1, acting.values.salud: 1 },
+        }
+      - { id: onward, when: { today.r-dano: debil }, say: 'Sigues adelante.' }
+      - { when: { today.r-dano: fallo }, effects: { acting.values.impulso: -1 } }
+      - { when: { today.r-dano: fallo, acting.values.salud: { lte: 0 } }, ask: params.grave }
+      - {
+          when: { today.r-dano: fallo, acting.values.salud: { lte: 0 }, params.grave: herido },
+          effects: { acting.conditions.herido: true },
+        }
+      - {
+          when: { today.r-dano: fallo, acting.values.salud: { lte: 0 }, params.grave: mutilado },
+          effects: { acting.conditions.mutilado: true },
+        }
+      - {
+          when: { today.r-dano: fallo, acting.values.salud: { lte: 0 }, params.grave: tabla },
+          set: { grave: ninguno },
+        }
+      - {
+          when: { today.r-dano: fallo, acting.values.salud: { lte: 0 }, params.grave: tabla },
+          roll: table.endure-harm,
+        }
+      - { when: { today.r-dano: fallo, today.grave: muerte }, do: actions.face-death }
+
+  face-death:
+    name: Enfrentar la Muerte
+    group: groups.sufrimiento
+    description: 'Cuando estás al borde de la muerte y vislumbras el más allá: +corazón. Fuerte: la muerte te rechaza. Débil: un noble sacrificio, o una misión a cambio de tu vida (maldito). Fallo: estás muerto.'
+    needs: { acting: { exists: true } }
+    unless: { acting.conditions: muerto }
+    params:
+      eleccion:
+        name: Eliges
+        choices:
+          - {
+              id: mision,
+              name: 'La muerte quiere algo de ti a cambio de tu vida: Haz un Juramento de Hierro (formidable o extremo) para cumplirlo; vuelves, maldito',
+            }
+          - { id: sacrificio, name: 'Mueres, pero no antes de hacer un noble sacrificio' }
+    do:
+      - { do: actions.tirada, with: { mov: face-death, stat: corazon } }
+      - { set: { r-muerte: '{{today.resultado}}' } }
+      - {
+          id: rejected,
+          when: { today.r-muerte: fuerte },
+          say: 'La muerte te rechaza: vuelves al mundo de los mortales.',
+        }
+      - { when: { today.r-muerte: debil }, ask: params.eleccion }
+      - {
+          when: { today.r-muerte: debil, params.eleccion: mision },
+          effects: { acting.conditions.maldito: true },
+        }
+      - {
+          id: quest,
+          when: { today.r-muerte: debil, params.eleccion: mision },
+          say: 'Imagina lo que quiere la muerte (Pregunta al Oráculo si no lo sabes) y Haz un Juramento de Hierro, formidable o extremo. Si no obtienes un éxito al jurarlo, o rechazas la misión, estás muerto.',
+        }
+      - {
+          when: { today.r-muerte: debil, params.eleccion: sacrificio },
+          effects: { acting.conditions.muerto: true },
+        }
+      - {
+          id: sacrifice,
+          when: { today.r-muerte: debil, params.eleccion: sacrificio },
+          say: 'Imagina tus últimos momentos.',
+        }
+      - { when: { today.r-muerte: fallo }, effects: { acting.conditions.muerto: true } }
+
+  # Endure Stress: -spirit (at 0, -momentum for the rest), then +spirit or +heart.
+  endure-stress:
+    name: Resistir el Estrés
+    group: groups.sufrimiento
+    description: 'Cuando te enfrentas a una conmoción o a la desesperanza: -espíritu (a 0, -impulso por el resto), y tiras +espíritu o +corazón, el mayor. Fuerte: -1 impulso por +1 espíritu, o +1 impulso. Fallo: -1 impulso; a 0 de espíritu, estado de choque, corrompido o la tabla.'
+    needs: { acting: { exists: true } }
+    params:
+      estres:
+        name: ¿Cuánto estrés?
+        description: 'El rango de tu enemigo, o lo que corresponda a la situación.'
+        choices: ['1', '2', '3', '4', '5']
+      stat:
+        name: Estadística
+        choices: [espiritu, corazon]
+        where:
+          any:
+            - { candidate: corazon, acting.values.corazon: { gte: '{{acting.values.espiritu}}' } }
+            - { candidate: espiritu, acting.values.espiritu: { gt: '{{acting.values.corazon}}' } }
+      opcion:
+        name: Eliges
+        choices:
+          - { id: abrazar, name: 'Abraza la oscuridad: +1 impulso' }
+          - { id: quitar, name: 'Quítatelo de encima: -1 impulso, +1 espíritu' }
+        where:
+          any:
+            - { candidate: abrazar }
+            - {
+                candidate: quitar,
+                acting.values.espiritu: { gt: 0 },
+                not: { acting.conditions: choque },
+              }
+      grave:
+        name: A 0 de espíritu
+        choices:
+          - { id: choque, name: Marcar estado de choque }
+          - { id: corrompido, name: Marcar corrompido }
+          - { id: tabla, name: Tirar en la tabla }
+        where:
+          any:
+            - { candidate: tabla }
+            - { candidate: choque, not: { acting.conditions: choque } }
+            - { candidate: corrompido, not: { acting.conditions: corrompido } }
+    do:
+      - { when: { trip.doing: endure-stress }, ask: params.estres }
+      - effects:
+          acting.values.impulso: '-{{max(params.estres - acting.values.espiritu, 0)}}'
+          acting.values.espiritu: '-{{params.estres}}'
+      - { ask: params.stat }
+      - { do: actions.tirada, with: { mov: endure-stress, stat: '{{params.stat}}' } }
+      - { set: { r-estres: '{{today.resultado}}' } }
+      - { when: { today.r-estres: fuerte }, ask: params.opcion }
+      - {
+          when: { today.r-estres: fuerte, params.opcion: abrazar },
+          effects: { acting.values.impulso: 1 },
+        }
+      - {
+          when: { today.r-estres: fuerte, params.opcion: quitar },
+          effects: { acting.values.impulso: -1, acting.values.espiritu: 1 },
+        }
+      - { id: onward, when: { today.r-estres: debil }, say: 'Sigues adelante.' }
+      - { when: { today.r-estres: fallo }, effects: { acting.values.impulso: -1 } }
+      - { when: { today.r-estres: fallo, acting.values.espiritu: { lte: 0 } }, ask: params.grave }
+      - {
+          when: { today.r-estres: fallo, acting.values.espiritu: { lte: 0 }, params.grave: choque },
+          effects: { acting.conditions.choque: true },
+        }
+      - {
+          when:
+            { today.r-estres: fallo, acting.values.espiritu: { lte: 0 }, params.grave: corrompido },
+          effects: { acting.conditions.corrompido: true },
+        }
+      - {
+          when: { today.r-estres: fallo, acting.values.espiritu: { lte: 0 }, params.grave: tabla },
+          set: { grave: ninguno },
+        }
+      - {
+          when: { today.r-estres: fallo, acting.values.espiritu: { lte: 0 }, params.grave: tabla },
+          roll: table.endure-stress,
+        }
+      - { when: { today.r-estres: fallo, today.grave: desolacion }, do: actions.face-desolation }
+      # Forsake Your Vow Endures Stress in turn: the player does it, with its button.
+      - {
+          id: give-up,
+          when: { today.r-estres: fallo, today.grave: rendirse },
+          say: 'Renuncia a uno de tus juramentos (Misión → Renunciar a tu Juramento), si puedes uno que tenga que ver con esta crisis.',
+        }
+
+  face-desolation:
+    name: Enfrentar la Desolación
+    group: groups.sufrimiento
+    description: 'Cuando estás al borde de la desolación: +corazón. Fuerte: resistes y sigues adelante. Débil: un noble sacrificio, o una visión que juras evitar (atormentado). Fallo: estás perdido.'
+    needs: { acting: { exists: true } }
+    unless: { acting.conditions: [muerto, perdido] }
+    params:
+      eleccion:
+        name: Eliges
+        choices:
+          - {
+              id: vision,
+              name: 'Ves un futuro temido: Haz un Juramento de Hierro (formidable o extremo) para evitarlo; vuelves en ti, atormentado',
+            }
+          - {
+              id: sacrificio,
+              name: 'Tu espíritu se quiebra, pero no antes de hacer un noble sacrificio',
+            }
+    do:
+      - { do: actions.tirada, with: { mov: face-desolation, stat: corazon } }
+      - { set: { r-desolacion: '{{today.resultado}}' } }
+      - { id: resist, when: { today.r-desolacion: fuerte }, say: 'Resistes y sigues adelante.' }
+      - { when: { today.r-desolacion: debil }, ask: params.eleccion }
+      - {
+          when: { today.r-desolacion: debil, params.eleccion: vision },
+          effects: { acting.conditions.atormentado: true },
+        }
+      - {
+          id: vision,
+          when: { today.r-desolacion: debil, params.eleccion: vision },
+          say: 'Imagina ese futuro oscuro (Pregunta al Oráculo si no lo sabes) y Haz un Juramento de Hierro, formidable o extremo, para evitarlo. Si no obtienes un éxito al jurarlo, o rechazas la misión, estás perdido.',
+        }
+      - {
+          when: { today.r-desolacion: debil, params.eleccion: sacrificio },
+          effects: { acting.conditions.perdido: true },
+        }
+      - {
+          id: sacrifice,
+          when: { today.r-desolacion: debil, params.eleccion: sacrificio },
+          say: 'Imagina tus últimos momentos.',
+        }
+      - { when: { today.r-desolacion: fallo }, effects: { acting.conditions.perdido: true } }
+
+  # Suffer -supply: unprepared, each is traded for -health, -spirit or -momentum.
+  lose-supply:
+    name: Perder suministros
+    group: groups.sufrimiento
+    description: 'Sufres -suministros, los de todos. Desprovistos, cada uno se cambia por -salud, -espíritu o -impulso (Sin Suministros).'
+    needs: { acting: { exists: true } }
+    params:
+      cuanto:
+        name: ¿Cuántos?
+        choices: ['1', '2', '3', '4', '5']
+      cambio:
+        name: 'Desprovisto: ¿qué sufres en su lugar?'
+        choices:
+          - { id: impulso, name: -impulso }
+          - { id: salud, name: -salud }
+          - { id: espiritu, name: -espíritu }
+    do:
+      - { when: { trip.doing: lose-supply }, ask: params.cuanto }
+      - {
+          unless: { acting.conditions: desprovisto },
+          effects: { party.values.suministros: '-{{params.cuanto}}' },
+        }
+      - { when: { acting.conditions: desprovisto }, ask: params.cambio }
+      - {
+          when: { acting.conditions: desprovisto },
+          effects: { 'acting.values[params.cambio]': '-{{params.cuanto}}' },
+        }
+
+  # Out of Supply: at 0, everyone unprepared (the system does it).
+  out-of-supply:
+    name: Sin Suministros
+    description: 'Cuando se agotan los suministros (llegan a 0), todos marcáis desprovisto.'
+    on: { when: { party.values.suministros: { lte: 0 } }, for: party.members }
+    unless: { acting.conditions: desprovisto }
+    do:
+      - { effects: { acting.conditions.desprovisto: true } }
+
+  # Face a Setback: with momentum at -6, what more is lost is traded for something else; by
+  # hand, when it happens.
+  face-setback:
+    name: Enfrentar un Revés
+    group: groups.sufrimiento
+    description: 'Con el impulso en su mínimo (-6), cuando sufres más -impulso: cambia cada uno por -salud, -espíritu o -suministros, o por progreso perdido en una misión, un viaje o una pelea.'
+    needs: { acting.values.impulso: { lte: -6 } }
+    hideWhenUnavailable: true
+    params:
+      cuanto:
+        name: ¿Cuánto impulso de más?
+        choices: ['1', '2', '3']
+      cambio:
+        name: ¿Qué sufres en su lugar?
+        choices:
+          - { id: salud, name: -salud }
+          - { id: espiritu, name: -espíritu }
+          - { id: suministros, name: -suministros }
+          - { id: progreso, name: 'Progreso perdido en una misión, un viaje o una pelea' }
+    do:
+      - { ask: params.cuanto }
+      - { ask: params.cambio }
+      - {
+          when: { params.cambio: [salud, espiritu] },
+          effects: { 'acting.values[params.cambio]': '-{{params.cuanto}}' },
+        }
+      - {
+          when: { params.cambio: suministros },
+          do: actions.lose-supply,
+          with: { cuanto: '{{params.cuanto}}' },
+        }
+      - {
+          id: progress,
+          when: { params.cambio: progreso },
+          say: 'Imagina lo que socava tu progreso (Pregunta al Oráculo si no lo sabes) y bórralo de ese marcador: por cada uno, lo que marca su rango.',
+        }
+
+  # COMBAT MOVES (SRD, pp. 85-93). No turns: foes don't act on their own, what they do comes
+  # through your misses (Pay the Price, Endure Harm by their rank). Who has initiative is a
+  # condition of whoever acts; each foe, a progress track of its rank (foes.yaml), filled by the
+  # harm you inflict: your weapon, 1 or 2 (your blade), and what the move adds.
+  enter-fray:
+    name: Entrar a la Refriega
+    group: groups.combate
+    description: 'Cuando entras en combate (cada enemigo con su rango): +corazón plantándole cara, +sombra contra uno desprevenido o sin aviso, +ingenio en una emboscada. Fuerte: +2 impulso y la iniciativa. Débil: +2 impulso, o la iniciativa. Fallo: empiezas en desventaja; Pagar el Precio.'
+    needs: { acting: { exists: true }, present.fighters.count: { gte: 1 } }
+    params:
+      stat:
+        name: ¿Cómo entras?
+        choices:
+          - { id: corazon, name: 'Plantando cara a tu enemigo (+corazón)' }
+          - { id: sombra, name: 'Contra un enemigo desprevenido, o golpeando sin aviso (+sombra)' }
+          - { id: ingenio, name: 'Tendiendo una emboscada (+ingenio)' }
+      opcion:
+        name: Elige
+        choices:
+          - { id: posicion, name: 'Te afianzas en tu posición: +2 impulso' }
+          - { id: iniciativa, name: 'Te preparas para actuar: tomas la iniciativa' }
+    do:
+      - { ask: params.stat }
+      - { do: actions.tirada, with: { mov: enter-fray, stat: '{{params.stat}}' } }
+      - { set: { r-refriega: '{{today.resultado}}' } }
+      - {
+          when: { today.r-refriega: fuerte },
+          effects: { acting.values.impulso: 2, acting.conditions.iniciativa: true },
+        }
+      - { when: { today.r-refriega: debil }, ask: params.opcion }
+      - {
+          when: { today.r-refriega: debil, params.opcion: posicion },
+          effects: { acting.values.impulso: 2 },
+        }
+      - {
+          when: { today.r-refriega: debil, params.opcion: iniciativa },
+          effects: { acting.conditions.iniciativa: true },
+        }
+      - {
+          id: miss,
+          when: { today.r-refriega: fallo },
+          say: 'El combate empieza contigo en desventaja.',
+        }
+      - { when: { today.r-refriega: fallo }, effects: { acting.conditions.iniciativa: false } }
+      - { when: { today.r-refriega: fallo }, do: actions.pay-the-price }
+
+  strike:
+    name: Atacar
+    group: groups.combate
+    description: 'Con la iniciativa, atacas: +hierro a corta distancia, +filo a distancia. Fuerte: tu daño +1, y mantienes la iniciativa. Débil: tu daño, y la pierdes. Fallo: fallas; Pagar el Precio, y tu enemigo tiene la iniciativa.'
+    when: { acting.conditions: iniciativa }
+    needs: { present.fighters.count: { gte: 1 } }
+    params:
+      foe: { name: ¿A quién?, from: present.fighters.ids }
+      stat:
+        name: ¿Cómo?
+        choices:
+          - { id: hierro, name: 'A corta distancia (+hierro)' }
+          - { id: filo, name: 'A distancia (+filo)' }
+    do:
+      - { ask: params.foe }
+      - { ask: params.stat }
+      - { do: actions.tirada, with: { mov: strike, stat: '{{params.stat}}' } }
+      - { set: { r-atacar: '{{today.resultado}}' } }
+      - {
+          when: { today.r-atacar: fuerte },
+          do: actions.inflict-harm,
+          with: { foe: '{{params.foe}}', dano: '{{acting.values.dano + 1 + today.danobaza}}' },
+        }
+      - {
+          when: { today.r-atacar: debil },
+          do: actions.inflict-harm,
+          with: { foe: '{{params.foe}}', dano: '{{acting.values.dano + today.danobaza}}' },
+        }
+      - {
+          when: { today.estresbaza: { gt: 0 } },
+          do: actions.endure-stress,
+          with: { estres: '{{today.estresbaza}}' },
+        }
+      - {
+          when: { today.r-atacar: [debil, fallo] },
+          effects: { acting.conditions.iniciativa: false },
+        }
+      - { when: { today.r-atacar: fallo }, do: actions.pay-the-price }
+
+  clash:
+    name: Contraatacar
+    group: groups.combate
+    description: 'Con la iniciativa de tu enemigo, luchas con él: +hierro cuerpo a cuerpo, +filo a distancia. Fuerte: tu daño, tomas la iniciativa, y +1 impulso o +1 daño. Débil: tu daño, pero Pagar el Precio. Fallo: te superan; Pagar el Precio.'
+    unless: { acting.conditions: iniciativa }
+    needs: { acting: { exists: true }, present.fighters.count: { gte: 1 } }
+    params:
+      foe: { name: ¿Contra quién?, from: present.fighters.ids }
+      stat:
+        name: ¿Cómo?
+        choices:
+          - { id: hierro, name: 'Cuerpo a cuerpo (+hierro)' }
+          - {
+              id: filo,
+              name: 'Intercambiando disparos, o disparando a un enemigo que avanza (+filo)',
+            }
+      opcion:
+        name: Elige
+        choices:
+          - { id: impulso, name: 'Te afianzas: +1 impulso' }
+          - { id: dano, name: 'Encuentras una abertura: +1 daño' }
+    do:
+      - { ask: params.foe }
+      - { ask: params.stat }
+      - { do: actions.tirada, with: { mov: clash, stat: '{{params.stat}}' } }
+      - { set: { r-contraatacar: '{{today.resultado}}' } }
+      - { when: { today.r-contraatacar: fuerte }, ask: params.opcion }
+      - {
+          when: { today.r-contraatacar: fuerte, params.opcion: impulso },
+          effects: { acting.values.impulso: 1 },
+        }
+      - {
+          when: { today.r-contraatacar: fuerte, params.opcion: dano },
+          do: actions.inflict-harm,
+          with: { foe: '{{params.foe}}', dano: '{{acting.values.dano + 1 + today.danobaza}}' },
+        }
+      - {
+          when: { today.r-contraatacar: fuerte, params.opcion: impulso },
+          do: actions.inflict-harm,
+          with: { foe: '{{params.foe}}', dano: '{{acting.values.dano + today.danobaza}}' },
+        }
+      - { when: { today.r-contraatacar: fuerte }, effects: { acting.conditions.iniciativa: true } }
+      - {
+          when: { today.r-contraatacar: debil },
+          do: actions.inflict-harm,
+          with: { foe: '{{params.foe}}', dano: '{{acting.values.dano + today.danobaza}}' },
+        }
+      - { when: { today.r-contraatacar: [debil, fallo] }, do: actions.pay-the-price }
+
+  # The harm you inflict on a foe, marked on its progress by its rank (not a button).
+  inflict-harm:
+    name: Infligir daño
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      foe: { name: Enemigo, from: present.ids }
+      dano: { name: Daño, choices: ['1', '2', '3', '4', '5', '6', '7'] }
+    do:
+      - {
+          when: { 'characters[params.foe].values.rango': 1 },
+          effects: { 'characters[params.foe].values.progreso': '{{12 * params.dano}}' },
+        }
+      - {
+          when: { 'characters[params.foe].values.rango': 2 },
+          effects: { 'characters[params.foe].values.progreso': '{{8 * params.dano}}' },
+        }
+      - {
+          when: { 'characters[params.foe].values.rango': 3 },
+          effects: { 'characters[params.foe].values.progreso': '{{4 * params.dano}}' },
+        }
+      - {
+          when: { 'characters[params.foe].values.rango': 4 },
+          effects: { 'characters[params.foe].values.progreso': '{{2 * params.dano}}' },
+        }
+      - {
+          when: { 'characters[params.foe].values.rango': 5 },
+          effects: { 'characters[params.foe].values.progreso': '{{params.dano}}' },
+        }
+
+  # Turn the Tide: once a fight, initiative stolen for a move, with +1.
+  turn-the-tide:
+    name: Revertir la Situación
+    group: groups.combate
+    description: 'Una vez por pelea, cuando lo arriesgas todo: le robas la iniciativa a tu enemigo para hacer un movimiento (no de progreso), con +1 y +1 impulso si aciertas. Si no aciertas, algo terrible: Pagar el Precio.'
+    unless: { any: [{ acting.conditions: iniciativa }, { acting.conditions: revertido }] }
+    needs: { acting: { exists: true }, present.fighters.count: { gte: 1 } }
+    do:
+      - {
+          effects:
+            {
+              acting.conditions.iniciativa: true,
+              acting.conditions.revertido: true,
+              acting.values.mas: 1,
+            },
+        }
+      - {
+          id: move,
+          say: 'Haz ahora tu movimiento, con +1: si aciertas, +1 impulso; si no, Pagar el Precio.',
+        }
+
+  # End the Fight: after a decisive strong hit, the foe's progress against the dice.
+  end-fight:
+    name: Terminar la Pelea
+    group: groups.combate
+    description: 'Movimiento de progreso: tras un acierto fuerte en una acción decisiva, el progreso de tu enemigo contra los dos dados de desafío (el impulso no cuenta). Fuerte: queda fuera de la pelea. Débil: también, con un coste que eliges. Fallo: pierdes esta pelea; Pagar el Precio.'
+    needs: { acting: { exists: true }, present.fighters.count: { gte: 1 } }
+    params:
+      foe: { name: ¿Contra quién?, from: present.fighters.ids }
+      coste:
+        name: Elige
+        choices:
+          - { id: dano, name: 'Es peor de lo que pensabas: Resistir Daño' }
+          - { id: estres, name: 'Te superan: Resistir el Estrés' }
+          - {
+              id: breve,
+              name: 'Tu victoria dura poco: aparece un nuevo peligro o enemigo, o uno empeora',
+            }
+          - {
+              id: colateral,
+              name: 'Daños colaterales: algo de valor se pierde o se rompe, o alguien importante paga el precio',
+            }
+          - { id: objetivo, name: 'Lo pagarás: un objetivo queda fuera de tu alcance' }
+          - { id: venganza, name: 'Otros no lo olvidarán: te marcan para la venganza' }
+    do:
+      - { ask: params.foe }
+      - { roll: generator.fight-roll }
+      - { set: { r-pelea: '{{today.resultado}}' } }
+      - { when: { today.r-pelea: debil }, ask: params.coste }
+      - {
+          when: { today.r-pelea: debil, params.coste: dano },
+          do: actions.endure-harm,
+          with: { dano: '{{characters[params.foe].values.dano}}' },
+        }
+      - {
+          when: { today.r-pelea: debil, params.coste: estres },
+          do: actions.endure-stress,
+          with: { estres: '{{characters[params.foe].values.dano}}' },
+        }
+      - {
+          when: { today.r-pelea: [fuerte, debil] },
+          effects: { 'characters[params.foe].conditions.vencido': true },
+        }
+      - { id: lost, when: { today.r-pelea: fallo }, say: 'Has perdido esta pelea.' }
+      - { when: { today.r-pelea: fallo }, do: actions.pay-the-price }
+
+  # With no foes, the fight is over: no initiative, nor Turn the Tide spent.
+  fight-over:
+    name: Fin de la pelea
+    on: present.leave
+    when: { present.fighters.count: 0 }
+    do:
+      - {
+          effects:
+            {
+              party.members.conditions.iniciativa: false,
+              party.members.conditions.revertido: false,
+            },
+        }
+
+  battle:
+    name: Pelear
+    group: groups.combate
+    description: 'Cuando peleas y no hace falta tanto detalle: tu objetivo y +filo a distancia o con el terreno, +corazón con valor o aliados, +hierro de cerca, +sombra con trucos, +ingenio con tácticas. Fuerte: lo logras, +2 impulso. Débil: lo logras con un coste; Pagar el Precio. Fallo: te derrotan; Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    params:
+      stat:
+        name: ¿Cómo peleas, sobre todo?
+        choices:
+          - { id: filo, name: 'A distancia, o con tu rapidez y el terreno (+filo)' }
+          - { id: corazon, name: 'Con tu valor, tus aliados o tus compañeros (+corazón)' }
+          - { id: hierro, name: 'De cerca, para dominarlos (+hierro)' }
+          - { id: sombra, name: 'Con trucos para confundirlos (+sombra)' }
+          - { id: ingenio, name: 'Con tácticas cuidadosas para superarlos (+ingenio)' }
+    do:
+      - { ask: params.stat }
+      - { do: actions.tirada, with: { mov: battle, stat: '{{params.stat}}' } }
+      - { set: { r-pelear: '{{today.resultado}}' } }
+      - { id: won, when: { today.r-pelear: fuerte }, say: 'Logras tu objetivo sin reservas.' }
+      - { when: { today.r-pelear: fuerte }, effects: { acting.values.impulso: 2 } }
+      - { id: cost, when: { today.r-pelear: debil }, say: 'Logras tu objetivo, pero con un coste.' }
+      - { id: lost, when: { today.r-pelear: fallo }, say: 'Te derrotan y tu objetivo se pierde.' }
+      - { when: { today.r-pelear: [debil, fallo] }, do: actions.pay-the-price }
+
+  # RELATIONSHIP MOVES (SRD, pp. 71-77).
+  compel:
+    name: Forzar
+    group: groups.relacion
+    description: 'Cuando intentas persuadir a alguien de hacer algo: +corazón con encanto o negociando (+1 con un vínculo), +hierro amenazando, +sombra mintiendo. Fuerte: lo hacen, +1 impulso. Débil: lo hacen, pero piden algo a cambio. Fallo: Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    params:
+      stat:
+        name: ¿Cómo lo abordas?
+        choices:
+          - { id: corazon, name: 'Con encanto, en paz, negociando o convenciendo (+corazón)' }
+          - { id: hierro, name: 'Amenazando o provocando (+hierro)' }
+          - { id: sombra, name: 'Mintiendo o estafando (+sombra)' }
+      vinculo:
+        name: ¿Compartís un vínculo?
+        choices:
+          - { id: 'no', name: No }
+          - { id: si, name: 'Sí (+1)' }
+    do:
+      - { ask: params.stat }
+      - { when: { params.stat: corazon }, ask: params.vinculo }
+      - {
+          unless: { params.stat: corazon, params.vinculo: si },
+          do: actions.tirada,
+          with: { mov: compel, stat: '{{params.stat}}' },
+        }
+      - {
+          when: { params.stat: corazon, params.vinculo: si },
+          do: actions.tirada,
+          with: { mov: compel, stat: corazon, mas: '1' },
+        }
+      - { set: { r-forzar: '{{today.resultado}}' } }
+      - {
+          id: strong,
+          when: { today.r-forzar: fuerte },
+          say: 'Harán lo que quieres o te contarán lo que saben. Si es para Reunir Información, hazlo ahora con +1.',
+        }
+      - { when: { today.r-forzar: fuerte }, effects: { acting.values.impulso: 1 } }
+      - {
+          id: weak,
+          when: { today.r-forzar: debil },
+          say: 'Lo harán, pero te piden algo a cambio (Pregunta al Oráculo si no sabes qué).',
+        }
+      - { when: { today.r-forzar: fallo }, do: actions.pay-the-price }
+
+  # Sojourn: in a community, +heart (+1 with a bond); strong hit, two; weak, one (one more with
+  # a bond). Then, focus on one recovery and +heart again: strong hit, +2 more; weak, +1 more;
+  # miss, you lose it. Each ally's, by hand.
+  sojourn:
+    name: Realizar una Estancia
+    group: groups.relacion
+    description: 'Cuando pasas un tiempo en una comunidad buscando ayuda: +corazón (+1 con un vínculo). Fuerte: elige dos; débil: uno (uno más con un vínculo). Luego céntrate en una de ellas y tira +corazón otra vez: fuerte +2 más, débil +1 más, fallo la pierdes. Fallo: no encuentras ayuda; Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    params:
+      vinculo:
+        name: ¿Compartes un vínculo con esta comunidad?
+        choices:
+          - { id: 'no', name: No }
+          - { id: si, name: 'Sí (+1, y una más)' }
+      uno: &sojourn
+        name: Eliges
+        choices:
+          - { id: nada, name: Nada más }
+          - { id: mejorar, name: 'Mejorar: quita herido y +1 salud' }
+          - { id: animarse, name: 'Animarse: quita estado de choque y +1 espíritu' }
+          - { id: equiparse, name: 'Equiparse: quita desprovisto y +1 suministros' }
+          - { id: reponerse, name: 'Reponerse: +2 salud' }
+          - { id: consorte, name: 'Consorte: +2 espíritu' }
+          - { id: provision, name: 'Provisión: +2 suministros' }
+          - { id: plan, name: 'Plan: +2 impulso' }
+          - {
+              id: mision,
+              name: 'Toma una misión: lo que necesita esta comunidad; si ayudas, Haz un Juramento de Hierro con +1',
+            }
+        where:
+          any:
+            - { candidate: [mejorar, animarse, equiparse, plan, mision] }
+            - { candidate: reponerse, not: { acting.conditions: herido } }
+            - { candidate: consorte, not: { acting.conditions: choque } }
+            - { candidate: provision, not: { acting.conditions: desprovisto } }
+      dos:
+        name: Y además
+        choices: &sojourn-choices
+          - { id: nada, name: Nada más }
+          - { id: mejorar, name: 'Mejorar: quita herido y +1 salud' }
+          - { id: animarse, name: 'Animarse: quita estado de choque y +1 espíritu' }
+          - { id: equiparse, name: 'Equiparse: quita desprovisto y +1 suministros' }
+          - { id: reponerse, name: 'Reponerse: +2 salud' }
+          - { id: consorte, name: 'Consorte: +2 espíritu' }
+          - { id: provision, name: 'Provisión: +2 suministros' }
+          - { id: plan, name: 'Plan: +2 impulso' }
+          - {
+              id: mision,
+              name: 'Toma una misión: lo que necesita esta comunidad; si ayudas, Haz un Juramento de Hierro con +1',
+            }
+        where:
+          all:
+            - { not: { candidate: '{{params.uno}}' } }
+            - any:
+                - { candidate: [mejorar, animarse, equiparse, plan, mision] }
+                - { candidate: reponerse, not: { acting.conditions: herido } }
+                - { candidate: consorte, not: { acting.conditions: choque } }
+                - { candidate: provision, not: { acting.conditions: desprovisto } }
+      tres:
+        name: Y una más
+        choices: *sojourn-choices
+        where:
+          all:
+            - { not: { candidate: ['{{params.uno}}', '{{params.dos}}'] } }
+            - any:
+                - { candidate: [mejorar, animarse, equiparse, plan, mision] }
+                - { candidate: reponerse, not: { acting.conditions: herido } }
+                - { candidate: consorte, not: { acting.conditions: choque } }
+                - { candidate: provision, not: { acting.conditions: desprovisto } }
+      foco:
+        name: ¿En qué te centras?
+        description: 'Tira +corazón otra vez: fuerte, +2 más; débil, +1 más; fallo, pierdes eso.'
+        choices: *sojourn-choices
+        where:
+          all:
+            - { candidate: ['{{params.uno}}', '{{params.dos}}', '{{params.tres}}'] }
+            - { not: { candidate: [nada, mision] } }
+    do:
+      - { ask: params.vinculo }
+      - {
+          when: { params.vinculo: 'no' },
+          do: actions.tirada,
+          with: { mov: sojourn, stat: corazon },
+        }
+      - {
+          when: { params.vinculo: si },
+          do: actions.tirada,
+          with: { mov: sojourn, stat: corazon, mas: '1' },
+        }
+      - { set: { r-estancia: '{{today.resultado}}' } }
+      - { when: { today.r-estancia: [fuerte, debil] }, ask: params.uno }
+      - {
+          when:
+            {
+              any: [{ today.r-estancia: fuerte }, { today.r-estancia: debil, params.vinculo: si }],
+            },
+          ask: params.dos,
+        }
+      - { when: { today.r-estancia: fuerte, params.vinculo: si }, ask: params.tres }
+      - { when: { today.r-estancia: [fuerte, debil] }, ask: params.foco }
+      # What was chosen and not focused on, as it is.
+      - {
+          when: { today.r-estancia: [fuerte, debil] },
+          unless: { params.foco: '{{params.uno}}' },
+          do: actions.sojourn-benefit,
+          with: { que: '{{params.uno}}' },
+        }
+      - {
+          when: { today.r-estancia: [fuerte, debil] },
+          unless: { params.foco: '{{params.dos}}' },
+          do: actions.sojourn-benefit,
+          with: { que: '{{params.dos}}' },
+        }
+      - {
+          when: { today.r-estancia: [fuerte, debil] },
+          unless: { params.foco: '{{params.tres}}' },
+          do: actions.sojourn-benefit,
+          with: { que: '{{params.tres}}' },
+        }
+      # Focus: +heart again.
+      - {
+          when: { today.r-estancia: [fuerte, debil], params.vinculo: 'no' },
+          do: actions.tirada,
+          with: { mov: foco, stat: corazon },
+        }
+      - {
+          when: { today.r-estancia: [fuerte, debil], params.vinculo: si },
+          do: actions.tirada,
+          with: { mov: foco, stat: corazon, mas: '1' },
+        }
+      - { when: { today.r-estancia: [fuerte, debil] }, set: { r-foco: '{{today.resultado}}' } }
+      - {
+          when: { today.r-estancia: [fuerte, debil], today.r-foco: fuerte },
+          do: actions.sojourn-benefit,
+          with: { que: '{{params.foco}}', extra: '2' },
+        }
+      - {
+          when: { today.r-estancia: [fuerte, debil], today.r-foco: debil },
+          do: actions.sojourn-benefit,
+          with: { que: '{{params.foco}}', extra: '1' },
+        }
+      - {
+          id: lost,
+          when: { today.r-estancia: [fuerte, debil], today.r-foco: fallo },
+          say: 'Las cosas salen mal y pierdes lo que te daba aquello en que te centraste.',
+        }
+      - { id: none, when: { today.r-estancia: fallo }, say: 'No encuentras ayuda aquí.' }
+      - { when: { today.r-estancia: fallo }, do: actions.pay-the-price }
+
+  # What each of Sojourn's recoveries gives, plus what focusing on it adds (not a button).
+  sojourn-benefit:
+    name: Recuperación en la comunidad
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      que:
+        {
+          name: Qué,
+          choices:
+            [nada, mejorar, animarse, equiparse, reponerse, consorte, provision, plan, mision],
+        }
+      extra: { name: Más, choices: ['0', '1', '2'] }
+      # Recuperate also heals your companions.
+      acomp:
+        {
+          name: ¿Qué acompañante?,
+          from: acting.places.bazas.keys,
+          where: { 'acting.items[candidate].tags': acompanante },
+        }
+    do:
+      - { when: { params.que: mejorar }, effects: { acting.conditions.herido: false } }
+      - { when: { params.que: mejorar }, effects: { acting.values.salud: '{{1 + params.extra}}' } }
+      - { when: { params.que: animarse }, effects: { acting.conditions.choque: false } }
+      - {
+          when: { params.que: animarse },
+          effects: { acting.values.espiritu: '{{1 + params.extra}}' },
+        }
+      - {
+          when: { params.que: equiparse },
+          effects: { party.members.conditions.desprovisto: false },
+        }
+      - {
+          when: { params.que: equiparse },
+          effects: { party.values.suministros: '{{1 + params.extra}}' },
+        }
+      - {
+          when: { params.que: reponerse },
+          effects: { acting.values.salud: '{{2 + params.extra}}' },
+        }
+      - { when: { params.que: reponerse }, ask: params.acomp }
+      - {
+          when: { params.que: reponerse, params.acomp: { exists: true } },
+          effects: { 'acting.items[params.acomp].salud': '{{2 + params.extra}}' },
+        }
+      - {
+          when: { params.que: consorte },
+          effects: { acting.values.espiritu: '{{2 + params.extra}}' },
+        }
+      - {
+          when: { params.que: provision },
+          effects: { party.values.suministros: '{{2 + params.extra}}' },
+        }
+      - { when: { params.que: plan }, effects: { acting.values.impulso: '{{2 + params.extra}}' } }
+      - { when: { params.que: mision }, effects: { acting.values.mas: 1 } }
+      - {
+          id: quest,
+          when: { params.que: mision },
+          say: 'Imagina qué necesita esta comunidad o qué problema tiene (Pregunta al Oráculo si no lo sabes); si ayudas, Haz un Juramento de Hierro, con +1.',
+        }
+
+  draw-circle:
+    name: Dibujar el Círculo
+    group: groups.relacion
+    description: 'Cuando retas a alguien a un duelo formal, o aceptas un reto: +corazón (+1 con un vínculo con esta comunidad). Fuerte: +1 impulso, y hasta tres alardes, +1 impulso cada uno. Débil: un alarde por +1 impulso. Fallo: empiezas en desventaja; Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    params:
+      vinculo:
+        name: ¿Compartes un vínculo con esta comunidad?
+        choices:
+          - { id: 'no', name: No }
+          - { id: si, name: 'Sí (+1)' }
+      alarde1: &boast
+        name: ¿Un alarde? (+1 impulso)
+        choices:
+          - { id: ninguno, name: Ninguno }
+          - { id: ceder, name: 'Ceder el primer golpe: tu enemigo tiene la iniciativa' }
+          - {
+              id: sin-proteccion,
+              name: 'Sin protección: ni armadura ni escudo; el daño de tu enemigo es +1',
+            }
+          - { id: sin-hierro, name: 'No sostengas el hierro: sin armas; tu daño es 1' }
+          - { id: sangre, name: 'Mancharse de sangre: Resistir Daño (1)' }
+          - { id: muerte, name: 'Hasta la muerte: la pelea acaba con una muerte' }
+      alarde2:
+        name: ¿Otro alarde? (+1 impulso)
+        choices: &boasts
+          - { id: ninguno, name: Ninguno }
+          - { id: ceder, name: 'Ceder el primer golpe: tu enemigo tiene la iniciativa' }
+          - {
+              id: sin-proteccion,
+              name: 'Sin protección: ni armadura ni escudo; el daño de tu enemigo es +1',
+            }
+          - { id: sin-hierro, name: 'No sostengas el hierro: sin armas; tu daño es 1' }
+          - { id: sangre, name: 'Mancharse de sangre: Resistir Daño (1)' }
+          - { id: muerte, name: 'Hasta la muerte: la pelea acaba con una muerte' }
+        where: { any: [{ candidate: ninguno }, { not: { candidate: '{{params.alarde1}}' } }] }
+      alarde3:
+        name: ¿Un tercer alarde? (+1 impulso)
+        choices: *boasts
+        where:
+          {
+            any:
+              [
+                { candidate: ninguno },
+                { not: { candidate: ['{{params.alarde1}}', '{{params.alarde2}}'] } },
+              ],
+          }
+    do:
+      - { ask: params.vinculo }
+      - {
+          when: { params.vinculo: 'no' },
+          do: actions.tirada,
+          with: { mov: draw-circle, stat: corazon },
+        }
+      - {
+          when: { params.vinculo: si },
+          do: actions.tirada,
+          with: { mov: draw-circle, stat: corazon, mas: '1' },
+        }
+      - { set: { r-circulo: '{{today.resultado}}' } }
+      - { when: { today.r-circulo: fuerte }, effects: { acting.values.impulso: 1 } }
+      - { when: { today.r-circulo: [fuerte, debil] }, ask: params.alarde1 }
+      - {
+          when: { today.r-circulo: fuerte },
+          unless: { params.alarde1: ninguno },
+          ask: params.alarde2,
+        }
+      - {
+          when: { today.r-circulo: fuerte },
+          unless: { any: [{ params.alarde1: ninguno }, { params.alarde2: ninguno }] },
+          ask: params.alarde3,
+        }
+      - {
+          when: { today.r-circulo: [fuerte, debil] },
+          unless: { params.alarde1: ninguno },
+          effects: { acting.values.impulso: 1 },
+        }
+      - {
+          when: { today.r-circulo: fuerte },
+          unless: { any: [{ params.alarde1: ninguno }, { params.alarde2: ninguno }] },
+          effects: { acting.values.impulso: 1 },
+        }
+      - {
+          when: { today.r-circulo: fuerte },
+          unless:
+            {
+              any:
+                [
+                  { params.alarde1: ninguno },
+                  { params.alarde2: ninguno },
+                  { params.alarde3: ninguno },
+                ],
+            },
+          effects: { acting.values.impulso: 1 },
+        }
+      - when:
+          {
+            any:
+              [{ params.alarde1: sangre }, { params.alarde2: sangre }, { params.alarde3: sangre }],
+            today.r-circulo: [fuerte, debil],
+          }
+        do: actions.endure-harm
+        with: { dano: '1' }
+      - {
+          id: miss,
+          when: { today.r-circulo: fallo },
+          say: 'Empiezas el duelo en desventaja: tu enemigo tiene la iniciativa.',
+        }
+      - { when: { today.r-circulo: fallo }, do: actions.pay-the-price }
+      - {
+          id: then,
+          say: 'Luego, haz movimientos para resolver la pelea. Quien vence puede exigir algo; quien rechaza el reto, se rinde o pierde, cumple o pierde su honor.',
+        }
+
+  forge-bond:
+    name: Forjar un Vínculo
+    group: groups.relacion
+    description: 'Cuando pasas un tiempo importante con una persona o comunidad, os unís ante la adversidad o te sacrificas por su causa: +corazón. Fuerte: el vínculo, una raya de vínculos, y +1 espíritu o +2 impulso. Débil: primero te piden algo más; hazlo y es tuyo, o Pagar el Precio. Fallo: te rechazan; Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    params:
+      premio:
+        name: Elige
+        choices:
+          - { id: impulso, name: +2 impulso }
+          - { id: espiritu, name: +1 espíritu }
+        where:
+          {
+            any:
+              [{ candidate: impulso }, { candidate: espiritu, not: { acting.conditions: choque } }],
+          }
+      piden:
+        name: Primero te piden algo más
+        choices:
+          - { id: hacerlo, name: 'Lo haces (o Haces un Juramento de Hierro): el vínculo es tuyo' }
+          - { id: rechazar, name: 'Te niegas: Pagar el Precio' }
+    do:
+      - { do: actions.tirada, with: { mov: forge-bond, stat: corazon } }
+      - { set: { r-vinculo: '{{today.resultado}}' } }
+      - { when: { today.r-vinculo: debil }, ask: params.piden }
+      - when:
+          { any: [{ today.r-vinculo: fuerte }, { today.r-vinculo: debil, params.piden: hacerlo }] }
+        effects: { acting.values.vinculos: 1 }
+      - id: note
+        when:
+          { any: [{ today.r-vinculo: fuerte }, { today.r-vinculo: debil, params.piden: hacerlo }] }
+        say: 'Anota el vínculo: una relación de tu ficha con esa persona o comunidad.'
+      - { when: { today.r-vinculo: fuerte }, ask: params.premio }
+      - {
+          when: { today.r-vinculo: fuerte, params.premio: impulso },
+          effects: { acting.values.impulso: 2 },
+        }
+      - {
+          when: { today.r-vinculo: fuerte, params.premio: espiritu },
+          effects: { acting.values.espiritu: 1 },
+        }
+      - {
+          when:
+            {
+              any: [{ today.r-vinculo: fallo }, { today.r-vinculo: debil, params.piden: rechazar }],
+            },
+          do: actions.pay-the-price,
+        }
+
+  test-bond:
+    name: Poner a Prueba tu Vínculo
+    group: groups.relacion
+    description: 'Cuando tu vínculo se pone a prueba por un conflicto, una traición o las circunstancias: +corazón. Fuerte: se fortalece; +1 espíritu o +2 impulso. Débil: demuestra tu lealtad, o pierdes el vínculo y Pagar el Precio. Fallo: pierdes el vínculo; Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    params:
+      premio:
+        name: Elige
+        choices:
+          - { id: impulso, name: +2 impulso }
+          - { id: espiritu, name: +1 espíritu }
+        where:
+          {
+            any:
+              [{ candidate: impulso }, { candidate: espiritu, not: { acting.conditions: choque } }],
+          }
+      lealtad:
+        name: Tu vínculo es frágil
+        choices:
+          - {
+              id: demostrar,
+              name: 'Demuestras tu lealtad (lo que te piden, o un Juramento de Hierro)',
+            }
+          - { id: romper, name: 'No lo haces: el vínculo se rompe; Pagar el Precio' }
+    do:
+      - { do: actions.tirada, with: { mov: test-bond, stat: corazon } }
+      - { set: { r-prueba: '{{today.resultado}}' } }
+      - { when: { today.r-prueba: fuerte }, ask: params.premio }
+      - {
+          when: { today.r-prueba: fuerte, params.premio: impulso },
+          effects: { acting.values.impulso: 2 },
+        }
+      - {
+          when: { today.r-prueba: fuerte, params.premio: espiritu },
+          effects: { acting.values.espiritu: 1 },
+        }
+      - { when: { today.r-prueba: debil }, ask: params.lealtad }
+      - id: broken
+        when:
+          { any: [{ today.r-prueba: fallo }, { today.r-prueba: debil, params.lealtad: romper }] }
+        say: 'El vínculo se rompe: quítalo de las relaciones de tu ficha.'
+      - {
+          when:
+            { any: [{ today.r-prueba: fallo }, { today.r-prueba: debil, params.lealtad: romper }] },
+          do: actions.pay-the-price,
+        }
+
+  # Write Your Epilogue: a progress move, the filled boxes of your bonds.
+  write-epilogue:
+    name: Escribir tu Epílogo
+    group: groups.relacion
+    description: 'Movimiento de progreso: cuando te retiras de tu vida de Ironsworn, imagina lo que esperas y lo que temes, y tira tus casillas de vínculos contra los dos dados de desafío. Fuerte: lo que esperabas. Débil: un giro inesperado, no necesariamente malo. Fallo: tus miedos se cumplen.'
+    needs: { acting: { exists: true } }
+    do:
+      - { roll: generator.epilogue-roll }
+      - { set: { r-epilogo: '{{today.resultado}}' } }
+      - { id: hoped, when: { today.r-epilogo: fuerte }, say: 'Las cosas ocurren como esperabas.' }
+      - {
+          id: twist,
+          when: { today.r-epilogo: debil },
+          say: 'Tu vida da un giro inesperado, no necesariamente para mal: pasas tus días con alguien o en un lugar que no esperabas (Pregunta al Oráculo si no sabes cuál).',
+        }
+      - { id: feared, when: { today.r-epilogo: fallo }, say: 'Tus miedos se cumplen.' }
+
+  # JOURNEYS (SRD, pp. 68-70). The journey is a progress track of the party (its sheet: rank and
+  # progress). Each waypoint reached marks progress by its rank and, with a route on the map,
+  # moves the party along it by the same share of what's left (`travel.advance`, with no time
+  # passing: the journey counts waypoints, not hours).
+  undertake-journey:
+    name: Emprender un Viaje
+    group: groups.viaje
+    description: 'Cuando viajas por tierras peligrosas o desconocidas: el rango del viaje al empezar, y por cada etapa +ingenio (+1 al empezar desde una comunidad con la que tienes un vínculo). Fuerte: un punto de interés y progreso (o progreso, +1 impulso y -1 suministros). Débil: un punto de interés y progreso, -1 suministros. Fallo: Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    params:
+      rango:
+        name: ¿Qué rango tiene el viaje?
+        description: 'Lo lejos y lo peligroso que es. La mayoría, problemáticos o peligrosos; uno épico es el viaje de una vida.'
+        choices:
+          - { id: '1', name: 'Problemático: 3 progresos por punto de interés' }
+          - { id: '2', name: 'Peligroso: 2 progresos por punto de interés' }
+          - { id: '3', name: 'Formidable: 1 progreso por punto de interés' }
+          - { id: '4', name: 'Extremo: 2 rayas por punto de interés' }
+          - { id: '5', name: 'Épico: 1 raya por punto de interés' }
+      vinculo:
+        name: ¿Partes de una comunidad con la que tienes un vínculo?
+        choices:
+          - { id: 'no', name: No }
+          - { id: si, name: 'Sí (+1)' }
+      opcion:
+        name: Alcanzas un punto de interés
+        choices:
+          - { id: recursos, name: 'Haces buen uso de tus recursos: marca progreso' }
+          - {
+              id: velocidad,
+              name: 'Avanzas deprisa: marca progreso y +1 impulso, pero -1 suministros',
+            }
+    do:
+      # A new journey: its rank, and whether it sets off from a community with a bond.
+      - { when: { party.values.rango-viaje: 0 }, ask: params.rango }
+      - { when: { party.values.rango-viaje: 0 }, ask: params.vinculo }
+      - {
+          when: { party.values.rango-viaje: 0 },
+          effects: { party.values.rango-viaje: '={{params.rango}}', party.values.viaje: '=0' },
+        }
+      - do: actions.tirada
+        with: { mov: undertake-journey, stat: ingenio, mas: '{{acting.values.preparado}}' }
+        unless: { params.vinculo: si }
+      - {
+          when: { params.vinculo: si },
+          do: actions.tirada,
+          with: { mov: undertake-journey, stat: ingenio, mas: '{{acting.values.preparado + 1}}' },
+        }
+      - { when: { acting.values.preparado: { gt: 0 } }, effects: { acting.values.preparado: '=0' } }
+      - { set: { r-viaje: '{{today.resultado}}' } }
+      - { when: { today.r-viaje: fuerte }, ask: params.opcion }
+      - {
+          id: waypoint,
+          when: { today.r-viaje: [fuerte, debil] },
+          say: 'Alcanzas un punto de interés (imagínalo, o Pregunta al Oráculo).',
+        }
+      - { when: { today.r-viaje: [fuerte, debil] }, do: actions.journey-progress }
+      - {
+          when: { today.r-viaje: fuerte, params.opcion: velocidad },
+          effects: { acting.values.impulso: 1 },
+        }
+      - {
+          when: { today.r-viaje: fuerte, params.opcion: velocidad },
+          do: actions.lose-supply,
+          with: { cuanto: '1' },
+        }
+      - { when: { today.r-viaje: debil }, do: actions.lose-supply, with: { cuanto: '1' } }
+      - { when: { today.r-viaje: fallo }, do: actions.pay-the-price }
+
+  # Mark progress on the journey by its rank, and move along the route as far as that gives (not
+  # a button: Undertake a Journey does it).
+  journey-progress:
+    name: Progreso del viaje
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    do:
+      - {
+          when: { party.values.rango-viaje: 1 },
+          set: { avance: '{{ceil(trip.routeLeft * 12 / max(40 - party.values.viaje, 1))}}' },
+        }
+      - {
+          when: { party.values.rango-viaje: 2 },
+          set: { avance: '{{ceil(trip.routeLeft * 8 / max(40 - party.values.viaje, 1))}}' },
+        }
+      - {
+          when: { party.values.rango-viaje: 3 },
+          set: { avance: '{{ceil(trip.routeLeft * 4 / max(40 - party.values.viaje, 1))}}' },
+        }
+      - {
+          when: { party.values.rango-viaje: 4 },
+          set: { avance: '{{ceil(trip.routeLeft * 2 / max(40 - party.values.viaje, 1))}}' },
+        }
+      - {
+          when: { party.values.rango-viaje: 5 },
+          set: { avance: '{{ceil(trip.routeLeft / max(40 - party.values.viaje, 1))}}' },
+        }
+      - { when: { party.values.rango-viaje: 1 }, effects: { party.values.viaje: 12 } }
+      - { when: { party.values.rango-viaje: 2 }, effects: { party.values.viaje: 8 } }
+      - { when: { party.values.rango-viaje: 3 }, effects: { party.values.viaje: 4 } }
+      - { when: { party.values.rango-viaje: 4 }, effects: { party.values.viaje: 2 } }
+      - { when: { party.values.rango-viaje: 5 }, effects: { party.values.viaje: 1 } }
+      - { travel.advance: '{{today.avance}}' }
+
+  # Reach Your Destination: a progress move, the journey's; on a hit, you're there.
+  reach-destination:
+    name: Alcanzar tu Destino
+    group: groups.viaje
+    description: 'Movimiento de progreso: cuando tu viaje llega a su fin, sus casillas llenas contra los dos dados de desafío (el impulso no cuenta). Fuerte: el destino te favorece (+1 a tu próximo movimiento, o +1 impulso). Débil: llegas, pero hay un peligro o una complicación. Fallo: te has extraviado; si sigues, todo el progreso menos una casilla y su rango sube uno.'
+    needs: { party.values.rango-viaje: { gte: 1 }, acting: { exists: true } }
+    params:
+      opcion:
+        name: La situación en tu destino te favorece
+        choices:
+          - { id: mas, name: '+1 a tu próximo movimiento (que no sea de progreso)' }
+          - { id: impulso, name: '+1 impulso' }
+      sigue:
+        name: Te has extraviado, has perdido tu objetivo o te engañaron sobre tu destino
+        choices:
+          - {
+              id: sigue,
+              name: 'El viaje sigue: borra todo el progreso menos una casilla, y su rango sube uno',
+            }
+          - { id: acaba, name: 'El viaje acaba aquí' }
+    do:
+      - { roll: generator.journey-roll }
+      - { set: { r-destino: '{{today.resultado}}' } }
+      - { when: { today.r-destino: fuerte }, ask: params.opcion }
+      - { when: { today.r-destino: fuerte, params.opcion: mas }, effects: { acting.values.mas: 1 } }
+      - {
+          when: { today.r-destino: fuerte, params.opcion: impulso },
+          effects: { acting.values.impulso: 1 },
+        }
+      - {
+          id: trouble,
+          when: { today.r-destino: debil },
+          say: 'Llegas, pero te enfrentas a un peligro o una complicación que no esperabas (Pregunta al Oráculo si no sabes cuál).',
+        }
+      - { when: { today.r-destino: [fuerte, debil] }, travel.advance: '{{trip.routeLeft}}' }
+      - {
+          when: { today.r-destino: [fuerte, debil] },
+          effects: { party.values.rango-viaje: '=0', party.values.viaje: '=0' },
+        }
+      - { when: { today.r-destino: fallo }, ask: params.sigue }
+      - when: { today.r-destino: fallo, params.sigue: sigue }
+        effects:
+          { party.values.viaje: '={{min(party.values.viaje, 4)}}', party.values.rango-viaje: 1 }
+      - {
+          when: { today.r-destino: fallo, params.sigue: acaba },
+          effects: { party.values.rango-viaje: '=0', party.values.viaje: '=0' },
+        }
+
+  # QUEST MOVES (SRD, pp. 98-101). Each vow is a card in the sheet's _Juramentos_ (an item,
+  # `items.votos`): its rank and its progress track (ten boxes of four ticks). Its name, what you
+  # swear, is written on the card.
+  swear-vow:
+    name: Hacer un Juramento de Hierro
+    group: groups.mision
+    description: 'Cuando juras sobre el hierro cumplir una misión: escríbelo y dale un rango, y tira +corazón (+1 a alguien con quien tienes un vínculo). Fuerte: +2 impulso. Débil: +1 impulso. Fallo: un obstáculo; -2 impulso, o renuncias.'
+    needs: { acting: { exists: true } }
+    params:
+      rango:
+        name: ¿Qué rango tiene la misión?
+        choices:
+          - { id: '1', name: 'Problemática: 3 progresos por hito' }
+          - { id: '2', name: 'Peligrosa: 2 progresos por hito' }
+          - { id: '3', name: 'Formidable: 1 progreso por hito' }
+          - { id: '4', name: 'Extrema: 2 rayas por hito' }
+          - { id: '5', name: 'Épica: 1 raya por hito' }
+      vinculo:
+        name: ¿Se lo juras a alguien con quien tienes un vínculo?
+        choices:
+          - { id: 'no', name: No }
+          - { id: si, name: 'Sí (+1)' }
+      fallo:
+        name: Te enfrentas a un obstáculo antes de empezar
+        choices:
+          - {
+              id: seguir,
+              name: 'Sigues adelante: -2 impulso, y haces lo que haga falta para superarlo',
+            }
+          - { id: rendirse, name: 'Te rindes: Renunciar a tu Juramento' }
+    do:
+      - { ask: params.rango }
+      - { ask: params.vinculo }
+      - { effects: { acting.items.voto: 1 } }
+      - { effects: { acting.items.voto.newest.rango: '={{params.rango}}' } }
+      - { id: write, say: 'Escribe tu juramento: ponle nombre en su carta, en Juramentos.' }
+      - {
+          when: { params.vinculo: 'no' },
+          do: actions.tirada,
+          with: { mov: swear-vow, stat: corazon },
+        }
+      - {
+          when: { params.vinculo: si },
+          do: actions.tirada,
+          with: { mov: swear-vow, stat: corazon, mas: '1' },
+        }
+      - { set: { r-juramento: '{{today.resultado}}' } }
+      - {
+          id: strong,
+          when: { today.r-juramento: fuerte },
+          say: 'Te sientes envalentonado y sabes qué hacer a continuación (Pregunta al Oráculo si no lo sabes).',
+        }
+      - { when: { today.r-juramento: fuerte }, effects: { acting.values.impulso: 2 } }
+      - {
+          id: weak,
+          when: { today.r-juramento: debil },
+          say: 'Estás decidido, pero empiezas con más preguntas que respuestas: imagina qué harás para encontrar el camino.',
+        }
+      - { when: { today.r-juramento: debil }, effects: { acting.values.impulso: 1 } }
+      - { when: { today.r-juramento: fallo }, ask: params.fallo }
+      - {
+          when: { today.r-juramento: fallo, params.fallo: seguir },
+          effects: { acting.values.impulso: -2 },
+        }
+      - { when: { today.r-juramento: fallo, params.fallo: rendirse }, do: actions.forsake-vow }
+
+  reach-milestone:
+    name: Alcanzar un Hito
+    group: groups.mision
+    description: 'Cuando avanzas de verdad en tu misión (superas un obstáculo crítico, completas un viaje peligroso, resuelves un misterio, derrotas una amenaza, logras un apoyo vital o un objeto crucial): marca progreso por su rango.'
+    needs: { acting.places.votos.keys: { exists: true } }
+    params:
+      voto: { name: ¿En qué juramento?, from: acting.places.votos.keys }
+    do:
+      - { ask: params.voto }
+      - { do: actions.mark-progress, with: { voto: '{{params.voto}}', veces: '1' } }
+
+  # Mark progress on a vow, by its rank: 3 boxes, 2, 1, 2 ticks or 1 tick (not a button: the
+  # moves do it).
+  mark-progress:
+    name: Marcar progreso
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      voto: { name: Juramento, from: acting.places.votos.keys }
+      veces: { name: Veces, choices: ['1', '2', '3'] }
+    do:
+      - {
+          when: { 'acting.items[params.voto].rango': 1 },
+          effects: { 'acting.items[params.voto].progreso': '{{12 * params.veces}}' },
+        }
+      - {
+          when: { 'acting.items[params.voto].rango': 2 },
+          effects: { 'acting.items[params.voto].progreso': '{{8 * params.veces}}' },
+        }
+      - {
+          when: { 'acting.items[params.voto].rango': 3 },
+          effects: { 'acting.items[params.voto].progreso': '{{4 * params.veces}}' },
+        }
+      - {
+          when: { 'acting.items[params.voto].rango': 4 },
+          effects: { 'acting.items[params.voto].progreso': '{{2 * params.veces}}' },
+        }
+      - {
+          when: { 'acting.items[params.voto].rango': 5 },
+          effects: { 'acting.items[params.voto].progreso': '{{params.veces}}' },
+        }
+
+  # Fulfill Your Vow: a progress move, the filled boxes against the two d10; momentum doesn't
+  # count.
+  fulfill-vow:
+    name: Cumplir tu Juramento
+    group: groups.mision
+    description: 'Movimiento de progreso: cuando crees haber cumplido tu misión, tus casillas llenas contra los dos dados de desafío (el impulso no cuenta). Fuerte: cumplida, experiencia por su rango. Débil: hay más por hacer; un punto menos de experiencia. Fallo: te recomprometes, o renuncias.'
+    needs: { acting.places.votos.keys: { exists: true } }
+    params:
+      voto: { name: ¿Qué juramento?, from: acting.places.votos.keys }
+      fallo:
+        name: Tu misión está incompleta
+        choices:
+          - {
+              id: recomprometerse,
+              name: 'Te recomprometes: borras todo el progreso menos una casilla, y su rango sube uno (si no es épica)',
+            }
+          - { id: rendirse, name: 'Te rindes: Renunciar a tu Juramento' }
+    do:
+      - { ask: params.voto }
+      - { roll: generator.progress-roll }
+      - { set: { r-cumplir: '{{today.resultado}}' } }
+      - { id: done, when: { today.r-cumplir: fuerte }, say: 'Tu misión está cumplida.' }
+      - {
+          when: { today.r-cumplir: fuerte },
+          effects: { acting.values.experiencia: '{{acting.items[params.voto].rango}}' },
+        }
+      - {
+          id: more,
+          when: { today.r-cumplir: debil },
+          say: 'Hay más por hacer, o descubres la verdad de tu misión (Pregunta al Oráculo si no sabes qué). Puedes Hacer un Juramento de Hierro para arreglarlo, con +1.',
+        }
+      - {
+          when: { today.r-cumplir: debil },
+          effects:
+            {
+              acting.values.experiencia: '{{acting.items[params.voto].rango - 1}}',
+              acting.values.mas: 1,
+            },
+        }
+      - { when: { today.r-cumplir: [fuerte, debil] }, effects: { 'acting.items[params.voto]': -1 } }
+      - { when: { today.r-cumplir: fallo }, ask: params.fallo }
+      - when: { today.r-cumplir: fallo, params.fallo: recomprometerse }
+        effects:
+          'acting.items[params.voto].progreso': '={{min(acting.items[params.voto].progreso, 4)}}'
+          'acting.items[params.voto].rango': 1
+      - {
+          when: { today.r-cumplir: fallo, params.fallo: rendirse },
+          do: actions.forsake-vow,
+          with: { voto: '{{params.voto}}' },
+        }
+
+  forsake-vow:
+    name: Renunciar a tu Juramento
+    group: groups.mision
+    description: 'Cuando renuncias a tu misión, traicionas tu promesa o pierdes tu objetivo: borra el juramento y Resiste el Estrés tanto como su rango (problemática 1 … épica 5).'
+    needs: { acting.places.votos.keys: { exists: true } }
+    params:
+      voto: { name: ¿A qué juramento renuncias?, from: acting.places.votos.keys }
+    do:
+      - { ask: params.voto }
+      - { set: { estres-voto: '{{acting.items[params.voto].rango}}' } }
+      - { effects: { 'acting.items[params.voto]': -1 } }
+      - { do: actions.endure-stress, with: { estres: '{{today.estres-voto}}' } }
+
+  # Lose progress (Face a Setback): erases as many marks of its rank from a vow.
+  lose-progress:
+    name: Perder progreso
+    group: groups.mision
+    description: 'Algo socava tu progreso en una misión: borra, por cada vez, lo que marca su rango (problemática 3 casillas … épica 1 raya).'
+    needs: { acting.places.votos.keys: { exists: true } }
+    params:
+      voto: { name: ¿En qué juramento?, from: acting.places.votos.keys }
+      veces: { name: ¿Cuántas veces?, choices: ['1', '2', '3'] }
+    do:
+      - { ask: params.voto }
+      - { when: { trip.doing: lose-progress }, ask: params.veces }
+      - {
+          when: { 'acting.items[params.voto].rango': 1 },
+          effects: { 'acting.items[params.voto].progreso': '-{{12 * params.veces}}' },
+        }
+      - {
+          when: { 'acting.items[params.voto].rango': 2 },
+          effects: { 'acting.items[params.voto].progreso': '-{{8 * params.veces}}' },
+        }
+      - {
+          when: { 'acting.items[params.voto].rango': 3 },
+          effects: { 'acting.items[params.voto].progreso': '-{{4 * params.veces}}' },
+        }
+      - {
+          when: { 'acting.items[params.voto].rango': 4 },
+          effects: { 'acting.items[params.voto].progreso': '-{{2 * params.veces}}' },
+        }
+      - {
+          when: { 'acting.items[params.voto].rango': 5 },
+          effects: { 'acting.items[params.voto].progreso': '-{{params.veces}}' },
+        }
+
+  # ASSETS (assets.yaml): Advance, some assets' own moves and the companions.
+  # Advance (SRD, p. 114): 3 experience for a new asset (with its first ability), 2 for another
+  # ability of one you have; 1 less for those of Animal Kin II (animal companions), Ritualist III
+  # (rituals) and Weaponmaster II (combat talents). It offers only what you can pay and what
+  # meets what it asks (`needs`).
+  advance:
+    name: Mejorar
+    group: groups.bazas
+    description: 'Cuando te centras en tus habilidades, te entrenas, encuentras inspiración, ganas una recompensa o un acompañante: 3 de experiencia por una baza nueva, o 2 por otra capacidad de una baza tuya (1 menos si una de tus bazas lo dice).'
+    needs: { acting: { exists: true } }
+    when: { acting.values.experiencia: { gte: 1 } }
+    params:
+      que:
+        name: ¿Qué tomas?
+        choices:
+          - { id: nueva, name: 'Una baza nueva (3 de experiencia)' }
+          - { id: mejora, name: 'Otra capacidad de una baza tuya (2 de experiencia)' }
+      baza:
+        name: ¿Qué baza?
+        from: items.bazas
+        where:
+          item.tags: baza
+          any:
+            - { acting.values.experiencia: { gte: 3 } }
+            - all:
+                [
+                  { acting.values.experiencia: { gte: 2 } },
+                  { item.tags: animal },
+                  { acting.items.afin-animales-2.count: { gte: 1 } },
+                ]
+            - all:
+                [
+                  { acting.values.experiencia: { gte: 2 } },
+                  { item.tags: ritual },
+                  { acting.items.ritualista-3.count: { gte: 1 } },
+                ]
+            - all:
+                [
+                  { acting.values.experiencia: { gte: 2 } },
+                  { item.tags: talento },
+                  { acting.items.maestro-armas-2.count: { gte: 1 } },
+                ]
+      capacidad:
+        name: ¿Qué capacidad?
+        from: items.bazas
+        where:
+          item.tags: capacidad
+          any:
+            - { acting.values.experiencia: { gte: 2 } }
+            - all: [{ item.tags: de-animal }, { acting.items.afin-animales-2.count: { gte: 1 } }]
+            - all: [{ item.tags: de-ritual }, { acting.items.ritualista-3.count: { gte: 1 } }]
+            - all: [{ item.tags: de-talento }, { acting.items.maestro-armas-2.count: { gte: 1 } }]
+    do:
+      - { ask: params.que }
+      - { when: { params.que: nueva }, ask: params.baza }
+      - { when: { params.que: mejora }, ask: params.capacidad }
+      - {
+          when: { params.que: nueva, params.baza: { exists: true } },
+          effects: { 'acting.items[params.baza]': 1 },
+        }
+      - {
+          when: { params.que: mejora, params.capacidad: { exists: true } },
+          effects: { 'acting.items[params.capacidad]': 1 },
+        }
+      # What it costs, once taken (its tags, those of what you have).
+      - { when: { params.que: nueva }, set: { coste: 3 } }
+      - { when: { params.que: mejora }, set: { coste: 2 } }
+      - {
+          when:
+            {
+              params.que: nueva,
+              'acting.items[params.baza].tags': animal,
+              acting.items.afin-animales-2.count: { gte: 1 },
+            },
+          set: { coste: 2 },
+        }
+      - {
+          when:
+            {
+              params.que: nueva,
+              'acting.items[params.baza].tags': ritual,
+              acting.items.ritualista-3.count: { gte: 1 },
+            },
+          set: { coste: 2 },
+        }
+      - {
+          when:
+            {
+              params.que: nueva,
+              'acting.items[params.baza].tags': talento,
+              acting.items.maestro-armas-2.count: { gte: 1 },
+            },
+          set: { coste: 2 },
+        }
+      - {
+          when:
+            {
+              params.que: mejora,
+              'acting.items[params.capacidad].tags': de-animal,
+              acting.items.afin-animales-2.count: { gte: 1 },
+            },
+          set: { coste: 1 },
+        }
+      - {
+          when:
+            {
+              params.que: mejora,
+              'acting.items[params.capacidad].tags': de-ritual,
+              acting.items.ritualista-3.count: { gte: 1 },
+            },
+          set: { coste: 1 },
+        }
+      - {
+          when:
+            {
+              params.que: mejora,
+              'acting.items[params.capacidad].tags': de-talento,
+              acting.items.maestro-armas-2.count: { gte: 1 },
+            },
+          set: { coste: 1 },
+        }
+      - {
+          when:
+            {
+              any:
+                [
+                  { params.que: nueva, params.baza: { exists: true } },
+                  { params.que: mejora, params.capacidad: { exists: true } },
+                ],
+            },
+          effects: { acting.values.experiencia: '-{{today.coste}}' },
+        }
+
+  # An asset's own moves: each ritual, and those of some paths and talents. Each rolls its stat
+  # (with what helps it: its third ability, and what helps any ritual) and does what its card
+  # says; on a miss, a ritual goes wrong (the mystic backlash) and the rest is Pay the Price.
+  asset-move:
+    name: Movimiento de una baza
+    group: groups.bazas
+    description: 'El movimiento propio de una de tus bazas: un ritual, o el de Alquimista, Impostor, Danzante III, Flechero III o Hendedor III. Lo que da lo dice su carta; con un fallo, un ritual sale mal (el contragolpe místico), y lo demás es Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    params:
+      cual:
+        {
+          name: ¿Qué movimiento?,
+          from: acting.places.bazas.keys,
+          where: { 'acting.items[candidate].tags': movimiento },
+        }
+      vinculo:
+        name: ¿Compartes un vínculo con el espíritu, o con alguien de allí?
+        choices:
+          - { id: 'no', name: No }
+          - { id: si, name: 'Sí (+1)' }
+      sacrificio:
+        name: Las llamas tienen hambre
+        choices:
+          - { id: sangre, name: 'Tu sangre: Resistir Daño (2)' }
+          - { id: algo, name: 'Algo preciado: Resistir el Estrés (2)' }
+          - { id: provisiones, name: 'Provisiones: -2 suministros' }
+      danza:
+        name: Tomas
+        choices:
+          - { id: impulso, name: '+1 impulso' }
+          - { id: espiritu, name: '+1 espíritu' }
+    do:
+      - { ask: params.cual }
+      - { when: { params.cual: [comunion, atadura] }, ask: params.vinculo }
+      - { when: { params.cual: alquimista }, do: actions.lose-supply, with: { cuanto: '1' } }
+      - {
+          when: { params.cual: alquimista },
+          do: actions.tirada,
+          with: { mov: b-alquimista, clase: ninguna, stat: ingenio },
+        }
+      - {
+          when: { params.cual: impostor },
+          do: actions.tirada,
+          with: { mov: b-impostor, clase: ninguna, stat: sombra },
+        }
+      - {
+          when: { params.cual: danzante-3 },
+          do: actions.tirada,
+          with: { mov: b-danzante, clase: ninguna, stat: filo },
+        }
+      - {
+          when: { params.cual: flechero-3 },
+          do: actions.tirada,
+          with: { mov: b-flechero, clase: ninguna, stat: ingenio },
+        }
+      - {
+          when: { params.cual: hendedor-3 },
+          do: actions.tirada,
+          with: { mov: b-hendedor, clase: ninguna, stat: corazon },
+        }
+      - {
+          when: { params.cual: despertar },
+          do: actions.tirada,
+          with: { mov: b-despertar, clase: ritual, stat: corazon },
+        }
+      - {
+          when: { params.cual: augur },
+          do: actions.tirada,
+          with: { mov: b-augur, clase: ritual, stat: ingenio },
+        }
+      - {
+          when: { params.cual: comunion, params.vinculo: 'no' },
+          do: actions.tirada,
+          with: { mov: b-comunion, clase: ritual, stat: corazon },
+        }
+      - {
+          when: { params.cual: comunion, params.vinculo: si },
+          do: actions.tirada,
+          with: { mov: b-comunion, clase: ritual, stat: corazon, mas: '1' },
+        }
+      - {
+          when: { params.cual: unir },
+          do: actions.tirada,
+          with: { mov: b-unir, clase: ritual, stat: ingenio },
+        }
+      - {
+          when: { params.cual: adivinacion },
+          do: actions.tirada,
+          with: { mov: b-adivinacion, clase: ritual, stat: corazon },
+        }
+      - {
+          when: { params.cual: endecha },
+          do: actions.tirada,
+          with: { mov: b-endecha, clase: ritual, stat: corazon },
+        }
+      - {
+          when: { params.cual: invocar },
+          do: actions.tirada,
+          with: { mov: b-invocar, clase: ritual, stat: ingenio },
+        }
+      - {
+          when: { params.cual: sanguijuela },
+          do: actions.tirada,
+          with: { mov: b-sanguijuela, clase: ritual, stat: hierro },
+        }
+      - {
+          when: { params.cual: portador-luz },
+          do: actions.tirada,
+          with: { mov: b-portador-luz, clase: ritual, stat: ingenio },
+        }
+      - {
+          when: { params.cual: paso-sombra },
+          do: actions.tirada,
+          with: { mov: b-paso-sombra, clase: ritual, stat: sombra },
+        }
+      - {
+          when: { params.cual: escrutar },
+          do: actions.tirada,
+          with: { mov: b-escrutar, clase: ritual, stat: sombra },
+        }
+      - {
+          when: { params.cual: talisman },
+          do: actions.tirada,
+          with: { mov: b-talisman, clase: ritual, stat: ingenio },
+        }
+      - {
+          when: { params.cual: atadura, params.vinculo: 'no' },
+          do: actions.tirada,
+          with: { mov: b-atadura, clase: ritual, stat: corazon },
+        }
+      - {
+          when: { params.cual: atadura, params.vinculo: si },
+          do: actions.tirada,
+          with: { mov: b-atadura, clase: ritual, stat: corazon, mas: '1' },
+        }
+      - {
+          when: { params.cual: influjo },
+          do: actions.tirada,
+          with: { mov: b-influjo, clase: ritual, stat: ingenio },
+        }
+      - {
+          when: { params.cual: semblante },
+          do: actions.tirada,
+          with: { mov: b-semblante, clase: ritual, stat: ingenio },
+        }
+      - {
+          when: { params.cual: totem },
+          do: actions.tirada,
+          with: { mov: b-totem, clase: ritual, stat: corazon },
+        }
+      - {
+          when: { params.cual: salvaguarda },
+          do: actions.tirada,
+          with: { mov: b-salvaguarda, clase: ritual, stat: ingenio },
+        }
+      - { set: { r-baza: '{{today.resultado}}' } }
+      - {
+          when: { params.cual: alquimista, today.r-baza: debil },
+          do: actions.lose-supply,
+          with: { cuanto: '1' },
+        }
+      - {
+          when: { params.cual: danzante-3, today.r-baza: fuerte },
+          effects: { party.members.values.impulso: 2, party.members.values.espiritu: 1 },
+        }
+      - { when: { params.cual: danzante-3, today.r-baza: debil }, ask: params.danza }
+      - {
+          when: { params.cual: danzante-3, today.r-baza: debil, params.danza: impulso },
+          effects: { acting.values.impulso: 1 },
+        }
+      - {
+          when: { params.cual: danzante-3, today.r-baza: debil, params.danza: espiritu },
+          effects: { acting.values.espiritu: 1 },
+        }
+      - {
+          when: { params.cual: [hendedor-3, unir, endecha, invocar, atadura], today.r-baza: debil },
+          do: actions.endure-stress,
+          with: { estres: '2' },
+        }
+      - {
+          when: { params.cual: [comunion, influjo, totem], today.r-baza: debil },
+          do: actions.endure-stress,
+          with: { estres: '1' },
+        }
+      - {
+          when: { params.cual: semblante, today.r-baza: debil },
+          do: actions.endure-harm,
+          with: { dano: '2' },
+        }
+      - {
+          when: { params.cual: adivinacion, today.r-baza: debil },
+          effects: { acting.values.impulso: -2 },
+        }
+      - {
+          when: { params.cual: despertar, today.r-baza: [fuerte, debil] },
+          effects: { 'acting.items.despertar.marcador': '=3' },
+        }
+      - {
+          when:
+            {
+              params.cual: despertar,
+              today.r-baza: [fuerte, debil],
+              acting.items.despertar-2.count: { gte: 1 },
+            },
+          effects: { 'acting.items.despertar.marcador': '=6' },
+        }
+      - {
+          when: { params.cual: augur, today.r-baza: fuerte },
+          effects: { acting.values.impulso: 2 },
+        }
+      - { when: { params.cual: augur, today.r-baza: debil }, effects: { acting.values.impulso: 1 } }
+      - {
+          when:
+            {
+              params.cual: augur,
+              today.r-baza: [fuerte, debil],
+              acting.items.augur-2.count: { gte: 1 },
+            },
+          effects: { acting.values.preparado: '=1' },
+        }
+      - {
+          when: { params.cual: invocar, today.r-baza: [fuerte, debil] },
+          effects: { 'acting.items.invocar.marcador': '+{{today.dado}}' },
+        }
+      - {
+          when:
+            {
+              params.cual: invocar,
+              today.r-baza: [fuerte, debil],
+              acting.items.invocar-3.count: { gte: 1 },
+            },
+          effects: { 'acting.items.invocar.marcador': 1 },
+        }
+      - {
+          when: { params.cual: portador-luz, today.r-baza: fuerte },
+          effects: { 'acting.items.portador-luz.marcador': '=6' },
+        }
+      - {
+          when: { params.cual: portador-luz, today.r-baza: debil },
+          effects: { 'acting.items.portador-luz.marcador': '=3' },
+        }
+      - {
+          when: { params.cual: paso-sombra, today.r-baza: [fuerte, debil] },
+          effects: { acting.values.impulso: 1 },
+        }
+      - {
+          id: astray,
+          when: { params.cual: paso-sombra, today.r-baza: debil },
+          say: 'Las sombras intentan extraviarte: primero Enfrenta el Peligro para encontrar el camino.',
+        }
+      - { when: { params.cual: escrutar, today.r-baza: debil }, ask: params.sacrificio }
+      - {
+          when: { params.cual: escrutar, today.r-baza: debil, params.sacrificio: sangre },
+          do: actions.endure-harm,
+          with: { dano: '2' },
+        }
+      - {
+          when: { params.cual: escrutar, today.r-baza: debil, params.sacrificio: algo },
+          do: actions.endure-stress,
+          with: { estres: '2' },
+        }
+      - {
+          when: { params.cual: escrutar, today.r-baza: debil, params.sacrificio: provisiones },
+          do: actions.lose-supply,
+          with: { cuanto: '2' },
+        }
+      - {
+          id: done,
+          when: { today.r-baza: [fuerte, debil] },
+          say: 'Lo logras: lo que da lo dice la carta de tu baza.',
+        }
+      - {
+          id: backlash,
+          when: { today.r-baza: fallo, 'acting.items[params.cual].tags': ritual },
+          say: 'El ritual sale mal: el contragolpe místico.',
+        }
+      - {
+          when: { today.r-baza: fallo, 'acting.items[params.cual].tags': ritual },
+          roll: table.mystic-backlash,
+        }
+      - {
+          unless: { 'acting.items[params.cual].tags': ritual },
+          when: { today.r-baza: fallo },
+          do: actions.pay-the-price,
+        }
+
+  # Companion Endure Harm (SRD, p. 102): -health (at 0, -momentum for the rest), and +heart or
+  # +its health, the higher (its health above your heart, as an add).
+  companion-endure-harm:
+    name: El Acompañante Resiste Daño
+    group: groups.sufrimiento
+    description: 'Cuando tu acompañante se enfrenta a un daño físico: -salud (a 0, -impulso por el resto), y tiras +corazón o +su salud, lo mayor. Fuerte: +1 salud. Débil: a 0 no puede ayudarte hasta tener +1. Fallo: -1 impulso; a 0, malherido y fuera de combate (sin ayuda muere en una o dos horas); con un 1 en el dado de acción, muere.'
+    needs: { acting: { exists: true } }
+    params:
+      acomp:
+        {
+          name: ¿Qué acompañante?,
+          from: acting.places.bazas.keys,
+          where: { 'acting.items[candidate].tags': acompanante },
+        }
+      dano: { name: ¿Cuánto daño?, choices: ['1', '2', '3', '4', '5'] }
+    do:
+      - { ask: params.acomp }
+      - { ask: params.dano }
+      - effects:
+          acting.values.impulso: '-{{max(params.dano - acting.items[params.acomp].salud, 0)}}'
+          'acting.items[params.acomp].salud': '-{{params.dano}}'
+      - {
+          do: actions.tirada,
+          with:
+            {
+              mov: companion-endure-harm,
+              stat: corazon,
+              mas: '{{max(acting.items[params.acomp].salud - acting.values.corazon, 0)}}',
+            },
+        }
+      - { set: { r-acompanante: '{{today.resultado}}' } }
+      - {
+          when: { today.r-acompanante: fuerte },
+          effects: { 'acting.items[params.acomp].salud': 1 },
+        }
+      - { id: rallies, when: { today.r-acompanante: fuerte }, say: 'Tu acompañante se rehace.' }
+      - {
+          id: battered,
+          when: { today.r-acompanante: debil, 'acting.items[params.acomp].salud': 0 },
+          say: 'Tu acompañante está maltrecho: no puede ayudarte hasta tener al menos +1 de salud.',
+        }
+      - { when: { today.r-acompanante: fallo }, effects: { acting.values.impulso: -1 } }
+      - {
+          id: out,
+          when:
+            {
+              today.r-acompanante: fallo,
+              'acting.items[params.acomp].salud': 0,
+              not: { today.dado: 1 },
+            },
+          say: 'Tu acompañante está malherido y fuera de combate: sin ayuda, muere en una o dos horas.',
+        }
+      - {
+          when:
+            { today.r-acompanante: fallo, 'acting.items[params.acomp].salud': 0, today.dado: 1 },
+          do: actions.companion-dies,
+          with: { acomp: '{{params.acomp}}' },
+        }
+
+  # If your companion dies: 1 experience for each marked ability, and the asset is discarded.
+  companion-dies:
+    name: Tu acompañante muere
+    group: groups.bazas
+    description: 'Cuando muere tu acompañante: toma 1 de experiencia por cada capacidad marcada en su baza, y descártala. Si vuelves a encontrar uno igual en tu historia, puedes tomarlo otra vez al coste normal.'
+    needs: { acting: { exists: true } }
+    params:
+      acomp:
+        {
+          name: ¿Qué acompañante?,
+          from: acting.places.bazas.keys,
+          where: { 'acting.items[candidate].tags': acompanante },
+        }
+    do:
+      - { ask: params.acomp }
+      - { id: dies, say: 'Tu acompañante muere.' }
+      - {
+          when: { params.acomp: leon-cavernas, acting.items.leon-cavernas-2.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.leon-cavernas-2: -1 },
+        }
+      - {
+          when: { params.acomp: leon-cavernas, acting.items.leon-cavernas-3.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.leon-cavernas-3: -1 },
+        }
+      - {
+          when: { params.acomp: halcon, acting.items.halcon-2.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.halcon-2: -1 },
+        }
+      - {
+          when: { params.acomp: halcon, acting.items.halcon-3.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.halcon-3: -1 },
+        }
+      - {
+          when: { params.acomp: caballo, acting.items.caballo-2.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.caballo-2: -1 },
+        }
+      - {
+          when: { params.acomp: caballo, acting.items.caballo-3.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.caballo-3: -1 },
+        }
+      - {
+          when: { params.acomp: sabueso, acting.items.sabueso-2.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.sabueso-2: -1 },
+        }
+      - {
+          when: { params.acomp: sabueso, acting.items.sabueso-3.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.sabueso-3: -1 },
+        }
+      - {
+          when: { params.acomp: camarada, acting.items.camarada-2.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.camarada-2: -1 },
+        }
+      - {
+          when: { params.acomp: camarada, acting.items.camarada-3.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.camarada-3: -1 },
+        }
+      - {
+          when: { params.acomp: mamut, acting.items.mamut-2.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.mamut-2: -1 },
+        }
+      - {
+          when: { params.acomp: mamut, acting.items.mamut-3.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.mamut-3: -1 },
+        }
+      - {
+          when: { params.acomp: buho, acting.items.buho-2.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.buho-2: -1 },
+        }
+      - {
+          when: { params.acomp: buho, acting.items.buho-3.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.buho-3: -1 },
+        }
+      - {
+          when: { params.acomp: cuervo, acting.items.cuervo-2.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.cuervo-2: -1 },
+        }
+      - {
+          when: { params.acomp: cuervo, acting.items.cuervo-3.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.cuervo-3: -1 },
+        }
+      - {
+          when: { params.acomp: arana, acting.items.arana-2.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.arana-2: -1 },
+        }
+      - {
+          when: { params.acomp: arana, acting.items.arana-3.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.arana-3: -1 },
+        }
+      - {
+          when: { params.acomp: guiverno, acting.items.guiverno-2.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.guiverno-2: -1 },
+        }
+      - {
+          when: { params.acomp: guiverno, acting.items.guiverno-3.count: { gte: 1 } },
+          effects: { acting.values.experiencia: 1, acting.items.guiverno-3: -1 },
+        }
+      - { effects: { acting.values.experiencia: 1, 'acting.items[params.acomp]': -1 } }
+
+  # Heal your companion: the Heal move, with it as the patient.
+  heal-companion:
+    name: Curar a tu Acompañante
+    group: groups.aventura
+    description: 'Cuando tratas las heridas de tu acompañante: +ingenio. Fuerte: +2 salud. Débil: igual, pero -1 suministros o -1 impulso. Fallo: Pagar el Precio.'
+    needs: { acting: { exists: true } }
+    params:
+      acomp:
+        {
+          name: ¿Qué acompañante?,
+          from: acting.places.bazas.keys,
+          where: { 'acting.items[candidate].tags': acompanante },
+        }
+      coste:
+        name: ¿Qué pagas?
+        choices:
+          - { id: suministros, name: '-1 suministros' }
+          - { id: impulso, name: '-1 impulso' }
+    do:
+      - { ask: params.acomp }
+      - { do: actions.tirada, with: { mov: heal-companion, stat: ingenio } }
+      - { set: { r-curar-acompanante: '{{today.resultado}}' } }
+      - {
+          when: { today.r-curar-acompanante: [fuerte, debil] },
+          effects: { 'acting.items[params.acomp].salud': 2 },
+        }
+      - { when: { today.r-curar-acompanante: debil }, ask: params.coste }
+      - {
+          when: { today.r-curar-acompanante: debil, params.coste: impulso },
+          effects: { acting.values.impulso: -1 },
+        }
+      - {
+          when: { today.r-curar-acompanante: debil, params.coste: suministros },
+          do: actions.lose-supply,
+          with: { cuanto: '1' },
+        }
+      - { when: { today.r-curar-acompanante: fallo }, do: actions.pay-the-price }
+
+  # FATE MOVES
+  # Pay the Price: the most obvious, two outcomes and the Oracle, or the table; then its cost.
+  pay-the-price:
+    name: Pagar el Precio
+    group: groups.destino
+    description: 'Cuando sufres el resultado de un movimiento: lo más obvio, el Oráculo entre dos, o la tabla; luego su coste (-salud, -espíritu, -suministros o -impulso; si dudas, -2).'
+    params:
+      como:
+        name: ¿Cómo sabes qué pasa?
+        choices:
+          - { id: tabla, name: Tirar en la tabla }
+          - { id: obvio, name: 'Lo más obvio que pueda pasar' }
+          - { id: oraculo, name: 'Imagina dos; Pregunta al Oráculo si pasa el probable' }
+      coste:
+        name: ¿Qué te cuesta?
+        choices:
+          - { id: dano, name: 'Una dificultad física o una lesión: Resistir Daño' }
+          - { id: estres, name: 'Desánimo o miedo: Resistir el Estrés' }
+          - { id: suministros, name: 'Pierdes equipo o recursos: -suministros' }
+          - { id: impulso, name: 'Pierdes un tiempo precioso o quedas en desventaja: -impulso' }
+          - { id: nada, name: 'Solo lo que cuenta la historia' }
+      cuanto:
+        name: ¿Cuánto?
+        description: 'Si dudas, 2.'
+        default: '2'
+        choices: ['1', '2', '3']
+    do:
+      - { ask: params.como }
+      - { when: { params.como: tabla }, roll: table.pay-the-price }
+      - { id: obvious, when: { params.como: obvio }, say: 'Haz que pase lo peor y más obvio.' }
+      - {
+          id: oracle,
+          when: { params.como: oraculo },
+          say: 'Imagina dos resultados negativos, uno probable, y Pregunta al Oráculo: si dice sí, pasa ese; si no, el otro.',
+        }
+      - { ask: params.coste }
+      - { unless: { params.coste: nada }, ask: params.cuanto }
+      - {
+          when: { params.coste: dano },
+          do: actions.endure-harm,
+          with: { dano: '{{params.cuanto}}' },
+        }
+      - {
+          when: { params.coste: estres },
+          do: actions.endure-stress,
+          with: { estres: '{{params.cuanto}}' },
+        }
+      - {
+          when: { params.coste: suministros },
+          do: actions.lose-supply,
+          with: { cuanto: '{{params.cuanto}}' },
+        }
+      - {
+          when: { params.coste: impulso },
+          effects: { acting.values.impulso: '-{{params.cuanto}}' },
+        }
+
+  ask-the-oracle:
+    name: Preguntar al Oráculo
+    group: groups.destino
+    description: 'Cuando buscas resolver preguntas, descubrir detalles o desencadenar giros: elige la probabilidad de un sí y tira (una coincidencia, un resultado extremo o un giro).'
+    params:
+      odds:
+        name: ¿Cómo de probable es un sí?
+        choices:
+          - { id: fifty-fifty, name: '50/50' }
+          - { id: almost-certain, name: Casi seguro }
+          - { id: likely, name: Probable }
+          - { id: unlikely, name: Improbable }
+          - { id: small-chance, name: Pequeña posibilidad }
+    do:
+      - { ask: params.odds }
+      - { set: { odds: '{{params.odds}}' } }
+      - { roll: oracle.ask }
+---
+# Pay the Price (p. 96): the table.
+kind: table
+id: pay-the-price
+name: Pagar el Precio
+tags: [rules]
+roll: 1d100
+entries:
+  - {
+      id: worse,
+      range: 1-2,
+      result: 'Vuelve a tirar y usa ese resultado, pero empeóralo. Si sale esto otra vez, piensa en algo terrible que cambie el rumbo de tu misión (Pregunta al Oráculo si no lo sabes) y haz que pase.',
+    }
+  - {
+      id: trust,
+      range: 3-5,
+      result: 'Una persona o comunidad en la que confiabas pierde la fe en ti, o actúa en tu contra.',
+    }
+  - {
+      id: exposed,
+      range: 6-9,
+      result: 'Una persona o comunidad que te importa queda expuesta al peligro.',
+    }
+  - { id: separated, range: 10-16, result: 'Te separan de algo o de alguien.' }
+  - { id: unintended, range: 17-23, result: 'Tu acción tiene un efecto no deseado.' }
+  - { id: lost, range: 24-32, result: 'Algo de valor se pierde o se destruye.' }
+  - { id: worsens, range: 33-41, result: 'La situación actual empeora.' }
+  - { id: new-danger, range: 42-50, result: 'Se revela un nuevo peligro o enemigo.' }
+  - { id: delay, range: 51-59, result: 'Provoca un retraso o te pone en desventaja.' }
+  - { id: harmful, range: 60-68, result: 'Es dañino.' }
+  - { id: stressful, range: 69-77, result: 'Es estresante.' }
+  - { id: surprise, range: 78-85, result: 'Un giro sorprendente complica tu misión.' }
+  - { id: wasteful, range: 86-90, result: 'Desperdicia recursos.' }
+  - {
+      id: against,
+      range: 91-94,
+      result: 'Te obliga a actuar en contra de tus mejores intenciones.',
+    }
+  - {
+      id: ally,
+      range: 95-98,
+      result: 'Un amigo, compañero o aliado corre peligro (o tú, si estás solo).',
+    }
+  - {
+      id: twice,
+      range: 99-100,
+      result: 'Tira dos veces más en esta tabla: pasan los dos. Si salen iguales, empeóralo.',
+    }
+---
+# Endure Harm (p. 99): the table, on a miss at 0 health.
+kind: table
+id: endure-harm
+name: Resistir Daño
+tags: [rules]
+roll: 1d100
+entries:
+  - {
+      id: mortal,
+      range: 1-10,
+      result: 'El daño es mortal: Enfrentar la Muerte.',
+      set: { grave: muerte },
+    }
+  - {
+      id: dying,
+      range: 11-20,
+      result: 'Te estás muriendo: necesitas curarte en una o dos horas, o Enfrentar la Muerte.',
+      set: { grave: muriendo },
+    }
+  - {
+      id: unconscious,
+      range: 21-35,
+      result: 'Estás inconsciente y fuera de acción. Si te dejan en paz, vuelves en ti en una o dos horas; vulnerable a un enemigo sin piedad, Enfrentar la Muerte.',
+      set: { grave: inconsciente },
+    }
+  - {
+      id: reeling,
+      range: 36-50,
+      result: 'Te tambaleas y luchas por seguir consciente. Si haces algo enérgico (correr, pelear) antes de recuperar el aliento unos minutos, vuelve a tirar en esta tabla.',
+      set: { grave: tambaleante },
+    }
+  - {
+      id: standing,
+      range: 51-100,
+      result: 'Estás maltrecho, pero aún en pie.',
+      set: { grave: en-pie },
+    }
+---
+# Endure Stress (p. 104): the table, on a miss at 0 spirit.
+kind: table
+id: endure-stress
+name: Resistir el Estrés
+tags: [rules]
+roll: 1d100
+entries:
+  - {
+      id: overwhelmed,
+      range: 1-10,
+      result: 'Te abruma: Enfrentar la Desolación.',
+      set: { grave: desolacion },
+    }
+  - {
+      id: give-up,
+      range: 11-25,
+      result: 'Te rindes: Renuncia a tu Juramento (si puedes, uno que tenga que ver con esta crisis).',
+      set: { grave: rendirse },
+    }
+  - {
+      id: give-in,
+      range: 26-50,
+      result: 'Cedes a un miedo o a una compulsión, y actúas en contra de tus mejores instintos.',
+      set: { grave: ceder },
+    }
+  - { id: persevere, range: 51-100, result: 'Perseveras.', set: { grave: perseverar } }

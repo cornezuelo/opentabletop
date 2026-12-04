@@ -1,0 +1,265 @@
+# The regions of the Ironlands (Ironsworn, chapter 4): for each, what marks it ("Impressions")
+# as a table to roll on arriving or describing it, with its description and its quest starter.
+# "What you see here" rolls the table of the region the party is in on the map
+# (`place.region`). The Spanish rulebook's text (The Hills Press, CC BY-NC-SA 4.0).
+---
+kind: table
+id: region-islas-escudo
+tags: [places, regions]
+name: 'Las Islas del Escudo'
+description: |-
+  Este largo cordón de islas corre en paralelo a la Costa Quebrada. Son hermosas, pero impactantes. Los acantilados, del color de la pizarra, emergen sin esperarlo entre las aguas y están dominados por páramos sin árboles. Las cascadas, alimentadas por las constantes lluvias, caen desde los acantilados hacia el mar embravecido. Los vientos son muy fuertes y constantes. En invierno, la cellisca, la nieve y la bruma oceánica pueden reducir la visibilidad a la distancia de un brazo. Las gentes del Hierro, en su mayoría pescadores que arriesgan sus vidas en el mar, apenas han colonizado las islas. Sus comunidades crecen en las estrechas y peligrosas ensenadas rocosas o se apiñan en los altos farallones. Por las noches, las tenues luces de sus fuegos y antorchas brillan lastimeras en las aguas de un mar azotado por tormentas.
+
+  **Ejemplo de búsqueda:** El espectro de una doncella se te aparece en la proa de tu barco; te ofrece guiarte a través de la tormenta y ponerte a salvo… por un precio. ¿Qué es lo que te pide?
+roll: 1d9
+entries:
+  - { id: i1, range: 1, result: 'Olas que rompen contra los acantilados y corrientes traicioneras' }
+  - { id: i2, range: 2, result: 'Rocas puntiagudas que acechan bajo la superficie' }
+  - { id: i3, range: 3, result: 'Acantilados salpicados de nieve emergiendo del mar' }
+  - { id: i4, range: 4, result: 'Nubes bajas y neblinas sinuosas' }
+  - { id: i5, range: 5, result: 'Vientos muy fuertes' }
+  - { id: i6, range: 6, result: 'Aves marinas planeando' }
+  - { id: i7, range: 7, result: 'Restos de pecios naufragados en descomposición' }
+  - { id: i8, range: 8, result: 'Pescadores enfrentando la mar brava' }
+  - { id: i9, range: 9, result: 'Asaltantes marítimos al acecho' }
+---
+kind: table
+id: region-costa-quebrada
+tags: [places, regions]
+name: 'La Costa Quebrada'
+description: |-
+  Esta región costera se caracteriza por sus colosales fiordos. Es una tierra abrupta con acantilados cuajados de nieve que dominan las aguas de un azul profundo. Los asentamientos del pueblo del Hierro están situados en el corazón de los fiordos, al abrigo de los estrechos valles. Desde allí, tanto los pescadores como los saqueadores se hacen a la mar. Sus parientes se reúnen para despedirlos, esparciendo a su paso coronas de abeto. En el centro de cada asentamiento, frente al hogar comunal, una pila de cantos rodados con marcas rúnicas conmemoran a quienes no regresaron —una piedra por cada alma que se perdió—.
+
+  **Ejemplo de búsqueda:** Un barco que partió de un asentamiento costero se encuentra varado en la orilla. Está vacío. El barco transportaba algo de gran importancia, que ahora se ha perdido. ¿Qué era y por qué has jurado que lo recuperarás?
+roll: 1d7
+entries:
+  - { id: i1, range: 1, result: 'Estrechos fiordos' }
+  - { id: i2, range: 2, result: 'Asentamientos en la costa, entre las rocas' }
+  - { id: i3, range: 3, result: 'Barcos mercantes con llamativas velas de vivos colores' }
+  - { id: i4, range: 4, result: 'Piratas que hacen sonar los tambores de guerra' }
+  - { id: i5, range: 5, result: 'Manadas de orcas nadando entre las olas' }
+  - {
+      id: i6,
+      range: 6,
+      result: 'Constructores navales trabajando con martillos los cascos de madera',
+    }
+  - {
+      id: i7,
+      range: 7,
+      result: 'Desde las profundidades insondables surgen las monstruosas serpientes marinas',
+    }
+---
+kind: table
+id: region-bosques-primigenios
+tags: [places, regions]
+name: 'Los Bosques Primigenios'
+description: |-
+  Los Bosques Primigenios son una vasta superficie de bosques milenarios. El suelo es una exuberante alfombra de líquenes y helechos. El musgo que cuelga de las retorcidas ramas amenaza con romperlas. El aire es siempre húmedo y las brumas casi perpetuas. A diferencia de las regiones limítrofes, las grandes nevadas aquí son raras. En cambio, de fondo se oye sin cesar el repiqueteo de las gotas que resbalan desde las ramas más altas y el sonido del río entre las rocas. El aire transporta el olor a tierra húmeda y a descomposición. Un puñado de habitantes del Hierro vive en los lindes exteriores de los Bosques Primigenios, aprovechándose del clima hasta cierto punto templado y la abundante caza. Sin embargo, la mayoría evita esta región. Esta es la tierra de los primeros nacidos, de las bestias monstruosas, de abominaciones que desafían toda descripción. Este es el mundo antes del ser humano.
+
+  **Ejemplo de búsqueda:** Un habitante del Hierro se ha aliado con fuerzas malignas del corazón de los Bosques y está encabezando ataques contra otros asentamientos del Hierro. ¿Quién es esta persona? ¿Con quién ha unido sus fuerzas? ¿Qué harás para detener los ataques?
+roll: 1d8
+entries:
+  - { id: i1, range: 1, result: 'Bosques vírgenes' }
+  - { id: i2, range: 2, result: 'Un dosel forestal tan tupido que deja al mundo en sombras' }
+  - { id: i3, range: 3, result: 'Nieblas persistentes' }
+  - { id: i4, range: 4, result: 'Lluvias constantes' }
+  - { id: i5, range: 5, result: 'Elfos, siempre vigilantes' }
+  - { id: i6, range: 6, result: 'El musgo que cuelga suspendido de árboles ancestrales' }
+  - { id: i7, range: 7, result: 'Arroyos que se abren camino a través del abrupto terreno' }
+  - { id: i8, range: 8, result: 'Más allá de la niebla, se oyen gruñidos. Algo se mueve' }
+---
+kind: table
+id: region-tierras-anegadas
+tags: [places, regions]
+name: 'Las Tierras Anegadas'
+description: |-
+  Esta es una región poco accidentada de ciénagas, pantanos, lagos y ríos de aguas lentas. Cerca de la costa, el agua es salobre y está plagada de árboles muertos. Más al norte, las ciénagas y los pantanos de humedales boscosos se intercalan en ocasiones con zonas elevadas. Atraviesa la región una red fluvial de ríos que serpentean con pereza hacia el mar. El aire de estas tierras transporta un olor húmedo a podredumbre: el olor de una muerte lenta. Un puñado de robustos habitantes del Hierro viven aquí en pequeños asentamientos construidos en las cimas de las colinas o en casas sobre pilares en los pantanos. Transportan la pesca y el forraje abriéndose camino entre las vías fluviales en barcazas que impulsan con largas pértigas. Algunos excavan la turba en busca de hierro del pantano —una tarea agotadora que hace que la humedad y el frío ya no abandone el cuerpo—. Viajar por esta región no es seguro. Un paso en falso pude hacer que te hundas a través de una fina capa de turbera y caigas a un lúgubre cenagal. Manos huesudas surgen entonces de su húmeda tumba para aferrarte y llevarte hasta el fondo. «Quédate conmigo», susurra una voz. «Quédate conmigo aquí en la oscuridad».
+
+  **Ejemplo de búsqueda:** La crecida de las aguas amenaza con inundar un asentamiento de habitantes del Hierro. La única forma de escapar es en barcas, pero hay pocas barcas y muchas personas. Más aún, en el agua hay algo con mucha hambre que está aguardando para alimentarse.
+roll: 1d7
+entries:
+  - { id: i1, range: 1, result: 'Pantanos fétidos' }
+  - { id: i2, range: 2, result: 'Árboles muertos, envenenados por el agua salada' }
+  - { id: i3, range: 3, result: 'Las aguas de las redes fluviales transcurren lentas' }
+  - { id: i4, range: 4, result: 'Estanques y lagos envueltos en una bruma persistente' }
+  - {
+      id: i5,
+      range: 5,
+      result: 'Fuegos fatuos que quieren embaucar a los vivos y se ven atraídos por el calor de sus cuerpos',
+    }
+  - { id: i6, range: 6, result: 'Insectos que pican y muerden' }
+  - { id: i7, range: 7, result: 'Criaturas que acechan bajo la superficie de las aguas' }
+---
+kind: table
+id: region-refugio
+tags: [places, regions]
+name: 'El Refugio'
+description: |-
+  Se trata de una región extensa de bosques, ríos, matorrales y colinas bajas. Tras un arduo éxodo e incontables pérdidas, los primeros habitantes del Hierro llegaron a esta región y la consideraron un buen lugar donde comenzar de cero: un refugio, casi un oasis en una tierra, por lo demás, salvaje y cruel. Una nueva esperanza. Con el paso de los años, esa esperanza se está desvaneciendo. Incluso aquí, en el Refugio, hay poco lugar para el descanso y la seguridad. Los inviernos son largos. Las cosechas nunca son suficientes. Las bandas de asaltantes saquean la región sin piedad. Los secretos se esconden en los bosques espesos y en los ríos profundos. En las noches oscuras merodean las abominaciones. Hay quien dice que las Tierras del Hierro están vivas, que están habitadas por un espíritu maléfico que pretende librarse de los humanos invasores. Poco a poco, estación tras estación, año tras año, lo está consiguiendo. Los habitantes del Hierro de esta región suelen crear comunidades en las cimas de las colinas o en la confluencia de los ríos. Los edificios son de madera, en ocasiones de piedra, con techos cubiertos de pasto. Una empalizada exterior hecha de madera, con terraplenes de tierra, protege los hogares y edificios comunales. Fuera de sus muros, los granjeros trabajan de primavera a otoño en los infértiles campos. En invierno, las comunidades quedan ahogadas bajo las opresivas nubes grises y capas y capas de nieve.
+
+  **Ejemplo de búsqueda:** Alguien gobierna con crueldad y tiranía un asentamiento. ¿En qué consiste el poder que tiene sobre la gente? ¿Cuál es tu vínculo con la comunidad? ¿Qué se puede hacer para derrocar a esta persona?
+roll: 1d6
+entries:
+  - { id: i1, range: 1, result: 'Suaves colinas y riscos pedregosos' }
+  - { id: i2, range: 2, result: 'Pequeñas áreas de bosque denso abarrotadas de sombras' }
+  - { id: i3, range: 3, result: 'Asentamientos fortificados' }
+  - { id: i4, range: 4, result: 'Verdes landas' }
+  - { id: i5, range: 5, result: 'Ríos anchos, recorridos por barqueros cautelosos' }
+  - { id: i6, range: 6, result: 'Inviernos largos y duros' }
+---
+kind: table
+id: region-interior
+tags: [places, regions]
+name: 'El Interior'
+description: |-
+  Esta región elevada está formada por una larga sucesión de colinas boscosas. Las comunidades aisladas de habitantes del Hierro que hay en la región sirven, en su mayoría, como puntos de aprovisionamiento para cazadores y tramperos. Aunque un puñado de agricultores hace lo que puede con el suelo rocoso, la gente depende sobre todo de la carne, los hongos, las bayas y otros regalos del bosque para sostenerse durante los largos inviernos, que son crudos y crueles. La nieve se acumula hasta igualar en profundidad la altura típica de un habitante del Hierro y muchas veces la supera. Cuando van de caza se envuelven en gruesas pieles y emplean raquetas de nieve para desplazarse por el difícil terreno. Durante la noche, acampan. Beben y cuentan historias. Intentan mantener la oscuridad a raya con el fuego de sus hogueras y echan nerviosas miradas de reojo cuando oyen algo que no identifican, más allá de la luz. Durante la primavera y el verano, el deshielo alimenta los ríos turbulentos. Los bosques rebosan de vida. Sin embargo, el aire siempre es fresco y hace recordar el invierno que está por llegar.
+
+  **Ejemplo de búsqueda:** Un grupo de habitantes del Hierro se han visto obligados a abandonar su asentamiento en el Interior. ¿Qué los ha obligado a marchar? El invierno se acerca y los alimentos escasean. ¿Salvarás su antiguo hogar o intentarás convencer a alguien de que los acoja?
+roll: 1d6
+entries:
+  - { id: i1, range: 1, result: 'Bosques densos que anidan en terrenos escarpados' }
+  - { id: i2, range: 2, result: 'Campamentos de cazadores y asentamientos apartados' }
+  - {
+      id: i3,
+      range: 3,
+      result: 'El canto de los pájaros se ve interrumpido por un repentino e inquietante silencio',
+    }
+  - { id: i4, range: 4, result: 'Habitantes del Hierro forrajeando y de caza' }
+  - { id: i5, range: 5, result: 'Bestias hambrientas al acecho' }
+  - { id: i6, range: 6, result: 'Hordas de varús aúllan sus canciones de guerra' }
+---
+kind: table
+id: region-colinas-tempestad
+tags: [places, regions]
+name: 'Las Colinas de la Tempestad'
+description: |-
+  Esta región de tierras altas se caracteriza por sus abruptas colinas y bajas montañas, ralos bosques de coníferas y amplias mesetas de hierba, que conducen a las cumbres de las Montañas de los Velos. Durante casi todo el año se puede oír el gemido de los perniciosos vientos que hacen rechinar las laderas de las colinas. Dicen que estos vientos, en pleno invierno, llevan los nombres de quienes morirán durante la larga temporada de frío. En las colinas hay tribus nómadas del Hierro que viven pastoreando el ganado. En primavera y verano se desplazan a los pastos más altos, mientras que en invierno buscan abrigo en los protegidos valles. Hay comunidades en asentamientos mineros que extraen mineral de hierro de los lechos de los ríos y de excavaciones poco profundas. En sus hornos —que expulsan al aire nubes de humo negro— se convierte la mena en hierro forjado, que después se envía al sur para comerciar con el Refugio.
+
+  **Ejemplo de búsqueda:** Descubres o te topas con una rica veta de hierro y plata sin reclamar entre estas colinas. ¿Qué peligros deben superarse antes de que pueda establecerse aquí una mina operativa? ¿Qué fuerza se opone a ti o te disputa el derecho de explotación?
+roll: 1d8
+entries:
+  - { id: i1, range: 1, result: 'Bosques rotos con árboles raquíticos' }
+  - { id: i2, range: 2, result: 'El viento que aúlla' }
+  - { id: i3, range: 3, result: 'Cascadas envueltas en niebla' }
+  - { id: i4, range: 4, result: 'Asentamientos mineros' }
+  - { id: i5, range: 5, result: 'Campamentos nómadas en altas mesetas' }
+  - {
+      id: i6,
+      range: 6,
+      result: 'Caravanas de habitantes del Hierro transportando grandes cantidades de mineral',
+    }
+  - { id: i7, range: 7, result: 'Gigantes que, precavidos, guardan las distancias' }
+  - { id: i8, range: 8, result: 'Mamuts pastando en las praderas alpinas' }
+---
+kind: table
+id: region-montanas-velos
+tags: [places, regions]
+name: 'Las Montañas de los Velos'
+description: |-
+  A menudo conocidas como los Velos, estas enormes montañas delimitan la frontera norte de las tierras conocidas. En esta región las nubes, la nieve y las brumas son casi perpetuas. En los raros días en que pueden verse las cumbres desde lugares tan al sur como el Refugio, la visión de sus colosales picos inspira una mezcla de asombro y temor. Para algunas personas, ese sentimiento es más una llamada que una advertencia. Los habitantes del Hierro que viven aquí forman parte en su mayoría de pequeñas comunidades mineras. Buscan hacer una fortuna en hierro y plata, pero a menudo solo encuentran una muerte cruel en el interminable frío. Incluso quienes se las arreglan para sobrevivir y ganarse la vida en los Velos se aseguran de marchar al sur antes de que llegue el invierno. Antes que la larga noche se adueñe de la tierra.
+
+  **Ejemplo de búsqueda:** El invierno está al caer y no hay ninguna señal de los habitantes del Hierro que, durante el resto del año, viven en una pequeña comunidad en las laderas de los Velos. Deberían haber abandonado la montaña hace semanas. El tiempo se agota.
+roll: 1d7
+entries:
+  - { id: i1, range: 1, result: 'Gigantescas cumbres envueltas en brumas borrascosas' }
+  - { id: i2, range: 2, result: 'El aullido distante de las bestias' }
+  - { id: i3, range: 3, result: 'Nevadas eternas' }
+  - { id: i4, range: 4, result: 'Inseguros senderos de montaña' }
+  - { id: i5, range: 5, result: 'Piedras amontonadas que conmemoran a los muertos' }
+  - { id: i6, range: 6, result: 'Asentamientos abandonados' }
+  - { id: i7, range: 7, result: 'Wyvernas volando en círculo' }
+---
+kind: table
+id: region-yermos-devastacion
+tags: [places, regions]
+name: 'Los Yermos de la Devastación'
+description: |-
+  Al norte de las Montañas de los Velos se encuentran los Yermos de la Devastación, una amplia llanura de hielo quebrado y cortante como astillas. Nadie conoce los límites de estas tierras o lo que hay más allá. Ningún habitante de las Tierras del Hierro vive aquí y solo un puñado de valientes han explorado el paso que conduce a los Yermos a través de los Velos. Quienes han sobrevivido al viaje han regresado con historias que hablan de un frío inimaginable y de cosas que se movían bajo el hielo.
+
+  **Ejemplo de búsqueda:** El viajero regresó de su travesía a los Yermos de la Devastación. Las manos se le han congelado y hay que amputarlas, pero tiene una historia increíble. Los demás se burlan de él, pero tú lo crees. ¿Por qué? ¿Qué te ha contado? ¿Qué hace que quieras ir y comprobarlo con tus propios ojos?
+roll: 1d5
+entries:
+  - { id: i1, range: 1, result: 'Inmensos espacios de hielo quebrado' }
+  - { id: i2, range: 2, result: 'Calma inquietante' }
+  - { id: i3, range: 3, result: 'Profundas grietas que se hunden en la oscuridad' }
+  - { id: i4, range: 4, result: 'Frío que te cala hasta los huesos' }
+  - {
+      id: i5,
+      range: 5,
+      result: 'Abominaciones sobrenaturales que se abren paso a través del hielo',
+    }
+---
+# What you see in the region the party is in: that region's table, by its name on the map
+# (the regions of the Ironlands' map, ironsworn/maps).
+kind: table
+id: aqui
+tags: [places, regions]
+name: Lo que ves aquí
+description: |-
+  Una impresión de la región en la que estás: en el mapa de las Tierras del Hierro, la de la región de tu casilla. Fuera de las nueve regiones, la de una región al azar.
+roll: 1d1
+entries:
+  - {
+      id: islas-escudo,
+      range: 1,
+      when: { place.region: 'Las Islas del Escudo' },
+      table: table.region-islas-escudo,
+    }
+  - {
+      id: costa-quebrada,
+      range: 1,
+      when: { place.region: 'La Costa Quebrada' },
+      table: table.region-costa-quebrada,
+    }
+  - {
+      id: bosques-primigenios,
+      range: 1,
+      when: { place.region: 'Los Bosques Primigenios' },
+      table: table.region-bosques-primigenios,
+    }
+  - {
+      id: tierras-anegadas,
+      range: 1,
+      when: { place.region: 'Las Tierras Anegadas' },
+      table: table.region-tierras-anegadas,
+    }
+  - { id: refugio, range: 1, when: { place.region: 'El Refugio' }, table: table.region-refugio }
+  - { id: interior, range: 1, when: { place.region: 'El Interior' }, table: table.region-interior }
+  - {
+      id: colinas-tempestad,
+      range: 1,
+      when: { place.region: 'Las Colinas de la Tempestad' },
+      table: table.region-colinas-tempestad,
+    }
+  - {
+      id: montanas-velos,
+      range: 1,
+      when: { place.region: 'Las Montañas de los Velos' },
+      table: table.region-montanas-velos,
+    }
+  - {
+      id: yermos-devastacion,
+      range: 1,
+      when: { place.region: 'Los Yermos de la Devastación' },
+      table: table.region-yermos-devastacion,
+    }
+  - { id: otra, range: 1, table: table.region-al-azar }
+---
+# A region at random, to roll its impression.
+kind: table
+id: region-al-azar
+tags: [places, regions]
+name: Una impresión de una región
+description: |-
+  Una región de las Tierras del Hierro al azar, con una de sus impresiones (cada región tan probable como en la tabla de regiones del libro).
+roll: d100
+entries:
+  - { id: islas-escudo, range: 1-12, table: table.region-islas-escudo }
+  - { id: costa-quebrada, range: 13-24, table: table.region-costa-quebrada }
+  - { id: bosques-primigenios, range: 25-34, table: table.region-bosques-primigenios }
+  - { id: tierras-anegadas, range: 35-46, table: table.region-tierras-anegadas }
+  - { id: refugio, range: 47-60, table: table.region-refugio }
+  - { id: interior, range: 61-72, table: table.region-interior }
+  - { id: colinas-tempestad, range: 73-84, table: table.region-colinas-tempestad }
+  - { id: montanas-velos, range: 85-94, table: table.region-montanas-velos }
+  - { id: yermos-devastacion, range: 95-100, table: table.region-yermos-devastacion }

@@ -1,0 +1,21 @@
+# Ironsworn (SRD, CC BY 4.0): its licence allows this pack to be public.
+kind: system
+id: default
+name: Ironsworn
+description: |-
+  Fantasía oscura en solitario: juras votos de hierro y los cumples haciendo movimientos.
+# Its moves, as actions of whoever acts (rules.yaml).
+travel: travel-rules.default
+calendar: core/calendar.default
+sheet: sheet.ironsworn
+# Supply, the party's: everyone shares it (sheet.yaml).
+partySheet: sheet.grupo
+# Vows and assets, cards of the sheet (vows.yaml, assets.yaml).
+items: [items.votos, items.bazas]
+# The foes of chapter 5 (foes.yaml): no turns, each a progress track.
+bestiary: [bestiary.enemigos]
+weather: [core/weather.default]
+# The Ironlands, in Maps → Example maps: the book's nine regions with their names (the region
+# oracle's), drawn at 20 km a cell; places are discovered in play. A drawing of our own from
+# where the book places them.
+maps: [maps/ironlands.otd.json]
