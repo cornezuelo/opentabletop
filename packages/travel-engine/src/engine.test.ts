@@ -2880,6 +2880,12 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
     expect(rolled.map((c) => (c.context.params as { skill: string }).skill)).toEqual(['bow', 'axe'])
   })
 
+  it('what a step rolls sees the action under way (trip.doing), so one table can serve several actions', () => {
+    const { events } = take(begin(), 'wear')
+    const rolled = events.flatMap((e) => (e.type === 'CHECK_REQUIRED' ? [e.check] : []))
+    expect(rolled.map((c) => c.context.doing)).toEqual(['wear', 'wear'])
+  })
+
   it('say writes a line of the system’s own, its variables read then', () => {
     const { events, state } = take(begin(), 'sing')
     expect(events).toContainEqual({

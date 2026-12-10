@@ -20,6 +20,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 - **Oracle**: **Context** asks for the values a table reads in its conditions' values (`gt: '{{challenge}}'`) and in worked-out values (`{{floor(…)}}`), and for those its own conditions read though an entry passes them on with `set:`; such a table rolled by hand said nothing.
 - **Trips**: a choice listed from a catalogue reads the action's parameters in its `where:` when it's asked; they were missing then, so it could list nothing.
+- **Trips**: what an action's step rolls sees the action under way (`trip.doing`), as the manual said; it was missing, so one table couldn't serve several actions.
 
 ## [0.94.0] - 2026-12-04
 

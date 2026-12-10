@@ -2678,7 +2678,8 @@ export function createTravelEngine(options: {
             ref('actions', id),
             events,
             undefined,
-            { ...options.facts, params: given },
+            // What it rolls sees the action under way (`trip.doing`).
+            { ...doingFacts(), ...options.facts, params: given },
             check,
             check ? undefined : step.roll,
           )

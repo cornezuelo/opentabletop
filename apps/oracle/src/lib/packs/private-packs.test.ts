@@ -2537,6 +2537,191 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     expect(shell.state.members![0]!.values.aether).toBe(1)
   })
 
+  /**
+   * A fight where Erthos casts `spell` on each turn while it can (its Aether, a creature
+   * here), on the first creature, and attacks with the longsword otherwise; the creatures'
+   * Reactions and Erthos's chosen by the computer.
+   */
+  function casting(
+    foes: Record<string, number>,
+    seed: string,
+    spell: string,
+    more: Record<string, number | string>,
+    values: Record<string, number> = {},
+  ) {
+    const { registry, system } = kn()
+    const rules = partyOf(system)
+    const pc = newMember(rules, {
+      id: 'erthos',
+      name: 'Erthos',
+      values: {
+        bladed: 5,
+        dodge: 60,
+        parry: 50,
+        perception: 90,
+        health: 60,
+        toughness: 60,
+        ...values,
+      },
+    })
+    const options = {
+      system,
+      world: {
+        km: () => 0.01,
+        place: () => ({ terrain: 'stone-floor', tags: ['room'] }),
+        neighbors: () => [],
+        distance: () => 0,
+        connections: () => [],
+      } as TravelWorld,
+      oracle: createOracleEngine({ registry, random: seeded(seed) }),
+    }
+    const { session } = startTrip({ system, location: 'a', members: [pc], seed })
+    const present = Object.fromEntries(Object.entries(foes).map(([t, n]) => [`present.${t}`, n]))
+    let s = applyResult(
+      { ...session, foesAtOnce: true, choosesForMe: true as const },
+      { effects: { ...present, 'characters.erthos.items.longsword': 1, ...more } },
+      {},
+      rules,
+    )
+    let done = stepTrip(options, s, { type: 'action', id: 'fight' })
+    const entries = [...done.entries]
+    /** Each spell cast: the creatures' Health before and after it, Erthos's values before. */
+    const cast: {
+      before: Record<string, number>
+      after: Record<string, number>
+      aether: number
+    }[] = []
+    const health = (st: SessionState) =>
+      Object.fromEntries(
+        (st.present ?? [])
+          .filter((p) => p.side !== 'party')
+          .map((p) => [p.character.id, p.character.values.health!]),
+      )
+    for (let turn = 0; turn < 120 && done.state.encounter; turn++) {
+      s = done.state
+      if (s.travel.waiting) done = stepTrip(options, s, { type: 'resume' })
+      else {
+        const foe = s.present!.find((p) => p.at === s.travel.location && p.side !== 'party')
+        if (!foe) break
+        const can = tripAvailability(options, { ...s, acting: 'erthos' })[spell] === undefined
+        done = stepTrip(options, s, {
+          type: 'action',
+          id: can ? spell : 'attack',
+          with: { foe: foe.character.id, weapon: 'longsword' },
+        })
+        if (can)
+          cast.push({
+            before: health(s),
+            after: health(done.state),
+            aether: s.members![0].values.aether!,
+          })
+      }
+      entries.push(...done.entries)
+    }
+    return { state: done.state, entries, cast }
+  }
+
+  it('spells: their Aether paid, a Magic Resistance check to avoid one, the damage of their type bypassing Armor', () => {
+    // Fire Bolt: 4 Aether, D6 Fire on the creature chosen, or Resisted.
+    const bolt = casting(
+      { rotwalker: 1 },
+      'fire',
+      'fire-bolt',
+      { 'characters.erthos.items.flamecaster-1': 1 },
+      { aether: 13 },
+    )
+    expect(bolt.cast.map((c) => c.aether)).toEqual([13, 9, 5].slice(0, bolt.cast.length))
+    const lines = bolt.entries
+      .filter((e) => /Fire Bolt:/.test(String(e.text)))
+      .map((e) => String(e.text))
+    expect(lines.length).toBe(bolt.cast.length)
+    expect(lines.every((l) => /Fire Bolt: (Resisted|\d+ Fire damage)/.test(l))).toBe(true)
+    for (const c of bolt.cast) {
+      const [id, was] = Object.entries(c.before)[0]
+      const lost = was - (c.after[id] ?? 0)
+      expect(lost).toBeGreaterThanOrEqual(0)
+      expect(lost).toBeLessThanOrEqual(6)
+    }
+    // Fireball: every creature here, each its own check.
+    const ball = casting(
+      { rotwalker: 3 },
+      'ball',
+      'fireball',
+      { 'characters.erthos.items.flamecaster-5': 1 },
+      { aether: 10 },
+    )
+    expect(ball.cast).toHaveLength(1)
+    expect(rolledTable(ball.entries, 'spell-lands')).toBeGreaterThanOrEqual(3)
+    // Corpse Explosion isn't Magical: never Resisted; it takes a corpse.
+    const corpse = casting(
+      { rotwalker: 3 },
+      'corpse',
+      'corpse-explosion',
+      { 'characters.erthos.items.gravecaller-2': 1, 'place.values.corpses': 2 },
+      { aether: 20 },
+    )
+    // Two corpses, and each Rotwalker Destroyed leaves one more.
+    expect(corpse.cast.length).toBeGreaterThanOrEqual(2)
+    const exploded = corpse.entries.filter((e) => /Corpse Explosion:/.test(String(e.text)))
+    expect(exploded.length).toBeGreaterThanOrEqual(5)
+    expect(exploded.some((e) => /Resisted/.test(String(e.text)))).toBe(false)
+  })
+
+  it('spells that bring something back: Drain Lifeforce heals (not on the Undead), Arcane Feedback grows, Relentless Winter freezes', () => {
+    // Drain Lifeforce: as many Wounds healed as dealt.
+    const drain = casting(
+      { rotwalker: 1 },
+      'drain',
+      'drain-lifeforce',
+      { 'characters.erthos.items.hexmancer-4': 1 },
+      { aether: 18, health: 20 },
+    )
+    const healed = drain.entries.filter((e) => /Wounds healed/.test(String(e.text)))
+    expect(drain.cast.length).toBeGreaterThan(0)
+    expect(drain.entries.some((e) => /Drain Lifeforce/.test(String(e.text)))).toBe(true)
+    for (const h of healed) {
+      const n = Number(/(\d+) Wounds healed/.exec(String(h.text))![1])
+      expect(n).toBeGreaterThan(0)
+    }
+    // On an Amalgam (Undead, Restored by Necrotic damage) it doesn't work.
+    const undead = casting(
+      { amalgam: 1 },
+      'undead',
+      'drain-lifeforce',
+      { 'characters.erthos.items.hexmancer-4': 1 },
+      { aether: 6 },
+    )
+    expect(undead.entries.some((e) => /does not work/.test(String(e.text)))).toBe(true)
+    // Arcane Bolt with Arcanist I: each Arcane hit adds 1 to the next on that creature.
+    const fed = casting(
+      { amalgam: 1 },
+      'fed',
+      'arcane-bolt',
+      { 'characters.erthos.items.arcanist-1': 1, 'characters.erthos.items.arcanist-5': 1 },
+      { aether: 35, level: 5 },
+    )
+    const amalgam = fed.state.present?.find((p) => p.side !== 'party')
+    const hits = fed.entries.filter((e) =>
+      /Arcane Bolt: \d+ Arcane damage/.test(String(e.text)),
+    ).length
+    expect(hits).toBeGreaterThan(0)
+    if (amalgam) expect(amalgam.character.values.feedback).toBe(hits)
+    // Frost Bolt with Frostweaver I: damaged, the creature is Freezing, -10 to its Skills.
+    const frost = casting(
+      { rotwalker: 2 },
+      'frost-2',
+      'frost-bolt',
+      { 'characters.erthos.items.frostweaver-1': 1 },
+      { aether: 24 },
+    )
+    expect(frost.entries.some((e) => /Frost Bolt: \d+ Cold/.test(String(e.text)))).toBe(true)
+    expect(
+      frost.entries.some(
+        (e) => e.code === 'CHANGED' && /conditions.freezing/.test(String(e.data?.path)),
+      ),
+    ).toBe(true)
+  })
+
   /** A room to play locks, traps and potions in: Erthos alone, the trip on it. */
   function inRoom(seed: string, values: Record<string, number> = {}) {
     const { registry } = loadPacks(engineFiles(bundledPacks))
