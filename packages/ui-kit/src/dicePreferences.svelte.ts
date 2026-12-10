@@ -19,6 +19,8 @@ class DicePreferences {
   animate = $state(read('animate'))
   sound = $state(read('sound'))
   rolls = $state<DiceRolls | undefined>(readRolls())
+  /** The computer makes the player's choices in the middle of rolls (a defence chosen). */
+  choosesForMe = $state(stored().choices === 'computer')
 
   setAnimate(on: boolean): void {
     this.animate = on
@@ -35,6 +37,11 @@ class DicePreferences {
     this.save()
   }
 
+  setChoosesForMe(on: boolean): void {
+    this.choosesForMe = on
+    this.save()
+  }
+
   private save(): void {
     try {
       localStorage.setItem(
@@ -43,6 +50,7 @@ class DicePreferences {
           animate: this.animate,
           sound: this.sound,
           ...(this.rolls && { rolls: this.rolls }),
+          ...(this.choosesForMe && { choices: 'computer' }),
         }),
       )
     } catch {

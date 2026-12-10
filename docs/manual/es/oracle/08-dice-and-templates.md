@@ -134,6 +134,33 @@ entries:
 
 Sale la primera entrada cuya condición se cumple: por 2 o más, _a la primera_; conseguido, _se abre_; si no, _no cede_. _Contra pronóstico_ de Core tira así por debajo de una probabilidad, _Explorando el camino_ de las Marcas Grises por debajo de la habilidad elegida, y sus cerraduras para igualar o superar 7 más la cerradura.
 
+## Se elige, no se tira
+
+Algunos momentos de una tirada son una elección, no azar: cuando un enemigo ataca, aquel a quien ataca elige cómo defenderse (esquivar, parar, un hechizo de escudo que cuesta algo). Una tabla marcada **Se elige, no se tira** (`choose:`) la elige el jugador en vez de tirarla: en mitad de lo que la tire, se ofrecen las entradas cuyo **Solo si** se cumple, cada una con su **Resultado** como nombre, y nada de la tirada ocurre hasta que se elige una. La entrada elegida se juega como si hubiera salido: lo que **Fija**, sus efectos (un coste pagado al elegirla), la tabla a la que lleva.
+
+- **Quién elige** (`by:`): de quién es la elección, leído al preguntarla (`'{{encounter.target}}'`, aquel a quien va el turno de un enemigo). Si es uno del grupo (o no se escribe), la elige el jugador; si es un enemigo o un aliado presente, el ordenador.
+- **Puntuación** (`score:`): un valor que **Fija** cada entrada, calculado al preguntar y mostrado junto a cada opción (el número con el que defiende); el ordenador toma el más alto. Sin ella, toma la primera entrada que se cumple.
+- Con una sola entrada que se cumple, no se pregunta nada: es esa. Con **El ordenador elige por mí** (**Preferencias**), o donde nadie pregunta (tirada en el Oráculo), elige el ordenador.
+
+```yaml
+kind: table
+id: meet-the-blow
+name: ¿Cómo encajas el golpe?
+choose: { by: '{{encounter.target}}', score: guard }
+entries:
+  - id: take
+    result: Encajarlo
+    set: { guard: '{{characters[encounter.target].values.guard}}' }
+  # Una vez por ronda: un valor de la hoja lo cuenta, de vuelta a 0 al empezar cada ronda.
+  - id: duck
+    result: 'Agacharse: +1 de guardia, una vez por ronda'
+    when: { 'characters[encounter.target].values.ducked': 0 }
+    set: { guard: '{{characters[encounter.target].values.guard + 1}}' }
+    effects: { 'characters[encounter.target].values.ducked': 1 }
+```
+
+Una tabla o un generador que lleva a ella lee lo que fijó la entrada elegida: el campo de un generador (`react: { table: table.meet-the-blow }`) como `react.guard`, el texto de una entrada (`'Un golpe: {{harm}} de daño'`) por su nombre. El _¿Cómo encajas el golpe?_ de Core es esta tabla; el _Encajar el golpe_ de las Marcas Grises desvía daño, cada reacción de una ronda menos que la anterior. Cómo se pregunta al jugar: [Tirar tú](../travel/02-playing.md#tirar-tú-mismo).
+
 ## De dónde salen los valores del contexto
 
 Cuando se tira una definición recibe un **contexto**: un conjunto de valores con nombre. Salen de, en este orden:

@@ -31,7 +31,10 @@ export function tripWaits(
     if (yours) {
       const event = eventName(t, check.event, context.checkName)
       const who = yours.who !== undefined ? participantName(session, yours.who) : ''
-      return { text: (who ? `${who}: ` : '') + t('journal.yours', { event, dice: yours.dice }) }
+      const waits = yours.choice
+        ? t('journal.yoursChoice', { event })
+        : t('journal.yours', { event, dice: yours.dice })
+      return { text: (who ? `${who}: ` : '') + waits }
     }
     const asks = session.asking?.includes(check.id)
     const key = asks ? 'journal.asks' : check.rolled ? 'journal.paused' : 'journal.pending'

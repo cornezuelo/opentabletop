@@ -191,6 +191,11 @@ export const es: Messages<typeof en> = {
     againstHelp:
       'El número contra el que se tiran los dados, comparado con su total: la mesa de dados lo dice al lanzarlos (_Necesitas 4 o menos_) y si se consiguió. Las entradas leen entonces cómo fue, y no necesitan **Rango**:\n• **igual o menos** `4` — tirar por debajo: del 1 al 4 lo consiguen\n• **igual o más** `8` — igualar o superar 8\n• **igual o menos** `{{acting.values.stealth}}` — un valor de quien actúa\n• `{{acting.values.stealth + 2}}` — con un modificador\nEl **Cuando** de una entrada lee `against.success: true` (lo consiguió), `against.margin: { gte: 3 }` (por 3 o más; negativo si falló) o `against.target`. Vacío: las entradas van por sus rangos.',
     againstValue: 'El número',
+    choose: 'Se elige, no se tira',
+    chooseHelp:
+      'El jugador elige una de sus entradas en vez de tirarla, en mitad de lo que la tire (una defensa elegida cuando ataca un enemigo): se ofrecen las entradas cuyo **Solo si** se cumple, cada una con su **Resultado** como nombre. Nada de la tirada ocurre hasta que elige; con **El ordenador elige por mí** (Preferencias), o tirada donde nadie pregunta (el Oráculo), el ordenador toma la entrada de mejor puntuación. Una tabla que se elige no tiene dados.\n• **Quién elige** `{{encounter.target}}` — aquel a quien va el turno de un enemigo: si es un enemigo o un aliado presente, elige el ordenador\n• **Puntuación** `guard` — un valor que **Fija** cada entrada, mostrado a su lado, el más alto el del ordenador\nVacío, elige el grupo, y el ordenador toma la primera entrada.',
+    chooseBy: 'Quién elige',
+    chooseScore: 'Puntuación',
     againstOps: {
       none: 'nada (por rangos)',
       lte: 'igual o menos',

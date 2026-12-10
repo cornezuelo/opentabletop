@@ -10,6 +10,7 @@ import {
   type ResolveOutcome,
   type WantedRoll,
   type WantedDraw,
+  type WantedChoice,
   type DrawnCard,
 } from '@open-tabletop/oracle-engine'
 import {
@@ -302,6 +303,11 @@ export interface YourRoll {
    * give (each once, how many, its text and face) and whether they come either way up.
    */
   draw?: WantedDraw
+  /**
+   * A choice waiting for the player (`dice` is then ''): the table chosen from, who chooses,
+   * the rows offered (each its text and score) and the computer's (**Choose for me**).
+   */
+  choice?: WantedChoice
   /** The randomness of the check's rolling, so rolling it again gives what was seen. */
   seed?: string
   /** The journal's number when it was first asked: whom a result aims at is chosen by it. */
@@ -402,6 +408,11 @@ export interface SessionState {
    * every table a step rolls with dice.
    */
   rollWay?: RollWay
+  /**
+   * The computer makes the player's choices too (**Always choose for me**): a table chosen
+   * (`choose:`) never stops the trip. Absent, each choice of the party's waits for them.
+   */
+  choosesForMe?: true
   /** The checks waiting for the player's roll (`rollWay`): rolled when the total is given. */
   yours?: YourRoll[]
   /**
@@ -416,6 +427,8 @@ export interface SessionState {
   handTotal?: number
   /** The card the player just drew for their draw waiting (`{ type: 'drawn' }`), as `handTotal`. */
   handCard?: DrawnCard
+  /** The row the player just chose for their choice waiting (`{ type: 'chosen' }`), as `handTotal`. */
+  handChoice?: string
   /** On a weather model's hex flower, the cell today's weather is on (`q,r`). */
   weatherAt?: string
   /**
@@ -1223,10 +1236,11 @@ export function createSession(options: {
         action.type === 'resolveCheck' ? s.yours?.find((y) => y.id === action.id) : undefined
       const answered = waited && {
         ...waited,
-        given: [...(waited.given ?? []), s.handCard ?? s.handTotal ?? null],
+        given: [...(waited.given ?? []), s.handChoice ?? s.handCard ?? s.handTotal ?? null],
       }
       delete s.handTotal
       delete s.handCard
+      delete s.handChoice
       if (
         action.type === 'resolveCheck' &&
         (s.asking?.includes(action.id) || s.yours?.some((y) => y.id === action.id))
@@ -1489,9 +1503,22 @@ export function createSession(options: {
           // The player's rolls (Rolls, in Options): each asked in turn, the check waiting for
           // the next and rolled again, with the same randomness, until none is missing.
           const prior = answered?.id === event.check.id ? answered : undefined
+          // A choice of the party's (a defence chosen as a foe attacks) is the player's too,
+          // unless the computer makes them: one made by a foe or an ally present, the computer's.
+          const choosing =
+            !binding.weather && !s.choosesForMe && !!options.oracle?.chooses?.(binding.resolve!)
           const hand =
-            !binding.weather && (prior || isYours(s, binding.resolve, event.check))
-              ? handOf(prior?.given ?? [], !!s.rollWay)
+            !binding.weather && (prior || choosing || isYours(s, binding.resolve, event.check))
+              ? handOf(
+                  prior?.given ?? [],
+                  !!s.rollWay &&
+                    (!!prior?.given.some((g) => typeof g !== 'string') ||
+                      isYours(s, binding.resolve, event.check)),
+                  0,
+                  choosing
+                    ? (by) => by === undefined || !s.present?.some((p) => p.character.id === by)
+                    : undefined,
+                )
               : undefined
           const seed = prior?.seed ?? `${s.travel.seed ?? ''}|${event.check.id}|${s.nextEntry}`
           /** The journal's number whom a result aims at is chosen by: the first ask's, if asked. */
@@ -1515,6 +1542,7 @@ export function createSession(options: {
               ...(told && { said: told }),
               ...(prior?.given.length && { given: prior.given }),
               ...(wanted.draw && { draw: wanted.draw }),
+              ...(wanted.choice && { choice: wanted.choice }),
               seed,
               key,
             }
@@ -1529,6 +1557,7 @@ export function createSession(options: {
                 id: event.check.id,
                 dice,
                 ...(wanted.draw && { deck: wanted.draw.deck }),
+                ...(wanted.choice && { choice: wanted.choice.table }),
                 ...(who !== undefined && { who, name: participantName(s, who) }),
                 ...whereOf(event.check),
               },
@@ -1573,6 +1602,7 @@ export function createSession(options: {
                 ...(hand && {
                   yours: (roll) => hand.next(roll),
                   yoursCard: (draw) => hand.card(draw),
+                  yoursChoice: (choice) => hand.choice(choice),
                   random: seeded(seed),
                 }),
               })

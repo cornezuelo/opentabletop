@@ -14,6 +14,9 @@ sheet/character:
     guard:
       name: Guardia
       description: Cuánto desvía del golpe de un enemigo; un escudo que lleve suma el suyo. Tus tablas también pueden subirla.
+    ducked:
+      name: Agachado esta ronda
+      description: 1 en cuanto se ha agachado ante un golpe esta ronda; una ronda nueva le deja volver a hacerlo.
     tough:
       name: Duro
       description: 1 mientras tiene la capacidad Duro, si no 0; se suma a la salud máxima.

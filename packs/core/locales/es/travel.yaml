@@ -128,6 +128,9 @@ travel-rules/default:
       do:
         drunk:
           say: '{{acting.name}} se la bebe: 2 de salud, y entonado durante una hora.'
+    new-round:
+      name: Una ronda nueva
+      description: 'Al empezar cada ronda de un combate: quien se agachó ante un golpe puede volver a hacerlo.'
     search:
       name: Registrar al caído
       description: 'Cuando cae un enemigo: lo que llevaba, tirado.'

@@ -21,6 +21,8 @@ Descriptions (of tables, oracles, generators and decks, and of a travel system's
 
 **Against**, under the dice, makes the table a roll against one number: **at or under**, **under**, **at or over** or **over**, and the number (`4`, or a value read when rolled: `{{acting.values.stealth}}`, with suggestions). Whoever rolls is told what it needs, and the entries go by how it went (`against.success: true` in **Only if**) and need no range ([Rolled against a number](08-dice-and-templates.md#rolled-against-a-number)). **nothing (by ranges)** leaves it as usual.
 
+**Chosen, not rolled** makes the table one the player chooses an entry of instead of rolling it (a defence chosen as a foe attacks), with **Who chooses** (`{{encounter.target}}`: one of the party is asked, a foe or an ally present chooses by the computer) and **Score** (a value each entry **Sets**, shown beside each choice, the highest the computer's): [Chosen, not rolled](08-dice-and-templates.md#chosen-not-rolled). Such a table has no dice.
+
 Each **entry** has:
 
 - an **id** (needed for translations and once-only entries; **Give entries ids** fills them in),

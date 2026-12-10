@@ -974,6 +974,14 @@ actions:
   # Ending a fight by an effect (`encounter: end`): the Company gives ground, and the foes
   # stay where they are. If the fiercest of them (`present.highest.values.harm`) outdoes the
   # clumsiest of the Company (`party.lowest.values.stealth`), that one takes a parting blow.
+  # Each round of a fight (`on: encounter.round`): the reactions counted again from 0
+  # (bestiary.yaml's _Meeting the blow_).
+  new-round:
+    name: A new round
+    description: 'As each round of a fight begins: the reactions of the Company count again from none.'
+    on: encounter.round
+    do:
+      - { effects: { party.members.values.reactions: '=0' } }
   fall-back:
     group: groups.fight
     name: Fall back

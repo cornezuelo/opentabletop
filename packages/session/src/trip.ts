@@ -1692,6 +1692,14 @@ export function stepTrip(
     }
     return stepTrip(options, s, { type: 'resolveCheck', id: action.id })
   }
+  // A choice of the player's, its row given: its check rolled again with it (once).
+  if (action.type === 'chosen') {
+    if (!session.yours?.some((y) => y.id === action.id && y.choice))
+      return { state: session, entries: [], discovered: {}, laid: [] }
+    const s = structuredClone(session)
+    s.handChoice = action.choice
+    return stepTrip(options, s, { type: 'resolveCheck', id: action.id })
+  }
   if (action.type === 'use') return useItem(options, session, action.who, action.item)
   return playStep(options, session, action as TravelAction)
 }
@@ -1895,6 +1903,7 @@ export type TripAction =
   | { type: 'rolled'; id: string; total: number }
   /** A draw of the player's waiting, the card they drew (and which way up). */
   | { type: 'drawn'; id: string; card: string; reversed?: boolean }
+  | { type: 'chosen'; id: string; choice: string }
 
 /** The trip waiting for the player's roll of a die in an action's own steps, with its line. */
 function waitForStepRoll(

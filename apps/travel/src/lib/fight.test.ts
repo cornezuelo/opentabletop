@@ -12,11 +12,18 @@ async function openTravel() {
     await import('@open-tabletop/travel-ui')
   const session = await import('@open-tabletop/session')
   const { trip } = await import('./trip.svelte')
-  const { systems } = await import('./packs.svelte')
+  const { systems, library } = await import('./packs.svelte')
+  const { packTexts } = await import('@open-tabletop/oracle-ui')
+  // The pack's names of what it rolls, as Travel's system view gives them.
+  const texts = packTexts(
+    () => library.registry,
+    () => 'en',
+  )
   const text = () =>
     render(TripRoom, {
       props: {
         trip,
+        nameOf: texts.nameOf,
         system: trip.system,
         systems: systems.list,
         locale: 'en',
@@ -112,5 +119,46 @@ describe('a fight on the stage', () => {
     expect(fight.ended).toMatchObject({ rounds: 1, gone: ['Bandit falls'] })
     shown = text()
     expect(shown).not.toContain('present.leave')
+  }, 30_000)
+
+  it('Core: a foe’s blow waits for the choice of the one it goes for, on the stage, each with its guard', async () => {
+    const { trip, session: s, text } = await openTravel()
+    await trip.create('core', 'spring')
+    const rules = s.partyOf(trip.system)
+    trip.edit((x) => {
+      let next: SessionState = {
+        ...x,
+        members: [s.newMember(rules, { id: 'kael', name: 'Kael' })],
+      }
+      next = s.applyResult(next, { effects: { 'present.foe': 2 } }, {}, rules)
+      s.refreshParty(next, rules)
+      return next
+    })
+    await trip.step({ type: 'action', id: 'fight' })
+    // Kael strikes (his dice rolled for him: the choice is asked whoever rolls), until a foe's
+    // blow comes at him.
+    for (let i = 0; i < 30 && !trip.saved.session!.yours?.some((y) => y.choice); i++) {
+      const session = trip.saved.session!
+      if (!session.encounter) break
+      const roll = session.yours?.[0]
+      if (roll) await trip.step({ type: 'resolveCheck', id: roll.id })
+      else if (s.encounterView(session)?.choosing) {
+        const foe = s.fightersHere(session)[0]!.character.id
+        await trip.step({ type: 'action', id: 'strike', with: { foe } })
+      } else await trip.step({ type: 'encounter', what: 'next' })
+    }
+    const waiting = trip.saved.session!.yours!.find((y) => y.choice)!
+    expect(waiting.choice).toMatchObject({ by: 'kael', best: 'duck' })
+    const shown = text()
+    expect(shown).toContain('Kael: How do you take the blow?')
+    expect(shown).toContain('Take it')
+    expect(shown).toContain('Duck: +1 guard, once a round')
+    // What came up so far: whose turn, and the row being played.
+    expect(shown).toMatch(/Foe \d: The foe strikes/)
+    await trip.step({ type: 'chosen', id: waiting.id, choice: 'duck' })
+    expect(trip.saved.session!.yours?.some((y) => y.id === waiting.id) ?? false).toBe(false)
+    expect(
+      trip.saved.session!.journal.some((e) => e.data?.path === 'characters.kael.values.ducked'),
+    ).toBe(true)
   }, 30_000)
 })

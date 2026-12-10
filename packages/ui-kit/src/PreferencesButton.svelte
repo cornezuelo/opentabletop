@@ -58,6 +58,9 @@
         foes: 'I roll for the foes too',
         all: 'I roll everything',
       },
+      choices: 'The computer makes my choices',
+      choicesHelp:
+        'Some rolls stop for a choice of yours as they go (a defence chosen as a foe attacks, if your system asks it). On, the computer always takes the choice with the best number, and nothing waits.',
       close: 'Close',
     },
     es: {
@@ -90,6 +93,9 @@
         foes: 'Tiro también por los enemigos',
         all: 'Lo tiro todo',
       },
+      choices: 'El ordenador elige por mí',
+      choicesHelp:
+        'Algunas tiradas se paran a que elijas algo mientras se hacen (una defensa elegida cuando te ataca un enemigo, si tu sistema lo pide). Marcado, el ordenador toma siempre la opción del mejor número, y nada espera.',
       close: 'Cerrar',
     },
   }
@@ -176,6 +182,15 @@
       </select>
     </label>
     <p>{text.rollsHelp}</p>
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={dicePreferences.choosesForMe}
+        onchange={(e) => dicePreferences.setChoosesForMe(e.currentTarget.checked)}
+      />
+      <span>{text.choices}</span>
+    </label>
+    <p>{text.choicesHelp}</p>
   </section>
   {#if children}
     <section>

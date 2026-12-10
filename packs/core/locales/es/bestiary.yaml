@@ -40,10 +40,19 @@ foe-turn:
   description: |-
     Lo que hace un enemigo en su turno en un combate: un golpe a uno de vosotros, o de vez en cuando un barrido contra todos.
 
-    **Enseña:** lo que hacen los enemigos en sus turnos (`encounter.foes` en el sistema), tirado actuando como cada enemigo; a quién va su turno, elegido antes de tirar (el `aim: party.fighters.random` del sistema: uno de vosotros o el sabueso que corre con vosotros), y el efecto del golpe sobre él (`characters[encounter.target].values.health`, menos su guardia, a la que suma un escudo que lleve, y el dado de desgaste de su escudo un escalón abajo, `characters[encounter.target].items.shield.wear: -1`, nada para quien no lleva); un resultado dirigido a todos (`set: { target: party.members.all }`), con su efecto jugado para cada uno y su dado tirado para cada uno. Un enemigo que se tambalea nunca la tira: pierde su turno (el `encounter.skip` del sistema).
+    **Enseña:** lo que hacen los enemigos en sus turnos (`encounter.foes` en el sistema), tirado actuando como cada enemigo; a quién va su turno, elegido antes de tirar (el `aim: party.fighters.random` del sistema: uno de vosotros o el sabueso que corre con vosotros), quien elige cómo encajar el golpe (_¿Cómo encajas el golpe?_); un resultado dirigido a todos (`set: { target: party.members.all }`), con su efecto jugado para cada uno y su dado tirado para cada uno. Un enemigo que se tambalea nunca la tira: pierde su turno (el `encounter.skip` del sistema).
   entries:
     blow: El enemigo golpea
     sweep: El enemigo os lanza un barrido a todos
+take-blow:
+  name: ¿Cómo encajas el golpe?
+  description: |-
+    Cuando el golpe de un enemigo va contra uno de vosotros, elegís cómo encajarlo: tal cual, o agachándoos, una vez por ronda, con un punto más de guardia.
+
+    **Enseña:** una tabla de la que eliges una fila en vez de tirarla (`choose:`), elegida por aquel contra quien va el golpe (`by: '{{encounter.target}}'`: la del sabueso, el ordenador), cada opción con su guardia (`score: guard`), la más alta cuando elige el ordenador; una opción ofrecida por su condición (`when:`, una reacción que queda esta ronda), con su coste pagado al elegirla (`ducked: 1`, de vuelta a 0 cada ronda).
+  entries:
+    take: Encajarlo
+    duck: 'Agacharse: +1 de guardia, una vez por ronda'
 strike:
   name: Un golpe
   description: |-

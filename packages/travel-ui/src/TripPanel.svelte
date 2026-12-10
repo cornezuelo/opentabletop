@@ -107,7 +107,8 @@
   import { ladderOf, tellFight, type CardAction, type TableRow } from './turns'
   import YourRoll from './YourRoll.svelte'
   import YourDraw from './YourDraw.svelte'
-  import { setRollWay } from './rollWay'
+  import YourChoice from './YourChoice.svelte'
+  import { setChoosesForMe, setRollWay } from './rollWay'
   import BeatView from './BeatView.svelte'
   import NotableBeat from './NotableBeat.svelte'
   import { journalBeats, lastStepBeats, tellBeat, type BeatTold } from './beats'
@@ -864,7 +865,31 @@
   </span>
 {/snippet}
 {#snippet yourRoll(id: string, event: string, yours: YourRollState)}
-  {#if yours.draw}
+  {#if yours.choice}
+    <!-- A choice in the middle of a roll (a defence as a foe attacks), the player's. -->
+    <YourChoice
+      choice={yours.choice}
+      what={nameOf(yours.choice.table)}
+      who={yours.choice.by !== undefined && yours.choice.by !== PARTY_ID
+        ? participantName(session, yours.choice.by)
+        : ''}
+      said={[
+        yours.who !== undefined && yours.who !== PARTY_ID
+          ? participantName(session, yours.who)
+          : '',
+        yours.choice.within ?? '',
+      ]
+        .filter(Boolean)
+        .join(': ')}
+      staged={!!fight}
+      {locale}
+      onchoose={(choice) => onstep({ type: 'chosen', id, choice })}
+      oncomputer={() => {
+        onedit((s) => setChoosesForMe(s, true))
+        onstep({ type: 'chosen', id, choice: yours.choice!.best })
+      }}
+    />
+  {:else if yours.draw}
     <!-- A draw from a deck, waiting for the player's hand. -->
     <YourDraw
       draw={yours.draw}

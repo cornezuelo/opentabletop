@@ -8,15 +8,27 @@ import { dicePreferences, type DiceRolls } from '@open-tabletop/ui-kit'
  * preference before every step (`followRollWay`).
  */
 
-/** The session with the way of rolling the player prefers (none: the computer rolls). */
+/**
+ * The session with the way of rolling the player prefers (none: the computer rolls), and
+ * whether the computer makes their choices too (**Always choose for me**, `choosesForMe`).
+ */
 export function followRollWay(session: SessionState): SessionState {
   const rolls = dicePreferences.rolls
   const way: RollWay | undefined = rolls && rolls !== 'computer' ? rolls : undefined
-  if (session.rollWay === way) return session
+  const forMe = dicePreferences.choosesForMe
+  if (session.rollWay === way && !!session.choosesForMe === forMe) return session
   const next = { ...session }
   if (way) next.rollWay = way
   else delete next.rollWay
+  if (forMe) next.choosesForMe = true
+  else delete next.choosesForMe
   return next
+}
+
+/** The player's choices made by the computer from now on, or not: kept, and the session follows. */
+export function setChoosesForMe(session: SessionState, on: boolean): SessionState {
+  dicePreferences.setChoosesForMe(on)
+  return followRollWay(session)
 }
 
 /** The player's way of rolling changed (in a trip's **Rolls**): kept, and the session follows. */

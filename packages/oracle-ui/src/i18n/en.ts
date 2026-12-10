@@ -188,6 +188,11 @@ export const en = {
     againstHelp:
       "The number the dice are rolled against, compared with their total: the dice table says it as they're thrown (_You need 4 or less_) and whether it made it. The entries then read how it went, and need no **Range**:\n• **at or under** `4` — a roll-under: 1 to 4 make it\n• **at or over** `8` — meet or beat 8\n• **at or under** `{{acting.values.stealth}}` — a value of whoever acts\n• `{{acting.values.stealth + 2}}` — with a modifier\nAn entry's **When** reads `against.success: true` (made it), `against.margin: { gte: 3 }` (by 3 or more; negative when it failed) or `against.target`. Empty: the entries go by their ranges.",
     againstValue: 'The number',
+    choose: 'Chosen, not rolled',
+    chooseHelp:
+      "The player chooses one of its entries instead of rolling it, in the middle of whatever rolls it (a defence chosen as a foe attacks): the entries whose **Only if** holds are offered, each with its **Result** as its name. Nothing of the roll happens until they choose; with **The computer makes my choices** (Preferences), or rolled where nobody is asked (the Oracle), the computer takes the entry with the best score. A table chosen has no dice.\n• **Who chooses** `{{encounter.target}}` — the one a foe's turn goes for: a foe or an ally present chooses by the computer\n• **Score** `guard` — a value each entry **Sets**, shown beside it, the highest the computer's\nEmpty, the party chooses, and the computer takes the first entry.",
+    chooseBy: 'Who chooses',
+    chooseScore: 'Score',
     againstOps: {
       none: 'nothing (by ranges)',
       lte: 'at or under',

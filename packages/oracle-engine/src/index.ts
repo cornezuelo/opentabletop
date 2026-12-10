@@ -58,6 +58,7 @@ export {
   type ResolveOutcome,
   type WantedRoll,
   type WantedDraw,
+  type WantedChoice,
   type DrawnCard,
   type DrawnFace,
 } from './resolve/engine'

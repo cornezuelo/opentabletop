@@ -1067,7 +1067,7 @@ describe('Packs → Sheet: the company of three plays as the page says', () => {
     expect(diagnostics.map(formatDiagnostic)).toEqual([])
     // Explore rolls Core's prompt and whether a place is found, Strike Core's blow, Search
     // the fallen what they carry and Force it the chest's lock, which this test doesn't bring; Core's Victory hears a fight's
-    // end, and this system's fights have no turns (a warning).
+    // end and A new round its rounds, and this system's fights have no turns (warnings).
     expect(
       travelSystems(registry)
         .problems.map(formatDiagnostic)
@@ -1078,7 +1078,8 @@ describe('Packs → Sheet: the company of three plays as the page says', () => {
             !p.includes('table.strike') &&
             !p.includes('table.fallen') &&
             !p.includes('table.force-chest') &&
-            !p.includes('actions.victory.on'),
+            !p.includes('actions.victory.on') &&
+            !p.includes('actions.new-round.on'),
         ),
     ).toEqual([])
     expect(system.sheet?.id).toBe('co/sheet')

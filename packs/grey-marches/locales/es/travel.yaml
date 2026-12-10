@@ -247,6 +247,9 @@ travel-rules/default:
       do:
         steel:
           say: 'Aceros fuera: la Compañía no cede.'
+    new-round:
+      name: Una ronda nueva
+      description: 'Al empezar cada ronda de un combate: las reacciones de la Compañía vuelven a contarse desde cero.'
     fall-back:
       name: Replegarse
       description: 'En un combate, en el turno de un compañero: la Compañía cede terreno y el combate acaba; los enemigos siguen aquí, pero puede alejarse de ellos (_Ha cedido terreno_, hasta el siguiente lugar). Si el Daño del enemigo más fiero supera el Sigilo del compañero más torpe, a ese le alcanza un golpe al retirarse.'

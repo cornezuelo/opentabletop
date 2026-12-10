@@ -134,6 +134,33 @@ entries:
 
 The first entry whose condition holds comes up: by 2 or more, _at once_; made, _it clicks open_; otherwise _it won’t budge_. Core's _Against the odds_ rolls under a chance this way, the Grey Marches' _Scouting ahead_ under the skill chosen and their locks to meet or beat 7 and the lock.
 
+## Chosen, not rolled
+
+Some moments of a roll are a choice, not chance: as a foe attacks, the one it attacks chooses how to defend (dodge, parry, a shield spell that costs something). A table marked **Chosen, not rolled** (`choose:`) is chosen by the player instead of rolled: in the middle of whatever rolls it, the entries whose **Only if** holds are offered, each with its **Result** as its name, and nothing of the roll happens until one is chosen. The entry chosen plays as a rolled one would: what it **Sets**, its effects (a cost paid as it's chosen), the table it leads to.
+
+- **Who chooses** (`by:`): whose choice it is, read when it's asked (`'{{encounter.target}}'`, the one a foe's turn goes for). One of the party (or none written) is the player's; a foe or an ally present chooses by the computer.
+- **Score** (`score:`): a value each entry **Sets**, worked out as it's asked and shown beside each choice (the number it defends with); the computer takes the highest. Without it, the computer takes the first entry that holds.
+- With one entry that holds, nothing is asked: it's that one. With **The computer makes my choices** (**Preferences**), or where nobody is asked (rolled in the Oracle), the computer chooses.
+
+```yaml
+kind: table
+id: meet-the-blow
+name: How do you meet the blow?
+choose: { by: '{{encounter.target}}', score: guard }
+entries:
+  - id: take
+    result: Take it
+    set: { guard: '{{characters[encounter.target].values.guard}}' }
+  # Once a round: a value of the sheet counts it, set back to 0 as each round begins.
+  - id: duck
+    result: 'Duck: +1 guard, once a round'
+    when: { 'characters[encounter.target].values.ducked': 0 }
+    set: { guard: '{{characters[encounter.target].values.guard + 1}}' }
+    effects: { 'characters[encounter.target].values.ducked': 1 }
+```
+
+A table or generator that leads to it reads what the entry chosen set: a generator's field (`react: { table: table.meet-the-blow }`) as `react.guard`, an entry's text (`'A blow: {{harm}} harm'`) by its name. Core's _How do you take the blow?_ is this table; the Grey Marches' _Meeting the blow_ turns harm aside, each reaction in a round less than the one before. How it's asked while playing: [Rolling yourself](../travel/02-playing.md#rolling-yourself).
+
 ## Where context values come from
 
 When a definition is rolled it receives a **context**: a set of named values. They come from, in order:

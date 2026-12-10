@@ -26,12 +26,13 @@ import {
 const BARE = { kit: [] as string[] }
 
 /**
- * Trips whose foes play their turns one after another at once (**Foes' turns at once**): what
- * these tests read is each fight's whole round; waiting for Next is tested apart.
+ * Trips whose foes play their turns one after another at once (**Foes' turns at once**), the
+ * player's choices made by the computer (**Always choose for me**): what these tests read is
+ * each fight's whole round; waiting for Next and for a choice are tested apart.
  */
 const startTrip = (o: Parameters<typeof startPaced>[0]) => {
   const started = startPaced(o)
-  const session: SessionState = { ...started.session, foesAtOnce: true }
+  const session: SessionState = { ...started.session, foesAtOnce: true, choosesForMe: true }
   return { ...started, session }
 }
 
@@ -845,12 +846,16 @@ describe('the bundled packs fight in turns', () => {
       skip: { 'acting.conditions': 'staggered' },
     })
     const { state, lines } = fight(core, 'fight', 'c')
-    expect(lines.slice(0, 5)).toEqual([
+    expect(lines.slice(0, 4)).toEqual([
       'ACTION_TAKEN',
       'SAID',
       'ENCOUNTER_STARTED',
       'ENCOUNTER_ROUND',
-      'ENCOUNTER_TURN',
+    ])
+    // The round's moment (Core's _A new round_: whoever ducked may duck again), then a turn.
+    expect(lines.slice(4, lines.indexOf('ENCOUNTER_TURN'))).toEqual([
+      'MOMENT_REACHED',
+      'ACTION_TAKEN',
     ])
     expect(lines).toContain('ENCOUNTER_ENDED')
     expect(state.encounter).toBeUndefined()
@@ -896,11 +901,181 @@ describe('the bundled packs fight in turns', () => {
       expect(['kael', 'mara', 'hound']).toContain(t.data?.target)
   })
 
+  it('Core: a foe’s blow waits for the player to choose how to take it; ducking is once a round', () => {
+    const { session } = startPaced({
+      system: core,
+      location: 'a',
+      members: people(core),
+      seed: 'duck',
+      time: 9 * 60,
+    })
+    const options = {
+      system: core,
+      world: heath,
+      oracle: createOracleEngine({ registry, random: seeded(7) }),
+    }
+    let s = applyResult(
+      { ...session, foesAtOnce: true },
+      { effects: { 'present.foe': 6 } },
+      {},
+      partyOf(core),
+    )
+    let done = stepTrip(options, s, { type: 'action', id: 'fight' })
+    const asked: { who: string; round: number; offered: string[] }[] = []
+    let ducks = 0
+    for (let turn = 0; turn < 80 && done.state.encounter; turn++) {
+      s = done.state
+      const waiting = s.yours?.find((y) => y.choice)
+      if (waiting) {
+        const choice = waiting.choice!
+        const who = choice.by!
+        asked.push({
+          who,
+          round: s.encounter!.round,
+          offered: choice.options.map((o) => o.key),
+        })
+        // Each choice with its guard: ducking one more than taking it.
+        const guard = (key: string) => choice.options.find((o) => o.key === key)?.score
+        expect(guard('duck')).toBe(guard('take')! + 1)
+        expect(choice.best).toBe('duck')
+        expect(waiting.dice).toBe('')
+        // Nothing of the blow happened yet: it waits.
+        const before = s.members!.find((m) => m.id === who)!.values.health
+        done = stepTrip(options, s, { type: 'chosen', id: waiting.id, choice: 'duck' })
+        ducks++
+        const after = done.state.members!.find((m) => m.id === who)!
+        // Ducked (and back to 0 if a new round began in the same step).
+        expect(done.entries.map((e) => e.data?.path)).toContain(`characters.${who}.values.ducked`)
+        expect(after.values.health).toBeLessThanOrEqual(before)
+        continue
+      }
+      const foe = fightersHere(s)[0]?.character.id
+      if (!foe) break
+      done = stepTrip(options, s, { type: 'action', id: 'strike', with: { foe } })
+    }
+    expect(ducks).toBeGreaterThan(1)
+    // Asked only while a duck is left this round: never twice for one in a round.
+    for (const a of asked) {
+      expect(a.offered).toEqual(['take', 'duck'])
+      expect(asked.filter((b) => b.who === a.who && b.round === a.round)).toHaveLength(1)
+    }
+    // And again in a later round, the duck back.
+    const kael = asked.filter((a) => a.who === 'kael').map((a) => a.round)
+    expect(new Set(kael).size).toBe(kael.length)
+  })
+
+  it('the Grey Marches: a blow that lands waits for how it’s met; each reaction in a round turns aside less, all again the next', () => {
+    const asked: { who: string; round: number; duck: number; take: number; seed: number }[] = []
+    const all: JournalEntry[] = []
+    for (let seed = 1; seed <= 8; seed++) {
+      const { session } = startPaced({
+        system: marches,
+        location: 'a',
+        members: people(marches),
+        seed: `meet-${seed}`,
+        time: 9 * 60,
+      })
+      const options = {
+        system: marches,
+        world: heath,
+        oracle: createOracleEngine({ registry, random: seeded(seed) }),
+      }
+      let s = applyResult(
+        { ...session, foesAtOnce: true },
+        { effects: { 'present.ember-rider': 3 } },
+        {},
+        partyOf(marches),
+      )
+      let done = stepTrip(options, s, { type: 'action', id: 'stand' })
+      all.push(...done.entries)
+      for (let turn = 0; turn < 80 && done.state.encounter; turn++) {
+        s = done.state
+        const waiting = s.yours?.find((y) => y.choice)
+        if (waiting) {
+          const score = (key: string) => waiting.choice!.options.find((o) => o.key === key)?.score
+          asked.push({
+            who: waiting.choice!.by!,
+            round: s.encounter!.round,
+            duck: score('duck')!,
+            take: score('take')!,
+            seed,
+          })
+          done = stepTrip(options, s, { type: 'chosen', id: waiting.id, choice: 'duck' })
+        } else {
+          const foe = fightersHere(s)[0]?.character.id
+          if (!foe) break
+          done = stepTrip(options, s, { type: 'action', id: 'strike', with: { foe } })
+        }
+        all.push(...done.entries)
+      }
+    }
+    expect(asked.length).toBeGreaterThan(4)
+    // Taking it whole turns nothing aside.
+    for (const a of asked) expect(a.take).toBe(0)
+    // The first duck of a round turns aside their whole Stealth (Kael 3, Mara 0); each after
+    // it at least one less, down to none.
+    const stealth: Record<string, number> = { kael: 3, mara: 0 }
+    const byRound = new Map<string, number[]>()
+    for (const a of asked) {
+      const key = `${a.seed}|${a.who}|${a.round}`
+      byRound.set(key, [...(byRound.get(key) ?? []), a.duck])
+    }
+    for (const [key, ducks] of byRound) {
+      expect(ducks[0]).toBe(stealth[key.split('|')[1]!])
+      for (let i = 1; i < ducks.length; i++)
+        expect(ducks[i]).toBeLessThanOrEqual(Math.max(0, ducks[i - 1]! - 1))
+    }
+    expect([...byRound.values()].some((ducks) => ducks.length >= 2)).toBe(true)
+    // The harm told is the harm taken: the blow less what was turned aside.
+    const landed = all.filter((e) => e.code === 'ORACLE_RESULT' && /lands a/.test(e.text ?? ''))
+    expect(landed.length).toBeGreaterThan(0)
+    for (const e of landed) expect(e.text).toMatch(/: \d+ harm$/)
+  })
+
+  it('Core: with Always choose for me, the computer takes the best, and nothing waits', () => {
+    const { session } = startPaced({
+      system: core,
+      location: 'a',
+      members: people(core),
+      seed: 'duck',
+      time: 9 * 60,
+    })
+    const options = {
+      system: core,
+      world: heath,
+      oracle: createOracleEngine({ registry, random: seeded(7) }),
+    }
+    let s = applyResult(
+      { ...session, foesAtOnce: true, choosesForMe: true },
+      { effects: { 'present.foe': 3 } },
+      {},
+      partyOf(core),
+    )
+    let done = stepTrip(options, s, { type: 'action', id: 'fight' })
+    const all = [...done.entries]
+    for (let turn = 0; turn < 80 && done.state.encounter; turn++) {
+      s = done.state
+      expect(s.yours ?? []).toEqual([])
+      const foe = fightersHere(s)[0]?.character.id
+      done = stepTrip(options, s, { type: 'action', id: 'strike', with: { foe } })
+      all.push(...done.entries)
+    }
+    expect(done.state.encounter).toBeUndefined()
+    // The computer ducked: the first blow at each in a round.
+    expect(
+      all.some((e) => /^characters\.(kael|mara)\.values\.ducked$/.test(String(e.data?.path))),
+    ).toBe(true)
+  })
+
   it("Core: a foe's blow keeps the 1d6 its table asked for apart from the 1d3 of harm its row rolled", () => {
     const blow = rollUntil('core/foe-turn', 'blow', { encounter: { target: 'kael' } })
-    const [node] = rolledNodes(blow)
-    expect(node?.results?.map((r) => r.expression)).toEqual(['1d6', '1d3'])
-    expect(node?.inside).toBe(1)
+    // The 1d3 is rolled inside the row chosen of _How do you take the blow?_, its own node.
+    const nodes = rolledNodes(blow)
+    expect(nodes.map((n) => [n.source, n.results?.map((r) => r.expression)])).toEqual([
+      ['core/foe-turn', ['1d6']],
+      ['core/take-blow', ['1d3']],
+    ])
+    expect(nodes[1]?.inside).toBe(1)
   })
 
   it('Core: a fight won gives each one standing 1 experience; at 3, a level, and at level 2, Tough', () => {
@@ -1923,7 +2098,7 @@ describe('a turn of a fight and what it sets off', () => {
   it('the Grey Marches: one who fell loses their turns, and the fight is lost when none stands', () => {
     const { session } = startPaced({ system: marches, location: 'a', members: kael(), seed: 'b' })
     let s = applyResult(
-      { ...session, foesAtOnce: true },
+      { ...session, foesAtOnce: true, choosesForMe: true },
       { effects: { 'present.bandit-chief': 1, 'present.bandit': 2 } },
       {},
       partyOf(marches),

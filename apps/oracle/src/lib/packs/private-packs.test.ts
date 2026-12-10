@@ -1331,9 +1331,10 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       'characters.erthos.items.mail': 1,
       'characters.erthos.items.light-vambraces': 1,
     }
-    // The foes' turns played one after another (no Next between them).
+    // The foes' turns played one after another (no Next between them), the Reactions chosen
+    // by the computer (the best defence).
     let s = applyResult(
-      { ...session, foesAtOnce: true },
+      { ...session, foesAtOnce: true, choosesForMe: true as const },
       { effects: { ...present, ...gear, ...more } },
       {},
       rules,
@@ -1844,7 +1845,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     let s = stepTrip(
       options,
       applyResult(
-        { ...session, foesAtOnce: true },
+        { ...session, foesAtOnce: true, choosesForMe: true },
         {
           effects: {
             ...influenced,
@@ -2361,6 +2362,179 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       expect(json.some((j) => j.includes('present.all.values.reactions'))).toBe(true)
     }
     expect(wounds).toBeGreaterThan(0)
+  })
+
+  /**
+   * A fight where the player chooses each Reaction (_How do you react?_): the foes act first,
+   * Erthos attacks the first one here on his turns, and `choose` picks the row each time one is
+   * asked. What was asked: the round, the rows offered with their scores, and what was chosen.
+   */
+  function reacting(
+    foes: Record<string, number>,
+    seed: string,
+    more: Record<string, number | string>,
+    choose: (offered: Record<string, number | undefined>) => string,
+    values: Record<string, number> = {},
+  ) {
+    const { registry, system } = kn()
+    const rules = partyOf(system)
+    const pc = newMember(rules, {
+      id: 'erthos',
+      name: 'Erthos',
+      values: {
+        bladed: 60,
+        dodge: 60,
+        parry: 50,
+        perception: 1,
+        health: 60,
+        toughness: 60,
+        ...values,
+      },
+    })
+    const options = {
+      system,
+      world: {
+        km: () => 0.01,
+        place: () => ({ terrain: 'stone-floor', tags: ['room'] }),
+        neighbors: () => [],
+        distance: () => 0,
+        connections: () => [],
+      } as TravelWorld,
+      oracle: createOracleEngine({ registry, random: seeded(seed) }),
+    }
+    const { session } = startTrip({ system, location: 'a', members: [pc], seed })
+    const present = Object.fromEntries(Object.entries(foes).map(([t, n]) => [`present.${t}`, n]))
+    let s = applyResult(
+      { ...session, foesAtOnce: true },
+      { effects: { ...present, 'characters.erthos.items.longsword': 1, ...more } },
+      {},
+      rules,
+    )
+    const asked: { round: number; offered: Record<string, number | undefined>; chose: string }[] =
+      []
+    let done = stepTrip(options, s, { type: 'action', id: 'fight' })
+    const entries = [...done.entries]
+    for (let turn = 0; turn < 120 && done.state.encounter; turn++) {
+      s = done.state
+      const waiting = s.yours?.find((y) => y.choice)
+      if (waiting) {
+        expect(waiting.choice!.by).toBe('erthos')
+        const offered = Object.fromEntries(waiting.choice!.options.map((o) => [o.key, o.score]))
+        const chose = choose(offered)
+        asked.push({ round: s.encounter!.round, offered, chose })
+        done = stepTrip(options, s, { type: 'chosen', id: waiting.id, choice: chose })
+      } else if (s.travel.waiting) done = stepTrip(options, s, { type: 'resume' })
+      else {
+        const foe = s.present!.find((p) => p.at === s.travel.location && p.side !== 'party')
+        if (!foe) break
+        // The longsword (dual wielding with the gauntlets, it's asked which).
+        done = stepTrip(options, s, {
+          type: 'action',
+          id: 'attack',
+          with: { foe: foe.character.id, weapon: 'longsword' },
+        })
+        if (done.state.travel.waiting)
+          done = stepTrip(options, done.state, { type: 'resume', choice: foe.character.id })
+      }
+      entries.push(...done.entries)
+    }
+    return { state: done.state, entries, asked }
+  }
+
+  it('Reactions chosen as a creature attacks: each after the first in a round at -20, back to -0 the next', () => {
+    const { asked } = reacting({ rotwalker: 3 }, 'reacting', {}, () => 'dodge')
+    expect(asked.length).toBeGreaterThan(3)
+    // Dodge 60, less the mail's Maneuverability (none here): 60, 40, 20 in a round.
+    const rounds = new Map<number, number[]>()
+    for (const a of asked) rounds.set(a.round, [...(rounds.get(a.round) ?? []), a.offered.dodge!])
+    // Erthos's own attack is no Reaction of his: the first defence of each round is at -0.
+    for (const scores of rounds.values())
+      expect(scores).toEqual([60, 40, 20].slice(0, scores.length))
+    expect([...rounds.values()].some((scores) => scores.length >= 3)).toBe(true)
+    // Parry beside it (a Parrying longsword), at the same penalty.
+    for (const a of asked) expect(a.offered.parry).toBe(a.offered.dodge! - 10)
+  })
+
+  it('Reactions from Abilities: Ice Shield paid in Aether, Perfect Blocking Stance at -10, the Voidclasp Gauntlets once a fight', () => {
+    // Ice Shield: a Parry at +30, 3 Aether each time it's chosen.
+    const ice = reacting(
+      { rotwalker: 4 },
+      'ice',
+      { 'characters.erthos.items.frostweaver-1': 1, 'characters.erthos.items.frostweaver-2': 1 },
+      (o) => (o['ice-shield'] !== undefined ? 'ice-shield' : 'parry'),
+      // A poor swordsman: the fight lasts.
+      { aether: 9, bladed: 5 },
+    )
+    const iced = ice.asked.filter((a) => a.chose === 'ice-shield')
+    expect(iced.length).toBe(3)
+    for (const a of iced) expect(a.offered['ice-shield']).toBe(a.offered.parry! + 30)
+    expect(ice.state.members![0]!.values.aether).toBe(0)
+    // Out of Aether, no more Ice Shield.
+    expect(ice.asked.slice(3).every((a) => a.offered['ice-shield'] === undefined)).toBe(true)
+    // Brawler V: each Reaction after the first at -10.
+    const stance = reacting(
+      { rotwalker: 3 },
+      'stance',
+      { 'characters.erthos.items.brawler-5': 1 },
+      () => 'dodge',
+    )
+    const rounds = new Map<number, number[]>()
+    for (const a of stance.asked)
+      rounds.set(a.round, [...(rounds.get(a.round) ?? []), a.offered.dodge!])
+    for (const scores of rounds.values())
+      expect(scores).toEqual([60, 50, 40].slice(0, scores.length))
+    // The Voidclasp Gauntlets in hand: offered until used once, then not again this fight.
+    const turned = reacting(
+      { rotwalker: 3 },
+      'void',
+      { 'characters.erthos.items.voidclasp-gauntlets': 1 },
+      (o) => (o.voidclasp !== undefined ? 'voidclasp' : 'dodge'),
+    )
+    expect(turned.asked.filter((a) => a.chose === 'voidclasp')).toHaveLength(1)
+    expect(turned.asked.length).toBeGreaterThan(1)
+    expect(
+      turned.entries.some((e) => JSON.stringify(e).includes('ker-nethalas/attack-turned')),
+    ).toBe(true)
+  })
+
+  it('Feint, Brace and Magic Shell: chosen as Reactions, their costs paid, Brace and the Shell counting two', () => {
+    // Feint: a Dodge; when it holds, +10 more on the next attack (+20 in all).
+    const feint = reacting(
+      { rotwalker: 3 },
+      'feint',
+      { 'characters.erthos.items.brawler-1': 1 },
+      (o) => (o.feint !== undefined ? 'feint' : 'dodge'),
+      { bladed: 5 },
+    )
+    expect(feint.asked.every((a) => a.offered.feint === a.offered.dodge)).toBe(true)
+    expect(feint.entries.some((e) => JSON.stringify(e).includes('ker-nethalas/feinted'))).toBe(true)
+    // Brace: 2 Exhaustion, then the better defence as a second Reaction (20 less than it).
+    const brace = reacting(
+      { rotwalker: 3 },
+      'brace',
+      { 'characters.erthos.items.bulwark-1': 1 },
+      (o) => (o.brace !== undefined ? 'brace' : 'dodge'),
+      { bladed: 5 },
+    )
+    const first = brace.asked.find((a) => a.offered.dodge === 60)!
+    expect(first.offered.brace).toBe(40)
+    const braced = brace.asked.filter((a) => a.chose === 'brace').length
+    expect(brace.state.members![0]!.values.exhaustion).toBe(2 * braced)
+    // Two Reactions each: a round's next defence is 40 less.
+    for (const [i, a] of brace.asked.entries()) {
+      const next = brace.asked[i + 1]
+      if (next && next.round === a.round) expect(next.offered.dodge).toBe(a.offered.dodge! - 40)
+    }
+    // Magic Shell: 2, 4 or 6 Aether, those that can be paid offered.
+    const shell = reacting(
+      { rotwalker: 2 },
+      'shell',
+      { 'characters.erthos.items.arcanist-1': 1, 'characters.erthos.items.arcanist-2': 1 },
+      (o) => (o['shell-4'] !== undefined ? 'shell-4' : 'dodge'),
+      { aether: 5 },
+    )
+    expect(Object.keys(shell.asked[0]!.offered)).toEqual(['dodge', 'parry', 'shell-2', 'shell-4'])
+    expect(shell.state.members![0]!.values.aether).toBe(1)
   })
 
   /** A room to play locks, traps and potions in: Erthos alone, the trip on it. */

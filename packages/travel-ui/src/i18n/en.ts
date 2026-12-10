@@ -152,6 +152,14 @@ export const en = {
     forMeTip: 'The computer rolls this one.',
     computer: 'Let the computer roll from now on',
   },
+  yourChoice: {
+    who: '{who}: {what}',
+    help: "A choice of yours, made in the middle of a roll (a defence chosen as a foe attacks): what each choice does is the system's, and the number beside it is what it reads, worked out now (the score it defends with, say). Nothing of the roll happens until you choose.\n• Click a choice to make it\n• **⋯ → Choose for me**: the computer takes the one with the best number\n• **⋯ → Always choose for me**: this one and every choice after it, in every trip and scene (**Preferences**)",
+    more: 'Other ways to choose',
+    forMe: 'Choose for me',
+    computer: 'Always choose for me',
+    best: 'The best',
+  },
   yourDraw: {
     who: '{who}: draw a card for {what}',
     party: 'Your draw: a card for {what}',
@@ -391,6 +399,7 @@ export const en = {
     pauseSkipped: '{event}: it would stop the trip; pauses skipped, the trip goes on',
     asks: '{event}: who rolls? Choose, then Continue',
     yours: '{event}: your roll ({dice})',
+    yoursChoice: '{event}: your choice',
     held: '{action}: the trip waits, go on when you are ready',
     heldSays: '{action}: {text}',
     heldAsk: '{action}: {question} (choose to go on)',

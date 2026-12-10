@@ -21,6 +21,8 @@ Las descripciones (de tablas, oráculos, generadores y mazos, y de las comprobac
 
 **Contra**, bajo los dados, hace de la tabla una tirada contra un número: **igual o menos**, **menos**, **igual o más** o **más**, y el número (`4`, o un valor leído al tirar: `{{acting.values.stealth}}`, con sugerencias). A quien tira se le dice lo que necesita, y las entradas van por cómo fue (`against.success: true` en **Solo si**) y no necesitan rango ([Tirada contra un número](08-dice-and-templates.md#tirada-contra-un-número)). **nada (por rangos)** la deja como siempre.
 
+**Se elige, no se tira** hace de la tabla una de la que el jugador elige una entrada en vez de tirarla (una defensa elegida cuando ataca un enemigo), con **Quién elige** (`{{encounter.target}}`: si es uno del grupo se le pregunta, un enemigo o un aliado presente elige con el ordenador) y **Puntuación** (un valor que **Fija** cada entrada, mostrado junto a cada opción, el más alto el del ordenador): [Se elige, no se tira](08-dice-and-templates.md#se-elige-no-se-tira). Una tabla así no tiene dados.
+
 Cada **entrada** tiene:
 
 - un **id** (necesario para traducciones y entradas de una vez; **Dar id a las entradas** los rellena),

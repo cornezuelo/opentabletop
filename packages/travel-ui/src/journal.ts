@@ -417,6 +417,8 @@ export function entryText(e: JournalEntry, context: JournalContext) {
         ? t('journal.eventAt', { event: name, hex: hexLabel(String(d.place)) })
         : name
       const who = d.name ? `${String(d.name)}: ` : ''
+      // A choice in the middle of it (a defence as a foe attacks), not a roll.
+      if (d.choice) return who + t('journal.yoursChoice', { event })
       return who + t('journal.yours', { event, dice: String(d.dice ?? '') })
     }
     // A die of an action's own steps the player rolls (**I roll everything**).

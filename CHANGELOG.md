@@ -6,11 +6,14 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **Choices in the middle of a roll**: a table can be chosen by the player instead of rolled (`choose:`, **Chosen, not rolled** in its form), each choice with its number; as a foe attacks, the fight stops and asks the one it attacks how they react (**Choose for me** and **Always choose for me** behind **⋯**; **The computer makes my choices** in **Preferences**).
 - **Variables inside a condition's text**: a condition's value with a variable inside reads with it written in its place (`acting.items.tags: 'help-{{params.move}}'`), as `set:` and texts already did; only a whole `'{{…}}'` was read before.
 
 ### Packs
 
 - **Ironsworn**, bundled: Shawn Tomkin's game as a whole system (the character, every move, vows, journeys, bonds, fights without turns, the 78 assets), its oracles and an example map of the Ironlands, in Spanish and English (CC BY 4.0); and **Ironsworn — Your world**, the rulebook's truths and regions' impressions (CC BY-NC-SA 4.0), a pack of its own. See the manual's _Bundled packs_ → _Ironsworn_.
+- **Core**: a foe's blow asks how you take it: as it comes, or ducking once a round for one more guard.
+- **The Grey Marches**: a blow that lands asks how the companion meets it: whole, ducking aside (their Stealth turned aside) or on a shield (Shieldwall); each reaction in a round turns aside less, more so while rattled.
 - **The Grey Marches**: the map of the Hollow Hills found in a hoard is now kept as gear; scouting by the lie of the land with it, the d6 is rolled twice and the lower kept (_Well equipped_).
 
 ### Fixes

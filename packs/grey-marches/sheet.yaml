@@ -114,6 +114,21 @@ values:
     display: bar
     tones: { 0: danger, 50%: warning, 75%: good }
     group: body
+  # Reactions in a fight (bestiary.yaml's _Meeting the blow_): how many this round, back to 0
+  # as each begins (travel.yaml's _A new round_), and how much less each after the first turns
+  # aside (1; 2 while rattled).
+  reactions:
+    name: Reactions this round
+    description: How many blows this companion has ducked or caught this round; each after the first turns aside less.
+    default: 0
+    min: 0
+    group: body
+  reaction-cost:
+    name: Each reaction after the first
+    description: How much less harm each reaction after the first in a round turns aside, cumulative; one more while rattled.
+    default: 1
+    min: 0
+    group: body
   # Made of two others, never set: it follows health and its max at once.
   wounds:
     name: Wounds
@@ -259,7 +274,6 @@ conditions:
     name: Saddle-sore
     description: Can't bear another day on horseback.
     blocks: [modes.horse]
-  # Given for some rounds of a fight (a foe's turn, bestiary.yaml), gone by itself as they
   # Given by the cordial drunk (travel-tables.yaml's _The cordial drunk_) for four hours of the
   # trip's time (`lasts: minutes`, given 240): counted down as the Company marches, rests or
   # waits, fight or not, gone at none.
@@ -268,11 +282,14 @@ conditions:
     description: Warmed by the hedge-witches' cordial; +1 Survival for four hours of the journey.
     lasts: minutes
     adds: { survival: 1 }
-  # pass: the companion's blows are worse meanwhile (_A blow_).
+  # Given for some rounds of a fight (a foe's turn, bestiary.yaml), gone by itself as they
+  # pass: the companion's blows are worse meanwhile (_A blow_), and each reaction after the
+  # first costs one more (`reaction-cost`, _Meeting the blow_).
   rattled:
     name: Rattled
-    description: Shaken by a heavy blow; their own blows land worse for a round or two of the fight.
+    description: Shaken by a heavy blow; their own blows land worse for a round or two of the fight, and each reaction after the first turns aside one less again.
     lasts: rounds
+    adds: { reaction-cost: 1 }
     told: { gains: '{{name}} reels', loses: '{{name}} steadies' }
   # Given for their own next turn (`lasts: turns`), which is lost: the system's
   # `encounter.skip` reads it as each turn begins.

@@ -15,6 +15,7 @@ import {
   writeRef,
   type OracleState,
   type PackFile,
+  type WantedChoice,
   type WantedRoll,
 } from './index'
 
@@ -810,6 +811,109 @@ template: '{{watch}}/{{sky}}'
       engine.resolve('u/night', context).resolution.text
     expect(night({ timeOfDay: 'night' })).toBe('Wolves/Stars')
     expect(night({ timeOfDay: 'night', tags: ['walled'], weather: 'fog' })).toBe('/')
+  })
+})
+
+describe('tables chosen', () => {
+  const { registry, diagnostics } = loadPacks([
+    { path: 'c/pack.yaml', content: 'id: c\nversion: 0.1.0\nlocale: en\n' },
+    {
+      path: 'c/t.yaml',
+      content: `
+kind: table
+id: react
+name: How do you react?
+choose: { by: '{{who}}', score: guard }
+entries:
+  - { id: dodge, result: 'Dodge', set: { guard: '{{dodge - penalty}}' } }
+  - { id: parry, result: 'Parry', when: { shield: 1 }, set: { guard: '{{parry - penalty}}' } }
+  - { id: ice, result: 'Ice Shield: 3 Aether', when: { aether: { gte: 3 } }, set: { guard: '{{parry + 30 - penalty}}' }, effects: { aether: -3 } }
+---
+kind: generator
+id: attack
+fields:
+  atk: { roll: 1d100 }
+  how: { table: table.react }
+  hit: { value: '{{atk > guard}}' }
+template: '{{atk}} against {{guard}}'
+---
+kind: table
+id: turn
+roll: 1d6
+entries:
+  - { range: 1-3, result: 'A claw', generator: generator.attack }
+  - { range: 4-6, result: 'A bite', generator: generator.attack }
+---
+kind: table
+id: plain
+entries:
+  - { result: Nothing to choose }
+`,
+    },
+  ])
+  const engine = createOracleEngine({ registry, random: seeded('chosen') })
+  const context = { who: 'kael', dodge: 40, parry: 50, penalty: 20, shield: 1, aether: 5 }
+
+  it('loads, and refuses a chosen table with a roll', () => {
+    expect(diagnostics).toEqual([])
+    const bad = loadPacks([
+      { path: 'b/pack.yaml', content: 'id: b\nversion: 0.1.0\nlocale: en\n' },
+      {
+        path: 'b/t.yaml',
+        content:
+          'kind: table\nid: x\nchoose: true\nroll: 1d6\nentries:\n  - { range: 1-6, result: X }\n',
+      },
+    ])
+    expect(bad.ok).toBe(false)
+  })
+
+  it('asks the player among the rows that hold, each with its score, and plays the one chosen', () => {
+    const asked: WantedChoice[] = []
+    const out = engine.resolve('c/turn', context, undefined, {
+      yoursChoice: (choice) => {
+        asked.push(choice)
+        return 'ice'
+      },
+    })
+    expect(asked).toHaveLength(1)
+    expect(asked[0]).toMatchObject({
+      table: 'c/react',
+      by: 'kael',
+      best: 'ice',
+      options: [
+        { key: 'dodge', text: 'Dodge', score: 20 },
+        { key: 'parry', text: 'Parry', score: 30 },
+        { key: 'ice', text: 'Ice Shield: 3 Aether', score: 60 },
+      ],
+    })
+    expect(asked[0]!.within).toMatch(/A (claw|bite)/)
+    expect(out.resolution.value).toMatchObject({ guard: 60, effects: { aether: -3 } })
+  })
+
+  it('chooses the highest score for the player who gives none, and asks nothing with one row', () => {
+    const best = engine.resolve('c/attack', context, undefined, { yoursChoice: () => undefined })
+    expect(best.resolution.value.guard).toBe(60)
+    let asked = 0
+    const alone = engine.resolve('c/attack', { ...context, shield: 0, aether: 0 }, undefined, {
+      yoursChoice: () => {
+        asked++
+        return undefined
+      },
+    })
+    expect(asked).toBe(0)
+    expect(alone.resolution.value.guard).toBe(20)
+    // A row not offered is the computer's choice.
+    const wrong = engine.resolve('c/attack', { ...context, aether: 0 }, undefined, {
+      yoursChoice: () => 'ice',
+    })
+    expect(wrong.resolution.value.guard).toBe(30)
+  })
+
+  it('says which rolls may reach a chosen table', () => {
+    expect(engine.chooses('c/react')).toBe(true)
+    expect(engine.chooses('c/attack')).toBe(true)
+    expect(engine.chooses('c/turn')).toBe(true)
+    expect(engine.chooses('c/plain')).toBe(false)
   })
 })
 

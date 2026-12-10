@@ -104,7 +104,24 @@ const tableBody = {
   entries: z.array(entry).min(1, 'a table needs at least one entry'),
 }
 
-export const tableSchema = z.object({ kind: z.literal('table'), ...common, ...tableBody }).strict()
+/**
+ * A table the player chooses a row of instead of rolling it (a defence chosen as a foe
+ * attacks): its rows are the choices whose conditions hold, the table's `name` the question.
+ * `by` names who chooses (`'{{who}}'`), for the host to know whether it's the player's;
+ * `score` names a value each row sets (`guard`), shown beside it and taken highest by the
+ * computer when it chooses (none: the first row that holds).
+ */
+const choose = z.union([
+  z.literal(true),
+  z.object({ by: z.string().optional(), score: z.string().optional() }).strict(),
+])
+
+export const tableSchema = z
+  .object({ kind: z.literal('table'), ...common, ...tableBody, choose: choose.optional() })
+  .strict()
+  .refine((t) => t.choose === undefined || t.roll === undefined, {
+    message: 'a table that is chosen (choose) has no roll',
+  })
 
 export const oracleSchema = z
   .object({

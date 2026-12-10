@@ -111,6 +111,8 @@ export interface CompiledTable extends Base, EntryList, WithRollModes {
   kind: 'table'
   clamp: boolean
   onExhausted: 'reroll' | 'next' | 'none'
+  /** Chosen by the player instead of rolled (the schema's `choose`). */
+  choose?: { by?: string; score?: string }
 }
 
 export interface CompiledOracle extends Base, WithRollModes {
@@ -303,6 +305,7 @@ class CompileContext {
           clamp: d.clamp ?? true,
           onExhausted: d.onExhausted ?? 'reroll',
           ...this.entryList(d.roll, d.entries, 'entries', d.against),
+          ...(d.choose && { choose: d.choose === true ? {} : d.choose }),
         }
       case 'oracle': {
         const variants: Record<string, EntryList> = {}

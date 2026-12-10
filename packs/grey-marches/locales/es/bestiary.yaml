@@ -129,13 +129,23 @@ bestiary/marches:
 foe-turn:
   name: El turno de un enemigo
   description: |-
-    Lo que hace un enemigo en su turno en un combate, cuando su especie no tiene un turno propio: lanza un golpe a uno de la Compañía, elegido al empezar su turno, y acierta la mitad de las veces, por su Daño; la armadura que lleva le baja la tirada.
+    Lo que hace un enemigo en su turno en un combate, cuando su especie no tiene un turno propio: lanza un golpe a uno de la Compañía, elegido al empezar su turno, y acierta la mitad de las veces, por su Daño, menos lo que desvíe aquel a quien alcanza (_Encajar el golpe_); la armadura que lleva le baja la tirada.
 
-    **Enseña:** lo que hacen los enemigos en sus turnos (`encounter.foes` en el sistema), tirado actuando como cada enemigo (`acting.values.harm`); a quién va su turno, elegido antes de tirar (el `aim: party.fighters.spread` del sistema: uno cada uno entre los compañeros y un batidor que cabalgue con ellos, los enemigos que sobran a los compañeros), leído por su tirada (`'1d6 - {{characters[encounter.target].values.armour}}'`) y sus efectos (`characters[encounter.target].values.health`); un estado dado por un tiempo (`characters[encounter.target].conditions.rattled: '{{1d2}}'`: rondas del combate); un modo de tirada leído de aquel a quien va (`modeWhen: { roll-modes.disadvantage: { 'characters[encounter.target].conditions': braced } }`: el en guardia del Muro de escudos); un turno que no hace nada.
+    **Enseña:** lo que hacen los enemigos en sus turnos (`encounter.foes` en el sistema), tirado actuando como cada enemigo (`acting.values.harm`); a quién va su turno, elegido antes de tirar (el `aim: party.fighters.spread` del sistema: uno cada uno entre los compañeros y un batidor que cabalgue con ellos, los enemigos que sobran a los compañeros), leído por su tirada (`'1d6 - {{characters[encounter.target].values.armour}}'`); una fila que lleva a una tabla que elige el jugador (`table: table.meet-blow`), cuyo texto lee lo que esa tabla fijó (`{{harm}}`); un estado dado por un tiempo (`characters[encounter.target].conditions.rattled: '{{1d2}}'`: rondas del combate); un modo de tirada leído de aquel a quien va (`modeWhen: { roll-modes.disadvantage: { 'characters[encounter.target].conditions': braced } }`: el en guardia del Muro de escudos); un turno que no hace nada.
   entries:
     miss: '{{acting.name}} lanza un golpe, y falla'
-    hit: '{{acting.name}} acierta un golpe: {{acting.values.harm}} de daño'
-    heavy: '{{acting.name}} acierta un golpe fuerte: {{acting.values.harm}} de daño'
+    hit: '{{acting.name}} acierta un golpe: {{harm}} de daño'
+    heavy: '{{acting.name}} acierta un golpe fuerte: {{harm}} de daño'
+meet-blow:
+  name: Encajar el golpe
+  description: |-
+    Cuando el golpe de un enemigo alcanza a un compañero, eliges cómo lo encaja: entero, apartándose (su Sigilo desvía ese daño) o, con la maña Muro de escudos, parándolo con el escudo (2 desviados). Cada reacción tras la primera en una ronda desvía 1 menos, 2 menos mientras está aturdido.
+
+    **Enseña:** una tabla de la que eliges una fila en vez de tirarla (`choose:`), por aquel a quien alcanza el golpe (`by: '{{encounter.target}}'`: la de un aliado, el ordenador), cada opción con el daño que desvía (`score: spared`, la que más cuando elige el ordenador); opciones ofrecidas por condiciones (una maña, `characters[encounter.target].values.shieldwall`; el `side` de un aliado); reacciones contadas en una ronda, cada una tras la primera costando el `reaction-cost` de la hoja (un valor que sube un estado: _Aturdido_), de vuelta a 0 cada ronda (`on: encounter.round`); el daño que eligió la fila leído de vuelta por la fila que llevó a ella (`{{harm}}` en _El turno de un enemigo_).
+  entries:
+    take: Encajarlo entero
+    duck: Apartarse
+    shield: Pararlo con el escudo
 outrider-turn:
   name: El turno del batidor
   description: |-

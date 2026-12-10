@@ -65,6 +65,12 @@ sheet/companion:
     health:
       name: Salud
       description: Se pierde en vados, emboscadas y con el frío; una noche bien comidos en el campamento devuelve una.
+    reactions:
+      name: Reacciones esta ronda
+      description: Cuántos golpes ha esquivado o parado este compañero esta ronda; cada una tras la primera desvía menos.
+    reaction-cost:
+      name: Cada reacción tras la primera
+      description: Cuánto daño menos desvía cada reacción tras la primera en una ronda, acumulado; uno más mientras está aturdido.
     wounds:
       name: Heridas
       description: La salud que ha perdido un compañero, calculada a partir de la salud y la salud máxima; una noche bien comidos en el campamento cura una.
@@ -150,7 +156,7 @@ sheet/companion:
       description: Lo calienta el cordial de las brujas; +1 a Supervivencia durante cuatro horas del viaje.
     rattled:
       name: Aturdido
-      description: Sacudido por un golpe fuerte; sus propios golpes aciertan peor durante una o dos rondas del combate.
+      description: Sacudido por un golpe fuerte; sus propios golpes aciertan peor durante una o dos rondas del combate, y cada reacción tras la primera desvía uno menos más.
       told:
         gains: '{{name}} se tambalea'
         loses: '{{name}} se recompone'

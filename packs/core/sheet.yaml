@@ -39,6 +39,14 @@ values:
     default: 0
     min: 0
     plus: { sum: items.guard }
+  # Ducked a blow this round (bestiary.yaml's _How do you take the blow?_): once a round, back
+  # to 0 as each begins (travel.yaml's _A new round_).
+  ducked:
+    name: Ducked this round
+    description: 1 once they've ducked a blow this round; a new round lets them duck again.
+    default: 0
+    min: 0
+    max: 1
   # 1 while they have the Tough ability: a value made of what they hold.
   tough:
     name: Tough

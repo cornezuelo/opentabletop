@@ -112,6 +112,12 @@ export interface ResolveOptions {
    * reversible deck, which way up; undefined, the engine draws it. It may throw, as `yours`.
    */
   yoursCard?: (draw: WantedDraw) => DrawnCard | undefined
+  /**
+   * The player's choices: a table that is chosen (`choose:`) with more than one row that holds
+   * asks which (`WantedChoice`); undefined (or a row that isn't offered), the computer
+   * chooses, the row with the highest score (else the first). It may throw, as `yours`.
+   */
+  yoursChoice?: (choice: WantedChoice) => string | undefined
   /** The randomness of this resolution alone (the engine's by default): the same gives the same. */
   random?: RandomSource
   /**
@@ -155,6 +161,20 @@ export interface WantedDraw {
   /** The deck ran out and was gathered and shuffled for this draw. */
   shuffled?: boolean
   /** The row it's drawn inside, as `WantedRoll.within`. */
+  within?: string
+}
+
+/** A choice of the player's (`ResolveOptions.yoursChoice`): what's asked and the rows offered. */
+export interface WantedChoice {
+  /** The table chosen from (full id). */
+  table: string
+  /** Who chooses (the table's `by`, read now), when it says. */
+  by?: string
+  /** The rows that hold now, in order: each one's key, text and score (the table's `score`). */
+  options: { key: string; text?: string; score?: number }[]
+  /** The row the computer would choose (**Choose for me**). */
+  best: string
+  /** The row it's chosen inside, as `WantedRoll.within`. */
   within?: string
 }
 
@@ -207,6 +227,12 @@ export interface OracleEngine {
    */
   nameOf(id: string, locale?: string): string
   list(filter?: { kind?: Compiled['kind']; tag?: string; pack?: string }): Compiled[]
+  /**
+   * Whether rolling a definition may reach a table the player chooses a row of (`choose:`),
+   * itself or through what it leads to: a host gives such a roll a randomness of its own, to
+   * roll it again with the choice made.
+   */
+  chooses(id: string): boolean
 }
 
 export function createOracleEngine(options: EngineOptions): OracleEngine {
@@ -241,6 +267,7 @@ export function createOracleEngine(options: EngineOptions): OracleEngine {
     )
     session.yours = opts.yours
     session.yoursCard = opts.yoursCard
+    session.yoursChoice = opts.yoursChoice
     session.hostReads = new Set(opts.hostReads)
     const resolution = session.resolve(def, context, 0, opts.mode)
     return {
@@ -257,7 +284,48 @@ export function createOracleEngine(options: EngineOptions): OracleEngine {
     }
   }
 
+  const choosing = new Map<string, boolean>()
+  const chooses = (id: string): boolean => {
+    const known = choosing.get(id)
+    if (known !== undefined) return known
+    choosing.set(id, false)
+    const def = registry.definitions.get(id)
+    const refs: (Ref | undefined)[] =
+      def?.kind === 'table'
+        ? def.entries.map((e) => e.ref)
+        : def?.kind === 'oracle'
+          ? Object.values(def.variants).flatMap((v) => v.entries.map((e) => e.ref))
+          : def?.kind === 'generator'
+            ? def.fields.map((f) => f.ref)
+            : def?.kind === 'deck'
+              ? def.cards.map((c) => c.ref)
+              : []
+    const reaches = (ref: Ref): boolean => {
+      if (!ref.dynamic) return chooses(ref.target)
+      // A name filled in as it's rolled (`table.weather-{{season}}`): any it may be.
+      const pattern = new RegExp(
+        `(^|/)${ref.target
+          .replace(/^(table|generator|deck)\./, '')
+          .split(/\{\{[^}]*\}\}/)
+          .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+          .join('.*')}$`,
+      )
+      return [...registry.definitions.keys()].some((key) => pattern.test(key) && chooses(key))
+    }
+    const result =
+      (def?.kind === 'table' && !!def.choose) ||
+      refs.some((ref) => ref !== undefined && reaches(ref))
+    choosing.set(id, result)
+    return result
+  }
+
   return {
+    chooses(id) {
+      const def =
+        registry.definitions.get(id) ??
+        registry.definitions.get(resolveRef(registry, id.split('/')[0], id) ?? '')
+      return def ? chooses(def.id) : false
+    },
     resolve: (id, context = {}, state = emptyState(), opts = {}) =>
       run(id, context, state, opts, false),
     draw: (id, state = emptyState(), context = {}, opts = {}) =>
@@ -360,6 +428,8 @@ class Run {
   yours: ResolveOptions['yours']
   /** The player's draws (`ResolveOptions.yoursCard`). */
   yoursCard: ResolveOptions['yoursCard']
+  /** The player's choices (`ResolveOptions.yoursChoice`). */
+  yoursChoice: ResolveOptions['yoursChoice']
 
   /** Names the host reads after the roll (`ResolveOptions.hostReads`). */
   hostReads = new Set<string>()
@@ -559,6 +629,19 @@ class Run {
     const scope = withRoll()
     const candidates = list.entries.filter((e) => !e.when || this.holds(e.when, scope, node))
     if (candidates.length === 0) return node
+    // Chosen, not rolled: the player's row, else the computer's (the highest score).
+    if (def.kind === 'table' && def.choose) {
+      const entry = this.chosen(def, def.choose, candidates, scope, node)
+      this.applyEntry(
+        def,
+        entry,
+        this.text(def.id, 'entries', entry.key) ?? entry.result,
+        scope,
+        depth,
+        node,
+      )
+      return node
+    }
 
     const pick = (from: CompiledEntry[], again: boolean) => {
       if (again && list.roll) {
@@ -598,6 +681,46 @@ class Run {
       node,
     )
     return node
+  }
+
+  /**
+   * The row of a chosen table (`choose:`): with more than one that holds, the player's
+   * (`yoursChoice`), else the one with the highest score, the first of equals.
+   */
+  private chosen(
+    def: Compiled,
+    choose: { by?: string; score?: string },
+    candidates: CompiledEntry[],
+    context: Record<string, unknown>,
+    node: Resolution,
+  ): CompiledEntry {
+    const options = candidates.map((e) => {
+      const template = this.text(def.id, 'entries', e.key) ?? e.result
+      const written = choose.score !== undefined ? e.set?.[choose.score] : undefined
+      const read =
+        written === undefined
+          ? undefined
+          : Number(typeof written === 'string' ? this.evalValue(written, context, node) : written)
+      return {
+        key: e.key,
+        ...(template !== undefined && { text: this.render(template, context, node) }),
+        ...(read !== undefined && Number.isFinite(read) && { score: read }),
+      }
+    })
+    const best = options.reduce((a, b) =>
+      (b.score ?? -Infinity) > (a.score ?? -Infinity) ? b : a,
+    ).key
+    if (candidates.length < 2) return candidates[0]!
+    const by = choose.by !== undefined ? this.render(choose.by, context, node) : undefined
+    const within = this.within.findLast(Boolean)
+    const theirs = this.yoursChoice?.({
+      table: def.id,
+      ...(by && { by }),
+      options,
+      best,
+      ...(within && { within }),
+    })
+    return candidates.find((e) => e.key === theirs) ?? candidates.find((e) => e.key === best)!
   }
 
   /** The number a list is rolled against, its value read now; none if it isn't a number. */

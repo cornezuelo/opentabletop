@@ -33,6 +33,19 @@
     const n = Number(value)
     doc.edit(['against'], { [op]: value.trim() !== '' && Number.isFinite(n) ? n : value.trim() })
   }
+  /** `choose:`: the player chooses an entry (`true`, or who and by what score). */
+  const choose = $derived.by(() => {
+    const raw = doc.raw.choose as unknown
+    if (raw === undefined || raw === false) return undefined
+    const o = (typeof raw === 'object' && raw ? raw : {}) as Record<string, unknown>
+    return { by: String(o.by ?? ''), score: String(o.score ?? '') }
+  })
+  function setChoose(next: { by: string; score: string } | undefined) {
+    if (!next) return doc.edit(['choose'], undefined)
+    const by = next.by.trim()
+    const score = next.score.trim()
+    doc.edit(['choose'], by || score ? { ...(by && { by }), ...(score && { score }) } : true)
+  }
   /** What the number can read: `{{…}}` of what tables see. */
   const valueHints = $derived(contextSuggestions(doc.ui.library.registry))
 
@@ -112,6 +125,39 @@
         {/if}
       </div>
     </div>
+    {#if def.kind === 'table'}
+      <div class="field against">
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={!!choose}
+            disabled={doc.translating}
+            onchange={(e) => setChoose(e.currentTarget.checked ? { by: '', score: '' } : undefined)}
+          />
+          {t('edit.choose')}<InfoTip markdown={t('edit.chooseHelp')} />
+        </label>
+        {#if choose}
+          <div class="against-row">
+            <SuggestInput
+              value={choose.by}
+              suggestions={valueHints}
+              disabled={doc.translating}
+              label={t('edit.chooseBy')}
+              placeholder={'{{encounter.target}}'}
+              onchange={(by) => setChoose({ ...choose, by })}
+            />
+            <input
+              type="text"
+              value={choose.score}
+              disabled={doc.translating}
+              aria-label={t('edit.chooseScore')}
+              placeholder={t('edit.chooseScore')}
+              onchange={(e) => setChoose({ ...choose, score: e.currentTarget.value })}
+            />
+          </div>
+        {/if}
+      </div>
+    {/if}
     <div class="options">
       <label class="check">
         <input

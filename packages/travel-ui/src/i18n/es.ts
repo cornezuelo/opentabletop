@@ -149,6 +149,14 @@ export const es: Messages<typeof en> = {
     forMeTip: 'Esta la tira el ordenador.',
     computer: 'Que tire el ordenador desde ahora',
   },
+  yourChoice: {
+    who: '{who}: {what}',
+    help: 'Una elección tuya, hecha en mitad de una tirada (una defensa elegida cuando te ataca un enemigo): lo que hace cada opción lo dice el sistema, y el número a su lado es lo que lee, calculado ahora (la puntuación con la que defiendes, por ejemplo). Nada de la tirada ocurre hasta que eliges.\n• Pulsa una opción para elegirla\n• **⋯ → Elige por mí**: el ordenador toma la del mejor número\n• **⋯ → Elige siempre por mí**: esta y todas las elecciones que vengan, en todos los viajes y escenas (**Preferencias**)',
+    more: 'Otras formas de elegir',
+    forMe: 'Elige por mí',
+    computer: 'Elige siempre por mí',
+    best: 'La mejor',
+  },
   yourDraw: {
     who: '{who}: roba una carta para {what}',
     party: 'Tu robo: una carta para {what}',
@@ -384,6 +392,7 @@ export const es: Messages<typeof en> = {
     pauseSkipped: '{event}: detendría el viaje; pausas saltadas, el viaje sigue',
     asks: '{event}: ¿quién tira? Elige y pulsa Continuar',
     yours: '{event}: te toca tirar ({dice})',
+    yoursChoice: '{event}: te toca elegir',
     held: '{action}: el viaje espera, sigue cuando quieras',
     heldSays: '{action}: {text}',
     heldAsk: '{action}: {question} (elige para seguir)',

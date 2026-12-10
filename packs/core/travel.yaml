@@ -313,6 +313,14 @@ actions:
     when: { acting.values.health: { gte: 1 } }
     do:
       - { effects: { acting.values.health: 1 } }
+  # Each round of a fight (`on: encounter.round`): whoever ducked a blow may duck again
+  # (bestiary.yaml's _How do you take the blow?_).
+  new-round:
+    name: A new round
+    description: 'As each round of a fight begins: whoever ducked a blow may duck again.'
+    on: encounter.round
+    do:
+      - { effects: { party.members.values.ducked: '=0' } }
   # As one of those present leaves (`present.leave`), with it acting: a foe that fell (not
   # one that ran) is searched (bestiary.yaml's _What the fallen carry_).
   search:

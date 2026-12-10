@@ -1,26 +1,33 @@
 import { bounds } from '@open-tabletop/dice'
-import type { DrawnCard, WantedDraw, WantedRoll } from '@open-tabletop/oracle-engine'
+import type { DrawnCard, WantedChoice, WantedDraw, WantedRoll } from '@open-tabletop/oracle-engine'
 import type { Roller } from '@open-tabletop/variables'
 
 /** A roll of the player's: its dice, what rolls them and, for an effect aimed at someone, whom. */
 export type HandRoll = WantedRoll & { target?: string }
 
-/** What the player gave for each of their rolls and draws, in order: a total, a card, or `null` (the computer's). */
-export type Given = number | DrawnCard | null
+/**
+ * What the player gave for each of their rolls, draws and choices, in order: a total, a card,
+ * the key of a row chosen, or `null` (a roll the computer's).
+ */
+export type Given = number | DrawnCard | string | null
 
 /**
  * A roll the player hasn't given yet: the step stops there until they roll it. A draw from a
- * deck waits the same way (`draw`), its `roll` naming the deck alone.
+ * deck waits the same way (`draw`), its `roll` naming the deck alone; and a choice of a row of
+ * a table chosen (`choice`), its `roll` naming the table.
  */
 export class Wanted extends Error {
   constructor(
     readonly roll: HandRoll,
     readonly draw?: WantedDraw,
+    readonly choice?: WantedChoice,
   ) {
     super(
-      draw
-        ? `Waiting for the player's draw from ${draw.deck}`
-        : `Waiting for the player's roll of ${roll.dice}`,
+      choice
+        ? `Waiting for the player's choice in ${choice.table}`
+        : draw
+          ? `Waiting for the player's draw from ${draw.deck}`
+          : `Waiting for the player's roll of ${roll.dice}`,
     )
   }
 }
@@ -46,17 +53,33 @@ export function hasChance(dice: string): boolean {
  */
 export interface Hand {
   next(roll: HandRoll): number | undefined
+  /**
+   * A row of a table chosen: the one the player chose, or a stop at it (`Wanted`) when the
+   * choice is theirs, or the computer's (undefined).
+   */
+  choice(choice: WantedChoice): string | undefined
   /** A draw from a deck: the card the player drew, or a stop at it (`Wanted`), or the computer's. */
   card(draw: WantedDraw): DrawnCard | undefined
   /** A copy going on from where this one is, to look ahead without using it. */
   fork(): Hand
 }
 
-export function handOf(given: readonly Given[], asks: boolean, from = 0): Hand {
+export function handOf(
+  given: readonly Given[],
+  asks: boolean,
+  from = 0,
+  /**
+   * Whether a choice is the player's to make (by who chooses, the table's `by`); absent, the
+   * computer makes them all.
+   */
+  chooses?: (by: string | undefined) => boolean,
+): Hand {
   let at = from
   return {
     next(roll) {
       if (!hasChance(roll.dice)) return undefined
+      // A choice given after it: this roll was the computer's.
+      if (typeof given[at] === 'string') return undefined
       if (at < given.length) {
         const total = given[at++]
         return typeof total === 'number' ? total : undefined
@@ -67,6 +90,7 @@ export function handOf(given: readonly Given[], asks: boolean, from = 0): Hand {
     card(draw) {
       // A deck with one card left has nothing to choose.
       if (draw.cards.length < 2 && draw.reversible === undefined) return undefined
+      if (typeof given[at] === 'string') return undefined
       if (at < given.length) {
         const card = given[at++]
         return card !== null && typeof card === 'object' ? card : undefined
@@ -74,7 +98,12 @@ export function handOf(given: readonly Given[], asks: boolean, from = 0): Hand {
       if (asks) throw new Wanted({ dice: '', source: draw.deck }, draw)
       return undefined
     },
-    fork: () => handOf(given, asks, at),
+    choice(choice) {
+      if (typeof given[at] === 'string') return given[at++] as string
+      if (at < given.length || !chooses?.(choice.by)) return undefined
+      throw new Wanted({ dice: '', source: choice.table }, undefined, choice)
+    },
+    fork: () => handOf(given, asks, at, chooses),
   }
 }
 

@@ -182,6 +182,7 @@ describe('systems in the Packs app', () => {
       'open-chest',
       'drink',
       'mend',
+      'new-round',
       'search',
       'victory',
       'level-up',
