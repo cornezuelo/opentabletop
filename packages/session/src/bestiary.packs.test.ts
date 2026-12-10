@@ -843,7 +843,10 @@ describe('the bundled packs fight in turns', () => {
       aim: 'party.fighters.random',
       alliesAim: 'present.fighters.random',
       foes: 'table.foe-turn',
-      ends: { 'present.fighters.count': 0 },
+      aimWhere: { not: { 'characters[candidate].conditions': 'down' } },
+      ends: {
+        any: [{ 'present.fighters.count': 0 }, { 'party.highest.values.health': { lte: 0 } }],
+      },
       skip: { 'acting.conditions': 'staggered' },
     })
     const { state, lines } = fight(core, 'fight', 'c')
@@ -1733,6 +1736,74 @@ describe('the bundled packs fight in turns', () => {
     }
   })
 
+  it('the Marches: a foe sized up only by one companion takes 1 more from their blows alone, until the fight is over; an outlaw begs for mercy', () => {
+    const { session } = startTrip({
+      system: marches,
+      location: 'a',
+      members: people(marches),
+      seed: 'sized',
+      time: 9 * 60,
+    })
+    const options = {
+      system: marches,
+      world: heath,
+      oracle: createOracleEngine({ registry, random: seeded(8) }),
+    }
+    const apply = (s: SessionState, effects: object) =>
+      applyResult(s, { effects }, {}, partyOf(marches))
+    let s = apply(session, { 'present.bandit': 1, 'present.all.values.health': '=20' })
+    s = apply(s, { 'present.all.values.toughness': '=20', 'present.all.values.health': '=20' })
+    s = apply(s, { 'present.all.conditions.enraged': true })
+    s = stepTrip(options, s, { type: 'encounter', what: 'start' }).state
+    const next = () => {
+      for (let i = 0; i < 20 && !encounterView(s)?.choosing; i++)
+        s = stepTrip(
+          options,
+          s,
+          s.travel.waiting
+            ? { type: 'resume', choice: s.travel.waiting.choices?.[0] }
+            : s.yours?.[0]?.choice
+              ? {
+                  type: 'chosen',
+                  id: s.yours[0].id,
+                  choice: s.yours[0].choice.options[0]!.key,
+                }
+              : { type: 'encounter', what: 'next' },
+        ).state
+    }
+    next()
+    const sizer = s.acting!
+    s = stepTrip(options, s, { type: 'action', id: 'size-up', with: { foe: 'bandit' } }).state
+    const extra: Record<string, boolean> = {}
+    for (let i = 0; i < 6 && Object.keys(extra).length < 2; i++) {
+      next()
+      const who = s.acting!
+      const struck = stepTrip(options, s, { type: 'action', id: 'strike', with: { foe: 'bandit' } })
+      extra[who] = struck.entries.some((e) => JSON.stringify(e).includes('known-weakness'))
+      s = struck.state
+    }
+    expect(Object.keys(extra)).toHaveLength(2)
+    for (const [who, more] of Object.entries(extra)) expect(more, who).toBe(who === sizer)
+    s = stepTrip(options, s, { type: 'encounter', what: 'end' }).state
+    expect(fightersHere(s)[0]!.character.conditions['sized-up']).toBeUndefined()
+
+    // At 1 health, no longer enraged: it begs as its turn begins. Spared, it's gone.
+    s = apply(s, { 'present.all.values.health': '=20', 'present.all.values.morale': '=12' })
+    s = apply(s, { 'present.all.conditions.enraged': false })
+    s = stepTrip(options, s, { type: 'encounter', what: 'start' }).state
+    for (let i = 0; i < 10 && s.travel.waiting?.ask !== 'answer'; i++)
+      s = encounterView(s)?.choosing
+        ? stepTrip(options, s, { type: 'action', id: 'strike', with: { foe: 'bandit' } }).state
+        : stepTrip(options, apply(s, { 'present.all.values.health': '=1' }), {
+            type: 'encounter',
+            what: 'next',
+          }).state
+    expect(s.travel.waiting?.ask).toBe('answer')
+    s = stepTrip(options, s, { type: 'resume', choice: 'spare' }).state
+    expect(fightersHere(s)).toEqual([])
+    expect(s.encounter).toBeUndefined()
+  })
+
   it('the Grey Marches: a fight started by hand with those here, shown in turns, and called off', () => {
     const { session } = startTrip({
       system: marches,
@@ -2162,7 +2233,13 @@ describe('a turn of a fight and what it sets off', () => {
     )
     s = applyResult(
       s,
-      { effects: { 'characters.bandit.values.health': '=1' } },
+      // (Refused already: at 1 health it would beg for mercy.)
+      {
+        effects: {
+          'characters.bandit.values.health': '=1',
+          'characters.bandit.conditions.refused': true,
+        },
+      },
       {},
       partyOf(marches),
     )

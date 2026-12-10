@@ -257,7 +257,8 @@ actions:
     do:
       - { time: 120 }
       # A condition of the party's own sheet, cleared.
-      - { effects: { party.stats.fatigue: -1, party.conditions.shaken: false } }
+      # (Resting is what ends _Shaken_: its `until`, sheet.yaml.)
+      - { effects: { party.stats.fatigue: -1 } }
   # The system's own action: foraging takes three hours and halves the rest of the day's
   # march, once a day; its check (below, at: actions.forage.done) is rolled where the party
   # stands, once the three hours are done.
@@ -596,7 +597,6 @@ actions:
           party.stats.fatigue: -2
           party.stats.morale: 1
           party.members.values.health: 1
-          party.conditions.shaken: false
           party.members.conditions.saddle-sore: false
   # At an inn's bar, standing by it (a cell's own value, `place.at.bar`: the Wet Ferret's
   # counter, two cells of its common room, not the whole inn): half an hour and a round for
@@ -932,6 +932,44 @@ actions:
       - { time: 2 }
       - { roll: table.wide-blow, each: params.foe }
       - { effects: { acting.conditions.rattled: 2 } }
+  # A mark of one's own on a foe (bestiary.yaml's _Sized up_): only its giver's blows gain by
+  # it, until the fight's over.
+  size-up:
+    group: groups.fight
+    name: Size one up
+    description: 'In a fight, on a companion’s turn, which they keep (a free action): they watch a foe for where to hit it; their own blows (Strike one down) do it 1 more harm until the fight is over.'
+    when: { encounter.round: { gte: 1 } }
+    needs: { acting: { exists: true } }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} sizes up {{characters[params.foe].name}}'
+    params:
+      foe:
+        name: Whom do you size up?
+        from: present.fighters.ids
+        where: { not: { 'characters[candidate].by.sized-up': '{{acting.id}}' } }
+    do:
+      - { ask: params.foe }
+      - { effects: { 'characters[params.foe].conditions.sized-up': true } }
+  # Something asked of the player as a foe's turn begins: spared, the outlaw goes; refused,
+  # its turn goes on as any other's.
+  mercy:
+    group: groups.fight
+    name: Mercy
+    description: 'As the turn of an outlaw at 1 health begins, in a fight: it asks for mercy, once. Spared, it throws down its arms and goes; refused, it fights on.'
+    on: encounter.turn
+    when: { encounter.side: foes, acting.tags: outlaw, acting.values.health: 1 }
+    unless: { acting.conditions: [refused, routed, enraged] }
+    params:
+      answer:
+        name: Do you spare it?
+        choices:
+          - { id: spare, name: Let it go }
+          - { id: refuse, name: No mercy }
+    do:
+      - { id: begs, say: '{{acting.name}} begs for mercy.' }
+      - { ask: params.answer }
+      - { when: { params.answer: spare }, effects: { acting.conditions.spared: true } }
+      - { when: { params.answer: refuse }, effects: { acting.conditions.refused: true } }
   # Free actions (system.yaml's `encounter.free`): the turn is still the companion's, one a
   # round, two from rank 2 on. Both wear the Company down.
   shout-down:

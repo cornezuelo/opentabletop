@@ -44,6 +44,7 @@ import {
 import {
   applyCharacter,
   choiceEntries,
+  endsAt,
   entryFacts,
   ITEM_KEYS,
   lookupItems,
@@ -1790,6 +1791,15 @@ function useItem(
   return { ...out, entries: [said, ...out.entries] }
 }
 
+/** The moments that end a condition of one of the system's sheets (`until`). */
+const endingMoments = (system: TravelSystem): string[] => [
+  ...new Set(
+    [system.sheet?.def, system.partySheet?.def, ...Object.values(system.templateSheets ?? {})]
+      .flatMap((sheet) => Object.values(sheet?.conditions ?? {}))
+      .flatMap(endsAt),
+  ),
+]
+
 /**
  * One travel action played (`stepTrip`'s, past what it answers itself), with the totals the
  * player gave for the dice of its own steps so far (`given`): with **I roll everything**, the
@@ -1835,6 +1845,8 @@ function playStep(
       stats: system.bindings?.stats,
       // The party's values and items, so an action's later steps see what earlier ones did.
       kept: keptNumbers(session, partyOf(system)),
+      // What ends its characters' conditions (`until`).
+      moments: endingMoments(system),
       listChoices: catalogueChoices(system),
       ...(stepDice && { stepDice }),
     }),

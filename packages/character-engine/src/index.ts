@@ -211,6 +211,16 @@ const condition = z
      */
     lasts: z.enum(['rounds', 'turns', 'places', 'minutes']).optional(),
     /**
+     * The moments that end it as they come (`until: encounter.end`, `actions.camp.done`,
+     * `time.day-end`, or a list): gone by itself, whatever is left of it.
+     */
+    until: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional(),
+    /**
+     * Keeps who gave it: each one acting as an effect gave it, read as `by.<id>` (a list of
+     * ids), for a mark that helps only whoever left it.
+     */
+    givers: z.boolean().optional(),
+    /**
      * What it adds to the character's values while it has it (`adds: { dodge: -10 }`): read
      * so by tables, conditions and the card, within each value's bounds; the value itself
      * (what effects change) stays as it was, and is itself again once the condition goes.
@@ -513,6 +523,9 @@ export function parseSheet(raw: unknown): { sheet?: Sheet; errors: string[] } {
     if (c.when !== undefined) errors.push(...validateCondition(c.when, `conditions.${id}.when`))
     if (c.when !== undefined && c.lasts !== undefined)
       errors.push(`conditions.${id}.lasts: one that holds by itself (when) isn't given for a while`)
+    for (const key of ['until', 'givers'] as const)
+      if (c.when !== undefined && c[key] !== undefined)
+        errors.push(`conditions.${id}.${key}: one that holds by itself (when) isn't given`)
     for (const value of Object.keys(c.adds ?? {}))
       if (!(value in sheet.values))
         errors.push(`conditions.${id}.adds.${value}: no value "${value}" in this sheet`)
@@ -910,7 +923,7 @@ export interface CharacterState {
    * The conditions the character has, each with when it began (game time), if known, and
    * how many rounds or turns are left of one given for a while (`lasts`).
    */
-  conditions: Record<string, { since?: number; left?: number }>
+  conditions: Record<string, { since?: number; left?: number; by?: string[] }>
   tags: string[]
   relations: Relation[]
   /** What it has (absent: nothing), in the order shown. */
@@ -1217,17 +1230,24 @@ export function applyCharacter(
         if (scope === 'conditions') {
           if (!sheet.conditions[id])
             events.push({ type: 'UNKNOWN_CONDITION', character: who, condition: id })
+          const had = state.conditions[id]
+          /** Who gives it, kept with those who did before (`givers`). */
+          const giver =
+            sheet.conditions[id]?.givers &&
+            (options.context?.acting as { id?: unknown } | undefined)?.id
+          const by =
+            typeof giver === 'string' ? { by: [...new Set([...(had?.by ?? []), giver])] } : {}
           // One that lasts a while, given a number of rounds or turns: added to what's left.
           const lasting = sheet.conditions[id]?.lasts !== undefined && typeof written !== 'boolean'
           const n = lasting ? resolveChange(written, seen, options.roller) : undefined
           if (n !== undefined && written !== 'true' && written !== 'false') {
-            const had = state.conditions[id]
             const left =
               typeof n === 'string' ? Number(n.slice(1)) : (had ? (had.left ?? 0) : 0) + n
             if (left > 0) {
               if (!had) events.push({ type: 'CONDITION_SET', character: who, condition: id })
               state.conditions[id] = {
                 ...(had ?? (action.time !== undefined ? { since: action.time } : {})),
+                ...by,
                 left,
               }
             } else if (had) {
@@ -1237,10 +1257,14 @@ export function applyCharacter(
             continue
           }
           const on = written === true || written === 'true' || written === 1
-          if (on && !state.conditions[id]) {
-            state.conditions[id] = action.time !== undefined ? { since: action.time } : {}
+          if (on && had && by.by) state.conditions[id] = { ...had, ...by }
+          else if (on && !had) {
+            state.conditions[id] = {
+              ...(action.time !== undefined && { since: action.time }),
+              ...by,
+            }
             events.push({ type: 'CONDITION_SET', character: who, condition: id })
-          } else if (!on && state.conditions[id]) {
+          } else if (!on && had) {
             delete state.conditions[id]
             events.push({ type: 'CONDITION_CLEARED', character: who, condition: id })
           }
@@ -1439,8 +1463,15 @@ function settle(
   }
 }
 
-/** What conditions given for a while are counted down by (`lasts`), or a fight over (`end`). */
-export type LapseUnit = 'rounds' | 'turns' | 'places' | 'minutes' | 'end'
+/**
+ * What conditions given for a while are counted down by (`lasts`), a fight over (`end`), or a
+ * moment that came (`until:actions.camp.done`), which ends those lasting until it.
+ */
+export type LapseUnit = 'rounds' | 'turns' | 'places' | 'minutes' | 'end' | `until:${string}`
+
+/** The moments that end a condition (its `until`), as a list. */
+export const endsAt = (c: { until?: string | string[] } | undefined): string[] =>
+  c?.until === undefined ? [] : typeof c.until === 'string' ? [c.until] : c.until
 
 /**
  * Conditions given for a while (`lasts`) counted down (a new round begins: `rounds`; the
@@ -1457,6 +1488,13 @@ export function lapseConditions(
   const events: CharacterEvent[] = []
   let state = input
   for (const [id, c] of Object.entries(input.conditions)) {
+    if (unit.startsWith('until:')) {
+      if (!endsAt(sheet.conditions[id]).includes(unit.slice('until:'.length))) continue
+      if (state === input) state = structuredClone(input)
+      delete state.conditions[id]
+      events.push({ type: 'CONDITION_CLEARED', character: input.id, condition: id })
+      continue
+    }
     const lasts = sheet.conditions[id]?.lasts
     if (lasts === undefined || c.left === undefined) continue
     // A fight over ends what lasts its rounds and turns, not places nor the trip's time.
@@ -1639,6 +1677,10 @@ export function characterFacts(state: CharacterState, sheet?: Sheet): Record<str
       Object.entries(state.conditions).flatMap(([id, c]) =>
         c.left !== undefined ? [[id, c.left]] : [],
       ),
+    ),
+    // Who gave those that keep it (`by.marked: [kael]`).
+    by: Object.fromEntries(
+      Object.entries(state.conditions).flatMap(([id, c]) => (c.by ? [[id, [...c.by]]] : [])),
     ),
     tags: [...state.tags],
     relations: byKind,

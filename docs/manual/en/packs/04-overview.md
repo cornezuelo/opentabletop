@@ -30,6 +30,7 @@ Its **Name** and **Description**, as every app shows them (in the interface's la
 - **Minutes a round takes**: so lights burn down and clocks move during a fight; empty, no time passes.
 - **What a member does on its turn**: the system's actions ticked, the only ones open in a fight; taking one ends the turn, unless **Free action** is ticked beside it: that one leaves the turn to whoever takes it (a shout, then a blow). **Free actions a round, at most** says how many each may take, all of them together (`1`, or a value: `{{1 + max(acting.values.quickness, 0)}}`); empty, any number. A target is a parameter whose choices are those present (`from: present.ids`), in [Rules](05-rules.md).
 - **Ends when**: a condition read after every turn (`present.fighters.count: 0`, no foe left; a thing that doesn't fight, a chest, isn't counted); empty, only an action's `encounter: end` or the player end it.
+- **Anyone goes for**: whom a turn may go for, a condition read for each one as `candidate` (`not: { characters[candidate].conditions: hidden }`); one it doesn't hold for is passed over. Empty: anyone.
 - **A turn is lost when**: a condition read as each turn begins, acting as whoever's turn it is (`acting.conditions: stunned`); while it holds, that turn passes by itself, its moment still said. Empty: no turn is lost.
 
 ## Packs it brings

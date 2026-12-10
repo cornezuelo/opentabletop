@@ -74,7 +74,13 @@ describe('a fight on the stage', () => {
       next = s.applyResult(next, { effects: { 'present.bandit': 1 } }, {}, rules)
       next = s.applyResult(
         next,
-        { effects: { 'characters.bandit.values.health': '=1' } },
+        // (Refused mercy already: it would beg for it.)
+        {
+          effects: {
+            'characters.bandit.values.health': '=1',
+            'characters.bandit.conditions.refused': true,
+          },
+        },
         {},
         rules,
       )

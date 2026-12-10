@@ -30,6 +30,7 @@ Su **Nombre** y su **Descripción**, como los muestran todas las aplicaciones (e
 - **Minutos que dura una ronda**: para que las luces se gasten y los relojes avancen durante un combate; vacío, no pasa el tiempo.
 - **Qué hace un miembro en su turno**: las acciones del sistema marcadas, las únicas abiertas en un combate; hacer una termina el turno, salvo que tenga marcada al lado **Acción libre**: esa deja el turno a quien la hace (un grito, y luego un golpe). **Acciones libres por ronda, como mucho** dice cuántas puede hacer cada uno, todas juntas (`1`, o un valor: `{{1 + max(acting.values.quickness, 0)}}`); vacío, las que quiera. Un objetivo es un parámetro cuyas opciones son los presentes (`from: present.ids`), en [Reglas](05-rules.md).
 - **Acaba cuando**: una condición que se lee después de cada turno (`present.fighters.count: 0`, no queda ningún enemigo; una cosa que no lucha, un cofre, no cuenta); vacía, solo lo acaban el `encounter: end` de una acción o el jugador.
+- **Se puede ir a por**: a por quién puede ir un turno, una condición leída para cada uno como `candidate` (`not: { characters[candidate].conditions: hidden }`); a quien no la cumple se le pasa por alto. Vacío: cualquiera.
 - **Se pierde un turno cuando**: una condición que se lee al empezar cada turno, actuando como aquel de quien es el turno (`acting.conditions: stunned`); mientras se cumple, ese turno pasa solo, y su momento llega igualmente. Vacía: no se pierde ningún turno.
 
 ## Packs que trae

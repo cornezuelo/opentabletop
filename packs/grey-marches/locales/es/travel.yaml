@@ -249,6 +249,25 @@ travel-rules/default:
         foe:
           name: ¿A quiénes golpeáis?
           description: 'Tantos como tu rango y uno más: pulsa cada uno, y sigue.'
+    size-up:
+      name: Calar a uno
+      told: '{{acting.name}} le toma la medida a {{characters[params.foe].name}}'
+      description: 'En un combate, en el turno de un compañero, que no lo gasta (una acción libre): estudia a un enemigo para saber dónde darle; sus propios golpes (Golpear a uno) le hacen 1 más de daño hasta que acabe el combate.'
+      params:
+        foe:
+          name: ¿A quién caláis?
+    mercy:
+      name: Clemencia
+      description: 'Al empezar el turno de un forajido con 1 de salud, en un combate: pide clemencia, una vez. Si lo dejáis ir, suelta las armas y se va; si no, sigue luchando.'
+      params:
+        answer:
+          name: ¿Le perdonáis la vida?
+          choices:
+            spare: Dejarlo ir
+            refuse: Sin cuartel
+      do:
+        begs:
+          say: '{{acting.name}} pide clemencia.'
     shout-down:
       name: Amedrentar a uno
       told: '{{acting.name}} le ruge a {{characters[params.foe].name}}'

@@ -44,6 +44,7 @@ const pack = (encounter: string) => [
 kind: sheet
 id: fighter
 values: { health: { default: 10, min: 0 }, speed: { default: 1 } }
+conditions: { hidden: {}, drowsy: { until: [actions.rest.done] } }
 ---
 kind: sheet
 id: band
@@ -56,6 +57,9 @@ conditions:
   down: { when: { self.values.health: { lte: 0 } }, leaves: true }
   dazed: { lasts: rounds }
   braced: { lasts: turns }
+  hidden: {}
+  marked: { until: encounter.end, givers: true }
+  drowsy: { until: [actions.rest.done] }
 ---
 kind: bestiary
 id: foes
@@ -131,6 +135,14 @@ actions:
     params: { foe: { from: present.ids } }
     do: [{ effects: { 'characters[params.foe].values.health': -4 } }]
   flee: { do: [{ effects: { encounter: end } }] }
+  mark:
+    params: { foe: { from: present.ids } }
+    do: [{ effects: { 'characters[params.foe].conditions.marked': true } }]
+  yield:
+    on: encounter.turn
+    when: { encounter.side: foes, acting.conditions: braced }
+    params: { answer: { choices: ['yes', 'no'] } }
+    do: [{ ask: params.answer }]
   # Whom it strikes asked as it goes, unless it came with it (a foe's card clicked).
   smite:
     params: { foe: { from: present.ids } }
@@ -324,6 +336,73 @@ describe('an encounter: a fight in turns', () => {
         `"actions.flee" isn't one of the fight's actions (encounter.actions)`,
       ]),
     )
+  })
+
+  it('nobody goes for one the rules rule out (aimWhere); with nobody left, the turn aims at no one', () => {
+    const { options, session } = begin(
+      '{ order: { by: side, first: foes }, actions: [actions.strike], aim: party.members.random, aimWhere: { not: { "characters[candidate].conditions": hidden } } }',
+    )
+    const hide = (s: SessionState, who: string) =>
+      applyResult(
+        s,
+        { effects: { [`characters.${who}.conditions.hidden`]: true } },
+        {},
+        partyOf(options.system),
+      )
+    const aims = (s: SessionState) =>
+      stepTrip(options, s, { type: 'action', id: 'ambush' })
+        .entries.filter((e) => e.code === 'ENCOUNTER_TURN' && e.data?.side === 'foes')
+        .map((e) => e.data?.target)
+    expect(aims(hide(session, 'kael'))).toEqual(['mira', 'mira'])
+    expect(aims(hide(hide(session, 'kael'), 'mira'))).toEqual([undefined, undefined])
+  })
+
+  it('a condition lasts until its moment, and keeps who gave it', () => {
+    const { options, session } = begin(
+      '{ order: { by: side }, actions: [actions.mark, actions.flee], ends: { present.count: 0 } }',
+    )
+    let s = applyResult(
+      session,
+      { effects: { 'characters.kael.conditions.drowsy': true } },
+      {},
+      partyOf(options.system),
+    )
+    s = stepTrip(options, s, { type: 'action', id: 'ambush' }).state
+    const mark = () =>
+      stepTrip(options, s, { type: 'action', id: 'mark', with: { foe: 'goblin' } }).state
+    const by = () =>
+      ((tripFacts(options, s).characters as Record<string, { by: unknown }>).goblin ?? {}).by
+    s = mark()
+    expect(by()).toEqual({ marked: ['kael'] })
+    s = mark()
+    // Mira's too: both keep theirs.
+    expect(by()).toEqual({ marked: ['kael', 'mira'] })
+    s = stepTrip(options, s, { type: 'action', id: 'flee' }).state
+    expect(s.present![0]!.character.conditions.marked).toBeUndefined()
+    // What lasts until a rest isn't a fight's to end.
+    expect(s.members![0]!.conditions.drowsy).toBeDefined()
+    s = stepTrip(options, s, { type: 'action', id: 'rest' }).state
+    expect(s.members![0]!.conditions.drowsy).toBeUndefined()
+  })
+
+  it("a question as a foe's turn begins doesn't cost it its turn", () => {
+    const { options, session } = begin(
+      '{ order: { by: side, first: foes }, actions: [actions.strike], foes: table.foe-turn }',
+    )
+    const s = applyResult(
+      session,
+      { effects: { 'present.goblin': 1, 'present.all.conditions.braced': true } },
+      {},
+      partyOf(options.system),
+    )
+    let done = stepTrip(options, s, { type: 'encounter', what: 'start' })
+    expect(done.state.travel.waiting?.ask).toBe('answer')
+    expect(encounterView(done.state)!.fighters.find((f) => f.acting)?.id).toBe('goblin')
+    expect(done.entries.some((e) => e.code === 'ORACLE_RESULT')).toBe(false)
+    done = stepTrip(options, done.state, { type: 'resume', choice: 'no' })
+    // Its turn goes on: what its table says, then the party's.
+    expect(done.entries.filter((e) => e.code === 'ORACLE_RESULT')).toHaveLength(1)
+    expect(codes(done.entries)).toEqual(['turn kael'])
   })
 
   it("an action's effect ends it; so can the player, and start one by hand", () => {

@@ -48,6 +48,8 @@ export const en = {
   blocks: 'While someone has it, the party can’t: {list}.',
   lasts:
     'Given for a while in a fight: {unit} counted down as each begins, gone with the fight. What’s left is read as {key}.',
+  until: 'It ends by itself at: {list}.',
+  givers: 'It keeps who gave it, read as {key}.',
   lastsUnit: { rounds: 'rounds', turns: 'its own turns' },
   lastsPlaces:
     'Given for a number of places: counted down as the party enters each, gone at none, fight or not. What’s left is read as {key}.',

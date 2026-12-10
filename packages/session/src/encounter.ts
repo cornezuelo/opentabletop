@@ -52,6 +52,12 @@ export interface EncounterRules {
    */
   aim?: string
   /**
+   * Whom a turn may aim at (a foe's or an ally's), read for each one as `candidate` (as a
+   * parameter's `where`): one it doesn't hold for (unseen, fallen) is never gone for. With
+   * nobody left, the turn aims at no one. Absent: anyone.
+   */
+  aimWhere?: Condition
+  /**
    * What one of the party's allies does on its turn when its template says nothing
    * (`table.ally-turn`): rolled acting as that ally, as a foe's is.
    */
@@ -88,13 +94,14 @@ export interface EncounterRules {
 /**
  * Where an encounter is: `start` (asked for, not begun), `begun` (its start's actions done,
  * the order to read), `round` (a round to begin), `turn` (a turn to begin), `acting` (a
- * member's turn: the player chooses what to do), `acted` (the turn is done; a roll of it may
+ * member's turn: the player chooses what to do), `playing` (a foe's or an ally's turn begun,
+ * what it does still to come: something of its moment may wait for the player first), `acted` (the turn is done; a roll of it may
  * still wait for the player, as the trip's checks do), `shown` (a turn done,
  * waiting for **Next** before a foe's, so each is read), `onward` (done and
  * read: on to the next), `end` (to end).
  */
 export type EncounterStage =
-  'start' | 'begun' | 'round' | 'turn' | 'acting' | 'acted' | 'shown' | 'onward' | 'end'
+  'start' | 'begun' | 'round' | 'turn' | 'acting' | 'playing' | 'acted' | 'shown' | 'onward' | 'end'
 
 /** An encounter going on in a trip (play state, saved with it). */
 export interface Encounter {
@@ -129,6 +136,7 @@ const KEYS = new Set([
   'free',
   'foes',
   'aim',
+  'aimWhere',
   'allies',
   'alliesAim',
   'turns',
@@ -233,6 +241,8 @@ export function parseEncounter(
     errors.push(
       'encounter.aim: expected whom a foe aims at (party.members.random, party.members.lowest.values.health, party.fighters.spread)',
     )
+  if (raw.aimWhere !== undefined)
+    errors.push(...validateCondition(raw.aimWhere, 'encounter.aimWhere'))
   if (raw.allies !== undefined && (typeof raw.allies !== 'string' || !raw.allies))
     errors.push('encounter.allies: expected what an ally does on its turn (table.ally-turn)')
   if (
@@ -260,6 +270,7 @@ export function parseEncounter(
       ...(free && { free }),
       ...(typeof raw.foes === 'string' && raw.foes && { foes: raw.foes }),
       ...(typeof raw.aim === 'string' && { aim: raw.aim }),
+      ...(raw.aimWhere !== undefined && { aimWhere: raw.aimWhere as Condition }),
       ...(typeof raw.allies === 'string' && raw.allies && { allies: raw.allies }),
       ...(typeof raw.alliesAim === 'string' && { alliesAim: raw.alliesAim }),
       ...((typeof raw.turns === 'string' || typeof raw.turns === 'number') && {
@@ -381,7 +392,7 @@ export function encounterView(s: SessionState):
   // A turn taken whose action waits for the player (whom to strike) is still going on.
   const busy = e.stage === 'acted' && waits(s)
   const shown = e.stage === 'shown'
-  const now = e.stage === 'acting' || e.stage === 'turn' || busy
+  const now = e.stage === 'acting' || e.stage === 'playing' || e.stage === 'turn' || busy
   return {
     round: e.round,
     // A free action that waits for the player (whom on) comes before the turn goes on.
@@ -480,6 +491,15 @@ function withTurns(
     return Array.from({ length: Number.isFinite(n) ? Math.max(1, Math.floor(n)) : 1 }, () => id)
   })
 }
+
+/** Whether one may be aimed at now (the rules' `aimWhere`, read of it as `candidate`). */
+const mayAimAt =
+  (rules: EncounterRules, s: SessionState, context: Record<string, unknown>) =>
+  (id: string): boolean =>
+    !rules.aimWhere ||
+    matches(rules.aimWhere, qualify({ ...context, candidate: id }), {
+      roller: momentRolls(s.travel, s.travel.location, `encounter.aimWhere|${s.nextEntry}|${id}`),
+    })
 
 /** Whether the trip waits for the player before an encounter can go on. */
 const waits = (s: SessionState): boolean =>
@@ -604,6 +624,7 @@ export function driveEncounter(
               momentRolls(state.travel, state.travel.location, `encounter.aim|${state.nextEntry}`),
               id,
               e.order,
+              mayAimAt(rules, state, context(state)),
             )
           : undefined
         edit((e) => {
@@ -621,7 +642,9 @@ export function driveEncounter(
             ),
           })
         // The party's turns wait for the player; the foes' and its allies' go by themselves.
-        edit((e) => (e.stage = side === 'party' && !ally && !skipped ? 'acting' : 'acted'))
+        edit(
+          (e) => (e.stage = skipped ? 'acted' : side === 'party' && !ally ? 'acting' : 'playing'),
+        )
         line('ENCOUNTER_TURN', {
           id,
           name: participantName(state, id),
@@ -636,13 +659,16 @@ export function driveEncounter(
         state = lapsed.state
         entries.push(...lapsed.entries)
         say({ type: 'moment', at: 'encounter.turn' })
-        // A foe (or an ally) still standing does what its table says, acting as itself (its
-        // roll may be the player's, waiting as a check does: the trip's Rolls).
-        const table =
-          (side === 'foes' || ally) && !skipped && stillHere(state, id)
-            ? foeTable(state, id)
-            : undefined
-        if (table && !waits(state)) say({ type: 'roll', resolve: table })
+        break
+      }
+      case 'playing': {
+        // A foe (or an ally) still standing does what its table says, acting as itself, once
+        // what its turn began with asks nothing more (its roll may be the player's, waiting
+        // as a check does: the trip's Rolls).
+        const id = e.order[e.turn]
+        edit((e) => (e.stage = 'acted'))
+        const table = id !== undefined && stillHere(state, id) ? foeTable(state, id) : undefined
+        if (table) say({ type: 'roll', resolve: table })
         break
       }
       case 'acting':

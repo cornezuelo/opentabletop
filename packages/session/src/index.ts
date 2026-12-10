@@ -1399,6 +1399,14 @@ export function createSession(options: {
             presentLines(s, entries, followed, event.time)
             followed = []
           }
+          // What lasts until this moment is over as it comes.
+          if (event.type === 'MOMENT_REACHED') {
+            const gone = lapseStates(s, party, `until:${event.at}`)
+            if (gone.length) {
+              told(s, entries, gone, event.time)
+              settle()
+            }
+          }
           if (event.type === 'PLACE_ENTERED') {
             // What lasts a number of places counts one down as each is entered.
             const gone = lapseStates(s, party, 'places')

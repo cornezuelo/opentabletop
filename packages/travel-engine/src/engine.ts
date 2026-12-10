@@ -981,6 +981,11 @@ export function createTravelEngine(options: {
    */
   kept?: Record<string, Bounds & { read?: string }>
   /**
+   * Moments the host hears besides those the rules name (what ends a character's condition):
+   * reaching one is told (`MOMENT_REACHED`).
+   */
+  moments?: readonly string[]
+  /**
    * The choices a parameter lists that the host knows and the engine doesn't (`from:
    * items.<catalogue>`: a catalogue's entries, each read as `item.*` against `where`, and
    * those whose own requirements don't hold for the one acting left out). Undefined: not
@@ -1044,6 +1049,7 @@ export function createTravelEngine(options: {
   const named = new Set([
     ...triggered.keys(),
     ...((rules.checks ?? []) as CheckRule[]).flatMap((c) => momentsOf(c.at)),
+    ...(options.moments ?? []),
   ])
   /** A declared value holds while it's set to anything but false. */
   const holds = (v: unknown) => v !== undefined && v !== null && v !== false
@@ -1731,6 +1737,7 @@ export function createTravelEngine(options: {
     ...new Set([
       ...((rules.checks ?? []) as CheckRule[]).flatMap((c) => momentsOf(c.at)),
       ...Object.values(actions.all).flatMap((a) => momentsOf(a.on)),
+      ...(options.moments ?? []),
     ]),
   ].filter((at) => isClock(at) || findPartRef(divisions, at))
   /** When a named moment comes next after `time`: a part's start or a clock. */

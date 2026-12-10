@@ -6,6 +6,7 @@
     lookupItems,
     holdsByItself,
     isMadeOf,
+    endsAt,
     readsWorld,
     type Catalogue,
     type ItemState,
@@ -215,6 +216,13 @@
           : def.lasts === 'minutes'
             ? t('lastsMinutes', { key: `\`${where}.left.${id}\`` })
             : t('lasts', { unit: t(`lastsUnit.${def.lasts}`), key: `\`${where}.left.${id}\`` })),
+      endsAt(def).length &&
+        t('until', {
+          list: endsAt(def)
+            .map((m) => `\`${m}\``)
+            .join(', '),
+        }),
+      def.givers && t('givers', { key: `\`${where}.by.${id}\`` }),
       t('readAs', { keys: `\`${where}.conditions: ${id}\`` }),
     ]
       .filter(Boolean)

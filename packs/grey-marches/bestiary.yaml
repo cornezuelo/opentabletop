@@ -11,7 +11,7 @@ name: Foe
 description: |-
   What the Company meets on the road and has to deal with: beasts, outlaws, the Hunt.
 
-  **Shows:** a sheet for creatures and NPC types, lighter than a companion's, its main value its health (`main: health`, a bar on a fight's cards), which starts at a maximum each template rolls (`default: '{{self.values.toughness}}'`, a default read from a value before it); conditions that take a copy off those present by themselves (`leaves: true`): one that holds by itself (_Down_, at health 0) and ones set by effects (_Routed_, _Bought off_); one an escape gives, read by a template's `follows` (_Gorging_); one every foe starts with (_Hostile_, its templates' `conditions:`), taken off and given back by effects; items, so a template may carry some.
+  **Shows:** a sheet for creatures and NPC types, lighter than a companion's, its main value its health (`main: health`, a bar on a fight's cards), which starts at a maximum each template rolls (`default: '{{self.values.toughness}}'`, a default read from a value before it); conditions that take a copy off those present by themselves (`leaves: true`): one that holds by itself (_Down_, at health 0) and ones set by effects (_Routed_, _Bought off_); one an escape gives, read by a template's `follows` (_Gorging_); one every foe starts with (_Hostile_, its templates' `conditions:`), taken off and given back by effects; ones that last until a moment (_Sized up_, _Refused mercy_, `until: encounter.end`), the first keeping who gave it (`givers: true`); items, so a template may carry some.
 main: health
 values:
   # Rolled for each copy by its template (`toughness: '{{1d4+1}}'`); health starts there.
@@ -53,6 +53,24 @@ conditions:
     description: Paid to go; gone from those present.
     leaves: true
     told: { gains: '{{name}} takes the food and goes' }
+  # Given by Size one up (travel.yaml): until the fight's over (`until:`, the moment that ends
+  # it), and who gave it kept (`givers:`, read as `by.sized-up`): only their blows gain by it.
+  sized-up:
+    name: Sized up
+    description: A companion has found where to hit it; their blows do 1 more harm until the fight is over.
+    until: encounter.end
+    givers: true
+  # An outlaw on its last legs asks for mercy (travel.yaml's _Mercy_): spared, it goes;
+  # refused, it doesn't ask again this fight.
+  spared:
+    name: Spared
+    description: Let go; gone from those present.
+    leaves: true
+    told: { gains: '{{name}} throws down its arms and goes' }
+  refused:
+    name: Refused mercy
+    description: Asked for mercy and found none; it fights on.
+    until: encounter.end
   # Given by Throw them meat (travel.yaml), the cost of getting away from wolves: it stays to
   # eat, and no longer follows the Company (its template's `follows`).
   fed:
@@ -427,7 +445,24 @@ fields:
       roll-modes.disadvantage: { any: [{ time.tags: dark }, { acting.conditions: rattled }] }
   kind: { table: table.blow-kind }
   lands: { table: table.blow-lands }
+  # From whoever sized that foe up (`by.sized-up`: who gave the condition), 1 more.
+  knows:
+    table: table.known-weakness
+    when: { 'characters[params.foe].by.sized-up': '{{acting.id}}' }
 template: '{{lands}}'
+---
+kind: table
+id: known-weakness
+tags: [encounters]
+name: Where to hit it
+description: |-
+  The 1 harm more a companion's blow does to a foe they sized up.
+
+  **Shows:** a mark that only helps whoever left it: the foe's condition keeps who gave it (`givers: true`), read as a list (`'characters[params.foe].by.sized-up': '{{acting.id}}'`) by the roll that uses it.
+entries:
+  - id: known
+    result: '1 more, where it hurts'
+    effects: { 'characters[params.foe].values.health': -1 }
 ---
 kind: table
 id: blow-lands

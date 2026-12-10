@@ -569,6 +569,12 @@ export const es: Messages<typeof en> = {
     adds: 'Suma',
     addsHelp:
       'Lo que suma a los valores del personaje mientras dura: las tablas, las condiciones y la tarjeta leen el valor con ello; el valor en sí (el que cambian los efectos) se queda como estaba, y se lee como antes cuando la condición se va. Dentro de los límites del valor.\n• `dodge` — `-10`: esquiva peor mientras dura\n• `armor` — `1`: un punto más de armadura\nCon **Dura** en **places**, el efecto de una poción durante unas salas; con **Se cumple mientras**, un penalizador mientras está herido.',
+    until: 'Hasta',
+    untilHelp:
+      'Los momentos que lo acaban al llegar, quede lo que quede de él: no hace falta que nada más lo quite.\n• `encounter.end` — hasta que acabe el combate\n• `actions.camp.done` — hasta que el grupo haya acampado (cualquier acción del sistema, una vez hecha)\n• `time.day-end` — hasta que acabe el día\nVarios: el primero que llegue. Vacío: hasta que algo lo quite, o se agote lo que dura.',
+    givers: 'Guarda quién lo dio',
+    giversHelp:
+      "Recuerda quién actuaba cuando un efecto lo dio, para una marca que solo ayuda a quien la puso: se lee como `by.<id>`, una lista.\n• `'characters[params.foe].by.marked': '{{acting.id}}'` — quien actúa marcó a ese enemigo",
     lastsHelp:
       "Un estado que se da **por un tiempo**: el número de un efecto lo da durante tantos, que se descuentan al empezar cada uno (una ronda, su propio turno) o al entrar en él (un lugar), o según pasa el tiempo del viaje (minutos), y se va cuando no queda ninguno; los de rondas y turnos, también cuando acaba el combate:\n• **rounds** (rondas) — `acting.conditions.dazed: 2`: dos rondas\n• **turns** (turnos) — `characters[target].conditions.braced: 1`: hasta su próximo turno\n• **places** (lugares) — `party.conditions.hidden: 3`: hasta entrar en el tercer lugar desde aquí, haya combate o no\n• **minutes** (minutos) — `acting.conditions.steadied: 60`: durante una hora del viaje (marchando, descansando, esperando), haya combate o no; `'{{60 * acting.values.level}}'`, una hora por nivel\n• `'{{1d4}}'` — una tirada de ellos; dado otra vez, se suman; `'=0'` lo acaba\n`true` sigue dándolo sin fin. Las condiciones leen lo que queda como `acting.left.dazed`. Vacío: dura hasta que se quite. No para uno que se cumple por sí solo.",
     relations: 'Tipos de relación',
@@ -874,6 +880,9 @@ export const es: Messages<typeof en> = {
     allies: 'El turno de un aliado',
     alliesHelp:
       "Lo que hace uno de los aliados del grupo en su turno (una plantilla con `side: party`: un sabueso, una criatura invocada): una tabla que se tira por él, actuando como él, para los aliados cuya plantilla no dice nada (el **En su turno** de una plantilla va primero). Sus turnos se juegan solos, como los de un enemigo. Vacío: el turno de un aliado es solo su momento.\n• `table.ally-turn`\n• `'characters[encounter.target].values.health': -2` — en ella, un golpe al enemigo al que apunta",
+    aimWhere: 'Se puede ir a por',
+    aimWhereHelp:
+      'A quién puede ir un turno (de un enemigo o de un aliado), leído para cada uno como `candidate`: a quien no la cumple se le pasa por alto, y si no queda nadie el turno no va a por ninguno. Vacío: cualquiera.\n• `not: { characters[candidate].conditions: hidden }` — nunca a quien está escondido',
     alliesAim: 'Un aliado apunta a',
     alliesAimHelp:
       'A quién apunta el turno de un aliado, elegido al empezar su turno, leído como `encounter.target` por lo que tira. Vacío: no se elige a nadie de antemano.\n• `present.fighters.spread` — el enemigo que ocupa su mismo puesto entre ellos (el primero del bando del grupo, el primer enemigo, y así)\n• `present.fighters.random` — uno de los enemigos, al azar\n• `present.fighters.lowest.values.health` — el enemigo más herido',

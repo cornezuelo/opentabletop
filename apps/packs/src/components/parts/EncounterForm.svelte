@@ -332,6 +332,19 @@
       />
     </div>
     <div class="ends">
+      <span class="label"
+        >{t('encounter.aimWhere')}<InfoTip markdown={t('encounter.aimWhereHelp')} /></span
+      >
+      <ConditionEditor
+        value={raw.aimWhere}
+        suggestions={hints}
+        locale={getLocale()}
+        {disabled}
+        label={t('encounter.aimWhere')}
+        onchange={(c) => set('aimWhere', c)}
+      />
+    </div>
+    <div class="ends">
       <span class="label">{t('encounter.skip')}<InfoTip markdown={t('encounter.skipHelp')} /></span>
       <ConditionEditor
         value={raw.skip}

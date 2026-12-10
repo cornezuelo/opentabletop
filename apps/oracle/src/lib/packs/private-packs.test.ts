@@ -3124,9 +3124,10 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       { 'characters.erthos.items.hexmancer-1': 1 },
       { aether: 30 },
     )
-    const drops = changesOf(sap.entries, /^characters\.amalgam\.values\.combat$/).map(
-      ([from, to]) => Number(from) - Number(to),
-    )
+    const drops = changesOf(sap.entries, /^characters\.amalgam\.values\.sapped$/)
+      .map(([from, to]) => Number(to) - Number(from))
+      // (Back to none as the fight ends.)
+      .filter((d) => d > 0)
     expect(drops.length).toBeGreaterThan(0)
     expect(drops.length).toBeLessThanOrEqual(4)
     expect(drops.every((d) => d === 5)).toBe(true)
@@ -3232,6 +3233,210 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       expect(changesOf(shroud.entries, /conditions\.demon-shroud$/)[0]?.[1]).toBeTruthy()
     }
     expect(burnt).toBeGreaterThan(0)
+  })
+
+  /** A table's own row, rolled by a creature acting on Erthos: what it set and did. */
+  function creatureActs(template: string, row: string, values: Record<string, number> = {}) {
+    for (let n = 0; n < 60; n++) {
+      const { session, apply, options, rules } = inRoom(`acts${n}`, {
+        health: 60,
+        toughness: 0,
+        dodge: 0,
+        ...values,
+      })
+      let s = apply(
+        { ...session, foesAtOnce: true, choosesForMe: true as const },
+        {
+          [`present.${template}`]: 1,
+          'present.all.values.mind': '=0',
+        },
+      )
+      s = stepTrip(options, s, { type: 'action', id: 'fight' }).state
+      // Erthos's first turn, passed; the creature's comes.
+      const done = stepTrip(options, s, { type: 'action', id: 'flee' })
+      const said = done.entries.find(
+        (e) => e.code === 'ORACLE_RESULT' && String(e.text).startsWith(row),
+      )
+      if (said) return { entries: done.entries, state: done.state, options, rules, apply }
+    }
+    throw new Error(`${template} never does ${row}`)
+  }
+
+  it(
+    'what creatures bring: Frightened, Blinded, Burning, Hindered and the rest are played',
+    { timeout: 120_000 },
+    () => {
+      for (const [template, row, left, values] of [
+        ['hollow-shambler', 'Tormented Wail', 'values.fear', { resolve: 0 }],
+        ['hive-larva', 'Luminescent', 'conditions.blinded', { endurance: 0 }],
+        ['pyreborn', 'Inferno Burst', 'conditions.burning', {}],
+        ['voidweaver', 'Cosmic Distortion', 'conditions.hindered', {}],
+        ['giant-spider', 'Web Snare', 'conditions.restrained', {}],
+        ['skeletal-horror', 'Haunting Wail', 'conditions.stunned', { resolve: 0 }],
+        ['stone-warden', 'Tremor Strike', 'conditions.prone', { acrobatics: 0 }],
+        ['umbra-fiend', 'Darkness Pulse', 'conditions.hindered', { endurance: 0 }],
+      ] as const) {
+        const { entries } = creatureActs(template, row, values)
+        const got = entries.filter(
+          (e) => e.code === 'CHANGED' && e.data?.path === `characters.erthos.${left}`,
+        )
+        expect(got.length, `${template}: ${row}`).toBeGreaterThan(0)
+      }
+    },
+  )
+
+  it('Frightened takes its amount off your attacks and fades 10 a turn; Blinded, only basic attacks', () => {
+    const { session, apply, options } = inRoom('afraid', { aether: 20, perception: 100 })
+    let s = apply(
+      { ...session, foesAtOnce: true, choosesForMe: true as const },
+      {
+        'present.amalgam': 1,
+        'present.all.values.combat': '=0',
+        'characters.erthos.items.longsword': 1,
+        'characters.erthos.items.flamecaster-1': 1,
+      },
+    )
+    s = stepTrip(options, s, { type: 'action', id: 'fight' }).state
+    s = apply(s, {
+      'characters.erthos.values.fear': '=20',
+      'characters.erthos.values.bladed': '=60',
+    })
+    s = apply(s, { 'characters.erthos.values.felt': '=1', 'present.all.values.health': '=300' })
+    const fear: (number | undefined)[] = [s.members![0]!.values.fear]
+    for (let i = 0; i < 4 && s.encounter; i++) {
+      s = stepTrip(options, s, {
+        type: 'action',
+        id: 'attack',
+        with: { foe: 'amalgam', weapon: 'longsword' },
+      }).state
+      fear.push(s.members?.[0]?.values.fear)
+    }
+    expect(fear.slice(0, 3)).toEqual([20, 10, 0])
+    // (A Fumble of Erthos's may have left him Dazed or Prone.)
+    const blind = apply(s, {
+      'characters.erthos.conditions.blinded': 2,
+      'characters.erthos.conditions.dazed': '=0',
+      'characters.erthos.conditions.prone': false,
+    })
+    const can = tripAvailability(options, { ...blind, acting: 'erthos' })
+    expect(can.attack).toBeUndefined()
+    expect(can['fire-bolt']).toBeDefined()
+  })
+
+  it('Putrefy Armor spreads where you choose, and the creature still takes its turn', () => {
+    const { session, apply, options } = inRoom('spread', { perception: 100, health: 90 })
+    let s = apply(
+      { ...session, foesAtOnce: true, choosesForMe: true as const },
+      {
+        'present.armor-construct': 1,
+        'characters.erthos.items.longsword': 1,
+      },
+    )
+    s = stepTrip(options, s, { type: 'action', id: 'fight' }).state
+    s = apply(s, {
+      'present.all.values.rot': '=1',
+      'present.all.values.armor-chest': '=0',
+      'present.all.values.armor-legs': '=1',
+    })
+    let done = stepTrip(options, s, {
+      type: 'action',
+      id: 'attack',
+      with: { foe: 'armor-construct', weapon: 'longsword' },
+    })
+    const waiting = done.state.travel.waiting
+    expect(waiting?.ask).toBe('spot')
+    expect(waiting!.choices).not.toContain('armor-chest')
+    done = stepTrip(options, done.state, { type: 'resume', choice: 'armor-legs' })
+    expect(done.state.present![0]!.character.conditions['armor-legs']).toBeDefined()
+    // Then its turn goes on: what its table says.
+    expect(done.entries.some((e) => e.code === 'ORACLE_RESULT')).toBe(true)
+  })
+
+  it('Exploit Weakness helps only whoever found it; unseen, the creatures go for another', () => {
+    const { registry, system } = kn()
+    const rules = partyOf(system)
+    const members = ['erthos', 'mira'].map((id) =>
+      newMember(rules, {
+        id,
+        name: id,
+        values: { bladed: 50, perception: 100, health: 90, toughness: 90 },
+      }),
+    )
+    const options = {
+      system,
+      world: {
+        km: () => 0.01,
+        place: () => ({ terrain: 'stone-floor', tags: ['room'] }),
+        neighbors: () => [],
+        distance: () => 0,
+        connections: () => [],
+      } as TravelWorld,
+      oracle: createOracleEngine({ registry, random: seeded('two') }),
+    }
+    const { session } = startTrip({ system, location: 'a', members, seed: 'two' })
+    let s = applyResult(
+      { ...session, foesAtOnce: true, choosesForMe: true as const },
+      {
+        effects: {
+          'present.amalgam': 1,
+          'party.members.items.longsword': 1,
+          'characters.erthos.items.wraith-4': 1,
+          'characters.erthos.conditions.unseen': true,
+        },
+      },
+      {},
+      rules,
+    )
+    s = stepTrip(options, s, { type: 'action', id: 'fight' }).state
+    expect(s.acting).toBe('erthos')
+    s = stepTrip(options, s, {
+      type: 'action',
+      id: 'exploit-weakness',
+      with: { foe: 'amalgam' },
+    }).state
+    const strike = (st: SessionState) =>
+      stepTrip(options, st, {
+        type: 'action',
+        id: 'attack',
+        with: { foe: 'amalgam', weapon: 'longsword' },
+      })
+    expect(s.acting).toBe('mira')
+    const hers = strike(s)
+    // The amalgam's turn: Erthos isn't seen, so it goes for Mira.
+    expect(
+      hers.entries
+        .filter((e) => e.code === 'ENCOUNTER_TURN' && e.data?.side === 'foes')
+        .map((e) => e.data?.target),
+    ).toEqual(['mira'])
+    const his = strike(hers.state)
+    const known = (e: typeof hers) => JSON.stringify(e.entries).includes('weakness-known')
+    expect(known(hers)).toBe(false)
+    if (his.entries.some((e) => JSON.stringify(e).includes('ker-nethalas/attack')))
+      expect(known(his)).toBe(true)
+  })
+
+  it('what lasts a fight ends with it, and a creature left behind is itself again; wounds that fester', () => {
+    const { session, apply, options } = inRoom('over', { health: 20, dodge: 80 })
+    let s = apply(session, {
+      'present.amalgam': 1,
+      'characters.erthos.conditions.bloodskin': true,
+      'characters.erthos.conditions.burning': true,
+      'characters.erthos.values.fear': 20,
+    })
+    s = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id: 'fight' }).state
+    s = apply(s, { 'present.all.conditions.enfeebled': true, 'present.all.values.sapped': '=15' })
+    s = stepTrip(options, s, { type: 'encounter', what: 'end' }).state
+    const pc = s.members![0]!
+    expect(pc.conditions.bloodskin).toBeUndefined()
+    expect(pc.values.fear).toBe(0)
+    // Burning doesn't go out by itself: out of a fight, it's put out at a cost.
+    expect(pc.conditions.burning).toBeDefined()
+    const creature = s.present![0]!.character
+    expect(creature.conditions.enfeebled).toBeUndefined()
+    expect(creature.values.sapped).toBe(0)
+    s = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id: 'douse' }).state
+    expect(s.members![0]!.conditions.burning).toBeUndefined()
+    expect(s.members![0]!.values.exhaustion).toBe(2)
   })
 
   /** A room to play locks, traps and potions in: Erthos alone, the trip on it. */

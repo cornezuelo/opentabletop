@@ -41,9 +41,12 @@ encounter:
   # Whom a foe's turn goes for, chosen as it begins: its table reads `encounter.target`. One
   # of the party or its allies (the hound, bestiary.yaml).
   aim: party.fighters.random
+  # Nobody goes for one who's down (sheet.yaml), each read as `candidate`.
+  aimWhere: { not: { 'characters[candidate].conditions': down } }
   # Whom an ally's turn goes for (the hound's bite): one of the foes.
   alliesAim: present.fighters.random
-  ends: { present.fighters.count: 0 }
+  # Over with no foe left, or with everyone in the party down.
+  ends: { any: [{ present.fighters.count: 0 }, { party.highest.values.health: { lte: 0 } }] }
   # A staggered foe (sheet.yaml, `lasts: rounds`) loses its turns while it lasts.
   skip: { acting.conditions: staggered }
 # What exploring may find (places.yaml): a place written on the map's hex.

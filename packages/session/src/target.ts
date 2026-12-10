@@ -37,6 +37,8 @@ export function chooseTarget(
    * (one set against a foe gone takes the next one standing). Absent: as they are here.
    */
   order?: string[],
+  /** Whether one may be aimed at (a fight's `aimWhere`); absent, anyone. */
+  may: (id: string) => boolean = () => true,
 ): string | undefined {
   const form = TARGET_FORM.exec(written)
   if (!form) return written
@@ -45,12 +47,13 @@ export function chooseTarget(
   const allies = s.travel ? alliesHere({ present: s.present, travel: s.travel }) : []
   const foes = s.travel ? fightersHere({ present: s.present, travel: s.travel }) : []
   const party = [...members, ...allies.map((p) => p.character)]
-  const among: CharacterState[] =
+  const among: CharacterState[] = (
     group === 'party.members'
       ? members
       : group === 'party.fighters'
         ? party
         : foes.map((p) => p.character)
+  ).filter((c) => may(c.id))
   if (!among.length) return undefined
   if (how === 'random') {
     const n = roll(`1d${among.length}`) ?? 1

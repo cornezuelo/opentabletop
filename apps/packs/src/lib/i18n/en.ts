@@ -557,6 +557,12 @@ export const en = {
     adds: 'Adds',
     addsHelp:
       "What it adds to the character's values while it holds: tables, conditions and the card read the value with it; the value itself (what effects change) stays as it was, and reads as before once the condition goes. Within the value's bounds.\n• `dodge` — `-10`: dodging worse while it lasts\n• `armor` — `1`: one more point of armour\nWith **Lasts** for **places**, a potion's effect for a few rooms; with **Holds while**, a penalty while hurt.",
+    until: 'Until',
+    untilHelp:
+      'The moments that end it as they come, whatever is left of it: nothing else needs to take it off.\n• `encounter.end` — until the fight is over\n• `actions.camp.done` — until the party has camped (any action of the system, once done)\n• `time.day-end` — until the day ends\nSeveral: whichever comes first. Empty: until something clears it, or what it lasts runs out.',
+    givers: 'Keeps who gave it',
+    giversHelp:
+      "Remembers whoever was acting as an effect gave it, for a mark that helps only those who left it: read as `by.<id>`, a list.\n• `'characters[params.foe].by.marked': '{{acting.id}}'` — the one acting marked that foe",
     lastsHelp:
       "A condition given **for a while**: an effect's number gives it for that many, counted down as each one begins (a round, its own turn) or is entered (a place), or as the trip's time passes (minutes), and it's gone when none is left; those of rounds and turns also when the fight ends:\n• **rounds** — `acting.conditions.dazed: 2`: two rounds\n• **turns** — `characters[target].conditions.braced: 1`: until its next turn\n• **places** — `party.conditions.hidden: 3`: until the third place from here is entered, fight or not\n• **minutes** — `acting.conditions.steadied: 60`: for an hour of the trip (marching, resting, waiting), fight or not; `'{{60 * acting.values.level}}'`, an hour for each level\n• `'{{1d4}}'` — a roll of them; given again, they add up; `'=0'` ends it\n`true` still gives it with no end. Conditions read what's left as `acting.left.dazed`. Empty: it lasts until cleared. Not for one that holds by itself.",
     relations: 'Kinds of relation',
@@ -863,6 +869,9 @@ export const en = {
     allies: "An ally's turn",
     alliesHelp:
       "What one of the party's allies does on its turn (a template with `side: party`: a hound, a summoned creature): a table rolled for it, acting as it, for the allies whose template says nothing (a template's **On its turn** comes first). Its turns play by themselves, as a foe's do. Empty: an ally's turn is only its moment.\n• `table.ally-turn`\n• `'characters[encounter.target].values.health': -2` — in it, a blow on the foe it aims at",
+    aimWhere: 'Anyone goes for',
+    aimWhereHelp:
+      "Whom a turn may go for (a foe's or an ally's), read for each one as `candidate`: one it doesn't hold for is passed over, and with nobody left the turn goes for no one. Empty: anyone.\n• `not: { characters[candidate].conditions: hidden }` — never one who's hidden",
     alliesAim: 'An ally aims at',
     alliesAimHelp:
       "Whom an ally's turn aims at, chosen as its turn begins, read as `encounter.target` by what it rolls. Empty: nobody is chosen beforehand.\n• `present.fighters.spread` — the foe in its own place among them (the first of the party's side the first foe, and so on)\n• `present.fighters.random` — one of the foes, rolled\n• `present.fighters.lowest.values.health` — the most hurt foe",

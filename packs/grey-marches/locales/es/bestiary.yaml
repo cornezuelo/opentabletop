@@ -3,7 +3,7 @@ sheet/foe:
   description: |-
     Lo que la Compañía encuentra en el camino y con lo que tiene que lidiar: bestias, forajidos, la Cacería.
 
-    **Enseña:** una hoja para criaturas y tipos de PNJ, más ligera que la de un compañero, con la salud como valor principal (`main: health`, una barra en las tarjetas de un combate), que empieza en un máximo que tira cada plantilla (`default: '{{self.values.toughness}}'`, un valor por defecto que lee un valor anterior); estados que quitan una copia de los presentes por sí solos (`leaves: true`): uno que se cumple por sí solo (_Abatido_, con salud 0) y otros que ponen los efectos (_En desbandada_, _Sobornado_); uno que da una huida y lee el `follows` de una plantilla (_Atiborrándose_); uno con el que empieza todo enemigo (_Hostil_, el `conditions:` de sus plantillas), que los efectos quitan y vuelven a dar; objetos, para que una plantilla pueda llevar alguno.
+    **Enseña:** una hoja para criaturas y tipos de PNJ, más ligera que la de un compañero, con la salud como valor principal (`main: health`, una barra en las tarjetas de un combate), que empieza en un máximo que tira cada plantilla (`default: '{{self.values.toughness}}'`, un valor por defecto que lee un valor anterior); estados que quitan una copia de los presentes por sí solos (`leaves: true`): uno que se cumple por sí solo (_Abatido_, con salud 0) y otros que ponen los efectos (_En desbandada_, _Sobornado_); uno que da una huida y lee el `follows` de una plantilla (_Atiborrándose_); uno con el que empieza todo enemigo (_Hostil_, el `conditions:` de sus plantillas), que los efectos quitan y vuelven a dar; otros que duran hasta un momento (_Calado_, _Sin clemencia_, `until: encounter.end`), el primero guardando quién se lo dio (`givers: true`); objetos, para que una plantilla pueda llevar alguno.
   values:
     toughness:
       name: Salud máxima
@@ -38,6 +38,17 @@ sheet/foe:
       description: Ocupado con la carne que le han echado; ahora no quiere haceros daño ni os sigue.
       told:
         gains: '{{name}} se lanza sobre la carne'
+    sized-up:
+      name: Calado
+      description: Un compañero sabe dónde darle; sus golpes le hacen 1 más de daño hasta que acabe el combate.
+    spared:
+      name: Perdonado
+      description: Lo dejáis ir; deja de estar entre los presentes.
+      told:
+        gains: '{{name}} suelta las armas y se va'
+    refused:
+      name: Sin clemencia
+      description: Pidió clemencia y no la hubo; sigue luchando.
     enraged:
       name: Enfurecido
       description: Lucha hasta el final, tenga la moral que tenga.
@@ -190,6 +201,14 @@ blow:
     El daño que hace el golpe de un compañero al enemigo elegido: 1d6, tirado dos veces y el menor a oscuras o aturdido, el mayor cuando ese enemigo es el único que queda aquí. Lo que es el golpe (acero, fuego o sagrado, por lo que lleva en las manos) puede doblarlo, partirlo por la mitad o dejarlo en nada, según lo que sea el enemigo.
 
     **Enseña:** modos de tirada en una sola tirada de un generador (`modeWhen` en un campo `roll`: la ventaja y la desventaja de Core, que se anulan a oscuras contra un enemigo solo; desventaja mientras quien golpea está aturdido, un estado que se da por unas rondas); tipos de daño, la tabla de un campo que nombra el del golpe (`kind`, que el campo siguiente lee como `kind.kind`) y otra que lo lee frente a las etiquetas del enemigo; la tabla de un campo que cambia el viaje (`'characters[params.foe].values.health': '-{{harm * 2}}'`), tirado por el paso de una acción con sus parámetros.
+known-weakness:
+  name: Dónde darle
+  description: |-
+    El 1 de daño de más que hace el golpe de un compañero a un enemigo al que ha calado.
+
+    **Enseña:** una marca que solo ayuda a quien la puso: el estado del enemigo guarda quién se lo dio (`givers: true`), y lo lee como lista (`'characters[params.foe].by.sized-up': '{{acting.id}}'`) la tirada que lo usa.
+  entries:
+    known: 1 más, donde le duele
 blow-lands:
   name: El golpe acierta
   description: |-

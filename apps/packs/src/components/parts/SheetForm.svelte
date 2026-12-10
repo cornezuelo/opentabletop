@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { tripWorldMoments } from '../../lib/worldMoments'
   import { contextSuggestions, type SheetScope, type TravelSystem } from '@open-tabletop/session'
-  import { availableActions, BLOCKABLE, ref } from '@open-tabletop/travel-engine'
+  import { availableActions, BLOCKABLE, doneOf, ref } from '@open-tabletop/travel-engine'
   import { createCharacter, DISPLAYS, parseSheet, TONES } from '@open-tabletop/character-engine'
   import { CharacterCard } from '@open-tabletop/character-ui'
   import { InfoTip, TagInput } from '@open-tabletop/ui-kit'
@@ -39,6 +40,12 @@
    * What a condition that holds by itself may read: the character's own (`self.*`) first,
    * then the world's.
    */
+  /** The moments a condition may last until (`until`): the system's actions done, a fight's… */
+  const endings = $derived([
+    ...tripWorldMoments(system),
+    'time.day-end',
+    ...Object.keys(availableActions(system.rules).all).map((id) => doneOf(id)),
+  ])
   const whenHints = $derived({
     ...Object.fromEntries(
       Object.keys((data?.values as Record<string, unknown>) ?? {}).map((id) => [
@@ -437,6 +444,22 @@
           help: t('sheet.lastsHelp'),
           type: 'select',
           choices: ['rounds', 'turns', 'places', 'minutes'],
+          off: (row) => row.when !== undefined,
+        },
+        {
+          field: 'until',
+          label: t('sheet.until'),
+          help: t('sheet.untilHelp'),
+          type: 'list',
+          choices: endings,
+          off: (row) => row.when !== undefined,
+        },
+        {
+          field: 'givers',
+          label: t('sheet.givers'),
+          help: t('sheet.giversHelp'),
+          type: 'check',
+          default: false,
           off: (row) => row.when !== undefined,
         },
         {
