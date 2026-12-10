@@ -2,6 +2,7 @@ import { createOracleEngine, formatDiagnostic, loadPacks } from '@open-tabletop/
 import { seeded } from '@open-tabletop/random'
 import {
   applyResult,
+  encounterView,
   newMember,
   partyOf,
   startChoices,
@@ -9,6 +10,7 @@ import {
   stepTrip,
   travelSystems,
   tripAvailability,
+  type JournalEntry,
   type SessionState,
   type TravelSystem,
 } from '@open-tabletop/session'
@@ -2448,7 +2450,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   }
 
   it('Reactions chosen as a creature attacks: each after the first in a round at -20, back to -0 the next', () => {
-    const { asked } = reacting({ rotwalker: 5 }, 'reacting', {}, () => 'dodge')
+    const { asked } = reacting({ rotwalker: 5 }, 'reacting', {}, () => 'dodge', { bladed: 5 })
     expect(asked.length).toBeGreaterThan(3)
     // (A Defensive Move of theirs may take 20 off the next defence: left out, as `guarding`.)
     // Dodge 60, less the mail's Maneuverability (none here): 60, 40, 20 in a round.
@@ -2531,7 +2533,9 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     // Two Reactions each: a round's next defence is 40 less.
     for (const [i, a] of brace.asked.entries()) {
       const next = brace.asked[i + 1]
-      if (next && next.round === a.round) expect(next.offered.dodge).toBe(a.offered.dodge! - 40)
+      // (What a Defensive Move of theirs takes off the next defence, left out.)
+      if (next && next.round === a.round)
+        expect(next.offered.dodge! - next.guarding).toBe(a.offered.dodge! - a.guarding - 40)
     }
     // Magic Shell: 2, 4 or 6 Aether, those that can be paid offered.
     const shell = reacting(
@@ -3491,6 +3495,319 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       (e) =>
         e.code === 'ROLLED' && JSON.stringify(e.data?.rolls).includes(`"ker-nethalas/${table}"`),
     ).length
+
+  /** Every problem an action left in the journal: an effect nobody has, a broken roll. */
+  const problemsIn = (entries: JournalEntry[]) =>
+    entries.filter((e) =>
+      ['EFFECTS_UNKNOWN', 'PROBLEM', 'UNKNOWN_TEMPLATE', 'CHECK_FAILED', 'EFFECT_FAILED'].includes(
+        e.code,
+      ),
+    )
+
+  it(
+    'healing and the rest of a fight: each Ability plays, for whoever has it',
+    { timeout: 120_000 },
+    () => {
+      const abilities: [
+        string,
+        string,
+        RegExp,
+        Record<string, unknown>?,
+        Record<string, number>?,
+      ][] = [
+        ['heal-wounds', 'emissary-1', /Wounds healed/, {}, { toughness: 10 }],
+        ['remove-condition', 'emissary-3', /./, { 'party.members.conditions.poisoned': true }],
+        ['heal-mind', 'mindbinder-2', /Sanity recovered/, {}, { sanity: 2 }],
+        [
+          'aetheric-blessing',
+          'ritualist-2',
+          /Wounds healed/,
+          { 'party.values.ritual': 6 },
+          { toughness: 10 },
+        ],
+        [
+          'cleanse-mind',
+          'ritualist-3',
+          /1 Sanity recovered/,
+          { 'party.values.ritual': 3 },
+          { sanity: 2 },
+        ],
+        [
+          'astral-punishment',
+          'ritualist-1',
+          /Astral Punishment: (Resisted|\d+ Arcane)/,
+          { 'party.values.ritual': 4 },
+        ],
+        ['shadow-madness', 'umbra-phantom-2', /Shadow Madness: \d+ Psychic/, {}, { sanity: 5 }],
+        ['sigil-of-power', 'ritualist-4', /./, { 'party.values.ritual': 5 }],
+        ['dominate', 'mindbinder-5', /Resisted|Its will is yours/],
+        ['shadow-clone', 'umbra-phantom-5', /./],
+        ['calm', 'mindbinder-3', /./],
+        ['vanish', 'umbra-phantom-3', /./],
+        ['restoring-icon', 'icon-caller-1', /./],
+        ['vine-icon', 'icon-caller-2', /vines/],
+        ['firebomb-icon', 'icon-caller-3', /./],
+        ['razorwind-icon', 'icon-caller-4', /./],
+        ['strength-icon', 'icon-caller-5', /./],
+      ]
+      for (const [id, item, says, more, values] of abilities) {
+        const played = casting(
+          { amalgam: 2 },
+          id,
+          id,
+          { [`characters.erthos.items.${item}`]: 1, ...(more as Record<string, number>) },
+          { aether: 10, ...values },
+          true,
+        )
+        expect(played.cast.length, id).toBeGreaterThan(0)
+        expect(problemsIn(played.entries), id).toEqual([])
+        const at = played.entries.findIndex(
+          (e) => e.code === 'ACTION_TAKEN' && e.data?.action === id,
+        )
+        const said = played.entries.slice(at).find((e) => e.code === 'ORACLE_RESULT')
+        if (says.source !== '.') expect(String(said?.text), id).toMatch(says)
+      }
+      // Nobody without the Ability is offered any.
+      const { options, session, apply } = inRoom('none', { aether: 20 })
+      const closed = tripAvailability(options, {
+        ...apply(session, { 'present.rotwalker': 1 }),
+        acting: 'erthos',
+      })
+      for (const [id] of abilities) expect(closed[id], id).toBeDefined()
+    },
+  )
+
+  it('Wounds heal Toughness first, up to its most, then Health; rested, what was temporary is gone', () => {
+    const { session, apply, act, options } = inRoom('wounds', {
+      aether: 40,
+      toughness: 29,
+      health: 5,
+      exhaustion: 0,
+    })
+    let s = apply(session, { 'party.items.emissary-1': 1 })
+    for (let n = 0; n < 6; n++) s = act(s, 'heal-wounds').state
+    const pc = () => s.members![0]!.values
+    expect(pc().aether).toBe(40 - 24)
+    expect(pc().toughness).toBe(30)
+    // Six D4s, the first of them going to the one Toughness missing.
+    const healed = pc().health! - 5 + 1
+    expect(healed).toBeGreaterThanOrEqual(6)
+    expect(pc().health).toBeLessThanOrEqual(13)
+    expect(pc().exhaustion).toBe(12)
+    // Over its most: temporary, gone with a Breather, which brings no more than its most.
+    s = apply(s, { 'party.members.values.toughness': 20 })
+    s = act(s, 'breather').state
+    expect(pc().toughness).toBe(30)
+    // At Camp, all the Toughness lost.
+    s = apply(s, { 'party.members.values.toughness': '=2' })
+    s = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id: 'camp' }).state
+    expect(pc().toughness).toBeGreaterThanOrEqual(2)
+    for (let i = 0; i < 6 && (s.travel.waiting || s.travel.pendingChecks.length); i++)
+      s = stepTrip(options, s, { type: 'resume' } as never).state
+    expect(pc().toughness).toBe(30)
+  })
+
+  it('Ritual Components: made of Crafting Supplies at Camp, 4 off its check once; a Sigil of Power adds D10 Arcane; Arcane Torrent takes one more for 4', () => {
+    const { session, apply, act, options } = inRoom('ritual', { aether: 60, sanity: 2 })
+    let s = apply(session, {
+      'party.items.ritualist-1': 1,
+      'party.items.ritualist-3': 1,
+      'party.items.ritualist-4': 1,
+      'party.items.longsword': 1,
+      'party.values.crafting': 12,
+    })
+    s = act(s, 'prepare-components', '10').state
+    expect(s.party!.values).toMatchObject({ crafting: 2, ritual: 10, 'camp-mod': -4 })
+    s = act(s, 'prepare-components', '2').state
+    expect(s.party!.values).toMatchObject({ crafting: 0, ritual: 12, 'camp-mod': -4 })
+    s = act(s, 'cleanse-mind', '6').state
+    expect(s.party!.values.ritual).toBe(6)
+    expect(s.members![0]!.values.sanity).toBe(4)
+    s = act(s, 'sigil-of-power').state
+    expect(s.party!.values.ritual).toBe(1)
+    expect(s.members![0]!.items!.find((i) => i.id === 'longsword')!.fields.sigil).toBe(1)
+    s = act(s, 'camp').state
+    // (Something may find the camp, and the trip stops to say so.)
+    for (let i = 0; i < 6 && s.travel.pendingChecks.length; i++)
+      s = stepTrip(options, s, { type: 'resolveCheck', id: s.travel.pendingChecks[0]!.id }).state
+    expect(s.party!.values['camp-mod']).toBe(0)
+    // The sigil's die is in the pool of every blow from then on.
+    const struck = casting({ amalgam: 1 }, 'sigil', 'attack', {
+      'characters.erthos.items.longsword.sigil': 1,
+    })
+    const runes = blowsOf(struck.entries) as { rune?: number }[]
+    expect(runes.every((b) => (b.rune ?? 0) >= 1)).toBe(true)
+    const torrent = casting(
+      { amalgam: 2 },
+      'torrent',
+      'arcane-torrent',
+      { 'characters.erthos.items.ritualist-5': 1, 'party.values.ritual': 5 },
+      { aether: 5 },
+      true,
+    )
+    expect(torrent.entries.filter((e) => /Arcane Torrent:/.test(String(e.text))).length).toBe(2)
+    expect(torrent.state.party!.values.ritual).toBe(1)
+  })
+
+  it('Dominate: a creature that fails its check fights beside you, and goes for its old friends', () => {
+    let won = 0
+    for (const seed of ['a', 'b', 'c', 'd', 'e', 'f']) {
+      const played = casting(
+        { rotwalker: 2 },
+        `mind-${seed}`,
+        'dominate',
+        { 'characters.erthos.items.mindbinder-5': 1, 'present.all.values.health': '=60' },
+        { aether: 4 },
+        true,
+      )
+      expect(problemsIn(played.entries)).toEqual([])
+      const sided = played.entries.find((e) => e.code === 'PRESENT_SIDED')
+      if (!sided) continue
+      won++
+      const id = String(sided.data!.id)
+      const turns = turnsOf(played.entries).filter((t) => t.id === id)
+      const after = played.entries.indexOf(sided)
+      for (const e of played.entries.slice(after))
+        if (e.code === 'ENCOUNTER_TURN' && e.data!.id === id) {
+          expect(e.data!.ally).toBe(true)
+          expect(e.data!.target).not.toBe('erthos')
+        }
+      expect(turns.length).toBeGreaterThan(0)
+    }
+    expect(won).toBeGreaterThan(0)
+  })
+
+  it('a Shadow Clone fights as you would, a choice of yours each turn, for its rounds; gone as the fight ends', () => {
+    const shadow = casting(
+      { amalgam: 1 },
+      'shadow',
+      'shadow-clone',
+      {
+        'characters.erthos.items.umbra-phantom-5': 1,
+        'characters.erthos.items.flamecaster-1': 1,
+        'present.all.values.health': '=80',
+      },
+      { aether: 10, bladed: 60 },
+    )
+    expect(shadow.cast).toHaveLength(1)
+    const turns = turnsOf(shadow.entries).filter((t) => t.id === 'shadow-clone')
+    // D4+1 rounds.
+    expect(turns.length).toBeGreaterThanOrEqual(1)
+    expect(turns.length).toBeLessThanOrEqual(6)
+    expect(
+      turns.some((t) => t.lines.some((e) => /It strikes|Fire Bolt/.test(String(e.text)))),
+    ).toBe(true)
+    expect(shadow.state.present?.some((p) => p.character.id === 'shadow-clone') ?? false).toBe(
+      false,
+    )
+  })
+
+  it('Icons: two at most, one destroyed for a third; what each does as the next round starts; a creature’s area Action destroys them', () => {
+    const icons = {
+      'characters.erthos.items.icon-caller-1': 1,
+      'characters.erthos.items.icon-caller-3': 1,
+      'characters.erthos.items.icon-caller-4': 1,
+      'characters.erthos.items.icon-caller-5': 1,
+      'characters.erthos.items.longsword': 1,
+    }
+    const { options, session, apply } = inRoom('icons', { aether: 60, toughness: 10, health: 60 })
+    let s = apply(
+      { ...session, foesAtOnce: true, choosesForMe: true as const },
+      { ...icons, 'present.amalgam': 1, 'present.all.values.health': '=80' },
+    )
+    s = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id: 'fight' }).state
+    const turn = (id: string, old?: string) => {
+      for (let i = 0; i < 10 && s.encounter && !encounterView(s)?.choosing; i++)
+        s = stepTrip(options, s, { type: 'encounter', what: 'next' }).state
+      s = apply(s, {
+        'party.members.conditions.stunned': false,
+        'party.members.conditions.paralyzed': false,
+        'party.members.conditions.prone': false,
+        'party.members.values.health': '=60',
+      })
+      const done = stepTrip(options, s, { type: 'action', id, with: { foe: 'amalgam' } })
+      s = done.state
+      const entries = [...done.entries]
+      for (let i = 0; i < 4 && s.travel.waiting; i++) {
+        const next = stepTrip(options, s, { type: 'resume', choice: old } as never)
+        s = next.state
+        entries.push(...next.entries)
+      }
+      return entries
+    }
+    turn('razorwind-icon')
+    const first = turn('strength-icon')
+    expect(problemsIn(first)).toEqual([])
+    // A third: which one goes is asked.
+    s = apply(s, {
+      'party.conditions.icon-razorwind': true,
+      'party.conditions.icon-strength': true,
+    })
+    expect(s.party!.values.icons ?? 0).toBe(0)
+    turn('firebomb-icon', 'icon-strength')
+    expect(s.party!.conditions['icon-strength']).toBeUndefined()
+    // Every area Action of a creature takes them all off.
+    const { registry } = loadPacks(engineFiles(bundledPacks))
+    const burst = createOracleEngine({ registry, random: seeded('area') })
+    let area = 0
+    for (let n = 0; n < 40 && !area; n++) {
+      const value = burst.resolve('ker-nethalas/table.amalgam', {}).resolution.value
+      if (JSON.stringify(value).includes('icon-restoring')) area++
+    }
+    expect(area).toBe(1)
+  })
+
+  it('Calm and Vanish end the fight, and those left behind recover all their Health; Charge and Set Trap open one', () => {
+    const { options, session, apply, act } = inRoom('away', { aether: 30, perception: 95 })
+    let s = apply(
+      { ...session, foesAtOnce: true, choosesForMe: true as const },
+      { 'present.rotwalker': 1, 'party.items.mindbinder-3': 1, 'party.items.wrathspawn-4': 1 },
+    )
+    const full = s.present![0]!.character.values.health!
+    s = act(s, 'charge', 'rotwalker').state
+    expect(s.encounter).toBeDefined()
+    expect(s.members![0]!.values.exhaustion).toBe(2)
+    const hurt = s.present![0]!.character.values.health!
+    expect(hurt).toBeLessThanOrEqual(full)
+    s = apply(s, { 'present.all.values.health': '=1' })
+    for (let i = 0; i < 12 && s.encounter && !encounterView(s)?.choosing; i++)
+      s = stepTrip(options, s, { type: 'encounter', what: 'next' }).state
+    s = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id: 'calm' }).state
+    expect(s.encounter).toBeUndefined()
+    // It recovers what it had as the fight started (hurt by the Charge already).
+    expect(s.present![0]!.character.values.health).toBe(hurt)
+    expect(tripAvailability(options, { ...s, acting: 'erthos' }).scavenge).toBeDefined()
+    // A trap set on the first turn of an ambush won: the first creature to attack sets it off.
+    let sprung = 0
+    for (let n = 0; n < 12 && !sprung; n++) {
+      const t = inRoom(`trap${n}`, { perception: 95, health: 60 })
+      let st = t.apply(
+        { ...t.session, foesAtOnce: true, choosesForMe: true as const },
+        {
+          'present.rotwalker': 1,
+          'present.all.values.mind': '=5',
+          'party.items.tracker-2': 1,
+          'party.values.ambush': '=1',
+        },
+      )
+      st = stepTrip(t.options, { ...st, acting: 'erthos' }, { type: 'action', id: 'fight' }).state
+      const done = stepTrip(t.options, st, { type: 'action', id: 'set-trap' })
+      expect(problemsIn(done.entries)).toEqual([])
+      if (done.entries.some((e) => /The trap goes off/.test(String(e.text)))) {
+        sprung++
+        expect(done.state.party!.conditions['trap-set']).toBeUndefined()
+      }
+    }
+    expect(sprung).toBe(1)
+  })
+
+  it('Necrotic Vitality: an Undead Minion sacrificed for Wounds or Sanity', () => {
+    const { session, apply, act } = inRoom('unlife', { sanity: 3, toughness: 10 })
+    let s = apply(session, { 'party.items.gravecaller-1': 1, 'present.skeleton': 1 })
+    s = act(s, 'necrotic-vitality', 'sanity').state
+    expect(s.members![0]!.values.sanity).toBe(4)
+    expect(s.present ?? []).toEqual([])
+  })
 
   it('Scavenge once per room (three times where an event says so), a Scavenge check first', () => {
     const { session, act, apply } = inRoom('sc', { scavenge: 80 })

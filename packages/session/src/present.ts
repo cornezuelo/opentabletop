@@ -81,6 +81,8 @@ export type PresentEvent =
       conditionName?: string
     }
   | { type: 'PRESENT_MOVED'; id: string; name: string; at: string }
+  /** One that changed sides (`characters.<id>.side`): won over to the party, or turned on it. */
+  | { type: 'PRESENT_SIDED'; id: string; name: string; side: 'party' | 'foes' }
   /** Those that went along with the party to the place it reached (a chase). */
   | { type: 'PRESENT_FOLLOWED'; ids: string[]; names: string[] }
   | { type: 'UNKNOWN_TEMPLATE'; template: string }
@@ -336,6 +338,32 @@ export function movePresent(s: PresentTarget, id: string, at: string): PresentEv
   }
   s.present = (s.present ?? []).map((c) => (c === p ? moved : c))
   return [{ type: 'PRESENT_MOVED', id, name: p.character.name ?? id, at }]
+}
+
+/**
+ * An effect's path that changes one's side: `characters.<id>.side`, `acting.side` (its value
+ * `party` or `foes`); a part in brackets (`characters[params.foe].side`) as it's written.
+ */
+export const SIDE_EFFECT = /^(characters\.[^.]+|characters\[[^\]]+\]|acting)\.side$/
+
+/**
+ * One of those present changes sides (in place), with its line; nothing when it's on that
+ * side already or isn't here. Won over, it's one of the party's allies: it goes along with
+ * the party wherever it goes, and fights beside it. Turned on the party, it stays where it is.
+ */
+export function changeSide(s: PresentTarget, id: string, side: 'party' | 'foes'): PresentEvent[] {
+  const p = presentHere(s).find((c) => c.character.id === id)
+  if (!p || (p.side ?? 'foes') === side) return []
+  const { character, at, behind, fights } = p
+  const turned: Present = {
+    character,
+    at,
+    ...(behind && side === 'foes' && { behind }),
+    ...(fights === false && { fights }),
+    ...(side === 'party' && { side, follows: true as const }),
+  }
+  s.present = (s.present ?? []).map((c) => (c === p ? turned : c))
+  return [{ type: 'PRESENT_SIDED', id, name: p.character.name ?? id, side }]
 }
 
 /** One of those present that may follow the party. */

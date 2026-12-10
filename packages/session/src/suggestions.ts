@@ -522,6 +522,8 @@ export function effectSuggestions(registry: Registry): Record<string, string[]> 
     for (const b of bestiary ?? [])
       for (const id of Object.keys(b.def.templates)) out[`present.${id}`] = ['1', '-1', '=0']
     if (bestiary?.length) {
+      // One of them changing sides: won over to the party, or turned on it.
+      out['characters.<id>.side'] = ['party', 'foes']
       const whos = [
         'present.all',
         'party.allies',

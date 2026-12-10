@@ -258,16 +258,26 @@ travel-rules/default:
           name: ¿A quién caláis?
     mercy:
       name: Clemencia
-      description: 'Al empezar el turno de un forajido con 1 de salud, en un combate: pide clemencia, una vez. Si lo dejáis ir, suelta las armas y se va; si no, sigue luchando.'
+      description: 'Al empezar el turno de un forajido con 1 de salud, en un combate: pide clemencia, una vez. Si lo dejáis ir, suelta las armas y se va; si le tomáis juramento, cambia de bando; si no, sigue luchando.'
       params:
         answer:
           name: ¿Le perdonáis la vida?
           choices:
             spare: Dejarlo ir
+            swear: Tomarle juramento
             refuse: Sin cuartel
       do:
         begs:
           say: '{{acting.name}} pide clemencia.'
+    oath-broken:
+      name: Un juramento roto
+      description: 'Al acampar la Compañía sin plata: un forajido que le juró lealtad se vuelve contra ella.'
+      params:
+        outlaw:
+          name: Quién rompe su juramento
+      do:
+        broken:
+          say: 'No queda plata, y un juramento pesa menos que una bolsa.'
     shout-down:
       name: Amedrentar a uno
       told: '{{acting.name}} le ruge a {{characters[params.foe].name}}'

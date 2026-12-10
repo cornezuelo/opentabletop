@@ -896,7 +896,7 @@ export function calendarFacts(parts: TimeParts | CalendarParts): Record<string, 
 /** What a step waiting for a choice may be given: its own choices, or those the trip listed. */
 const offered = (
   param: Pick<ActionParam, 'choices'> | undefined,
-  waiting: Waiting,
+  waiting: Pick<Waiting, 'choices'>,
 ): (string | number)[] =>
   param?.choices
     ?.map((c) => (typeof c === 'object' ? c.id : c))
@@ -2463,14 +2463,16 @@ export function createTravelEngine(options: {
     const where = param?.where as Condition | undefined
     // Its own choices (an `each:` over the skills), those `where` holds for.
     if (!param?.from) {
+      // As they're declared (`3` a number, to compare with what there is to spend).
       const ids = (param?.choices ?? []).map((c) =>
-        String(typeof c === 'object' && c !== null && 'id' in c ? (c as { id: unknown }).id : c),
+        typeof c === 'object' && c !== null && 'id' in c ? (c as { id: unknown }).id : c,
       )
       return {
-        list:
-          where === undefined
-            ? ids
-            : ids.filter((candidate) => test(state, where, { ...context, candidate })),
+        list: ids
+          .filter(
+            (candidate) => where === undefined || test(state, where, { ...context, candidate }),
+          )
+          .map(String),
       }
     }
     const hosted = options.listChoices?.(param.from, where, qualify(context))
@@ -2805,7 +2807,7 @@ export function createTravelEngine(options: {
           several.chosen = gave.length === 1 && among(gave[0]) ? [String(gave[0])] : []
         } else {
           if (kept && choices.length <= 1 && step.pause === undefined) {
-            if (choices.length) params[ask] = choices[0]
+            if (choices.length) params[ask] = offered(def, { choices })[0]
             continue
           }
           if (from && !choices.length) continue

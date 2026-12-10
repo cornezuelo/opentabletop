@@ -136,6 +136,7 @@ const TOLD = new Set([
   'ORACLE_RESULT',
   'PRESENT_CAME',
   'PRESENT_LEFT',
+  'PRESENT_SIDED',
   'PRESENT_FOLLOWED',
   'MEMBER_LEFT',
   'CLOCK_FILLED',
@@ -374,13 +375,13 @@ function rosterOf(entries: readonly JournalEntry[]): FightSeat[] {
   for (const e of entries) {
     const d = e.data ?? {}
     const id = String(d.id ?? '')
-    if (e.code === 'ENCOUNTER_TURN' && !seats.has(id))
-      seats.set(id, {
-        id,
-        name: String(d.name || ''),
-        side: d.side === 'foes' ? 'foes' : 'party',
-      })
-    else if (e.code === 'PRESENT_LEFT' || e.code === 'MEMBER_LEFT') {
+    const seen = seats.get(id)
+    if (e.code === 'ENCOUNTER_TURN' || (e.code === 'PRESENT_SIDED' && seen)) {
+      // Who changed sides sits on the one they're on now, in the place they had.
+      const side = d.side === 'foes' ? ('foes' as const) : ('party' as const)
+      seats.set(id, seen ? { ...seen, side } : { id, name: String(d.name || ''), side })
+    }
+    if (e.code === 'PRESENT_LEFT' || e.code === 'MEMBER_LEFT') {
       const seat = seats.get(id) ?? {
         id,
         name: String(d.name ?? ''),

@@ -558,6 +558,27 @@ export function driveEncounter(
     state = structuredClone(state)
     change(state.encounter!, state)
   }
+  /** Whom one's turn goes for, by the side it's on now (kept as the fight's `target`). */
+  const aimAs = (id: string, e: Encounter): string | undefined => {
+    const aim =
+      sideOf(state, id) === 'foes' ? rules?.aim : isAlly(state, id) ? rules?.alliesAim : undefined
+    const target =
+      rules && aim
+        ? chooseTarget(
+            aim,
+            state,
+            momentRolls(state.travel, state.travel.location, `encounter.aim|${state.nextEntry}`),
+            id,
+            e.order,
+            mayAimAt(rules, state, context(state)),
+          )
+        : undefined
+    edit((e) => {
+      if (target !== undefined) e.target = target
+      else delete e.target
+    })
+    return target
+  }
   const ends = () => {
     if (!rules?.ends) return false
     const read = context(state)
@@ -616,21 +637,7 @@ export function driveEncounter(
         const ally = isAlly(state, id)
         if (id !== PARTY_ID) edit((_, s) => (s.acting = id))
         // Whom a foe aims at (or an ally), chosen before its turn: what it rolls reads it.
-        const aim = side === 'foes' ? rules.aim : ally ? rules.alliesAim : undefined
-        const target = aim
-          ? chooseTarget(
-              aim,
-              state,
-              momentRolls(state.travel, state.travel.location, `encounter.aim|${state.nextEntry}`),
-              id,
-              e.order,
-              mayAimAt(rules, state, context(state)),
-            )
-          : undefined
-        edit((e) => {
-          if (target !== undefined) e.target = target
-          else delete e.target
-        })
+        const target = aimAs(id, e)
         // A turn lost (the system's `skip`, acting as this one) passes, its moment said.
         const skipped =
           !!rules.skip &&
@@ -667,6 +674,12 @@ export function driveEncounter(
         // as a check does: the trip's Rolls).
         const id = e.order[e.turn]
         edit((e) => (e.stage = 'acted'))
+        // It changed sides as its turn began: it goes for somebody else, or for nobody.
+        const turned =
+          id !== undefined &&
+          e.target !== undefined &&
+          sideOf(state, e.target) === sideOf(state, id)
+        if (turned && aimAs(id, e) === undefined) break
         const table = id !== undefined && stillHere(state, id) ? foeTable(state, id) : undefined
         if (table) say({ type: 'roll', resolve: table })
         break

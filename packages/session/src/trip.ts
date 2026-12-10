@@ -97,6 +97,7 @@ import {
   newMapSheet,
   type PartyRules,
 } from './party'
+import { SIDE_EFFECT } from './present'
 import { createDiscovery, type DiscoveredHex, type RevealMode } from './discovery'
 import { lookupPieces, parsePieces, type LaidPiece, type PiecesCatalogue } from './pieces'
 import {
@@ -1309,6 +1310,18 @@ function undeclaredEffects(
           out.push({
             severity: 'warning',
             message: `Effect on "${path}": expected ${allowed.join(' or ')}`,
+            pack,
+            ...where,
+          })
+        continue
+      }
+      // One of those present changing sides (`characters[params.foe].side: party`).
+      if (SIDE_EFFECT.test(path)) {
+        const value = (effects as Record<string, unknown>)[written]
+        if (value !== 'party' && value !== 'foes')
+          out.push({
+            severity: 'warning',
+            message: `Effect on "${path}": expected party or foes`,
             pack,
             ...where,
           })

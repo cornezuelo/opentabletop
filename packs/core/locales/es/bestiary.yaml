@@ -81,6 +81,15 @@ force-chest:
   entries:
     holds: La cerradura aguanta
     gives: La cerradura cede
+ally-turn:
+  name: El turno de un aliado
+  description: |-
+    Lo que hace en su turno en un combate un enemigo que se ha puesto de vuestro lado: un golpe a uno de sus antiguos amigos, y alguna vez falla.
+
+    **Enseña:** lo que hacen los aliados en su turno cuando su plantilla no lo dice (`encounter.allies` en el sistema).
+  entries:
+    miss: '{{acting.name}} lanza un golpe, y falla'
+    hit: '{{acting.name}} golpea: 1 de daño'
 hound-turn:
   name: El turno del sabueso
   description: |-

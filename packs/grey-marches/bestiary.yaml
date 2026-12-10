@@ -71,6 +71,10 @@ conditions:
     name: Refused mercy
     description: Asked for mercy and found none; it fights on.
     until: encounter.end
+  # Sworn to the Company (travel.yaml's _Mercy_): one of its allies (`acting.side: party`).
+  sworn:
+    name: Sworn
+    description: Gave its oath to the Company, and fights beside it; while there's silver to share.
   # Given by Throw them meat (travel.yaml), the cost of getting away from wolves: it stays to
   # eat, and no longer follows the Company (its template's `follows`).
   fed:
@@ -270,8 +274,8 @@ name: A foe's turn
 description: |-
   What a foe does on its turn in a fight, when its kind has no turn of its own: it swings at one of the Company, chosen as its turn begins, and lands half the time, for its Harm, less what the one it hits turns aside (_Meeting the blow_); the armour they wear takes its roll down.
 
-  **Shows:** what foes do on their turns (`encounter.foes` in the system), rolled acting as each foe (`acting.values.harm`); whom its turn goes for, chosen before it rolls (the system's `aim: party.fighters.spread`: one each among the companions and an outrider riding with them, the foes left over at the companions), read by its roll (`'1d6 - {{characters[encounter.target].values.armour}}'`); a row that leads to a table chosen by the player (`table: table.meet-blow`), its text reading what that table set (`{{harm}}`); a condition given for a while (`characters[encounter.target].conditions.rattled: '{{1d2}}'`: rounds of the fight); a roll mode read off the one it goes for (`modeWhen: { roll-modes.disadvantage: { 'characters[encounter.target].conditions': braced } }`: Shieldwall's braced); a turn that does nothing.
-roll: '1d6 - {{characters[encounter.target].values.armour}}'
+  **Shows:** what foes do on their turns (`encounter.foes` in the system), rolled acting as each foe (`acting.values.harm`); whom its turn goes for, chosen before it rolls (the system's `aim: party.fighters.spread`: one each among the companions and an outrider riding with them, the foes left over at the companions), read by its roll (`'1d6 - {{max(0, characters[encounter.target].values.armour)}}'`); a row that leads to a table chosen by the player (`table: table.meet-blow`), its text reading what that table set (`{{harm}}`); a condition given for a while (`characters[encounter.target].conditions.rattled: '{{1d2}}'`: rounds of the fight); a roll mode read off the one it goes for (`modeWhen: { roll-modes.disadvantage: { 'characters[encounter.target].conditions': braced } }`: Shieldwall's braced); a turn that does nothing.
+roll: '1d6 - {{max(0, characters[encounter.target].values.armour)}}'
 # Against one braced behind a shield (travel.yaml's Shieldwall), the worse of two rolls.
 modeWhen:
   roll-modes.disadvantage: { 'characters[encounter.target].conditions': braced }
@@ -285,10 +289,17 @@ entries:
   # A heavy one: rattled for 1d2 rounds (sheet.yaml's `lasts: rounds`), counted down by the fight.
   - id: heavy
     range: 6
+    unless: { 'characters[encounter.target].tags': foe }
     result: '{{acting.name}} lands a heavy blow: {{harm}} harm'
     table: table.meet-blow
     effects:
       'characters[encounter.target].conditions.rattled': '{{1d2}}'
+  # An outlaw sworn to the Company (travel.yaml's _Mercy_), at its old friends: no rattling.
+  - id: heavy-foe
+    range: 6
+    when: { 'characters[encounter.target].tags': foe }
+    result: '{{acting.name}} lands a heavy blow: {{harm}} harm'
+    table: table.meet-blow
 ---
 # How a companion meets a foe's blow that lands (_A foe's turn_), chosen by the player as it
 # comes (`choose:`): taken whole, ducked aside (their Stealth turns harm aside), or caught on
@@ -303,7 +314,7 @@ name: Meeting the blow
 description: |-
   As a foe's blow lands on a companion, you choose how they meet it: take it whole, duck aside (their Stealth turns that much harm aside), or, with the knack Shieldwall, catch it on a shield (2 aside). Each reaction after the first in a round turns aside 1 less, 2 less while they're rattled.
 
-  **Shows:** a table you choose a row of instead of rolling it (`choose:`), by whoever the blow lands on (`by: '{{encounter.target}}'`: an ally's, the computer's), each choice with the harm it turns aside (`score: spared`, the most taken when the computer chooses); choices offered by conditions (a knack, `characters[encounter.target].values.shieldwall`; an ally's `side`); reactions counted in a round, each after the first costing the sheet's `reaction-cost` (a value a condition raises: _Rattled_), back to 0 each round (`on: encounter.round`); the harm the row chose read back by the row that led to it (`{{harm}}` in _A foe's turn_).
+  **Shows:** a table you choose a row of instead of rolling it (`choose:`), by whoever the blow lands on (`by: '{{encounter.target}}'`: an ally's, the computer's), each choice with the harm it turns aside (`score: spared`, the most taken when the computer chooses); choices offered by conditions (a knack, `characters[encounter.target].values.shieldwall`; a copy's `template`); reactions counted in a round, each after the first costing the sheet's `reaction-cost` (a value a condition raises: _Rattled_), back to 0 each round (`on: encounter.round`); the harm the row chose read back by the row that led to it (`{{harm}}` in _A foe's turn_).
 choose: { by: '{{encounter.target}}', score: spared }
 entries:
   - id: take
@@ -312,7 +323,7 @@ entries:
     effects: { 'characters[encounter.target].values.health': '-{{harm}}' }
   - id: duck
     result: Duck aside
-    unless: { 'characters[encounter.target].side': party }
+    unless: { 'characters[encounter.target].template': { exists: true } }
     set:
       spared: '{{max(0, characters[encounter.target].values.stealth - characters[encounter.target].values.reactions * characters[encounter.target].values.reaction-cost)}}'
       harm: '{{max(0, acting.values.harm - spared)}}'

@@ -262,6 +262,24 @@ actions:
     do:
       - { ask: params.foe }
       - { effects: { 'characters[params.foe].values.health': -1 }, each: params.foe }
+  # Changing sides (`side: party`): a foe on its last legs becomes one of the party's allies.
+  win-over:
+    name: Win it over
+    description: 'On a member’s turn in a fight: 2 of the party’s morale, and a foe at 1 health changes sides: it fights beside you, and goes along with you.'
+    when: { encounter.round: { gte: 1 }, present.lowest.values.health: 1 }
+    needs: { party.values.morale: { gte: 2 } }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} talks {{characters[params.foe].name}} round'
+    params:
+      foe:
+        {
+          name: Whom?,
+          from: present.fighters.ids,
+          where: { 'characters[candidate].values.health': 1 },
+        }
+    do:
+      - { ask: params.foe }
+      - { effects: { party.values.morale: -2, 'characters[params.foe].side': party } }
   # A free action (system.yaml's `encounter.free`): it doesn't end the turn, once a round.
   dig-deep:
     name: Dig deep

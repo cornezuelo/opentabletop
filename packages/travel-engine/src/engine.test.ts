@@ -2790,6 +2790,16 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
           { when: { 'params.skill': 'bow' }, effects: { 'party.values.gold': 2 } },
         ],
       },
+      // How many to spend, among those there are: its choices are numbers.
+      spend: {
+        params: {
+          many: {
+            choices: [1, 2, 5, 10],
+            where: { 'party.values.gold': { gte: '{{candidate}}' } },
+          },
+        },
+        do: [{ ask: 'params.many' }, { effects: { 'party.values.gold': '-{{params.many * 1}}' } }],
+      },
       // Several asked for: up to two of those listed, each rolled for, each gold spent.
       volley: {
         params: { foe: { from: 'today.worn', most: '{{party.values.gold}}' } },
@@ -3027,6 +3037,11 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
     const one = eng.apply(asked.state, { type: 'resume', choice: 1 })
     expect(one.state.waiting).toBeUndefined()
     expect(one.state.resources.gold).toBe(3)
+    // Choices that are numbers are read as numbers: those there's enough for.
+    const spend = take(begin(), 'spend')
+    expect(spend.state.waiting).toMatchObject({ ask: 'many', choices: ['1', '2'] })
+    const spent = eng.apply(spend.state, { type: 'resume', choice: '2' }).state
+    expect(spent.resources.gold).toBe(0)
   })
 
   it('travel.mode changes the way of travelling when it can be chosen, and plans the route again', () => {

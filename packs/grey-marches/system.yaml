@@ -59,6 +59,8 @@ encounter:
   aimWhere: { not: { 'characters[candidate].conditions': wounded } }
   # And an outrider's turn: the foe in its own place among them.
   alliesAim: present.fighters.spread
+  # An ally without a turn of its own (an outlaw sworn to the Company): as any foe's.
+  allies: table.foe-turn
   minutes: 1
   # Over when no foe is left here, or no companion is left standing (travel.yaml's
   # `standing`, and what follows it: _The Company is overcome_).

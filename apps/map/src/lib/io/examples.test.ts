@@ -738,6 +738,7 @@ describe('example maps', () => {
       'lay-about': { condition: 'when' },
       'size-up': { condition: 'when' },
       mercy: { condition: 'when' },
+      'oath-broken': { condition: 'when' }, // nobody sworn
       'shout-down': { condition: 'when' },
       'shake-off': { condition: 'when' }, // nobody rattled
       'buy-off': { condition: 'when' }, // no outlaws here
@@ -767,7 +768,7 @@ describe('example maps', () => {
       drink: { condition: 'needs' }, // a flask's Use: nobody acting
       taste: { condition: 'when' }, // no flask held unknown
     })
-    expect(Object.keys(unavailable)).toHaveLength(51)
+    expect(Object.keys(unavailable)).toHaveLength(52)
   })
 
   it('the Grey Marches: delving a ruin rolls a generator from a step, no check around it', () => {

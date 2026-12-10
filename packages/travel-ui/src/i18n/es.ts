@@ -451,6 +451,8 @@ export const es: Messages<typeof en> = {
     presentLeftBehind: '{name} se queda atrás y desaparece',
     presentLeftHand: 'Se quita a mano: {name}',
     presentMoved: 'Se lleva a mano a {name} hasta {hex}',
+    presentWonOver: '{name} pasa a vuestro bando',
+    presentTurned: '{name} se vuelve contra vosotros',
     presentFollowed: 'Os siguen hasta aquí: {names}',
     unknownTemplate:
       'Ningún bestiario del sistema tiene la plantilla «{name}», así que no viene nadie',

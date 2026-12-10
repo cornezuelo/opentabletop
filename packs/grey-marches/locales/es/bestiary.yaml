@@ -49,6 +49,9 @@ sheet/foe:
     refused:
       name: Sin clemencia
       description: Pidió clemencia y no la hubo; sigue luchando.
+    sworn:
+      name: Juramentado
+      description: Ha jurado lealtad a la Compañía y lucha a su lado; mientras haya plata que repartir.
     enraged:
       name: Enfurecido
       description: Lucha hasta el final, tenga la moral que tenga.
@@ -142,11 +145,12 @@ foe-turn:
   description: |-
     Lo que hace un enemigo en su turno en un combate, cuando su especie no tiene un turno propio: lanza un golpe a uno de la Compañía, elegido al empezar su turno, y acierta la mitad de las veces, por su Daño, menos lo que desvíe aquel a quien alcanza (_Encajar el golpe_); la armadura que lleva le baja la tirada.
 
-    **Enseña:** lo que hacen los enemigos en sus turnos (`encounter.foes` en el sistema), tirado actuando como cada enemigo (`acting.values.harm`); a quién va su turno, elegido antes de tirar (el `aim: party.fighters.spread` del sistema: uno cada uno entre los compañeros y un batidor que cabalgue con ellos, los enemigos que sobran a los compañeros), leído por su tirada (`'1d6 - {{characters[encounter.target].values.armour}}'`); una fila que lleva a una tabla que elige el jugador (`table: table.meet-blow`), cuyo texto lee lo que esa tabla fijó (`{{harm}}`); un estado dado por un tiempo (`characters[encounter.target].conditions.rattled: '{{1d2}}'`: rondas del combate); un modo de tirada leído de aquel a quien va (`modeWhen: { roll-modes.disadvantage: { 'characters[encounter.target].conditions': braced } }`: el en guardia del Muro de escudos); un turno que no hace nada.
+    **Enseña:** lo que hacen los enemigos en sus turnos (`encounter.foes` en el sistema), tirado actuando como cada enemigo (`acting.values.harm`); a quién va su turno, elegido antes de tirar (el `aim: party.fighters.spread` del sistema: uno cada uno entre los compañeros y un batidor que cabalgue con ellos, los enemigos que sobran a los compañeros), leído por su tirada (`'1d6 - {{max(0, characters[encounter.target].values.armour)}}'`); una fila que lleva a una tabla que elige el jugador (`table: table.meet-blow`), cuyo texto lee lo que esa tabla fijó (`{{harm}}`); un estado dado por un tiempo (`characters[encounter.target].conditions.rattled: '{{1d2}}'`: rondas del combate); un modo de tirada leído de aquel a quien va (`modeWhen: { roll-modes.disadvantage: { 'characters[encounter.target].conditions': braced } }`: el en guardia del Muro de escudos); un turno que no hace nada.
   entries:
     miss: '{{acting.name}} lanza un golpe, y falla'
     hit: '{{acting.name}} acierta un golpe: {{harm}} de daño'
     heavy: '{{acting.name}} acierta un golpe fuerte: {{harm}} de daño'
+    heavy-foe: '{{acting.name}} acierta un golpe fuerte: {{harm}} de daño'
 meet-blow:
   name: Encajar el golpe
   description: |-

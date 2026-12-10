@@ -674,7 +674,7 @@ actions:
   outrider-down:
     name: The outrider rides back
     description: 'As the outrider riding with you falls to 0 health: wounded, they ride back to the Vale.'
-    on: { when: { party.allies.lowest.values.health: { lte: 0 } } }
+    on: { when: { party.allies.lowest.values.health: { lte: 0 }, party.allies.tags: vale } }
     do:
       - { effects: { present.vale-outrider: '=0' } }
       - { id: back, say: 'The outrider, wounded, turns back for the Vale.' }
@@ -955,7 +955,7 @@ actions:
   mercy:
     group: groups.fight
     name: Mercy
-    description: 'As the turn of an outlaw at 1 health begins, in a fight: it asks for mercy, once. Spared, it throws down its arms and goes; refused, it fights on.'
+    description: 'As the turn of an outlaw at 1 health begins, in a fight: it asks for mercy, once. Spared, it throws down its arms and goes; sworn to the Company, it changes sides; refused, it fights on.'
     on: encounter.turn
     when: { encounter.side: foes, acting.tags: outlaw, acting.values.health: 1 }
     unless: { acting.conditions: [refused, routed, enraged] }
@@ -964,12 +964,39 @@ actions:
         name: Do you spare it?
         choices:
           - { id: spare, name: Let it go }
+          - { id: swear, name: Take its oath }
           - { id: refuse, name: No mercy }
     do:
       - { id: begs, say: '{{acting.name}} begs for mercy.' }
       - { ask: params.answer }
       - { when: { params.answer: spare }, effects: { acting.conditions.spared: true } }
       - { when: { params.answer: refuse }, effects: { acting.conditions.refused: true } }
+      # Changing sides (`side: party`): one of the Company's allies from now on, and its turn
+      # goes for its old friends.
+      - when: { params.answer: swear }
+        effects:
+          { acting.side: party, acting.conditions.hostile: false, acting.conditions.sworn: true }
+  # And back (`side: foes`): an outlaw sworn to a Company with no silver left.
+  oath-broken:
+    group: groups.fight
+    name: An oath broken
+    description: 'As the Company makes camp with no silver left: an outlaw sworn to it turns on it.'
+    on: actions.camp
+    when: { party.allies.conditions: sworn, party.stats.silver: { lte: 0 } }
+    params:
+      outlaw:
+        name: Who breaks their oath
+        from: party.allies.ids
+        where: { 'characters[candidate].conditions': sworn }
+    do:
+      - { id: broken, say: 'No silver left, and an oath weighs less than a purse.' }
+      - effects:
+          {
+            'characters[params.outlaw].conditions.sworn': false,
+            'characters[params.outlaw].conditions.hostile': true,
+            'characters[params.outlaw].side': foes,
+          }
+        each: params.outlaw
   # Free actions (system.yaml's `encounter.free`): the turn is still the companion's, one a
   # round, two from rank 2 on. Both wear the Company down.
   shout-down:

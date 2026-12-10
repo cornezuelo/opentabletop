@@ -664,6 +664,10 @@ export function entryText(e: JournalEntry, context: JournalContext) {
         { name },
       )
     }
+    case 'PRESENT_SIDED':
+      return t(d.side === 'party' ? 'journal.presentWonOver' : 'journal.presentTurned', {
+        name: String(d.name ?? d.id ?? ''),
+      })
     case 'PRESENT_FOLLOWED':
       return t('journal.presentFollowed', {
         names: Array.isArray(d.names) ? d.names.join(', ') : '',

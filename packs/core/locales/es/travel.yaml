@@ -96,6 +96,12 @@ travel-rules/default:
       description: 'En el turno de un miembro, en un combate con varios enemigos: un golpe a dos de ellos, los que elijáis, 1 de daño a cada uno.'
       params:
         foe: { name: ¿A quiénes? }
+    win-over:
+      name: Ponerlo de vuestro lado
+      told: '{{acting.name}} convence a {{characters[params.foe].name}}'
+      description: 'En el turno de un miembro en un combate: 2 de la moral del grupo, y un enemigo con 1 de salud cambia de bando: lucha a vuestro lado y va con vosotros.'
+      params:
+        foe: { name: ¿A quién? }
     dig-deep:
       name: Sacar fuerzas
       told: '{{acting.name}} saca fuerzas de flaqueza'

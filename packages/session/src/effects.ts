@@ -11,6 +11,7 @@ import {
 } from '@open-tabletop/travel-engine'
 import { namedPath } from '@open-tabletop/variables'
 import { ENCOUNTER_EFFECT } from './encounter'
+import { SIDE_EFFECT } from './present'
 
 /**
  * Effects: changes to the values a system declares, keyed by the path tables read them
@@ -73,6 +74,8 @@ export function effectsOf(value: Record<string, unknown>): Effects {
       out[path] = change
     // The encounter started or ended, or a side said to go first (`encounter.first: foes`).
     else if (typeof change === 'string' && ENCOUNTER_EFFECT.test(path)) out[path] = change
+    // One of those present changing sides (`characters[params.foe].side: party`).
+    else if ((change === 'party' || change === 'foes') && SIDE_EFFECT.test(path)) out[path] = change
   }
   const record = (v: unknown) =>
     typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {}

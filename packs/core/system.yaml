@@ -34,7 +34,7 @@ bestiary: [bestiary.foes]
 # (`present.fighters`: a chest here doesn't fight).
 encounter:
   order: { by: side, first: party }
-  actions: [actions.strike, actions.swing-wide, actions.dig-deep]
+  actions: [actions.strike, actions.swing-wide, actions.win-over, actions.dig-deep]
   # Dig deep doesn't end the turn: a free action, one a round each.
   free: { actions: [actions.dig-deep], most: 1 }
   foes: table.foe-turn
@@ -45,6 +45,8 @@ encounter:
   aimWhere: { not: { 'characters[candidate].conditions': down } }
   # Whom an ally's turn goes for (the hound's bite): one of the foes.
   alliesAim: present.fighters.random
+  # What an ally without a turn of its own does (a foe won over, travel.yaml's _Win it over_).
+  allies: table.ally-turn
   # Over with no foe left, or with everyone in the party down.
   ends: { any: [{ present.fighters.count: 0 }, { party.highest.values.health: { lte: 0 } }] }
   # A staggered foe (sheet.yaml, `lasts: rounds`) loses its turns while it lasts.

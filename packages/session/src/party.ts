@@ -46,6 +46,8 @@ import {
   metHere,
   alliesHere,
   PRESENT_PATH,
+  SIDE_EFFECT,
+  changeSide,
   type Present,
   type PresentEvent,
   type PresentRules,
@@ -609,6 +611,7 @@ export function applyMemberEffects(
         PLACE_PATH.test(p) ||
         WAY_PATH.test(p) ||
         ENCOUNTER_EFFECT.test(p) ||
+        SIDE_EFFECT.test(p) ||
         CONNECTION_EFFECT.test(p) ||
         copyPath(p) ||
         mapPath(p),
@@ -816,6 +819,14 @@ export function applyMemberEffects(
     // The encounter: started or ended, or which side goes first (`encounter.first: foes`).
     if (ENCOUNTER_EFFECT.test(path)) {
       changeEncounter(s, path, change)
+      continue
+    }
+    // One of those present changes sides (`characters.<id>.side: party`), won over or turned.
+    const sided = SIDE_EFFECT.exec(path)?.[1]
+    if (sided !== undefined) {
+      const id = sided === 'acting' ? s.acting : sided.slice('characters.'.length)
+      if (id !== undefined && (change === 'party' || change === 'foes'))
+        present.push(...changeSide(s, id, change))
       continue
     }
     // Those present: a template's copies made or taken away, or each of them changed.

@@ -678,6 +678,7 @@ describe("Core's system: the Generic rules as data", () => {
       'run',
       'strike',
       'swing-wide',
+      'win-over',
       'dig-deep',
       'force-chest',
       'open-chest',
