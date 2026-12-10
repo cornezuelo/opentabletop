@@ -2548,6 +2548,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     spell: string,
     more: Record<string, number | string>,
     values: Record<string, number> = {},
+    /** Stops once it can't be cast again: the rest of the fight isn't played. */
+    once = false,
   ) {
     const { registry, system } = kn()
     const rules = partyOf(system)
@@ -2599,11 +2601,18 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       )
     for (let turn = 0; turn < 120 && done.state.encounter; turn++) {
       s = done.state
-      if (s.travel.waiting) done = stepTrip(options, s, { type: 'resume' })
+      const { waiting } = s.travel
+      // Several to choose: as many as it takes.
+      if (waiting)
+        done = stepTrip(options, s, {
+          type: 'resume',
+          ...(waiting.most && { choice: waiting.choices!.slice(0, waiting.most) }),
+        })
       else {
         const foe = s.present!.find((p) => p.at === s.travel.location && p.side !== 'party')
         if (!foe) break
         const can = tripAvailability(options, { ...s, acting: 'erthos' })[spell] === undefined
+        if (once && cast.length && !can) break
         done = stepTrip(options, s, {
           type: 'action',
           id: can ? spell : 'attack',
@@ -2665,6 +2674,37 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     const exploded = corpse.entries.filter((e) => /Corpse Explosion:/.test(String(e.text)))
     expect(exploded.length).toBeGreaterThanOrEqual(5)
     expect(exploded.some((e) => /Resisted/.test(String(e.text)))).toBe(false)
+  })
+
+  it('spells on up to half the Level in creatures: as many chosen, each its own check', () => {
+    const cast = (level: number, spell: string, item: string) =>
+      casting(
+        { rotwalker: 4 },
+        spell,
+        spell,
+        { [`characters.erthos.items.${item}`]: 1 },
+        { aether: 5, level },
+        true,
+      )
+    // Level 1: one, the one clicked; Level 3: two; Level 5: three.
+    for (const [level, count] of [
+      [1, 1],
+      [3, 2],
+      [5, 3],
+    ]) {
+      const missiles = cast(level!, 'arcane-missiles', 'arcanist-1')
+      const lines = missiles.entries.filter((e) => /Arcane Missiles:/.test(String(e.text)))
+      expect(lines.length).toBe(count! * missiles.cast.length)
+      const chose = missiles.entries.filter((e) => e.code === 'RESUMED' && e.data?.ask === 'foe')
+      if (count! > 1) expect(chose[0]!.data!.choice).toHaveLength(count!)
+      else expect(chose).toHaveLength(0)
+    }
+    const spray = cast(4, 'flame-spray', 'flamecaster-2')
+    expect(spray.entries.filter((e) => /Flame Spray:/.test(String(e.text)))).toHaveLength(2)
+    const nova = cast(6, 'ice-nova', 'frostweaver-3')
+    const nova3 = nova.entries.filter((e) => /Ice Nova:/.test(String(e.text)))
+    expect(nova3).toHaveLength(3)
+    expect(nova3.every((e) => /Resisted|Cold damage/.test(String(e.text)))).toBe(true)
   })
 
   it('spells that bring something back: Drain Lifeforce heals (not on the Undead), Arcane Feedback grows, Relentless Winter freezes', () => {

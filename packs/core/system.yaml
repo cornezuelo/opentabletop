@@ -34,7 +34,7 @@ bestiary: [bestiary.foes]
 # (`present.fighters`: a chest here doesn't fight).
 encounter:
   order: { by: side, first: party }
-  actions: [actions.strike]
+  actions: [actions.strike, actions.swing-wide]
   foes: table.foe-turn
   # Whom a foe's turn goes for, chosen as it begins: its table reads `encounter.target`. One
   # of the party or its allies (the hound, bestiary.yaml).

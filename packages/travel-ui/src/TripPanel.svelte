@@ -55,6 +55,8 @@
     actionMinutes,
     actionSteps,
     askedParams,
+    chooseOne,
+    enoughChosen,
     availableActions,
     isClock,
     isPartRef,
@@ -398,6 +400,14 @@
   const asked = $derived(
     waiting?.ask ? actions.all[waiting.action]?.params?.[waiting.ask] : undefined,
   )
+  /** Whether several are to be chosen (`most:`), and how many so far, in words. */
+  const several = $derived((waiting?.most ?? 1) > 1)
+  const howMany = $derived.by(() => {
+    if (!waiting?.most || !several) return ''
+    const { most, least = 1, chosen } = waiting
+    const which = least >= most ? 'exactly' : least > 1 ? 'between' : 'upTo'
+    return t(`chooseSeveral.${which}`, { most, least, chosen: chosen?.length ?? 0 })
+  })
   /** Whether what's asked lists a catalogue's entries (`from: items.knacks`): named as items. */
   const listsItems = $derived(fromCatalogue(asked?.from))
 
@@ -416,10 +426,21 @@
       : [],
   )
   /** The parameter of an action whose choices are those here (`from: present.ids`): a foe. */
-  const foeParam = (id: string) =>
-    Object.entries(actions.all[id]?.params ?? {}).find(([, p]) =>
-      String(p.from ?? '').startsWith('present.'),
+  const foeParam = (id: string) => {
+    const def = actions.all[id]
+    // One only rolled over (`each:`, everyone here) is aimed at nobody; one that chooses
+    // several (`most:`) asks for them once it's taken.
+    const asks = askedParams(def)
+    const everyone = new Set(
+      (def?.do ?? [])
+        .flatMap((s) => refId('params', s.each) ?? [])
+        .filter((p) => !asks.includes(p)),
+    )
+    return Object.entries(def?.params ?? {}).find(
+      ([key, p]) =>
+        String(p.from ?? '').startsWith('present.') && !everyone.has(key) && p.most === undefined,
     )?.[0]
+  }
   /** The fight's actions open on a turn of the party's (the system's `encounter.actions`). */
   const turnActions = $derived(
     fight?.choosing && !waiting
@@ -1086,13 +1107,13 @@
             markdown={localize(asked.description, locale, 'en')}
           />{/if}</span
       >
-      {#if asked && waiting.choices && targets.length}
-        <!-- Chosen in the fight, by their cards. -->
-        <span class="help">{t('fight.clickTarget')}</span>
-      {:else if asked && waiting.choices && asked.from}
+      {#if asked && waiting.choices && asked.from}
         <!-- Choices the trip listed (`from: present.ids`): whoever they are, by name. -->
         {#each waiting.choices as id (id)}
-          <button onclick={() => onstep({ type: 'resume', choice: id })}
+          <button
+            class:primary={waiting.chosen?.includes(id)}
+            aria-pressed={several ? !!waiting.chosen?.includes(id) : undefined}
+            onclick={() => onstep(chooseOne(waiting, id))}
             >{listsItems ? itemName({ id }, system.items ?? [], locale) : whoName(id)}</button
           >
         {/each}
@@ -1100,12 +1121,23 @@
         <!-- Its own choices, those its `where:` kept when it has one. -->
         {#each (asked.choices ?? []).filter((c) => !waiting.choices || waiting.choices.includes(String(choiceId(c)))) as c (String(choiceId(c)))}
           <button
+            class:primary={waiting.chosen?.includes(String(choiceId(c)))}
+            aria-pressed={several ? !!waiting.chosen?.includes(String(choiceId(c))) : undefined}
             use:tooltip={choiceTip(c)}
-            onclick={() => onstep({ type: 'resume', choice: choiceId(c) })}>{askedName(c)}</button
+            onclick={() => onstep(chooseOne(waiting, choiceId(c)))}>{askedName(c)}</button
           >
         {/each}
       {:else}
         <button onclick={() => onstep({ type: 'resume' })}>{t('continue')}</button>
+      {/if}
+      {#if several}
+        <!-- Several to choose: how many so far, and going on with them. -->
+        <span class="several"
+          ><span class="hint">{howMany}</span><button
+            disabled={!enoughChosen(waiting)}
+            onclick={() => onstep({ type: 'resume' })}>{t('continue')}</button
+          ></span
+        >
       {/if}
     </div>
   {/if}
@@ -1199,7 +1231,10 @@
             const beat = beatsSeen.showing(session)
             if (beat) beatsSeen.putAway(session, beat.entries[0]!)
           }}
-          ontarget={(id) => onstep({ type: 'resume', choice: id })}
+          ontarget={(id) => waiting && onstep(chooseOne(waiting, id))}
+          chosen={several && targets.length ? (waiting?.chosen ?? []) : undefined}
+          {howMany}
+          onchosen={waiting && enoughChosen(waiting) ? () => onstep({ type: 'resume' }) : undefined}
           onnext={() => onstep({ type: 'encounter', what: 'next' })}
           {cardActions}
           onact={(id, foe) => {
@@ -1207,7 +1242,7 @@
             onstep({ type: 'action', id, with: { ...given, [foeParam(id)!]: foe } })
           }}
           asking={targets.length && waiting
-            ? t('fight.asking', {
+            ? t(several ? 'fight.askingSeveral' : 'fight.asking', {
                 question: entryText(
                   {
                     id: '',
@@ -1737,6 +1772,14 @@
 
   .pending .who {
     flex: 1;
+  }
+
+  .pending .several {
+    display: flex;
+    flex: 1 1 100%;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .rolls .who {

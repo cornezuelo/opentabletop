@@ -36,7 +36,7 @@ import {
   travels,
   tripAvailability,
 } from '@open-tabletop/session'
-import { movingActions } from '@open-tabletop/travel-engine'
+import { chooseOne, movingActions } from '@open-tabletop/travel-engine'
 import { getLocale, t } from '../i18n/index.svelte'
 import {
   cellOfPlace,
@@ -850,12 +850,14 @@ export function setDiscover(discover: PlayState['discover']): void {
 
 /**
  * One of those present clicked on the map while the trip asks to choose among them (whom to
- * strike): it's chosen, as its card in the fight would be. False when nothing asks for it.
+ * strike): it's chosen (of several, or no longer), as its card in the fight would be. False
+ * when nothing asks for it.
  */
 export function chooseOnMap(id: string): boolean {
   const session = sessionOf(viewed())
-  if (!session?.travel.waiting?.choices?.includes(id)) return false
-  step({ type: 'resume', choice: id })
+  const waiting = session?.travel.waiting
+  if (!waiting?.choices?.includes(id)) return false
+  step(chooseOne(waiting, id))
   return true
 }
 

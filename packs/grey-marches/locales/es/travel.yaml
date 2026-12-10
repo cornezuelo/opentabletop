@@ -241,6 +241,14 @@ travel-rules/default:
         foe:
           name: ¿A quién golpeáis?
           description: Uno de los que están aquí.
+    lay-about:
+      name: Golpear a diestro y siniestro
+      told: '{{acting.name}} golpea a diestro y siniestro'
+      description: 'En un combate con varios enemigos, en el turno de un compañero: quien actúa golpea a tantos como su rango y uno más, los que elijáis, 1d3 de daño a cada uno (una bestia que teme el fuego se encoge ante una antorcha y sufre 1 más); acaba aturdido.'
+      params:
+        foe:
+          name: ¿A quiénes golpeáis?
+          description: 'Tantos como tu rango y uno más: pulsa cada uno, y sigue.'
     stand:
       name: Plantar cara
       description: 'Con enemigos aquí: un combate por turnos, cada uno en el orden de lo que saca (1d6 y Sigilo, o el Daño de un enemigo), un minuto por ronda, hasta que no quede ningún enemigo. Golpear a uno en vuestros turnos, o replegaros.'

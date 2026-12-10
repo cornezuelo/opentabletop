@@ -79,6 +79,13 @@
     )
   }
 
+  /** How many may be chosen (`most`): empty, just one, and then there's no `least` either. */
+  function setMost(p: string, text: string) {
+    doc.edit(kind, [...at, p, 'most'], text === '' ? undefined : typed(text))
+    if (text === '' && params[p]?.least !== undefined)
+      doc.edit(kind, [...at, p, 'least'], undefined)
+  }
+
   function rename(p: string, next: string) {
     const to = next.trim()
     if (!to || to === p) return
@@ -194,6 +201,40 @@
           >
         {/if}
       </div>
+      {#if defaults}
+        <!-- One chosen as it's asked, or several: how many at most, and at least. -->
+        <div class="where many">
+          <label class="label">
+            <span>{t('actions.paramMost')}<InfoTip text={t('actions.paramMostHelp')} /></span>
+            <SuggestInput
+              label={t('actions.paramMost')}
+              placeholder={t('actions.paramOne')}
+              value={String(params[p]?.most ?? '')}
+              list={['2', '3', '{{acting.values.…}}']}
+              {disabled}
+              onchange={(v) => setMost(p, v.trim())}
+            />
+          </label>
+          {#if params[p]?.most !== undefined}
+            <label class="label">
+              <span>{t('actions.paramLeast')}</span>
+              <SuggestInput
+                label={t('actions.paramLeast')}
+                placeholder="1"
+                value={String(params[p]?.least ?? '')}
+                list={['0', '1', '2']}
+                {disabled}
+                onchange={(v) =>
+                  doc.edit(
+                    kind,
+                    [...at, p, 'least'],
+                    v.trim() === '' ? undefined : typed(v.trim()),
+                  )}
+              />
+            </label>
+          {/if}
+        </div>
+      {/if}
       {#if params[p] !== undefined}
         <!-- Only those of the list (or of its choices) it holds for: each as candidate. -->
         <div class="where">
@@ -288,6 +329,17 @@
     flex-direction: column;
     gap: 2px;
     margin: 0 0 6px 1.5em;
+  }
+
+  .many {
+    flex-flow: row wrap;
+    gap: 4px 12px;
+  }
+
+  .many label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
   }
 
   .where .label {

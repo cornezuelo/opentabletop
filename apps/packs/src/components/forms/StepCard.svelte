@@ -103,7 +103,7 @@
       !parsed ||
       does.length !== 1 ||
       ('with' in parsed && does[0] !== 'do') ||
-      ('each' in parsed && does[0] !== 'roll') ||
+      ('each' in parsed && does[0] !== 'roll' && does[0] !== 'effects') ||
       'limit' in parsed !== (does[0] === 'wait')
     )
       return showToast(t('actions.badStep'), 'error')
@@ -285,7 +285,7 @@
           {/if}
         </div>
 
-        {#if kind === 'roll' && (ctx.params.length > 0 || s.each !== undefined)}
+        {#if (kind === 'roll' || kind === 'effects') && (ctx.params.length > 0 || s.each !== undefined)}
           <div class="sub">
             <label class="inline">
               <span>{t('steps.fields.each')}<InfoTip text={t('steps.help.each')} /></span>

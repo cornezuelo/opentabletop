@@ -201,28 +201,30 @@ Una comprobación sin `at` solo la tira un paso (`roll:`); una acción sin `on` 
 
 El `do:` de una acción es una lista de pasos, en orden; cada uno hace una cosa y puede tener su propio `when` / `unless`.
 
-| Paso                                                            | Hace                                                                     |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `time: 120`                                                     | pasan 120 minutos                                                        |
-| `time: '14:00'`                                                 | hasta que vuelve a dar esa hora                                          |
-| `time: time.meal.luncheon`                                      | hasta que vuelve a empezar una parte del día del calendario              |
-| `travel.move: destination`                                      | se mueve por la ruta mientras se cumplen sus condiciones                 |
-| `travel.move: '{{params.until}}'`                               | hasta donde diga su parámetro (`place`, `3`…)                            |
-| `travel.speed: 0.5`                                             | el resto del movimiento de hoy, a media velocidad                        |
-| `effects: { party.stats.fatigue: -1 }`                          | cambia el grupo                                                          |
-| `set: { lost: true }`                                           | da un valor del día                                                      |
-| `do: actions.forage`                                            | hace otra acción, si se cumplen sus condiciones                          |
-| `{ do: actions.march, with: { until: place } }`                 | otra acción, con sus parámetros                                          |
-| `roll: checks.ENCOUNTER_CHECK_REQUIRED`                         | tira una comprobación ya (o `roll: table.ruins`: una tabla del Oráculo)  |
-| `{ roll: table.wear, each: params.piece }`                      | lo tira una vez por cada uno que liste un parámetro listado por el viaje |
-| `travel.advance: 1`                                             | avanza una casilla por la ruta, sin que pase el tiempo                   |
-| `travel.mode: modes.boat`                                       | viaja de otra forma, si se puede elegir ahora                            |
-| `say: Los porteadores cantan`                                   | una línea propia del sistema en el diario                                |
-| `pause: true`                                                   | el viaje espera a **Continuar** (o un texto)                             |
-| `ask: params.how`                                               | el jugador elige ya el parámetro `how`                                   |
-| `{ wait: { today.ferry: true }, limit: '18:00' }`               | pasa el tiempo hasta que se cumpla, como mucho el límite                 |
-| `{ id: song, say: … }`                                          | da nombre a un paso para sus traducciones                                |
-| `{ unless: { trip.below: party.values.food }, effects: { … } }` | solo cuando se cumple su condición                                       |
+| Paso                                                             | Hace                                                                     |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `time: 120`                                                      | pasan 120 minutos                                                        |
+| `time: '14:00'`                                                  | hasta que vuelve a dar esa hora                                          |
+| `time: time.meal.luncheon`                                       | hasta que vuelve a empezar una parte del día del calendario              |
+| `travel.move: destination`                                       | se mueve por la ruta mientras se cumplen sus condiciones                 |
+| `travel.move: '{{params.until}}'`                                | hasta donde diga su parámetro (`place`, `3`…)                            |
+| `travel.speed: 0.5`                                              | el resto del movimiento de hoy, a media velocidad                        |
+| `effects: { party.stats.fatigue: -1 }`                           | cambia el grupo                                                          |
+| `set: { lost: true }`                                            | da un valor del día                                                      |
+| `do: actions.forage`                                             | hace otra acción, si se cumplen sus condiciones                          |
+| `{ do: actions.march, with: { until: place } }`                  | otra acción, con sus parámetros                                          |
+| `roll: checks.ENCOUNTER_CHECK_REQUIRED`                          | tira una comprobación ya (o `roll: table.ruins`: una tabla del Oráculo)  |
+| `{ roll: table.wear, each: params.piece }`                       | lo tira una vez por cada uno que liste un parámetro listado por el viaje |
+| `travel.advance: 1`                                              | avanza una casilla por la ruta, sin que pase el tiempo                   |
+| `travel.mode: modes.boat`                                        | viaja de otra forma, si se puede elegir ahora                            |
+| `say: Los porteadores cantan`                                    | una línea propia del sistema en el diario                                |
+| `pause: true`                                                    | el viaje espera a **Continuar** (o un texto)                             |
+| `ask: params.how`                                                | el jugador elige ya el parámetro `how`                                   |
+| `{ ask: params.foe }`, con `foe: { from: present.ids, most: 2 }` | el jugador elige varios, hasta dos: `params.foe` es la lista             |
+| `{ effects: { … }, each: params.foe }`                           | cambios hechos una vez por cada uno                                      |
+| `{ wait: { today.ferry: true }, limit: '18:00' }`                | pasa el tiempo hasta que se cumpla, como mucho el límite                 |
+| `{ id: song, say: … }`                                           | da nombre a un paso para sus traducciones                                |
+| `{ unless: { trip.below: party.values.food }, effects: { … } }`  | solo cuando se cumple su condición                                       |
 
 Marchar es una acción con un paso `travel.move`, comprobada mientras el grupo se mueve: su `when` / `unless` (ninguno: siempre que nada más lo impida; de día 8 horas: `when: { time.hour: { gte: 6, lt: 20 }, trip.marched: { lt: '{{system.hoursPerDay}}' } }`). Los `params` de una acción son lo que se elige al hacerla: `params: { until: { choices: [destination, place, 3] } }`, leído como `{{params.until}}`. Cómo sigue el viaje por sí solo, `travel: { onward: { do: actions.march, with: { until: destination } } }`. La parada, `travel: { halt: { at: '20:00', do: actions.camp } }`, es lo que hace un grupo que no puede marchar mientras el tiempo avanza solo. Todos los pasos, con ejemplos: [Acciones y pasos](10-actions-and-steps.md). Además de `do`, una acción tiene `name`, `description`, `params`, `when` / `unless`, `on`, `oncePerDay: true`, `hideWhenUnavailable: true` (su botón se oculta mientras no se puede hacer) y `nothing` (lo que dice el diario cuando no se aplica ninguna de sus comprobaciones). Completo: [Tu propio sistema de viaje](../oracle/07-connecting.md#5-tu-propio-sistema-de-viaje).
 

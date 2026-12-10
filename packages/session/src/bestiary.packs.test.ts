@@ -838,7 +838,7 @@ describe('the bundled packs fight in turns', () => {
   it('Core: Fight, the party first, a Strike on each turn, over when no foe is left', () => {
     expect(core.encounter).toEqual({
       order: { by: 'side', first: 'party' },
-      actions: ['strike'],
+      actions: ['strike', 'swing-wide'],
       aim: 'party.fighters.random',
       alliesAim: 'present.fighters.random',
       foes: 'table.foe-turn',
@@ -1603,6 +1603,65 @@ describe('the bundled packs fight in turns', () => {
       }
     }
     expect(struck).toBe(true)
+  })
+
+  it('several foes at once: Core’s Swing wide hurts the two chosen, the Marches’ Lay about as many as a rank and one more', () => {
+    const fight = (system: typeof marches, foe: string, action: string, start: string) => {
+      const { session } = startTrip({
+        system,
+        location: 'a',
+        members: people(system),
+        seed: 'wide',
+        time: 9 * 60,
+      })
+      const options = {
+        system,
+        world: heath,
+        oracle: createOracleEngine({ registry, random: seeded(3) }),
+      }
+      const s = applyResult(session, { effects: { [`present.${foe}`]: 4 } }, {}, partyOf(system))
+      let done = stepTrip(options, s, { type: 'action', id: start })
+      // On to a turn of the party's on which nobody is rattled.
+      for (let i = 0; i < 40 && tripAvailability(options, done.state)[action]; i++)
+        done = stepTrip(
+          options,
+          done.state,
+          done.state.travel.waiting
+            ? { type: 'resume' }
+            : {
+                type: 'action',
+                id: 'strike',
+                with: { foe: fightersHere(done.state)[0]?.character.id },
+              },
+        )
+      const asked = stepTrip(options, done.state, { type: 'action', id: action })
+      const health = (st: SessionState) =>
+        Object.fromEntries(
+          fightersHere(st).map((p) => [p.character.id, p.character.values.health ?? 0]),
+        )
+      return { options, asked, health }
+    }
+    for (const [system, foe, action, start] of [
+      [core, 'foe', 'swing-wide', 'fight'],
+      [marches, 'bandit', 'lay-about', 'stand'],
+    ] as const) {
+      const { options, asked, health } = fight(system, foe, action, start)
+      const { waiting } = asked.state.travel
+      expect(waiting).toMatchObject({ ask: 'foe', most: 2, least: 1 })
+      const [a, b] = waiting!.choices!.slice(-2)
+      let s = stepTrip(options, asked.state, { type: 'choose', choice: a! }).state
+      s = stepTrip(options, s, { type: 'choose', choice: b! }).state
+      expect(s.travel.waiting!.chosen).toEqual([a, b])
+      const before = health(s)
+      const done = stepTrip(options, s, { type: 'resume' })
+      const effects = done.entries.flatMap((e) =>
+        e.code === 'CHANGED' ? [String(e.data!.path)] : [],
+      )
+      for (const id of [a!, b!])
+        expect(effects, `${action} ${id}`).toContain(`characters.${id}.values.health`)
+      expect(Object.keys(before)).toEqual(expect.arrayContaining([a, b]))
+      expect(done.entries.find((e) => e.code === 'RESUMED')?.data?.choice).toEqual([a, b])
+    }
   })
 
   it('the Grey Marches: a fight started by hand with those here, shown in turns, and called off', () => {

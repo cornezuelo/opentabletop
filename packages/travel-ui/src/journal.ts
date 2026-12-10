@@ -449,10 +449,15 @@ export function entryText(e: JournalEntry, context: JournalContext) {
     }
     case 'RESUMED': {
       const action = String(d.action)
-      if (typeof d.ask === 'string')
+      const ask = d.ask
+      if (typeof ask === 'string')
         return t('journal.chosen', {
-          question: context.paramName?.(action, d.ask) ?? d.ask,
-          choice: context.choiceName?.(action, d.ask, String(d.choice)) ?? String(d.choice),
+          question: context.paramName?.(action, ask) ?? ask,
+          // Several chosen (`most:`), by name.
+          choice: [d.choice]
+            .flat()
+            .map((c) => context.choiceName?.(action, ask, String(c)) ?? String(c))
+            .join(', '),
         })
       return t('journal.resumed', { action: actionText(action) })
     }

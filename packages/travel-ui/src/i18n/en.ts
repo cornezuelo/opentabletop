@@ -69,6 +69,11 @@ export const en = {
   // A move's targets, when a choice of a parameter has no name of its own.
   choices: { destination: 'to the destination', place: 'one place', hexes: '{n} cells' },
   continue: 'Continue',
+  chooseSeveral: {
+    upTo: 'Choose up to {most}: {chosen} chosen',
+    exactly: 'Choose {most}: {chosen} chosen',
+    between: 'Choose {least} to {most}: {chosen} chosen',
+  },
   status: { more: 'The date and the calendar', choose: 'Choose…' },
   journalTitle: 'Journal',
   exportJournal: 'Export',
@@ -322,7 +327,6 @@ export const en = {
     foesSide: 'The foes, in order',
     choose: 'Choose {name}',
     log: 'What happened in the fight',
-    clickTarget: 'Click their card.',
     shown: '{name} has acted. Next: {next}.',
     next: 'Next',
     nextIs: 'Next: {next}',
@@ -340,6 +344,7 @@ export const en = {
     aimAt: '{action}: choose whom by clicking one of the marked cards.',
     armFirst: 'Choose what to do, then whom, by clicking their card.',
     asking: '{question} Click their card.',
+    askingSeveral: '{question} Click their cards.',
     nothing: 'does nothing',
     yourTurn: '{name}’s turn: choose what they do.',
     partyTurn: 'The party’s turn: choose what it does.',

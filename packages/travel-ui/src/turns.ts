@@ -260,11 +260,10 @@ function tellTurn(
       ?.choice
     what = told ? textOf(told.data?.text) : (context.actionName?.(action!) ?? action!)
     // The system's own words say whom already.
-    onId =
-      [chosen, ...given].find(
-        (v): v is string => typeof v === 'string' && o.whoName(v) !== undefined,
-      ) ?? ''
-    on = told || !onId ? '' : (o.whoName(onId) ?? '')
+    const whom = (v: unknown): v is string => typeof v === 'string' && o.whoName(v) !== undefined
+    const several = Array.isArray(chosen) ? chosen.filter(whom) : []
+    onId = several[0] ?? [chosen, ...given].find(whom) ?? ''
+    on = told || !onId ? '' : (several.length ? several : [onId]).map(o.whoName).join(', ')
   } else if (side === 'foes') {
     // Its table's words and whom it went for; without them (a moment took its turn: its
     // nerve broke), what the system said of it, and nobody gone for.

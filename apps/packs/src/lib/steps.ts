@@ -122,8 +122,13 @@ export function stepSummary(step: ActionStep, names: StepNames): string {
       return t('steps.say.mode', {
         mode: refId('modes', v) ? names.mode(refId('modes', v)!) : String(v),
       })
-    case 'effects':
-      return t('steps.say.effects', { changes: changesWords(v, names) || '—' })
+    case 'effects': {
+      const changes = changesWords(v, names) || '—'
+      const each = refId('params', s.each)
+      return each !== undefined
+        ? t('steps.say.effectsEach', { changes, param: names.param(each) })
+        : t('steps.say.effects', { changes })
+    }
     case 'set':
       return t('steps.say.set', { values: bare(v) || '—' })
     case 'do': {

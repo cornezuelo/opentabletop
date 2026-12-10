@@ -43,6 +43,7 @@ import {
   type Bounds,
   type CheckRule,
   type TravelRules,
+  type ActionParam,
 } from './rules'
 import { FACT_PATHS, placeIdOf, qualify } from './facts'
 import { findPartRef, isPartRef, partKey } from './day'
@@ -506,6 +507,11 @@ export interface Waiting {
   ask?: string
   /** What it may be, for a parameter whose choices come from the trip (`from: present.ids`). */
   choices?: string[]
+  /** A parameter several are chosen of (`most:`): how many at most and at least. */
+  most?: number
+  least?: number
+  /** With `most`, those chosen so far (`{ type: 'choose' }`), in the order they were. */
+  chosen?: string[]
   time: GameTime
 }
 
@@ -610,7 +616,7 @@ export type TravelEvent =
   /** A step stopped the trip for the player (`pause:`, `ask:`). */
   | { type: 'HELD'; waiting: Waiting; time: GameTime }
   /** The player went on from a step that stopped the trip (`choice`: what an `ask:` got). */
-  | { type: 'RESUMED'; action: string; ask?: string; choice?: string; time: GameTime }
+  | { type: 'RESUMED'; action: string; ask?: string; choice?: string | string[]; time: GameTime }
   /** A `travel.mode` step changed the way of travelling. */
   | { type: 'MODE_CHANGED'; action: string; from: string; mode: string; time: GameTime }
   /**
@@ -735,7 +741,17 @@ export type TravelAction =
    * step waiting, the rest of an action its checks held, once they're resolved. `until:
    * 'place'` as for `travel`.
    */
-  | { type: 'resume'; choice?: string | number; until?: 'place' | 'destination' }
+  | {
+      type: 'resume'
+      /** What's chosen; several (`most:`), as a list: absent, those chosen so far. */
+      choice?: string | number | readonly (string | number)[]
+      until?: 'place' | 'destination'
+    }
+  /**
+   * While a step asks to choose several (`most:`): one more chosen, or no longer, when it
+   * was. Past how many, the one chosen first is let go. `resume` goes on with them.
+   */
+  | { type: 'choose'; choice: string | number }
   /**
    * A moment of the world the host says came (`world.clocks.<id>.full`): the actions and
    * checks that name it (`on:` / `at:`) happen now, as at any moment.
@@ -875,6 +891,44 @@ export function calendarFacts(parts: TimeParts | CalendarParts): Record<string, 
     moons: Object.fromEntries(parts.moons.map((m) => [m.id, m.phase])),
     holidays: parts.holidays.map((h) => h.id),
   }
+}
+
+/** What a step waiting for a choice may be given: its own choices, or those the trip listed. */
+const offered = (
+  param: Pick<ActionParam, 'choices'> | undefined,
+  waiting: Waiting,
+): (string | number)[] =>
+  param?.choices
+    ?.map((c) => (typeof c === 'object' ? c.id : c))
+    .filter((c) => !waiting.choices || waiting.choices.includes(String(c))) ??
+  waiting.choices ??
+  []
+
+/**
+ * What choosing one of those a step asks for does: several (`most:`), one more chosen or no
+ * longer; just one, the trip goes on with it.
+ */
+export const chooseOne = (waiting: Waiting, choice: string | number): TravelAction =>
+  waiting.most !== undefined && waiting.most > 1
+    ? { type: 'choose', choice }
+    : { type: 'resume', choice }
+
+/** Whether as many as a step needs at least are chosen so far (`most:`, `least:`). */
+export const enoughChosen = (waiting: Waiting): boolean =>
+  (waiting.chosen?.length ?? 0) >= (waiting.least ?? 1)
+
+/**
+ * How many a parameter chooses (`most:`, `least:`), worked out now: whole, never below none,
+ * nor at least more than at most or than there are.
+ */
+function howManyOf(
+  param: Pick<ActionParam, 'most' | 'least'>,
+  read: (value: unknown) => unknown,
+  there: number,
+): { most: number; least: number; chosen?: string[] } {
+  const whole = (value: unknown) => Math.max(0, Math.floor(Number(read(value)) || 0))
+  const most = Math.min(whole(param.most), there)
+  return { most, least: Math.min(param.least === undefined ? 1 : whole(param.least), most) }
 }
 
 /** Whether the trip waits for the player: a check pending, or a step (`pause:`, `ask:`). */
@@ -2605,6 +2659,19 @@ export function createTravelEngine(options: {
       /** A written value as it reads now (`'{{params.until}}'`). */
       const read = (value: unknown) =>
         evaluate(value, lookupIn(qualify(context), rollsOf(state, context, id)))
+      /**
+       * The parameters a step is done with: as they are, or with `each:`, once for every one
+       * its parameter chose (several, `most:`), else for every one it lists now.
+       */
+      const eachOf = (written: string | undefined): Record<string, unknown>[] => {
+        const each = refId('params', written)
+        if (each === undefined) return [params]
+        const chosen = params[each]
+        const list = Array.isArray(chosen)
+          ? chosen
+          : listOf(state, actions.all[id]?.params?.[each], context)
+        return list.map((one) => ({ ...params, [each]: one }))
+      }
       /** A text as it reads now, in every language it's written in (`'{{party.stats.morale}}'`). */
       const written = (text: string | Record<string, string>) => {
         const lookup = lookupIn(qualify(context), rollsOf(state, context, id))
@@ -2644,7 +2711,12 @@ export function createTravelEngine(options: {
         )
         advance(state, typeof legs === 'number' ? Math.floor(legs) : 0, events)
       } else if (step.effects)
-        applyEffects(state, id, step.effects, events, stepRolls(state, context, id), context)
+        // With `each:`, once for every one its parameter lists now (or chose), as that one.
+        for (const given of eachOf(step.each))
+          applyEffects(state, id, step.effects, events, stepRolls(state, context, id), {
+            ...context,
+            params: given,
+          })
       else if (step.do !== undefined && isHostMoment(step.do))
         events.push({ type: 'WORLD_DO', action: id, do: step.do, time: state.time })
       else if (step.do !== undefined) {
@@ -2668,11 +2740,7 @@ export function createTravelEngine(options: {
         const check = refId('checks', step.roll)
         // What it rolls sees the action's parameters (`params.skill`, a choice just asked);
         // with `each:`, once for every choice its parameter lists now, as that choice.
-        const each = refId('params', step.each)
-        const listed =
-          each !== undefined ? listOf(state, actions.all[id]?.params?.[each], context) : []
-        const rounds = each === undefined ? [params] : listed.map((v) => ({ ...params, [each]: v }))
-        for (const given of rounds)
+        for (const given of eachOf(step.each))
           schedule(
             state,
             ref('actions', id),
@@ -2701,26 +2769,57 @@ export function createTravelEngine(options: {
           ? listing(state, actions.all[id]?.params?.[ask], context)
           : { list: [] as string[] }
         const choices = listed.list
+        const def = ask ? actions.all[id]?.params?.[ask] : undefined
+        // Several to choose (`most:`): the parameter is then the list of them.
+        const several = def?.most !== undefined ? howManyOf(def, read, choices.length) : undefined
+        const given = ask ? params[ask] : undefined
+        const among = (one: unknown) => choices.some((c) => String(c) === String(one))
         // Its own choices kept by a `where:` (only those it holds for): asked among them, and,
         // with one left, it's that one; with none, nothing to ask.
-        const kept = ask && !from && actions.all[id]?.params?.[ask]?.where !== undefined
-        if (kept && choices.length <= 1 && step.pause === undefined) {
-          if (choices.length) params[ask] = choices[0]
-          continue
-        }
-        if (from && !choices.length) continue
-        // One of them given with the action (a foe's card clicked), still listed: not asked.
-        if (from && ask && choices.some((c) => String(c) === String(params[ask]))) continue
-        // Only one listed by the trip (the one door at hand): it's that one, nothing to ask.
-        if (from && ask && choices.length === 1 && !listed.hosted && step.pause === undefined) {
-          params[ask] = choices[0]
-          continue
+        const kept = ask && !from && def?.where !== undefined
+        if (several && ask && step.pause === undefined) {
+          // None may be chosen, or all that can be must: nothing to ask.
+          if (several.most === 0 || (choices.length <= several.least && !listed.hosted)) {
+            params[ask] = several.most === 0 ? [] : choices
+            continue
+          }
+          // Given with the action (`with:`), as many as it takes.
+          const gave = Array.isArray(given) ? given : from && among(given) ? [given] : []
+          if (
+            gave.every(among) &&
+            gave.length >= Math.max(several.least, 1) &&
+            gave.length <= several.most &&
+            (Array.isArray(given) || several.most === 1)
+          ) {
+            params[ask] = gave.map(String)
+            continue
+          }
+          // One given (a foe's card clicked): the first of them, the rest to choose.
+          several.chosen = gave.length === 1 && among(gave[0]) ? [String(gave[0])] : []
+        } else {
+          if (kept && choices.length <= 1 && step.pause === undefined) {
+            if (choices.length) params[ask] = choices[0]
+            continue
+          }
+          if (from && !choices.length) continue
+          // One of them given with the action (a foe's card clicked), still listed: not asked.
+          if (from && ask && among(given)) continue
+          // Only one listed by the trip (the one door at hand): it's that one, nothing to ask.
+          if (from && ask && choices.length === 1 && !listed.hosted && step.pause === undefined) {
+            params[ask] = choices[0]
+            continue
+          }
         }
         state.waiting = {
           action: id,
           ...(step.pause !== undefined && step.pause !== true && { text: written(step.pause) }),
           ...(ask !== undefined && { ask }),
           ...((from || kept) && { choices }),
+          ...(several && {
+            most: several.most,
+            least: several.least,
+            ...(several.chosen?.length && { chosen: several.chosen }),
+          }),
           time: state.time,
         }
         events.push({ type: 'HELD', waiting: { ...state.waiting }, time: state.time })
@@ -3148,21 +3247,24 @@ export function createTravelEngine(options: {
             if (!state.pendingChecks.length && state.moving?.held) goOn(state, events)
             break
           }
-          let choice: string | number | undefined
+          let choice: string | number | (string | number)[] | undefined
           if (waiting.ask) {
             const param = actions.all[waiting.action]?.params?.[waiting.ask]
             let held = state.moving
             while (held && !held.held) held = held.then
             const frame = held?.frames[0]
-            const given = action.choice ?? frame?.params?.[waiting.ask]
             // The choice as the action declares it (`3`, not `'3'`), or one the trip listed.
             // Its own choices: among those still offered, when a `where:` kept some.
-            choice = (
-              param?.choices
-                ?.map((c) => (typeof c === 'object' ? c.id : c))
-                .filter((c) => !waiting.choices || waiting.choices.includes(String(c))) ??
-              waiting.choices
-            )?.find((c) => String(c) === String(given))
+            const one = (given: unknown) =>
+              offered(param, waiting).find((c) => String(c) === String(given))
+            if (waiting.most !== undefined) {
+              const given = action.choice ?? waiting.chosen ?? []
+              const list = [...new Set((Array.isArray(given) ? given : [given]).map(one))]
+              if (list.includes(undefined)) break
+              const least = Math.min(waiting.least ?? 1, offered(param, waiting).length)
+              if (list.length < least || list.length > waiting.most) break
+              choice = list as (string | number)[]
+            } else choice = one(action.choice ?? frame?.params?.[waiting.ask])
             if (choice === undefined) break
             if (frame) frame.params = { ...frame.params, [waiting.ask]: choice }
           }
@@ -3170,11 +3272,27 @@ export function createTravelEngine(options: {
           events.push({
             type: 'RESUMED',
             action: waiting.action,
-            ...(waiting.ask && { ask: waiting.ask, choice: String(choice) }),
+            ...(waiting.ask && {
+              ask: waiting.ask,
+              choice: Array.isArray(choice) ? choice.map(String) : String(choice),
+            }),
             time: state.time,
           })
           // What it stopped goes on (not the trip's way on: it only goes on from the step).
           if (!state.pendingChecks.length && state.moving) goOn(state, events)
+          break
+        }
+        case 'choose': {
+          const waiting = state.waiting
+          if (!waiting?.ask || waiting.most === undefined) break
+          const one = String(action.choice)
+          const all = offered(actions.all[waiting.action]?.params?.[waiting.ask], waiting)
+          if (!all.some((c) => String(c) === one)) break
+          const before = waiting.chosen ?? []
+          const chosen = before.includes(one)
+            ? before.filter((c) => c !== one)
+            : [...before, one].slice(-waiting.most)
+          state.waiting = { ...waiting, chosen }
           break
         }
         case 'moment':

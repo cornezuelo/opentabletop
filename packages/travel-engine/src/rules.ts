@@ -224,8 +224,9 @@ const step = z
     with: given.optional(),
     roll: z.string().min(1).optional(),
     /**
-     * With `roll:`, rolls it once for every choice a parameter's `from` lists now
+     * With `roll:` or `effects:`, done once for every choice a parameter's `from` lists now
      * (`each: params.piece`), the parameter being each in turn: one roll per piece of armour.
+     * For one the player chose several of (`most:`), once for each of those chosen.
      */
     each: z.string().min(1).optional(),
     set: z.record(z.string(), z.unknown()).optional(),
@@ -255,8 +256,8 @@ const step = z
     message: 'with: gives the parameters of the action a do: step takes',
     path: ['with'],
   })
-  .refine((s) => s.each === undefined || s.roll !== undefined, {
-    message: 'each: rolls a roll: step once for every choice of a parameter',
+  .refine((s) => s.each === undefined || s.roll !== undefined || s.effects !== undefined, {
+    message: 'each: does a roll: or effects: step once for every choice of a parameter',
     path: ['each'],
   })
   .refine((s) => (s.limit !== undefined) === (s.wait !== undefined), {
@@ -296,6 +297,12 @@ const choice = z.union([
     .strict(),
 ])
 
+/** How many of something: a number, or one worked out (`'{{ceil(acting.values.level / 2)}}'`). */
+const howMany = z.union([
+  z.number().int().min(0),
+  z.string().refine(hasVariables, 'a number, or a variable in braces'),
+])
+
 /**
  * A parameter of an action (`params.until`): the choices it offers (the first is its
  * default, unless `default` says another), read by its steps as `{{params.<id>}}`; or, with
@@ -303,7 +310,9 @@ const choice = z.union([
  * strike), which only an `ask:` step chooses and which has no default; `from:
  * items.<catalogue>` lists a catalogue's entries (the host's), each read as `item.*`.
  * `where:` keeps only the listed ones it holds for, or the choices: each as `candidate` (or
- * `item.*`), so a step's `each:` goes over those alone (the skills marked).
+ * `item.*`), so a step's `each:` goes over those alone (the skills marked). With `most:`
+ * (and `least:`, 1 if missing) its `ask:` chooses several, up to that many, and the
+ * parameter is the list of those chosen.
  */
 const param = z
   .object({
@@ -313,8 +322,16 @@ const param = z
     from: z.string().min(1).optional(),
     where: condition.optional(),
     default: paramValue.optional(),
+    /** Its `ask:` chooses several: how many at most, worked out as it's asked (`'{{…}}'`). */
+    most: howMany.optional(),
+    /** With `most:`, how many at least (1 if missing; fewer when fewer can be chosen). */
+    least: howMany.optional(),
   })
   .strict()
+  .refine((p) => p.least === undefined || p.most !== undefined, {
+    message: 'least: goes with most: (how many may be chosen)',
+    path: ['least'],
+  })
   .refine((p) => !!p.choices !== !!p.from, {
     message: 'a parameter has its choices, or `from` (a list of the trip: present.ids), not both',
   })
@@ -762,14 +779,14 @@ export const travelRulesSchema = z
             message: `expected ${modes.join(', ')} or a variable${meant(mode, modes)}`,
           })
         const each = refId('params', st.each)
-        if (st.roll !== undefined && st.each !== undefined && !(each && a.params?.[each])) {
+        if (st.each !== undefined && !(each && a.params?.[each])) {
           const listed = Object.keys(a.params ?? {}).map((p) => ref('params', p))
           ctx.addIssue({
             code: 'custom',
             path: ['actions', id, 'do', i, 'each'],
             message: listed.length
               ? `expected one of its parameters: ${listed.join(', ')}${meant(st.each, listed)}`
-              : `${id} has no parameters to roll for each of`,
+              : `${id} has no parameters to do it for each of`,
           })
         }
         const asked = refId('params', st.ask)

@@ -735,6 +735,7 @@ describe('example maps', () => {
       'out-of-the-wood': { condition: 'when' }, // not leaving the Greywood
       'drive-off': { condition: 'when' }, // nobody here to drive off
       strike: { condition: 'when' }, // no fight going on
+      'lay-about': { condition: 'when' },
       'buy-off': { condition: 'when' }, // no outlaws here
       'force-door': { condition: 'when' }, // no barred door here
       'pick-door': { condition: 'when' }, // no locked door here
@@ -762,7 +763,7 @@ describe('example maps', () => {
       drink: { condition: 'needs' }, // a flask's Use: nobody acting
       taste: { condition: 'when' }, // no flask held unknown
     })
-    expect(Object.keys(unavailable)).toHaveLength(46)
+    expect(Object.keys(unavailable)).toHaveLength(47)
   })
 
   it('the Grey Marches: delving a ruin rolls a generator from a step, no check around it', () => {

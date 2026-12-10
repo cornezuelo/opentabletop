@@ -461,6 +461,28 @@ entries:
         - { kind.kind: steel, 'characters[params.foe].tags': bone }
     effects: { 'characters[params.foe].values.health': '-{{harm}}' }
 ---
+# Each one a companion lays about at (travel.yaml's Lay about): rolled once for each.
+kind: table
+id: wide-blow
+tags: [encounters]
+name: A wide blow
+description: |-
+  What a companion laying about does to each foe they chose: 1d3 harm, and 1 more to a beast that fears fire when there's a torch in hand.
+
+  **Shows:** a table an action rolls once for each of several the player chose (`most:` on its parameter, `each: params.foe` on its step), reading each one in turn as `params.foe`.
+roll: 1d3
+entries:
+  - id: fire
+    range: 1-3
+    when: { acting.values.torch-in-hand: { gte: 1 }, 'characters[params.foe].tags': fears-fire }
+    result: '{{characters[params.foe].name}}: {{roll + 1}} harm, shying from the fire'
+    effects: { 'characters[params.foe].values.health': '-{{roll + 1}}' }
+  - id: hit
+    range: 1-3
+    unless: { acting.values.torch-in-hand: { gte: 1 }, 'characters[params.foe].tags': fears-fire }
+    result: '{{characters[params.foe].name}}: {{roll}} harm'
+    effects: { 'characters[params.foe].values.health': '-{{roll}}' }
+---
 # What a companion's blow is (_A blow_), by what's in their hands (the sheet's values made
 # of them): the Sword of Keld, hallowed; a torch in the dark, fire; else steel. One row holds.
 kind: table

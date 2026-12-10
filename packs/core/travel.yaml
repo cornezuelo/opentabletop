@@ -250,6 +250,18 @@ actions:
       - { ask: params.foe }
       # A blow of 1d3; a glancing 1 staggers it for a round (bestiary.yaml's _A strike_).
       - { roll: table.strike }
+  # Several at once: up to two foes chosen (`most:`), and a change done for each (`each:`).
+  swing-wide:
+    name: Swing wide
+    description: 'On a member’s turn in a fight with several foes: a blow at two of them, the ones you choose, 1 harm to each.'
+    when: { encounter.round: { gte: 1 }, present.fighters.count: { gte: 2 } }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} swings wide'
+    params:
+      foe: { name: Whom?, from: present.fighters.ids, most: 2 }
+    do:
+      - { ask: params.foe }
+      - { effects: { 'characters[params.foe].values.health': -1 }, each: params.foe }
   # A thing present that doesn't fight (bestiary.yaml's Locked chest): actions aimed at the
   # one chosen among those here they hold for (`from: present.ids`, `where:`), changing it
   # (`characters[params.chest].…`).

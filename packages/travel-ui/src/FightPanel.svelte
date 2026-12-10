@@ -73,6 +73,9 @@
     onnext,
     onend,
     ontarget,
+    chosen,
+    howMany = '',
+    onchosen,
     cardActions = [],
     onact,
     turnBar,
@@ -123,6 +126,12 @@
     onnext?: () => void
     /** One of `targets` chosen. */
     ontarget?: (id: string) => void
+    /** Several of `targets` to choose: those chosen so far; absent, just one. */
+    chosen?: readonly string[]
+    /** How many to choose and how many are, in words (_Choose up to 3: 1 chosen_). */
+    howMany?: string
+    /** Goes on with those chosen (absent: not enough yet). */
+    onchosen?: () => void
     /** Ends the fight by hand (absent: it can't be). */
     onend?: () => void
     /** What's done to a foe on a turn of the party's: armed in the turn's bar, aimed at a card. */
@@ -356,6 +365,7 @@
               class:gone={seat.gone}
               class:pointed={seat.id === pointed}
               class:can={target || aim}
+              class:chosen={target && chosen?.includes(seat.id)}
               aria-current={seat.id === actorId ? 'step' : undefined}
             >
               {#snippet card()}
@@ -394,6 +404,7 @@
               {#if target}
                 <button
                   class="pick"
+                  aria-pressed={chosen?.includes(seat.id)}
                   aria-label={t('fight.choose', { name: seat.name })}
                   onclick={() => ontarget?.(seat.id)}>{@render card()}</button
                 >
@@ -507,6 +518,14 @@
             </div>
           {:else if asking}
             <p class="turn asking"><StyledText text={asking} /></p>
+            {#if chosen}
+              <div class="next">
+                <p class="hint aim">{howMany}</p>
+                <button class="button primary" disabled={!onchosen} onclick={onchosen}
+                  >{t('continue')}</button
+                >
+              </div>
+            {/if}
           {:else if choosing}
             <!-- The turn's choices, each once: what's done to a foe is armed here and aimed
                  at a card; the rest are taken here. -->
@@ -955,6 +974,13 @@
   /* While an action is armed (or a question asks whom), the cards it can be aimed at say so. */
   .fighter.can .pick {
     outline: 2px dashed color-mix(in srgb, var(--danger) 55%, transparent);
+    outline-offset: 2px;
+  }
+
+  /* One of several chosen so far. */
+  .fighter.chosen .pick {
+    background: color-mix(in srgb, var(--danger) 14%, var(--panel));
+    outline: 2px solid var(--danger);
     outline-offset: 2px;
   }
 

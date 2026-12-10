@@ -909,6 +909,29 @@ actions:
       - { time: 2 }
       # The blow (bestiary.yaml's _A blow_): worse in the dark, better on a foe left alone.
       - { roll: generator.blow }
+  # Several foes at once: as many as the companion's rank and one more (`most:`), chosen among
+  # those here and not struck down; each takes its own blow (`each:`, bestiary.yaml's _A wide
+  # blow_), and the companion is left rattled a round by the effort, and open.
+  lay-about:
+    group: groups.fight
+    name: Lay about
+    description: 'In a fight with several foes, on a companion’s turn: whoever acts swings at as many as their rank and one more, the ones you choose, 1d3 harm to each (a beast that fears fire shies from a torch, and takes 1 more); they end it rattled.'
+    when: { encounter.round: { gte: 1 }, present.fighters.count: { gte: 2 } }
+    needs: { acting: { exists: true } }
+    unless: { acting.conditions: rattled }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} lays about, on every side'
+    params:
+      foe:
+        name: Whom do you swing at?
+        description: 'As many as your rank and one more: click each, then go on.'
+        from: present.fighters.ids
+        most: '{{acting.values.rank + 1}}'
+    do:
+      - { ask: params.foe }
+      - { time: 2 }
+      - { roll: table.wide-blow, each: params.foe }
+      - { effects: { acting.conditions.rattled: 2 } }
   # Outlaws among those present (a tag of their template): a ration for each of them
   # (`'-{{present.fighters.count}}'`), and a condition that takes them off (`bought-off`).
   buy-off:

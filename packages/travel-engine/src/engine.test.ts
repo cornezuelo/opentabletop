@@ -18,6 +18,8 @@ import {
   type TravelAction,
   type TravelEvent,
   type TravelWorld,
+  chooseOne,
+  enoughChosen,
 } from './index'
 import {
   createTravelEngine,
@@ -2788,6 +2790,25 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
           { when: { 'params.skill': 'bow' }, effects: { 'party.values.gold': 2 } },
         ],
       },
+      // Several asked for: up to two of those listed, each rolled for, each gold spent.
+      volley: {
+        params: { foe: { from: 'today.worn', most: '{{party.values.gold}}' } },
+        do: [
+          { ask: 'params.foe' },
+          { effects: { 'party.values.gold': -1 }, each: 'params.foe' },
+          { roll: 'table.wear', each: 'params.foe' },
+        ],
+      },
+      // Two of its own choices, no more and no fewer.
+      pair: {
+        params: { skill: { choices: ['sword', 'bow', 'axe'], most: 2, least: 2 } },
+        do: [
+          { ask: 'params.skill' },
+          { when: { 'params.skill': 'bow' }, effects: { 'party.values.gold': 5 } },
+        ],
+      },
+      arm: { do: [{ set: { worn: ['a', 'b', 'c'] } }] },
+      'arm-one': { do: [{ set: { worn: ['a'] } }] },
       sing: {
         do: [{ id: 'song', say: 'The porters sing for {{party.values.gold}} gold' }, { time: 10 }],
       },
@@ -2847,6 +2868,7 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
             { say: 'x', each: 'params.n' },
           ],
         },
+        d: { params: { n: { choices: [1, 2], least: 1 } } },
         b: {
           do: [
             { time: 10, limit: 30 },
@@ -2857,7 +2879,8 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
     })
     expect(bad.errors).toEqual([
       'actions.a.do.2.limit: wait: needs a limit: (the most it waits), and limit: goes with wait:',
-      'actions.c.do.1.each: each: rolls a roll: step once for every choice of a parameter',
+      'actions.c.do.1.each: each: does a roll: or effects: step once for every choice of a parameter',
+      'actions.d.params.n.least: least: goes with most: (how many may be chosen)',
       'actions.b.do.0.limit: wait: needs a limit: (the most it waits), and limit: goes with wait:',
       'actions.b.do.1: a step does one thing: time, travel.move, travel.speed, travel.advance, travel.mode, effects, do, roll, set, say, pause, ask or wait',
       'actions.a.do.0.ask: a has no parameters to ask',
@@ -2872,6 +2895,61 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
       ['table.wear', 'helm'],
       ['table.wear', 'mail-2'],
     ])
+  })
+
+  it('most: an ask chooses several, each step done for each of them', () => {
+    const armed = take(begin(), 'arm').state
+    const foes = (events: TravelEvent[]) =>
+      events.flatMap((e) =>
+        e.type === 'CHECK_REQUIRED' ? [(e.check.context.params as { foe: string }).foe] : [],
+      )
+    let asked = take(armed, 'volley').state
+    expect(asked.waiting).toMatchObject({ choices: ['a', 'b', 'c'], most: 2, least: 1 })
+    // None chosen yet: it doesn't go on. One nobody listed isn't chosen.
+    expect(eng.apply(asked, { type: 'resume' }).state.waiting).toBeDefined()
+    const choose = (choice: string) => (asked = eng.apply(asked, { type: 'choose', choice }).state)
+    choose('z')
+    expect(asked.waiting?.chosen).toBeUndefined()
+    choose('a')
+    choose('b')
+    expect(asked.waiting?.chosen).toEqual(['a', 'b'])
+    // A third lets the first go; chosen again, one is let go.
+    choose('c')
+    expect(asked.waiting?.chosen).toEqual(['b', 'c'])
+    choose('b')
+    expect(asked.waiting?.chosen).toEqual(['c'])
+    choose('a')
+    const done = eng.apply(asked, { type: 'resume' })
+    expect(done.events[0]).toMatchObject({ type: 'RESUMED', ask: 'foe', choice: ['c', 'a'] })
+    expect(foes(done.events)).toEqual(['c', 'a'])
+    expect(done.events.filter((e) => e.type === 'EFFECTS')).toHaveLength(2)
+    // Chosen all at once, too; too many, or one not listed, refused.
+    const again = take(armed, 'volley').state
+    expect(foes(eng.apply(again, { type: 'resume', choice: ['b'] }).events)).toEqual(['b'])
+    for (const choice of [['a', 'b', 'c'], ['a', 'z'], []])
+      expect(eng.apply(again, { type: 'resume', choice }).state.waiting).toBeDefined()
+    // One given (a foe's card clicked) is chosen already; as many as it takes, not asked.
+    const given = eng.apply(armed, { type: 'action', id: 'volley', with: { foe: 'b' } }).state
+    expect(given.waiting?.chosen).toEqual(['b'])
+    const all = eng.apply(armed, { type: 'action', id: 'volley', with: { foe: ['a', 'b'] } })
+    expect(foes(all.events)).toEqual(['a', 'b'])
+    // Only one listed: that one, nothing to ask.
+    const one = take(take(begin(), 'arm-one').state, 'volley')
+    expect(one.state.waiting).toBeUndefined()
+    expect(foes(one.events)).toEqual(['a'])
+  })
+
+  it('least: how many must be chosen, its own choices as declared', () => {
+    let asked = take(begin(), 'pair').state
+    expect(asked.waiting).toMatchObject({ most: 2, least: 2 })
+    asked = eng.apply(asked, { type: 'choose', choice: 'sword' }).state
+    expect(enoughChosen(asked.waiting!)).toBe(false)
+    expect(eng.apply(asked, { type: 'resume' }).state.waiting).toBeDefined()
+    asked = eng.apply(asked, chooseOne(asked.waiting!, 'bow')).state
+    expect(enoughChosen(asked.waiting!)).toBe(true)
+    // A condition on it reads the list: bow among them.
+    const done = eng.apply(asked, { type: 'resume' })
+    expect(done.events).toContainEqual(expect.objectContaining({ type: 'EFFECTS' }))
   })
 
   it('each: over its own choices too, those its where holds for', () => {

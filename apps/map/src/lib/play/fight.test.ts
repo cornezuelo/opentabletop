@@ -53,6 +53,20 @@ describe('the fight view', () => {
     expect(html.match(/<button class="pick/g)).toHaveLength(2)
     expect(html).toMatch(/aria-label="Strike one down: Grey wolf"/)
 
+    // Several to choose: in the bar; then each wolf's card is chosen or let go, and Continue.
+    const turn = editor.map.play!
+    expect(html).toContain('Lay about')
+    step({ type: 'action', id: 'lay-about' })
+    const [first] = session().travel.waiting!.choices!
+    expect(chooseOnMap(first!)).toBe(true)
+    expect(session().travel.waiting!.chosen).toEqual([first])
+    html = render(PlayPanel).body.replace(/<!--[^>]*-->/g, '')
+    expect(html).toContain('Choose up to 2: 1 chosen')
+    expect(html).toContain('Click their cards.')
+    expect(html.match(/<button class="pick[^>]*aria-pressed="true"/g)).toHaveLength(1)
+    expect(html.match(/<button class="pick[^>]*aria-pressed="false"/g)).toHaveLength(1)
+    editor.map.play = turn
+
     // Strike taken without a foe: the panel asks whom, and the wolves' cards are what's clicked.
     step({ type: 'action', id: 'strike' })
     const choices = session().travel.waiting?.choices ?? []

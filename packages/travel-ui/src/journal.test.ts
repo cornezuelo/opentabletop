@@ -300,6 +300,12 @@ describe('steps that speak and wait', () => {
     expect(line('RESUMED', { action: 'ferry', ask: 'fare', choice: 'wait' })).toBe(
       'How do you pay? → Wait for her',
     )
+    expect(line('RESUMED', { action: 'ferry', ask: 'fare', choice: ['wait', 'wait'] })).toBe(
+      line('RESUMED', { action: 'ferry', ask: 'fare', choice: 'wait' }).replace(
+        /→ (.*)$/,
+        '→ $1, $1',
+      ),
+    )
     expect(line('RESUMED', { action: 'ferry' })).toBe('Take the ferry: going on')
     expect(line('MODE_CHANGED', { action: 'ferry', from: 'foot', mode: 'boat' })).toBe(
       'Now travelling: By boat',

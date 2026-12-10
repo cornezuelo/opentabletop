@@ -201,6 +201,15 @@ blow-lands:
     half: '{{floor(harm / 2)}} de daño, {{kind}}: resbala'
     none: 'Ningún daño, {{kind}}: no arde'
     lands: '{{harm}} de daño, {{kind}}'
+wide-blow:
+  name: Un golpe a lo ancho
+  description: |-
+    Lo que hace a cada enemigo elegido un compañero que golpea a diestro y siniestro: 1d3 de daño, y 1 más a una bestia que teme el fuego si lleva una antorcha en la mano.
+
+    **Enseña:** una tabla que una acción tira una vez por cada uno de los varios que eligió el jugador (`most:` en su parámetro, `each: params.foe` en su paso), leyendo cada uno por turno como `params.foe`.
+  entries:
+    fire: '{{characters[params.foe].name}}: {{roll + 1}} de daño, encogido ante el fuego'
+    hit: '{{characters[params.foe].name}}: {{roll}} de daño'
 blow-kind:
   name: Lo que es el golpe
   description: |-
