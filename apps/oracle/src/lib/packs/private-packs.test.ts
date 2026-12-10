@@ -1641,7 +1641,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   it('a piece struck rolls its Integrity, one never struck does not, over several fights', () => {
     let rolled = 0
     for (const seed of ['i1', 'i2', 'i3', 'i4', 'i5']) {
-      const { entries } = fight({ rotwalker: 1 }, seed)
+      const { entries } = fight({ rotwalker: 2 }, seed)
       const hit = entries.some(
         (e) =>
           e.code === 'CHANGED' &&
@@ -2271,9 +2271,9 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     s = applyResult(s, { effects: { 'present.all.conditions.stunned': 1 } }, {}, rules)
     expect(s.present![0].character.conditions.stunned).toMatchObject({ left: 1 })
     const done = stepTrip(options, s, { type: 'action', id: 'fight' })
-    // Its turn in round 1 is lost (the system's `skip`). By round 2 the Stun is over.
+    // Its turn in round 1 is lost (the system's `skip`), and with it the Stun is over.
     expect(done.entries.find((e) => e.code === 'ENCOUNTER_SKIPPED')?.data?.id).toBe('necropede')
-    expect(done.state.present![0].character.conditions.stunned).toMatchObject({ left: 1 })
+    expect(done.state.present![0].character.conditions.stunned).toBeUndefined()
     // Fled or not, it's over: round 2 began, or the fight ended.
     const later = stepTrip(options, done.state, { type: 'action', id: 'flee' })
     expect(later.state.present![0].character.conditions.stunned).toBeUndefined()
@@ -2410,8 +2410,12 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       {},
       rules,
     )
-    const asked: { round: number; offered: Record<string, number | undefined>; chose: string }[] =
-      []
+    const asked: {
+      round: number
+      offered: Record<string, number | undefined>
+      chose: string
+      guarding: number
+    }[] = []
     let done = stepTrip(options, s, { type: 'action', id: 'fight' })
     const entries = [...done.entries]
     for (let turn = 0; turn < 120 && done.state.encounter; turn++) {
@@ -2421,7 +2425,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
         expect(waiting.choice!.by).toBe('erthos')
         const offered = Object.fromEntries(waiting.choice!.options.map((o) => [o.key, o.score]))
         const chose = choose(offered)
-        asked.push({ round: s.encounter!.round, offered, chose })
+        const { guarding } = s.members![0].values
+        asked.push({ round: s.encounter!.round, offered, chose, guarding: guarding! })
         done = stepTrip(options, s, { type: 'chosen', id: waiting.id, choice: chose })
       } else if (s.travel.waiting) done = stepTrip(options, s, { type: 'resume' })
       else {
@@ -2442,14 +2447,16 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   }
 
   it('Reactions chosen as a creature attacks: each after the first in a round at -20, back to -0 the next', () => {
-    const { asked } = reacting({ rotwalker: 3 }, 'reacting', {}, () => 'dodge')
+    const { asked } = reacting({ rotwalker: 5 }, 'reacting', {}, () => 'dodge')
     expect(asked.length).toBeGreaterThan(3)
+    // (A Defensive Move of theirs may take 20 off the next defence: left out, as `guarding`.)
     // Dodge 60, less the mail's Maneuverability (none here): 60, 40, 20 in a round.
     const rounds = new Map<number, number[]>()
-    for (const a of asked) rounds.set(a.round, [...(rounds.get(a.round) ?? []), a.offered.dodge!])
+    for (const a of asked)
+      rounds.set(a.round, [...(rounds.get(a.round) ?? []), a.offered.dodge! - a.guarding])
     // Erthos's own attack is no Reaction of his: the first defence of each round is at -0.
     for (const scores of rounds.values())
-      expect(scores).toEqual([60, 40, 20].slice(0, scores.length))
+      expect(scores).toEqual([60, 40, 20, 0, -20].slice(0, scores.length))
     expect([...rounds.values()].some((scores) => scores.length >= 3)).toBe(true)
     // Parry beside it (a Parrying longsword), at the same penalty.
     for (const a of asked) expect(a.offered.parry).toBe(a.offered.dodge! - 10)
@@ -2606,7 +2613,9 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       if (waiting)
         done = stepTrip(options, s, {
           type: 'resume',
-          ...(waiting.most && { choice: waiting.choices!.slice(0, waiting.most) }),
+          ...(waiting.choices && {
+            choice: waiting.most ? waiting.choices.slice(0, waiting.most) : waiting.choices[0],
+          }),
         })
       else {
         const foe = s.present!.find((p) => p.at === s.travel.location && p.side !== 'party')
@@ -2760,6 +2769,242 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
         (e) => e.code === 'CHANGED' && /conditions.freezing/.test(String(e.data?.path)),
       ),
     ).toBe(true)
+  })
+
+  /** The attacks rolled in a fight (a PC's), each with what it set. */
+  type Blow = {
+    atk: number
+    def: number
+    aim: number
+    guard: number
+    dmg: number
+    edge?: number
+    hell?: number
+    armor?: string
+    lost?: number
+    crit?: number
+    blade: number
+    outcome: { result: string; crit: number }
+    defends: { open: number }
+    trick: { aim: number }
+    move?: unknown
+    graze?: unknown
+  }
+  const blowsOf = (entries: { code: string; data?: Record<string, unknown> }[]): Blow[] =>
+    entries
+      .filter((e) => e.code === 'ORACLE_RESULT' && e.data?.table === 'ker-nethalas/attack')
+      .map((e) => e.data!.value as unknown as Blow)
+
+  it(
+    'attacks with something more: each Ability plays, in a fight, for whoever has it',
+    { timeout: 90_000 },
+    () => {
+      const abilities: [string, string, Record<string, number>?][] = [
+        ['uppercut', 'brawler-2', { knuckles: 1, longsword: 0 }],
+        ['kidney-shot', 'brawler-4', { knuckles: 1, longsword: 0 }],
+        ['shield-bash', 'bulwark-2', { shield: 1 }],
+        ['sword-board', 'bulwark-3', { shield: 1 }],
+        ['sap', 'duskblade-3'],
+        ['ruthless-strike', 'duskblade-4'],
+        ['evasive-strike', 'weapon-master-1'],
+        ['sure-blow', 'weapon-master-2'],
+        ['thousand-strikes', 'weapon-master-4'],
+        ['fast-strike', 'wraith-5'],
+        ['bash', 'wrathspawn-1'],
+        ['sweeping-blow', 'wrathspawn-2'],
+        ['reckless-attack', 'wrathspawn-3'],
+        ['reaper', 'umbra-phantom-4'],
+        ['thunderous-slice', 'stormbrand-4'],
+      ]
+      for (const [id, item, gear] of abilities) {
+        const more = Object.fromEntries(
+          Object.entries({ [item]: 1, ...gear }).map(([k, n]) => [
+            `characters.erthos.items.${k}`,
+            n,
+          ]),
+        )
+        const played = casting(
+          { rotwalker: 2 },
+          id,
+          id,
+          more,
+          { aether: 4, bladed: 70, unarmed: 70 },
+          true,
+        )
+        expect(played.cast.length, id).toBeGreaterThan(0)
+        expect(
+          played.entries.filter((e) => e.code === 'EFFECTS_UNKNOWN' || e.code === 'PROBLEM'),
+          id,
+        ).toEqual([])
+        expect(blowsOf(played.entries).length, id).toBeGreaterThan(0)
+      }
+      // Nobody without one is offered it.
+      const { options, session, apply } = inRoom('none', { aether: 20 })
+      const s = apply(session, { 'present.rotwalker': 1, 'characters.erthos.items.longsword': 1 })
+      const closed = tripAvailability(options, { ...s, acting: 'erthos' })
+      expect(closed.attack).toBeUndefined()
+      for (const [id] of abilities) expect(closed[id], id).toBeDefined()
+    },
+  )
+
+  it('attacks with something more: Sure Blow finds no defence, Sap is Hard, Thousand Strikes takes everyone', () => {
+    const sure = casting(
+      { rotwalker: 3 },
+      'sure',
+      'sure-blow',
+      { 'characters.erthos.items.weapon-master-2': 1 },
+      { aether: 20, bladed: 50 },
+      true,
+    )
+    const sured = blowsOf(sure.entries)
+    expect(sure.cast.map((c) => c.aether)).toEqual([20, 16, 12, 8, 4].slice(0, sure.cast.length))
+    for (const b of sured) {
+      expect(b.defends.open).toBe(1)
+      expect(b.guard).toBe(0)
+      // Its own check is all it needs; missed, it takes none.
+      expect(b.outcome.result).toBe(b.atk <= b.aim ? 'hit' : 'miss')
+      expect(b.graze).toBeUndefined()
+    }
+    const sap = casting(
+      { rotwalker: 1 },
+      'sap',
+      'sap',
+      { 'characters.erthos.items.duskblade-3': 1 },
+      { bladed: 50 },
+    )
+    expect(blowsOf(sap.entries).every((b) => b.trick.aim === -20)).toBe(true)
+    const thousand = casting(
+      { rotwalker: 3 },
+      'thousand',
+      'thousand-strikes',
+      { 'characters.erthos.items.weapon-master-4': 1 },
+      { aether: 4, bladed: 70 },
+      true,
+    )
+    expect(thousand.cast).toHaveLength(1)
+    expect(blowsOf(thousand.entries).slice(0, 3)).toHaveLength(3)
+  })
+
+  it('attacks with something more: stunned and dazed creatures lose their turns, and a stunned one its defence', () => {
+    const kidney = casting(
+      { amalgam: 1 },
+      'kidney',
+      'kidney-shot',
+      {
+        'characters.erthos.items.brawler-4': 1,
+        'characters.erthos.items.longsword': 0,
+        'characters.erthos.items.knuckles': 1,
+      },
+      { unarmed: 80 },
+    )
+    const blows = blowsOf(kidney.entries)
+    const hit = blows.findIndex((b) => b.outcome.result === 'hit')
+    expect(hit).toBeGreaterThanOrEqual(0)
+    expect(kidney.entries.some((e) => e.code === 'ENCOUNTER_SKIPPED')).toBe(true)
+    if (blows[hit + 1]) expect(blows[hit + 1]!.defends.open).toBe(1)
+    const bash = casting(
+      { amalgam: 1 },
+      'bash',
+      'shield-bash',
+      { 'characters.erthos.items.bulwark-2': 1, 'characters.erthos.items.shield': 1 },
+      { bladed: 80 },
+    )
+    expect(blowsOf(bash.entries).every((b) => b.defends.open === 0)).toBe(true)
+    expect(bash.entries.some((e) => e.code === 'ENCOUNTER_SKIPPED')).toBe(true)
+  })
+
+  it('attacks with something more: the best die of the Damage Pool is dealt, an imbued one bypassing Armor', () => {
+    // A bash's D4 Bludgeoning beside the sword's D6, and a hellish D6 bypassing Armor.
+    let hits = 0
+    for (const seed of ['p1', 'p2', 'p3', 'p4']) {
+      const played = casting(
+        { amalgam: 1 },
+        seed,
+        'reckless-attack',
+        {
+          'characters.erthos.items.wrathspawn-3': 1,
+          'characters.erthos.conditions.hellish-weapon': true as never,
+        },
+        { bladed: 80 },
+      )
+      for (const b of blowsOf(played.entries)) {
+        expect(b.edge).toBeGreaterThan(0)
+        if (b.outcome.result !== 'hit') continue
+        hits++
+        const twice = b.crit || b.armor === 'armor-head' ? 2 : 1
+        // At least what the hellish die deals (the amalgam takes Infernal damage whole).
+        expect(b.lost).toBeGreaterThanOrEqual(b.hell!)
+        expect(b.lost).toBeLessThanOrEqual((Math.max(b.dmg, b.edge!, b.hell!) + 1) * twice + 1)
+      }
+    }
+    expect(hits).toBeGreaterThan(0)
+    // Without any, the blow is what it was: no other die is rolled.
+    const plain = casting({ amalgam: 1 }, 'plain', 'none', {}, { bladed: 60 })
+    for (const b of blowsOf(plain.entries)) {
+      expect(b.edge).toBeUndefined()
+      expect(b.hell).toBeUndefined()
+    }
+  })
+
+  it('attacks with something more: Fast Strike strikes again only once it hit, Reckless Attack leaves you open, Ruthless Strike once a room', () => {
+    let again = 0
+    for (const seed of ['f1', 'f2', 'f3']) {
+      const fast = casting(
+        { amalgam: 1 },
+        seed,
+        'fast-strike',
+        { 'characters.erthos.items.wraith-5': 1 },
+        { bladed: 60 },
+      )
+      const extra = blowsOf(fast.entries).length - fast.cast.length
+      expect(extra).toBeGreaterThanOrEqual(0)
+      expect(extra).toBeLessThanOrEqual(
+        blowsOf(fast.entries).filter((b) => b.outcome.result === 'hit').length,
+      )
+      again += extra
+    }
+    expect(again).toBeGreaterThan(0)
+    const reckless = casting(
+      { rotwalker: 3 },
+      'reckless',
+      'reckless-attack',
+      { 'characters.erthos.items.wrathspawn-3': 1 },
+      { bladed: 5 },
+    )
+    const struck = reckless.entries
+      .filter((e) => e.code === 'ORACLE_RESULT')
+      .map((e) => e.data!.value as { guard?: number; react?: unknown; who?: string })
+      .filter((v) => v.who === 'erthos')
+    expect(struck.length).toBeGreaterThan(0)
+    expect(struck.some((v) => v.guard === 0 && v.react === undefined)).toBe(true)
+    const ruthless = casting(
+      { amalgam: 1 },
+      'ruthless',
+      'ruthless-strike',
+      { 'characters.erthos.items.duskblade-4': 1 },
+      { bladed: 80 },
+    )
+    expect(ruthless.cast).toHaveLength(1)
+    const [first] = blowsOf(ruthless.entries)
+    if (first!.outcome.result === 'hit') expect(first!.crit).toBe(1)
+  })
+
+  it('a Frost Weapon in a free hand: D8+1 Cold; Dedication adds 10 to its weapon, once', () => {
+    const { session, apply, act } = inRoom('frost', { aether: 8, bladed: 50 })
+    let s = apply(session, { 'characters.erthos.items.frostweaver-5': 1 })
+    s = act(s, 'frost-weapon', 'frost-sword').state
+    const pc = () => s.members![0]!
+    expect(pc().values.aether).toBe(4)
+    expect(JSON.stringify(pc().items)).toContain('frost-sword')
+    s = act(s, 'let-weapon-go').state
+    expect(JSON.stringify(pc().items)).not.toContain('frost-sword')
+    s = apply(s, {
+      'characters.erthos.items.weapon-master-1': 1,
+      'characters.erthos.items.longsword': 1,
+    })
+    s = act(s, 'dedication', 'longsword').state
+    expect(pc().values.dedicated).toBe(1)
+    expect(JSON.stringify(pc().items)).toMatch(/dedicated"?:1/)
   })
 
   /** A room to play locks, traps and potions in: Erthos alone, the trip on it. */
