@@ -872,6 +872,12 @@ export const en = {
     actions: 'What a member does on its turn',
     actionsHelp:
       "The system's actions a member of the party may take on its turn: the only ones open during a fight (travelling and the rest wait until it ends). Taking one ends the turn. Each keeps its own `when`, costs and parameters: a target is a parameter whose choices are those present (`from: present.ids`).\n• `actions.strike` — a blow at one foe chosen\n• `actions.flee` — whose effect is `encounter: end`",
+    free: 'Free action',
+    freeHelp:
+      '**Free action**, ticked beside one, keeps the turn: it is taken and the same member goes on (`free: { actions: [actions.shout] }`).',
+    freeMost: 'Free actions a round, at most',
+    freeMostHelp:
+      'How many free actions each member may take in a round, all of them together, read acting as the one whose turn it is. Empty: any number.\n• `1` — one a round\n• `{{1 + max(acting.values.quickness, 0)}}` — one, and more for who is quick',
     noActions: 'The system has no actions a player takes: add them in **Rules**.',
     ends: 'Ends when',
     endsHelp:

@@ -883,6 +883,12 @@ export const es: Messages<typeof en> = {
     actions: 'Qué hace un miembro en su turno',
     actionsHelp:
       'Las acciones del sistema que un miembro del grupo puede hacer en su turno: las únicas abiertas durante un combate (viajar y lo demás esperan a que acabe). Hacer una termina el turno. Cada una conserva su `when`, sus costes y sus parámetros: un objetivo es un parámetro cuyas opciones son los presentes (`from: present.ids`).\n• `actions.strike` — un golpe a un enemigo elegido\n• `actions.flee` — cuyo efecto es `encounter: end`',
+    free: 'Acción libre',
+    freeHelp:
+      '**Acción libre**, marcada junto a una, no gasta el turno: se hace y el mismo miembro sigue (`free: { actions: [actions.shout] }`).',
+    freeMost: 'Acciones libres por ronda, como mucho',
+    freeMostHelp:
+      'Cuántas acciones libres puede hacer cada miembro en una ronda, todas juntas, leído actuando como aquel de quien es el turno. Vacío: las que quiera.\n• `1` — una por ronda\n• `{{1 + max(acting.values.quickness, 0)}}` — una, y más para quien sea rápido',
     noActions: 'El sistema no tiene acciones que haga un jugador: añádelas en **Reglas**.',
     ends: 'Acaba cuando',
     endsHelp:

@@ -36,7 +36,17 @@ encounter:
   order:
     by: participant
     value: { party: '{{1d6 + acting.values.stealth}}', foes: '{{1d6 + acting.values.harm}}' }
-  actions: [actions.strike, actions.lay-about, actions.shieldwall, actions.fall-back]
+  actions:
+    - actions.strike
+    - actions.lay-about
+    - actions.shieldwall
+    - actions.shout-down
+    - actions.shake-off
+    - actions.fall-back
+  # Those that leave the turn to the companion: one a round, two from rank 2 on.
+  free:
+    actions: [actions.shout-down, actions.shake-off]
+    most: '{{1 + min(1, floor(acting.values.rank / 2))}}'
   # What a foe does on its turn, unless its template says (the wolves: bestiary.yaml).
   foes: table.foe-turn
   # Whom a foe's turn goes for, chosen as it begins, so its table can read their armour

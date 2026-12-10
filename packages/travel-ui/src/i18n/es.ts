@@ -309,6 +309,8 @@ export const es: Messages<typeof en> = {
     round: 'Ronda {round}',
     whose: 'turno de {name}',
     noChange: 'No cambia nada en la mesa.',
+    free: 'libre',
+    freeTip: 'Una acción libre: no termina el turno.',
     hide: 'Ver detrás',
     hideTip:
       'Aparta el combate un momento para ver el viaje (o el mapa) que hay detrás; espera tal como está, y «Volver al combate» lo trae de vuelta.',
@@ -368,6 +370,7 @@ export const es: Messages<typeof en> = {
     held: 'El viaje te espera: elige, o pulsa Continuar, primero.',
     fight: 'No durante un combate.',
     notTurn: 'Ahora no: no es un turno del grupo.',
+    noFree: 'No quedan acciones libres en esta ronda.',
   },
   events: {
     LANDMARK_CHECK_REQUIRED: 'Lugar señalado',

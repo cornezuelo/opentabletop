@@ -35,6 +35,11 @@ export interface EncounterRules {
   /** The system's actions a member takes on its turn (ids): the only ones open in a fight. */
   actions: string[]
   /**
+   * Those of them that don't end the turn (free actions), and at most how many each one takes
+   * in a round (`most`, read acting as it; absent: any number).
+   */
+  free?: { actions: string[]; most?: string }
+  /**
    * What a foe does on its turn when its template says nothing (`table.foe-turn`): rolled
    * acting as that foe (its template's `actions` first).
    */
@@ -104,6 +109,8 @@ export interface Encounter {
   first?: Side
   /** Who was acting before the encounter, given back when it ends. */
   acting?: string
+  /** How many free actions each one has taken this round (the rules' `free`), by id. */
+  freed?: Record<string, number>
   /** Whom the foe whose turn it is aims at (the rules' `aim`), chosen as its turn began. */
   target?: string
 }
@@ -119,6 +126,7 @@ export const ENCOUNTER_EFFECT = /^encounter(?:\.(first))?$/
 const KEYS = new Set([
   'order',
   'actions',
+  'free',
   'foes',
   'aim',
   'allies',
@@ -190,6 +198,35 @@ export function parseEncounter(
       errors.push(`encounter.actions.${i}: the system has no action "${String(a)}"`)
     else actions.push(id)
   })
+  let free: EncounterRules['free']
+  if (raw.free !== undefined) {
+    const f = raw.free
+    if (typeof f !== 'object' || f === null || Array.isArray(f))
+      errors.push('encounter.free: expected its actions and how many a round (actions, most)')
+    else {
+      const given = f as Record<string, unknown>
+      for (const key of Object.keys(given))
+        if (key !== 'actions' && key !== 'most') errors.push(`encounter.free.${key}: unknown key`)
+      const ids: string[] = []
+      if (!Array.isArray(given.actions))
+        errors.push(
+          'encounter.free.actions: expected a list of the fight’s actions (actions.shout)',
+        )
+      else
+        given.actions.forEach((a: unknown, i) => {
+          const id = refId('actions', a) ?? (typeof a === 'string' ? a : undefined)
+          if (id === undefined || !actions.includes(id))
+            errors.push(
+              `encounter.free.actions.${i}: "${String(a)}" isn't one of the fight's actions (encounter.actions)`,
+            )
+          else ids.push(id)
+        })
+      const { most } = given
+      if (most !== undefined && typeof most !== 'number' && typeof most !== 'string')
+        errors.push("encounter.free.most: expected how many a round (1, '{{acting.values.quick}}')")
+      free = { actions: ids, ...(most !== undefined && { most: String(most) }) }
+    }
+  }
   if (raw.foes !== undefined && (typeof raw.foes !== 'string' || !raw.foes))
     errors.push('encounter.foes: expected what a foe does on its turn (table.foe-turn)')
   if (raw.aim !== undefined && (typeof raw.aim !== 'string' || !ONE_TARGET.test(raw.aim)))
@@ -220,6 +257,7 @@ export function parseEncounter(
     rules: {
       order,
       actions,
+      ...(free && { free }),
       ...(typeof raw.foes === 'string' && raw.foes && { foes: raw.foes }),
       ...(typeof raw.aim === 'string' && { aim: raw.aim }),
       ...(typeof raw.allies === 'string' && raw.allies && { allies: raw.allies }),
@@ -346,7 +384,8 @@ export function encounterView(s: SessionState):
   const now = e.stage === 'acting' || e.stage === 'turn' || busy
   return {
     round: e.round,
-    choosing: e.stage === 'acting',
+    // A free action that waits for the player (whom on) comes before the turn goes on.
+    choosing: e.stage === 'acting' && !waits(s),
     ...(shown && {
       next: [...e.order.slice(e.turn + 1), ...e.order].find((id) => stillHere(s, id)),
     }),
@@ -607,6 +646,12 @@ export function driveEncounter(
         break
       }
       case 'acting':
+        // A free action taken goes on with the turn, unless the fight is over with it.
+        if (freesTaken(e, e.order[e.turn]) && ends()) {
+          edit((e) => (e.stage = 'end'))
+          break
+        }
+        return { state, entries }
       case 'shown':
         return { state, entries }
       case 'acted':
@@ -648,6 +693,7 @@ export function driveEncounter(
             stage: 'round',
           }),
         )
+        edit((e) => delete e.freed)
         if (rules.minutes) say({ type: 'advanceTime', minutes: rules.minutes })
         break
       }
@@ -670,9 +716,31 @@ export function driveEncounter(
   return { state, entries }
 }
 
+/** How many free actions one has taken this round. */
+const freesTaken = (e: Encounter, id: string | undefined): number =>
+  (id !== undefined && e.freed?.[id]) || 0
+
+/**
+ * Whether an action taken now on a turn of the party's would be a free one, leaving the turn
+ * to whoever's it is; with no more of them this round, `spent`. Not a free one: undefined.
+ */
+export function freeAction(
+  s: SessionState,
+  rules: EncounterRules | undefined,
+  id: string,
+  context: () => Record<string, unknown>,
+): 'open' | 'spent' | undefined {
+  if (!s.encounter || !rules?.free?.actions.includes(id)) return undefined
+  const { most } = rules.free
+  if (most === undefined) return 'open'
+  const n = Number(String(resolveChange(`=${most}`, context(), () => 0)).slice(1))
+  const taken = freesTaken(s.encounter, s.encounter.order[s.encounter.turn])
+  return taken < (Number.isFinite(n) ? n : 0) ? 'open' : 'spent'
+}
+
 /**
  * Marks a member's turn taken (in place) when the action is one of the encounter's, taken on
- * that turn: once it's done, the turn passes.
+ * that turn: once it's done, the turn passes. A free one is counted, the turn still theirs.
  */
 export function takingTurn(
   s: SessionState,
@@ -684,8 +752,13 @@ export function takingTurn(
     s.encounter?.stage === 'acting' &&
     action.type === 'action' &&
     rules.actions.includes(action.id)
-  )
-    s.encounter.stage = 'acted'
+  ) {
+    const e = s.encounter
+    const who = e.order[e.turn]
+    if (rules.free?.actions.includes(action.id))
+      e.freed = { ...e.freed, [who]: freesTaken(e, who) + 1 }
+    else e.stage = 'acted'
+  }
 }
 
 /**
@@ -698,6 +771,8 @@ export function encounterAvailability(
   rules: EncounterRules | undefined,
   actionIds: string[],
   out: Record<string, Unavailable | EncounterUnavailable>,
+  /** What conditions read now, acting as whoever's turn it is: how many free actions (`free`). */
+  context: () => Record<string, unknown> = () => ({}),
 ): void {
   if (!rules || !s.encounter) return
   const turn = s.encounter.stage === 'acting'
@@ -707,11 +782,12 @@ export function encounterAvailability(
     if (out[id]) continue
     if (!rules.actions.includes(id)) out[id] = { encounter: 'fight' }
     else if (!turn) out[id] = { encounter: 'turn' }
+    else if (freeAction(s, rules, id, context) === 'spent') out[id] = { encounter: 'free' }
   }
 }
 
 /**
  * Why an action can't be taken because of an encounter: `fight`, not during one; `turn`, not
- * now (it isn't a turn of the party's).
+ * now (it isn't a turn of the party's); `free`, no more free actions this round.
  */
-export type EncounterUnavailable = { encounter: 'fight' | 'turn' }
+export type EncounterUnavailable = { encounter: 'fight' | 'turn' | 'free' }

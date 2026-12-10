@@ -268,6 +268,64 @@ describe('an encounter: a fight in turns', () => {
     expect(tripAvailability(options, done.state).travel).toBeUndefined()
   })
 
+  it('free actions leave the turn to whoever takes them, so many a round; one that ends the fight ends it', () => {
+    const FREE =
+      '{ order: { by: side }, actions: [actions.strike, actions.smite, actions.flee], free: { actions: [actions.smite], most: "{{acting.values.speed}}" }, ends: { present.count: 0 } }'
+    const { options, session, system } = begin(FREE)
+    expect(system.encounter!.free).toEqual({ actions: ['smite'], most: '{{acting.values.speed}}' })
+    let done = stepTrip(options, session, { type: 'action', id: 'ambush' })
+    // Smite (a free one: Kael's speed, 1, a round) asks whom, and the turn is still Kael's.
+    done = stepTrip(options, done.state, { type: 'action', id: 'smite' })
+    expect(done.state.travel.waiting?.ask).toBe('foe')
+    expect(encounterView(done.state)!.choosing).toBe(false)
+    done = stepTrip(options, done.state, { type: 'resume', choice: 'goblin' })
+    expect(codes(done.entries)).toEqual([])
+    expect(encounterView(done.state)!.choosing).toBe(true)
+    expect(done.state.acting).toBe('kael')
+    expect(done.state.present![0]!.character.values.health).toBe(4)
+    // No more this round: closed, and nothing done if asked for; a strike still is.
+    expect(tripAvailability(options, done.state).smite).toEqual({ encounter: 'free' })
+    expect(tripAvailability(options, done.state).strike).toBeUndefined()
+    const again = { type: 'action', id: 'smite', with: { foe: 'goblin' } } as const
+    expect(stepTrip(options, done.state, again).state).toBe(done.state)
+    done = stepTrip(options, done.state, {
+      type: 'action',
+      id: 'strike',
+      with: { foe: 'goblin-2' },
+    })
+    expect(codes(done.entries)).toEqual(['turn mira'])
+    // Each one's own: Mira's takes the first goblin down, and she strikes the second too.
+    done = stepTrip(options, done.state, again)
+    expect(encounterView(done.state)!.choosing).toBe(true)
+    done = stepTrip(options, done.state, { type: 'action', id: 'flee' })
+    expect(done.state.encounter).toBeUndefined()
+    // A new round gives them back; with none left to fight, the fight ends on the spot.
+    const last = begin(FREE)
+    done = stepTrip(last.options, last.session, { type: 'action', id: 'ambush' })
+    for (const foe of ['goblin', 'goblin'])
+      done = stepTrip(last.options, done.state, { type: 'action', id: 'strike', with: { foe } })
+    expect(done.state.encounter).toMatchObject({ round: 2 })
+    const two = { type: 'action', id: 'smite', with: { foe: 'goblin-2' } } as const
+    done = stepTrip(last.options, done.state, two)
+    done = stepTrip(last.options, done.state, {
+      type: 'action',
+      id: 'strike',
+      with: { foe: 'kael' },
+    })
+    done = stepTrip(last.options, done.state, two)
+    expect(codes(done.entries)).toEqual(['ENCOUNTER_ENDED'])
+    // What's wrong in it is a problem.
+    const bad = systemOf(
+      '{ order: { by: side }, actions: [actions.strike], free: { actions: [actions.flee], least: 1 } }',
+    )
+    expect(bad.problems.map((p) => p.message)).toEqual(
+      expect.arrayContaining([
+        'unknown key',
+        `"actions.flee" isn't one of the fight's actions (encounter.actions)`,
+      ]),
+    )
+  })
+
   it("an action's effect ends it; so can the player, and start one by hand", () => {
     const { options, session } = begin()
     let done = stepTrip(options, session, { type: 'action', id: 'ambush' })

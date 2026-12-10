@@ -1387,7 +1387,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     // What they deal comes off Erthos's own Toughness, never the expedition's.
     const changed = entries.flatMap((e) => (e.code === 'CHANGED' ? [String(e.data?.path)] : []))
     expect(changed).toContain('characters.erthos.values.toughness')
-    expect(changed.some((p) => p.startsWith('party.values.'))).toBe(false)
+    // (Spoils of one Destroyed may go to the expedition: its coins, its supplies.)
+    expect(changed.some((p) => /^party\.values\.(health|toughness)/.test(p))).toBe(false)
   })
 
   it("Level Adaptation: a creature is made to the PC's level, and its damaging Actions add the dice it gained", () => {
@@ -3005,6 +3006,232 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     s = act(s, 'dedication', 'longsword').state
     expect(pc().values.dedicated).toBe(1)
     expect(JSON.stringify(pc().items)).toMatch(/dedicated"?:1/)
+  })
+
+  /** What changed of a fighter in a fight, in order: `[from, to]` of a path's end. */
+  const changesOf = (
+    entries: { code: string; data?: Record<string, unknown> }[],
+    path: RegExp,
+  ): [unknown, unknown][] =>
+    entries
+      .filter((e) => e.code === 'CHANGED' && path.test(String(e.data?.path)))
+      .map((e) => [e.data!.from, e.data!.to])
+  /** A fight's turns, each whose it is, its round, and the lines up to the next. */
+  const turnsOf = <E extends { code: string; data?: Record<string, unknown> }>(entries: E[]) => {
+    const out: { id: string; round: number; lines: E[] }[] = []
+    for (const e of entries)
+      if (e.code === 'ENCOUNTER_TURN')
+        out.push({ id: String(e.data!.id), round: Number(e.data!.round), lines: [] })
+      else out.at(-1)?.lines.push(e)
+    return out
+  }
+
+  it(
+    'conditions brought and buffs: each Ability plays, for whoever has it',
+    { timeout: 90_000 },
+    () => {
+      const abilities: [string, string, RegExp, Record<string, number>?][] = [
+        ['poisoned-blade', 'duskblade-1', /Resisted|Poisoned/],
+        ['weaken', 'duskblade-2', /Resisted|Weakened/],
+        ['sap-vitality', 'hexmancer-1', /Resisted|Cursed/],
+        ['enfeeble', 'hexmancer-2', /Resisted|Cursed/],
+        ['curse-mind', 'hexmancer-3', /Dazed|Stunned/],
+        ['fire-cage', 'flamecaster-3', /Resisted|Trapped/],
+        ['putrefy-armor', 'hexmancer-5', /Resisted|rot/],
+        ['divine-justice', 'emissary-4', /Resisted|Armor/],
+        ['suppress-mind', 'mindbinder-1', /Resisted|suppressed/],
+        ['overwhelming-technique', 'weapon-master-3', /Resisted|Combat Skill/],
+        ['overwhelm', 'brawler-3', /./, { knuckles: 1, longsword: 0 }],
+        ['unbreakable-faith', 'emissary-2', /./],
+        ['demon-shroud', 'abyssal-reaver-4', /./],
+        ['bloodskin', 'gravecaller-3', /./],
+        ['combat-awareness', 'wraith-1', /./],
+        ['tempestuous-rage', 'stormbrand-5', /./],
+        ['invisibility', 'duskblade-5', /./],
+        ['sanctuary', 'zealot-5', /./],
+        ['create-opening', 'wraith-3', /./],
+        ['exploit-weakness', 'wraith-4', /./],
+      ]
+      for (const [id, item, says, gear] of abilities) {
+        const more = Object.fromEntries(
+          Object.entries({ [item]: 1, ...gear }).map(([k, n]) => [
+            `characters.erthos.items.${k}`,
+            n,
+          ]),
+        )
+        const played = casting({ amalgam: 1 }, id, id, more, { aether: 6, unarmed: 50 }, true)
+        expect(played.cast.length, id).toBeGreaterThan(0)
+        expect(
+          played.entries.filter((e) => e.code === 'EFFECTS_UNKNOWN' || e.code === 'PROBLEM'),
+          id,
+        ).toEqual([])
+        const at = played.entries.findIndex(
+          (e) => e.code === 'ACTION_TAKEN' && e.data?.action === id,
+        )
+        const said = played.entries.slice(at).find((e) => e.code === 'ORACLE_RESULT')
+        expect(String(said?.text), id).toMatch(says)
+      }
+      const { options, session, apply } = inRoom('no-hex', { aether: 20 })
+      const s = apply(session, { 'present.rotwalker': 1 })
+      const closed = tripAvailability(options, { ...s, acting: 'erthos' })
+      for (const [id] of abilities) expect(closed[id], id).toBeDefined()
+    },
+  )
+
+  it('Free Actions: one a round, the turn still yours after it; Unbreakable Faith adds 40 to the blow', () => {
+    const faith = casting(
+      { amalgam: 1 },
+      'faith',
+      'unbreakable-faith',
+      { 'characters.erthos.items.emissary-2': 1, 'characters.erthos.items.emissary-4': 1 },
+      { aether: 12, bladed: 20 },
+    )
+    const mine = turnsOf(faith.entries).filter((t) => t.id === 'erthos')
+    let taken = 0
+    for (const turn of mine) {
+      const acts = turn.lines
+        .filter((e) => e.code === 'ACTION_TAKEN' && !e.data!.on)
+        .map((e) => String(e.data!.action))
+      if (!acts.includes('unbreakable-faith')) continue
+      taken++
+      // The Free Action, then the attack, on the same turn.
+      expect(acts.slice(0, 2)).toEqual(['unbreakable-faith', 'attack'])
+      const [blow] = blowsOf(turn.lines)
+      // (20 less while Restrained by the amalgam.)
+      if (blow) expect([70, 50]).toContain(blow.aim)
+    }
+    expect(taken).toBeGreaterThan(0)
+    // Overwhelm, once a fight, finds no defence, and the attack after it is one more.
+    const fists = { 'characters.erthos.items.longsword': 0, 'characters.erthos.items.knuckles': 1 }
+    const over = casting(
+      { amalgam: 1 },
+      'overwhelm',
+      'overwhelm',
+      { 'characters.erthos.items.brawler-3': 1, ...fists },
+      { unarmed: 60 },
+    )
+    expect(over.cast).toHaveLength(1)
+    const [blow] = blowsOf(over.entries)
+    expect(blow!.defends.open).toBe(1)
+    expect(blow!.edge).toBeGreaterThan(0)
+  })
+
+  it('what a hex leaves going on: Combat Skill sapped to 20, venom each turn, a cage that burns, Armor rotting', () => {
+    const sap = casting(
+      { amalgam: 1 },
+      'sap-v',
+      'sap-vitality',
+      { 'characters.erthos.items.hexmancer-1': 1 },
+      { aether: 30 },
+    )
+    const drops = changesOf(sap.entries, /^characters\.amalgam\.values\.combat$/).map(
+      ([from, to]) => Number(from) - Number(to),
+    )
+    expect(drops.length).toBeGreaterThan(0)
+    expect(drops.length).toBeLessThanOrEqual(4)
+    expect(drops.every((d) => d === 5)).toBe(true)
+
+    const venom = casting(
+      { amalgam: 1 },
+      'venom',
+      'poisoned-blade',
+      { 'characters.erthos.items.duskblade-1': 1 },
+      { aether: 30 },
+    )
+    expect(venom.entries.some((e) => /1 Poison damage|2 Poison damage/.test(String(e.text)))).toBe(
+      true,
+    )
+
+    const cage = casting(
+      { amalgam: 1 },
+      'cage',
+      'fire-cage',
+      { 'characters.erthos.items.flamecaster-3': 1 },
+      { aether: 30 },
+    )
+    expect(cage.entries.some((e) => /flames burn it|breaks out/.test(String(e.text)))).toBe(true)
+
+    // The amalgam's chest wears 2: gone in two turns, then it spreads or stops.
+    const rot = casting(
+      { amalgam: 1 },
+      'rot',
+      'putrefy-armor',
+      { 'characters.erthos.items.hexmancer-5': 1 },
+      { aether: 6 },
+    )
+    const armor = changesOf(rot.entries, /^characters\.amalgam\.values\.armor-chest$/)
+    expect(armor).toEqual([
+      [2, 1],
+      [1, 0],
+    ])
+    expect(rot.entries.some((e) => /The rot stops|The rot spreads/.test(String(e.text)))).toBe(true)
+  })
+
+  it('Tempestuous Rage: a turn more for three rounds, then Dazed; what lasts a fight ends with it', () => {
+    const rage = casting(
+      { amalgam: 1 },
+      'rage',
+      'tempestuous-rage',
+      { 'characters.erthos.items.stormbrand-5': 1 },
+      { aether: 4, health: 200, toughness: 200 },
+    )
+    const turns = turnsOf(rage.entries).filter((t) => t.id === 'erthos')
+    const count = [1, 2, 3, 4, 5].map((r) => turns.filter((t) => t.round === r).length)
+    expect(count).toEqual([1, 2, 2, 2, 1])
+    const dazed = rage.entries.filter(
+      (e) => e.code === 'CHANGED' && /erthos.conditions.dazed/.test(String(e.data?.path)),
+    )
+    expect(dazed.length).toBeGreaterThan(0)
+
+    const { session, apply, act } = inRoom('ends', { aether: 20, health: 20 })
+    let s = apply(session, {
+      'present.rotwalker': 1,
+      'characters.erthos.items.gravecaller-3': 1,
+      'characters.erthos.conditions.bloodskin': true,
+      'characters.erthos.values.bloodskin-used': 1,
+    })
+    s = act(s, 'fight').state
+    s = apply(s, { 'present.all.values.health': '=0' })
+    s = act(s, 'flee').state
+    if (!s.encounter) {
+      expect(s.members![0]!.conditions.bloodskin).toBeUndefined()
+      expect(s.members![0]!.values['bloodskin-used']).toBe(0)
+    }
+  })
+
+  it('Invisibility: nobody strikes one unseen, the first blow finds its foe at -40 and ends it; Demon Shroud burns who hurts you', () => {
+    const unseen = casting(
+      { rotwalker: 1 },
+      'unseen',
+      'invisibility',
+      { 'characters.erthos.items.duskblade-5': 1 },
+      { aether: 6, bladed: 10 },
+    )
+    const turns = turnsOf(unseen.entries)
+    const from = turns.findIndex((t) =>
+      t.lines.some((e) => e.code === 'ACTION_TAKEN' && e.data?.action === 'invisibility'),
+    )
+    const next = turns.slice(from + 1).find((t) => t.id !== 'erthos')!
+    expect(next.lines.some((e) => e.code === 'ENCOUNTER_SKIPPED')).toBe(true)
+    const [first, second] = blowsOf(turns.slice(from).flatMap((t) => t.lines))
+    expect(first!.guard).toBeLessThan(second!.guard - 15)
+
+    let burnt = 0
+    for (const seed of ['sh1', 'sh2', 'sh3']) {
+      const shroud = casting(
+        { amalgam: 1 },
+        seed,
+        'demon-shroud',
+        { 'characters.erthos.items.abyssal-reaver-4': 1 },
+        { aether: 5, dodge: 5, parry: 5 },
+      )
+      burnt += rolledTable(
+        shroud.entries.filter((e) => JSON.stringify(e).includes('burnt')),
+        'shroud-burns',
+      )
+      expect(changesOf(shroud.entries, /conditions\.demon-shroud$/)[0]?.[1]).toBeTruthy()
+    }
+    expect(burnt).toBeGreaterThan(0)
   })
 
   /** A room to play locks, traps and potions in: Erthos alone, the trip on it. */

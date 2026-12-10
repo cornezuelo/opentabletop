@@ -76,6 +76,7 @@ import {
   driveEncounter,
   ENCOUNTER_EFFECT,
   encounterAvailability,
+  freeAction,
   parseEncounter,
   participantName,
   takingTurn,
@@ -1858,7 +1859,8 @@ function playStep(
     ...(system.encounter && { turnActions: system.encounter.actions }),
   })
   // In a fight, only what it allows (a member's turn, going on from what waits).
-  if (encounterCloses(system, session, action))
+  const reads = (s: SessionState) => tripContext(s, options.facts ?? {}, {}, partyOf(system))
+  if (encounterCloses(system, session, action, () => reads(session)))
     return { state: session, entries: [], discovered: {}, laid: [] }
   const input = system.encounter && session.encounter ? structuredClone(session) : session
   takingTurn(input, system.encounter, action)
@@ -1870,7 +1872,7 @@ function playStep(
       system.encounter,
       first,
       (s, a) => played.step(s, a),
-      (s) => tripContext(s, options.facts ?? {}, {}, partyOf(system)),
+      reads,
       (s, id) => foeTable(system, s, id),
       (s, unit, who) => played.lapse(s, unit, who),
     )
@@ -1960,16 +1962,24 @@ function foeTable(system: TravelSystem, s: SessionState, id: string): string | u
   return foes && definitionId(foes, system.sources?.rules?.pack ?? system.pack)
 }
 
-/** Whether an encounter going on closes this action: travelling, or what isn't its turn's. */
+/**
+ * Whether an encounter going on closes this action: travelling, what isn't its turn's, or a
+ * free action when no more can be taken this round.
+ */
 function encounterCloses(
   system: TravelSystem,
   session: SessionState,
   action: TravelAction,
+  context: () => Record<string, unknown>,
 ): boolean {
   const rules = system.encounter
   if (!rules || !session.encounter) return false
   if (action.type === 'action')
-    return !rules.actions.includes(action.id) || session.encounter.stage !== 'acting'
+    return (
+      !rules.actions.includes(action.id) ||
+      session.encounter.stage !== 'acting' ||
+      freeAction(session, rules, action.id, context) === 'spent'
+    )
   return ['setDestination', 'travel', 'wait', 'skip', 'waitForMarch'].includes(action.type)
 }
 
@@ -2142,6 +2152,7 @@ export function tripAvailability(
     options.system.encounter,
     Object.keys(options.system.rules.actions ?? {}),
     out,
+    () => tripContext(current, options.facts ?? {}, {}, partyOf(options.system)),
   )
   return out
 }

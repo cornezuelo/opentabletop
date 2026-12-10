@@ -262,6 +262,16 @@ actions:
     do:
       - { ask: params.foe }
       - { effects: { 'characters[params.foe].values.health': -1 }, each: params.foe }
+  # A free action (system.yaml's `encounter.free`): it doesn't end the turn, once a round.
+  dig-deep:
+    name: Dig deep
+    description: 'On a member’s turn in a fight, and the turn is still theirs (a free action, once a round): 1 of the party’s morale for +1 guard until their next turn.'
+    when: { encounter.round: { gte: 1 } }
+    needs: { party.values.morale: { gte: 1 } }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} digs deep'
+    do:
+      - { effects: { party.values.morale: -1, acting.conditions.steeled: 1 } }
   # A thing present that doesn't fight (bestiary.yaml's Locked chest): actions aimed at the
   # one chosen among those here they hold for (`from: present.ids`, `where:`), changing it
   # (`characters[params.chest].…`).

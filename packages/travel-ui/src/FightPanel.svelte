@@ -241,7 +241,9 @@
   const armed = $derived.by(() => {
     if (!choosing || asking || !onact) return undefined
     const open = cardActions.filter((a) => !a.disabled)
-    return open.find((a) => a.id === armedId) ?? (open.length === 1 ? open[0] : undefined)
+    // The only blow there is stands armed by itself; a free action is always asked for.
+    const ending = open.filter((a) => !a.free)
+    return open.find((a) => a.id === armedId) ?? (ending.length === 1 ? ending[0] : undefined)
   })
   /** Each one's icon, kept once seen: one who went keeps their face to the fight's end. */
   const icons: Record<string, string> = {}
@@ -537,7 +539,10 @@
                     aria-pressed={armed?.id === a.id}
                     disabled={!!a.disabled}
                     use:tooltip={a.disabled || a.tip || ''}
-                    onclick={() => (armedId = a.id)}>{a.name}</button
+                    onclick={() => (armedId = a.id)}
+                    >{a.name}{#if a.free}&nbsp;<small use:tooltip={t('fight.freeTip')}
+                        >· {t('fight.free')}</small
+                      >{/if}</button
                   >
                 {/each}
                 {@render turnBar?.()}

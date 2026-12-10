@@ -90,6 +90,29 @@ describe('a fight told a turn at a time', () => {
     expect(told.turns[0]?.on).toBe('the party')
   })
 
+  it('free actions before a blow: each said, the result of each told, the turn still to choose between them', () => {
+    const lines = [
+      kaelTurn(1),
+      line(2, 'ACTION_TAKEN', { action: 'shout', params: { foe: 'grey-wolf' } }),
+      line(3, 'ORACLE_RESULT', { event: 'table.shout' }, 'It cowers'),
+    ]
+    const o = { whoName, isFree: (id: string) => id === 'shout' }
+    const first = tellFight(lines, context, o).turns[0]!
+    expect(first).toMatchObject({ what: 'shout', on: 'Grey wolf', stage: 'told' })
+    expect(first.outcome).toEqual(['It cowers'])
+    const both = tellFight(
+      [
+        ...lines,
+        line(4, 'ACTION_TAKEN', { action: 'strike', params: { foe: 'grey-wolf' } }),
+        line(5, 'ORACLE_RESULT', { event: 'table.blow' }, 'It bleeds'),
+      ],
+      context,
+      o,
+    ).turns[0]!
+    expect(both).toMatchObject({ what: 'shout · Strike one down', on: 'Grey wolf' })
+    expect(both.outcome).toEqual(['It cowers', 'It bleeds'])
+  })
+
   it("a foe's: who, its table's result, whom it went for, what it left large, the rest apart, its dice named", () => {
     const told = tellFight(
       [

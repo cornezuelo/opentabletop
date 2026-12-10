@@ -83,7 +83,31 @@
   }
   function toggle(id: string, on: boolean) {
     const kept = chosen.filter((a) => a !== id && a !== `actions.${id}`)
-    set('actions', on ? [...kept, `actions.${id}`] : kept)
+    const out: Raw = { ...raw, actions: on ? [...kept, `actions.${id}`] : kept }
+    // One out of the fight is no free action of it either.
+    if (!on && isFree(id)) writeFree(out, without(id))
+    onchange(out)
+  }
+
+  /** The actions that don't end the turn (`free:`), and how many a round. */
+  const free = $derived((raw?.free ?? {}) as Raw)
+  const freeIds = $derived(Array.isArray(free.actions) ? (free.actions as string[]) : [])
+  const isFree = (id: string) => freeIds.some((a) => a === id || a === `actions.${id}`)
+  const without = (id: string) => freeIds.filter((a) => a !== id && a !== `actions.${id}`)
+  function writeFree(out: Raw, actions: string[]) {
+    if (actions.length) out.free = { ...free, actions }
+    else delete out.free
+  }
+  function toggleFree(id: string, on: boolean) {
+    const out: Raw = { ...raw }
+    writeFree(out, on ? [...without(id), `actions.${id}`] : without(id))
+    onchange(out)
+  }
+  function setMost(written: string) {
+    const next: Raw = { ...free }
+    if (!written) delete next.most
+    else next.most = /^\d+$/.test(written) ? Number(written) : written
+    set('free', next)
   }
 </script>
 
@@ -249,24 +273,52 @@
     </div>
     <div class="actions">
       <span class="label"
-        >{t('encounter.actions')}<InfoTip markdown={t('encounter.actionsHelp')} /></span
+        >{t('encounter.actions')}<InfoTip
+          markdown={`${t('encounter.actionsHelp')}\n${t('encounter.freeHelp')}`}
+        /></span
       >
       <div class="ticks">
         {#each actions as id (id)}
-          <label class="check">
-            <input
-              type="checkbox"
-              checked={isChosen(id)}
-              {disabled}
-              onchange={(e) => toggle(id, e.currentTarget.checked)}
-            />
-            {actionName(id)}
-            <code>actions.{id}</code>
-          </label>
+          <div class="tick">
+            <label class="check">
+              <input
+                type="checkbox"
+                checked={isChosen(id)}
+                {disabled}
+                onchange={(e) => toggle(id, e.currentTarget.checked)}
+              />
+              {actionName(id)}
+              <code>actions.{id}</code>
+            </label>
+            <!-- Only one open in a fight can be free in it. -->
+            {#if isChosen(id)}
+              <label class="check free">
+                <input
+                  type="checkbox"
+                  checked={isFree(id)}
+                  {disabled}
+                  onchange={(e) => toggleFree(id, e.currentTarget.checked)}
+                />
+                {t('encounter.free')}
+              </label>
+            {/if}
+          </div>
         {:else}
           <p class="help">{t('encounter.noActions')}</p>
         {/each}
       </div>
+      {#if freeIds.length}
+        <label class="most">
+          <span>{t('encounter.freeMost')}<InfoTip markdown={t('encounter.freeMostHelp')} /></span>
+          <input
+            type="text"
+            value={String(free.most ?? '')}
+            placeholder="1"
+            {disabled}
+            onchange={(e) => setMost(e.currentTarget.value.trim())}
+          />
+        </label>
+      {/if}
     </div>
     <div class="ends">
       <span class="label">{t('encounter.ends')}<InfoTip markdown={t('encounter.endsHelp')} /></span>
@@ -343,6 +395,23 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 4px 14px;
+  }
+
+  .tick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    align-items: center;
+  }
+
+  label.check.free {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .most {
+    max-width: 260px;
+    margin-top: 6px;
   }
 
   .ticks code {

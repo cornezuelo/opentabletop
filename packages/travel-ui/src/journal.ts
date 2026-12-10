@@ -204,7 +204,13 @@ export function whyText(
   if ('pending' in because) return t('blocked.pending')
   if ('held' in because) return t('blocked.held')
   if ('encounter' in because)
-    return t(because.encounter === 'fight' ? 'blocked.fight' : 'blocked.notTurn')
+    return t(
+      because.encounter === 'fight'
+        ? 'blocked.fight'
+        : because.encounter === 'free'
+          ? 'blocked.noFree'
+          : 'blocked.notTurn',
+    )
   // A member's condition: who has it, until it's cleared.
   if ('value' in because && because.who !== undefined)
     return t('blocked.member', {

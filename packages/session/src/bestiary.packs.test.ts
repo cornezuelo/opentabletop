@@ -838,7 +838,8 @@ describe('the bundled packs fight in turns', () => {
   it('Core: Fight, the party first, a Strike on each turn, over when no foe is left', () => {
     expect(core.encounter).toEqual({
       order: { by: 'side', first: 'party' },
-      actions: ['strike', 'swing-wide'],
+      actions: ['strike', 'swing-wide', 'dig-deep'],
+      free: { actions: ['dig-deep'], most: '1' },
       aim: 'party.fighters.random',
       alliesAim: 'present.fighters.random',
       foes: 'table.foe-turn',
@@ -1661,6 +1662,74 @@ describe('the bundled packs fight in turns', () => {
         expect(effects, `${action} ${id}`).toContain(`characters.${id}.values.health`)
       expect(Object.keys(before)).toEqual(expect.arrayContaining([a, b]))
       expect(done.entries.find((e) => e.code === 'RESUMED')?.data?.choice).toEqual([a, b])
+    }
+  })
+
+  it('free actions: Core’s Dig deep keeps the turn, once a round; the Marches’ two, more of them from rank 2 on', () => {
+    const begin = (system: typeof marches, foe: string, start: string, effects: object = {}) => {
+      const { session } = startTrip({
+        system,
+        location: 'a',
+        members: people(system),
+        seed: 'free',
+        time: 9 * 60,
+      })
+      const options = {
+        system,
+        world: heath,
+        oracle: createOracleEngine({ registry, random: seeded(4) }),
+      }
+      const s = applyResult(
+        session,
+        { effects: { [`present.${foe}`]: 2, ...effects } },
+        {},
+        partyOf(system),
+      )
+      let done = stepTrip(options, s, { type: 'action', id: start })
+      for (let i = 0; i < 20 && done.state.encounter && !encounterView(done.state)!.choosing; i++)
+        done = stepTrip(options, done.state, { type: 'encounter', what: 'next' })
+      return { options, done }
+    }
+    const { options, done } = begin(core, 'foe', 'fight')
+    const who = done.state.acting!
+    const of = (s: SessionState) => s.members!.find((m) => m.id === who)!
+    const morale = done.state.party!.values.morale!
+    let s = stepTrip(options, done.state, { type: 'action', id: 'dig-deep' }).state
+    expect(s.acting).toBe(who)
+    expect(encounterView(s)!.choosing).toBe(true)
+    expect(s.party!.values.morale).toBe(morale - 1)
+    expect(of(s).conditions.steeled).toMatchObject({ left: 1 })
+    expect(tripAvailability(options, s)['dig-deep']).toEqual({ encounter: 'free' })
+    s = stepTrip(options, s, { type: 'action', id: 'strike', with: { foe: 'foe' } }).state
+    expect(s.acting === who && encounterView(s)!.choosing).toBe(false)
+
+    // The Marches: the turn kept, the foe's Morale down; a second one only from rank 2 on.
+    for (const rank of [1, 2]) {
+      const m = begin(marches, 'bandit', 'stand', { 'party.members.values.rank': `=${rank}` })
+      const acting = m.done.state.acting!
+      const foe = fightersHere(m.done.state)[0]!.character
+      let st = applyResult(
+        m.done.state,
+        { effects: { [`characters.${acting}.conditions.rattled`]: 2 } },
+        {},
+        partyOf(marches),
+      )
+      st = stepTrip(m.options, st, {
+        type: 'action',
+        id: 'shout-down',
+        with: { foe: foe.id },
+      }).state
+      const now = fightersHere(st).find((p) => p.character.id === foe.id)!.character
+      expect(now.values.morale).toBeLessThan(foe.values.morale!)
+      expect(st.acting).toBe(acting)
+      const shake = tripAvailability(m.options, st)['shake-off']
+      if (rank === 1) expect(shake).toEqual({ encounter: 'free' })
+      else {
+        expect(shake).toBeUndefined()
+        st = stepTrip(m.options, st, { type: 'action', id: 'shake-off' }).state
+        expect(st.members!.find((x) => x.id === acting)!.conditions.rattled).toBeUndefined()
+        expect(encounterView(st)!.choosing).toBe(true)
+      }
     }
   })
 

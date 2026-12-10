@@ -179,6 +179,7 @@ describe('systems in the Packs app', () => {
       'run',
       'strike',
       'swing-wide',
+      'dig-deep',
       'force-chest',
       'open-chest',
       'drink',

@@ -249,6 +249,17 @@ travel-rules/default:
         foe:
           name: ¿A quiénes golpeáis?
           description: 'Tantos como tu rango y uno más: pulsa cada uno, y sigue.'
+    shout-down:
+      name: Amedrentar a uno
+      told: '{{acting.name}} le ruge a {{characters[params.foe].name}}'
+      description: 'En un combate, en el turno de un compañero, que no lo gasta (una acción libre): un rugido a un enemigo, cuya Moral baja 1d2, así que puede flaquear antes; la Compañía gana 1 de fatiga.'
+      params:
+        foe:
+          name: ¿A quién amedrentáis?
+    shake-off:
+      name: Sacudírselo
+      told: '{{acting.name}} se lo sacude'
+      description: 'En un combate, en el turno de un compañero aturdido, que no lo gasta (una acción libre): deja de estar aturdido, y la Compañía gana 1 de fatiga.'
     stand:
       name: Plantar cara
       description: 'Con enemigos aquí: un combate por turnos, cada uno en el orden de lo que saca (1d6 y Sigilo, o el Daño de un enemigo), un minuto por ronda, hasta que no quede ningún enemigo. Golpear a uno en vuestros turnos, o replegaros.'

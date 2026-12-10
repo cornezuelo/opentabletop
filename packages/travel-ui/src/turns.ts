@@ -109,6 +109,8 @@ export interface FightContext {
   isMain?: (path: string) => boolean
   /** A table's rows with their ranges, when it's short enough to show (full id). */
   rowsOf?: (source: string) => RollRow[] | undefined
+  /** Whether an action is a free one, taken on a turn without ending it. */
+  isFree?: (action: string) => boolean
   /** Whether the trip waits for the player now (a roll of theirs, a question). */
   waiting?: boolean
 }
@@ -123,6 +125,8 @@ export interface CardAction {
   disabled?: string
   /** The foes it can be taken on, by id. */
   foes: readonly string[]
+  /** A free action: it doesn't end the turn. */
+  free?: boolean
 }
 
 /** The lines of a turn that are told (the rest are the rules behind it). */
@@ -240,30 +244,48 @@ function tellTurn(
   const textOf = context.textOf ?? ((v: unknown) => String(v ?? ''))
   const skipped = entries.find((e) => e.code === 'ENCOUNTER_SKIPPED')
   // The party's: the action taken on it (not one a moment took). A foe's: what its table said.
-  const taken =
-    side === 'party' ? entries.find((e) => e.code === 'ACTION_TAKEN' && !e.data?.on) : undefined
-  const from = taken ? entries.indexOf(taken) : 0
-  const own =
-    (side === 'foes' || taken) && entries.slice(from).find((e) => e.code === 'ORACLE_RESULT')
-  const action = taken ? String(taken.data?.action) : undefined
-  const told = action
-    ? entries.find((e) => e.code === 'ACTION_TOLD' && e.data?.action === action)
-    : undefined
+  // With the free ones taken before it, each told in its own words.
+  const all =
+    side === 'party' ? entries.filter((e) => e.code === 'ACTION_TAKEN' && !e.data?.on) : []
+  const isFree = (e: JournalEntry) => !!o.isFree?.(String(e.data?.action))
+  const ends = all.find((e) => !isFree(e))
+  const acts = all.filter((e) => e === ends || isFree(e))
+  const taken = acts.length > 0
+  const results = taken
+    ? acts.flatMap((e, i) => {
+        const upto = acts[i + 1] ? entries.indexOf(acts[i + 1]!) : entries.length
+        const found = entries
+          .slice(entries.indexOf(e), upto)
+          .find((r) => r.code === 'ORACLE_RESULT')
+        return found ? [found] : []
+      })
+    : side === 'foes'
+      ? entries.filter((e) => e.code === 'ORACLE_RESULT').slice(0, 1)
+      : []
+  const own = side === 'foes' ? results[0] : undefined
   let what = ''
   let on = ''
   let onId = ''
   let said: JournalEntry | undefined
   if (skipped) what = entryText(skipped, context)
   else if (taken) {
-    const given = Object.values((taken.data?.params ?? {}) as Record<string, unknown>)
-    const chosen = entries.find((e) => e.code === 'RESUMED' && e.data?.action === action)?.data
-      ?.choice
-    what = told ? textOf(told.data?.text) : (context.actionName?.(action!) ?? action!)
-    // The system's own words say whom already.
-    const whom = (v: unknown): v is string => typeof v === 'string' && o.whoName(v) !== undefined
-    const several = Array.isArray(chosen) ? chosen.filter(whom) : []
-    onId = several[0] ?? [chosen, ...given].find(whom) ?? ''
-    on = told || !onId ? '' : (several.length ? several : [onId]).map(o.whoName).join(', ')
+    const said: string[] = []
+    for (const act of acts) {
+      const action = String(act.data?.action)
+      const told = entries.find((e) => e.code === 'ACTION_TOLD' && e.data?.action === action)
+      const given = Object.values((act.data?.params ?? {}) as Record<string, unknown>)
+      const chosen = entries.find((e) => e.code === 'RESUMED' && e.data?.action === action)?.data
+        ?.choice
+      said.push(told ? textOf(told.data?.text) : (context.actionName?.(action) ?? action))
+      // The system's own words say whom already.
+      const whom = (v: unknown): v is string => typeof v === 'string' && o.whoName(v) !== undefined
+      const several = Array.isArray(chosen) ? chosen.filter(whom) : []
+      const first = several[0] ?? [chosen, ...given].find(whom)
+      if (first === undefined) continue
+      onId = first
+      on = told ? '' : (several.length ? several : [first]).map(o.whoName).join(', ')
+    }
+    what = said.join(' · ')
   } else if (side === 'foes') {
     // Its table's words and whom it went for; without them (a moment took its turn: its
     // nerve broke), what the system said of it, and nobody gone for.
@@ -277,10 +299,11 @@ function tellTurn(
   // What it left, large: the turn's own result (the party's), then what became of the fighters.
   const outcome: string[] = []
   const large = new Set<JournalEntry>()
-  if (taken && own && own.text) {
-    outcome.push(own.text)
-    large.add(own)
-  }
+  for (const result of taken ? results : [])
+    if (result.text) {
+      if (!outcome.includes(result.text)) outcome.push(result.text)
+      large.add(result)
+    }
   for (const e of entries) {
     const path = e.code === 'CHANGED' ? fighterPath(e.data?.path) : null
     const told =
@@ -291,7 +314,7 @@ function tellTurn(
     if (!outcome.includes(text)) outcome.push(text)
     large.add(e)
   }
-  const headline = new Set([own, skipped, said].filter((e): e is JournalEntry => !!e))
+  const headline = new Set([...results, skipped, said].filter((e): e is JournalEntry => !!e))
   const more = linesOf(
     entries.filter((e) => !large.has(e) && !headline.has(e) && !leftByTold(e, entries)),
     context,
@@ -313,7 +336,7 @@ function tellTurn(
     more,
     rolls: [
       ...ruledBy(entries, context),
-      ...(own ? rollsOf(entries, own.data?.event, context, o) : []),
+      ...results.flatMap((r) => rollsOf(entries, r.data?.event, context, o)),
     ],
     before,
   }

@@ -315,6 +315,8 @@ export const en = {
     round: 'Round {round}',
     whose: '{name}’s turn',
     noChange: 'Nothing on the table changes.',
+    free: 'free',
+    freeTip: 'A free action: it doesn’t end the turn.',
     hide: 'See behind',
     hideTip:
       'Puts the fight aside for a moment to see the trip (or the map) behind it; it waits as it is, and Back to the fight brings it back.',
@@ -375,6 +377,7 @@ export const en = {
     held: 'The trip waits for you: choose, or press Continue, first.',
     fight: 'Not during a fight.',
     notTurn: 'Not now: it isn’t a turn of the party’s.',
+    noFree: 'No more free actions this round.',
   },
   events: {
     LANDMARK_CHECK_REQUIRED: 'Landmark',

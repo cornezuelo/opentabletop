@@ -447,7 +447,6 @@
       ? (system.encounter?.actions ?? []).filter((id) => buttons.includes(id))
       : [],
   )
-  /** Those done to a foe: on the foes' cards (docs/fight-ux.md, A). */
   /**
    * A roll of the player's thrown on screen, kept open after **Use** to tell what came of it:
    * the lines the step wrote from `from` on (the journal's number it was used at).
@@ -476,6 +475,7 @@
   })
   /** Dice of an action's own steps waiting for the player (**I roll everything**). */
   const stepRolls = $derived(session.yours?.filter((y) => y.action) ?? [])
+  /** Those done to a foe: on the foes' cards (docs/fight-ux.md, A). */
   const cardActions = $derived<CardAction[]>(
     turnActions
       .filter((id) => foeParam(id) !== undefined)
@@ -484,9 +484,12 @@
         name: actionName(id),
         tip: actionTip(id),
         disabled: why(blocked[id]),
+        free: isFree(id),
         foes: (fight?.fighters ?? []).filter((f) => f.side === 'foes' && !f.gone).map((f) => f.id),
       })),
   )
+  /** Whether one of the fight's actions is a free one: it doesn't end the turn. */
+  const isFree = (id: string) => !!system.encounter?.free?.actions.includes(id)
   /** The rest: in the turn's bar. */
   const barActions = $derived(turnActions.filter((id) => foeParam(id) === undefined))
   /**
@@ -534,6 +537,7 @@
     const start = journal.findIndex((e) => e.id === first)
     return tellFight(journal.slice(Math.max(0, start)), context, {
       whoName,
+      isFree: (id) => isFree(id),
       isMain: (path) => mainPaths.has(path),
       rowsOf: (id) => ladderOf(rowsOf?.(id)),
       waiting:
@@ -868,7 +872,10 @@
       class:primary={id === main}
       use:tooltip={tipWith(actionTip(id), id)}
       disabled={!!blocked[id] || (movers.has(id) && !heading)}
-      onclick={() => take(id)}>{buttonText(id)}</button
+      onclick={() => take(id)}
+      >{buttonText(id)}{#if fight && isFree(id)}&nbsp;<small use:tooltip={t('fight.freeTip')}
+          >· {t('fight.free')}</small
+        >{/if}</button
     >
     {#each params as [key, param] (key)}
       <select

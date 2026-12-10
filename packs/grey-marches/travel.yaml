@@ -932,6 +932,33 @@ actions:
       - { time: 2 }
       - { roll: table.wide-blow, each: params.foe }
       - { effects: { acting.conditions.rattled: 2 } }
+  # Free actions (system.yaml's `encounter.free`): the turn is still the companion's, one a
+  # round, two from rank 2 on. Both wear the Company down.
+  shout-down:
+    group: groups.fight
+    name: Shout one down
+    description: 'In a fight, on a companion’s turn, which they keep (a free action): a roar at one foe, whose Morale drops by 1d2, so its nerve may break sooner; the Company gains 1 fatigue.'
+    when: { encounter.round: { gte: 1 } }
+    needs: { acting: { exists: true } }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} roars at {{characters[params.foe].name}}'
+    params:
+      foe:
+        name: Whom do you shout down?
+        from: present.fighters.ids
+        where: { 'characters[candidate].values.morale': { gte: 1 } }
+    do:
+      - { ask: params.foe }
+      - effects: { 'characters[params.foe].values.morale': '-{{1d2}}', party.stats.fatigue: 1 }
+  shake-off:
+    group: groups.fight
+    name: Shake it off
+    description: 'In a fight, on a rattled companion’s turn, which they keep (a free action): they’re rattled no longer, and the Company gains 1 fatigue.'
+    when: { encounter.round: { gte: 1 }, acting.conditions: rattled }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} shakes it off'
+    do:
+      - { effects: { acting.conditions.rattled: false, party.stats.fatigue: 1 } }
   # Outlaws among those present (a tag of their template): a ration for each of them
   # (`'-{{present.fighters.count}}'`), and a condition that takes them off (`bought-off`).
   buy-off:
