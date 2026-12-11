@@ -28,6 +28,18 @@ describe('whom a result aims at', () => {
     expect(isTargetForm('kael')).toBe(false)
   })
 
+  it('one of its allies here alone', () => {
+    const ally = (id: string) => ({ character: member(id, 3), at: 'a', side: 'party' })
+    const with2 = {
+      ...s,
+      present: [ally('hound'), ally('crow'), { character: member('wolf', 3), at: 'a' }],
+      travel: { location: 'a' },
+    } as unknown as Parameters<typeof chooseTarget>[1]
+    expect(chooseTarget('party.allies.random', with2, () => 2)).toBe('crow')
+    expect(chooseTarget('party.allies.random', s, () => 1)).toBeUndefined()
+    expect(isTargetForm('party.allies.random')).toBe(true)
+  })
+
   it('everyone: each member, the party as a whole, or nobody', () => {
     expect(targetsOf('party.members.all', s, () => 1)).toEqual(['kael', 'mara', 'odo'])
     expect(targetsOf('party.members.all', { party: member('party', 4) }, () => 1)).toEqual([

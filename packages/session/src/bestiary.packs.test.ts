@@ -1750,6 +1750,69 @@ describe('the bundled packs fight in turns', () => {
     }
   })
 
+  it('the Grey Marches: a torch put in hand by an action in the dark, the turn kept; hands full, it can’t be', () => {
+    const m = begin(marches, 'bandit', 'stand')
+    const acting = m.done.state.acting!
+    const rules = partyOf(marches)
+    // At night, the torch at the belt and nothing in hand.
+    const start: SessionState = {
+      ...m.done.state,
+      travel: { ...m.done.state.travel, time: 23 * 60 },
+      members: m.done.state.members!.map((x) => ({
+        ...x,
+        items: [
+          {
+            id: 'torch',
+            key: 'torch',
+            name: 'Torch',
+            count: 1,
+            tags: ['light'],
+            fields: { slots: 1, uses: 3 },
+            place: 'belt',
+          },
+          {
+            id: 'rope',
+            key: 'rope',
+            name: 'Rope',
+            count: 1,
+            tags: ['climbing'],
+            fields: { slots: 1, uses: 0 },
+            place: 'belt',
+          },
+        ],
+      })),
+    }
+    const can = (s: SessionState) => tripAvailability(m.options, s)['light-to-hand']
+    expect(can(start)).toBeUndefined()
+    const done = stepTrip(m.options, start, { type: 'action', id: 'light-to-hand' })
+    const who = done.state.members!.find((x) => x.id === acting)!
+    expect(who.items!.find((i) => i.id === 'torch')!.place).toBe('hands')
+    expect(who.values['torch-in-hand']).toBe(1)
+    expect(done.state.acting).toBe(acting)
+    // In hand already, there's no need.
+    expect(can(done.state)).toBeDefined()
+    // Both hands full of something else: no room.
+    const full = {
+      ...start,
+      members: start.members!.map((x) => ({
+        ...x,
+        items: x.items!.map((i) => (i.id === 'rope' ? { ...i, count: 2, place: 'hands' } : i)),
+      })),
+    }
+    expect(can(full)).toBeDefined()
+    // By a result too, by a thing's id; a place it has no room in leaves it where it is.
+    const moved = (s: SessionState, effects: Record<string, unknown>) =>
+      applyResult(s, { effects }, {}, rules).members!.find((x) => x.id === acting)!.items!
+    const at = (items: { id: string; place?: string }[], id: string) =>
+      items.find((i) => i.id === id)!.place
+    expect(at(moved(start, { [`characters.${acting}.items.rope.place`]: 'hands' }), 'rope')).toBe(
+      'hands',
+    )
+    expect(at(moved(start, { [`characters.${acting}.items.rope.place`]: 'nowhere' }), 'rope')).toBe(
+      'belt',
+    )
+  })
+
   it('changing sides: a foe won over in Core fights beside the party and goes along with it; the last one ends the fight', () => {
     const { options, done } = begin(core, 'foe', 'fight', { 'present.foe': 2 })
     const foes = fightersHere(done.state).map((p) => p.character.id)

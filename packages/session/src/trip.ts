@@ -405,12 +405,22 @@ const SYSTEM_KEYS = new Set([
  * `kind: system` (which travel rules, bindings, calendar, weather models and packs each
  * brings); an older pack without one has an implicit system from its travel rules, its
  * bindings, its calendar and every pack's weather models. Broken parts are reported, and
- * a system whose travel rules are broken isn't loaded.
+ * a system whose travel rules are broken isn't loaded. Worked out once for each registry
+ * (a reader that isn't cached, outside a component, asks on every step).
  */
 export function travelSystems(registry: Registry): {
   systems: TravelSystem[]
   problems: Diagnostic[]
 } {
+  const made = systemsMade.get(registry) ?? systemsOf(registry)
+  systemsMade.set(registry, made)
+  return { systems: [...made.systems], problems: [...made.problems] }
+}
+
+/** The systems read of each registry, which never changes once loaded. */
+const systemsMade = new WeakMap<Registry, ReturnType<typeof systemsOf>>()
+
+function systemsOf(registry: Registry): { systems: TravelSystem[]; problems: Diagnostic[] } {
   const systems: TravelSystem[] = []
   const problems: Diagnostic[] = []
   const extrasOf = (pack: string) => registry.extras.get(pack) ?? []
@@ -1379,6 +1389,7 @@ function undeclaredEffects(
       const fieldKnown = (f: string) =>
         f === 'named' ||
         f === 'count' ||
+        f === 'place' ||
         f === 'unknown' ||
         f === 'known' ||
         !!own?.items?.fields?.[f] ||

@@ -87,6 +87,30 @@ describe('items', () => {
     )
   })
 
+  it('move by an effect: where the system says, whatever they fit, but with room; one of a pile', () => {
+    let s = act(delver(), { type: 'addItem', item: from('mail') }).state
+    s = act(s, { type: 'addItem', item: from('rope', 2) }).state
+    const places = (c: CharacterState) => c.items!.map((i) => [i.id, i.count, i.place])
+    expect(places(s)).toEqual([
+      ['mail', 1, 'body'],
+      ['rope', 2, 'hands'],
+    ])
+    // The mail fits only the body: an effect takes it off all the same.
+    expect(
+      places(act(s, { type: 'change', effects: { 'items.mail.place': 'pack' } }).state)[0],
+    ).toEqual(['mail', 1, 'pack'])
+    // One of the ropes; what there's no such place for stays.
+    expect(
+      places(act(s, { type: 'change', effects: { 'items.rope.place': 'pack' } }).state).slice(1),
+    ).toEqual([
+      ['rope', 1, 'hands'],
+      ['rope', 1, 'pack'],
+    ])
+    expect(
+      places(act(s, { type: 'change', effects: { 'items.mail.place': 'attic' } }).state),
+    ).toEqual(places(s))
+  })
+
   it('go to the first place they fit with room, stacked when alike', () => {
     let s = delver()
     s = act(s, { type: 'addItem', item: from('rope') }).state

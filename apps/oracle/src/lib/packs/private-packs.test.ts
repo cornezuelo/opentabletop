@@ -2432,6 +2432,12 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       if (waiting) {
         expect(waiting.choice!.by).toBe('erthos')
         const offered = Object.fromEntries(waiting.choice!.options.map((o) => [o.key, o.score]))
+        // Not how to react: what his blows cost, or what's given up to a Critical.
+        if ('none' in offered) {
+          done = stepTrip(options, s, { type: 'chosen', id: waiting.id, choice: 'none' })
+          entries.push(...done.entries)
+          continue
+        }
         const chose = choose(offered)
         const { guarding } = s.members![0].values
         asked.push({ round: s.encounter!.round, offered, chose, guarding: guarding! })
@@ -3195,6 +3201,10 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       const asked = done.state.yours?.find((y) => y.choice)
       if (!asked) continue
       done = stepTrip(p.options, done.state, { type: 'chosen', id: asked.id, choice: 'blood' })
+      // Landed, it might cost him Exhaustion for more damage.
+      const more = done.state.yours?.find((y) => y.choice)
+      if (more)
+        done = stepTrip(p.options, done.state, { type: 'chosen', id: more.id, choice: 'none' })
       const b = blowsOf(done.entries)[0] as (Blow & Record<string, unknown>) | undefined
       if (!b?.bloodied) continue
       drunk++
@@ -4820,6 +4830,177 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       turns = [...byRound.values()].filter((x) => x > 1).length
     }
     expect(turns).toBeGreaterThan(0)
+  })
+
+  it('what Fumbles do to gear: stuck, broken; Exhaustion for damage', () => {
+    // Every attack a Fumble: the weapon stuck in a wall, or in half in the bags.
+    const played = strikes(60, {}, { bladed: 5, athletics: 80 }, {}, 'longsword', 99)
+    const sword = (s: SessionState) => s.members![0]!.items!.find((i) => i.id === 'longsword')!
+    const stuck = played.filter((p) => sword(p.state).place === 'stuck')
+    const broken = played.filter((p) => sword(p.state).fields.broken === 1)
+    expect(stuck.length).toBeGreaterThan(0)
+    expect(broken.length).toBeGreaterThan(0)
+    for (const p of broken) expect(sword(p.state).place).toBe('bags')
+    for (const p of stuck) {
+      expect(p.state.members![0]!.values.weapons).toBe(0)
+      // Pulled free by an Athletics check, some time.
+      let s: SessionState = { ...p.state, acting: 'erthos' }
+      for (let n = 0; n < 20 && sword(s).place === 'stuck'; n++) {
+        expect(tripAvailability(p.options, s)['pull-free']).toBeUndefined()
+        s = stepTrip(p.options, s, { type: 'action', id: 'pull-free' }).state
+        if (s.travel.waiting)
+          s = stepTrip(p.options, s, { type: 'resume', choice: s.travel.waiting.choices![0] }).state
+        s = { ...s, acting: 'erthos' }
+      }
+      expect(sword(s).place).toBe('hands')
+    }
+    // A magic one is never broken by it.
+    const magic = strikes(60, { magic: 1 }, { bladed: 5 }, {}, 'longsword', 99)
+    expect(magic.some((p) => p.state.members![0]!.conditions.disarmed)).toBe(true)
+    expect(magic.every((p) => sword(p.state).fields.broken !== 1)).toBe(true)
+
+    // 2 Exhaustion for each +1, once it has landed.
+    let pushed = 0
+    for (const p of strikes(8, {}, {}, { 'characters.rotwalker.values.health': 40 })) {
+      const asked = p.strike({ ...p.before, choosesForMe: undefined })
+      const choice = asked.state.yours?.find((y) => y.choice)
+      if (!choice) continue
+      pushed++
+      const on = (how: string) =>
+        stepTrip(p.options, asked.state, { type: 'chosen', id: choice.id, choice: how })
+      const plain = on('none')
+      const hard = on('more-2')
+      const left = (d: typeof plain) => d.state.present![0]!.character.values.health!
+      const dealt = blowsOf(plain.entries)[0]!
+      if (left(plain) < 40) expect(left(plain) - left(hard), JSON.stringify(dealt)).toBe(2)
+      expect(hard.state.members![0]!.values.exhaustion).toBe(4)
+    }
+    expect(pushed).toBeGreaterThan(0)
+  })
+
+  it('a Critical Strike costs a shield instead, and a Defensive Move Armor', () => {
+    // A Critical Strike about to land: the shield given up, unhurt, and broken.
+    const { registry } = kn()
+    const room = inRoom('given', { dodge: 5, parry: 5, bladed: 60, health: 60, toughness: 60 })
+    let saved = 0
+    let dented = 0
+    for (let n = 0; n < 60 && !(saved && dented); n++) {
+      const options = {
+        ...room.options,
+        oracle: createOracleEngine({ registry, random: seeded(`given${n}`) }),
+      }
+      let s = room.apply(
+        { ...room.session, foesAtOnce: true },
+        {
+          'present.rotwalker': 3,
+          'characters.erthos.items.longsword': 1,
+          'characters.erthos.items.shield': 1,
+          'characters.erthos.items.mail': 1,
+          'characters.erthos.items.heavy-helmet': 1,
+          'characters.erthos.items.heavy-greaves': 1,
+          'characters.erthos.items.heavy-vambraces': 1,
+        },
+      )
+      let done = stepTrip(options, s, { type: 'action', id: 'fight' })
+      for (let turn = 0; turn < 40 && done.state.encounter; turn++) {
+        s = done.state
+        const choice = s.yours?.find((y) => y.choice)
+        if (choice) {
+          const keys = choice.choice!.options.map((o) => o.key)
+          const giving = keys.includes('shield')
+          done = stepTrip(options, s, {
+            type: 'chosen',
+            id: choice.id,
+            choice: giving ? 'shield' : keys.includes('none') ? 'none' : 'dodge',
+          })
+          if (giving) {
+            saved++
+            const shield = done.state.members![0]!.items!.find((i) => i.id === 'shield')!
+            expect(shield.fields.broken).toBe(1)
+            expect(shield.place).toBe('bags')
+            expect(done.state.members![0]!.conditions['gives-shield']).toBeFalsy()
+          }
+        } else if (s.travel.waiting) {
+          done = stepTrip(options, s, { type: 'resume', choice: s.travel.waiting.choices?.[0] })
+        } else {
+          const foe = s.present!.find((p) => p.side !== 'party' && p.at === s.travel.location)
+          if (!foe) break
+          done = stepTrip(options, s, {
+            type: 'action',
+            id: 'attack',
+            with: { foe: foe.character.id, weapon: 'longsword' },
+          })
+        }
+        // A Defensive Move takes 1 Armor off a Hit Location, its value the less for it.
+        const v = done.state.members![0]!.values
+        for (const at of ['head', 'chest', 'abdomen', 'arms', 'legs'])
+          if (v[`dent-${at}`]! > 0) {
+            dented++
+            expect(v[`armor-${at}`]).toBe(Math.max(0, v[`worn-${at}`]! - v[`dent-${at}`]!))
+          }
+      }
+    }
+    expect(saved).toBeGreaterThan(0)
+    expect(dented).toBeGreaterThan(0)
+  })
+
+  it('Acid eats the Armor where it lands, till it is repaired', () => {
+    let eaten = 0
+    for (let n = 0; n < 12 && !eaten; n++) {
+      const { state } = reacting(
+        { 'cavebound-leech': 3 },
+        `acid${n}`,
+        {
+          'characters.erthos.items.mail': 1,
+          'characters.erthos.items.heavy-helmet': 1,
+          'characters.erthos.items.heavy-greaves': 1,
+          'characters.erthos.items.heavy-vambraces': 1,
+        },
+        () => 'dodge',
+        { bladed: 5, dodge: 5, perception: 0 },
+      )
+      const v = state.members![0]!.values
+      for (const at of ['head', 'chest', 'abdomen', 'arms', 'legs'])
+        if (v[`acid-${at}`]! > 0) {
+          eaten++
+          // Kept once the fight is over.
+          expect(v[`dent-${at}`]).toBe(0)
+          expect(v[`armor-${at}`]).toBe(Math.max(0, v[`worn-${at}`]! - v[`acid-${at}`]!))
+        }
+    }
+    expect(eaten).toBeGreaterThan(0)
+  })
+
+  it('Immune and Concealed play', () => {
+    // Immune: what he suffers is gone, and nothing takes; Concealed, they don't always find him.
+    const { session, apply } = inRoom('immune', {})
+    let im = apply(session, { 'characters.erthos.conditions.dazed': 2 })
+    im = apply(im, { 'characters.erthos.conditions.immune': 1 })
+    expect(im.members![0]!.conditions.dazed).toBeFalsy()
+    im = apply(im, { 'characters.erthos.conditions.stunned': 2 })
+    expect(im.members![0]!.conditions.stunned).toBeFalsy()
+    let hidden = 0
+    for (let n = 0; n < 6 && !hidden; n++) {
+      const fight = reacting(
+        { rotwalker: 3 },
+        `hidden${n}`,
+        {
+          'characters.erthos.conditions.concealed': 9,
+          'characters.erthos.conditions.surprised': 1,
+        },
+        () => 'dodge',
+        { bladed: 5 },
+      )
+      // Not found, it misses, and costs him nothing.
+      for (const e of fight.entries) {
+        if (e.code !== 'ROLLED') continue
+        const rolls = e.data?.rolls as { source: string; entry?: string }[]
+        if (!rolls.some((r) => r.source === 'ker-nethalas/sees' && r.entry === 'lost')) continue
+        hidden++
+        expect(rolls.some((r) => /pc-grazed|pc-wound|npc-fumbles/.test(r.source))).toBe(false)
+      }
+    }
+    expect(hidden).toBeGreaterThan(0)
   })
 
   it('magic worn acts: Wounds, vines, a kick, an Ability free of Aether, your own shadow; each till its rest', () => {

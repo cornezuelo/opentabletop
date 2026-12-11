@@ -998,6 +998,8 @@ export function moveItem(
   place: string | undefined,
   events: { push(e: ItemEvent): unknown },
   count?: number,
+  /** Whatever it says it fits (an effect's word); a container never goes inside itself. */
+  anywhere = false,
 ): void {
   const all = state.items ?? []
   const item = all.find((i) => i.key === key)
@@ -1006,7 +1008,7 @@ export function moveItem(
   const some = n < item.count
   if (place !== undefined) {
     const where = placesOf(items, state).find((p) => p.id === place)
-    if (!where || !fitsIn(item, where, all)) {
+    if (!where || (!(anywhere && where.item === undefined) && !fitsIn(item, where, all))) {
       events.push({ type: 'ITEM_DOESNT_FIT', character: state.id, item: item.id, key, place })
       return
     }
@@ -1158,7 +1160,9 @@ export function identifyItem(
  * `unknown`), `items.<id>.known` how many are known (more: that many unknown identified,
  * never new ones), `items.<id>.<field>` the first one's field, `items.<id>.count` how many of
  * that first one (of one by its key, `items.mail-2.count`: that piece, not the last of its
- * kind), `items.<id>.newest.<field>` the newest one's (the last given: a piece found worn
+ * kind), `items.<id>.place` where that first one is (one of its pile, moved to the place of
+ * that id: the system's word, so it
+ * needn't fit it, but there must be room), `items.<id>.newest.<field>` the newest one's (the last given: a piece found worn
  * down, given before it), split off its pile first when it lies with others alike.
  * `change` is already read.
  */
@@ -1194,6 +1198,12 @@ export function itemEffect(
     if (!newest || !rest) return
     const one = newest.count > 1 ? splitOne(state, newest, events) : newest
     changeItem(items, state, one.key, rest, change, events)
+    return
+  }
+  // Moved by what the system says (a weapon knocked out of a hand).
+  if (field === 'place') {
+    if (mine[0] && typeof change === 'string')
+      moveItem(items, state, mine[0].key, change.trim(), events, 1, true)
     return
   }
   const unknown = field === 'unknown'

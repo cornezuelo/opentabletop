@@ -1042,6 +1042,23 @@ actions:
     told: '{{acting.name}} shakes it off'
     do:
       - { effects: { acting.conditions.rattled: false, party.stats.fatigue: 1 } }
+  # A thing moved to another place of its carrier's (`items.<id>.place`), by the system.
+  light-to-hand:
+    group: groups.fight
+    name: A light to hand
+    description: 'In a fight in the dark, on a companion’s turn, which they keep (a free action): a torch of theirs out and in hand, so their blows are fire.'
+    when:
+      {
+        encounter.round: { gte: 1 },
+        time.tags: dark,
+        acting.items.torch.count: { gte: 1 },
+        acting.values.torch-in-hand: 0,
+      }
+    needs: { acting.places.hands.used: { lt: 2 } }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} has a light to hand'
+    do:
+      - { effects: { acting.items.torch.place: hands } }
   # Another turn right after this one (`encounter.next`), paid for with what comes after it.
   seize-moment:
     group: groups.fight

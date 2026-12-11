@@ -11,9 +11,10 @@ export type TargetState = Pick<SessionState, 'members' | 'party'> &
  * Whom a result aims at, written short in its `set:` (`target: party.members.random`), or a
  * fight's turn (the system's `encounter.aim` and `encounter.alliesAim`), as the id of one
  * taking part, read by its effects as `characters[target]` (docs/conflicts.md, _Foes that
- * act_). Three groups, each in the same short forms:
+ * act_). Four groups, each in the same short forms:
  * • `party.members` — the party's members (the party itself, played as a whole)
  * • `party.fighters` — its members, then its allies here (`party.allies`)
+ * • `party.allies` — its allies here alone (one of them hit by a blow gone astray)
  * • `present.fighters` — those here that fight the party (not things, nor its allies)
  * and the forms:
  * • `<group>.random` — one of them, rolled
@@ -52,7 +53,9 @@ export function chooseTarget(
       ? members
       : group === 'party.fighters'
         ? party
-        : foes.map((p) => p.character)
+        : group === 'party.allies'
+          ? allies.map((p) => p.character)
+          : foes.map((p) => p.character)
   ).filter((c) => may(c.id))
   if (!among.length) return undefined
   if (how === 'random') {
@@ -115,7 +118,7 @@ export function targetsOf(written: string, s: TargetState, roll: Roller): (strin
 
 /** A short form naming one of them: its group, and how (with the way and value of `lowest`). */
 const TARGET_FORM =
-  /^(party\.members|party\.fighters|present\.fighters)\.(?:(random|spread)|(?:(lowest|highest)\.values\.([\w-]+)))$/
+  /^(party\.members|party\.fighters|party\.allies|present\.fighters)\.(?:(random|spread)|(?:(lowest|highest)\.values\.([\w-]+)))$/
 
 /** A short form naming one of them (not `party.members.all`). */
 export const ONE_TARGET = TARGET_FORM

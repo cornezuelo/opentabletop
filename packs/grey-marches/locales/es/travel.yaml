@@ -289,6 +289,10 @@ travel-rules/default:
       name: Sacudírselo
       told: '{{acting.name}} se lo sacude'
       description: 'En un combate, en el turno de un compañero aturdido, que no lo gasta (una acción libre): deja de estar aturdido, y la Compañía gana 1 de fatiga.'
+    light-to-hand:
+      name: Una luz a mano
+      told: '{{acting.name}} saca una luz'
+      description: 'En un combate a oscuras, en el turno de un compañero, que no lo gasta (una acción libre): saca una antorcha suya y la empuña, y sus golpes son de fuego.'
     seize-moment:
       name: Aprovechar el momento
       told: '{{acting.name}} aprovecha el momento'

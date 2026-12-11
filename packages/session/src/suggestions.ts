@@ -584,9 +584,12 @@ export function effectSuggestions(registry: Registry): Record<string, string[]> 
         out[`${who}.conditions.${condition}`] = ['true', 'false']
       // Its items: given and taken (`-1`), and the first one's fields (a torch's uses).
       const fields = Object.keys(sheet!.def.items?.fields ?? {})
+      // Where it's moved to: a place of the sheet's (a thing knocked out of a hand).
+      const places = Object.keys(sheet!.def.items?.places ?? {})
       for (const c of items ?? [])
         for (const [id, item] of Object.entries(c.def.items)) {
           out[`${who}.items.${id}`] = ['1', '-1']
+          if (places.length) out[`${who}.items.${id}.place`] = places
           if (item.unknown) {
             out[`${who}.items.${id}.unknown`] = ['1', '-1']
             out[`${who}.items.${id}.known`] = ['1']
