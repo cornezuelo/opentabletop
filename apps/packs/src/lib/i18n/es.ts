@@ -849,6 +849,9 @@ export const es: Messages<typeof en> = {
     tries: 'Intentos',
     triesHelp: 'Tiradas antes de rendirse cuando lo que sale no cabe. Vacío: 3.',
     otherwise: 'Si no',
+    foresee: 'Previstas',
+    foreseeHelp:
+      'Las comprobaciones al entrar en un lugar que ya se tiran cuando un efecto deja al grupo verlo de antemano (`place.ahead`): el diario dice lo que salió, y llega cuando el grupo entra. Sus eventos, entre comas.\n• `ENCOUNTER_CHECK_REQUIRED` — se sabe quién espera allí',
     keepOpen: 'Mantenerlo abierto',
     keepOpenHelp:
       'Si el lugar puede cerrarse por azar. Marcado, una pieza que no dejaría ninguna salida por cruzar en todo el mapa no encaja, y se vuelve a sacar (**Si no** se sigue colocando cuando nada encajó). Sin condición es siempre así; con una, mientras se cumple.\n• marcado, sin condición — el lugar nunca se cierra por sí solo\n• `pieces.total: { lt: 8 }` — abierto hasta que haya 8 piezas, y después puede acabar',

@@ -35,7 +35,14 @@ import {
 } from '@open-tabletop/travel-engine'
 import type { Bindings } from './index'
 import type { Effects, LimitReached } from './effects'
-import { makePlace, PLACE_PATH, WAY_PATH, type MadePlace, type PlaceLookup } from './places'
+import {
+  AHEAD_EFFECT,
+  makePlace,
+  PLACE_PATH,
+  WAY_PATH,
+  type MadePlace,
+  type PlaceLookup,
+} from './places'
 import { changeEncounter, ENCOUNTER_EFFECT, type Encounter } from './encounter'
 import {
   changePresent,
@@ -575,6 +582,8 @@ export function applyMemberEffects(
   unknownPlaces: string[]
   /** Ways into new maps made from the party's place (`place.ways.<kind>`), by kind. */
   ways: { at: string; kind: string }[]
+  /** How many places ahead were seen without going (`place.ahead`). */
+  ahead: number
   /** What changed of the step's connection (`connection.state: open`), by its id. */
   connections: ConnectionChange[]
 } {
@@ -586,6 +595,7 @@ export function applyMemberEffects(
   const places: { at: string; place: MadePlace }[] = []
   const unknownPlaces: string[] = []
   const ways: { at: string; kind: string }[] = []
+  let ahead = 0
   const connections: ConnectionChange[] = []
   // A party played as a whole, without a sheet of its own: only those present (and the map) are changed.
   const whole = !s.members?.length && !s.party
@@ -610,6 +620,7 @@ export function applyMemberEffects(
         PRESENT_PATH.test(p) ||
         PLACE_PATH.test(p) ||
         WAY_PATH.test(p) ||
+        p === AHEAD_EFFECT ||
         ENCOUNTER_EFFECT.test(p) ||
         SIDE_EFFECT.test(p) ||
         CONNECTION_EFFECT.test(p) ||
@@ -617,7 +628,18 @@ export function applyMemberEffects(
         mapPath(p),
     )
   )
-    return { limits, events, nobody, unknown, present, places, unknownPlaces, ways, connections }
+    return {
+      limits,
+      events,
+      nobody,
+      unknown,
+      present,
+      places,
+      unknownPlaces,
+      ways,
+      ahead,
+      connections,
+    }
   const { travel } = s
   const roller =
     travel.day !== undefined
@@ -816,6 +838,12 @@ export function applyMemberEffects(
       for (let i = 0; i < count; i++) ways.push({ at: travel.location ?? '', kind: wayKind })
       continue
     }
+    // What lies ahead, seen without going (the session decides it, on a discovering map).
+    if (path === AHEAD_EFFECT) {
+      if (typeof change !== 'boolean')
+        ahead += Math.max(0, Math.floor(changeValue(0, resolveChange(change, context, roller)).to))
+      continue
+    }
     // The encounter: started or ended, or which side goes first (`encounter.first: foes`).
     if (ENCOUNTER_EFFECT.test(path)) {
       changeEncounter(s, path, change)
@@ -929,7 +957,18 @@ export function applyMemberEffects(
   const after = partyNumbers(s, rules)
   for (const path of new Set([...Object.keys(before), ...Object.keys(after)]))
     tallyChange(travel, path, before[path] ?? 0, after[path] ?? 0)
-  return { limits, events, nobody, unknown, present, places, unknownPlaces, ways, connections }
+  return {
+    limits,
+    events,
+    nobody,
+    unknown,
+    present,
+    places,
+    unknownPlaces,
+    ways,
+    ahead,
+    connections,
+  }
 }
 
 /**

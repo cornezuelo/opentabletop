@@ -111,6 +111,52 @@ describe.skipIf(!here)('Ker Nethalas', () => {
     },
   )
 
+  it('Astral Projection: up to five rooms ahead are laid and known, and are so as they are entered', () => {
+    domain()
+    play.editSession((x) => ({
+      ...x,
+      members: x.members!.map((m) => ({
+        ...m,
+        items: [
+          ...(m.items ?? []),
+          { key: 'mindbinder-4', id: 'mindbinder-4', count: 1, place: 'masteries', fields: {} },
+        ],
+      })) as typeof x.members,
+    }))
+    const at = session().travel.location
+    const before = editor.map.pieces!.length
+    play.step({ type: 'action', id: 'astral-projection' })
+    expect(session().travel.location).toBe(at)
+    const laid = editor.map.pieces!.length - before
+    expect(laid).toBeGreaterThan(0)
+    expect(laid).toBeLessThanOrEqual(5)
+    const told = session().journal.filter((e) => e.code === 'FORESEEN')
+    // Each one's encounter, and its event where nothing waits in a room.
+    expect(new Set(told.map((e) => e.data?.hex)).size).toBe(laid)
+    expect(told.every((e) => e.text)).toBe(true)
+    const kept = session().foreseen!
+    expect(Object.keys(kept)).toHaveLength(laid)
+    expect(session().members![0]!.values.projected).toBe(1)
+    // Into the nearest one: what was seen is what's there, and it's kept no more.
+    const hex = String(told[0]!.data!.hex)
+    const way = editor.map.connections.find((c) => c.between.includes(hex as HexKey))!
+    openDoor(way)
+    for (let j = 0; j < 8 && session().travel.waiting; j++) play.step({ type: 'resume' })
+    const from = session().journal.length
+    play.walkTo(hex as HexKey)
+    for (let j = 0; j < 12 && session().foreseen?.[hex]; j++) {
+      const [check] = session().travel.pendingChecks
+      if (check) play.resolvePending(check.id)
+      else if (session().travel.waiting) play.step({ type: 'resume' })
+      else break
+    }
+    expect(session().foreseen?.[hex]).toBeUndefined()
+    const came = session()
+      .journal.slice(from)
+      .map((e) => e.text)
+    for (const e of told.filter((x) => x.data?.hex === hex)) expect(came).toContain(e.text)
+  })
+
   it('a creature met as its room is laid is in that room: the fight goes on until it ends', () => {
     domain()
     // Walked on until an encounter pauses the trip (the room laid as the party enters it).

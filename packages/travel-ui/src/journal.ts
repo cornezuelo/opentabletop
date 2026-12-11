@@ -495,6 +495,11 @@ export function entryText(e: JournalEntry, context: JournalContext) {
       return t('journal.discovered', { hex: hexLabel(String(d.hex)), what: e.text ?? '—' })
     case 'PIECE_LAID':
       return t('journal.pieceLaid', { name: String(d.name) })
+    case 'FORESEEN':
+      return t('journal.foreseen', {
+        check: eventName(t, d.event, context.checkName, d.named),
+        what: e.text ?? '—',
+      })
     case 'PIECE_NOT_LAID':
       return t('journal.pieceNotLaid')
     case 'DAY_STARTED':

@@ -417,6 +417,7 @@ export const en = {
     entered: 'Entered {hex}',
     enteredBy: 'Entered {hex} ({what})',
     discovered: 'Discovered in {hex}: {what}',
+    foreseen: 'What awaits there, {check}: {what}',
     pieceLaid: 'Beyond lies: {name}',
     pieceNotLaid: 'There’s no way on here: the party stays on this side.',
     day: 'Day {day} begins',

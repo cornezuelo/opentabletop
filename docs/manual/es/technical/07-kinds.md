@@ -372,6 +372,7 @@ discover: # tablas que deciden las casillas vacías según viaja el grupo
   contents: { resolve: table.hex-contents }
   piece: { resolve: table.next-piece, first: room, otherwise: dead-end, keepOpen: true } # see Pieces
   reveal: neighbors # or entered, or pieces
+  foresee: [ENCOUNTER_CHECK_REQUIRED] # ya tirada para un lugar visto de antemano (place.ahead)
 on: # por evento de comprobación: qué la responde
   WEATHER_CHECK_REQUIRED: { weather: weather.sky } # un modelo de clima
   NAVIGATION_CHECK_REQUIRED: { resolve: table.getting-lost } # una tabla, oráculo, generador o mazo

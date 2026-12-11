@@ -333,6 +333,11 @@ export interface SessionState {
   nextEntry: number
   /** The number of the last step's first journal entry: what it did is from `j<lastStep>` on. */
   lastStep?: number
+  /**
+   * What was foreseen of places seen ahead (`place.ahead`): by cell, what each check on
+   * entering it came to, for when the party does.
+   */
+  foreseen?: Record<string, Record<string, Foreseen>>
   /** Discovery: hexes revealed whose contents are still to be rolled. */
   discovery?: DiscoveryState
   /** The party itself, a character of the system's party sheet (none without one). */
@@ -531,6 +536,21 @@ const whereOf = (check: { context: Record<string, unknown> }): { place?: string 
 }
 const momentOf = (seen: Record<string, unknown>) =>
   typeof seen.moment === 'string' ? seen.moment : undefined
+
+/** What a check rolled ahead of time came to. */
+export type Foreseen = Pick<ResolveOutcome, 'resolution' | 'record'>
+
+/** Writes `value` at a path of nested objects (in place), making those missing. */
+function writeAt(target: Record<string, unknown>, path: string[], value: unknown): void {
+  const [head, ...rest] = path
+  if (!rest.length) {
+    target[head] = value
+    return
+  }
+  const inner = isRecord(target[head]) ? target[head] : {}
+  target[head] = inner
+  writeAt(inner, rest, value)
+}
 
 /**
  * What a table rolled during a trip sees, later sources winning: the party stats by
@@ -1073,6 +1093,88 @@ export function createSession(options: {
       // What the player changed by hand, or the world since the last step, is seen first.
       settle()
       /**
+       * Places ahead seen without going (`place.ahead`): decided now, with the checks the
+       * system foresees (`discover.foresee`) rolled already, kept for when the party enters.
+       */
+      const lookAhead = (count: number, time: number) => {
+        if (!discovery) return
+        for (const { hex, piece } of discovery.ahead(
+          s,
+          tripContext(s, hostOf(s), {}, party),
+          count,
+          s.travel.location,
+        )) {
+          if (piece)
+            add(s, entries, {
+              source: 'travel',
+              code: 'PIECE_LAID',
+              time,
+              data: { hex, piece: piece.id, name: piece.name },
+            })
+          const id = discovery.world.placeOf?.(hex) ?? hex
+          const there = discovery.world.place(hex) ?? {}
+          const now = worldOf(s)
+          const seen: Record<string, unknown> = {
+            ...now,
+            ...there,
+            place: { ...there, id },
+            trip: { ...(isRecord(now.trip) ? now.trip : {}), visits: 1 },
+            party: structuredClone(now.party),
+          }
+          for (const check of options.rules?.checks ?? []) {
+            const binding = options.bindings?.on[check.event]
+            if (!options.bindings?.discover?.foresee?.includes(check.event)) continue
+            if (!binding?.resolve || !options.oracle) continue
+            if (check.when && !matches(check.when as Condition, seen)) continue
+            if (check.unless && matches(check.unless as Condition, seen)) continue
+            let out: ResolveOutcome
+            try {
+              out = options.oracle.resolve(binding.resolve, seen, s.oracle, {
+                locale: options.locale,
+                hostReads: ['target'],
+              })
+            } catch (error) {
+              if (!(error instanceof OracleError)) throw error
+              continue
+            }
+            s.oracle = out.state
+            s.foreseen = {
+              ...s.foreseen,
+              [hex]: {
+                ...s.foreseen?.[hex],
+                [check.event]: { resolution: out.resolution, record: out.record },
+              },
+            }
+            // What it sets shows in what comes after it (a fight there: no event).
+            for (const [path, change] of Object.entries(effectsOf(out.resolution.value)))
+              if (typeof change === 'string' && /^=-?\d+$/.test(change))
+                writeAt(seen, path.split('.'), Number(change.slice(1)))
+            add(s, entries, {
+              source: 'oracle',
+              code: 'FORESEEN',
+              time,
+              ...(out.resolution.text && { text: out.resolution.text }),
+              data: { hex, event: check.event, ...(check.name && { named: check.name }) },
+            })
+          }
+        }
+      }
+      /** A check the party foresaw of the place it's in (`place.ahead`), taken from those kept. */
+      const foreseenHere = (event: string): Foreseen | undefined => {
+        const at = s.travel.location
+        const cell = Object.keys(s.foreseen ?? {}).find(
+          (hex) =>
+            s.foreseen![hex]![event] && (hex === at || discovery?.world.placeOf?.(hex) === at),
+        )
+        if (cell === undefined) return undefined
+        const { [event]: found, ...rest } = s.foreseen![cell]!
+        const others = { ...s.foreseen }
+        delete others[cell]
+        s.foreseen = Object.keys(rest).length ? { ...others, [cell]: rest } : others
+        if (!Object.keys(s.foreseen).length) delete s.foreseen
+        return found
+      }
+      /**
        * Effects on the members (`party.members.…`, `characters.<id>.…`, `acting.…`): applied,
        * with what hit a bound, and a line when nobody was acting.
        */
@@ -1103,6 +1205,7 @@ export function createSession(options: {
         // Ways into new maps: the host makes each map, hanging from the party's place.
         for (const { at, kind } of done.ways)
           add(s, entries, { source: 'travel', code: 'WAY_MADE', time, data: { place: at, kind } })
+        if (done.ahead) lookAhead(done.ahead, time)
         // A connection's value changed in play (a door opened).
         for (const { id, name, key, value } of done.connections)
           add(s, entries, {
@@ -1614,16 +1717,19 @@ export function createSession(options: {
               text = localize(day.name, options.locale ?? 'en', 'en') ?? day.weather
             } else {
               // Whom a row aims at is chosen after the roll: its effects are read then.
-              const out = options.oracle.resolve(binding.resolve!, context, s.oracle, {
-                locale: options.locale,
-                hostReads: ['target'],
-                ...(hand && {
-                  yours: (roll) => hand.next(roll),
-                  yoursCard: (draw) => hand.card(draw),
-                  yoursChoice: (choice) => hand.choice(choice),
-                  random: seeded(seed),
-                }),
-              })
+              const foreseen = foreseenHere(event.check.event)
+              const out: ResolveOutcome = foreseen
+                ? { ...foreseen, state: s.oracle }
+                : options.oracle.resolve(binding.resolve!, context, s.oracle, {
+                    locale: options.locale,
+                    hostReads: ['target'],
+                    ...(hand && {
+                      yours: (roll) => hand.next(roll),
+                      yoursCard: (draw) => hand.card(draw),
+                      yoursChoice: (choice) => hand.choice(choice),
+                      random: seeded(seed),
+                    }),
+                  })
               rolled = out
               value = out.resolution.value
               text = out.resolution.text

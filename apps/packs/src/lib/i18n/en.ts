@@ -839,6 +839,9 @@ export const en = {
     otherwise: 'Otherwise',
     otherwiseHelp:
       'The piece laid when none fitted. A piece of one cell always fits.\n• `dead-end`',
+    foresee: 'Foreseen',
+    foreseeHelp:
+      'The checks on entering a place that are rolled already when an effect lets the party see it ahead (`place.ahead`): the journal says what they came to, and it comes when the party enters. Their events, between commas.\n• `ENCOUNTER_CHECK_REQUIRED` — who waits there is known',
     keepOpen: 'Kept open',
     keepOpenHelp:
       'Whether the place may close by chance. Ticked, a piece that would leave no exit waiting anywhere on the map doesn\u2019t fit, and is drawn again (**Otherwise** is still laid when nothing did). With no condition it\u2019s always so; with one, while it holds.\n• ticked, no condition — the place never closes by itself\n• `pieces.total: { lt: 8 }` — open until 8 pieces are laid, then it may end',

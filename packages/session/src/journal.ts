@@ -38,6 +38,7 @@ const STORY = new Set([
   'ORACLE_ROLL',
   'HEX_DISCOVERED',
   'PIECE_LAID',
+  'FORESEEN',
   'PIECE_NOT_LAID',
   'SAID',
   'ACTION_TOLD',

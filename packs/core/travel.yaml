@@ -174,7 +174,8 @@ actions:
     do:
       - { time: 60 }
       # The map's own sheet: how many times this map has been explored; the place's: this one.
-      - { effects: { map.values.explored: 1, place.values.searched: 1 } }
+      # And what lies ahead (`place.ahead`), on a map discovered as it's played.
+      - { effects: { map.values.explored: 1, place.values.searched: 1, place.ahead: 1 } }
       - { id: idea, say: 'You look around. What you find, as an idea to read freely:' }
       - { roll: generator.prompt }
       - { roll: table.place-found }

@@ -33,6 +33,11 @@ export interface DiscoverBindings {
   piece?: PieceBinding
   /** What is decided on entering a hex: its empty neighbours too (what the party sees), or only it. */
   reveal: RevealMode
+  /**
+   * The checks on entering a place (their events) rolled already when it's seen ahead
+   * (`place.ahead`): what they came to is kept, and comes as the party enters.
+   */
+  foresee?: string[]
 }
 
 /**
@@ -106,6 +111,11 @@ export function parseDiscover(
   const reveal = r.reveal ?? 'neighbors'
   if (!REVEAL_MODES.includes(reveal as RevealMode))
     errors.push(`bindings.discover.reveal: expected one of ${REVEAL_MODES.join(', ')}`)
+  const foresee = (Array.isArray(r.foresee) ? r.foresee : []).filter(
+    (e): e is string => typeof e === 'string',
+  )
+  if (r.foresee !== undefined && !Array.isArray(r.foresee))
+    errors.push('bindings.discover.foresee: expected a list of checks (their events)')
   const terrain = binding('terrain')
   const contents = binding('contents')
   return {
@@ -113,6 +123,7 @@ export function parseDiscover(
     ...(contents && { contents }),
     ...(piece && { piece }),
     reveal: REVEAL_MODES.includes(reveal as RevealMode) ? (reveal as RevealMode) : 'neighbors',
+    ...(foresee.length && { foresee }),
   }
 }
 
@@ -439,6 +450,69 @@ export function createDiscovery(options: {
     /** Says how the way ahead opens during this step. */
     opening(fn: (hex: string, from: string) => boolean) {
       opener = fn
+    },
+    /**
+     * Decides up to `count` places ahead of `from` without going there, the nearest first:
+     * through the exits still to cross on a map laid piece by piece, else the empty cells
+     * around. What's found there waits for the party to come.
+     */
+    ahead(
+      state: { oracle: OracleState; discovery?: DiscoveryState },
+      context: Context,
+      count: number,
+      from: string,
+    ): { hex: string; piece?: LaidPiece }[] {
+      const roll = rollerOf(state, context)
+      const out: { hex: string; piece?: LaidPiece }[] = []
+      if (reveal === 'pieces') {
+        const tried = new Set<string>()
+        // Steps through places from where the party is, those laid now among them.
+        const steps = new Map<string, number>([[from, 0]])
+        const stepsTo = (cell: string) => steps.get(base.placeOf?.(cell) ?? cell)
+        while (out.length < count) {
+          const next = [
+            ...(base.ground?.exits ?? world.ground?.exits ?? []),
+            ...laid.flatMap((p) => p.connections.map((c) => c.between)),
+          ]
+            .map(([a, b]) => (isEmpty(world, a) ? [b, a] : [a, b]))
+            .filter(
+              ([inside, outside]) =>
+                !tried.has(outside) && !isEmpty(world, inside) && isEmpty(world, outside),
+            )
+            .sort(([a], [b]) => {
+              const far = (cell: string) => stepsTo(cell) ?? base.distance(from, cell) + 100
+              return far(a) - far(b)
+            })[0]
+          if (!next) break
+          const [inside, outside] = next
+          tried.add(outside)
+          const before = laid.length
+          if (!open(state, roll, outside, inside) || laid.length === before) continue
+          const piece = laid.at(-1)!
+          told.add(piece)
+          steps.set(base.placeOf?.(outside) ?? outside, (stepsTo(inside) ?? 100) + 1)
+          out.push({ hex: outside, piece })
+        }
+        return out
+      }
+      // Ring by ring around the party; far land stays out of sight.
+      let ring = [from]
+      const seen = new Set(ring)
+      for (let far = 0; far < 6 && ring.length && out.length < count; far++) {
+        const beyond: string[] = []
+        for (const at of ring)
+          for (const hex of base.neighbors(at)) {
+            if (seen.has(hex)) continue
+            seen.add(hex)
+            beyond.push(hex)
+            if (out.length >= count || !isEmpty(world, hex)) continue
+            if (!terrain(roll, hex, at)) continue
+            state.discovery = { pending: [...(state.discovery?.pending ?? []), hex] }
+            out.push({ hex })
+          }
+        ring = beyond
+      }
+      return out
     },
     /** The party is about to step into `hex`: what's there is decided, for entering to read. */
     enter(

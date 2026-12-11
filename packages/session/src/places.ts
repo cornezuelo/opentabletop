@@ -142,6 +142,12 @@ export const PLACE_PATH = /^place\.pois\.([^.]+)$/
 export const WAY_PATH = /^place\.ways\.([^.]+)$/
 
 /**
+ * An effect that sees what lies ahead without going: `place.ahead: 5`, the nearest places
+ * nobody has decided yet, as many as it says, decided now (a discovering map's).
+ */
+export const AHEAD_EFFECT = 'place.ahead'
+
+/**
  * Makes one place from its template: texts in `locale` (the pack's base one as fallback),
  * `{{…}}` read from `context` (the result that makes it, the trip's facts) and rolled.
  */

@@ -424,7 +424,7 @@ entries:
     when: { against.success: true }
     result: 'The way ahead is clear ({{roll}} against {{against.target}})'
     # Two places: this one and the next, whose encounter is rolled Warned.
-    effects: { party.stats.morale: 1, party.conditions.scouted: 2 }
+    effects: { party.stats.morale: 1, party.conditions.scouted: 2, place.ahead: 1 }
   - id: nothing
     result: 'Nothing to be learnt out there ({{roll}} against {{against.target}})'
 ---

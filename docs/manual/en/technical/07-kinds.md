@@ -373,6 +373,7 @@ discover: # tables that decide empty cells as the party travels
   contents: { resolve: table.hex-contents }
   piece: { resolve: table.next-piece, first: room, otherwise: dead-end, keepOpen: true } # see Pieces
   reveal: neighbors # or entered, or pieces
+  foresee: [ENCOUNTER_CHECK_REQUIRED] # rolled already for a place seen ahead (place.ahead)
 on: # per check event: what answers it
   WEATHER_CHECK_REQUIRED: { weather: weather.sky } # a weather model
   NAVIGATION_CHECK_REQUIRED: { resolve: table.getting-lost } # a table, oracle, generator or deck

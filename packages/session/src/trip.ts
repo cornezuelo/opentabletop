@@ -104,6 +104,7 @@ import {
   lookupPlaces,
   parsePlaces,
   PLACE_PATH,
+  AHEAD_EFFECT,
   WAY_PATH,
   type MadePlace,
   type PlacesCatalogue,
@@ -1334,6 +1335,8 @@ function undeclaredEffects(
       // Copies of a template, those present: the bestiaries' (read with the trip's).
       if (/^present\./.test(path)) continue
       // A way into a new map: of a kind of connection the system declares.
+      // What lies ahead, seen without going.
+      if (path === AHEAD_EFFECT) continue
       const wayKind = WAY_PATH.exec(path)?.[1]
       if (wayKind !== undefined) {
         if (!rules.connections?.[wayKind])

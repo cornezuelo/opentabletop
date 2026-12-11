@@ -504,6 +504,8 @@ export function effectSuggestions(registry: Registry): Record<string, string[]> 
     rules,
     encounter,
   } of travelSystems(registry).systems) {
+    // What lies ahead, seen without going.
+    out['place.ahead'] = ['1']
     // The connections of a kind leaving the party's place (a hidden path found).
     // and a way of a kind into a new map, made from it.
     for (const kind of Object.keys(rules.connections ?? {})) {

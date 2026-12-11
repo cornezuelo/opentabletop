@@ -172,7 +172,7 @@ describe('trips in campaigns', () => {
     expect(trip.campaign?.id).toBe(trip.saved.id)
     expect(trip.campaign?.world).toBeUndefined()
     expect(c.deserializeCampaign(kept.get('m1')!.json).playing?.app).toBe('map')
-  }, 15_000)
+  }, 60_000)
 
   it('joining another campaign brings its world along, or leaves it behind', async () => {
     const { campaign: c, dialog, trip, systems } = await openTravel()

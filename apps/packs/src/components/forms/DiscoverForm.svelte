@@ -164,6 +164,27 @@
       />
       {t('discover.keepOpen')}<InfoTip text={t('discover.keepOpenHelp')} />
     </label>
+    <label>
+      <span>{t('discover.foresee')}<InfoTip text={t('discover.foreseeHelp')} /></span>
+      <input
+        type="text"
+        list="discover-checks"
+        value={((discover.foresee ?? []) as string[]).join(', ')}
+        {disabled}
+        onchange={(e) => {
+          const events = e.currentTarget.value
+            .split(',')
+            .map((x) => x.trim())
+            .filter(Boolean)
+          doc.edit('bindings', ['discover', 'foresee'], events.length ? events : undefined)
+        }}
+      />
+      <datalist id="discover-checks">
+        {#each system?.rules.checks ?? [] as check (check.event)}
+          <option value={check.event}></option>
+        {/each}
+      </datalist>
+    </label>
     {#if piece.keepOpen !== undefined}
       <!-- Empty: always kept open; a condition: while it holds. -->
       <ConditionEditor
