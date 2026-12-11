@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
   import {
     characterPicture,
     Face,
@@ -28,7 +27,7 @@
   import { templatesOf, templateUrl } from '../lib/bestiary'
   import {
     filterByCampaign,
-    filterShowing,
+    withOpened,
     filterEntries,
     groupEntries,
     type CampaignFilter,
@@ -140,23 +139,17 @@
       }),
     ),
   )
-  const shownCharacters = $derived(filterByCampaign(characters, filter, playing.id))
-  // A character opened or just made from a template is listed: the filter moves to show it,
-  // once for each one, so choosing another filter afterwards stays chosen.
-  let revealed: string | undefined
-  $effect(() => {
-    const id = nav.view.name === 'character' ? nav.view.id : nav.reveal
-    if (id === revealed) return
-    const entry = characters.find((e) => e.key === id)
-    if (id && (!entry || !placesRead)) return
-    revealed = id
-    if (entry)
-      campaignFilter = filterShowing(
-        entry,
-        untrack(() => filter),
-        playing.id,
-      )
-  })
+  /**
+   * The characters listed: those of the campaign chosen, and the one opened (or just made from
+   * a template) even if it's in another, marked: opening one never changes what's chosen.
+   */
+  const shownCharacters = $derived(
+    withOpened(
+      characters,
+      filterByCampaign(characters, filter, playing.id),
+      nav.view.name === 'character' ? nav.view.id : nav.reveal,
+    ),
+  )
   const entries = $derived(tab === 'characters' ? shownCharacters : templates)
   const allTags = $derived([...new Set(entries.flatMap((e) => e.tags))])
   const groups = $derived(
@@ -258,7 +251,14 @@
           {#if group.sheets.length > 1}<h4 class="overline">{sheet.title}</h4>{/if}
           <SideList>
             {#each sheet.entries as e (e.key)}
-              <SideItem name={e.name} selected={selected === e.key} onclick={() => open(e)}>
+              <SideItem
+                name={e.name}
+                detail={e.elsewhere && placesRead
+                  ? t(e.campaign ? 'nav.otherCampaign' : 'nav.inNoCampaign')
+                  : undefined}
+                selected={selected === e.key}
+                onclick={() => open(e)}
+              >
                 {#snippet lead()}
                   {#if e.face}<span class="face"
                       ><Face name={e.name} icon={e.face.icon} picture={e.face.picture} /></span

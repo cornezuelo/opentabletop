@@ -203,7 +203,7 @@ Los compañeros de las Marcas Grises colocan 1, 1, 0, 0 entre sus habilidades (l
 
 ## Errores habituales
 
-- **Efectos que no cambian a nadie.** `acting.…` solo llega a quien esté elegido en **Actúa**; con **Nadie**, el diario dice _No actúa nadie, así que … no cambia nada_. Elige quién actúa, o escribe `party.members.…` para todos.
+- **Efectos que no cambian a nadie.** `acting.…` solo llega a quien actúa (**Actúa**: el primer miembro mientras no se elija a otro); en un grupo sin personajes, el diario dice _No actúa nadie, así que … no cambia nada_. Escribe `party.members.…` para todos.
 - **Una característica del grupo que no puedes cambiar.** Una característica hecha de los personajes (**De las hojas**) los sigue y sale en gris: cambia sus valores. Los efectos sobre ella se sobrescriben en cuanto cambian los personajes; para bajar el ánimo del grupo, dale al grupo una hoja y escribe `party.values.morale`.
 - **Raciones que no van a ninguna parte.** Lo que gana el grupo en objetos va a sus personajes (según el **Reparto**), o a su propia hoja si no tiene ninguno; un objeto que no está en ningún catálogo del sistema no se le puede dar a quien no tenga ya alguno: añádelo a un catálogo ([Objetos](08-items.md)).
 - **Comida que nunca se acaba.** El viaje empieza con el **Empieza en** de cada valor del grupo; sin él, empieza en 0, y sin **Mín.** puede bajar de cero: dale los límites que tenga tu juego.

@@ -280,7 +280,7 @@ export const en = {
       "Jobs the system gives the party's characters for the journey (lead the way, keep watch…), each held by one of them until you change it. The system's checks and tables read the holder: `roles.guide.values.pathfinding: { gte: 2 }`; its effects reach them: `roles.lookout.values.health: -1`. With nobody in a role, what reads it doesn't hold, and its effects change nothing.",
     acting: 'Acting',
     actingHelp:
-      "Who takes the party's actions now. Effects written for `acting` change this character (`acting.values.health: -1`), and conditions and tables read theirs (`acting.values.wits: { gte: 3 }`). With nobody acting, those effects change nothing and the journal says so.",
+      "Who takes the party's actions now. Effects written for `acting` change this character (`acting.values.health: -1`), and conditions and tables read theirs (`acting.values.wits: { gte: 3 }`). The first of the party acts until you choose another.",
     actingNow: 'acting',
     nobody: 'Nobody',
     everyone: 'Everyone',
@@ -478,8 +478,7 @@ export const en = {
     reacted: 'For {name}, a rule of the system comes into play:',
     reactionsLoop:
       'Rules that come into play as a condition turns true kept setting each other off: stopped after 10 in a row (look at the system’s moments written as conditions)',
-    nobodyActing:
-      'Nobody is acting, so “{name}” changed nothing (choose who acts above the actions)',
+    nobodyActing: 'Nobody is acting, so “{name}” changed nothing (the party has no characters)',
     CAMP_STARTED: 'Camp for the night',
     DESTINATION_REACHED: 'Destination reached',
     ROUTE_BLOCKED: 'The route is blocked',
@@ -551,7 +550,7 @@ export const en = {
       place_tags: 'the place isn’t tagged {what}',
     },
     yesterday: '{name} yesterday',
-    nobodyActing: 'nobody is acting: choose who in the Party tab',
+    nobodyActing: 'nobody is acting: add a character in the Party tab',
     facts: {
       trip_marched: 'the day’s march',
       trip_weather: 'the weather',

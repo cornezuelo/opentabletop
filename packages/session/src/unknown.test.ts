@@ -133,8 +133,9 @@ describe('items held unknown, and used', () => {
     // A chest's _In the chest_ (or the hoard) gives one to whoever of the Company carries things.
     let s = applyResult(session, { effects: { 'party.items.cordial.unknown': 1 } }, {}, rules)
     expect(held(s, 'kael')).toContainEqual(['cordial', 1, true])
-    // Taste a flask: shown while one is held unknown, open to whoever acts and holds one.
-    expect(tripAvailability(options, s).taste).toMatchObject({ condition: 'needs' })
+    // Taste a flask: shown while one is held unknown, open to whoever acts and holds one: Kael,
+    // the first, while nobody else is chosen.
+    expect(tripAvailability(options, s).taste).toBeUndefined()
     expect(tripAvailability(options, { ...s, acting: 'mara' }).taste).toMatchObject({
       condition: 'needs',
     })

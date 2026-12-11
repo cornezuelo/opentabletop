@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { addEntry, tagsInUse, usesOf, type Use } from '@open-tabletop/session'
+  import { actingOf, addEntry, tagsInUse, usesOf, type Use } from '@open-tabletop/session'
   import { usesHelp } from './uses'
   import {
     localize,
@@ -107,7 +107,13 @@
       const s = structuredClone(input)
       change(s)
       if (!s.members?.length) delete s.members
-      if (s.acting !== undefined && !s.members?.some((m) => m.id === s.acting)) delete s.acting
+      // Who acted no longer in the party: the next one acts.
+      if (s.acting !== undefined && !s.members?.some((m) => m.id === s.acting)) {
+        const at = input.members?.findIndex((m) => m.id === input.acting) ?? -1
+        const next = at < 0 ? undefined : s.members?.[at]?.id
+        if (next) s.acting = next
+        else delete s.acting
+      }
       // Roles of characters no longer in the party go with them.
       for (const [role, id] of Object.entries(s.roles ?? {}))
         if (!s.members?.some((m) => m.id === id)) delete s.roles![role]
@@ -206,20 +212,16 @@
 
 <Section title={t('members.title')} help={t('members.help')}>
   <!-- Who acts and who rolls, first in the section. -->
-  {#if members.length}
+  {#if members.length > 1}
     <label class="acting">
       <span>{t('members.acting')}<InfoTip markdown={t('members.actingHelp')} /></span>
       <select
-        value={session.acting ?? ''}
+        value={actingOf(session)}
         onchange={(e) => {
           const id = e.currentTarget.value
-          edit((s) => {
-            if (id) s.acting = id
-            else delete s.acting
-          })
+          edit((s) => (s.acting = id))
         }}
       >
-        <option value="">{t('members.nobody')}</option>
         {#each members as m (m.id)}<option value={m.id}>{memberLabel(m)}</option>{/each}
       </select>
     </label>
@@ -280,7 +282,7 @@
               name={memberLabel(member)}
             /></span
           >
-          {#if session.acting === member.id}<em>{t('members.actingNow')}</em>{/if}
+          {#if actingOf(session) === member.id}<em>{t('members.actingNow')}</em>{/if}
           <span class="tools">
             <button
               class="icon"

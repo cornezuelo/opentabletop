@@ -85,6 +85,16 @@ export interface PartyRules extends PresentRules {
 
 /** The id of the party's own character (made with the party sheet). */
 export const PARTY_ID = 'party'
+
+/**
+ * Who acts (`acting.*`), by id: whoever was chosen (or whose turn it is in a fight), else the
+ * first member. Nobody (undefined) only acts in a party without characters.
+ */
+export const actingOf = (s: {
+  acting?: string
+  members?: readonly CharacterState[]
+}): string | undefined => s.acting ?? s.members?.[0]?.id
+
 /** The id of a trip's map sheet when no host names the map (a trip without one, in Travel). */
 export const MAP_ID = 'map'
 
@@ -518,7 +528,8 @@ export function memberFacts(
     ...copies?.characters,
     ...Object.fromEntries(s.members.map((m) => [m.id, characterFacts(m, sheetOf(rules)(m))])),
   }
-  const acting = s.acting !== undefined ? characters[s.acting] : undefined
+  const who = actingOf(s)
+  const acting = who !== undefined ? characters[who] : undefined
   // Each journey role held, as its holder (`roles.guide.values.pathfinding`).
   const roles = Object.fromEntries(
     Object.entries(s.roles ?? {}).flatMap(([role, id]) =>
@@ -855,7 +866,7 @@ export function applyMemberEffects(
     // One of those present changes sides (`characters.<id>.side: party`), won over or turned.
     const sided = SIDE_EFFECT.exec(path)?.[1]
     if (sided !== undefined) {
-      const id = sided === 'acting' ? s.acting : sided.slice('characters.'.length)
+      const id = sided === 'acting' ? actingOf(s) : sided.slice('characters.'.length)
       if (id !== undefined && (change === 'party' || change === 'foes'))
         present.push(...changeSide(s, id, change))
       continue
@@ -922,9 +933,7 @@ export function applyMemberEffects(
             : who === 'party.allies'
               ? alliesHere(s).map((p) => p.character)
               : who === 'acting'
-                ? s.acting !== undefined
-                  ? characterById(s.acting)
-                  : []
+                ? characterById(actingOf(s) ?? '')
                 : who.startsWith('roles.')
                   ? members.filter((m) => m.id === holder)
                   : characterById(who.slice('characters.'.length))

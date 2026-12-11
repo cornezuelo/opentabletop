@@ -3,7 +3,7 @@ import { sequence } from '@open-tabletop/random'
 import type { TravelWorld } from '@open-tabletop/travel-engine'
 import { describe, expect, it } from 'vitest'
 import { applyResult, type SessionState } from './index'
-import { newMember } from './party'
+import { actingOf, newMember } from './party'
 import {
   partyOf,
   shareTrip,
@@ -319,9 +319,13 @@ describe('the party is its members', () => {
     // A wounded member: one less fit.
     expect(s.stats.fit).toBe(1)
 
-    // Nobody acting: the journal says so, and nothing changes.
+    // Nobody acting (one no longer here): the journal says so, and nothing changes.
     const before = s.members
-    const step = stepTrip({ system: band, world, oracle }, s, { type: 'action', id: 'bandage' })
+    const step = stepTrip(
+      { system: band, world, oracle },
+      { ...s, acting: 'gone' },
+      { type: 'action', id: 'bandage' },
+    )
     expect(step.entries.some((e) => e.code === 'NOBODY_ACTING')).toBe(true)
     expect(step.state.members).toEqual(before)
 
@@ -415,11 +419,12 @@ describe('the party is its members', () => {
     })
   })
 
-  it('an action that needs someone acting waits for the player to choose', () => {
+  it('with characters somebody always acts: the first, till another is chosen', () => {
     const { session } = startTrip({ system: band, location: 'a', members: members() })
-    expect(tripAvailability({ system: band, world }, session).rally).toMatchObject({
-      condition: 'needs',
-    })
+    expect(actingOf(session)).toBe('kael')
+    expect(actingOf({ ...session, acting: 'mara' })).toBe('mara')
+    expect(actingOf({})).toBeUndefined()
+    expect(tripAvailability({ system: band, world }, session).rally).toBeUndefined()
     const acting = { ...session, acting: 'kael' }
     expect(tripAvailability({ system: band, world }, acting).rally).toBeUndefined()
     // A party without characters has nobody to choose: nothing stops it.

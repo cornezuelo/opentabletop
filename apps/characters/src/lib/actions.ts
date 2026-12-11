@@ -10,10 +10,12 @@ import {
   splitParty,
   type PartySplit,
   partyOf,
+  putInCampaign,
   rosterEntry,
   rosterFromOtd,
   rosterToOtd,
   type RosterEntry,
+  type RosterPlace,
   type TravelSystem,
 } from '@open-tabletop/session'
 import { roster } from '@open-tabletop/character-ui'
@@ -34,6 +36,8 @@ export function createCharacter(
   values?: Record<string, number>,
   /** What it chose among the catalogues as it's made (the sheet's `items.choose`), by choice. */
   chosen?: Record<string, string[]>,
+  /** The campaign it goes into, without a trip yet (absent: none). */
+  place?: RosterPlace,
 ): string {
   const id = characterId(
     name,
@@ -42,7 +46,7 @@ export function createCharacter(
   if (party && system.partySheet) {
     const made = newParty(partyOf(system), { id, ...(name && { name }) })
     const kept = keepPartyInRoster(roster.roster, made, name || id, [], now())
-    roster.set(kept.roster)
+    roster.set(place ? putInCampaign(kept.roster, kept.id, place, now()) : kept.roster)
     return kept.id
   }
   const character = newMember(
@@ -54,7 +58,8 @@ export function createCharacter(
     },
     chosen,
   )
-  roster.set(keepInRoster(roster.roster, character, now()).roster)
+  const kept = keepInRoster(roster.roster, character, now())
+  roster.set(place ? putInCampaign(kept.roster, kept.id, place, now()) : kept.roster)
   return id
 }
 

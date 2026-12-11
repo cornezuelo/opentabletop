@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { startChoices, systemName } from '@open-tabletop/session'
+  import { startChoices, systemName, type RosterPlace } from '@open-tabletop/session'
   import { buildProblems, choicesDone } from '@open-tabletop/character-engine'
   import { BuildPoints, sheetText, StartChoices } from '@open-tabletop/character-ui'
   import {
@@ -10,6 +10,7 @@
     readLastSystem,
     rememberSystem,
   } from '@open-tabletop/ui-kit'
+  import CampaignChoice from './CampaignChoice.svelte'
   import { createCharacter } from '../lib/actions'
   import { getLocale, t } from '../lib/i18n'
   import { go } from '../lib/nav.svelte'
@@ -41,6 +42,9 @@
       !choicesDone(choices, picked),
   )
 
+  /** The campaign it goes into: the one being played, unless another is chosen. */
+  let place = $state<RosterPlace>()
+
   function create() {
     if (!chosen || !name.trim()) return
     rememberSystem(chosen.id)
@@ -52,6 +56,7 @@
         party && !!chosen.partySheet,
         building ? built : undefined,
         choices.length ? picked : undefined,
+        place,
       ),
     })
   }
@@ -101,6 +106,7 @@
         autofocus
       />
     </label>
+    <CampaignChoice bind:place />
     {#if building}
       <BuildPoints sheet={building} locale={getLocale()} bind:values={built} bind:arranged />
     {/if}

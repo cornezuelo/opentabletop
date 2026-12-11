@@ -276,7 +276,7 @@ export const es: Messages<typeof en> = {
       'Tareas que el sistema da a los personajes del grupo para el viaje (guiar, montar guardia…), cada una en manos de uno de ellos hasta que la cambies. Las comprobaciones y tablas del sistema leen a quien la tiene: `roles.guide.values.pathfinding: { gte: 2 }`; sus efectos le llegan: `roles.lookout.values.health: -1`. Si nadie tiene un rol, lo que lo lee no se cumple, y sus efectos no cambian nada.',
     acting: 'Actúa',
     actingHelp:
-      'Quién hace ahora las acciones del grupo. Los efectos escritos para `acting` cambian a este personaje (`acting.values.health: -1`), y las condiciones y tablas leen los suyos (`acting.values.wits: { gte: 3 }`). Si no actúa nadie, esos efectos no cambian nada y el diario lo dice.',
+      'Quién hace ahora las acciones del grupo. Los efectos escritos para `acting` cambian a este personaje (`acting.values.health: -1`), y las condiciones y tablas leen los suyos (`acting.values.wits: { gte: 3 }`). Actúa el primero del grupo mientras no elijas a otro.',
     actingNow: 'actúa',
     nobody: 'Nadie',
     everyone: 'Todos',
@@ -472,8 +472,7 @@ export const es: Messages<typeof en> = {
     reacted: 'Por {name}, entra en juego una regla del sistema:',
     reactionsLoop:
       'Reglas que entran en juego al cumplirse una condición se desencadenaban unas a otras: se han parado tras 10 seguidas (revisa los momentos escritos como condiciones del sistema)',
-    nobodyActing:
-      'No actúa nadie, así que «{name}» no cambia nada (elige quién actúa encima de las acciones)',
+    nobodyActing: 'No actúa nadie, así que «{name}» no cambia nada (el grupo no tiene personajes)',
     CAMP_STARTED: 'Acampáis para pasar la noche',
     DESTINATION_REACHED: 'Destino alcanzado',
     ROUTE_BLOCKED: 'La ruta está bloqueada',
@@ -544,7 +543,7 @@ export const es: Messages<typeof en> = {
       place_tags: 'el sitio no tiene la etiqueta {what}',
     },
     yesterday: '{name} ayer',
-    nobodyActing: 'nadie actúa: elige quién en la pestaña Grupo',
+    nobodyActing: 'nadie actúa: añade un personaje en la pestaña Grupo',
     facts: {
       trip_marched: 'la marcha del día',
       trip_weather: 'el clima',

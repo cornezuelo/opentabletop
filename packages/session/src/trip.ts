@@ -97,6 +97,7 @@ import {
   keptNumbers,
   newMapSheet,
   type PartyRules,
+  actingOf,
 } from './party'
 import { SIDE_EFFECT } from './present'
 import { createDiscovery, type DiscoveredHex, type RevealMode } from './discovery'
@@ -1970,7 +1971,7 @@ function waitForStepRoll(
 ): ReturnType<typeof stepTrip> {
   const s = copySession(session)
   const id = `step-${s.nextEntry}`
-  const who = s.acting
+  const who = actingOf(s)
   s.yours = [
     ...(s.yours ?? []),
     {

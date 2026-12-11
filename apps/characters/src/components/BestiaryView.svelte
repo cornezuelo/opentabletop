@@ -1,7 +1,8 @@
 <script lang="ts">
   import { roster, sheetText, TemplateEditor } from '@open-tabletop/character-ui'
-  import { systemName, tagsInUse } from '@open-tabletop/session'
+  import { systemName, tagsInUse, type RosterPlace } from '@open-tabletop/session'
   import { confirmAction, InfoTip, Markdown, showToast } from '@open-tabletop/ui-kit'
+  import CampaignChoice from './CampaignChoice.svelte'
   import { copiesOf, deleteCopies, makeCopies, templatesOf, templateUrl } from '../lib/bestiary'
   import { getLocale, t } from '../lib/i18n'
   import { go, nav } from '../lib/nav.svelte'
@@ -27,9 +28,12 @@
   const any = $derived(systems.list.some((s) => s.bestiary?.length))
   let count = $state(3)
 
+  /** The campaign they go into: the one being played, unless another is chosen. */
+  let place = $state<RosterPlace>()
+
   function make(how: number) {
     if (!system || !entry) return
-    const ids = makeCopies(system, entry, Math.max(1, Math.floor(how) || 1), getLocale())
+    const ids = makeCopies(system, entry, Math.max(1, Math.floor(how) || 1), getLocale(), place)
     if (!ids.length) return showToast(t('bestiary.cantMake'), 'error')
     if (ids.length === 1) return go({ name: 'character', id: ids[0] })
     nav.reveal = ids[0]
@@ -80,6 +84,7 @@
           >{t('bestiary.makeMany')}</button
         >
       </div>
+      {#if entry.sheet}<div class="campaign"><CampaignChoice bind:place /></div>{/if}
       {#if copies.length}
         <p class="copies">
           {t('bestiary.copies', { count: copies.length })}
@@ -151,6 +156,10 @@
   }
 
   .or,
+  .campaign {
+    max-width: 320px;
+  }
+
   .copies,
   .help {
     margin: 0;

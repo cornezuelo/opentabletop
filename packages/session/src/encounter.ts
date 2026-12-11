@@ -11,7 +11,7 @@ import {
 import { resolveChange } from '@open-tabletop/variables'
 import type { CharacterState } from '@open-tabletop/character-engine'
 import { copySession } from './copy'
-import { PARTY_ID } from './party'
+import { actingOf, PARTY_ID } from './party'
 import { chooseTarget, ONE_TARGET } from './target'
 import { alliesHere, fightersHere } from './present'
 import type { JournalEntry, SessionState } from './index'
@@ -423,14 +423,14 @@ export function encounterView(s: SessionState):
 
 /** Effects on the encounter (in place): started, ended, a side said to go first, one to go next. */
 export function changeEncounter(
-  s: Pick<SessionState, 'encounter' | 'acting'>,
+  s: Pick<SessionState, 'encounter' | 'acting' | 'members'>,
   path: string,
   change: unknown,
 ): void {
   const part = ENCOUNTER_EFFECT.exec(path)?.[1]
   if (part === 'next') {
     const e = s.encounter
-    const id = change === 'acting' ? s.acting : change
+    const id = change === 'acting' ? actingOf(s) : change
     if (e && e.round > 0 && typeof id === 'string' && e.order.includes(id)) {
       e.usual ??= [...e.order]
       e.order.splice(e.turn + 1, 0, id)
@@ -758,6 +758,7 @@ export function driveEncounter(
         const rounds = e.round
         edit((e, s) => {
           if (e.acting !== undefined) s.acting = e.acting
+          else if (s.members?.length) delete s.acting
           delete s.encounter
         })
         line('ENCOUNTER_ENDED', { rounds })

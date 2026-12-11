@@ -210,7 +210,7 @@ The Grey Marches' companions arrange 1, 1, 0, 0 among their skills (the two they
 
 ## Common mistakes
 
-- **Effects that change nobody.** `acting.…` reaches only whoever is chosen under **Acting**; with **Nobody**, the journal says _Nobody is acting, so … changed nothing_. Choose who acts, or write `party.members.…` for everyone.
+- **Effects that change nobody.** `acting.…` reaches only whoever acts (**Acting**: the first member until another is chosen); in a party without characters, the journal says _Nobody is acting, so … changed nothing_. Write `party.members.…` for everyone.
 - **A party stat you can't change.** A stat made of the characters (**From the sheets**) follows them and shows greyed out: change their values instead. Effects on it are overwritten as soon as the characters change; to lower the party's spirits, give the party a sheet and write `party.values.morale`.
 - **Rations that go nowhere.** A gain of the party's items goes to its characters (by **Shared out**), or to its own sheet when it has none; an item no catalogue of the system has can't be given to someone who has none of it: add it to a catalogue ([Items](08-items.md)).
 - **Food that never runs out.** The trip starts with each party value's **Starts at**; with none, it starts at 0, and with no **Min** it can go negative: give it the bounds your game has.

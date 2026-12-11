@@ -33,6 +33,8 @@ export const en = {
     campaignHelp:
       'Which characters the list shows, by where they play:\n• the campaign you’re playing (**Playing** at the top, the default) — those in its trips and on its maps’ tokens\n• **All campaigns** — the whole roster\n• **No campaign** — those playing nowhere\nOpening a character the list leaves out (one just made from a template) moves it to where that character is listed.',
     allCampaigns: 'All campaigns',
+    otherCampaign: 'In another campaign',
+    inNoCampaign: 'In no campaign',
     noCampaign: 'No campaign',
     noneInCampaign: 'No character plays in it: choose “All campaigns” to see the whole roster.',
   },
@@ -71,6 +73,9 @@ export const en = {
   new: {
     title: 'New character',
     system: 'System',
+    campaign: 'Campaign',
+    campaignHelp:
+      'The campaign it goes into as it’s made, to wait there for a trip: the one you’re playing (**Playing**, in the bar at the top), another, or none. Its page changes it later.',
     systemHelp:
       'The system whose characters’ sheet it’s made with: it decides its values, tracks and conditions, and the trips it can join (those played with a system that has the same sheet). Only systems with a characters’ sheet are listed.',
     name: 'Name',

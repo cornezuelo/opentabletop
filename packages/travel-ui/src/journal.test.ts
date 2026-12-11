@@ -29,13 +29,13 @@ const entry = (time: number, code: string, rest: Partial<JournalEntry> = {}): Jo
 })
 
 describe('why an action needs someone acting', () => {
-  it('says to choose who, whatever else its condition asks', () => {
+  it('says the party has nobody, whatever else its condition asks', () => {
     const t = translator(() => 'en')
     const failed = [
       { path: 'acting', op: 'exists', value: undefined, asked: true },
       { path: 'characters', op: 'exists', value: {}, asked: false },
     ] as Parameters<typeof failedText>[0]
-    expect(failedText(failed, { t })).toBe('nobody is acting: choose who in the Party tab')
+    expect(failedText(failed, { t })).toBe('nobody is acting: add a character in the Party tab')
   })
 })
 

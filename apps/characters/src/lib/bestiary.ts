@@ -7,8 +7,10 @@ import {
   deleteFromRoster,
   keepInRoster,
   partyOf,
+  putInCampaign,
   templateCopy,
   type RosterEntry,
+  type RosterPlace,
   type TravelSystem,
 } from '@open-tabletop/session'
 import { library } from './packs.svelte'
@@ -64,6 +66,8 @@ export function makeCopies(
   entry: Pick<TemplateEntry, 'bestiary' | 'id' | 'name'>,
   count: number,
   locale = 'en',
+  /** The campaign they go into, without a trip yet (absent: none). */
+  place?: RosterPlace,
 ): string[] {
   const rules = partyOf(system)
   const ids: string[] = []
@@ -74,7 +78,9 @@ export function makeCopies(
     const id = characterId(label, [...roster.roster.characters.map((e) => e.character.id), ...ids])
     const copy = templateCopy(rules, entry.id, { id, name: label }, `${stamp}|${n}`)
     if (!copy) continue
-    roster.set(keepInRoster(roster.roster, copy, new Date().toISOString()).roster)
+    const now = new Date().toISOString()
+    const kept = keepInRoster(roster.roster, copy, now).roster
+    roster.set(place ? putInCampaign(kept, id, place, now) : kept)
     ids.push(id)
   }
   return ids

@@ -1382,7 +1382,8 @@ describe('the Company: a party made of characters', () => {
     expect(trip().stats).toMatchObject({ survival: 2, wounded: 1 })
     const why = tripAvailability({ system: activeSystem(), world: mapWorld(editor.map) }, trip())
     expect(why['forced-march']).toEqual({ value: 'wounded', who: 'kael' })
-    // Tending with nobody acting does nothing; with Old Tobin (Survival 2) acting, it heals.
+    // Tending with Mara acting does nothing; with Old Tobin (Survival 2) acting, it heals.
+    editSession((s) => ({ ...s, acting: 'mara' }))
     step({ type: 'action', id: 'tend' })
     expect(member('kael').conditions).toHaveProperty('wounded')
     editSession((s) => ({ ...s, acting: 'tobin' }))

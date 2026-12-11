@@ -6,6 +6,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **Somebody always acts**: with characters on a trip, the first acts until another is chosen (nothing to choose with only one); **Acting: Nobody** is gone.
+- **A new character joins the campaign you're playing**: **Campaign** in New character and in a template's page. Opening a character of another campaign lists it, marked, without changing the **Campaign** filter.
 - **A system says which map it's played on** (`startMaps`; **Maps to play on** in Packs' Overview): prepared maps that new ones start from, in Map's **New map**, offered as the system is chosen on an empty map, in Travel (**Play on a map**) and in Campaign's new maps. The **Grey Marches** bring an unmapped march and the Deep Barrows.
 - **Choices in the middle of a roll**: a table can be chosen by the player instead of rolled (`choose:`, **Chosen, not rolled** in its form), each choice with its number; as a foe attacks, the fight stops and asks the one it attacks how they react (**Choose for me** and **Always choose for me** behind **⋯**; **The computer makes my choices** in **Preferences**).
 - **Free actions** in fights: actions that don't end the turn, so many a round (`encounter.free`; **Free action** beside an action in Packs' Overview), marked on their buttons.

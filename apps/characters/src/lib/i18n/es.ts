@@ -33,6 +33,8 @@ export const es: Messages<typeof en> = {
     campaignHelp:
       'Qué personajes muestra la lista, según dónde juegan:\n• la campaña en la que juegas (**Jugando** arriba, por defecto) — los de sus viajes y los de las fichas de sus mapas\n• **Todas las campañas** — todo el plantel\n• **Sin campaña** — los que no juegan en ninguna parte\nAl abrir un personaje que la lista deja fuera (uno recién hecho de una plantilla), pasa a donde ese personaje aparece.',
     allCampaigns: 'Todas las campañas',
+    otherCampaign: 'En otra campaña',
+    inNoCampaign: 'Sin campaña',
     noCampaign: 'Sin campaña',
     noneInCampaign:
       'Ningún personaje juega en ella: elige «Todas las campañas» para ver todo el plantel.',
@@ -73,6 +75,9 @@ export const es: Messages<typeof en> = {
   new: {
     title: 'Nuevo personaje',
     system: 'Sistema',
+    campaign: 'Campaña',
+    campaignHelp:
+      'La campaña en la que entra al crearlo, a la espera de un viaje: la que estás jugando (**Jugando**, en la barra de arriba), otra o ninguna. Su página la cambia después.',
     systemHelp:
       'El sistema con cuya hoja de personajes se hace: decide sus valores, contadores y estados, y los viajes a los que puede unirse (los jugados con un sistema que tenga la misma hoja). Solo salen los sistemas con hoja de personajes.',
     name: 'Nombre',

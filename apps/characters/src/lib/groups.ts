@@ -13,6 +13,8 @@ export interface ListEntry {
   sheetTitle: string
   /** The campaign it plays in (a character's, by the trip or map it's in), if any. */
   campaign?: string
+  /** Listed only because it's opened: it's not in the campaign chosen. */
+  elsewhere?: boolean
   /** How a character is drawn small beside its name: its portrait, else its token's icon. */
   face?: { picture?: string; icon?: string }
 }
@@ -31,14 +33,15 @@ export function filterByCampaign(
   return [...entries]
 }
 
-/** The filter to go on with so an entry is listed: this one if it shows it, else one that does. */
-export function filterShowing(
-  entry: ListEntry,
-  filter: CampaignFilter,
-  playing: string | undefined,
-): CampaignFilter {
-  if (filterByCampaign([entry], filter, playing).length) return filter
-  return entry.campaign ? 'all' : 'none'
+/** The entries shown and the one opened, marked (`elsewhere`) when they leave it out. */
+export function withOpened(
+  all: readonly ListEntry[],
+  shown: readonly ListEntry[],
+  opened: string | undefined,
+): ListEntry[] {
+  const entry = all.find((e) => e.key === opened)
+  if (!entry || shown.some((e) => e.key === opened)) return [...shown]
+  return [...shown, { ...entry, elsewhere: true }]
 }
 
 /** A system's entries, by the sheets they're made with. */

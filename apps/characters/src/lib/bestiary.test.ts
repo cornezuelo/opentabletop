@@ -47,6 +47,15 @@ describe('the bestiary in Characters', () => {
     const made = roster.roster.characters.map((e) => e.character)
     expect(made.map((c) => c.name)).toEqual(['Grey wolf 1', 'Grey wolf 2', 'Grey wolf 3'])
     expect(made.every((c) => c.template?.id === 'grey-wolf')).toBe(true)
+    expect(roster.roster.characters.every((e) => !e.playing)).toBe(true)
+    // …or straight into a campaign, as any new character.
+    const place = { app: 'campaign', id: 'winter', name: 'Winter' }
+    const [one] = makeCopies(marches, wolf, 1, 'en', place)
+    const { createCharacter } = await import('./actions')
+    const pc = createCharacter(marches, 'Kael', false, undefined, undefined, place)
+    const party = createCharacter(marches, 'The Band', true, undefined, undefined, place)
+    for (const id of [one, pc, party])
+      expect(roster.roster.characters.find((e) => e.character.id === id)?.playing).toEqual(place)
   })
 
   it('names copies by the template’s generator, and finds and deletes a template’s copies', async () => {

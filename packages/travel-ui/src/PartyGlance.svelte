@@ -1,6 +1,6 @@
 <script lang="ts">
   import { CharacterGlance, sheetText } from '@open-tabletop/character-ui'
-  import { PARTY_ID, type SessionState, type TravelSystem } from '@open-tabletop/session'
+  import { actingOf, PARTY_ID, type SessionState, type TravelSystem } from '@open-tabletop/session'
   import { tooltip } from '@open-tabletop/ui-kit'
   import { mainChanges } from './glance'
   import { translator } from './i18n'
@@ -56,7 +56,7 @@
     {#each ones as one (one.id)}
       <li>
         <button
-          class:acting={session.acting === one.id}
+          class:acting={actingOf(session) === one.id}
           use:tooltip={t('glance.show', { name: one.name })}
           onclick={() => showInParty(one.id)}
         >
