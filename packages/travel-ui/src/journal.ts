@@ -797,12 +797,17 @@ export function entryText(e: JournalEntry, context: JournalContext) {
       const path = String(d.path)
       const key = path.replace(/^party\.(stats|resources)\./, '')
       const who = context.memberName?.(path) ?? (isMemberPath(path) ? path : name(key))
-      // A condition set or cleared (0 and 1).
-      if (/\.conditions\./.test(path))
-        return (
-          context.conditionTold?.(path, !!Number(d.to)) ??
-          t(Number(d.to) ? 'journal.conditionSet' : 'journal.conditionCleared', { name: who })
-        )
+      // A condition set or cleared (0 and 1), as a sentence: _Kael: now Restrained_.
+      if (/\.conditions\./.test(path)) {
+        const told = context.conditionTold?.(path, !!Number(d.to))
+        if (told) return told
+        const at = who.lastIndexOf(': ')
+        const [whom, condition] = at < 0 ? ['', who] : [who.slice(0, at), who.slice(at + 2)]
+        const key = Number(d.to) ? 'conditionSet' : 'conditionCleared'
+        return whom
+          ? t(`journal.${key}`, { who: whom, condition })
+          : t(`journal.${key}Alone`, { condition })
+      }
       return t('journal.changed', { name: who, from: Number(d.from), to: Number(d.to) })
     }
     case 'CHECK_SKIPPED': {

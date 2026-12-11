@@ -949,12 +949,15 @@
       dice={yours.dice}
       what={yours.action
         ? actionName(yours.table.replace(/^actions\./, ''))
-        : yours.of
-          ? nameOf(yours.of)
-          : // A check the system declares by its name; a foe's turn by its table's.
-            event && checkName(event) === undefined
-            ? nameOf(yours.table)
-            : pendingName(event)}
+        : // What this roll is for, when its generator says (_Damage_).
+          yours.label
+          ? yours.label
+          : yours.of
+            ? nameOf(yours.of)
+            : // A check the system declares by its name; a foe's turn by its table's.
+              event && checkName(event) === undefined
+              ? nameOf(yours.table)
+              : pendingName(event)}
       who={yours.who !== undefined && yours.who !== PARTY_ID
         ? participantName(session, yours.who)
         : ''}

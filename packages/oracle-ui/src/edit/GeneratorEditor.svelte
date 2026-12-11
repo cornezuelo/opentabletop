@@ -30,9 +30,11 @@
     across?: boolean
     modeWhen?: unknown
     modeUnless?: unknown
+    label?: unknown
+    by?: unknown
   }
   /** What a field may have besides its source: its conditions, what it passes on, its roll's modes. */
-  const EXTRAS = ['when', 'unless', 'context', 'each', 'modeWhen', 'modeUnless'] as const
+  const EXTRAS = ['when', 'unless', 'context', 'each', 'modeWhen', 'modeUnless', 'by'] as const
   /** Sources whose value is a reference, suggested as it's typed. */
   const LISTED = ['table', 'generator', 'deck'] as const
 
@@ -75,6 +77,8 @@
       'shuffle',
       'modeWhen',
       'modeUnless',
+      'label',
+      'by',
       ...(LISTED.some((s) => s === source) ? [] : ['each', 'as']),
     ])
       out = setIn(out, id, ['fields', name, k], undefined)
@@ -167,6 +171,25 @@
                 onchange={(e) => setValue(name, source, e.currentTarget.value)}
               />
             {/if}
+            {#if source === 'roll'}
+              <!-- What this roll is for, shown as it's asked and beside its dice. -->
+              <label class="labelled">
+                <span>{t('edit.fieldLabel')}<InfoTip text={t('edit.fieldLabelHelp')} /></span>
+                {#if doc.translating}
+                  <TextField {doc} path={['fields', name, 'label']} overlay={['labels', name]} />
+                {:else}
+                  <input
+                    type="text"
+                    value={String(field.label ?? '')}
+                    onchange={(e) =>
+                      doc.edit(
+                        ['fields', name, 'label'],
+                        e.currentTarget.value.trim() || undefined,
+                      )}
+                  />
+                {/if}
+              </label>
+            {/if}
             {#if source === 'deck'}
               <label class="shuffle">
                 <input
@@ -235,6 +258,16 @@
                     <span>{t('edit.fieldModes')}<InfoTip text={t('edit.fieldModesHelp')} /></span>
                     <RollModesEditor {doc} path={['fields', name]} raw={field} />
                   </div>
+                  <label class="extra">
+                    <span>{t('edit.fieldBy')}<InfoTip text={t('edit.fieldByHelp')} /></span>
+                    <input
+                      type="text"
+                      list="gen-by"
+                      value={String(field.by ?? '')}
+                      onchange={(e) =>
+                        doc.edit(['fields', name, 'by'], e.currentTarget.value.trim() || undefined)}
+                    />
+                  </label>
                 {/if}
                 {#if LISTED.some((s) => s === source)}
                   <label class="extra">
@@ -317,6 +350,13 @@
       {#each targetsOf(kind) as x (x.ref)}<option value={x.ref}></option>{/each}
     </datalist>
   {/each}
+  <datalist id="gen-by">
+    {#each ['acting.id', ...fields
+        .filter(([, f]) => sourceOf(f) === 'value')
+        .map(([n]) => n)] as x (x)}
+      <option value={`{{${x}}}`}></option>
+    {/each}
+  </datalist>
   <datalist id="gen-each">
     {#each ['party.fighters.ids', 'present.fighters.ids', 'present.ids', 'party.allies.ids'] as x (x)}
       <option value={`{{${x}}}`}></option>
@@ -447,6 +487,19 @@
     gap: 2px;
     font-size: 12px;
     color: var(--text-muted);
+  }
+
+  .labelled {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .labelled input {
+    flex: 1;
   }
 
   .lies {

@@ -322,6 +322,12 @@ export const en = {
     fieldModes: 'Roll modes',
     fieldModesHelp:
       "Ways of rolling that its system declares (`kind: roll-modes`), used for **this field's roll alone** when their condition holds, the generator's other rolls as they are: advantage on one of two rolls compared.\n**By itself when**: used when this holds, on what the generator sees (its inputs, earlier fields, the trip):\n• `acting.values.edge: { gte: 1 }` — whoever rolls has an edge\n• `danger: { gte: 3 }` — an earlier field\n**Unless**: not used when this holds (written alone, used always but then).\nTwo modes that cancel each other out, together, give a normal roll.",
+    fieldLabel: 'What it rolls for',
+    fieldLabelHelp:
+      "A short name for **this roll**, shown to whoever rolls it as it's asked (_Kael: roll 1d4 for Damage_) and in front of its dice once rolled, so each die reads as what it is. Translated like the generator's other texts.\n• `label: Your attack`\n• `label: Its defence`\n• `label: Damage`\nEmpty: only the generator's name.",
+    fieldBy: 'Whose roll',
+    fieldByHelp:
+      "Whose roll this is, read as it's rolled: an id, usually from an earlier field or the trip. When it's a foe present and the player rolls only their own (**Who rolls the dice**: _I roll my own rolls_), the computer rolls it and never asks: the player isn't asked for the creature's defence.\n• `by: '{{foe}}'` — the foe an earlier field named\n• `by: '{{acting.id}}'` — whoever acts\nEmpty: whoever rolls the generator's other rolls.",
     fieldMore: 'Conditions and context',
     fieldWhenHelp:
       '**Only if**: the field is rolled only when this holds, built as rows (what it reads · comparison · value), on what the generator sees (its inputs, earlier fields, the map or trip); otherwise it stays empty.\n• `time.season: winter`\n• `danger: { lte: 2 }` — an earlier field\n**Unless**: not when this matches:\n• `untouched: { lt: 90 }`\nEmpty: always.',

@@ -620,6 +620,79 @@ describe('tables', () => {
     ])
   })
 
+  it("says what a generator's roll is for and whose it is, in the player's language", () => {
+    const { registry: own, diagnostics } = loadPacks([
+      { path: 'g/pack.yaml', content: 'id: g\nversion: 0.1.0\nlocale: en\nlicense: MIT\n' },
+      {
+        path: 'g/fight.yaml',
+        content: `kind: generator
+id: blow
+fields:
+  foe: { value: '{{params.foe}}' }
+  atk: { roll: 1d100, label: Your attack }
+  def: { roll: 1d100, label: Its defence, by: '{{foe}}' }
+  dmg: { roll: 1d6 }
+template: '{{atk}} {{def}} {{dmg}}'
+`,
+      },
+      {
+        path: 'g/locales/es/fight.yaml',
+        content: 'blow:\n  labels: { atk: Tu ataque, nope: Nada }\n',
+      },
+    ])
+    // A label for a roll that has none is warned of.
+    expect(diagnostics.map((d) => d.message)).toEqual([
+      expect.stringContaining('the label of "nope"'),
+    ])
+    const asked: WantedRoll[] = []
+    const { resolution } = createOracleEngine({ registry: own, random: seeded('l') }).resolve(
+      'g/blow',
+      { params: { foe: 'wolf' } },
+      undefined,
+      { locale: 'es', yours: (roll) => (asked.push(roll), roll.by ? undefined : 4) },
+    )
+    expect(asked.map(({ label, by }) => ({ label, by }))).toEqual([
+      { label: 'Tu ataque', by: undefined },
+      { label: 'Its defence', by: 'wolf' },
+      { label: undefined, by: undefined },
+    ])
+    // Its dice keep what each was for: the player's and the engine's alike.
+    expect(resolution.rolls.map((r) => [r.label, !!r.byHand])).toEqual([
+      ['Tu ataque', true],
+      ['Its defence', false],
+      [undefined, true],
+    ])
+    // Only a field that rolls takes them.
+    const refused = loadPacks([
+      { path: 'h/pack.yaml', content: 'id: h\nversion: 0.1.0\nlocale: en\nlicense: MIT\n' },
+      {
+        path: 'h/x.yaml',
+        content: 'kind: generator\nid: x\nfields: { a: { value: 1, label: A } }\n',
+      },
+    ]).diagnostics.filter((d) => d.severity === 'error')
+    expect(refused[0]?.message).toContain('only a field that rolls takes a label')
+  })
+
+  it('rolls the dice a value holds: a roll that is only that value (`{{harm-dice}}`)', () => {
+    const { registry: own } = loadPacks([
+      { path: 'd/pack.yaml', content: 'id: d\nversion: 0.1.0\nlocale: en\nlicense: MIT\n' },
+      {
+        path: 'd/x.yaml',
+        content:
+          "kind: generator\nid: hit\nfields:\n  dmg: { roll: '{{harm-dice}}', label: Damage }\ntemplate: '{{dmg}}'\n",
+      },
+    ])
+    const engine = createOracleEngine({ registry: own, random: seeded('h') })
+    const rolled = engine.resolve('d/hit', { 'harm-dice': '2d6kh1' }).resolution.rolls[0]!
+    expect(rolled.expression).toBe('2d6kh1')
+    expect(rolled.label).toBe('Damage')
+    // A number is rolled as one, as always; something else is refused, saying what it needs.
+    expect(engine.resolve('d/hit', { 'harm-dice': 4 }).resolution.text).toBe('4')
+    expect(() => engine.resolve('d/hit', { 'harm-dice': 'd-nope' })).toThrow(
+      /needs dice or a number/,
+    )
+  })
+
   it('refuses an `against:` with no roll, or two comparisons, or not a number', () => {
     const problems = (body: string) =>
       loadPacks([

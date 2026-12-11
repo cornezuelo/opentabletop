@@ -73,11 +73,18 @@ export function handOf(
    * computer makes them all.
    */
   chooses?: (by: string | undefined) => boolean,
+  /**
+   * Whether a roll that says whose it is (`WantedRoll.by`: a foe's defence) is the player's;
+   * absent, every roll is.
+   */
+  ours?: (by: string) => boolean,
 ): Hand {
   let at = from
   return {
     next(roll) {
       if (!hasChance(roll.dice)) return undefined
+      // Somebody else's (a foe's), rolled by the computer: never asked, nor counted.
+      if (roll.by !== undefined && ours && !ours(roll.by)) return undefined
       // A choice given after it: this roll was the computer's.
       if (typeof given[at] === 'string') return undefined
       if (at < given.length) {
@@ -103,7 +110,7 @@ export function handOf(
       if (at < given.length || !chooses?.(choice.by)) return undefined
       throw new Wanted({ dice: '', source: choice.table }, undefined, choice)
     },
-    fork: () => handOf(given, asks, at, chooses),
+    fork: () => handOf(given, asks, at, chooses, ours),
   }
 }
 

@@ -3027,6 +3027,14 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
     expect(eng.apply(asked.state, { type: 'resume' }).state.resources.gold).toBe(1)
   })
 
+  it('a choice given with the action (chosen beforehand) is not asked; one it does not offer is', () => {
+    const given = eng.apply(begin(), { type: 'action', id: 'ford', with: { how: 'wait' } })
+    expect(given.state.waiting).toBeUndefined()
+    expect(given.state.resources.gold).toBe(2)
+    const wrong = eng.apply(begin(), { type: 'action', id: 'ford', with: { how: 'fly' } })
+    expect(wrong.state.waiting).toMatchObject({ action: 'ford', ask: 'how' })
+  })
+
   it('ask offers only the choices its where keeps, and with one left asks nothing', () => {
     const asked = take(begin(), 'train')
     const two = eng.apply(asked.state, { type: 'resume', choice: 2 })

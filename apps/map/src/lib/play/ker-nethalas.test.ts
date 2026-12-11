@@ -190,7 +190,7 @@ describe.skipIf(!here)('Ker Nethalas', () => {
     play.editSession((s) => applyResult(s, { effects: { 'present.rotwalker': 1 } }, {}, rules))
     const why = tripAvailability({ system: activeSystem() }, session())
     expect(why.breather).toEqual({ encounter: 'standoff' })
-    expect(why['attack-unarmed']).toBeDefined()
+    expect(why.attack).toBeDefined()
     expect(why.fight).toBeUndefined()
     // Away from it, and back.
     play.walkTo(start as HexKey)
@@ -231,12 +231,18 @@ describe.skipIf(!here)('Ker Nethalas', () => {
         play.step({ type: 'encounter', what: 'next' })
         continue
       }
+      // A choice of his as a blow lands (Exhaustion for damage): the computer's.
+      const choosing = s.yours?.find((y) => y.choice)
+      if (choosing) {
+        play.step({ type: 'chosen', id: choosing.id, choice: choosing.choice!.best })
+        continue
+      }
       if (s.travel.waiting) {
         play.step({ type: 'resume', choice: presentHere(s)[0]?.character.id })
         continue
       }
       const foe = presentHere(s)[0]?.character.id
-      play.step({ type: 'action', id: 'attack', with: { foe } })
+      play.step({ type: 'action', id: 'attack', with: { foe, part: 'anywhere' } })
     }
     expect(session().encounter).toBeUndefined()
     const log = session().journal.map((e) => e.code)

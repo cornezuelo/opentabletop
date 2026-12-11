@@ -15,7 +15,8 @@
    * The dice of one or more rolls, each die drawn as its shape with its face (d4 to d20, d%,
    * Fudge, d66 as two d6): those a keep left out faded, exploding ones chained, then what's
    * added and the total; the totals a roll mode didn't keep, small and faded; a roll made by
-   * hand marked so, its one die drawn showing its total when it's a single die. The rolls made
+   * hand marked so, its one die drawn showing its total when it's a single die; what each was
+   * rolled for in front of it, when its roller said (_Your attack_). The rolls made
    * inside the result another one came to (`inside`: a row's harm) come after those asked
    * for, smaller, said so (_in the result_), so a 1d6 never reads as two dice. `large` for a
    * roll up front; `animate` rolls them as they appear (a roll just made): each tumbles and
@@ -98,6 +99,9 @@
 
 {#snippet roll(r: DrawnRoll, kept: boolean)}
   <span class="roll" class:other={!kept}>
+    {#if r.label && kept}
+      <span class="label">{r.label}</span>
+    {/if}
     {#if r.byHand}
       <span class="hand">{text.byHand}</span>
     {/if}
@@ -195,6 +199,13 @@
 
   .large .total {
     font-size: 18px;
+  }
+
+  /* What it was rolled for: before its dice, plain, so each die reads as what it is. */
+  .label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
   }
 
   .hand {

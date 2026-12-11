@@ -478,9 +478,25 @@ export function ladderOf(rows: readonly TableRow[] | undefined, most = 6): RollR
   return rows.map((r) => ({
     key: r.key,
     range: r.min === r.max ? String(r.min) : `${r.min}–${r.max}`,
-    text: (r.text ?? '')
-      .replace(/^\s*\{\{[^}]*\}\}\s*/, '')
-      .replace(/\{\{[^}]*\}\}/g, '…')
-      .trim(),
+    text: rungText(
+      (r.text ?? '')
+        .replace(/^\s*\{\{[^}]*\}\}\s*/, '')
+        .replace(/\{\{[^}]*\}\}/g, '…')
+        .trim(),
+    ),
   }))
+}
+
+/** How long a rung's text may be before it's cut to its name: the row it fell on is told whole. */
+const RUNG_TEXT = 60
+
+/**
+ * A row's text as a rung: a long one (a creature's Action, its whole rule) cut to what names
+ * it, before its first `:` or `.`, else to its first words with `…`.
+ */
+export function rungText(text: string): string {
+  if (text.length <= RUNG_TEXT) return text
+  const named = /^(.{3,}?)[:.](\s|$)/.exec(text)?.[1]
+  if (named && named.length <= RUNG_TEXT) return named
+  return `${text.slice(0, RUNG_TEXT).replace(/\s+\S*$/, '')}…`
 }

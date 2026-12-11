@@ -56,6 +56,8 @@ export interface DiceResult {
   discarded?: { terms: TermResult[]; total: number }[]
   /** Rolled by the player with dice of their own, the total given: no terms. */
   byHand?: true
+  /** What it was rolled for, when its roller says (a generator's field: _Your attack_). */
+  label?: string
 }
 
 export class DiceSyntaxError extends Error {

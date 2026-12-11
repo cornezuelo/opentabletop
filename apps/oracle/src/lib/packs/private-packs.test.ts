@@ -1054,7 +1054,11 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
           else {
             const foe = s.present!.find((p) => p.character.template?.id === 'kuyu')?.character.id
             done = foe
-              ? stepTrip(opts, s, { type: 'action', id: 'attack', with: { foe, weapon: 'none' } })
+              ? stepTrip(opts, s, {
+                  type: 'action',
+                  id: 'attack',
+                  with: { foe, weapon: 'none', part: 'anywhere' },
+                })
               : stepTrip(opts, s, { type: 'resume' })
           }
           lines.push(...done.entries)
@@ -1371,7 +1375,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
         done = stepTrip(options, s, {
           type: 'action',
           id: 'attack',
-          with: { foe },
+          with: { foe, part: 'anywhere' },
         })
         if (done.state.travel.waiting)
           done = stepTrip(options, done.state, { type: 'resume', choice: foe })
@@ -2246,7 +2250,13 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
         oracle: createOracleEngine({ registry, random: seeded('adv') }),
       }
       const { session } = startTrip({ system, location: 'a', members: [pc], seed: 'adv' })
-      let s = applyResult(session, { effects: { 'present.necropede': 1 } }, {}, rules)
+      // What a hit asks (Exhaustion for damage), chosen by the computer.
+      let s = applyResult(
+        { ...session, choosesForMe: true as const },
+        { effects: { 'present.necropede': 1 } },
+        {},
+        rules,
+      )
       if (prone)
         s = applyResult(s, { effects: { 'present.all.conditions.prone': true } }, {}, rules)
       let done = stepTrip(options, s, { type: 'action', id: 'fight' })
@@ -2255,8 +2265,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       // The foe given with it (its card clicked): not asked again. No weapon in hand: fists.
       done = stepTrip(options, done.state, {
         type: 'action',
-        id: 'attack-unarmed',
-        with: { foe: 'necropede' },
+        id: 'attack',
+        with: { foe: 'necropede', part: 'anywhere' },
       })
       expect(done.state.travel.waiting).toBeUndefined()
       const rolled = done.entries.find(
@@ -2436,6 +2446,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       offered: Record<string, number | undefined>
       chose: string
       guarding: number
+      /** As he started: the longsword in hand, no shield (one found in the spoils, a Fumble breaking it). */
+      plain: boolean
     }[] = []
     let done = stepTrip(options, s, { type: 'action', id: 'fight' })
     const entries = [...done.entries]
@@ -2445,15 +2457,23 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       if (waiting) {
         expect(waiting.choice!.by).toBe('erthos')
         const offered = Object.fromEntries(waiting.choice!.options.map((o) => [o.key, o.score]))
-        // Not how to react: what his blows cost, or what's given up to a Critical.
-        if ('none' in offered) {
-          done = stepTrip(options, s, { type: 'chosen', id: waiting.id, choice: 'none' })
+        // Not how to react: what his blows cost, what's given up to a Critical, an Aegis found
+        // in the spoils raised or not.
+        if ('none' in offered || !('dodge' in offered)) {
+          const choice = 'none' in offered ? 'none' : waiting.choice!.best
+          done = stepTrip(options, s, { type: 'chosen', id: waiting.id, choice })
           entries.push(...done.entries)
           continue
         }
         const chose = choose(offered)
-        const { guarding } = s.members![0].values
-        asked.push({ round: s.encounter!.round, offered, chose, guarding: guarding! })
+        const { guarding, shield, weapons } = s.members![0].values
+        asked.push({
+          round: s.encounter!.round,
+          offered,
+          chose,
+          guarding: guarding!,
+          plain: !shield && !!weapons,
+        })
         done = stepTrip(options, s, { type: 'chosen', id: waiting.id, choice: chose })
       } else if (s.travel.waiting) {
         // Dual wielding, the gauntlets are the dominant weapon.
@@ -2469,6 +2489,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
           with: {
             foe: foe.character.id,
             weapon: s.members![0].values.dual ? 'voidclasp-gauntlets' : 'longsword',
+            part: 'anywhere',
           },
         })
         if (done.state.travel.waiting)
@@ -2499,8 +2520,10 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     }
     expect(asked.length).toBeGreaterThan(3)
     expect(most).toBeGreaterThanOrEqual(3)
-    // Parry beside it (a Parrying longsword), at the same penalty.
-    for (const a of asked) expect(a.offered.parry).toBe(a.offered.dodge! - 10)
+    // Parry beside it (a Parrying longsword), at the same penalty, while he holds it alone.
+    const plain = asked.filter((a) => a.plain)
+    expect(plain.length).toBeGreaterThan(3)
+    for (const a of plain) expect(a.offered.parry).toBe(a.offered.dodge! - 10)
   })
 
   it('Reactions from Abilities: Ice Shield paid in Aether, Perfect Blocking Stance at -10, the Voidclasp Gauntlets once a fight', () => {
@@ -2608,7 +2631,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       if (!foe) break
       if (s.travel.waiting) done = stepTrip(options, s, { type: 'resume' })
       else {
-        const params = { foe: foe.character.id }
+        const params = { foe: foe.character.id, part: 'anywhere' }
         done = stepTrip(options, s, { type: 'action', id: 'attack', with: params })
       }
       expect(me(done.state).offhand).toBe(done.state.encounter ? 1 : 0)
@@ -2899,6 +2922,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     lost?: number
     crit?: number
     blade: number
+    /** 1 when the blow lands (a hit, or a Fumble on yourself): its Damage Pool rolled. */
+    lands?: number
     outcome: { result: string; crit: number }
     defends: { open: number }
     trick: { aim: number; plain?: number }
@@ -3046,8 +3071,9 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
         { bladed: 80 },
       )
       for (const b of blowsOf(played.entries)) {
-        expect(b.edge).toBeGreaterThan(0)
+        // The Damage Pool is rolled only when the blow lands.
         if (b.outcome.result !== 'hit') continue
+        expect(b.edge).toBeGreaterThan(0)
         hits++
         const twice = b.crit || b.armor === 'armor-head' ? 2 : 1
         // At least what the hellish die deals (the amalgam takes Infernal damage whole).
@@ -3162,7 +3188,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
         stepTrip(
           options,
           { ...st, acting: 'erthos' },
-          { type: 'action', id: 'attack', with: { foe, weapon } },
+          { type: 'action', id: 'attack', with: { foe, weapon, part: 'anywhere' } },
         )
       const done = strike(s)
       const blow = blowsOf(done.entries)[0] as Blow & Record<string, unknown>
@@ -3642,7 +3668,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       s = stepTrip(options, s, {
         type: 'action',
         id: 'attack',
-        with: { foe: 'amalgam', weapon: 'longsword' },
+        with: { foe: 'amalgam', weapon: 'longsword', part: 'anywhere' },
       }).state
       fear.push(s.members?.[0]?.values.fear)
     }
@@ -3676,13 +3702,21 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     let done = stepTrip(options, s, {
       type: 'action',
       id: 'attack',
-      with: { foe: 'armor-construct', weapon: 'longsword' },
+      with: { foe: 'armor-construct', weapon: 'longsword', part: 'anywhere' },
     })
     const waiting = done.state.travel.waiting
     expect(waiting?.ask).toBe('spot')
     expect(waiting!.choices).not.toContain('armor-chest')
     done = stepTrip(options, done.state, { type: 'resume', choice: 'armor-legs' })
-    expect(done.state.present![0]!.character.conditions['armor-legs']).toBeDefined()
+    // Spread there (later rounds may wear it off).
+    expect(
+      done.entries.some(
+        (e) =>
+          e.code === 'CHANGED' &&
+          e.data?.path === 'characters.armor-construct.conditions.armor-legs' &&
+          e.data?.to === 1,
+      ),
+    ).toBe(true)
     // Then its turn goes on: what its table says.
     expect(done.entries.some((e) => e.code === 'ORACLE_RESULT')).toBe(true)
   })
@@ -3733,7 +3767,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       stepTrip(options, st, {
         type: 'action',
         id: 'attack',
-        with: { foe: 'amalgam', weapon: 'longsword' },
+        with: { foe: 'amalgam', weapon: 'longsword', part: 'anywhere' },
       })
     expect(s.acting).toBe('mira')
     const hers = strike(s)
@@ -4041,18 +4075,18 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       {},
       rules,
     )
-    const aim = (foe: string, doing = 'attack') => {
+    const aim = (foe: string, part = 'anywhere') => {
       const v = engine.resolve('ker-nethalas/generator.attack', {
         ...tripContext({ ...scared, acting: 'erthos' }, {}, {}, rules),
-        params: { foe, weapon: 'longsword' },
-        trip: { doing },
+        params: { foe, weapon: 'longsword', part },
+        trip: { doing: 'attack' },
       }).resolution.value as { aim: number; outcome: { result: string }; weak?: string }
       return v
     }
     expect(aim('rotwalker').aim).toBe(50)
     expect(aim('rotwalker-2').aim).toBe(70)
     // Aimed at its Weak Spot, a hit lands there.
-    const hits = Array.from({ length: 40 }, () => aim('rotwalker-2', 'attack-aimed')).filter(
+    const hits = Array.from({ length: 40 }, () => aim('rotwalker-2', 'weak')).filter(
       (v) => v.outcome.result === 'hit',
     )
     expect(hits.length).toBeGreaterThan(0)
@@ -4074,6 +4108,108 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     })
     expect(wraith.aim).toBe(plain.aim - 10)
     expect([plain.dodging, wraith.dodging]).toEqual([20, 70])
+  })
+
+  it('an attack reads by itself: each die named, the foe’s defence its own, damage only once it lands; where you choose', () => {
+    const { registry } = kn()
+    const { session, apply, rules, options } = inRoom('reads', { bladed: 60, perception: 100 })
+    let s = apply(
+      { ...session, foesAtOnce: true, choosesForMe: true as const },
+      { 'present.fangvine': 1, 'characters.erthos.items.longsword': 1 },
+    )
+    s = stepTrip(options, s, { type: 'action', id: 'fight' }).state
+    // Where: anywhere, or each part of a Fangvine (a serpentoid: head and body), its Weak Spot.
+    const asked = stepTrip(options, s, {
+      type: 'action',
+      id: 'attack',
+      with: { foe: 'fangvine', weapon: 'longsword' },
+    }).state.travel.waiting
+    expect(asked).toMatchObject({ ask: 'part', choices: ['anywhere', 'weak', 'head', 'body'] })
+    // The attack itself, rolled many times: what each die is for, whose it is, and when it's rolled.
+    const blow = (seed: string, part: string) => {
+      const wanted: { label?: string; by?: string }[] = []
+      const { resolution } = createOracleEngine({ registry, random: seeded(seed) }).resolve(
+        'ker-nethalas/generator.attack',
+        {
+          ...tripContext({ ...s, acting: 'erthos' }, {}, {}, rules),
+          params: { foe: 'fangvine', weapon: 'longsword', part },
+          trip: { doing: 'attack' },
+        },
+        undefined,
+        { yours: (roll) => (wanted.push({ label: roll.label, by: roll.by }), undefined) },
+      )
+      return {
+        wanted,
+        rolls: resolution.rolls,
+        value: resolution.value as {
+          outcome: { result: string }
+          lands?: number
+          blade?: number
+          armor?: string
+        },
+        text: resolution.text ?? '',
+      }
+    }
+    const anywhere = Array.from({ length: 40 }, (_, i) => blow(`a${i}`, 'anywhere'))
+    for (const b of anywhere) {
+      // The attack and the creature's defence, named; the defence is the Fangvine's own.
+      expect(b.wanted.slice(0, 2)).toEqual([
+        { label: 'Your attack', by: undefined },
+        { label: 'Its defence', by: 'fangvine' },
+      ])
+      expect(b.rolls.slice(0, 2).map((r) => r.label)).toEqual(['Your attack', 'Its defence'])
+      // Not rolled with Disadvantage: anywhere is the D20 of its anatomy.
+      expect(b.rolls[0]!.discarded).toBeUndefined()
+      // The weapon's die only once the blow lands.
+      expect(b.value.blade !== undefined).toBe(b.value.lands === 1)
+      if (b.value.outcome.result === 'hit') expect(b.value.blade).toBeGreaterThanOrEqual(1)
+      // Both failing, it says why the creature took 1.
+      if (b.value.outcome.result === 'miss')
+        expect(b.text).toMatch(/Both fail, so it takes 1 damage$/)
+    }
+    expect(anywhere.some((b) => b.value.outcome.result === 'hit')).toBe(true)
+    expect(anywhere.some((b) => b.value.blade === undefined)).toBe(true)
+    // A part chosen: with Disadvantage, landing there; its Weak Spot (the head) the same.
+    for (const [part, armor] of [
+      ['body', 'armor-body'],
+      ['weak', 'armor-head'],
+    ]) {
+      const aimed = Array.from({ length: 40 }, (_, i) => blow(`${part}${i}`, part))
+      expect(aimed.every((b) => b.rolls[0]!.discarded !== undefined)).toBe(true)
+      const hits = aimed.filter((b) => b.value.outcome.result === 'hit')
+      expect(hits.length).toBeGreaterThan(0)
+      expect(hits.every((b) => b.value.armor === armor)).toBe(true)
+    }
+  })
+
+  it("a creature's Action: its damage rolled only once it lands, named; a corruption check only when it corrupts", () => {
+    const { registry } = kn()
+    const { session, apply, rules } = inRoom('grasp', { dodge: 40, toughness: 30 })
+    const s = apply(session, { 'present.fangvine': 1 })
+    const ctx = tripContext(
+      { ...s, acting: 'fangvine' },
+      {},
+      { encounter: { target: 'erthos' } },
+      rules,
+    )
+    let hits = 0
+    for (let i = 0; i < 40; i++) {
+      const { resolution } = createOracleEngine({ registry, random: seeded(`g${i}`) }).resolve(
+        'ker-nethalas/generator.foe-attack',
+        { ...ctx, 'harm-dice': '1d6', taken: 'taken-bludgeoning', ignores: 1 },
+      )
+      const v = resolution.value as { outcome?: { result: string }; rolled?: number }
+      const damage = resolution.rolls.filter((r) => r.label === 'Damage')
+      if (v.outcome?.result === 'hit') {
+        hits++
+        expect(damage.map((r) => r.expression)).toEqual(['1d6'])
+        expect(v.rolled).toBe(damage[0]!.total)
+      } else expect(damage).toEqual([])
+      // No Overseer's Corrupting influence here: its Resolve check is never rolled.
+      const sources = (r: typeof resolution): string[] => [r.source, ...r.children.flatMap(sources)]
+      expect(sources(resolution)).not.toContain('ker-nethalas/corruption')
+    }
+    expect(hits).toBeGreaterThan(0)
   })
 
   it('an Action on every creature in the room hits each of you and of your Minions; half the damage resisted, rounded up', () => {
@@ -4169,8 +4305,11 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     const struck = casting({ amalgam: 1 }, 'sigil', 'attack', {
       'characters.erthos.items.longsword.sigil': 1,
     })
-    const runes = blowsOf(struck.entries) as { rune?: number }[]
-    expect(runes.every((b) => (b.rune ?? 0) >= 1)).toBe(true)
+    // (Rolled only when it lands.)
+    const runes = blowsOf(struck.entries) as { rune?: number; lands?: number }[]
+    expect(runes.some((b) => b.lands === 1)).toBe(true)
+    expect(runes.filter((b) => b.lands === 1).every((b) => (b.rune ?? 0) >= 1)).toBe(true)
+    expect(runes.filter((b) => b.lands !== 1).every((b) => b.rune === undefined)).toBe(true)
     const torrent = casting(
       { amalgam: 2 },
       'torrent',
@@ -4270,7 +4409,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       s = stepTrip(options, s, {
         type: 'action',
         id: 'attack',
-        with: { foe, weapon: 'longsword' },
+        with: { foe, weapon: 'longsword', part: 'anywhere' },
       }).state
     }
     expect(s.acting).toBe('shadow-clone')
@@ -4510,8 +4649,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       { ...s, acting: 'erthos' },
       {
         type: 'action',
-        id: 'attack-unarmed',
-        with: { foe: s.present![0].character.id },
+        id: 'attack',
+        with: { foe: s.present![0].character.id, part: 'anywhere' },
       },
     )
     expect(attacked.state.party!.conditions.invisible).toBeUndefined()
@@ -4825,10 +4964,14 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     // A D6 for the next blow: rolled with it, and spent.
     const surged = strikes(6, {}, { surge: 1 })
     for (const p of surged) {
-      expect(p.blow.surged).toBeGreaterThanOrEqual(1)
-      expect(p.blow.dmg).toBeGreaterThanOrEqual(p.blow.surged as number)
+      // Rolled when the blow lands; spent either way.
+      if (p.blow.lands === 1) {
+        expect(p.blow.surged).toBeGreaterThanOrEqual(1)
+        expect(p.blow.dmg).toBeGreaterThanOrEqual(p.blow.surged as number)
+      } else expect(p.blow.surged).toBeUndefined()
       expect(me(p).surge).toBe(0)
     }
+    expect(surged.some((p) => p.blow.lands === 1)).toBe(true)
     // Fended off with a 10 on the Defensive Move: that creature's turn comes at once.
     let turns = 0
     for (let n = 0; n < 60 && !turns; n++) {
@@ -4941,7 +5084,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
           done = stepTrip(options, s, {
             type: 'action',
             id: 'attack',
-            with: { foe: foe.character.id, weapon: 'longsword' },
+            with: { foe: foe.character.id, weapon: 'longsword', part: 'anywhere' },
           })
         }
         // A Defensive Move takes 1 Armor off a Hit Location, its value the less for it.

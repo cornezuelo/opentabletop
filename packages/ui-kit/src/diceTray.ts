@@ -6,7 +6,7 @@ import type { DiceResult, DiceTermResult } from '@open-tabletop/dice'
  */
 export type TrayRoll = Pick<
   DiceResult,
-  'expression' | 'terms' | 'total' | 'discarded' | 'byHand'
+  'expression' | 'terms' | 'total' | 'discarded' | 'byHand' | 'label'
 > & {
   inside?: boolean
 }
@@ -40,6 +40,8 @@ export interface DrawnRoll {
   total: number
   /** Rolled by the player with dice of their own: only its total. */
   byHand: boolean
+  /** What it was rolled for, when its roller said (_Your attack_). */
+  label?: string
   /** The rolls a roll mode didn't keep (advantage's other), each as drawn. */
   others: DrawnRoll[]
 }
@@ -120,7 +122,7 @@ function handDie(expression: string, total: number): DrawnRoll['parts'] {
 
 /** A roll (with its breakdown) as the dice tray draws it. */
 export function drawRoll(
-  r: Pick<DiceResult, 'expression' | 'terms' | 'total' | 'discarded' | 'byHand'>,
+  r: Pick<DiceResult, 'expression' | 'terms' | 'total' | 'discarded' | 'byHand' | 'label'>,
 ): DrawnRoll {
   // Nothing added or taken (`1d6 - 0`, a modifier read as 0) isn't drawn.
   const parts = (r.terms ?? [])
@@ -136,6 +138,7 @@ export function drawRoll(
     parts: parts.length || !r.byHand ? parts : handDie(r.expression, r.total),
     total: r.total,
     byHand: !!r.byHand,
+    ...(r.label && { label: r.label }),
     others: discarded.map((d) =>
       drawRoll({ expression: r.expression, terms: d.terms, total: d.total }),
     ),

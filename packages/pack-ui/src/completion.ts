@@ -174,6 +174,8 @@ const KEYS = [
   'modes',
   'modeWhen',
   'modeUnless',
+  'label',
+  'by',
   'reads',
   'repeat',
   'extra',

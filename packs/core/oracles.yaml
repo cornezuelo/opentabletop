@@ -111,10 +111,10 @@ name: A contest
 description: |-
   **Your roll against theirs**, percentile dice each, the higher wins, for anything two sides contest (a race, an argument, a tug of war). With an edge (a value given when rolling), yours is rolled with advantage, twice and the higher kept; theirs is rolled as it is.
 
-  **Shows:** a roll mode on one roll of a generator alone (`modeWhen` on a `roll` field), here _Advantage_ while `edge` is true; a later field reading the earlier ones (_Who wins_ compares them).
+  **Shows:** a roll mode on one roll of a generator alone (`modeWhen` on a `roll` field), here _Advantage_ while `edge` is true; each roll saying what it's for (`label`: _Your roll_, _Their roll_), beside its dice and as it's asked of whoever rolls it; a later field reading the earlier ones (_Who wins_ compares them).
 fields:
-  yours: { roll: d%, modeWhen: { roll-modes.advantage: { edge: true } } }
-  theirs: { roll: d% }
+  yours: { roll: d%, label: Your roll, modeWhen: { roll-modes.advantage: { edge: true } } }
+  theirs: { roll: d%, label: Their roll }
   outcome: { table: table.contest-outcome }
 template: '{{yours}} against {{theirs}}: {{outcome}}'
 ---

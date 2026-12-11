@@ -163,6 +163,17 @@ const field = z
     /** With `roll`: roll modes that apply to this roll alone when their conditions hold. */
     modeWhen: z.record(ref, condition).optional(),
     modeUnless: z.record(ref, condition).optional(),
+    /**
+     * With `roll`: what it's for, shown to the player as it's asked and beside its dice once
+     * rolled (_Your attack_, _Its defence_); absent, only the generator's name.
+     */
+    label: z.string().min(1).optional(),
+    /**
+     * With `roll`: whose roll it is, read as it's rolled (`'{{foe}}'`): the host may roll it
+     * itself when that one isn't the player's (a foe's defence); a list (`'{{present.ids}}'`),
+     * its first one's; absent, whoever rolls the rest.
+     */
+    by: z.string().min(1).optional(),
     value: z.unknown().optional(),
     when: condition.optional(),
     unless: condition.optional(),
@@ -200,6 +211,9 @@ const field = z
   })
   .refine((f) => (f.modeWhen === undefined && f.modeUnless === undefined) || f.roll !== undefined, {
     message: 'only a field that rolls takes roll modes (modeWhen, modeUnless)',
+  })
+  .refine((f) => (f.label === undefined && f.by === undefined) || f.roll !== undefined, {
+    message: 'only a field that rolls takes a label or whose roll it is (by)',
   })
 
 export const generatorSchema = z
@@ -363,6 +377,8 @@ export const overlaySchema = z.record(
       reversed: z.record(z.string(), z.string()).optional(),
       /** Generator fields' fixed texts: { trap: ' Una trampa guarda la entrada.' }. */
       fields: z.record(z.string(), z.string()).optional(),
+      /** Generator rolls' labels, by field: { atk: Tu ataque }. */
+      labels: z.record(z.string(), z.string()).optional(),
       /** Oracle input labels: { odds: { label: Probabilidad, labels: { even: Igualada } } }. */
       inputs: z
         .record(

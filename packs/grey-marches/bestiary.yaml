@@ -458,15 +458,19 @@ id: blow
 tags: [encounters]
 name: A blow
 description: |-
-  The harm a companion's blow does to the foe chosen: 1d6, rolled twice and the lower kept in the dark or while rattled, the higher kept when that foe is the only one left here. What the blow is (steel, fire or hallowed, by what's in their hands) may double it, halve it or do nothing, by what the foe is.
+  The harm a companion's blow does to the foe chosen: 1d6, rolled twice and the lower kept in the dark or while rattled, the higher kept when that foe is the only one left here. What the blow is (steel, fire or hallowed, by what's in their hands) may double it, halve it or do nothing, by what the foe is. The foe rolls its footing: on a 1 it stumbles, and takes 1 more.
 
-  **Shows:** roll modes on one roll of a generator alone (`modeWhen` on a `roll` field: Core's advantage and disadvantage, cancelling each other in the dark against a lone foe; disadvantage while the striker is rattled, a condition given for some rounds); kinds of damage, a field's table naming the blow's (`kind`, read by the next field as `kind.kind`) and one that reads it against the foe's tags; a field's table that changes the trip (`'characters[params.foe].values.health': '-{{harm * 2}}'`), rolled by an action's step with its parameters.
+  **Shows:** each roll saying what it's for (`label`: _Harm_, _Its footing_) and whose it is (`by: '{{params.foe}}'`): the foe's footing is the computer's even when the player rolls their own, never asked of them; roll modes on one roll of a generator alone (`modeWhen` on a `roll` field: Core's advantage and disadvantage, cancelling each other in the dark against a lone foe; disadvantage while the striker is rattled, a condition given for some rounds); kinds of damage, a field's table naming the blow's (`kind`, read by the next field as `kind.kind`) and one that reads it against the foe's tags; a field's table that changes the trip (`'characters[params.foe].values.health': '-{{harm * 2}}'`), rolled by an action's step with its parameters.
 fields:
   harm:
     roll: 1d6
+    label: Harm
     modeWhen:
       roll-modes.advantage: { present.fighters.count: 1 }
       roll-modes.disadvantage: { any: [{ time.tags: dark }, { acting.conditions: rattled }] }
+  # The foe's own roll: whoever rolls their own dice isn't asked for it.
+  footing: { roll: 1d6, label: Its footing, by: '{{params.foe}}' }
+  stumbles: { table: table.foe-stumbles, when: { footing: 1 } }
   kind: { table: table.blow-kind }
   lands: { table: table.blow-lands }
   # From whoever sized that foe up (`by.sized-up`: who gave the condition), 1 more.
@@ -474,6 +478,19 @@ fields:
     table: table.known-weakness
     when: { 'characters[params.foe].by.sized-up': '{{acting.id}}' }
 template: '{{lands}}'
+---
+kind: table
+id: foe-stumbles
+tags: [encounters]
+name: It stumbles
+description: |-
+  The 1 harm more a companion's blow does to a foe whose footing failed it (a 1 on its own roll).
+
+  **Shows:** a table led to by a roll that isn't the player's (`by:` in _A blow_), read like any other field.
+entries:
+  - id: stumbles
+    result: 'It stumbles: 1 more'
+    effects: { 'characters[params.foe].values.health': -1 }
 ---
 kind: table
 id: known-weakness

@@ -148,6 +148,13 @@ export interface WantedRoll {
   source: string
   /** The number it's rolled against, to show it before and as it's rolled. */
   against?: AgainstTarget
+  /** What it's for (a generator's field's `label`, in the locale): _Your attack_. */
+  label?: string
+  /**
+   * Whose roll it is (a generator's field's `by`, read: an id): the host may roll it itself
+   * when that one isn't the player's (a foe's defence).
+   */
+  by?: string
   /**
    * The row it's rolled inside, as written, its rolls and values not known yet shown as `…`
    * (_A purse: … silver_): a roll in a result's text, `set` or effects, or of the table it
@@ -378,6 +385,17 @@ export function createOracleEngine(options: EngineOptions): OracleEngine {
  * `1d6 + 2`): a value missing counts as 0; one that isn't a number is an error.
  */
 function filledRoll(expression: string, context: Record<string, unknown>): string {
+  // A roll that is one value holding dice (`roll: '{{harm-dice}}'`, a row's `harm-dice: 2d6kh1`):
+  // those dice, as written there.
+  const whole = /^\s*\{\{\s*([\w.-]+)\s*\}\}\s*$/.exec(expression)?.[1]
+  const held = whole !== undefined ? resolvePath(context, whole) : undefined
+  if (typeof held === 'string' && /d/i.test(held))
+    try {
+      parseDice(held)
+      return held
+    } catch {
+      throw new OracleError(`Roll "${expression}" needs dice or a number for "${whole}"`)
+    }
   return expression.replace(/\{\{\s*([^}]*?)\s*\}\}/g, (_, path: string, at: number) => {
     // Missing values count as 0 (e.g. no weather modifier today); wrong types are
     // errors. Arithmetic (`{{min(party.stats.roped, 1)}}`) reads its names.
@@ -563,12 +581,19 @@ class Run {
           } else if (field.kind === 'roll') {
             // Its own roll modes, when they hold (Advantage on this roll alone).
             const mode = this.modeFor(field, fieldContext, undefined, node)
+            // What it's for and whose it is, said as it's asked and kept with its dice.
+            const label = field.label && (this.text(def.id, 'labels', field.name) ?? field.label)
+            // A list (`present.ids`: the foes' highest Mind) is theirs: its first says whose.
+            const whose = field.by && this.evalValue(field.by, fieldContext, node)
+            const by = String((Array.isArray(whose) ? whose[0] : whose) ?? '')
             value = this.roll(
               field.parsedRoll ?? field.roll!,
               fieldContext,
               node,
               mode,
               field.roll,
+              undefined,
+              { ...(label && { label }), ...(by && { by }) },
             ).total
           } else {
             value =
@@ -981,6 +1006,8 @@ class Run {
     written?: string,
     /** The number it's rolled against, for the player rolling it. */
     against?: AgainstTarget,
+    /** What it's for and whose roll it is (a generator's field: `label`, `by`). */
+    about?: { label?: string; by?: string },
   ): DiceResult {
     const filled = typeof expression === 'string' ? expression : written
     if (this.yours && filled !== undefined) {
@@ -993,17 +1020,25 @@ class Run {
         source: node?.source ?? '',
         ...(within && { within }),
         ...(against && { against }),
+        ...about,
       })
       if (total !== undefined) {
         // The total the player rolled, kept as the roll (no dice of the engine's).
-        const result: DiceResult = { expression: dice, terms: [], total, byHand: true }
+        const result: DiceResult = {
+          expression: dice,
+          terms: [],
+          total,
+          byHand: true,
+          ...(about?.label && { label: about.label }),
+        }
         node?.rolls.push(result)
         return result
       }
     }
     const parsed =
       typeof expression === 'string' ? parseDice(filledRoll(expression, context)) : expression
-    const result = rollWith(parsed, this.random, mode && howOf(mode))
+    const rolled = rollWith(parsed, this.random, mode && howOf(mode))
+    const result: DiceResult = about?.label ? { ...rolled, label: about.label } : rolled
     node?.rolls.push(result)
     return result
   }
@@ -1057,18 +1092,24 @@ class Run {
   private text(id: string, field: 'template' | 'name'): string | undefined
   private text(
     id: string,
-    field: 'entries' | 'cards' | 'reversed' | 'fields',
+    field: 'entries' | 'cards' | 'reversed' | 'fields' | 'labels',
     key: string,
   ): string | undefined
   private text(
     id: string,
-    field: 'template' | 'name' | 'entries' | 'cards' | 'reversed' | 'fields',
+    field: 'template' | 'name' | 'entries' | 'cards' | 'reversed' | 'fields' | 'labels',
     key?: string,
   ): string | undefined {
     if (!this.locale) return undefined
     const overlay = this.registry.overlays.get(this.locale)?.get(id)
     if (!overlay) return undefined
-    if (field === 'entries' || field === 'cards' || field === 'reversed' || field === 'fields')
+    if (
+      field === 'entries' ||
+      field === 'cards' ||
+      field === 'reversed' ||
+      field === 'fields' ||
+      field === 'labels'
+    )
       return overlay[field]?.[key!]
     return overlay[field]
   }

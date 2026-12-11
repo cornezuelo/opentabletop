@@ -37,6 +37,16 @@ ruin-delve:
     rating: 'peligro {{danger}} de 6'
 ```
 
+What a dice field rolls for (its `label`) is translated under `labels`, by the field's name:
+
+```yaml
+# locales/es/bestiary.yaml (the Grey Marches)
+blow:
+  labels:
+    harm: Daño
+    footing: Su equilibrio
+```
+
 The app shows pack texts in your interface language when the pack has it.
 
 ## Rules, calendars, weather and roll modes

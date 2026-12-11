@@ -37,6 +37,16 @@ ruin-delve:
     rating: 'peligro {{danger}} de 6'
 ```
 
+Para qué se tira un campo de dados (su `label`) se traduce en `labels`, por el nombre del campo:
+
+```yaml
+# locales/es/bestiary.yaml (las Marcas Grises)
+blow:
+  labels:
+    harm: Daño
+    footing: Su equilibrio
+```
+
 La aplicación muestra los textos de los packs en el idioma de la interfaz cuando el pack lo tiene.
 
 ## Reglas, calendarios, clima y modos de tirada

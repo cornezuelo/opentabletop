@@ -205,9 +205,20 @@ parting-blow:
 blow:
   name: Un golpe
   description: |-
-    El daño que hace el golpe de un compañero al enemigo elegido: 1d6, tirado dos veces y el menor a oscuras o aturdido, el mayor cuando ese enemigo es el único que queda aquí. Lo que es el golpe (acero, fuego o sagrado, por lo que lleva en las manos) puede doblarlo, partirlo por la mitad o dejarlo en nada, según lo que sea el enemigo.
+    El daño que hace el golpe de un compañero al enemigo elegido: 1d6, tirado dos veces y el menor a oscuras o aturdido, el mayor cuando ese enemigo es el único que queda aquí. Lo que es el golpe (acero, fuego o sagrado, por lo que lleva en las manos) puede doblarlo, partirlo por la mitad o dejarlo en nada, según lo que sea el enemigo. El enemigo tira su equilibrio: con un 1 tropieza, y recibe 1 más.
 
-    **Enseña:** modos de tirada en una sola tirada de un generador (`modeWhen` en un campo `roll`: la ventaja y la desventaja de Core, que se anulan a oscuras contra un enemigo solo; desventaja mientras quien golpea está aturdido, un estado que se da por unas rondas); tipos de daño, la tabla de un campo que nombra el del golpe (`kind`, que el campo siguiente lee como `kind.kind`) y otra que lo lee frente a las etiquetas del enemigo; la tabla de un campo que cambia el viaje (`'characters[params.foe].values.health': '-{{harm * 2}}'`), tirado por el paso de una acción con sus parámetros.
+    **Enseña:** cada tirada diciendo para qué es (`label`: _Daño_, _Su equilibrio_) y de quién es (`by: '{{params.foe}}'`): el equilibrio del enemigo lo tira el ordenador aunque el jugador tire lo suyo, nunca se le pide; modos de tirada en una sola tirada de un generador (`modeWhen` en un campo `roll`: la ventaja y la desventaja de Core, que se anulan a oscuras contra un enemigo solo; desventaja mientras quien golpea está aturdido, un estado que se da por unas rondas); tipos de daño, la tabla de un campo que nombra el del golpe (`kind`, que el campo siguiente lee como `kind.kind`) y otra que lo lee frente a las etiquetas del enemigo; la tabla de un campo que cambia el viaje (`'characters[params.foe].values.health': '-{{harm * 2}}'`), tirado por el paso de una acción con sus parámetros.
+  labels:
+    harm: Daño
+    footing: Su equilibrio
+foe-stumbles:
+  name: Tropieza
+  description: |-
+    El 1 de daño de más que hace el golpe de un compañero a un enemigo al que le falla el equilibrio (un 1 en su propia tirada).
+
+    **Enseña:** una tabla a la que lleva una tirada que no es del jugador (`by:` en _Un golpe_), leída como cualquier otro campo.
+  entries:
+    stumbles: 'Tropieza: 1 más'
 known-weakness:
   name: Dónde darle
   description: |-

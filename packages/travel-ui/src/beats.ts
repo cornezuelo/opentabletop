@@ -68,16 +68,29 @@ export function nodeDice(n: RolledNode, inside = false): Dice {
 
 /**
  * The dice each result of a moment was rolled with: the roll's line (`ROLLED`, what happened
- * behind) comes just before its result's, for the same check.
+ * behind) comes just before its result's, for the same check. Rolled by several tables (an
+ * attack, where it lands, its damage), each die says what it was for: its own label, else
+ * its table's name (`nameOf`).
  */
-export function diceOf(entries: readonly JournalEntry[]): Map<string, Dice> {
+export function diceOf(
+  entries: readonly JournalEntry[],
+  nameOf?: (source: string) => string,
+): Map<string, Dice> {
   const out = new Map<string, Dice>()
   let rolled: { check: unknown; dice: Dice } | undefined
   for (const e of entries) {
     if (e.code === 'ROLLED') {
       const nodes = Array.isArray(e.data?.rolls) ? (e.data.rolls as RolledNode[]) : []
+      const several = nodes.filter((n) => n.results?.length).length > 1
       // What the check rolled first; what its row rolled, and the tables it led to, after.
-      rolled = { check: e.data?.check, dice: nodes.flatMap((n) => nodeDice(n, n.depth > 0)) }
+      rolled = {
+        check: e.data?.check,
+        dice: nodes.flatMap((n) =>
+          nodeDice(n, n.depth > 0).map((d) =>
+            d.label || !several || !nameOf ? d : { ...d, label: nameOf(n.source) },
+          ),
+        ),
+      }
     } else if (e.code === 'ORACLE_RESULT' && rolled && rolled.check === e.data?.event) {
       if (rolled.dice.length) out.set(e.id, rolled.dice)
       rolled = undefined
@@ -205,7 +218,7 @@ export function tellBeat(
   const head = headLine(beat.entries)
   const rest = beat.entries.filter((e) => !TITLE_CODES.has(e.code) && (titled || e !== head))
   const at = JOURNAL_LEVELS.indexOf(level)
-  const dice = diceOf(beat.entries)
+  const dice = diceOf(beat.entries, context.nameOf)
   const cards = cardsOf(beat.entries)
   const lines: BeatTold['lines'] = []
   const why: string[] = []

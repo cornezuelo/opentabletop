@@ -778,6 +778,11 @@ describe('the bundled packs fight in turns', () => {
       lines.push(...done.entries.map((e) => e.code))
       all.push(...done.entries)
       s = done.state
+      // Something else asked (an outlaw at 1 health begging for mercy): its first answer.
+      if (s.travel.waiting) {
+        done = stepTrip(options, s, { type: 'resume' })
+        continue
+      }
       const foe = s.present!.find((p) => p.at === s.travel.location)!.character.id
       done = stepTrip(options, s, { type: 'action', id: 'strike', with: { foe } })
       // Its ask: who to strike, answered with the one given.
@@ -1589,6 +1594,10 @@ describe('the bundled packs fight in turns', () => {
         expect(yours.how).toEqual({ repeat: 2, keep: 'highest' })
         const before = health(done.state)
         done = stepTrip(options, done.state, { type: 'rolled', id: yours.id, total: 4 })
+        // The bandit's footing, its own roll, is the player's too (rolling for the foes): it holds.
+        const footing = done.state.yours?.[0]
+        expect(footing).toMatchObject({ label: 'Its footing', dice: '1d6' })
+        done = stepTrip(options, done.state, { type: 'rolled', id: footing!.id, total: 6 })
         expect(health(done.state) ?? before - 4).toBe(before - 4)
         // How the fight tells it, in the system's words (its `told:`), in both its languages.
         const told = done.state.journal.findLast((e) => e.code === 'ACTION_TOLD')
@@ -2426,7 +2435,7 @@ describe('the bundled packs fight in turns', () => {
     )
     // Alone, by day: rolled twice, the higher kept, and taken from its health.
     const dice = (rolled?.data?.rolls as { dice: string[] }[])[0].dice[0]
-    expect(dice).toMatch(/^1d6 →.*\(/)
+    expect(dice).toMatch(/^Harm: 1d6 →.*\(/)
     const harm = Number(/→ (\d+)/.exec(dice)![1])
     const left =
       done.state.present?.find((p) => p.character.id === foe.id)?.character.values.health ?? 0
@@ -2573,6 +2582,13 @@ describe('a turn of a fight and what it sets off', () => {
       type: 'rolled',
       id: done.state.yours![0]!.id,
       total: 3,
+    })
+    // The bandit's own footing, asked too as everything is.
+    expect(done.state.yours?.[0]).toMatchObject({ label: 'Its footing' })
+    done = stepTrip(options(5), done.state, {
+      type: 'rolled',
+      id: done.state.yours![0]!.id,
+      total: 6,
     })
     expect(done.state.yours?.map((y) => y.table)).toEqual(['grey-marches/fallen'])
   })

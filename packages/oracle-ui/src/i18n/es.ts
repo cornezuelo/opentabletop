@@ -325,6 +325,12 @@ export const es: Messages<typeof en> = {
     fieldModes: 'Modos de tirada',
     fieldModesHelp:
       'Formas de tirar que declara su sistema (`kind: roll-modes`), usadas **solo en la tirada de este campo** cuando se cumple su condición; las demás tiradas del generador quedan como están: ventaja en una de dos tiradas que se comparan.\n**Solo cuando**: se usa cuando se cumple, sobre lo que ve el generador (sus entradas, campos anteriores, el viaje):\n• `acting.values.edge: { gte: 1 }` — quien tira tiene ventaja\n• `danger: { gte: 3 }` — un campo anterior\n**Salvo**: no se usa cuando se cumple (escrito solo, se usa siempre salvo entonces).\nDos modos que se anulan entre sí, juntos, dan una tirada normal.',
+    fieldLabel: 'Para qué se tira',
+    fieldLabelHelp:
+      'Un nombre corto para **esta tirada**, que ve quien la tira cuando se le pide (_Kael: tira 1d4 para Daño_) y delante de sus dados una vez tirada, para que cada dado se lea como lo que es. Se traduce como los demás textos del generador.\n• `label: Tu ataque`\n• `label: Su defensa`\n• `label: Daño`\nVacío: solo el nombre del generador.',
+    fieldBy: 'De quién es',
+    fieldByHelp:
+      "De quién es esta tirada, leído al tirarla: un id, normalmente de un campo anterior o del viaje. Cuando es un enemigo presente y el jugador solo tira lo suyo (**Quién tira los dados**: _Tiro mis tiradas_), la tira el ordenador sin preguntar: al jugador no se le pide la defensa de la criatura.\n• `by: '{{foe}}'` — el enemigo que nombró un campo anterior\n• `by: '{{acting.id}}'` — quien actúa\nVacío: quien tira las demás tiradas del generador.",
     fieldMore: 'Condiciones y contexto',
     fieldWhenHelp:
       '**Solo si**: el campo solo se tira cuando se cumple, en filas (qué lee · comparación · valor), sobre lo que ve el generador (sus entradas, campos anteriores, el mapa o el viaje); si no, queda vacío.\n• `time.season: winter`\n• `danger: { lte: 2 }` — un campo anterior\n**Salvo**: no cuando se cumple:\n• `untouched: { lt: 90 }`\nVacío: siempre.',

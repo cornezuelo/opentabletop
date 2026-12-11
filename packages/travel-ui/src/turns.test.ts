@@ -1,7 +1,7 @@
 import type { JournalEntry } from '@open-tabletop/session'
 import { describe, expect, it } from 'vitest'
 import { translator } from './i18n'
-import { besideEnd, ladderOf, tellFight } from './turns'
+import { besideEnd, ladderOf, rungText, tellFight } from './turns'
 
 const line = (id: number, code: string, data: Record<string, unknown> = {}, text?: string) =>
   ({
@@ -377,6 +377,17 @@ describe('what a roll can give', () => {
       { key: 'hit', range: '4–5', text: 'lands a blow' },
       { key: 'heavy', range: '6', text: 'A heavy blow, … harm' },
     ])
+  })
+
+  it("a long row (a creature's whole Action) is cut to what names it: the turn tells it whole", () => {
+    const grasp =
+      'Ensnaring Grasp (Physical): its tendrils lash out at a target within reach, attempting to ensnare them. — {{result}}'
+    expect(ladderOf([{ key: 'grasp', min: 1, max: 2, text: grasp }])?.[0]?.text).toBe(
+      'Ensnaring Grasp (Physical)',
+    )
+    // Nothing that names it early: its first words.
+    expect(rungText('a'.repeat(10) + ' ' + 'b'.repeat(70))).toBe('a'.repeat(10) + '…')
+    expect(rungText('Short enough: kept')).toBe('Short enough: kept')
   })
 
   it('none for a long table, rows by weight, or rows chosen by a condition', () => {

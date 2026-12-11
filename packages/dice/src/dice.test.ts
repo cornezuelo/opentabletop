@@ -86,6 +86,7 @@ describe('roll', () => {
   it('writes a roll as one line: dice, the ones not kept and the totals a mode left', () => {
     expect(diceText(roll('2d6+1', faces(6, 3, 4)))).toBe('2d6+1 → 8  [3, 4] +1')
     expect(diceText(roll('2d6kh1-1', faces(6, 2, 5)))).toBe('2d6kh1-1 → 4  [~2~, 5] −1')
+    expect(diceText({ ...roll('1d6', faces(6, 4)), label: 'Damage' })).toBe('Damage: 1d6 → 4  [4]')
     expect(diceText(roll('1d6', faces(6, 2, 5), { repeat: 2, keep: 'highest' }))).toBe(
       '1d6 → 5  [5]  (2)',
     )

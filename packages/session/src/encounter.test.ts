@@ -12,7 +12,7 @@ import {
   participantName,
 } from './encounter'
 import { applyResult } from './index'
-import { beatsOf, notableLines } from './journal'
+import { beatsOf, notableLines, type RolledNode } from './journal'
 import {
   partyOf,
   startTrip as startPaced,
@@ -80,6 +80,13 @@ templates:
   # Whoever calls it, over again: its turns are the player's.
   double: { name: Double, side: party, sheet: sheet.fighter, copies: '{{acting.id}}', played: true, values: { health: 2 }, tags: [double] }
   bomber: { name: Bomber, actions: generator.blast }
+---
+kind: generator
+id: swing
+fields:
+  atk: { roll: 1d6, label: Your swing }
+  def: { roll: 1d6, label: Its guard, by: '{{params.foe}}' }
+template: '{{atk}} against {{def}}'
 ---
 kind: generator
 id: blast
@@ -156,6 +163,10 @@ actions:
   strike:
     params: { foe: { from: present.ids } }
     do: [{ effects: { 'characters[params.foe].values.health': -4 } }]
+  # Two rolls, each saying what it's for: the foe's defence is the foe's own.
+  swing:
+    params: { foe: { from: present.ids } }
+    do: [{ roll: generator.swing }]
   flee: { do: [{ effects: { encounter: end } }] }
   mark:
     params: { foe: { from: present.ids } }
@@ -505,6 +516,32 @@ describe('an encounter: a fight in turns', () => {
     done = stepTrip(options, done.state, { type: 'action', id: 'strike', with: { foe: 'goblin' } })
     expect(done.state.yours).toBeUndefined()
     expect(done.entries.map((e) => e.data?.table)).toContain('brawl/foe-turn')
+  })
+
+  it("the player's own rolls (`mine`): each says what it's for; a foe's roll in their turn is the computer's", () => {
+    const { options, session } = begin(
+      '{ order: { by: side }, actions: [actions.swing], foes: table.foe-turn, ends: { present.count: 0 } }',
+    )
+    let done = stepTrip(options, { ...session, rollWay: 'mine' }, { type: 'action', id: 'ambush' })
+    done = stepTrip(options, done.state, { type: 'action', id: 'swing', with: { foe: 'goblin' } })
+    // The swing is asked by its name; the goblin's guard never is.
+    expect(done.state.yours).toEqual([
+      expect.objectContaining({ dice: '1d6', label: 'Your swing' }),
+    ])
+    const asked = done.state.yours![0]!
+    const rolled = stepTrip(options, done.state, { type: 'rolled', id: asked.id, total: 5 })
+    expect(rolled.state.yours).toBeUndefined()
+    const dice = (rolled.entries.find((e) => e.code === 'ROLLED')?.data?.rolls as RolledNode[])[0]!
+      .results!
+    expect(dice.map((d) => [d.label, !!d.byHand])).toEqual([
+      ['Your swing', true],
+      ['Its guard', false],
+    ])
+    // Rolling for the foes too, the guard is the player's as well.
+    let all = stepTrip(options, { ...session, rollWay: 'foes' }, { type: 'action', id: 'ambush' })
+    all = stepTrip(options, all.state, { type: 'action', id: 'swing', with: { foe: 'goblin' } })
+    all = stepTrip(options, all.state, { type: 'rolled', id: all.state.yours![0]!.id, total: 5 })
+    expect(all.state.yours).toEqual([expect.objectContaining({ label: 'Its guard' })])
   })
 
   it("the player's rolls: a foe's turn waits for the total the player rolled, or rolls it for them", () => {

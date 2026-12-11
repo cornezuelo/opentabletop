@@ -113,6 +113,21 @@ fields:
 template: '{{attack}} against {{defence}}'
 ```
 
+A `roll` field can also say **what it's for** and **whose roll it is**. `label` is a short name shown to whoever rolls it as it's asked (_Kael: roll 1d4 for Damage_) and in front of its dice once rolled, so a moment with several dice reads each as what it is (without one, a die of a moment rolled by several tables says its table's name); it's translated in the overlay's `labels:`, by field. `by` names whose roll it is, read as it's rolled (an id, usually from an earlier field: `'{{foe}}'`; a list, its first one): when that's a foe present and the player rolls only their own (**Who rolls the dice**: _I roll my own rolls_), the computer rolls it and never asks for it, nor marks it as the player's: the creature's defence in the player's attack. Rolling for the foes too, it's asked as the rest. A roll that is only a value (`roll: '{{harm-dice}}'`) rolls the dice that value holds when it's dice (a row's `harm-dice: 2d6kh1`), or that number: a row says what it deals, and the generator rolls it only once it lands (`when:`).
+
+```yaml
+kind: generator
+id: swing
+fields:
+  foe: { value: '{{params.foe}}' }
+  atk: { roll: 1d100, label: Your attack }
+  # The foe's own roll: never asked of whoever rolls only their own.
+  def: { roll: 1d100, label: Its defence, by: '{{foe}}' }
+  # Rolled only once the blow lands: a die that comes to nothing isn't rolled.
+  dmg: { roll: 1d6, label: Damage, when: { atk: { gt: '{{def}}' } } }
+template: '{{atk}} against {{def}}'
+```
+
 **What other tables see:** each field by its name, inside the generator (`{{name}}`), and from a generator that rolls this one, as `{{npc.name}}`. What its tables set, change and pause reaches a trip (or whatever rolled it) as a table's does: their `set` values (its own fields win a name they share), their `effects` added up, and a `pause` in any of them stops the trip.
 
 ## Decks

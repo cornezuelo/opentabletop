@@ -34,6 +34,7 @@ import {
   CLOCK,
   movingActions,
   paramsOf,
+  askedParams,
   ref,
   refId,
   resolveChange,
@@ -467,6 +468,8 @@ export interface MoveFrame {
   params?: Record<string, unknown>
   next: number
   facts?: Record<string, unknown>
+  /** The parameters given with the action (`with:`): an `ask:` of theirs isn't asked. */
+  given?: string[]
   /**
    * The step `next` let time pass and stopped on the way (something came up): it goes on
    * until this time, not from the start again.
@@ -2103,7 +2106,7 @@ export function createTravelEngine(options: {
             steps,
             hit,
             events,
-            { facts: f.facts, params: f.params },
+            { facts: f.facts, params: f.params, given: f.given },
             0,
             f.next,
             true,
@@ -2532,6 +2535,9 @@ export function createTravelEngine(options: {
     // Validation rejects loops; this only guards rules that were never validated.
     if (depth > 32) return
     const params = paramsOf(actions.all[id], options.with)
+    /** Its parameters given with it that it asks for (a foe's card clicked, a choice made beforehand). */
+    const asked = askedParams(actions.all[id])
+    const given = Object.keys(options.with ?? {}).filter((k) => asked.includes(k))
     // The dice its own conditions rolled to let it be taken: told with it, so they're seen.
     const rolled: DiceResult[] = []
     // Taken by another action's step, its conditions see that one under way (`trip.doing`).
@@ -2591,8 +2597,8 @@ export function createTravelEngine(options: {
       // so what it says happens before the rest (a night encounter, then the night).
       suspended =
         hold && state.pendingChecks.length > pending
-          ? { frames: [actionFrame(id, params, -1, options.facts)], held: true }
-          : runSteps(state, id, steps, hit, events, { ...options, params }, depth, 0, hold)
+          ? { frames: [actionFrame(id, params, -1, options.facts, given)], held: true }
+          : runSteps(state, id, steps, hit, events, { ...options, params, given }, depth, 0, hold)
     } finally {
       underWay.pop()
       doing.pop()
@@ -2638,11 +2644,13 @@ export function createTravelEngine(options: {
     params: Record<string, unknown>,
     i: number,
     facts?: Record<string, unknown>,
+    given?: readonly string[],
   ): MoveFrame => ({
     action: id,
     ...(Object.keys(params).length && { params }),
     next: i + 1,
     ...(facts && { facts }),
+    ...(given?.length && { given: [...given] }),
   })
 
   /**
@@ -2655,7 +2663,12 @@ export function createTravelEngine(options: {
     steps: ActionStep[],
     hit: Hits,
     events: TravelEvent[],
-    options: { facts?: Record<string, unknown>; params?: Record<string, unknown> },
+    options: {
+      facts?: Record<string, unknown>
+      params?: Record<string, unknown>
+      /** The parameters given with the action: their `ask:` isn't asked. */
+      given?: readonly string[]
+    },
     depth: number,
     from = 0,
     /** Whether the actions its `do:` steps take are held by their own moment's checks. */
@@ -2666,7 +2679,7 @@ export function createTravelEngine(options: {
     const params = options.params ?? paramsOf(actions.all[id])
     /** This action, to go on with after step `i`, with what hit a bound in it so far. */
     const frame = (i: number): MoveFrame => ({
-      ...actionFrame(id, params, i, options.facts),
+      ...actionFrame(id, params, i, options.facts, options.given),
       ...(hit.below.size && { below: [...hit.below] }),
       ...(hit.above.size && { above: [...hit.above] }),
     })
@@ -2830,8 +2843,10 @@ export function createTravelEngine(options: {
             continue
           }
           if (from && !choices.length) continue
-          // One of them given with the action (a foe's card clicked), still listed: not asked.
+          // One of them given with the action (a foe's card clicked), still listed: not asked;
+          // one of its own choices given with it, the same.
           if (from && ask && among(given)) continue
+          if (!from && ask && options.given?.includes(ask) && among(given)) continue
           // Only one listed by the trip (the one door at hand): it's that one, nothing to ask.
           if (from && ask && choices.length === 1 && !listed.hosted && step.pause === undefined) {
             params[ask] = choices[0]

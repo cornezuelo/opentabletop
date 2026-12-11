@@ -112,6 +112,21 @@ fields:
 template: '{{attack}} contra {{defence}}'
 ```
 
+Un campo `roll` puede decir también **para qué es** y **de quién es la tirada**. `label` es un nombre corto que ve quien la tira cuando se le pide (_Kael: tira 1d4 para Daño_) y delante de sus dados una vez tirada, así un momento con varios dados lee cada uno como lo que es (sin él, un dado de un momento que tiran varias tablas dice el nombre de su tabla); se traduce en `labels:` del overlay, por campo. `by` dice de quién es la tirada, leído al tirarla (un id, normalmente de un campo anterior: `'{{foe}}'`; una lista, el primero): cuando es un enemigo presente y el jugador solo tira lo suyo (**Quién tira los dados**: _Tiro mis tiradas_), la tira el ordenador sin pedírsela nunca, ni la marca como del jugador: la defensa de la criatura en el ataque del jugador. Si tira también por los enemigos, se le pide como las demás. Una tirada que es solo un valor (`roll: '{{harm-dice}}'`) tira los dados que guarda ese valor cuando son dados (el `harm-dice: 2d6kh1` de una fila), o ese número: una fila dice cuánto hace, y el generador lo tira solo cuando acierta (`when:`).
+
+```yaml
+kind: generator
+id: swing
+fields:
+  foe: { value: '{{params.foe}}' }
+  atk: { roll: 1d100, label: Your attack }
+  # La tirada del propio enemigo: nunca se le pide a quien solo tira lo suyo.
+  def: { roll: 1d100, label: Its defence, by: '{{foe}}' }
+  # Solo se tira cuando el golpe acierta: un dado que no sirve de nada no se tira.
+  dmg: { roll: 1d6, label: Damage, when: { atk: { gt: '{{def}}' } } }
+template: '{{atk}} contra {{def}}'
+```
+
 **Qué ven otras tablas:** cada campo por su nombre, dentro del generador (`{{name}}`), y desde un generador que tire este, como `{{npc.name}}`. Lo que fijan, cambian y pausan sus tablas llega al viaje (o a lo que lo tiró) como lo de una tabla: sus valores `set` (con el mismo nombre, ganan sus propios campos), sus `effects` sumados, y una `pause` en cualquiera de ellas detiene el viaje.
 
 ## Mazos

@@ -137,6 +137,10 @@ export interface CompiledField {
   /** A rolled field's roll modes that apply by themselves (as a table's). */
   modeWhen?: Record<string, Condition>
   modeUnless?: Record<string, Condition>
+  /** A rolled field's label, shown as it's asked and beside its dice. */
+  label?: string
+  /** A rolled field's roller (`'{{foe}}'`), read as it's rolled. */
+  by?: string
   value?: unknown
   when?: Condition
   context?: Record<string, unknown>
@@ -393,6 +397,8 @@ class CompileContext {
                 ...this.roll(f.roll, `${at}.roll`),
                 ...(Object.keys(modeWhen).length && { modeWhen }),
                 ...(Object.keys(modeUnless).length && { modeUnless }),
+                ...(f.label !== undefined && { label: f.label }),
+                ...(f.by !== undefined && { by: f.by }),
                 when: applies(f),
                 context: f.context,
               }
@@ -820,6 +826,14 @@ function compileOverlays(
               diagnostics.push({
                 severity: 'warning',
                 message: `Translation for "${key}" of "${localId}", which isn't a generator field with a text value`,
+                pack: pack.manifest.id,
+                file,
+              })
+          for (const key of Object.keys(texts.labels ?? {}))
+            if (!fields.some((f) => f.name === key && f.label !== undefined))
+              diagnostics.push({
+                severity: 'warning',
+                message: `Translation for the label of "${key}" of "${localId}", which isn't a generator roll with a label`,
                 pack: pack.manifest.id,
                 file,
               })
