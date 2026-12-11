@@ -154,6 +154,10 @@ actions:
   mark:
     params: { foe: { from: present.ids } }
     do: [{ effects: { 'characters[params.foe].conditions.marked': true } }]
+  press: { do: [{ effects: { encounter.next: acting, characters.mira.values.speed: 1 } }] }
+  goad:
+    params: { foe: { from: present.ids } }
+    do: [{ effects: { encounter.next: '{{params.foe}}' } }]
   yield:
     on: encounter.turn
     when: { encounter.side: foes, acting.conditions: braced }
@@ -930,6 +934,38 @@ describe('an encounter: a fight in turns', () => {
     // A value nobody's sheet has is still a problem.
     expect(problems.map((p) => p.message)).toContain(
       'Effect on "acting.values.fury", which the members\' sheet doesn\'t declare',
+    )
+  })
+
+  it('another turn given by an effect comes right after the one going on, once', () => {
+    const { options, session } = begin(
+      '{ order: { by: side }, actions: [actions.strike, actions.press, actions.goad], ends: { present.count: 0 } }',
+    )
+    let done = stepTrip(options, session, { type: 'action', id: 'ambush' })
+    done = stepTrip(options, done.state, { type: 'action', id: 'press' })
+    // Kael's again, then Mira's.
+    expect(codes(done.entries).filter((c) => c.startsWith('turn'))).toEqual(['turn kael'])
+    // A foe goaded: its turn comes at once, and again in its place.
+    done = stepTrip(options, done.state, {
+      type: 'action',
+      id: 'goad',
+      with: { foe: 'goblin-2' },
+    })
+    expect(codes(done.entries).filter((c) => c.startsWith('turn'))).toEqual([
+      'turn goblin-2',
+      'turn mira',
+    ])
+    done = stepTrip(options, done.state, { type: 'action', id: 'strike', with: { foe: 'goblin' } })
+    expect(codes(done.entries).filter((c) => c.startsWith('turn'))).toEqual([
+      'turn goblin',
+      'turn goblin-2',
+      'turn kael',
+    ])
+    // The next round, one each again.
+    expect(done.state.encounter?.order).toEqual(['kael', 'mira', 'goblin', 'goblin-2'])
+    // Out of a fight, or for nobody in it, nothing.
+    expect(stepTrip(options, session, { type: 'action', id: 'press' }).state.encounter).toBe(
+      undefined,
     )
   })
 

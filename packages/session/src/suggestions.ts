@@ -516,6 +516,7 @@ export function effectSuggestions(registry: Registry): Record<string, string[]> 
     if (encounter) {
       out.encounter = ['start', 'end']
       out['encounter.first'] = ['party', 'foes']
+      out['encounter.next'] = ['acting']
     }
     // Places made on the party's hex from its catalogues.
     for (const c of places ?? [])

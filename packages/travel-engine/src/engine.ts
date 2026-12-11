@@ -2386,7 +2386,12 @@ export function createTravelEngine(options: {
       Object.entries(written).flatMap(([written, change]) => {
         const path = written.includes('[') ? namedPath(qualify(seen ?? now), written) : written
         // Its value reads the step's context too (`'{{acting.items[params.item].bonus}}'`).
-        return path ? [[path, resolveChange(change, seen ? { ...now, ...seen } : now, roller)]] : []
+        if (!path) return []
+        const read = seen ? { ...now, ...seen } : now
+        // Whom a fight's next turn goes to is somebody's id, never a number.
+        if (path === 'encounter.next' && typeof change === 'string')
+          return [[path, String(evaluate(change, lookupIn(read)) ?? '')]]
+        return [[path, resolveChange(change, read, roller)]]
       }),
     )
     for (const [path, change] of Object.entries(effects)) {

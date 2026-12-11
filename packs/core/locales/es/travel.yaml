@@ -112,6 +112,10 @@ travel-rules/default:
       name: Sacar fuerzas
       told: '{{acting.name}} saca fuerzas de flaqueza'
       description: 'En el turno de un miembro en un combate, sin gastarlo (una acción libre, una por ronda): 1 de la moral del grupo por +1 a la guardia hasta su próximo turno.'
+    press-on:
+      name: Insistir
+      told: '{{acting.name}} insiste'
+      description: 'En el turno de un miembro en un combate, sin gastarlo (una acción libre, una por ronda): 2 de la moral del grupo por otro turno justo después de este.'
     mend:
       name: Recuperarse
       description: 'Tras un descanso: cada miembro que sigue en pie recupera 1 de salud.'

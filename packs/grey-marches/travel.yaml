@@ -1042,6 +1042,18 @@ actions:
     told: '{{acting.name}} shakes it off'
     do:
       - { effects: { acting.conditions.rattled: false, party.stats.fatigue: 1 } }
+  # Another turn right after this one (`encounter.next`), paid for with what comes after it.
+  seize-moment:
+    group: groups.fight
+    name: Seize the moment
+    description: 'In a fight, on a companion’s turn, which they keep (a free action): they take another turn right after this one, and it leaves them rattled for two rounds; the Company gains 1 fatigue.'
+    when: { encounter.round: { gte: 1 } }
+    needs: { acting: { exists: true } }
+    unless: { acting.conditions: rattled }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} seizes the moment'
+    do:
+      - effects: { encounter.next: acting, acting.conditions.rattled: 2, party.stats.fatigue: 1 }
   # Outlaws among those present (a tag of their template): a ration for each of them
   # (`'-{{present.fighters.count}}'`), and a condition that takes them off (`bought-off`).
   buy-off:

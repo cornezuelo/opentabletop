@@ -1307,6 +1307,8 @@ function undeclaredEffects(
       const encounterPart = ENCOUNTER_EFFECT.exec(path)
       if (encounterPart) {
         const value = (effects as Record<string, unknown>)[written]
+        // Whom another turn goes to (`encounter.next: acting`): an id, or what names one.
+        if (encounterPart[1] === 'next') continue
         const allowed = encounterPart[1] === 'first' ? ['party', 'foes'] : ['start', 'end']
         if (!allowed.includes(String(value)))
           out.push({

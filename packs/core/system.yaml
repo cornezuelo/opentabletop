@@ -35,9 +35,14 @@ bestiary: [bestiary.foes]
 encounter:
   order: { by: side, first: party }
   actions:
-    [actions.strike, actions.swing-wide, actions.win-over, actions.call-likeness, actions.dig-deep]
-  # Dig deep doesn't end the turn: a free action, one a round each.
-  free: { actions: [actions.dig-deep], most: 1 }
+    - actions.strike
+    - actions.swing-wide
+    - actions.win-over
+    - actions.call-likeness
+    - actions.dig-deep
+    - actions.press-on
+  # Dig deep and Press on don't end the turn: free actions, one a round each.
+  free: { actions: [actions.dig-deep, actions.press-on], most: 1 }
   foes: table.foe-turn
   # Whom a foe's turn goes for, chosen as it begins: its table reads `encounter.target`. One
   # of the party or its allies (the hound, bestiary.yaml).

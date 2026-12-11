@@ -308,6 +308,16 @@ actions:
     told: '{{acting.name}} digs deep'
     do:
       - { effects: { party.values.morale: -1, acting.conditions.steeled: 1 } }
+  # Another turn, right after this one (`encounter.next`).
+  press-on:
+    name: Press on
+    description: 'On a member’s turn in a fight, and the turn is still theirs (a free action, once a round): 2 of the party’s morale for another turn right after this one.'
+    when: { encounter.round: { gte: 1 } }
+    needs: { party.values.morale: { gte: 2 } }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} presses on'
+    do:
+      - { effects: { party.values.morale: -2, encounter.next: acting } }
   # A thing present that doesn't fight (bestiary.yaml's Locked chest): actions aimed at the
   # one chosen among those here they hold for (`from: present.ids`, `where:`), changing it
   # (`characters[params.chest].…`).

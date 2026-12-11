@@ -2882,7 +2882,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     blade: number
     outcome: { result: string; crit: number }
     defends: { open: number }
-    trick: { aim: number }
+    trick: { aim: number; plain?: number }
     move?: unknown
     graze?: unknown
   }
@@ -2968,7 +2968,10 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       { 'characters.erthos.items.duskblade-3': 1 },
       { bladed: 50 },
     )
-    expect(blowsOf(sap.entries).every((b) => b.trick.aim === -20)).toBe(true)
+    // A Fumble may leave him Prone, with only a plain attack till he gets up.
+    const sapped = blowsOf(sap.entries).filter((b) => !b.trick.plain)
+    expect(sapped.length).toBeGreaterThan(0)
+    expect(sapped.every((b) => b.trick.aim === -20)).toBe(true)
     const thousand = casting(
       { rotwalker: 3 },
       'thousand',
@@ -4787,6 +4790,36 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     const bruised = hurt({}, { harm: 4 }, { health: 5 }, echo)
     expect(bruised.pc.values.toughness).toBe(6)
     expect(bruised.pc.items!.some((i) => i.id === 'echo-of-resurgence')).toBe(true)
+  })
+
+  it('Fumbles and Defensive Moves play: striking yourself, a D6 for the next blow, a turn at once', () => {
+    const fumbles = strikes(90, {}, { bladed: 5, aether: 0 }, {}, 'longsword', 99)
+    const me = (p: (typeof fumbles)[number]) => p.state.members![0]!.values
+    // What they rolled, by what it left: the self-inflicted blow takes Toughness, nobody else's does.
+    const hurt = fumbles.filter((p) => me(p).toughness! + me(p).health! < 70)
+    expect(hurt.length).toBeGreaterThan(5)
+    expect(hurt.some((p) => 70 - me(p).toughness! - me(p).health! > 6)).toBe(true)
+    // A D6 for the next blow: rolled with it, and spent.
+    const surged = strikes(6, {}, { surge: 1 })
+    for (const p of surged) {
+      expect(p.blow.surged).toBeGreaterThanOrEqual(1)
+      expect(p.blow.dmg).toBeGreaterThanOrEqual(p.blow.surged as number)
+      expect(me(p).surge).toBe(0)
+    }
+    // Fended off with a 10 on the Defensive Move: that creature's turn comes at once.
+    let turns = 0
+    for (let n = 0; n < 60 && !turns; n++) {
+      const { state, entries } = casting({ rotwalker: 3 }, `again${n}`, 'attack', {}, { bladed: 5 })
+      expect(state).toBeTruthy()
+      const orders = entries.filter((e) => e.code === 'ENCOUNTER_TURN')
+      const byRound = new Map<string, number>()
+      for (const e of orders) {
+        const key = `${e.data!.round}|${e.data!.id}`
+        byRound.set(key, (byRound.get(key) ?? 0) + 1)
+      }
+      turns = [...byRound.values()].filter((x) => x > 1).length
+    }
+    expect(turns).toBeGreaterThan(0)
   })
 
   it('magic worn acts: Wounds, vines, a kick, an Ability free of Aether, your own shadow; each till its rest', () => {

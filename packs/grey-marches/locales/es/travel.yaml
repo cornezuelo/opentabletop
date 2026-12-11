@@ -289,6 +289,10 @@ travel-rules/default:
       name: Sacudírselo
       told: '{{acting.name}} se lo sacude'
       description: 'En un combate, en el turno de un compañero aturdido, que no lo gasta (una acción libre): deja de estar aturdido, y la Compañía gana 1 de fatiga.'
+    seize-moment:
+      name: Aprovechar el momento
+      told: '{{acting.name}} aprovecha el momento'
+      description: 'En un combate, en el turno de un compañero, que no lo gasta (una acción libre): tiene otro turno justo después de este, y queda aturdido dos rondas; la Compañía gana 1 de fatiga.'
     call-mist:
       name: Llamar a la niebla
       told: '{{acting.name}} llama a la niebla'

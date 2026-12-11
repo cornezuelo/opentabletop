@@ -838,8 +838,8 @@ describe('the bundled packs fight in turns', () => {
   it('Core: Fight, the party first, a Strike on each turn, over when no foe is left', () => {
     expect(core.encounter).toEqual({
       order: { by: 'side', first: 'party' },
-      actions: ['strike', 'swing-wide', 'win-over', 'call-likeness', 'dig-deep'],
-      free: { actions: ['dig-deep'], most: '1' },
+      actions: ['strike', 'swing-wide', 'win-over', 'call-likeness', 'dig-deep', 'press-on'],
+      free: { actions: ['dig-deep', 'press-on'], most: '1' },
       aim: 'party.fighters.random',
       alliesAim: 'present.fighters.random',
       foes: 'table.foe-turn',
@@ -1709,6 +1709,16 @@ describe('the bundled packs fight in turns', () => {
     expect(tripAvailability(options, s)['dig-deep']).toEqual({ encounter: 'free' })
     s = stepTrip(options, s, { type: 'action', id: 'strike', with: { foe: 'foe' } }).state
     expect(s.acting === who && encounterView(s)!.choosing).toBe(false)
+
+    // Press on: another turn right after this one, the strike that ends this one given.
+    const pressed = stepTrip(options, done.state, { type: 'action', id: 'press-on' }).state
+    expect(pressed.party!.values.morale).toBe(morale - 2)
+    const struck = stepTrip(options, { ...pressed, seed: 'x' } as SessionState, {
+      type: 'action',
+      id: 'strike',
+      with: { foe: 'foe' },
+    }).state
+    if (struck.encounter) expect(struck.acting).toBe(who)
 
     // The Marches: the turn kept, the foe's Morale down; a second one only from rank 2 on.
     for (const rank of [1, 2]) {

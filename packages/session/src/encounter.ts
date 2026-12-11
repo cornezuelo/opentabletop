@@ -111,6 +111,8 @@ export interface Encounter {
   round: number
   /** Who acts, in order: members' ids (or the party's), and those present. */
   order: string[]
+  /** The order as it was before somebody was given another turn this round (`encounter.next`). */
+  usual?: string[]
   /** Whose turn it is in `order`. */
   turn: number
   /** The side an effect said goes first (`encounter.first`), over the system's. */
@@ -126,9 +128,10 @@ export interface Encounter {
 /**
  * An effect on the encounter: `encounter: start` / `encounter: end`, and `encounter.first:
  * party` / `foes` (which side goes first: by side, over the rules'; by participant, that
- * side's whole before the other, each in the order it rolled).
+ * side's whole before the other, each in the order it rolled); and `encounter.next: <id>`
+ * (or `acting`): that one takes another turn, right after the one going on.
  */
-export const ENCOUNTER_EFFECT = /^encounter(?:\.(first))?$/
+export const ENCOUNTER_EFFECT = /^encounter(?:\.(first|next))?$/
 
 /** The keys `encounter:` may have. */
 const KEYS = new Set([
@@ -418,13 +421,22 @@ export function encounterView(s: SessionState):
   }
 }
 
-/** Effects on the encounter (in place): started, ended, a side said to go first. */
+/** Effects on the encounter (in place): started, ended, a side said to go first, one to go next. */
 export function changeEncounter(
   s: Pick<SessionState, 'encounter' | 'acting'>,
   path: string,
   change: unknown,
 ): void {
   const part = ENCOUNTER_EFFECT.exec(path)?.[1]
+  if (part === 'next') {
+    const e = s.encounter
+    const id = change === 'acting' ? s.acting : change
+    if (e && e.round > 0 && typeof id === 'string' && e.order.includes(id)) {
+      e.usual ??= [...e.order]
+      e.order.splice(e.turn + 1, 0, id)
+    }
+    return
+  }
   if (part === 'first') {
     if ((change === 'party' || change === 'foes') && s.encounter) s.encounter.first = change
     return
@@ -721,7 +733,7 @@ export function driveEncounter(
           break
         }
         // A new round: those gone leave the order, those come since join it at its end.
-        const kept = e.order.filter((id) => stillHere(state, id))
+        const kept = (e.usual ?? e.order).filter((id) => stillHere(state, id))
         const come = [...partySide(state), ...foesSide(state)].filter((id) => !kept.includes(id))
         if (!kept.length && !come.length) {
           edit((e) => (e.stage = 'end'))
@@ -735,7 +747,10 @@ export function driveEncounter(
             stage: 'round',
           }),
         )
-        edit((e) => delete e.freed)
+        edit((e) => {
+          delete e.freed
+          delete e.usual
+        })
         if (rules.minutes) say({ type: 'advanceTime', minutes: rules.minutes })
         break
       }

@@ -44,10 +44,11 @@ encounter:
     - actions.size-up
     - actions.shout-down
     - actions.shake-off
+    - actions.seize-moment
     - actions.fall-back
   # Those that leave the turn to the companion: one a round, two from rank 2 on.
   free:
-    actions: [actions.size-up, actions.shout-down, actions.shake-off]
+    actions: [actions.size-up, actions.shout-down, actions.shake-off, actions.seize-moment]
     most: '{{1 + min(1, floor(acting.values.rank / 2))}}'
   # What a foe does on its turn, unless its template says (the wolves: bestiary.yaml).
   foes: table.foe-turn

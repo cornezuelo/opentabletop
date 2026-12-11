@@ -43,6 +43,7 @@ import {
   type MadePlace,
   type PlaceLookup,
 } from './places'
+import { evaluate, lookupIn } from '@open-tabletop/variables'
 import { changeEncounter, ENCOUNTER_EFFECT, type Encounter } from './encounter'
 import {
   changePresent,
@@ -846,7 +847,9 @@ export function applyMemberEffects(
     }
     // The encounter: started or ended, or which side goes first (`encounter.first: foes`).
     if (ENCOUNTER_EFFECT.test(path)) {
-      changeEncounter(s, path, change)
+      // Whom another turn goes to may be named by what's read (`encounter.next: '{{params.foe}}'`).
+      const named = typeof change === 'string' ? evaluate(change, lookupIn(context)) : change
+      changeEncounter(s, path, named)
       continue
     }
     // One of those present changes sides (`characters.<id>.side: party`), won over or turned.
