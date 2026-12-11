@@ -34,6 +34,8 @@ export {
   inCampaignUrl,
   startMapUrl,
   parseStartMap,
+  startBlankUrl,
+  parseStartBlank,
   newSceneUrl,
   parseNewScene,
   logoUrl,

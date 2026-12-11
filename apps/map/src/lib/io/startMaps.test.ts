@@ -178,4 +178,44 @@ describe('the maps a system is played on', () => {
     expect(editor.map.meta).toMatchObject({ name: 'An Unmapped March', campaign: 'mine' })
     stop()
   })
+
+  it('a campaign made to play starts at once: its trip begun, its characters in the party', async () => {
+    const { editor, actions, play, stop } = await app()
+    const { createCampaign, serializeCampaign } = await import('@open-tabletop/campaign')
+    const { createCharacter, roster } = await import('@open-tabletop/character-ui')
+    const { campaignPlace } = await import('@open-tabletop/session')
+    const { getSystem } = await import('../play/systems')
+    const system = getSystem('grey-marches')
+    for (const id of ['one', 'two']) {
+      const campaign = { ...createCampaign(id, id), system: 'grey-marches' }
+      kept.set(id, { id, name: id, modified: '', json: serializeCampaign(campaign) })
+    }
+    const place = campaignPlace('one', 'one')
+    const brenna = createCharacter(system, 'Brenna', false, undefined, undefined, place)
+    const hild = createCharacter(system, 'Hild', false, undefined, undefined, place)
+    expect(
+      await actions.startOnMap('grey-marches', 'maps/deep-barrows.otd.json', 'one', true),
+    ).toBe(true)
+    const session = play.sessionOf(editor.map.play!)!
+    expect(session.members?.map((m) => m.id)).toEqual([brenna, hild])
+    expect(editor.map.pieces?.length).toBe(1)
+    for (const id of [brenna, hild])
+      expect(roster.roster.characters.find((e) => e.character.id === id)?.playing).toMatchObject({
+        app: 'map',
+        id: editor.map.meta.id,
+      })
+    // An example map of the system's: a copy, the trip begun where its party stands.
+    expect(
+      await actions.startOnMap('grey-marches', 'maps/grey-marches.otd.json', 'two', true),
+    ).toBe(true)
+    expect(editor.map.meta.id).not.toBe('greymarches1')
+    expect(editor.map.meta.campaign).toBe('two')
+    expect(play.sessionOf(editor.map.play!)?.travel.location).toBe('5,7')
+    expect(play.sessionOf(editor.map.play!)?.members).toBeUndefined()
+    // Blank, though its system has a map of its own.
+    await actions.openInCampaign('two', undefined, true)
+    expect(editor.map.play).toBeUndefined()
+    expect(editor.map.meta.campaign).toBe('two')
+    stop()
+  })
 })

@@ -29,13 +29,9 @@ export const en = {
   new: {
     title: 'New campaign',
     name: 'Name',
-    namePlaceholder: 'The long winter',
-    system: vocabulary.en.terms.system,
-    systemHelp:
-      'The game system its maps and trips are played with: its calendar names the days, and its progress clocks, weather and factions are the campaign’s. A map or trip that joins the campaign plays with it.',
     firstTitle: 'Start your campaign',
     firstIntro:
-      'A campaign is the world your maps and trips share: its date and calendar, the events and progress clocks to come, what happened, its factions and the Oracle’s decks. Give it a name and the game system it’s played with; maps, trips and characters come into it later.',
+      'A campaign is the world your maps and trips share: its date and calendar, the events and progress clocks to come, what happened, its factions and the Oracle’s decks. Choose what you’re playing and click **Play**: the rest is already set, and yours to change.',
     clock: 'Start the world clock',
     clockHelp:
       'The campaign’s date, shared by its maps and trips: it moves on as they travel, or by hand. Unticked, it can be started later in **World**.\n• The day it starts is a day of the system’s calendar',
@@ -44,7 +40,6 @@ export const en = {
     factionsHelp:
       'The powers the system declares (`kind: factions`): their sheets come now, and the land each starts with comes with each map that joins the campaign. Unticked, they can be brought later in **Factions**.',
     without: 'Just rolling, or keeping characters? Open',
-    create: 'Create',
   },
   campaign: {
     name: 'Name',
@@ -159,6 +154,42 @@ export const en = {
     onToken: 'a token on “{place}”',
     noTrip: 'without a trip',
     roster: 'Open the roster ↗',
+  },
+  start: {
+    game: 'What are you playing?',
+    who: 'Who plays?',
+    whoHelp:
+      'The characters who play, made here or brought from the roster (those of this game playing nowhere). A new one starts with what its sheet gives it, its points spread for you: open it in Characters to change it.',
+    unnamedPlayer: 'Character {n}',
+    newPlayer: 'New character',
+    fromRoster: 'From the roster',
+    fromRosterChoose: 'Bring from the roster…',
+    removePlayer: 'Take out',
+    another: 'Another character',
+    aPlayer: 'Add a character',
+    nobody: 'Without characters you can look at the map, but nobody fights.',
+    together: 'They play together: their party is made by itself.',
+    noPlayers: 'no characters',
+    whereTitle: 'Where?',
+    where: { none: 'No map', blank: 'A blank map', example: 'An example map', choose: 'Choose…' },
+    whereHelp: {
+      start: 'A map the game is played on',
+      none: 'In Travel, a place at a time',
+      blank: 'To draw it yourself',
+    },
+    more: 'Name, date and world: {name}',
+    later: 'Create without playing yet',
+    play: 'Play',
+  },
+  ready: {
+    missing: 'What’s missing to play',
+    ready: 'Ready to play',
+    noCast: 'A character',
+    cast: 'Characters: {count}',
+    make: 'Make one',
+    noPlace: 'Somewhere to play',
+    map: 'Map: {name}',
+    trip: 'Trip: {name}',
   },
   overview: {
     today: 'Today',

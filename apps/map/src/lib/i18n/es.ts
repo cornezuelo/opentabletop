@@ -672,6 +672,7 @@ export const es: Messages = {
     notThrough:
       'Las reglas del sistema no dejan al grupo entrar en «{terrain}» desde aquí: su terreno, la forma de viajar o un paso cerrado.',
     noWayThere: 'Por ahí no hay camino: hay un muro, el borde del mapa o un paso cerrado.',
+    castJoins: 'En el grupo: {names}',
     blankTitle: 'Este mapa se descubre jugando',
     blankHelp: 'Aún no hay nada dibujado: lo que encuentre el grupo aparece a medida que avanza.',
     blankStart: 'Empezar a jugar',

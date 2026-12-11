@@ -665,6 +665,7 @@ export const en = {
       "The system's rules don't let the party into “{terrain}” from here: its terrain, the way of travelling or a closed way.",
     noWayThere:
       'No way there from here: a wall, the edge of the map or a closed way stands between.',
+    castJoins: 'In the party: {names}',
     blankTitle: 'This map is discovered by playing',
     blankHelp: 'Nothing is drawn yet: what the party finds appears as it goes.',
     blankStart: 'Start playing',

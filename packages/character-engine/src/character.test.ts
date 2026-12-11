@@ -27,6 +27,7 @@ import {
   rollAgain,
   startRolls,
   arrangeBuild,
+  defaultBuild,
   arrayLeft,
   buildProblems,
   buildSpent,
@@ -1055,6 +1056,18 @@ describe('points spread as a character is made (build)', () => {
     const plain = createCharacter(sheet, 'p/hero', { id: 'kael' })
     // The same die (seeded by the id), with Might added.
     expect(made.values.health).toBe(plain.values.health! + 2)
+  })
+
+  it('builds a new character nobody spread by hand: the array in order, then the points', () => {
+    const arr = parseSheet({
+      ...raw,
+      build: { array: [2, 1, 0], values: ['might', 'wits', 'grace'] },
+    }).sheet!
+    expect(defaultBuild(arr)).toEqual({ might: 2, wits: 1, grace: 0 })
+    const points = parseSheet({ ...raw, build: { points: 3, values: ['might', 'wits'] } }).sheet!
+    const built = defaultBuild(points)!
+    expect(buildProblems(points, built)).toEqual([])
+    expect(defaultBuild({ ...points, build: undefined })).toBeUndefined()
   })
 
   it('arranges an array among the values, each number once, then the points on top', () => {

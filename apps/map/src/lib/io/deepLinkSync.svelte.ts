@@ -12,7 +12,7 @@ import {
   startOnMap,
 } from './actions.svelte'
 import { exampleMaps } from './examples'
-import { ask, parseInCampaign, parseStartMap } from '@open-tabletop/ui-kit'
+import { ask, parseInCampaign, parseStartBlank, parseStartMap } from '@open-tabletop/ui-kit'
 import { formatDeepLink, parseDeepLink, parseExampleLink, resolveHexLabel } from './deepLink'
 
 /** Shareable URL of the open map, or of one of its hexes (CCRR/axial label). */
@@ -35,8 +35,14 @@ async function follow(hash: string): Promise<void> {
   const start = parseStartMap(hash)
   if (start) {
     // A new map from one a system is played on (Travel's Play on a map).
-    if (!(await startOnMap(start.pack, start.path, start.campaign)))
+    if (!(await startOnMap(start.pack, start.path, start.campaign, start.play)))
       showToast(t('library.exampleMissing', { path: `${start.pack}/${start.path}` }), 'error')
+    history.replaceState(null, '', formatDeepLink(editor.map.meta.id))
+    return
+  }
+  const blank = parseStartBlank(hash)
+  if (blank) {
+    await openInCampaign(blank, undefined, true)
     history.replaceState(null, '', formatDeepLink(editor.map.meta.id))
     return
   }

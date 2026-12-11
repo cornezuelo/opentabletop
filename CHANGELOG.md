@@ -6,6 +6,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **Starting a campaign** goes from choosing the game to playing it: what, who and where, all already set, and **Play**. A campaign with no trip going on says **what's missing to play** in its Overview. A new trip takes the campaign's characters along, in Map too, without asking.
 - **Somebody always acts**: with characters on a trip, the first acts until another is chosen (nothing to choose with only one); **Acting: Nobody** is gone.
 - **A new character joins the campaign you're playing**: **Campaign** in New character and in a template's page. Opening a character of another campaign lists it, marked, without changing the **Campaign** filter.
 - **A system says which map it's played on** (`startMaps`; **Maps to play on** in Packs' Overview): prepared maps that new ones start from, in Map's **New map**, offered as the system is chosen on an empty map, in Travel (**Play on a map**) and in Campaign's new maps. The **Grey Marches** bring an unmapped march and the Deep Barrows.

@@ -123,26 +123,41 @@ export const inCampaignUrl = (app: 'map' | 'travel', campaign: string, id?: stri
 
 /**
  * A new map in Map from one a system is played on (its pack and the file there): in a
- * campaign kept there, or one of its own.
+ * campaign kept there, or one of its own; with `play`, its trip starts at once.
  */
-export const startMapUrl = (pack: string, path: string, campaign?: string): string =>
+export const startMapUrl = (pack: string, path: string, campaign?: string, play = false): string =>
   `${appUrl('map')}#/start/${encodeURIComponent(pack)}/${path
     .split('/')
     .map(encodeURIComponent)
-    .join('/')}${campaign ? `?in=${encodeURIComponent(campaign)}` : ''}`
+    .join('/')}${campaign ? `?in=${encodeURIComponent(campaign)}${play ? '&play' : ''}` : ''}`
 
-/** Reads `#/start/<pack>/<path>[?in=<campaign>]` (see `startMapUrl`); null for anything else. */
+/** Reads `#/start/<pack>/<path>[?in=<campaign>[&play]]` (see `startMapUrl`); null for anything else. */
 export function parseStartMap(
   hash: string,
-): { pack: string; path: string; campaign?: string } | null {
-  const match = /^#\/start\/([^/]+)\/(.+\.otd\.json)(?:\?in=(.+))?$/.exec(hash)
+): { pack: string; path: string; campaign?: string; play?: true } | null {
+  const match = /^#\/start\/([^/]+)\/(.+\.otd\.json)(?:\?in=([^&]+)(&play)?)?$/.exec(hash)
   if (!match) return null
   try {
     return {
       pack: decodeURIComponent(match[1]),
       path: match[2].split('/').map(decodeURIComponent).join('/'),
       ...(match[3] && { campaign: decodeURIComponent(match[3]) }),
+      ...(match[4] && { play: true as const }),
     }
+  } catch {
+    return null
+  }
+}
+
+/** A new blank map in a campaign, whatever map its system is played on. */
+export const startBlankUrl = (campaign: string): string =>
+  `${appUrl('map')}#/start-blank/${encodeURIComponent(campaign)}`
+
+/** The campaign of `#/start-blank/<campaign>` (see `startBlankUrl`); null for anything else. */
+export function parseStartBlank(hash: string): string | null {
+  const match = /^#\/start-blank\/([^/]+)$/.exec(hash)
+  try {
+    return match && decodeURIComponent(match[1])
   } catch {
     return null
   }

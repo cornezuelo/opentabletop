@@ -30,12 +30,19 @@ Labels underlined with dots have an explanation: click one and the help column o
 
 ## A new campaign
 
-**New campaign** (or **Start your campaign**, the first time) asks for a **name** and a **system** (the one you last chose in any app comes first), and two things ticked, which you can untick:
+**New campaign** (or **Start your campaign**, the first time) goes from choosing the game to playing it. Everything is already set, so **Play** alone is enough; change what you like first:
 
+1. **What are you playing?** The game system (the one you last chose in any app comes first), with what it is.
+2. **Who plays?** (when the system has a sheet for characters). One new character to begin with: give it a name, or leave it as _Character 1_. **Another character** adds one; **Bring from the roster…** takes one of yours of that game that plays nowhere; **×** takes one out. A new one starts with what its sheet gives it, its points already spread: open it in [Characters](../characters/01-getting-started.md) to change it. Several play together: their party is made by itself.
+3. **Where?** A map the system is played on (it's discovered, or drawn already), one of its example maps (a copy of it, for this campaign), **No map** (a trip in Travel) or **A blank map** to draw yourself.
+
+Under them, **Name, date and world** unfolds the rest:
+
+- Its **name** (the system's, unless you write one).
 - **Start the world clock**, on the day you choose (**It starts on**: a day of the system's calendar, its first morning by default). Unticked, it can be started later in **World**.
 - **Bring its factions** (when the system declares some, with how many): their sheets come now, and the land each starts with comes with each map that joins. Unticked, they can be brought later in **Factions**.
 
-It opens on its **Overview**. Then add maps and trips from **Maps** and **Trips** ([below](#maps-and-trips)).
+**Play** makes it and opens the map with the party on it and its trip begun (on a map drawn already where nobody stands, click a cell to place the party). **Create without playing yet** opens its **Overview** instead, which says [what's missing to play](#overview).
 
 ## How campaigns come to be
 
@@ -75,6 +82,7 @@ The campaign's tabs (a choice of them in a window too narrow for them side by si
 What is going on, at a glance; each block's title leads to its tab:
 
 - **Today**: the date, the part of the day, the moons and the weather, with moving time on and **Set the date**, as in **World** (to start the clock if it isn't going, too).
+- **What's missing to play** (with no trip going on): a character, somewhere to play, or both, each with how to have it there and then, and **Play**. With nothing missing it says **Ready to play**; once a trip goes on, it's gone.
 - **Going on**: the trip going on in the campaign, with **Continue ↗**; with none, **New trip in this campaign ↗** and **New map in this campaign ↗**. Under it, how many maps, trips, characters and factions it has.
 - **Coming next**: the events soonest due. **Progress clocks**: each with its segments filled.
 - **Lately**: the last lines of the timeline, and a note of your own.
@@ -117,7 +125,7 @@ A trip with no campaign of its own keeps only its own journal. The Grey Marches'
 
 **Maps** lists the maps of the Map app (its library in this browser) in the campaign, with their size; **Trips**, Travel's trips (a map's trip plays on its map). Each is a card with **Open ↗** (**Continue ↗** for the trip going on, which says so). A campaign doesn't list them itself: each map and trip names its campaign.
 
-- **New map in this campaign ↗** opens Map with a new map already in it, played with its system (and made like the map it's played on, if the system brings one); **New trip in this campaign ↗** opens Travel with a new trip in it, likewise; when a party of the system is in the campaign without a trip ([Characters](#characters)), the new trip offers to bring it, with its members.
+- **New map in this campaign ↗** opens Map with a new map already in it, played with its system (and made like the map it's played on, if the system brings one); **New trip in this campaign ↗** opens Travel with a new trip in it, likewise; the characters in the campaign without a trip ([Characters](#characters)) join the new trip, its party with its members.
 - **Add an existing map…** / **Add an existing trip…** lists the others this browser keeps, each with the campaign it's in now (or _a campaign of its own_); **Bring it ↗** opens it in its app and moves it here, as **Map settings → Campaign** or the trip room's **Campaign** does.
 
 If the map or trip brings a world of its own (a world clock, factions, Oracle rolls), its app asks which one stays: **Keep the campaign's** or **Bring this one's**. The campaign it leaves is deleted if nothing else is in it.

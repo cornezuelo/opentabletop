@@ -50,6 +50,7 @@ import {
   type PlayState,
 } from '@open-tabletop/map'
 import { editor } from '../store/editor.svelte'
+import { view } from '../store/view'
 import { confirmAction, showToast } from '@open-tabletop/ui-kit'
 import {
   keepMapSheet,
@@ -63,6 +64,7 @@ import {
 import { chooseSystem, keepOpenMap, openLibraryMap } from '../io/actions.svelte'
 import { ARROWS } from '../tools/keyboardDraw'
 import { terrainLabel } from '../terrainName'
+import { joinedByCast } from './roster'
 import { getSystem, mapSystemId, oracle } from './systems'
 import { mapWorld, parsePlaceOn, withPieces } from '@open-tabletop/map'
 import { tripStepped, worldBlocked, worldFactsNow } from './world.svelte'
@@ -248,7 +250,9 @@ function newSession(
     getSystem(system),
     editor.map.meta.id,
   )
-  return { ...play, rules: { system, startDay, session: here } }
+  // Nobody in the party yet: the campaign's characters without a trip join it.
+  const joined = here.members?.length ? here : joinedByCast(here, getSystem(system))
+  return { ...play, rules: { system, startDay, session: joined } }
 }
 
 /** Play tool click: place the party, move it (simple) or set the destination (rules). */
@@ -325,6 +329,25 @@ export function startOnBlankMap(): void {
   editor.tool = 'play'
   setMode('rules')
   clickHex((start ?? keyOf({ col: Math.floor(width / 2), row: Math.floor(height / 2) })) as HexKey)
+  lookAtParty()
+}
+
+/**
+ * Starts playing a map just made: where its party stands, or in the middle of one to be
+ * discovered; any other, placing the party starts it.
+ */
+export function startPlaying(): void {
+  editor.tool = 'play'
+  if (partyLocation()) setMode('rules')
+  else if (blankMap() && editor.map.play?.discover?.on) startOnBlankMap()
+  else showToast(t('play.placeFirst'), 'info', 6000)
+  lookAtParty()
+}
+
+/** The view on the party, close enough to see where it stands. */
+function lookAtParty(): void {
+  const hex = partyLocation()
+  if (hex) view.centerOn(parseKey(hex))
 }
 
 /**

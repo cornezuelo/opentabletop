@@ -898,6 +898,36 @@ export function buildProblems(
   return problems
 }
 
+/**
+ * A build that's right for a new character nobody spread by hand: the array's numbers in the
+ * order of its values, then its points one by one among those that take them. Undefined for a
+ * sheet without `build`.
+ */
+export function defaultBuild(sheet: Sheet): Record<string, number> | undefined {
+  const b = sheet.build
+  if (!b) return undefined
+  let arranged: BuildArranged = {}
+  let values: Record<string, number> = {}
+  b.values.forEach((id, i) => {
+    const n = b.array?.[i]
+    if (n !== undefined) ({ arranged, values } = arrangeBuild(sheet, arranged, values, id, n))
+  })
+  const points = b.points ?? 0
+  for (let moved = true; moved && buildSpent(sheet, values, arranged) < points;) {
+    moved = false
+    for (const id of b.values) {
+      const { start, max } = buildRange(sheet, id, arranged)
+      const next = { ...values, [id]: (values[id] ?? start) + 1 }
+      if (max !== undefined && next[id] > max) continue
+      if (buildSpent(sheet, next, arranged) > points) continue
+      values = next
+      moved = true
+    }
+  }
+  for (const id of b.values) values[id] ??= buildRange(sheet, id, arranged).start
+  return values
+}
+
 function looksErrors(
   v: {
     display?: Display

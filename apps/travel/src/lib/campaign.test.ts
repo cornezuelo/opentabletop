@@ -332,8 +332,8 @@ describe('trips in campaigns', () => {
     expect(c.deserializeCampaign(kept.get('grey-marches')!.json).moments).toBeUndefined()
   })
 
-  it('a new trip of a campaign offers the party in it without a trip', async () => {
-    const { campaign: c, dialog, trip, systems } = await openTravel()
+  it('a new trip of a campaign brings the party in it without a trip', async () => {
+    const { campaign: c, trip, systems } = await openTravel()
     const session = await import('@open-tabletop/session')
     const { roster } = await import('@open-tabletop/character-ui')
     const greyMarches = systems.list.find((s) => s.id.startsWith('grey-marches'))!
@@ -365,20 +365,7 @@ describe('trips in campaigns', () => {
       id: 'c1',
     })
 
-    let done = false
-    const creating = Promise.resolve(trip.create(greyMarches.id, 'spring', 'c1')).then(
-      () => (done = true),
-    )
-    const asked: string[] = []
-    for (let i = 0; i < 20 && !done; i++) {
-      await settle()
-      if (dialog.current) {
-        asked.push(dialog.current.message)
-        dialog.current.resolve('ok')
-      }
-    }
-    await creating
-    expect(asked.at(-1)).toMatch(/The Company is in this campaign without a trip/)
+    await trip.create(greyMarches.id, 'spring', 'c1')
     expect(trip.saved.session!.partyRef).toBe('the-company')
     expect(trip.saved.session!.members!.map((m) => m.id)).toEqual(['kael'])
     expect(session.isLinked(roster.roster, 'the-company', trip.place!)).toBe(true)

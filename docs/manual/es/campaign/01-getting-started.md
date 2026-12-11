@@ -30,12 +30,19 @@ Las etiquetas subrayadas con puntos tienen una explicación: pulsa una y la colu
 
 ## Una campaña nueva
 
-**Nueva campaña** (o **Empieza tu campaña**, la primera vez) pide un **nombre** y un **sistema** (el último que elegiste en cualquier aplicación sale primero), y dos cosas marcadas, que puedes desmarcar:
+**Nueva campaña** (o **Empieza tu campaña**, la primera vez) lleva desde elegir el juego hasta jugarlo. Todo viene ya puesto, así que basta con **Jugar**; cambia antes lo que quieras:
 
+1. **¿A qué juegas?** El sistema de juego (el último que elegiste en cualquier aplicación sale primero), con lo que es.
+2. **¿Quién juega?** (cuando el sistema tiene hoja de personajes). De entrada, un personaje nuevo: ponle nombre o déjalo como _Personaje 1_. **Otro personaje** añade uno; **Traer del plantel…** lleva uno tuyo de ese juego que no juegue en ninguna parte; **×** lo quita. Uno nuevo empieza con lo que le da su hoja, con sus puntos ya repartidos: ábrelo en [Personajes](../characters/01-getting-started.md) para cambiarlo. Varios juegan juntos: su grupo se crea automáticamente.
+3. **¿Dónde?** Un mapa en el que se juega el sistema (se descubre, o ya está dibujado), uno de sus mapas de ejemplo (una copia, para esta campaña), **Sin mapa** (un viaje en Viajes) o **Un mapa en blanco** para dibujarlo tú.
+
+Debajo, **Nombre, fecha y mundo** despliega lo demás:
+
+- Su **nombre** (el del sistema, si no escribes otro).
 - **Poner en marcha el reloj del mundo**, el día que elijas (**Empieza el**: un día del calendario del sistema, su primera mañana por defecto). Sin marcar, se puede poner en marcha después en **Mundo**.
 - **Traer sus facciones** (cuando el sistema declara alguna, con cuántas): sus hojas llegan ahora, y la tierra con que empieza cada una llega con cada mapa que entre. Sin marcar, se pueden traer después en **Facciones**.
 
-Se abre en su **Resumen**. Después, añade mapas y viajes desde **Mapas** y **Viajes** ([más abajo](#mapas-y-viajes)).
+**Jugar** la crea y abre el mapa con el grupo puesto y su viaje empezado (en un mapa ya dibujado donde no hay nadie, pulsa una casilla para colocar al grupo). **Crear sin jugar aún** abre en cambio su **Resumen**, que dice [qué falta para jugar](#resumen).
 
 ## Cómo nacen las campañas
 
@@ -75,6 +82,7 @@ Las pestañas de la campaña (un desplegable con ellas en una ventana demasiado 
 Lo que está pasando, de un vistazo; el título de cada bloque lleva a su pestaña:
 
 - **Hoy**: la fecha, la parte del día, las lunas y el clima, con avanzar el tiempo y **Fijar la fecha**, como en **Mundo** (y ponerlo en marcha, si no lo está).
+- **Para jugar falta** (sin ningún viaje en curso): un personaje, dónde jugar o las dos cosas, cada una con cómo tenerla allí mismo, y **Jugar**. Cuando no falta nada dice **Listo para jugar**; con un viaje en curso, desaparece.
 - **En curso**: el viaje en curso en la campaña, con **Seguir ↗**; si no hay ninguno, **Nuevo viaje en esta campaña ↗** y **Nuevo mapa en esta campaña ↗**. Debajo, cuántos mapas, viajes, personajes y facciones tiene.
 - **Lo próximo**: los eventos que llegan antes. **Relojes de progreso**: cada uno con sus segmentos llenos.
 - **Últimamente**: las últimas líneas de la cronología, y una nota tuya.
@@ -117,7 +125,7 @@ Un viaje sin campaña propia solo guarda su propio diario. Los mapas de ejemplo 
 
 **Mapas** lista los mapas de la aplicación Mapa (su biblioteca en este navegador) que están en la campaña, con su tamaño; **Viajes**, los viajes de la aplicación Viajes (el viaje de un mapa se juega en su mapa). Cada uno es una tarjeta con **Abrir ↗** (**Seguir ↗** para el viaje en curso, que lo dice). Una campaña no los apunta ella misma: cada mapa y viaje nombra su campaña.
 
-- **Nuevo mapa en esta campaña ↗** abre Mapa con un mapa nuevo ya en ella, jugado con su sistema (y hecho como el mapa en el que se juega, si el sistema trae uno); **Nuevo viaje en esta campaña ↗** abre Viajes con un viaje nuevo en ella, igual; cuando hay en la campaña un grupo del sistema sin viaje ([Personajes](#personajes)), el viaje nuevo ofrece traerlo, con sus miembros.
+- **Nuevo mapa en esta campaña ↗** abre Mapa con un mapa nuevo ya en ella, jugado con su sistema (y hecho como el mapa en el que se juega, si el sistema trae uno); **Nuevo viaje en esta campaña ↗** abre Viajes con un viaje nuevo en ella, igual; los personajes que hay en la campaña sin viaje ([Personajes](#personajes)) entran en el viaje nuevo, el grupo con sus miembros.
 - **Añadir un mapa existente…** / **Añadir un viaje existente…** lista los demás que guarda este navegador, cada uno con la campaña en la que está ahora (o _una campaña propia_); **Traerlo ↗** lo abre en su aplicación y lo mueve aquí, como hacen **Ajustes del mapa → Campaña** o la **Campaña** de la sala del viaje.
 
 Si el mapa o el viaje trae un mundo propio (un reloj del mundo, facciones, tiradas del Oráculo), su aplicación pregunta cuál se queda: **Mantener el de la campaña** o **Traer el propio**. La campaña que deja se borra si no queda nada más en ella.

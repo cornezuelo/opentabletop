@@ -1,6 +1,8 @@
 import type { CharacterState } from '@open-tabletop/character-engine'
 import { roster } from '@open-tabletop/character-ui'
+import { showToast } from '@open-tabletop/ui-kit'
 import {
+  bringCast,
   partyOf,
   playingAt,
   pullFromRoster,
@@ -10,6 +12,8 @@ import {
   settleSession,
   type Roster,
   type RosterPlace,
+  type SessionState,
+  type TravelSystem,
 } from '@open-tabletop/session'
 import { t } from '../i18n/index.svelte'
 import type { HexMap, MapToken } from '@open-tabletop/map'
@@ -48,6 +52,18 @@ function settleParty(r: Roster, map: HexMap, at: string): Roster {
   return session
     ? settleSession(r, session, mapPlace(map), at)
     : settlePlace(r, map.play?.rules?.members ?? [], mapPlace(map), at)
+}
+
+/** A trip just started here, with the characters its campaign has without a trip, if any. */
+export function joinedByCast(session: SessionState, system: TravelSystem): SessionState {
+  const here = mapPlace()
+  const rules = partyOf(system)
+  const brought = bringCast(roster.roster, session, editor.campaign.id, here, rules, now())
+  if (brought.session === session) return session
+  roster.set(brought.roster)
+  const names = brought.session.members?.map((m) => m.name || m.id).join(', ')
+  if (names) showToast(t('play.castJoins', { names }), 'info', 6000)
+  return brought.session
 }
 
 /** A token's sheet as the roster character it is (the roster's id and name). */

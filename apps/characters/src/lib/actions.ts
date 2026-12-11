@@ -1,67 +1,25 @@
 import {
-  characterId,
   deleteFromRoster,
   duplicateInRoster,
   keepInRoster,
-  keepPartyInRoster,
-  newMember,
   newParty,
   setMembers,
   splitParty,
   type PartySplit,
   partyOf,
-  putInCampaign,
   rosterEntry,
   rosterFromOtd,
   rosterToOtd,
   type RosterEntry,
-  type RosterPlace,
   type TravelSystem,
 } from '@open-tabletop/session'
 import { roster } from '@open-tabletop/character-ui'
 import { validateBundle } from '@open-tabletop/schema'
 import { carriedImages, keepCarriedImages, withCarriedImages } from '@open-tabletop/storage'
 
-const now = () => new Date().toISOString()
+export { createCharacter } from '@open-tabletop/character-ui'
 
-/**
- * A new character of a system's characters' sheet, in the roster (or, with `party`, a new
- * party of its party sheet, without members); its id.
- */
-export function createCharacter(
-  system: TravelSystem,
-  name: string,
-  party = false,
-  /** The points spread among its values as it's made (the sheet's `build`). */
-  values?: Record<string, number>,
-  /** What it chose among the catalogues as it's made (the sheet's `items.choose`), by choice. */
-  chosen?: Record<string, string[]>,
-  /** The campaign it goes into, without a trip yet (absent: none). */
-  place?: RosterPlace,
-): string {
-  const id = characterId(
-    name,
-    roster.roster.characters.map((e) => e.character.id),
-  )
-  if (party && system.partySheet) {
-    const made = newParty(partyOf(system), { id, ...(name && { name }) })
-    const kept = keepPartyInRoster(roster.roster, made, name || id, [], now())
-    roster.set(place ? putInCampaign(kept.roster, kept.id, place, now()) : kept.roster)
-    return kept.id
-  }
-  const character = newMember(
-    partyOf(system),
-    {
-      id,
-      ...(name && { name }),
-      ...(values && { values }),
-    },
-    chosen,
-  )
-  const kept = keepInRoster(roster.roster, character, now())
-  roster.set(place ? putInCampaign(kept.roster, kept.id, place, now()) : kept.roster)
-  return id
-}
+const now = () => new Date().toISOString()
 
 /** A party's members, set while it plays nowhere (each leaves the party it was in). */
 export function setPartyMembers(id: string, members: string[]): void {

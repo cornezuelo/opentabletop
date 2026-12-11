@@ -6,6 +6,7 @@
   import { onLibraryChange } from '@open-tabletop/storage'
   import { campaignPlaces, type CampaignPlace } from '@open-tabletop/travel-ui'
   import { inCampaignUrl, InfoTip } from '@open-tabletop/ui-kit'
+  import ReadyToPlay from './ReadyToPlay.svelte'
   import { open } from '../lib/campaign.svelte'
   import { getLocale, t } from '../lib/i18n'
   import { go, type Tab } from '../lib/nav.svelte'
@@ -22,6 +23,8 @@
   const world = $derived(campaign.world)
 
   let places = $state<CampaignPlace[]>([])
+  /** The campaign whose maps and trips those are, once read. */
+  let placesOf = $state('')
   let version = $state(0)
   $effect(() => onLibraryChange(() => version++))
   $effect(() => {
@@ -29,14 +32,20 @@
     void campaign.playing
     const id = campaign.id
     void campaignPlaces(id).then((list) => {
-      if (campaign.id === id) places = list
+      if (campaign.id !== id) return
+      places = list
+      placesOf = id
     })
   })
   const maps = $derived(places.filter((p) => p.app === 'map').length)
   const trips = $derived(places.filter((p) => p.app === 'travel').length)
   const cast = $derived(
     roster.roster.characters.filter(
-      (e) => e.playing && places.some((p) => p.app === e.playing!.app && p.id === e.playing!.id),
+      (e) =>
+        e.playing &&
+        !e.members &&
+        ((e.playing.app === 'campaign' && e.playing.id === campaign.id) ||
+          places.some((p) => p.app === e.playing!.app && p.id === e.playing!.id)),
     ).length,
   )
   const factions = $derived(campaign.factions?.factions.length ?? 0)
@@ -51,6 +60,9 @@
 {/snippet}
 
 <div class="blocks">
+  {#if !campaign.playing && placesOf === campaign.id}
+    <ReadyToPlay {campaign} {system} {places} {cast} />
+  {/if}
   <section class="today">
     {@render title('world', 'today')}
     <WorldClock

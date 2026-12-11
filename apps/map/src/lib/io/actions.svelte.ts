@@ -30,6 +30,7 @@ import type { PackMap } from '@open-tabletop/pack-ui'
 import { editor, isCampaignChange } from '../store/editor.svelte'
 import { askNewMap } from './newMapDialog.svelte'
 import { makeSubMap } from './submaps'
+import { startPlaying } from '../play/play'
 import { getSystem } from '../play/systems'
 import { ask, confirmAction, freeCampaignName, playing, showToast } from '@open-tabletop/ui-kit'
 import {
@@ -315,14 +316,19 @@ const TOWN_STYLE = 'core/village'
  * one, or one of the library (`map`), moved to it as Map settings → Campaign does (asking
  * what stays). False if the move was cancelled, `missing` if the map isn't kept here.
  */
-export async function openInCampaign(campaign: string, map?: string): Promise<boolean | 'missing'> {
+export async function openInCampaign(
+  campaign: string,
+  map?: string,
+  /** Blank even if its system is played on a map of its own. */
+  blank = false,
+): Promise<boolean | 'missing'> {
   if (map) {
     if (!(await openLibraryMap(map))) return 'missing'
   } else {
     const kept = (await keptCampaign(campaign))?.system
     const system = kept ? getSystem(kept) : undefined
     // A system played on a map of its own: its new maps start there.
-    const [source] = system ? startMapsOf(system) : []
+    const [source] = system && !blank ? startMapsOf(system) : []
     if (source) return startInCampaign(source, campaign)
     await switchTo({ map: startMap('', {}, system) })
   }
@@ -331,7 +337,11 @@ export async function openInCampaign(campaign: string, map?: string): Promise<bo
 
 /** A new map from one a system is played on, in a campaign kept here, to play. */
 async function startInCampaign(source: PackMap, campaign: string): Promise<boolean> {
-  await switchTo({ map: mapFrom(source) })
+  const map = mapFrom(source)
+  const system = source.system.id === DEFAULT_SYSTEM ? undefined : source.system.id
+  const own = createCampaign(map.meta.campaign, map.meta.name)
+  // Of its system from the start, so joining says nothing of changing it.
+  await switchTo({ map, campaign: { ...own, ...(system && { system }) } })
   const moved = await moveToCampaign(campaign)
   editor.switchMode('play')
   return moved
@@ -339,14 +349,21 @@ async function startInCampaign(source: PackMap, campaign: string): Promise<boole
 
 /**
  * A map a system is played on, started from another app (Travel's **Play on a map**,
- * `#/start/<pack>/<path>`): in `campaign` if it's kept here, else in one of its own. False if
- * no such map is loaded.
+ * `#/start/<pack>/<path>`): in `campaign` if it's kept here, else in one of its own. With
+ * `play`, its trip starts at once. One of a system's example maps may be named too: a copy
+ * of it, its own trip not begun. False if no such map is loaded.
  */
-export async function startOnMap(pack: string, path: string, campaign?: string): Promise<boolean> {
-  const source = startMaps().find((m) => m.pack === pack && m.path === path)
+export async function startOnMap(
+  pack: string,
+  path: string,
+  campaign?: string,
+  play = false,
+): Promise<boolean> {
+  const source = [...startMaps(), ...exampleMaps()].find((m) => m.pack === pack && m.path === path)
   if (!source) return false
   if (campaign && (await keptCampaign(campaign))) await startInCampaign(source, campaign)
   else await startFrom(source)
+  if (play) startPlaying()
   return true
 }
 

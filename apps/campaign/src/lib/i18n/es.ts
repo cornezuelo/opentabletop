@@ -29,13 +29,9 @@ export const es: Messages<typeof en> = {
   new: {
     title: 'Nueva campaña',
     name: 'Nombre',
-    namePlaceholder: 'El largo invierno',
-    system: vocabulary.es.terms.system,
-    systemHelp:
-      'El sistema de juego con el que se juegan sus mapas y viajes: su calendario nombra los días, y sus relojes de progreso, su clima y sus facciones son los de la campaña. Un mapa o viaje que se une a la campaña juega con él.',
     firstTitle: 'Empieza tu campaña',
     firstIntro:
-      'Una campaña es el mundo que comparten tus mapas y viajes: su fecha y su calendario, los eventos y relojes de progreso por venir, lo que ha pasado, sus facciones y los mazos del Oráculo. Dale un nombre y el sistema de juego con el que se juega; los mapas, viajes y personajes llegan después.',
+      'Una campaña es el mundo que comparten tus mapas y viajes: su fecha y su calendario, los eventos y relojes de progreso por venir, lo que ha pasado, sus facciones y los mazos del Oráculo. Elige a qué juegas y pulsa **Jugar**: lo demás ya está puesto, y puedes cambiarlo.',
     clock: 'Poner en marcha el reloj del mundo',
     clockHelp:
       'La fecha de la campaña, compartida por sus mapas y viajes: avanza según viajan, o a mano. Sin marcar, se puede poner en marcha después en **Mundo**.\n• El día en que empieza es un día del calendario del sistema',
@@ -44,7 +40,6 @@ export const es: Messages<typeof en> = {
     factionsHelp:
       'Los poderes que declara el sistema (`kind: factions`): sus hojas llegan ahora, y la tierra con que empieza cada una llega con cada mapa que entre en la campaña. Sin marcar, se pueden traer después en **Facciones**.',
     without: '¿Solo tirar dados o llevar personajes? Abre',
-    create: 'Crear',
   },
   campaign: {
     name: 'Nombre',
@@ -159,6 +154,47 @@ export const es: Messages<typeof en> = {
     onToken: 'un token en «{place}»',
     noTrip: 'sin viaje',
     roster: 'Abrir el plantel ↗',
+  },
+  start: {
+    game: '¿A qué juegas?',
+    who: '¿Quién juega?',
+    whoHelp:
+      'Los personajes que juegan, creados aquí o traídos del plantel (los de este juego que no juegan en ninguna parte). Uno nuevo empieza con lo que le da su hoja, con sus puntos ya repartidos: ábrelo en Personajes para cambiarlo.',
+    unnamedPlayer: 'Personaje {n}',
+    newPlayer: 'Personaje nuevo',
+    fromRoster: 'Del plantel',
+    fromRosterChoose: 'Traer del plantel…',
+    removePlayer: 'Quitar',
+    another: 'Otro personaje',
+    aPlayer: 'Añadir un personaje',
+    nobody: 'Sin personajes puedes mirar el mapa, pero nadie combate.',
+    together: 'Juegan juntos: su grupo se crea automáticamente.',
+    noPlayers: 'sin personajes',
+    whereTitle: '¿Dónde?',
+    where: {
+      none: 'Sin mapa',
+      blank: 'Un mapa en blanco',
+      example: 'Un mapa de ejemplo',
+      choose: 'Elegir…',
+    },
+    whereHelp: {
+      start: 'Un mapa en el que se juega este juego',
+      none: 'En Viajes, casilla a casilla',
+      blank: 'Para dibujarlo tú',
+    },
+    more: 'Nombre, fecha y mundo: {name}',
+    later: 'Crear sin jugar aún',
+    play: 'Jugar',
+  },
+  ready: {
+    missing: 'Para jugar falta',
+    ready: 'Listo para jugar',
+    noCast: 'Un personaje',
+    cast: 'Personajes: {count}',
+    make: 'Crear uno',
+    noPlace: 'Dónde jugar',
+    map: 'Mapa: {name}',
+    trip: 'Viaje: {name}',
   },
   overview: {
     today: 'Hoy',
