@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { packFileReader, packMaps } from '@open-tabletop/pack-ui'
   import { packTexts } from '@open-tabletop/oracle-ui'
   import { contextSuggestions, systemName, systemUses } from '@open-tabletop/session'
   import { TripRoom } from '@open-tabletop/travel-ui'
@@ -17,6 +18,8 @@
   const tags = $derived(contextSuggestions(library.registry).tags ?? [])
   /** Where its names are used, for the trip panel's help. */
   const uses = $derived(system ? systemUses(library.registry, system) : [])
+  /** The maps it's played on: a trip may start on one, in Map. */
+  const startMaps = $derived(system ? packMaps([system], 'startMaps', packFileReader(library)) : [])
 </script>
 
 {#if system}
@@ -37,6 +40,7 @@
         nameOf={texts.nameOf}
         rowsOf={texts.rowsOf}
         {uses}
+        {startMaps}
         onsystem={(other) => go({ name: 'system', id: other })}
       />
     </div>

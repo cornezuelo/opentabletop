@@ -884,6 +884,7 @@ weather: [weather.sky] # the weather models its bindings may use
 land: [land.default] # its land models: discovery's and Generate's
 packs: [core] # packs whose tables it brings
 maps: [maps/grey-marches.otd.json] # example maps, files of this pack
+startMaps: [maps/unmapped-march.otd.json] # the maps new ones start from, files of this pack
 style: core/parchment # the map style its new blank maps start in
 ```
 
@@ -892,6 +893,7 @@ style: core/parchment # the map style its new blank maps start in
 - **Its id:** a system with `id: default` is chosen by its pack's id (`grey-marches`), any other by pack and id (`grey-marches/winter`). A pack may declare several, e.g. the same land in summer and in winter with other travel rules.
 - `name` and `description` are what players read (the name is the pack's when missing); translate them in `locales/<language>/` keyed `system/<id>`, like the other kinds.
 - `maps` lists **example maps** to play the system on: map files (`.otd.json`, what Map's **Save** writes) kept in this pack, by their path in it (usually a `maps/` folder). Map offers them under **Maps → Example maps**, and the system's **Overview** in the Packs app adds and removes them. Example maps whose files name the same campaign (`campaign` in the file) open in one campaign, sharing its world clock and factions: the Grey Marches' two maps. Map files in a pack aren't definitions: nothing else reads them.
+- `startMaps` lists the **maps it's played on**, files of this pack likewise: each new map is a copy of one (what's drawn, its grid, scale, palette, style and how it's discovered), with ids and a campaign of its own, no map above it and no trip. Map lists them in **New map → Start from**; the first is offered as the system is chosen on an empty map, in Travel (**Play on a map**) and in Campaign's **New map in this campaign**. A file may be in both lists.
 - **Older packs** that have travel rules but no `kind: system` keep working: they're a system named after the pack, with its travel rules, bindings and calendar, and every pack's weather and land models. Once a pack declares a system, only what it declares counts.
 - A system travels as a whole: the Packs app's **Overview → Export as .zip** writes its pack with every pack it needs (the ones in `packs`, those its parts come from and their dependencies), and **Import a system (.zip)…** reads it back ([Taking it elsewhere](../packs/04-overview.md#taking-it-elsewhere)).
 

@@ -791,7 +791,7 @@ describe('the bundled packs fight in turns', () => {
 
   it('the Grey Marches: Stand and fight, turns by what each one rolls, foes whose nerve breaks, over when none is left', () => {
     // (The example maps aren't loaded here.)
-    expect(problems.filter((p) => !p.at?.includes('.maps.'))).toEqual([])
+    expect(problems.filter((p) => !/\.(maps|startMaps)\./.test(p.at ?? ''))).toEqual([])
     expect(marches.encounter?.order).toEqual({
       by: 'participant',
       value: { party: '{{1d6 + acting.values.stealth}}', foes: '{{1d6 + acting.values.harm}}' },

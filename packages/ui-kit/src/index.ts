@@ -32,6 +32,8 @@ export {
   campaignUrl,
   newCampaignUrl,
   inCampaignUrl,
+  startMapUrl,
+  parseStartMap,
   newSceneUrl,
   parseNewScene,
   logoUrl,

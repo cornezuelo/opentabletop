@@ -885,6 +885,7 @@ weather: [weather.sky] # los modelos de clima que pueden usar sus bindings
 land: [land.default] # sus modelos de tierra: los del descubrimiento y Generar
 packs: [core] # packs cuyas tablas trae
 maps: [maps/grey-marches.otd.json] # mapas de ejemplo, ficheros de este pack
+startMaps: [maps/unmapped-march.otd.json] # de los que parten los mapas nuevos, ficheros de este pack
 style: core/parchment # el estilo con el que empiezan sus mapas en blanco
 ```
 
@@ -893,6 +894,7 @@ style: core/parchment # el estilo con el que empiezan sus mapas en blanco
 - **Su id:** un sistema con `id: default` se elige por el id de su pack (`grey-marches`), cualquier otro por pack e id (`grey-marches/winter`). Un pack puede declarar varios, p. ej. la misma tierra en verano y en invierno con otras reglas de viaje.
 - `name` y `description` son lo que leen los jugadores (si falta el nombre, es el del pack); se traducen en `locales/<idioma>/` con la clave `system/<id>`, como los demás tipos.
 - `maps` lista **mapas de ejemplo** en los que jugar el sistema: ficheros de mapa (`.otd.json`, lo que escribe **Guardar** en Mapa) guardados en este pack, por su ruta en él (normalmente una carpeta `maps/`). Mapa los ofrece en **Mapas → Mapas de ejemplo**, y el **Resumen** del sistema en la aplicación Packs los añade y los quita. Los mapas de ejemplo cuyos ficheros nombran la misma campaña (`campaign` en el fichero) se abren en una sola campaña y comparten su reloj del mundo y sus facciones: los dos mapas de las Marcas Grises. Los ficheros de mapa de un pack no son definiciones: nada más los lee.
+- `startMaps` lista los **mapas en los que se juega**, también ficheros de este pack: cada mapa nuevo es una copia de uno (lo dibujado, su cuadrícula, su escala, su paleta, su estilo y cómo se descubre), con ids y campaña propios, sin mapa por encima y sin viaje. Mapa los lista en **Nuevo mapa → Empezar desde**; el primero se ofrece al elegir el sistema en un mapa vacío, en Viajes (**Jugar en un mapa**) y en **Nuevo mapa en esta campaña** de Campaña. Un fichero puede estar en las dos listas.
 - **Los packs antiguos** que tienen reglas de viaje pero no `kind: system` siguen funcionando: son un sistema con el nombre del pack, con sus reglas de viaje, bindings y calendario, y los modelos de clima y de tierra de todos los packs. En cuanto un pack declara un sistema, solo cuenta lo que declara.
 - Un sistema viaja entero: el **Resumen → Exportar como .zip** de la aplicación Packs escribe su pack con todos los packs que necesita (los de `packs`, de los que vienen sus partes y sus dependencias), e **Importar un sistema (.zip)…** lo vuelve a leer ([Llevarlo a otra parte](../packs/04-overview.md#llevarlo-a-otra-parte)).
 

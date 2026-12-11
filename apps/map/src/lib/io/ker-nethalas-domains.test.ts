@@ -65,7 +65,6 @@ describe.skipIf(!here)('Ker Nethalas’ Domains', () => {
       const { loadLinks, waysAt } = await import('./submaps')
       const play = await import('../play/play')
       const { activeSystem } = await import('../play/systems')
-      const { createMap } = await import('@open-tabletop/map')
       const { newMember, partyOf } = await import('@open-tabletop/session')
 
       // The app keeps the map and its campaign as they change (no page here to hide).
@@ -73,18 +72,12 @@ describe.skipIf(!here)('Ker Nethalas’ Domains', () => {
       vi.stubGlobal('document', { ...page, visibilityState: 'visible' })
       vi.stubGlobal('window', page)
       const stop = await actions.startPersistence()
-      const map = createMap('The first Domain')
-      map.grid = { ...map.grid, kind: 'square', width: 80, height: 80 }
-      map.terrains = [{ id: 'stone-floor', name: 'Floor', color: '#999999', floor: true }]
-      editor.load(map)
-      editor.campaign = { ...editor.campaign, system: 'ker-nethalas' }
-      editor.notify({ kind: 'campaign' })
-      await actions.keepOpenMap()
-      editor.mode = 'play'
+      // The map the system is played on: nothing to set by hand.
+      expect(await actions.startOnMap('ker-nethalas', 'maps/domain.otd.json')).toBe(true)
+      expect(activeSystem().id).toBe('ker-nethalas')
       editor.tool = 'play'
-      play.updatePlay((p) => ({ ...p, discover: { on: true, reveal: 'pieces' } }))
-      play.setMode('rules')
-      play.clickHex('40,40' as HexKey)
+      play.startOnBlankMap()
+      expect(editor.map.pieces?.length).toBe(1)
       const pc = newMember(partyOf(activeSystem()), {
         id: 'erthos',
         name: 'Erthos',

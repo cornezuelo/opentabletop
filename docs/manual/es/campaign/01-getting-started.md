@@ -117,7 +117,7 @@ Un viaje sin campaña propia solo guarda su propio diario. Los mapas de ejemplo 
 
 **Mapas** lista los mapas de la aplicación Mapa (su biblioteca en este navegador) que están en la campaña, con su tamaño; **Viajes**, los viajes de la aplicación Viajes (el viaje de un mapa se juega en su mapa). Cada uno es una tarjeta con **Abrir ↗** (**Seguir ↗** para el viaje en curso, que lo dice). Una campaña no los apunta ella misma: cada mapa y viaje nombra su campaña.
 
-- **Nuevo mapa en esta campaña ↗** abre Mapa con un mapa nuevo ya en ella, jugado con su sistema; **Nuevo viaje en esta campaña ↗** abre Viajes con un viaje nuevo en ella, igual; cuando hay en la campaña un grupo del sistema sin viaje ([Personajes](#personajes)), el viaje nuevo ofrece traerlo, con sus miembros.
+- **Nuevo mapa en esta campaña ↗** abre Mapa con un mapa nuevo ya en ella, jugado con su sistema (y hecho como el mapa en el que se juega, si el sistema trae uno); **Nuevo viaje en esta campaña ↗** abre Viajes con un viaje nuevo en ella, igual; cuando hay en la campaña un grupo del sistema sin viaje ([Personajes](#personajes)), el viaje nuevo ofrece traerlo, con sus miembros.
 - **Añadir un mapa existente…** / **Añadir un viaje existente…** lista los demás que guarda este navegador, cada uno con la campaña en la que está ahora (o _una campaña propia_); **Traerlo ↗** lo abre en su aplicación y lo mueve aquí, como hacen **Ajustes del mapa → Campaña** o la **Campaña** de la sala del viaje.
 
 Si el mapa o el viaje trae un mundo propio (un reloj del mundo, facciones, tiradas del Oráculo), su aplicación pregunta cuál se queda: **Mantener el de la campaña** o **Traer el propio**. La campaña que deja se borra si no queda nada más en ella.

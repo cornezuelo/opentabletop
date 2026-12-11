@@ -266,6 +266,7 @@ id: default
         content: `
 kind: system
 maps: [maps/coast.otd.json, maps/gone.otd.json, notes.yaml, maps/vale.otd.json]
+startMaps: [maps/vale.otd.json, maps/lost.otd.json]
 `,
       },
       // Bundles aren't definitions: the loader lists them and never parses them.
@@ -279,9 +280,12 @@ maps: [maps/coast.otd.json, maps/gone.otd.json, notes.yaml, maps/vale.otd.json]
       'maps/coast.otd.json',
       'maps/vale.otd.json',
     ])
+    // The maps it's played on, to start new ones from, are bundles of its pack too.
+    expect(systems.find((s) => s.id === 'p')?.startMaps).toEqual(['maps/vale.otd.json'])
     expect(problems.map((p) => `${p.at}: ${p.message}`)).toEqual([
       '@system/default.maps.1: No map "maps/gone.otd.json" in this pack',
       '@system/default.maps.2: Expected the path of an OTD bundle in this pack (…/name.otd.json)',
+      '@system/default.startMaps.1: No map "maps/lost.otd.json" in this pack',
     ])
   })
 

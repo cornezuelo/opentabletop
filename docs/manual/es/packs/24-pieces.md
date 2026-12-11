@@ -44,6 +44,8 @@ El grupo lo toma como cualquier camino a un submapa, con **Entrar ↗** en esa c
 
 ## Jugarlo
 
+A un sistema que se coloca pieza a pieza le conviene traer un mapa en blanco con **Por las salidas** puesto ([Mapas en los que se juega](04-overview.md#mapas-en-los-que-se-juega)), para que nadie tenga que prepararlo a mano.
+
 En Mapa, en un mapa cuyo sistema tiene piezas: **Jugar**, marca **Descubrir el mapa al viajar** y elige **Por las salidas, pieza a pieza**. Se elige por mapa, así que un sistema puede descubrir su tierra casilla a casilla y colocar sus mazmorras por piezas. **Empezar a jugar** coloca al grupo en un mapa en blanco, con la primera pieza bajo sus pies. Una flecha marca cada salida que nadie ha cruzado: haz clic más allá, o camina con las flechas, y se coloca lo que haya.
 
 Los _Deep Barrows_ de las Marcas Grises lo enseñan todo, en un mapa bajo las Barrow-halls, con _Una escalera más abajo_ hacia _Los túmulos más hondos_; las _Salas y pasillos_ de Core son lo más pequeño que funciona, en cuadrados y en hexágonos, con su _Escalera abajo_ a un nivel inferior. Para la sintaxis, mira [Tipos](../technical/07-kinds.md#piezas).

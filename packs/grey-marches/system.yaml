@@ -103,3 +103,8 @@ maps:
   - maps/deep-barrows.otd.json
   - maps/old-mine.otd.json
   - maps/ashford.otd.json
+# The maps a new game starts on (Map: New map → Start from): a land nobody has drawn, found hex
+# by hex, and barrows of their own, laid piece by piece (the example, without its map above).
+startMaps:
+  - maps/unmapped-march.otd.json
+  - maps/deep-barrows.otd.json

@@ -37,6 +37,10 @@ Su **Nombre** y su **Descripción**, como los muestran todas las aplicaciones (e
 
 El suyo siempre, y las dependencias que marques, cuyas tablas vienen con él: un mapa que se juega con él las muestra en su panel del Oráculo. Para traer otro pack, añádelo a las dependencias en `pack.yaml`.
 
+## Mapas en los que se juega
+
+Mapas preparados para jugar el sistema (`startMaps:`), de los que parten los mapas nuevos: la cuadrícula y la escala de un nivel sin nada dibujado, que se descubre al avanzar; la fortaleza en la que siempre empieza el juego… Haz uno en Mapa (sus casillas, su escala, su paleta, su estilo y, en **Jugar**, cómo se descubre), guárdalo con **Guardar** y añade aquí su fichero. Cada mapa nuevo es una copia, en una campaña propia y sin viaje empezado; el primero de la lista es el que se ofrece automáticamente, al elegir el sistema en un mapa vacío, en Viajes y en Campaña. Un mapa puede estar aquí y entre los de ejemplo.
+
 ## Mapas de ejemplo
 
 Mapas en los que jugar el sistema, guardados en su pack (`maps:`):

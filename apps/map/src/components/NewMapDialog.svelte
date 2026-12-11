@@ -2,8 +2,11 @@
   import { MAP_TEMPLATES, type MapStart, type MapTemplate } from '@open-tabletop/map'
   import { formatCoord, parseKey } from '@open-tabletop/hex'
   import { InfoTip } from '@open-tabletop/ui-kit'
-  import { t } from '../lib/i18n/index.svelte'
+  import { untrack } from 'svelte'
+  import { getLocale, t } from '../lib/i18n/index.svelte'
+  import { exampleSystemName, startMaps } from '../lib/io/examples'
   import { newMapDialog, type NewMapAsked } from '../lib/io/newMapDialog.svelte'
+  import { mapSystemId } from '../lib/play/systems'
   import { editor } from '../lib/store/editor.svelte'
 
   /**
@@ -25,9 +28,20 @@
   const first: MapTemplate = asked.subMap ? 'dungeon' : 'blank'
   let name = $state(asked.name ?? '')
   let template = $state<MapTemplate>(first)
+  /**
+   * The maps the systems are played on (docs: `startMaps`), and the one chosen, by place in
+   * the list. Under the open map, only those of its own campaign's system.
+   */
+  const prepared = untrack(() =>
+    startMaps().filter((m) => !asked.subMap || m.system.id === mapSystemId()),
+  )
+  let chosen = $state(-1)
+  const from = $derived(prepared[chosen])
   let cells = $state(CELLS[first])
   let km = $state(first !== 'blank' ? SITE_KM : '')
   let under = $state(!!asked.subMap || (!!asked.under && !!asked.place))
+  /** A map of another system's isn't put under this one: they'd share a campaign. */
+  const mayHang = $derived(!from || from.system.id === mapSystemId())
   let dialog: HTMLDialogElement
 
   const cell = $derived(
@@ -40,7 +54,10 @@
     dialog.showModal()
   })
 
-  function choose(next: MapTemplate) {
+  function choose(value: string) {
+    chosen = value.startsWith('map:') ? Number(value.slice(4)) : -1
+    if (chosen >= 0) return
+    const next = value as MapTemplate
     template = next
     cells = CELLS[next]
     km = next !== 'blank' || cells === 'square' ? SITE_KM : ''
@@ -51,7 +68,8 @@
     newMapDialog.answer({
       name: name.trim(),
       start: { template, cells, ...(km.trim() && cellKm > 0 && { cellKm }) },
-      ...(under && asked.place && { under: asked.place }),
+      ...(from && { from }),
+      ...(under && mayHang && asked.place && { under: asked.place }),
     })
   }
 </script>
@@ -67,30 +85,40 @@
     <label class="field">
       <span>{t('newMap.name')}</span>
       <!-- svelte-ignore a11y_autofocus -->
-      <input type="text" autofocus bind:value={name} />
+      <input type="text" autofocus bind:value={name} placeholder={from?.name} />
     </label>
     <label class="field">
       <span>{t('newMap.template')}<InfoTip markdown={t('newMap.templateHelp')} /></span>
-      <select value={template} onchange={(e) => choose(e.currentTarget.value as MapTemplate)}>
+      <select
+        value={from ? `map:${chosen}` : template}
+        onchange={(e) => choose(e.currentTarget.value)}
+      >
         {#each MAP_TEMPLATES as id (id)}
           <option value={id}>{t(`newMap.templates.${id}`)}</option>
         {/each}
+        {#if prepared.length}
+          <optgroup label={t('newMap.prepared')}>
+            {#each prepared as map, i (`${map.pack}/${map.path}`)}
+              <option value={`map:${i}`}>{map.name} · {exampleSystemName(map, getLocale())}</option>
+            {/each}
+          </optgroup>
+        {/if}
       </select>
     </label>
-    <div class="row">
-      <label class="field">
-        <span>{t('map.cells')}<InfoTip text={t('map.cellsHelp')} /></span>
-        <select bind:value={cells}>
-          <option value="hex">{t('map.cellsHex')}</option>
-          <option value="square">{t('map.cellsSquare')}</option>
-        </select>
-      </label>
-      <label class="field">
-        <span>{t('map.cellKm')}<InfoTip text={t('map.cellKmHelp')} /></span>
-        <input type="text" inputmode="decimal" bind:value={km} />
-      </label>
-    </div>
-    {#if !asked.subMap}
+    {#if !from}<div class="row">
+        <label class="field">
+          <span>{t('map.cells')}<InfoTip text={t('map.cellsHelp')} /></span>
+          <select bind:value={cells}>
+            <option value="hex">{t('map.cellsHex')}</option>
+            <option value="square">{t('map.cellsSquare')}</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>{t('map.cellKm')}<InfoTip text={t('map.cellKmHelp')} /></span>
+          <input type="text" inputmode="decimal" bind:value={km} />
+        </label>
+      </div>{/if}
+    {#if !asked.subMap && mayHang}
       {#if cell}
         <label class="check">
           <input type="checkbox" bind:checked={under} />

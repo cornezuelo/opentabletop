@@ -627,6 +627,9 @@ export const en = {
   play: {
     systemWhere: 'A trip keeps the system it started with: another system is another trip.',
     switch: 'Start a trip with {system}',
+    onMap: 'Play on a map: {map} ↗',
+    onMapHelp:
+      'This system brings a map prepared to play on: it opens in Map, ready to start there instead of here.',
     switchConfirm: 'Start this trip again with {system}? Its journal is discarded.',
     way: 'The way',
     wayHelp:

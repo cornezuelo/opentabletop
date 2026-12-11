@@ -12,7 +12,7 @@ my-pack/
   tables.yaml            # cualquier número de ficheros YAML o JSON con definiciones
   travel.yaml
   maps/
-    frontier.otd.json    # mapas de ejemplo que lista un sistema (maps:), no definiciones
+    frontier.otd.json    # mapas que lista un sistema (maps:, startMaps:), no definiciones
   art/
     hill.svg             # imágenes con las que dibujan los estilos de mapa (SVG, PNG, WebP, JPEG)
   locales/

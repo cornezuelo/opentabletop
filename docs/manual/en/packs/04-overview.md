@@ -37,6 +37,10 @@ Its **Name** and **Description**, as every app shows them (in the interface's la
 
 Its own always, and the dependencies you tick, whose tables come with it: a map playing it shows them in its Oracle panel. To bring another pack, add it to the dependencies in `pack.yaml`.
 
+## Maps to play on
+
+Maps prepared to play the system on (`startMaps:`), that new maps start from: a level's grid and scale with nothing drawn, discovered as you go; the keep a game always starts in… Make one in Map (its cells, scale, palette, style, and under **Play** how it's discovered), **Save** it, and add its file here. Each new map is a copy, in a campaign of its own and with no trip begun; the first in the list is the one offered by itself, when a player chooses the system on an empty map, in Travel and in Campaign. A map may be listed here and as an example.
+
 ## Example maps
 
 Maps to play the system on, kept in its pack (`maps:`):

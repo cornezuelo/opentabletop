@@ -619,6 +619,9 @@ export const es: Messages<typeof en> = {
   play: {
     systemWhere: 'Un viaje se queda con el sistema con el que empezó: otro sistema es otro viaje.',
     switch: 'Empezar un viaje con {system}',
+    onMap: 'Jugar en un mapa: {map} ↗',
+    onMapHelp:
+      'Este sistema trae un mapa preparado para jugarse: se abre en Mapa, listo para empezar allí en vez de aquí.',
     switchConfirm: '¿Empezar este viaje de nuevo con {system}? Se descarta su diario.',
     way: 'El camino',
     wayHelp:

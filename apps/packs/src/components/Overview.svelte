@@ -76,18 +76,27 @@
 
   /** The map styles of the loaded packs, by `pack/id`. */
   const styles = $derived(mapStyles(library.registry).styles.map((s) => s.ref))
-  const listed = $derived(Array.isArray(data?.maps) ? (data.maps as string[]) : [])
-  const maps = $derived(systemMaps(system, listed))
-  /** Opens the map in Map, as its Maps → Example maps would. */
-  const mapLink = (path: string) =>
-    `${appUrl('map')}#/example/${encodeURIComponent(system.pack ?? '')}/${path
+  /** Its lists of maps: the ones it's played on (new maps start from them), and its examples. */
+  type MapList = 'startMaps' | 'maps'
+  const listed = (key: MapList) => (Array.isArray(data?.[key]) ? (data[key] as string[]) : [])
+  const mapTexts = {
+    startMaps: {
+      title: 'overview.startMaps',
+      help: 'overview.startMapsHelp',
+      none: 'overview.noStartMaps',
+    },
+    maps: { title: 'overview.maps', help: 'overview.mapsHelp', none: 'overview.noMaps' },
+  } as const
+  /** Opens the map in Map: an example as its Maps → Example maps would, or a new map from it. */
+  const mapLink = (key: MapList, path: string) =>
+    `${appUrl('map')}#/${key === 'maps' ? 'example' : 'start'}/${encodeURIComponent(system.pack ?? '')}/${path
       .split('/')
       .map(encodeURIComponent)
       .join('/')}`
-  let picker = $state<HTMLInputElement>()
+  const pickers = $state<Partial<Record<MapList, HTMLInputElement>>>({})
 
-  /** A map file saved from Map becomes a file of the pack, listed in `maps:`. */
-  async function addMap(file: File) {
+  /** A map file saved from Map becomes a file of the pack, listed in `maps:` or `startMaps:`. */
+  async function addMap(key: MapList, file: File) {
     if (!root || !doc) return
     const json = await file.text()
     const read = readMap(json)
@@ -98,16 +107,17 @@
     const path = mapPath(file.name, (p) => library.readFile(root, p) !== undefined)
     library.batch(() => {
       library.writeFile(root, path, json)
-      doc.edit('system', ['maps'], [...listed, path])
+      doc.edit('system', [key], [...listed(key), path])
     })
   }
 
-  async function removeMap(path: string, name: string) {
+  async function removeMap(key: MapList, path: string, name: string) {
     if (!root || !doc || !(await confirmAction(t('overview.confirmRemoveMap', { name })))) return
-    const next = listed.filter((p) => p !== path)
+    const next = listed(key).filter((p) => p !== path)
+    const kept = listed(key === 'maps' ? 'startMaps' : 'maps').includes(path)
     library.batch(() => {
-      doc.edit('system', ['maps'], next.length ? next : undefined)
-      if (library.readFile(root, path) !== undefined) library.deleteFile(root, path)
+      doc.edit('system', [key], next.length ? next : undefined)
+      if (!kept && library.readFile(root, path) !== undefined) library.deleteFile(root, path)
     })
   }
 
@@ -270,45 +280,49 @@
       {/each}
     </section>
 
-    <section>
-      <h3>{t('overview.maps')}<InfoTip text={t('overview.mapsHelp')} /></h3>
-      {#each maps as map (map.path)}
-        <div class="map">
-          <span class="map-name">
-            {#if map.name}{map.name}{:else}<span class="error"
-                >{t(`overview.mapError.${map.error as 'missing'}`)}</span
-              >{/if}
-            <code>{map.path}</code>
-          </span>
-          {#if map.name}
-            <a class="plain" href={mapLink(map.path)}>{t('overview.openInMap')}</a>
-          {/if}
-          {#if !disabled}
-            <button class="plain" onclick={() => removeMap(map.path, map.name ?? map.path)}
-              >{t('forms.remove')}</button
+    {#each ['startMaps', 'maps'] as const as key (key)}
+      <section>
+        <h3>{t(mapTexts[key].title)}<InfoTip text={t(mapTexts[key].help)} /></h3>
+        {#each systemMaps(system, listed(key)) as map (map.path)}
+          <div class="map">
+            <span class="map-name">
+              {#if map.name}{map.name}{:else}<span class="error"
+                  >{t(`overview.mapError.${map.error as 'missing'}`)}</span
+                >{/if}
+              <code>{map.path}</code>
+            </span>
+            {#if map.name}
+              <a class="plain" href={mapLink(key, map.path)}>{t('overview.openInMap')}</a>
+            {/if}
+            {#if !disabled}
+              <button class="plain" onclick={() => removeMap(key, map.path, map.name ?? map.path)}
+                >{t('forms.remove')}</button
+              >
+            {/if}
+          </div>
+        {:else}
+          <p class="help">{t(mapTexts[key].none)}</p>
+        {/each}
+        {#if !disabled}
+          <div>
+            <button class="plain" onclick={() => pickers[key]?.click()}
+              >{t('overview.addMap')}</button
             >
-          {/if}
-        </div>
-      {:else}
-        <p class="help">{t('overview.noMaps')}</p>
-      {/each}
-      {#if !disabled}
-        <div>
-          <button class="plain" onclick={() => picker?.click()}>{t('overview.addMap')}</button>
-          <input
-            bind:this={picker}
-            type="file"
-            accept=".json,application/json"
-            hidden
-            onchange={(e) => {
-              const file = e.currentTarget.files?.[0]
-              e.currentTarget.value = ''
-              if (file) addMap(file)
-            }}
-          />
-        </div>
-      {/if}
-    </section>
+            <input
+              bind:this={pickers[key]}
+              type="file"
+              accept=".json,application/json"
+              hidden
+              onchange={(e) => {
+                const file = e.currentTarget.files?.[0]
+                e.currentTarget.value = ''
+                if (file) addMap(key, file)
+              }}
+            />
+          </div>
+        {/if}
+      </section>
+    {/each}
   {/if}
   <FindName {system} />
   {#if zipped.length}

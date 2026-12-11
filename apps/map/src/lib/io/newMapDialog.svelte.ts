@@ -1,9 +1,12 @@
 import type { HexKey, MapStart } from '@open-tabletop/map'
+import type { PackMap } from '@open-tabletop/pack-ui'
 
 /** What the New map dialog answers: a map to start, and the cell of the open map it hangs from. */
 export interface NewMapAnswer {
   name: string
   start: MapStart
+  /** A map a system is played on, started from instead. */
+  from?: PackMap
   under?: HexKey
 }
 

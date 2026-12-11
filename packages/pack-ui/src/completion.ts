@@ -263,6 +263,7 @@ const KEYS = [
   'calendar',
   'packs',
   'maps',
+  'startMaps',
   'sheet',
   // Sheets, and the party made of their characters (bindings' stats).
   'conditions',

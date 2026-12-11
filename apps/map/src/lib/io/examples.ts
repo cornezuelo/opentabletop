@@ -1,4 +1,4 @@
-import { fingerprint } from '@open-tabletop/pack-ui'
+import { fingerprint, packFileReader, packMaps, type PackMap } from '@open-tabletop/pack-ui'
 import { systemName, type TravelSystem } from '@open-tabletop/session'
 import { library } from '../play/packs'
 import { playSystems } from '../play/systems'
@@ -6,52 +6,21 @@ import { playSystems } from '../play/systems'
 /**
  * Example maps: the OTD bundles each loaded system lists under `maps:` (files of its
  * pack, like any saved map). They open as maps of the library, so play and changes are
- * kept like on any other map.
+ * kept like on any other map (under the id inside the bundle).
  */
-export interface ExampleMap {
-  /** Map id inside the bundle (also its id in the library). */
-  id: string
-  name: string
-  json: string
-  /** The pack it comes in and its path there (`maps/frontier.otd.json`). */
-  pack: string
-  path: string
-  /** The system that lists it. */
-  system: TravelSystem
-}
-
-/**
- * The maps the systems list, each once (the first system that lists it), read with
- * `read` (a file of a pack by its id and path); files missing or not a map are left out.
- */
-export function examplesOf(
-  systems: TravelSystem[],
-  read: (pack: string, path: string) => string | undefined,
-): ExampleMap[] {
-  const out: ExampleMap[] = []
-  for (const system of systems)
-    for (const path of system.maps ?? []) {
-      const pack = system.pack!
-      if (out.some((m) => m.pack === pack && m.path === path)) continue
-      const json = read(pack, path)
-      if (!json) continue
-      try {
-        const map = (JSON.parse(json) as { maps?: { id: string; name?: string }[] }).maps?.[0]
-        if (map) out.push({ id: map.id, name: map.name ?? map.id, json, pack, path, system })
-      } catch {
-        // Not JSON: the system's page in the Packs app says what's wrong with it.
-      }
-    }
-  return out
-}
+export type ExampleMap = PackMap
 
 /** The example maps of the loaded packs (bundled and the user's). */
-export function exampleMaps(): ExampleMap[] {
-  return examplesOf(playSystems(), (pack, path) => {
-    const root = library.rootOf(pack)
-    return root === undefined ? undefined : library.readFile(root, path)
-  })
-}
+export const exampleMaps = (): ExampleMap[] =>
+  packMaps(playSystems(), 'maps', packFileReader(library))
+
+/** The maps the loaded systems are played on, that a new map may start from (`startMaps:`). */
+export const startMaps = (): PackMap[] =>
+  packMaps(playSystems(), 'startMaps', packFileReader(library))
+
+/** The maps one system is played on. */
+export const startMapsOf = (system: TravelSystem): PackMap[] =>
+  packMaps([system], 'startMaps', packFileReader(library))
 
 /** The name of the system an example map comes with, in a language. */
 export const exampleSystemName = (example: ExampleMap, locale: string): string =>

@@ -1,0 +1,294 @@
+{
+  "parties": [
+    {
+      "id": "party-unmappedmarch1",
+      "type": "party",
+      "name": "The Company",
+      "location": {
+        "map": "unmappedmarch1",
+        "hex": "15,10"
+      },
+      "members": [],
+      "ext": {
+        "map": {
+          "mode": "rules",
+          "trail": [],
+          "showTrail": true,
+          "discover": {
+            "on": true
+          },
+          "system": "grey-marches",
+          "startDay": 1
+        }
+      }
+    }
+  ],
+  "factions": [],
+  "clocks": [],
+  "log": [],
+  "otd": "0.2.0",
+  "campaign": {
+    "id": "grey-marches",
+    "type": "campaign",
+    "name": "The Grey Marches",
+    "system": "grey-marches"
+  },
+  "characters": [],
+  "maps": [
+    {
+      "id": "unmappedmarch1",
+      "type": "map",
+      "name": "An Unmapped March",
+      "grid": {
+        "orientation": "flat",
+        "width": 30,
+        "height": 20,
+        "coordFormat": "CCRR"
+      },
+      "scale": {
+        "cellKm": 10
+      },
+      "terrains": [
+        {
+          "id": "steppe",
+          "color": "#c9b977",
+          "glyph": "game:high-grass"
+        },
+        {
+          "id": "plains",
+          "color": "#a8c070",
+          "glyph": "game:grass"
+        },
+        {
+          "id": "farmland",
+          "color": "#d6c56a",
+          "glyph": "game:wheat"
+        },
+        {
+          "id": "heath",
+          "color": "#8e7d8a",
+          "glyph": "game:flowers"
+        },
+        {
+          "id": "savanna",
+          "color": "#c4b25c",
+          "glyph": "game:oak"
+        },
+        {
+          "id": "forest",
+          "color": "#4f7a3a",
+          "glyph": "game:pine-tree"
+        },
+        {
+          "id": "dense-forest",
+          "color": "#2f5530",
+          "glyph": "game:forest"
+        },
+        {
+          "id": "jungle",
+          "color": "#2f6b3f",
+          "glyph": "game:palm-tree"
+        },
+        {
+          "id": "taiga",
+          "color": "#3f5f4a",
+          "glyph": "game:pine-tree"
+        },
+        {
+          "id": "swamp",
+          "color": "#5f6e4a",
+          "glyph": "game:reed"
+        },
+        {
+          "id": "marsh",
+          "color": "#738a5c",
+          "glyph": "game:lotus-flower"
+        },
+        {
+          "id": "hills",
+          "color": "#a08a5a",
+          "glyph": "game:hills"
+        },
+        {
+          "id": "mountains",
+          "color": "#7d7468",
+          "glyph": "game:mountains"
+        },
+        {
+          "id": "peaks",
+          "color": "#b9b3ab",
+          "glyph": "game:peaks"
+        },
+        {
+          "id": "volcanic",
+          "color": "#4a3b38",
+          "glyph": "game:volcano"
+        },
+        {
+          "id": "desert",
+          "color": "#e2cd8f",
+          "glyph": "game:desert"
+        },
+        {
+          "id": "badlands",
+          "color": "#b5734a",
+          "glyph": "game:falling-rocks"
+        },
+        {
+          "id": "canyon",
+          "color": "#a65b3c",
+          "glyph": "game:cliff-crossing"
+        },
+        {
+          "id": "oasis",
+          "color": "#7fae6a",
+          "glyph": "game:oasis"
+        },
+        {
+          "id": "tundra",
+          "color": "#b9c3b4",
+          "glyph": "game:snowing"
+        },
+        {
+          "id": "snow",
+          "color": "#e6ecef",
+          "glyph": "game:snowflake-1"
+        },
+        {
+          "id": "glacier",
+          "color": "#cfe4ec",
+          "glyph": "game:iceberg"
+        },
+        {
+          "id": "coast",
+          "color": "#dccb9c",
+          "glyph": "game:seagull"
+        },
+        {
+          "id": "lake",
+          "color": "#5b8fb0",
+          "water": true,
+          "glyph": "game:waves"
+        },
+        {
+          "id": "sea",
+          "color": "#36668a",
+          "water": true,
+          "glyph": "game:wave-crest"
+        },
+        {
+          "id": "deep-sea",
+          "color": "#244a6b",
+          "water": true,
+          "glyph": "game:big-wave"
+        }
+      ],
+      "hexes": {},
+      "paths": [],
+      "ext": {
+        "map": {
+          "version": 33,
+          "created": "2026-10-06T21:35:43.748Z",
+          "modified": "2026-10-06T21:35:43.748Z",
+          "hexSize": 40,
+          "showCoords": false,
+          "glyphs": 0,
+          "print": {
+            "hexMm": 25,
+            "paper": null,
+            "landscape": false,
+            "marginMm": 10,
+            "customPaper": {
+              "width": 500,
+              "height": 700
+            }
+          },
+          "layers": {
+            "terrain": {
+              "visible": true,
+              "locked": false
+            },
+            "grid": {
+              "visible": true,
+              "locked": false
+            },
+            "regions": {
+              "visible": true,
+              "locked": false
+            },
+            "paths": {
+              "visible": true,
+              "locked": false
+            },
+            "icons": {
+              "visible": true,
+              "locked": false
+            },
+            "coords": {
+              "visible": true,
+              "locked": false
+            },
+            "labels": {
+              "visible": true,
+              "locked": false
+            },
+            "party": {
+              "visible": true,
+              "locked": false
+            },
+            "tokens": {
+              "visible": true,
+              "locked": false
+            },
+            "markers": {
+              "visible": true,
+              "locked": false
+            }
+          },
+          "labels": [],
+          "regions": [],
+          "captions": {
+            "hexNames": {
+              "show": true,
+              "font": "fell",
+              "size": 1,
+              "color": "#3b2a1a",
+              "italic": false,
+              "halo": true,
+              "haloColor": "#efe3c4"
+            },
+            "regionNames": {
+              "show": true,
+              "font": "fell",
+              "size": 1,
+              "italic": true,
+              "halo": true,
+              "haloColor": "#efe3c4"
+            },
+            "tokenNames": {
+              "show": true,
+              "font": "fell",
+              "size": 1,
+              "italic": false,
+              "halo": true,
+              "haloColor": "#efe3c4"
+            }
+          },
+          "assets": [],
+          "icons": {},
+          "regionStyle": {
+            "fill": 0.05,
+            "border": 0.06,
+            "dashed": true,
+            "borderOpacity": 0.7
+          },
+          "style": "core/parchment"
+        }
+      },
+      "connections": [],
+      "walls": []
+    }
+  ],
+  "pois": [],
+  "state": {}
+}

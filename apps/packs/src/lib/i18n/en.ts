@@ -995,6 +995,10 @@ export const en = {
     rollables: '{count} to roll',
     noDependencies:
       "This pack has no dependencies: add one to its pack.yaml to bring another pack's tables.",
+    startMaps: 'Maps to play on',
+    startMapsHelp:
+      'Maps prepared to play the system on, kept in its pack as map files (`.otd.json`, written by Map’s **Save**): their cells, scale and terrains, what’s drawn on them, and whether they’re discovered as you travel. Each new map is a copy of one, with no trip begun. The first is the one offered:\n• in Map, choosing this system on an empty map, and in **New map → Start from**\n• in Travel, **Play on a map**\n• in Campaign, **New map in this campaign**\n• `startMaps: [maps/level.otd.json]`',
+    noStartMaps: 'None: its new maps start blank.',
     maps: 'Example maps',
     mapsHelp:
       "Maps to play the system on, kept in its pack as map files (`.otd.json`, written by Map's **Save**) and listed in `maps:`. Map offers them under **Maps → Example maps**, ready with this system chosen.\n• `maps: [maps/frontier.otd.json]`\n**Add a map file…** copies a saved map into the pack's `maps/` folder; **Remove** takes it out of the pack.",

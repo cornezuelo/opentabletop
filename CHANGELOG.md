@@ -6,6 +6,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **A system says which map it's played on** (`startMaps`; **Maps to play on** in Packs' Overview): prepared maps that new ones start from, in Map's **New map**, offered as the system is chosen on an empty map, in Travel (**Play on a map**) and in Campaign's new maps. The **Grey Marches** bring an unmapped march and the Deep Barrows.
 - **Choices in the middle of a roll**: a table can be chosen by the player instead of rolled (`choose:`, **Chosen, not rolled** in its form), each choice with its number; as a foe attacks, the fight stops and asks the one it attacks how they react (**Choose for me** and **Always choose for me** behind **⋯**; **The computer makes my choices** in **Preferences**).
 - **Free actions** in fights: actions that don't end the turn, so many a round (`encounter.free`; **Free action** beside an action in Packs' Overview), marked on their buttons.
 - **Conditions that last until a moment** (`until:`: the end of the fight, until the party camps, the day's end…) and that **keep who gave them** (`givers:`), in a sheet's form; **whom a fight's turns may go for** (`encounter.aimWhere`: nobody strikes one hidden or fallen); a question asked as a foe's turn begins no longer costs that foe its turn.

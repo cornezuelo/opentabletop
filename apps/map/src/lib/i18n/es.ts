@@ -426,7 +426,16 @@ export const es: Messages = {
     name: 'Nombre',
     template: 'Empezar desde',
     templateHelp:
-      'Con qué empieza el mapa, todo cambiable después en **Ajustes del mapa** y **Editar paleta**. Todos los mapas se dibujan igual, con las mismas herramientas:\n• **En blanco** — hexágonos y todos los terrenos\n• **Mazmorra** — cuadrados de 3 m, suelos cuyos muros se dibujan solos, y roca\n• **Pueblo** — cuadrados de 3 m, calles, patios y huertos fuera, suelos dentro, dibujado con tejados',
+      'Con qué empieza el mapa, todo cambiable después en **Ajustes del mapa** y **Editar paleta**. Todos los mapas se dibujan igual, con las mismas herramientas:\n• **En blanco** — hexágonos y todos los terrenos\n• **Mazmorra** — cuadrados de 3 m, suelos cuyos muros se dibujan solos, y roca\n• **Pueblo** — cuadrados de 3 m, calles, patios y huertos fuera, suelos dentro, dibujado con tejados\n• **Los mapas de tus sistemas** — un sistema puede traer mapas preparados para jugarlo: sus casillas, su escala y sus terrenos, y si vienen dibujados o se descubren al jugar',
+    prepared: 'Los mapas de tus sistemas',
+    ownTitle: 'Este sistema trae un mapa en el que jugarse',
+    ownHelp:
+      'Un mapa vacío puede prepararse como él: sus casillas, su escala, sus terrenos y cómo se descubre.',
+    prepareAsk:
+      '«{system}» se juega en un mapa preparado para él («{map}»). ¿Preparas así este mapa vacío, listo para jugar?',
+    prepare: 'Preparar el mapa',
+    prepareAs: 'Prepararlo como «{map}»',
+    leaveBlank: 'Dejarlo vacío',
     templates: { blank: 'En blanco', dungeon: 'Mazmorra', town: 'Pueblo' },
     under: 'Bajo este mapa, en {cell}',
     underHint: 'Para colgar un mapa de este, selecciona antes una casilla: ahí empieza la entrada.',

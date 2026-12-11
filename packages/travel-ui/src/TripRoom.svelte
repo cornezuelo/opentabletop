@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     calendarOf,
+    systemIdOf,
     systemName,
     type Season,
     type TravelSystem,
@@ -15,6 +16,7 @@
     groupByCampaign,
     InfoTip,
     playing as playingCampaign,
+    startMapUrl,
   } from '@open-tabletop/ui-kit'
   import { untrack } from 'svelte'
   import { idText, translator } from './i18n'
@@ -37,6 +39,7 @@
     nameOf,
     rowsOf,
     uses = [],
+    startMaps = [],
     onsystem,
   }: {
     trip: TripStore
@@ -51,6 +54,8 @@
     rowsOf?: (id: string) => readonly TableRow[] | undefined
     /** Where the system's names are used (session's `systemUses`), for the trip panel's help. */
     uses?: Use[]
+    /** The maps the system is played on, to start on one in Map instead: its name and place. */
+    startMaps?: { name: string; pack: string; path: string }[]
     /** The open trip is another system's: the host shows that system. */
     onsystem: (id: string) => void
   } = $props()
@@ -173,6 +178,11 @@
           t('trips.ownCampaign'),
   )
 
+  /** The campaign a map started from here joins: the trip's, when it plays this system. */
+  const ownCampaign = $derived(
+    trip.campaign && systemIdOf(trip.campaign.system) === system.id ? trip.campaign.id : undefined,
+  )
+
   const hexLabel = (hex: string) => {
     const h = trip.saved.way[Number(hex)]
     return `${t('play.hex', { n: Number(hex) + 1 })}${h ? ` (${terrainName(t, h.terrain, { system, locale })})` : ''}`
@@ -260,6 +270,13 @@
         <button class="primary start" use:busy={starting} onclick={() => start(system.id, season)}
           >{t('play.switch', { system: name(system) })}</button
         >
+        {#each startMaps as map (map.path)}
+          <!-- The system is played on a map of its own: a trip there, in this trip's campaign. -->
+          <a class="button on-map" href={startMapUrl(map.pack, map.path, ownCampaign)}
+            >{t('play.onMap', { map: map.name })}</a
+          >
+        {/each}
+        {#if startMaps.length}<p class="hint">{t('play.onMapHelp')}</p>{/if}
       {/if}
     </section>
     <section class="right">
@@ -346,6 +363,14 @@
 
   .start {
     align-self: flex-start;
+  }
+
+  .on-map {
+    align-self: flex-start;
+  }
+
+  .hint {
+    margin: 0;
   }
 
   .trips {

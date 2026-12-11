@@ -117,7 +117,7 @@ A trip with no campaign of its own keeps only its own journal. The Grey Marches'
 
 **Maps** lists the maps of the Map app (its library in this browser) in the campaign, with their size; **Trips**, Travel's trips (a map's trip plays on its map). Each is a card with **Open ↗** (**Continue ↗** for the trip going on, which says so). A campaign doesn't list them itself: each map and trip names its campaign.
 
-- **New map in this campaign ↗** opens Map with a new map already in it, played with its system; **New trip in this campaign ↗** opens Travel with a new trip in it, likewise; when a party of the system is in the campaign without a trip ([Characters](#characters)), the new trip offers to bring it, with its members.
+- **New map in this campaign ↗** opens Map with a new map already in it, played with its system (and made like the map it's played on, if the system brings one); **New trip in this campaign ↗** opens Travel with a new trip in it, likewise; when a party of the system is in the campaign without a trip ([Characters](#characters)), the new trip offers to bring it, with its members.
 - **Add an existing map…** / **Add an existing trip…** lists the others this browser keeps, each with the campaign it's in now (or _a campaign of its own_); **Bring it ↗** opens it in its app and moves it here, as **Map settings → Campaign** or the trip room's **Campaign** does.
 
 If the map or trip brings a world of its own (a world clock, factions, Oracle rolls), its app asks which one stays: **Keep the campaign's** or **Bring this one's**. The campaign it leaves is deleted if nothing else is in it.

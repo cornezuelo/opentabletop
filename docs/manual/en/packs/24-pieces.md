@@ -44,6 +44,8 @@ The party takes it as any way into a sub-map, with **Go in ↗** on that cell; t
 
 ## Playing it
 
+A system laid piece by piece should bring a blank map with **Through exits** on ([Maps to play on](04-overview.md#maps-to-play-on)), so nobody has to set it by hand.
+
 In Map, on a map whose system has pieces: **Play**, tick **Discover the map as you travel** and choose **Through exits, piece by piece**. It's chosen per map, so a system can discover its land cell by cell and lay its dungeons in pieces. **Start playing** puts the party on a blank map, with the first piece under it. An arrow marks each exit nobody has crossed: click beyond it, or walk with the arrow keys, and what lies there is laid.
 
 The Grey Marches' _Deep Barrows_ show all of it, on a map under the Barrow-halls, with _A stair further down_ into _The deeper barrows_; Core's _Rooms and passages_ are the smallest that works, on squares and on hexes, their _Stairs down_ into a level below. For the syntax, see [Kinds](../technical/07-kinds.md#pieces).

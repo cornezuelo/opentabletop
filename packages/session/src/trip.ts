@@ -205,6 +205,12 @@ export interface TravelSystem {
    * (`maps/frontier.otd.json`), in the order it lists them.
    */
   maps?: string[]
+  /**
+   * The maps it's played on, to start new ones from (`startMaps`): bundles of its own pack as
+   * `maps` are, each a prepared map (its grid, scale, palette, how it's discovered), copied
+   * afresh for every new map. The first is the one offered by itself.
+   */
+  startMaps?: string[]
   /** The map style its new maps start in (`pack/id`), if it names one. */
   style?: string
 }
@@ -385,6 +391,7 @@ const SYSTEM_KEYS = new Set([
   'land',
   'packs',
   'maps',
+  'startMaps',
   'style',
   'sheet',
   'partySheet',
@@ -1029,16 +1036,19 @@ function systemsOf(registry: Registry): { systems: TravelSystem[]; problems: Dia
         else if (!packs.includes(other)) packs.push(other)
       })
       const bundles = registry.packs.get(id)?.bundles ?? []
-      const maps = list('maps', data.maps).filter((path, i) => {
-        if (bundles.includes(path)) return true
-        report(
-          `maps.${i}`,
-          /\.otd\.json$/.test(path)
-            ? `No map "${path}" in this pack`
-            : `Expected the path of an OTD bundle in this pack (…/name.otd.json)`,
-        )
-        return false
-      })
+      const bundlesOf = (key: 'maps' | 'startMaps') =>
+        list(key, data[key]).filter((path, i) => {
+          if (bundles.includes(path)) return true
+          report(
+            `${key}.${i}`,
+            /\.otd\.json$/.test(path)
+              ? `No map "${path}" in this pack`
+              : `Expected the path of an OTD bundle in this pack (…/name.otd.json)`,
+          )
+          return false
+        })
+      const maps = bundlesOf('maps')
+      const startMaps = bundlesOf('startMaps')
       for (const key of ['name', 'description'] as const)
         if (data[key] !== undefined && !isText(data[key])) report(key, 'Expected a text')
       if (data.style !== undefined && typeof data.style !== 'string')
@@ -1055,6 +1065,7 @@ function systemsOf(registry: Registry): { systems: TravelSystem[]; problems: Dia
           ...(locale && { locale }),
           packs,
           ...(maps.length && { maps }),
+          ...(startMaps.length && { startMaps }),
           ...(typeof data.style === 'string' && data.style && { style: data.style }),
         },
         {

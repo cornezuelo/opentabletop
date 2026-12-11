@@ -121,6 +121,33 @@ export const newCampaignUrl = (): string => `${appUrl('campaign')}#/new`
 export const inCampaignUrl = (app: 'map' | 'travel', campaign: string, id?: string): string =>
   `${appUrl(app)}#/in-campaign/${encodeURIComponent(campaign)}${id ? `/${encodeURIComponent(id)}` : ''}`
 
+/**
+ * A new map in Map from one a system is played on (its pack and the file there): in a
+ * campaign kept there, or one of its own.
+ */
+export const startMapUrl = (pack: string, path: string, campaign?: string): string =>
+  `${appUrl('map')}#/start/${encodeURIComponent(pack)}/${path
+    .split('/')
+    .map(encodeURIComponent)
+    .join('/')}${campaign ? `?in=${encodeURIComponent(campaign)}` : ''}`
+
+/** Reads `#/start/<pack>/<path>[?in=<campaign>]` (see `startMapUrl`); null for anything else. */
+export function parseStartMap(
+  hash: string,
+): { pack: string; path: string; campaign?: string } | null {
+  const match = /^#\/start\/([^/]+)\/(.+\.otd\.json)(?:\?in=(.+))?$/.exec(hash)
+  if (!match) return null
+  try {
+    return {
+      pack: decodeURIComponent(match[1]),
+      path: match[2].split('/').map(decodeURIComponent).join('/'),
+      ...(match[3] && { campaign: decodeURIComponent(match[3]) }),
+    }
+  } catch {
+    return null
+  }
+}
+
 /** Reads `#/in-campaign/<campaign>[/<id>]` (see `inCampaignUrl`); null for anything else. */
 export function parseInCampaign(hash: string): { campaign: string; id?: string } | null {
   const match = /^#\/in-campaign\/([^/]+)(?:\/([^/]+))?\/?$/.exec(hash)

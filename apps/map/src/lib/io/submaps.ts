@@ -34,6 +34,7 @@ import {
   library,
   openLibraryMap,
   othersInCampaign,
+  mapFrom,
   startMap,
   subMapsBelow,
 } from './actions.svelte'
@@ -326,7 +327,7 @@ export async function makeSubMap(answer: NewMapAnswer): Promise<void> {
     answer.under,
     answer.name || t('submap.defaultName'),
     wayInKind(),
-    answer.start,
+    answer.from ? mapFrom(answer.from) : answer.start,
   )
   showToast(t('submap.created', { name: made.meta.name }))
 }

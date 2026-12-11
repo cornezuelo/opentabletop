@@ -1008,6 +1008,10 @@ export const es: Messages<typeof en> = {
     rollables: '{count} para tirar',
     noDependencies:
       'Este pack no tiene dependencias: añade una a su pack.yaml para traer las tablas de otro pack.',
+    startMaps: 'Mapas en los que se juega',
+    startMapsHelp:
+      'Mapas preparados para jugar el sistema, guardados en su pack como ficheros de mapa (`.otd.json`, los que escribe **Guardar** en Mapa): sus casillas, su escala y sus terrenos, lo que traigan dibujado y si se descubren al viajar. Cada mapa nuevo es una copia de uno, sin viaje empezado. El primero es el que se ofrece:\n• en Mapa, al elegir este sistema con el mapa vacío, y en **Mapa nuevo → Empezar desde**\n• en Viajes, **Jugar en un mapa**\n• en Campaña, **Nuevo mapa en esta campaña**\n• `startMaps: [maps/nivel.otd.json]`',
+    noStartMaps: 'Ninguno: sus mapas nuevos empiezan en blanco.',
     maps: 'Mapas de ejemplo',
     mapsHelp:
       'Mapas para jugar el sistema, guardados en su pack como ficheros de mapa (`.otd.json`, escritos por **Guardar** en Mapa) y listados en `maps:`. Mapa los ofrece en **Mapas → Mapas de ejemplo**, listos con este sistema elegido.\n• `maps: [maps/frontier.otd.json]`\n**Añadir un fichero de mapa…** copia un mapa guardado en la carpeta `maps/` del pack; **Quitar** lo saca del pack.',

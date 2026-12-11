@@ -26,6 +26,7 @@ import {
 import { DEFAULT_SYSTEM, systemIdOf, systemName, type TravelSystem } from '@open-tabletop/session'
 import { campaignPlaces, type CampaignPlace } from '@open-tabletop/travel-ui'
 import { addMissingExamples } from '@open-tabletop/notes-ui'
+import type { PackMap } from '@open-tabletop/pack-ui'
 import { editor, isCampaignChange } from '../store/editor.svelte'
 import { askNewMap } from './newMapDialog.svelte'
 import { makeSubMap } from './submaps'
@@ -36,6 +37,8 @@ import {
   exampleState,
   forgetExample,
   rememberExample,
+  startMaps,
+  startMapsOf,
   type ExampleMap,
 } from './examples'
 import {
@@ -212,6 +215,77 @@ export function startMap(name: string, start: MapStart, system?: TravelSystem): 
 }
 
 /**
+ * A new map copied from one a system is played on (`startMaps`): all it holds, with an id, a
+ * campaign and dates of its own, hanging from no map and with no trip begun.
+ */
+export function mapFrom(source: PackMap, name = ''): HexMap {
+  const { map } = parseMapFile(source.json)
+  const id = newId()
+  const at = now()
+  const meta = {
+    ...map.meta,
+    id,
+    name: name || map.meta.name,
+    campaign: id,
+    created: at,
+    modified: at,
+  }
+  delete meta.parent
+  const made: HexMap = { ...map, meta }
+  // What the file kept for other tools is the file's, not the new map's.
+  delete made.foreign
+  if (map.play) {
+    const play = { ...map.play }
+    delete play.away
+    delete play.rules
+    made.play = play
+  }
+  return made
+}
+
+/** Opens a new map from one a system is played on, in a campaign of its system's, to play. */
+async function startFrom(source: PackMap, name = ''): Promise<void> {
+  const map = mapFrom(source, name)
+  const system = source.system.id === DEFAULT_SYSTEM ? undefined : source.system.id
+  await switchTo({
+    map,
+    campaign: { ...createCampaign(map.meta.campaign, map.meta.name), ...(system && { system }) },
+  })
+  editor.switchMode('play')
+}
+
+/** Whether the open map has nothing on it: nothing is lost by preparing it. */
+export function emptyMap(map: HexMap = editor.map): boolean {
+  return (
+    !map.meta.parent &&
+    !map.underlay &&
+    ![map.paths, map.labels, map.tokens, map.regions, map.connections].some((l) => l.length) &&
+    Object.keys(map.hexes).length === 0
+  )
+}
+
+/** The open map, empty, made like one its system is played on (its own name kept, if any). */
+export async function prepareMap(source: PackMap): Promise<void> {
+  if (!emptyMap()) return
+  const { id, name, campaign, created } = editor.map.meta
+  const map = mapFrom(source, name)
+  editor.load({ ...map, meta: { ...map.meta, id, campaign, created } }, editor.campaign)
+  editor.switchMode('play')
+  await keepOpenMap().catch(console.error)
+}
+
+/** A system just chosen that's played on a map of its own: the open map, empty, may be it. */
+async function offerMap(system: TravelSystem): Promise<void> {
+  const [source] = startMapsOf(system)
+  if (!source || !emptyMap() || editor.map.play?.discover?.on) return
+  const yes = await confirmAction(
+    t('newMap.prepareAsk', { system: systemName(system, getLocale()), map: source.name }),
+    { confirm: t('newMap.prepare'), danger: false },
+  )
+  if (yes) await prepareMap(source)
+}
+
+/**
  * Asks how to start a map, then whether to save the current one to a file. With a cell
  * selected it may hang from it (`under` starts ticked): a sub-map, kept and not opened.
  */
@@ -229,6 +303,7 @@ export async function newMap(under = false): Promise<void> {
       ])
   if (choice !== 'create' && choice !== 'save') return
   if (choice === 'save') await saveMap()
+  if (answer.from) return startFrom(answer.from, answer.name)
   await switchTo({ map: startMap(answer.name, answer.start) })
 }
 
@@ -244,10 +319,35 @@ export async function openInCampaign(campaign: string, map?: string): Promise<bo
   if (map) {
     if (!(await openLibraryMap(map))) return 'missing'
   } else {
-    const system = (await keptCampaign(campaign))?.system
-    await switchTo({ map: startMap('', {}, system ? getSystem(system) : undefined) })
+    const kept = (await keptCampaign(campaign))?.system
+    const system = kept ? getSystem(kept) : undefined
+    // A system played on a map of its own: its new maps start there.
+    const [source] = system ? startMapsOf(system) : []
+    if (source) return startInCampaign(source, campaign)
+    await switchTo({ map: startMap('', {}, system) })
   }
   return moveToCampaign(campaign)
+}
+
+/** A new map from one a system is played on, in a campaign kept here, to play. */
+async function startInCampaign(source: PackMap, campaign: string): Promise<boolean> {
+  await switchTo({ map: mapFrom(source) })
+  const moved = await moveToCampaign(campaign)
+  editor.switchMode('play')
+  return moved
+}
+
+/**
+ * A map a system is played on, started from another app (Travel's **Play on a map**,
+ * `#/start/<pack>/<path>`): in `campaign` if it's kept here, else in one of its own. False if
+ * no such map is loaded.
+ */
+export async function startOnMap(pack: string, path: string, campaign?: string): Promise<boolean> {
+  const source = startMaps().find((m) => m.pack === pack && m.path === path)
+  if (!source) return false
+  if (campaign && (await keptCampaign(campaign))) await startInCampaign(source, campaign)
+  else await startFrom(source)
+  return true
 }
 
 /**
@@ -725,6 +825,7 @@ export async function chooseSystem(system: string): Promise<boolean> {
   )
     return false
   editor.setCampaignSetup({ system: id === DEFAULT_SYSTEM ? undefined : id })
+  await offerMap(getSystem(id))
   return true
 }
 

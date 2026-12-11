@@ -423,7 +423,16 @@ export const en = {
     name: 'Name',
     template: 'Start from',
     templateHelp:
-      'What the map starts with, all of it changeable later in **Map settings** and **Edit palette**. Every map draws the same way, with the same tools:\n• **Blank** — hexes and every terrain\n• **Dungeon** — squares of 3 m, floors whose walls draw themselves, and rock\n• **Town** — squares of 3 m, streets, yards and gardens outside, floors inside, drawn with roofs',
+      'What the map starts with, all of it changeable later in **Map settings** and **Edit palette**. Every map draws the same way, with the same tools:\n• **Blank** — hexes and every terrain\n• **Dungeon** — squares of 3 m, floors whose walls draw themselves, and rock\n• **Town** — squares of 3 m, streets, yards and gardens outside, floors inside, drawn with roofs\n• **Your systems’ maps** — a system may bring maps prepared to play on: their cells, scale and terrains, and whether they’re drawn or discovered as you go',
+    prepared: 'Your systems’ maps',
+    ownTitle: 'This system has a map to play on',
+    ownHelp:
+      'An empty map can be made like it: its cells, its scale, its terrains and how it’s discovered.',
+    prepareAsk:
+      '“{system}” is played on a map prepared for it (“{map}”). Make this empty map like it, ready to play?',
+    prepare: 'Prepare the map',
+    prepareAs: 'Prepare it as “{map}”',
+    leaveBlank: 'Leave it empty',
     templates: { blank: 'Blank', dungeon: 'Dungeon', town: 'Town' },
     under: 'Under this map, at {cell}',
     underHint: 'To hang a map under this one, select a cell first: the way in starts there.',

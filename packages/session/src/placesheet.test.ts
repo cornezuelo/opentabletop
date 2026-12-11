@@ -246,7 +246,7 @@ describe('the bundled packs: what each place remembers', () => {
 
   it('load without problems, each naming its place sheet', () => {
     // (The example maps aren't loaded here.)
-    expect(bundled.problems.filter((p) => !p.at?.includes('.maps.'))).toEqual([])
+    expect(bundled.problems.filter((p) => !/\.(maps|startMaps)\./.test(p.at ?? ''))).toEqual([])
     expect(core.placeSheet?.id).toBe('core/place')
     expect(marches.placeSheet?.id).toBe('grey-marches/place')
   })
