@@ -205,12 +205,21 @@ parting-blow:
 blow:
   name: Un golpe
   description: |-
-    El daño que hace el golpe de un compañero al enemigo elegido: 1d6, tirado dos veces y el menor a oscuras o aturdido, el mayor cuando ese enemigo es el único que queda aquí. Lo que es el golpe (acero, fuego o sagrado, por lo que lleva en las manos) puede doblarlo, partirlo por la mitad o dejarlo en nada, según lo que sea el enemigo. El enemigo tira su equilibrio: con un 1 tropieza, y recibe 1 más.
+    El daño que hace el golpe de un compañero al enemigo elegido: 1d6, tirado dos veces y el menor a oscuras o aturdido, el mayor cuando ese enemigo es el único que queda aquí. Lo que es el golpe (acero, fuego o sagrado, por lo que lleva en las manos) puede doblarlo, partirlo por la mitad o dejarlo en nada, según lo que sea el enemigo. El enemigo tira su equilibrio: con un 1 tropieza, y recibe 1 más. A oscuras, un 1 roza a uno de los aliados que cabalgan con la Compañía, elegido al azar.
 
-    **Enseña:** cada tirada diciendo para qué es (`label`: _Daño_, _Su equilibrio_) y de quién es (`by: '{{params.foe}}'`): el equilibrio del enemigo lo tira el ordenador aunque el jugador tire lo suyo, nunca se le pide; modos de tirada en una sola tirada de un generador (`modeWhen` en un campo `roll`: la ventaja y la desventaja de Core, que se anulan a oscuras contra un enemigo solo; desventaja mientras quien golpea está aturdido, un estado que se da por unas rondas); tipos de daño, la tabla de un campo que nombra el del golpe (`kind`, que el campo siguiente lee como `kind.kind`) y otra que lo lee frente a las etiquetas del enemigo; la tabla de un campo que cambia el viaje (`'characters[params.foe].values.health': '-{{harm * 2}}'`), tirado por el paso de una acción con sus parámetros.
+    **Enseña:** cada tirada diciendo para qué es (`label`: _Daño_, _Su equilibrio_) y de quién es (`by: '{{params.foe}}'`): el equilibrio del enemigo lo tira el ordenador aunque el jugador tire lo suyo, nunca se le pide; modos de tirada en una sola tirada de un generador (`modeWhen` en un campo `roll`: la ventaja y la desventaja de Core, que se anulan a oscuras contra un enemigo solo; desventaja mientras quien golpea está aturdido, un estado que se da por unas rondas); tipos de daño, la tabla de un campo que nombra el del golpe (`kind`, que el campo siguiente lee como `kind.kind`) y otra que lo lee frente a las etiquetas del enemigo; la tabla de un campo que cambia el viaje (`'characters[params.foe].values.health': '-{{harm * 2}}'`), tirado por el paso de una acción con sus parámetros; uno de una lista por su posición (_Un golpe desviado_).
   labels:
     harm: Daño
     footing: Su equilibrio
+    pick: A quién roza
+blow-astray:
+  name: Un golpe desviado
+  description: |-
+    A oscuras, el golpe de un compañero que saca un 1 roza a uno de los aliados que cabalgan con la Compañía, elegido al azar entre ellos: 1 de daño a ese aliado.
+
+    **Enseña:** uno de una lista por su posición, contando desde 1 (`party.allies.ids[pick]`, con `pick` tirado `1d{{party.allies.count}}` por _Un golpe_), leído dentro de los textos y efectos de una tabla como cualquiera nombrado (`'characters[party.allies.ids[pick]].values.health': -1`).
+  entries:
+    astray: '; a oscuras, roza a {{characters[party.allies.ids[pick]].name}}: 1 de daño'
 foe-stumbles:
   name: Tropieza
   description: |-

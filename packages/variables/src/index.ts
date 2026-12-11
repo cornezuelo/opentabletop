@@ -55,8 +55,9 @@ function partsOf(context: Record<string, unknown>, path: string): string[] | und
   for (const ch of path) {
     if (ch === '[' && depth++ === 0) plain()
     else if (ch === ']' && depth > 0 && --depth === 0) {
-      // A part named by another value (`acting.values[params.skill]`): its text, or nothing.
-      const named = resolvePath(context, piece.trim())
+      // A part named by another value (`acting.values[params.skill]`): its text, or nothing;
+      // a whole number written there is itself (a list's place: `ids[2]`).
+      const named = /^\d+$/.test(piece.trim()) ? piece.trim() : resolvePath(context, piece.trim())
       if (typeof named !== 'string' && typeof named !== 'number') return undefined
       parts.push(String(named))
       piece = ''
@@ -79,12 +80,21 @@ export function namedPath(context: Record<string, unknown>, path: string): strin
 /**
  * Reads `a.b.c` from nested plain objects; never touches prototypes. A part in brackets is
  * named by another value: `acting.values[params.skill]` reads the value the parameter names.
+ * A list is read by place, counting from 1 (`party.allies.ids[2]`, `party.allies.ids[pick]`
+ * with `pick` rolled `1d{{party.allies.count}}`): nothing past its end.
  */
 export function resolvePath(context: Record<string, unknown>, path: string): unknown {
   let node: unknown = context
   const parts = partsOf(context, path)
   if (!parts) return undefined
   for (const part of parts) {
+    if (Array.isArray(node)) {
+      if (!/^\d+$/.test(part)) return undefined
+      const at = Number(part)
+      if (at < 1 || at > node.length) return undefined
+      node = node[at - 1]
+      continue
+    }
     if (!isObject(node) || !Object.prototype.hasOwnProperty.call(node, part)) return undefined
     node = (node as Record<string, unknown>)[part]
   }

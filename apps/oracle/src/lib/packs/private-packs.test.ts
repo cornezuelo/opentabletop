@@ -4985,6 +4985,53 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     expect(turns).toBeGreaterThan(0)
   })
 
+  it('a creature fled from is whole again: its Health, and the Armor a Defensive Move took', () => {
+    const { session, apply, act } = inRoom('whole', { dodge: 100, health: 60, toughness: 30 })
+    let s = apply(session, { 'present.rotwalker': 1, 'present.all.values.armor-chest': '=3' })
+    s = act(s, 'fight').state
+    const foe = () => s.present!.find((p) => p.character.template?.id === 'rotwalker')!.character
+    const full = foe().values.health!
+    expect(foe().values.full).toBe(full)
+    // Hurt, and 1 Armor off its chest by your Defensive Move (none to lose on its head).
+    s = apply(s, {
+      'present.all.values.health': '=1',
+      'present.all.values.armor-chest': -1,
+      'present.all.values.dent-chest': 1,
+    })
+    expect(foe().values['armor-chest']).toBe(2)
+    for (let n = 0; n < 5 && s.encounter; n++) s = act(s, 'flee').state
+    expect(s.encounter).toBeUndefined()
+    expect(foe().values.health).toBe(full)
+    expect(foe().values['armor-chest']).toBe(3)
+    expect(foe().values['dent-chest']).toBe(0)
+    expect(foe().values['armor-head'] ?? 0).toBe(0)
+  })
+
+  it('a Fumble that hits an ally is a blow: where it lands on its body, its Armor there counting', () => {
+    // Every attack a Fumble, a Wight (2 Armor on its chest) beside you: some hit it.
+    const wight = { 'present.wight': 1, 'characters.erthos.values.waning': 5 }
+    const played = strikes(80, {}, { bladed: 5 }, wight, 'longsword', 99)
+    const health = (st: SessionState) =>
+      st.present!.find((p) => p.side === 'party')!.character.values.health!
+    const before = health(played[0]!.before)
+    const astray = played
+      .map((p) => ({ p, line: (p.blow.fumble as { text?: string } | undefined)?.text ?? '' }))
+      .filter((x) => /hits a random ally/.test(x.line))
+    expect(astray.length).toBeGreaterThan(0)
+    let chest = 0
+    for (const { p, line } of astray) {
+      // Named, and where it landed: 2 Armor on its chest, none elsewhere, its head doubled.
+      expect(line).toMatch(/Wight, (A leg|Abdomen|Chest|An arm|Head)/)
+      const dmg = Number(p.blow.dmg)
+      const lost = before - health(p.state)
+      if (/, Chest/.test(line)) {
+        chest++
+        expect(lost).toBe(Math.max(0, dmg - 2))
+      } else expect(lost).toBe(/, Head/.test(line) ? dmg * 2 : dmg)
+    }
+    expect(chest).toBeGreaterThan(0)
+  })
+
   it('what Fumbles do to gear: stuck, broken; Exhaustion for damage', () => {
     // Every attack a Fumble: the weapon stuck in a wall, or in half in the bags.
     const played = strikes(60, {}, { bladed: 5, athletics: 80 }, {}, 'longsword', 99)

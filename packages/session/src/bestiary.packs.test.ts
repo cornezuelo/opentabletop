@@ -2497,6 +2497,56 @@ describe('the bundled packs fight in turns', () => {
     expect(left).toBe(Math.max(0, before.values.health - harm))
   })
 
+  it("one of a list by its place: the Grey Marches' blow astray in the dark glances off an ally", () => {
+    let astray = 0
+    for (let seed = 0; seed < 40 && astray < 2; seed++) {
+      const { session } = startTrip({
+        system: marches,
+        location: 'a',
+        members: people(marches),
+        seed: `astray${seed}`,
+        time: 22 * 60,
+      })
+      const options = {
+        system: marches,
+        world: heath,
+        oracle: createOracleEngine({ registry, random: seeded(`astray${seed}`) }),
+      }
+      const s = applyResult(
+        session,
+        { effects: { 'present.bandit': 1, 'present.vale-outrider': 1 } },
+        {},
+        partyOf(marches),
+      )
+      const foe = s.present!.find((p) => p.character.template?.id === 'bandit')!.character
+      const ally = () => s.present!.find((p) => p.side === 'party')!.character
+      const fight = stepTrip(options, s, { type: 'action', id: 'stand' })
+      const health = (st: typeof s) =>
+        st.present!.find((p) => p.side === 'party')!.character.values.health
+      let done = stepTrip(options, fight.state, {
+        type: 'action',
+        id: 'strike',
+        with: { foe: foe.id },
+      })
+      if (done.state.travel.waiting)
+        done = stepTrip(options, done.state, { type: 'resume', choice: foe.id })
+      const rolled = done.entries.find(
+        (e) => e.code === 'ROLLED' && e.data?.check === 'generator.blow',
+      )
+      if (!rolled) continue
+      const text = done.entries
+        .filter((e) => e.code === 'ORACLE_RESULT')
+        .map((e) => String(e.text))
+        .join('\n')
+      if (!/glances off/.test(text)) continue
+      astray++
+      // The one ally riding along, named, and 1 harm taken (besides what its foes did).
+      expect(text).toContain(`glances off ${ally().name}: 1 harm`)
+      expect(health(done.state)).toBeLessThan(health(fight.state)!)
+    }
+    expect(astray).toBeGreaterThan(0)
+  })
+
   it("conditions given for a while: Core's staggered foe reels, the Grey Marches' rattled companion; both wear off", () => {
     const texts = (all: JournalEntry[]) => all.map((e) => JSON.stringify(e))
     const seeds = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']

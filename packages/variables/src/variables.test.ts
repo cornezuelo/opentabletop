@@ -216,3 +216,35 @@ describe('names in brackets within brackets', () => {
     expect(resolvePath(context, 'present[characters[params.none].template].count')).toBeUndefined()
   })
 })
+
+describe('a list read by place', () => {
+  const context = {
+    party: { allies: { ids: ['hound-1', 'shade-2', 'outrider-1'], count: 3 } },
+    pick: 2,
+    characters: { 'shade-2': { name: 'Shade', values: { health: 4 } } },
+    picks: { 3: 'third' },
+  }
+
+  it('counts from 1, by a number written or a value named', () => {
+    expect(resolvePath(context, 'party.allies.ids[1]')).toBe('hound-1')
+    expect(resolvePath(context, 'party.allies.ids[pick]')).toBe('shade-2')
+    expect(resolvePath(context, 'party.allies.ids.3')).toBe('outrider-1')
+    // An object's key that is a number is still its key.
+    expect(resolvePath(context, 'picks[3]')).toBe('third')
+  })
+
+  it('reads through the one it names, in effects too', () => {
+    expect(resolvePath(context, 'characters[party.allies.ids[pick]].values.health')).toBe(4)
+    expect(lookupIn(context)('characters[party.allies.ids[pick]].values.health - 1')).toBe(3)
+    expect(namedPath(context, 'characters[party.allies.ids[pick]].values.health')).toBe(
+      'characters.shade-2.values.health',
+    )
+  })
+
+  it('gives nothing past either end, nor by a name', () => {
+    expect(resolvePath(context, 'party.allies.ids[0]')).toBeUndefined()
+    expect(resolvePath(context, 'party.allies.ids[4]')).toBeUndefined()
+    expect(resolvePath(context, 'party.allies.ids.length')).toBeUndefined()
+    expect(resolvePath(context, 'party.allies.ids[missing]')).toBeUndefined()
+  })
+})
