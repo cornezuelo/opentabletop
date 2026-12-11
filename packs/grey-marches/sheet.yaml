@@ -289,8 +289,16 @@ conditions:
     name: Rattled
     description: Shaken by a heavy blow; their own blows land worse for a round or two of the fight, and each reaction after the first turns aside one less again.
     lasts: rounds
+    # Not behind a shield (`unless:`): braced, they aren't rattled, and steady themselves.
+    unless: { self.conditions: braced }
     adds: { reaction-cost: 1 }
     told: { gains: '{{name}} reels', loses: '{{name}} steadies' }
+  # A double of the mist (bestiary.yaml) struck down: it's gone (`leaves:`); nobody else's.
+  unravelled:
+    name: Unravelled
+    description: Only mist, after all.
+    when: { self.tags: mist-double, self.values.health: { lte: 0 } }
+    leaves: true
   # Given for their own next turn (`lasts: turns`), which is lost: the system's
   # `encounter.skip` reads it as each turn begins.
   dragged-down:

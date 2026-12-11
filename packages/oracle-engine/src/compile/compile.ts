@@ -140,6 +140,9 @@ export interface CompiledField {
   value?: unknown
   when?: Condition
   context?: Record<string, unknown>
+  /** The list it's rolled for each of, and the name each one is read by. */
+  each?: string
+  as?: string
   /** Its card's place in a spread, `[column, row]`, and whether it lies across. */
   at?: [number, number]
   across?: boolean
@@ -348,6 +351,7 @@ class CompileContext {
             const at = `fields.${name}`
             if (f.when) this.conditions(f.when, `${at}.when`)
             if (f.unless) this.conditions(f.unless, `${at}.unless`)
+            const each = f.each !== undefined && { each: f.each, as: f.as ?? 'each' }
             if (f.table)
               return {
                 name,
@@ -355,6 +359,7 @@ class CompileContext {
                 ref: this.ref('table', f.table, at),
                 when: applies(f),
                 context: f.context,
+                ...each,
               }
             if (f.generator)
               return {
@@ -363,6 +368,7 @@ class CompileContext {
                 ref: this.ref('generator', f.generator, at),
                 when: applies(f),
                 context: f.context,
+                ...each,
               }
             if (f.deck)
               return {
@@ -374,6 +380,7 @@ class CompileContext {
                 ...(f.across && { across: true }),
                 when: applies(f),
                 context: f.context,
+                ...each,
               }
             if (f.roll !== undefined) {
               const { modeWhen, modeUnless } = this.rollModes({

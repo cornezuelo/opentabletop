@@ -11,6 +11,9 @@ bestiary/foes:
     hound:
       name: Sabueso
       description: Un perro que corre con vosotros; muerde a quien combatáis.
+    likeness:
+      name: Imagen
+      description: La viva imagen de alguien, que lucha a vuestro lado hasta que acaba el combate.
     chest:
       name: Cofre cerrado
       description: Un cofre hallado al explorar; abridlo, o forzadlo antes.
@@ -40,10 +43,17 @@ foe-turn:
   description: |-
     Lo que hace un enemigo en su turno en un combate: un golpe a uno de vosotros, o de vez en cuando un barrido contra todos.
 
-    **Enseña:** lo que hacen los enemigos en sus turnos (`encounter.foes` en el sistema), tirado actuando como cada enemigo; a quién va su turno, elegido antes de tirar (el `aim: party.fighters.random` del sistema: uno de vosotros o el sabueso que corre con vosotros), quien elige cómo encajar el golpe (_¿Cómo encajas el golpe?_); un resultado dirigido a todos (`set: { target: party.members.all }`), con su efecto jugado para cada uno y su dado tirado para cada uno. Un enemigo que se tambalea nunca la tira: pierde su turno (el `encounter.skip` del sistema).
+    **Enseña:** lo que hacen los enemigos en sus turnos (`encounter.foes` en el sistema), tirado actuando como cada enemigo; a quién va su turno, elegido antes de tirar (el `aim: party.fighters.random` del sistema: uno de vosotros o el sabueso que corre con vosotros), quien elige cómo encajar el golpe (_¿Cómo encajas el golpe?_); un golpe a cada uno de vosotros (_Un barrido_). Un enemigo que se tambalea nunca la tira: pierde su turno (el `encounter.skip` del sistema).
   entries:
     blow: El enemigo golpea
     sweep: El enemigo os lanza un barrido a todos
+sweep:
+  name: Un barrido
+  template: 'A diestro y siniestro: {{blows}}'
+  description: |-
+    El barrido de un enemigo: un golpe a cada uno de vosotros y a quien corra con vosotros, y cada uno elige cómo encajarlo.
+
+    **Enseña:** un campo de un generador que se tira una vez por cada uno de una lista (`each: '{{party.fighters.ids}}'`), cada uno leído como aquel contra quien va un golpe (`as: encounter.target`), así que una tabla escrita para uno alcanza a cada uno.
 take-blow:
   name: ¿Cómo encajas el golpe?
   description: |-

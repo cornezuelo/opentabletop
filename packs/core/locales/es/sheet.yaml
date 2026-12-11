@@ -36,6 +36,9 @@ sheet/character:
       told:
         gains: '{{name}} se tambalea'
         loses: '{{name}} recupera el equilibrio'
+    unravelled:
+      name: Deshecha
+      description: La imagen se deshace.
     steeled:
       name: Firme
       description: Saca fuerzas de flaqueza; +1 a la guardia hasta su próximo turno en un combate.

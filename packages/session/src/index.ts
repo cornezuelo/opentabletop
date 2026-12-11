@@ -32,6 +32,7 @@ import {
 import { rolledNodes } from './journal'
 import {
   alliesFacts,
+  alliesHere,
   extremes,
   followParty,
   settlePresent,
@@ -556,7 +557,14 @@ export function tripContext(
     ...s.dayVars,
     ...facts,
     ...memberFacts(s, party),
-    party: { ...host, ...partyValues(s, party), allies: alliesFacts(s, party) },
+    party: {
+      ...host,
+      ...partyValues(s, party),
+      allies: alliesFacts(s, party),
+      fighters: {
+        ids: [...(s.members ?? []).map((m) => m.id), ...alliesHere(s).map((p) => p.character.id)],
+      },
+    },
     ...(s.map && { map: mapFacts(s.map, party.mapSheet?.def) }),
     ...(party.placeSheet && placeContext(s, facts, party)),
     ...(encounterFacts(s) && { encounter: encounterFacts(s) }),
@@ -789,7 +797,7 @@ export function createSession(options: {
     if (s.encounter) {
       const by = /^actions\.(.+)$/.exec(String(check.context.moment ?? ''))?.[1]
       if (by !== undefined && options.turnActions && !options.turnActions.includes(by)) return false
-      const foeActs = s.present?.some((p) => p.character.id === s.acting) ?? false
+      const foeActs = s.present?.some((p) => p.character.id === s.acting && !p.played) ?? false
       return s.rollWay === 'foes' || !foeActs
     }
     if (check.pause) return true
@@ -1524,7 +1532,9 @@ export function createSession(options: {
                       isYours(s, binding.resolve, event.check)),
                   0,
                   choosing
-                    ? (by) => by === undefined || !s.present?.some((p) => p.character.id === by)
+                    ? (by) =>
+                        by === undefined ||
+                        !s.present?.some((p) => p.character.id === by && !p.played)
                     : undefined,
                 )
               : undefined

@@ -62,8 +62,16 @@ conditions:
     name: Staggered
     description: Reeling from a hard blow; loses its turns in a fight while it lasts, a round at a time.
     lasts: rounds
+    # Immune to it (`unless:`) while steeled: it isn't given, and one already had goes.
+    unless: { self.conditions: steeled }
     # How a fight tells it (`told:`): gained and lost, `{{name}}` whoever it is.
     told: { gains: '{{name}} staggers', loses: '{{name}} finds their feet' }
+  # A likeness (bestiary.yaml) that's struck down: gone (`leaves:`); nobody else's.
+  unravelled:
+    name: Unravelled
+    description: The likeness comes apart.
+    when: { self.tags: likeness, self.values.health: { lte: 0 } }
+    leaves: true
   # Given until their own next turn (travel.yaml's _Dig deep_, a free action).
   steeled:
     name: Steeled

@@ -439,6 +439,14 @@
           hints: whenHints,
         },
         {
+          field: 'unless',
+          label: t('sheet.immuneWhen'),
+          help: t('sheet.immuneWhenHelp'),
+          type: 'condition',
+          placeholder: t('sheet.never'),
+          hints: whenHints,
+        },
+        {
           field: 'lasts',
           label: t('sheet.lasts'),
           help: t('sheet.lastsHelp'),

@@ -23,6 +23,8 @@
     when?: unknown
     unless?: unknown
     context?: unknown
+    each?: unknown
+    as?: unknown
     shuffle?: boolean
     at?: unknown
     across?: boolean
@@ -30,7 +32,7 @@
     modeUnless?: unknown
   }
   /** What a field may have besides its source: its conditions, what it passes on, its roll's modes. */
-  const EXTRAS = ['when', 'unless', 'context', 'modeWhen', 'modeUnless'] as const
+  const EXTRAS = ['when', 'unless', 'context', 'each', 'modeWhen', 'modeUnless'] as const
   /** Sources whose value is a reference, suggested as it's typed. */
   const LISTED = ['table', 'generator', 'deck'] as const
 
@@ -69,7 +71,12 @@
             : (targetsOf(source)[0]?.ref ?? text) || name
     let out = doc.content
     for (const s of SOURCES) out = setIn(out, id, ['fields', name, s], undefined)
-    for (const k of ['shuffle', 'modeWhen', 'modeUnless'])
+    for (const k of [
+      'shuffle',
+      'modeWhen',
+      'modeUnless',
+      ...(LISTED.some((s) => s === source) ? [] : ['each', 'as']),
+    ])
       out = setIn(out, id, ['fields', name, k], undefined)
     doc.save(setIn(out, id, ['fields', name, source], value))
   }
@@ -229,6 +236,36 @@
                     <RollModesEditor {doc} path={['fields', name]} raw={field} />
                   </div>
                 {/if}
+                {#if LISTED.some((s) => s === source)}
+                  <label class="extra">
+                    <span>{t('edit.fieldEach')}<InfoTip text={t('edit.fieldEachHelp')} /></span>
+                    <input
+                      type="text"
+                      list="gen-each"
+                      value={String(field.each ?? '')}
+                      onchange={(e) => {
+                        const each = e.currentTarget.value.trim() || undefined
+                        doc.edit(['fields', name, 'each'], each)
+                        if (!each) doc.edit(['fields', name, 'as'], undefined)
+                      }}
+                    />
+                  </label>
+                  {#if field.each !== undefined}
+                    <label class="extra">
+                      <span>{t('edit.fieldAs')}<InfoTip text={t('edit.fieldAsHelp')} /></span>
+                      <input
+                        type="text"
+                        placeholder="each"
+                        value={String(field.as ?? '')}
+                        onchange={(e) =>
+                          doc.edit(
+                            ['fields', name, 'as'],
+                            e.currentTarget.value.trim() || undefined,
+                          )}
+                      />
+                    </label>
+                  {/if}
+                {/if}
                 <div class="extra wide">
                   <span>{t('edit.fieldContext')}<InfoTip text={t('edit.fieldContextHelp')} /></span>
                   <PairEditor
@@ -280,6 +317,11 @@
       {#each targetsOf(kind) as x (x.ref)}<option value={x.ref}></option>{/each}
     </datalist>
   {/each}
+  <datalist id="gen-each">
+    {#each ['party.fighters.ids', 'present.fighters.ids', 'present.ids', 'party.allies.ids'] as x (x)}
+      <option value={`{{${x}}}`}></option>
+    {/each}
+  </datalist>
   {#if !doc.translating}
     <div class="add-row"><button onclick={add}>{t('edit.addField')}</button></div>
   {/if}

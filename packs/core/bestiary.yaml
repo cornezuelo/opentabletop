@@ -26,6 +26,17 @@ templates:
     values: { health: '{{1d3 + 1}}' }
     actions: table.hound-turn
     token: { icon: 'game:wolf-head', kind: npc }
+  # Made as whoever calls it (`copies:`): their values and what they carry, on the same sheet;
+  # its turns in a fight are yours to play (`played:`), not the system's.
+  likeness:
+    sheet: sheet.character
+    name: Likeness
+    description: Somebody's very likeness, fighting beside you until the fight is over.
+    side: party
+    played: true
+    copies: '{{acting.id}}'
+    tags: [likeness]
+    token: { icon: 'game:ghost', kind: npc }
   # A thing, not a foe (`fights: false`): here with its card, never a side of a fight.
   chest:
     sheet: sheet.chest
@@ -79,7 +90,7 @@ name: A foe's turn
 description: |-
   What a foe does on its turn in a fight: a blow at one of you, or now and then a sweep at all of you.
 
-  **Shows:** what foes do on their turns (`encounter.foes` in the system), rolled acting as each foe; whom its turn goes for, chosen before it rolls (the system's `aim: party.fighters.random`: one of you or the hound that runs with you), who chooses how to take the blow (_How do you take the blow?_); a result aimed at everyone (`set: { target: party.members.all }`), its effect played for each, its die rolled for each. A staggered foe never rolls it: its turn is lost (the system's `encounter.skip`).
+  **Shows:** what foes do on their turns (`encounter.foes` in the system), rolled acting as each foe; whom its turn goes for, chosen before it rolls (the system's `aim: party.fighters.random`: one of you or the hound that runs with you), who chooses how to take the blow (_How do you take the blow?_); a blow for each of you (_A sweep_). A staggered foe never rolls it: its turn is lost (the system's `encounter.skip`).
 roll: 1d6
 entries:
   # Whoever it goes for chooses how to take it (_How do you take the blow?_).
@@ -87,12 +98,24 @@ entries:
     range: 1-5
     result: The foe strikes
     table: table.take-blow
-  # Each of you, each with their own die.
+  # Each of you, each choosing how to take it.
   - id: sweep
     range: 6
-    set: { target: party.members.all }
     result: The foe sweeps at all of you
-    effects: { 'characters[target].values.health': '-{{1d2}}' }
+    table: generator.sweep
+---
+# A foe's sweep: a blow at each of you (and whoever runs with you), each taking it their way.
+kind: generator
+id: sweep
+tags: [encounters]
+name: A sweep
+description: |-
+  A foe's sweep: a blow at each of you, and at whoever runs with you, each choosing how to take it.
+
+  **Shows:** a generator's field rolled once for each of a list (`each: '{{party.fighters.ids}}'`), each read as the one a blow goes for (`as: encounter.target`), so a table written for one hits each.
+fields:
+  blows: { table: table.take-blow, each: '{{party.fighters.ids}}', as: encounter.target }
+template: 'On every side: {{blows}}'
 ---
 # How the one a foe's blow goes for takes it, chosen by the player as it comes (`choose:`;
 # the computer for the hound, or with **Always choose for me**): as it comes, or ducking, a

@@ -838,7 +838,7 @@ describe('the bundled packs fight in turns', () => {
   it('Core: Fight, the party first, a Strike on each turn, over when no foe is left', () => {
     expect(core.encounter).toEqual({
       order: { by: 'side', first: 'party' },
-      actions: ['strike', 'swing-wide', 'win-over', 'dig-deep'],
+      actions: ['strike', 'swing-wide', 'win-over', 'call-likeness', 'dig-deep'],
       free: { actions: ['dig-deep'], most: '1' },
       aim: 'party.fighters.random',
       alliesAim: 'present.fighters.random',
@@ -948,6 +948,8 @@ describe('the bundled packs fight in turns', () => {
         const before = s.members!.find((m) => m.id === who)!.values.health
         done = stepTrip(options, s, { type: 'chosen', id: waiting.id, choice: 'duck' })
         ducks++
+        // A sweep asks each of you in turn, and lands once all have said.
+        if (done.state.yours?.some((y) => y.choice && y.id === waiting.id)) continue
         const after = done.state.members!.find((m) => m.id === who)!
         // Ducked (and back to 0 if a new round began in the same step).
         expect(done.entries.map((e) => e.data?.path)).toContain(`characters.${who}.values.ducked`)
@@ -1229,13 +1231,12 @@ describe('the bundled packs fight in turns', () => {
       }
       return hits
     }
-    // Core: a 6 is the sweep, at both of you, each losing their own 1d2.
-    const sweep = play(core, 'present.foe', 'fight', 'core/foe-turn', 6)
-    expect(sweep.map((h) => h.target)).toEqual(['kael', 'mara'])
-    for (const h of sweep) {
-      const lost = -Number(Object.values(h.effects)[0])
-      expect(lost).toBeGreaterThanOrEqual(1)
-      expect(lost).toBeLessThanOrEqual(2)
+    // Core: a 6 is the sweep, at both of you, each taking it their way (1d3, less their guard).
+    const [sweep] = play(core, 'present.foe', 'fight', 'core/foe-turn', 6)
+    for (const who of ['kael', 'mara']) {
+      const lost = -Number(sweep!.effects[`characters.${who}.values.health`])
+      expect(lost).toBeGreaterThanOrEqual(0)
+      expect(lost).toBeLessThanOrEqual(3)
     }
     // The Grey Marches: a 5 is the grave's chill on all of the Company, 1d3 less each one's
     // armour: Kael's mail (2) leaves him at most 1.
@@ -1951,6 +1952,76 @@ describe('the bundled packs fight in turns', () => {
     s = stepTrip(options, s, { type: 'resume', choice: 'spare' }).state
     expect(fightersHere(s)).toEqual([])
     expect(s.encounter).toBeUndefined()
+  })
+
+  it('a double you play: Core’s likeness, the Marches’ mist; gone as the fight ends', () => {
+    for (const [system, foe, id, action, values, hour] of [
+      [core, 'foe', 'likeness', 'call-likeness', {}, 9],
+      [marches, 'bandit', 'mist-double', 'call-mist', { rank: 2 }, 23],
+    ] as const) {
+      const { session } = startTrip({
+        system,
+        location: 'a',
+        members: people(system),
+        seed: 'double',
+        time: hour * 60,
+      })
+      const options = {
+        system,
+        world: heath,
+        oracle: createOracleEngine({ registry, random: seeded(3) }),
+      }
+      let s = applyResult(
+        { ...session, foesAtOnce: true, choosesForMe: true as const },
+        {
+          effects: {
+            [`present.${foe}`]: 1,
+            'present.all.values.health': '=60',
+            ...(system === core && { 'party.values.morale': '=5' }),
+            ...Object.fromEntries(
+              Object.entries(values).map(([v, n]) => [`party.members.values.${v}`, n]),
+            ),
+          },
+        },
+        {},
+        partyOf(system),
+      )
+      s = applyResult(s, { effects: { 'present.all.values.health': '=60' } }, {}, partyOf(system))
+      s = stepTrip(options, s, { type: 'encounter', what: 'start' }).state
+      const go = () => {
+        for (let i = 0; i < 20 && s.encounter && !encounterView(s)?.choosing; i++)
+          s = stepTrip(
+            options,
+            s,
+            s.travel.waiting
+              ? { type: 'resume', choice: s.travel.waiting.choices?.[0] }
+              : { type: 'encounter', what: 'next' },
+          ).state
+      }
+      go()
+      const caller = s.members!.find((m) => m.id === s.acting)!
+      s = stepTrip(options, s, { type: 'action', id: action }).state
+      const double = s.present!.find((p) => p.character.id === id)!
+      expect(double, id).toMatchObject({ side: 'party', played: true })
+      expect((double.character.items ?? []).map((i) => i.id)).toEqual(
+        (caller.items ?? []).map((i) => i.id),
+      )
+      for (let i = 0; i < 12 && s.encounter && s.acting !== id; i++) {
+        go()
+        if (s.acting !== id)
+          s = stepTrip(options, s, { type: 'action', id: 'strike', with: { foe } }).state
+      }
+      if (s.present!.some((p) => p.character.id === id)) {
+        expect(s.acting, id).toBe(id)
+        const struck = stepTrip(options, s, { type: 'action', id: 'strike', with: { foe } })
+        expect(
+          struck.entries.filter((e) => /UNKNOWN|FAILED|NOT_WRITABLE|PROBLEM/.test(e.code)),
+        ).toEqual([])
+        s = struck.state
+      }
+      s = stepTrip(options, s, { type: 'encounter', what: 'end' }).state
+      expect(s.present?.some((p) => p.character.id === id) ?? false, id).toBe(false)
+    }
   })
 
   it('the Grey Marches: a fight started by hand with those here, shown in turns, and called off', () => {

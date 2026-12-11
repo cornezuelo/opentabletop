@@ -560,6 +560,10 @@ export const en = {
     until: 'Until',
     untilHelp:
       'The moments that end it as they come, whatever is left of it: nothing else needs to take it off.\n• `encounter.end` — until the fight is over\n• `actions.camp.done` — until the party has camped (any action of the system, once done)\n• `time.day-end` — until the day ends\nSeveral: whichever comes first. Empty: until something clears it, or what it lasts runs out.',
+    immuneWhen: 'Immune while',
+    never: 'Never',
+    immuneWhenHelp:
+      'What keeps it off a character: while this holds it isn’t given, one it already had goes, and one that holds by itself doesn’t. The character is read as `self.*`.\n• `self.tags: stone` — those made of stone\n• `self.items.charm.count: { gte: 1 }` — whoever carries the charm',
     givers: 'Keeps who gave it',
     giversHelp:
       "Remembers whoever was acting as an effect gave it, for a mark that helps only those who left it: read as `by.<id>`, a list.\n• `'characters[params.foe].by.marked': '{{acting.id}}'` — the one acting marked that foe",

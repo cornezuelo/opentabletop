@@ -11,7 +11,15 @@ import {
   type DiceResult,
 } from '@open-tabletop/dice'
 import { shuffled, weightedIndex, type RandomSource } from '@open-tabletop/random'
-import { evaluate, isRoll, lookupIn, namesIn, render, type Roller } from '@open-tabletop/variables'
+import {
+  evaluate,
+  isRoll,
+  lookupIn,
+  namesIn,
+  render,
+  type Roller,
+  namedPath,
+} from '@open-tabletop/variables'
 import {
   resolveRef,
   type CardFace,
@@ -508,6 +516,37 @@ class Run {
           const fieldContext = { ...scope, ...this.evalValues(field.context, scope, node) }
           let value: unknown
           if (field.kind === 'table' || field.kind === 'generator' || field.kind === 'deck') {
+            if (field.each !== undefined) {
+              // Once for each of a list, what each brings put together.
+              const list = this.evalValue(field.each, scope, node)
+              const texts: string[] = []
+              const all: Record<string, unknown>[] = []
+              for (const one of Array.isArray(list) ? list : list === undefined ? [] : [list]) {
+                const seen = withAt(fieldContext, field.as!, one)
+                const child = this.follow(def, field.ref!, seen, depth, field.shuffle)
+                node.children.push(child)
+                const { effects: changes, pause, ...set } = child.value
+                all.push(set)
+                if (child.text) texts.push(child.text)
+                // Each one's paths named now (`characters[who].…`): the next is somebody else.
+                const read = { ...seen, ...set }
+                effects = mergeEffects(
+                  effects,
+                  Object.fromEntries(
+                    Object.entries((changes ?? {}) as Record<string, number | string>).map(
+                      ([path, change]) => [
+                        (path.includes('[') && namedPath(read, path)) || path,
+                        change,
+                      ],
+                    ),
+                  ),
+                )
+                if (pause) paused = true
+              }
+              node.value[field.name] = { count: all.length, all }
+              scope[field.name] = { count: all.length, all, text: texts.join('; ') }
+              continue
+            }
             const child = this.follow(def, field.ref!, fieldContext, depth, field.shuffle)
             if (field.at || field.across)
               child.place = {
@@ -1091,6 +1130,25 @@ export function splitRolls(r: Pick<Resolution, 'rolls' | 'inside'>): {
 } {
   const at = r.rolls.length - (r.inside ?? 0)
   return { asked: r.rolls.slice(0, at), inside: r.rolls.slice(at) }
+}
+
+/** What's read with `value` at `path` (a name, or a path: `encounter.target`). */
+function withAt(
+  context: Record<string, unknown>,
+  path: string,
+  value: unknown,
+): Record<string, unknown> {
+  const [head, ...rest] = path.split('.')
+  if (!rest.length) return { ...context, [head]: value }
+  const inner = context[head]
+  return {
+    ...context,
+    [head]: withAt(
+      typeof inner === 'object' && inner !== null ? (inner as Record<string, unknown>) : {},
+      rest.join('.'),
+      value,
+    ),
+  }
 }
 
 /**

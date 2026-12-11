@@ -308,9 +308,13 @@ const partySide = (s: SessionState): string[] => [
 export const isAlly = (s: SessionState, id: string): boolean =>
   alliesHere(s).some((p) => p.character.id === id)
 
+/** Whether one is an ally whose turns the player plays (its template's `played`). */
+const isPlayed = (s: SessionState, id: string): boolean =>
+  alliesHere(s).some((p) => p.character.id === id && p.played)
+
 /** Whether one's turns play by themselves (a foe's, an ally's), not by the player. */
 const playsItself = (s: SessionState, id: string): boolean =>
-  sideOf(s, id) === 'foes' || isAlly(s, id)
+  sideOf(s, id) === 'foes' || (isAlly(s, id) && !isPlayed(s, id))
 /** Those of the foes' side here now: those present that fight. */
 const foesSide = (s: SessionState): string[] => fightersHere(s).map((p) => p.character.id)
 
@@ -649,9 +653,7 @@ export function driveEncounter(
             ),
           })
         // The party's turns wait for the player; the foes' and its allies' go by themselves.
-        edit(
-          (e) => (e.stage = skipped ? 'acted' : side === 'party' && !ally ? 'acting' : 'playing'),
-        )
+        edit((e) => (e.stage = skipped ? 'acted' : playsItself(state, id) ? 'playing' : 'acting'))
         line('ENCOUNTER_TURN', {
           id,
           name: participantName(state, id),

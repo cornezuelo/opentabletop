@@ -325,6 +325,12 @@ export const en = {
     fieldMore: 'Conditions and context',
     fieldWhenHelp:
       '**Only if**: the field is rolled only when this holds, built as rows (what it reads · comparison · value), on what the generator sees (its inputs, earlier fields, the map or trip); otherwise it stays empty.\n• `time.season: winter`\n• `danger: { lte: 2 }` — an earlier field\n**Unless**: not when this matches:\n• `untouched: { lt: 90 }`\nEmpty: always.',
+    fieldEach: 'Once for each of',
+    fieldEachHelp:
+      'Rolled once for each one of a list read as it’s rolled, their texts one after another and what each changes done.\n• `{{party.fighters.ids}}` — each of the party and its allies here: a blast that takes everyone\n• `{{present.fighters.ids}}` — each foe here\nEmpty: rolled once.',
+    fieldAs: 'Each one read as',
+    fieldAsHelp:
+      'The name what’s rolled reads each one by, or the path of one it already reads.\n• `foe` — `characters[foe].name`\n• `encounter.target` — what a foe’s turn goes for, so a blow written for one hits each\nEmpty: `each`.',
     fieldContext: 'Context',
     fieldContextHelp:
       "Values given to the table or generator this field rolls, one row each (a name and its value):\n• `danger: 3` — as if the place were more dangerous\n• `timeOfDay: night`\n• `terrain: '{{terrain}}'` — passed on from what the generator sees",

@@ -39,6 +39,7 @@ encounter:
   actions:
     - actions.strike
     - actions.lay-about
+    - actions.call-mist
     - actions.shieldwall
     - actions.size-up
     - actions.shout-down

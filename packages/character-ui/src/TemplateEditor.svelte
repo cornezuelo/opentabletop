@@ -227,6 +227,26 @@
         <option value="party">{t('template.sideParty')}</option>
       </select>
     </label>
+    <label>
+      <span>{t('template.played')}<InfoTip markdown={t('template.playedHelp')} /></span>
+      <select
+        value={template.played ? 'true' : ''}
+        {disabled}
+        onchange={(e) => set('played', e.currentTarget.value === 'true' ? true : undefined)}
+      >
+        <option value="">{t('template.playedNo')}</option>
+        <option value="true">{t('template.playedYes')}</option>
+      </select>
+    </label>
+    <label>
+      <span>{t('template.copies')}<InfoTip markdown={t('template.copiesHelp')} /></span>
+      <input
+        value={template.copies ?? ''}
+        {disabled}
+        placeholder={'{{acting.id}}'}
+        onchange={(e) => set('copies', e.currentTarget.value.trim() || undefined)}
+      />
+    </label>
   </div>
 
   <h4>{t('values')}<InfoTip markdown={t('template.valuesHelp')} /></h4>

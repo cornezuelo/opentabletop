@@ -225,6 +225,23 @@ actions:
     do:
       - { effects: { present.hound: 1 } }
       - { id: comes, say: 'A hound comes bounding up, and runs at your heels from now on.' }
+  # An ally whose turns are yours (bestiary.yaml's Likeness): made as whoever calls it, for one fight.
+  call-likeness:
+    name: Call your likeness
+    description: 'On a member’s turn in a fight, for 2 morale: their very likeness fights beside them, its turns yours to play, until the fight is over.'
+    when: { encounter.round: { gte: 1 } }
+    unless: { party.allies.tags: likeness }
+    needs: { party.values.morale: { gte: 2 } }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} calls up a likeness'
+    do:
+      - { effects: { party.values.morale: -2, present.likeness: 1 } }
+  likeness-goes:
+    name: The likeness goes
+    on: encounter.end
+    when: { party.allies.tags: likeness }
+    do:
+      - { effects: { present.likeness: '=0' } }
   # The same at no cost: the party may move on, but the foes follow it (a chase).
   run:
     name: Run

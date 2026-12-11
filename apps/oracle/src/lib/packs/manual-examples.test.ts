@@ -1079,7 +1079,8 @@ describe('Packs → Sheet: the company of three plays as the page says', () => {
             !p.includes('table.fallen') &&
             !p.includes('table.force-chest') &&
             !p.includes('actions.victory.on') &&
-            !p.includes('actions.new-round.on'),
+            !p.includes('actions.new-round.on') &&
+            !p.includes('actions.likeness-goes.on'),
         ),
     ).toEqual([])
     expect(system.sheet?.id).toBe('co/sheet')

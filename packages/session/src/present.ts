@@ -15,7 +15,7 @@ import {
   type TravelState,
 } from '@open-tabletop/travel-engine'
 import type { Condition } from '@open-tabletop/conditions'
-import { momentRoller } from '@open-tabletop/variables'
+import { lookupIn, momentRoller, render } from '@open-tabletop/variables'
 
 /**
  * Those present (docs/bestiary.md): the copies of templates a trip made, each kept where
@@ -44,6 +44,8 @@ export interface Present {
    * (`present.*`), but `party.allies.*`. Absent: one of those met.
    */
   side?: 'party'
+  /** An ally whose turns in a fight are the player's (its template's `played`). */
+  played?: true
 }
 
 /** What the session needs of a system to make and keep copies. */
@@ -204,12 +206,18 @@ export function changePresent(
     const suffix = copyId !== id ? ` ${copyId.slice(id.length + 1)}` : to > 1 ? ' 1' : ''
     const names = rules.templateNames?.(found.bestiary, id)
     const name = (names && rules.nameFrom?.(names, context)) || `${base}${suffix}`
+    const copied = template.copies && render(template.copies, lookupIn(context))
+    const as = copied
+      ? [...(s.members ?? []), ...(s.present ?? []).map((p) => p.character)].find(
+          (c) => c.id === copied,
+        )
+      : undefined
     const character = copyOf(
       sheet,
       sheetId,
       template,
       { id: copyId, name, from: found.bestiary },
-      { roller: roll(copyId), context, items: rules.items },
+      { roller: roll(copyId), context, items: rules.items, ...(as && { as }) },
     )
     made.push({
       character,
@@ -218,6 +226,7 @@ export function changePresent(
       ...(template.follows !== undefined && { follows: template.follows }),
       ...(!template.fights && { fights: false as const }),
       ...(template.side === 'party' && { side: 'party' as const }),
+      ...(template.played && { played: true as const }),
     })
   }
   s.present = [...(s.present ?? []), ...made]
@@ -302,6 +311,7 @@ export function addPresent(
       ...(template?.side === 'party' && { side: 'party' as const }),
       ...(template?.side === 'party' &&
         template.follows !== undefined && { follows: template.follows }),
+      ...(template?.played && { played: true as const }),
     },
   ]
   return [

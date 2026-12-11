@@ -43,6 +43,7 @@ export const es: Messages<typeof en> = {
   lasts:
     'Se da por un tiempo en un combate: {unit} que se descuentan al empezar cada uno, y se va con el combate. Lo que queda se lee como {key}.',
   until: 'Se acaba por sí solo en: {list}.',
+  immuneWhen: 'Inmune a él mientras {when}.',
   givers: 'Guarda quién lo dio, que se lee como {key}.',
   lastsUnit: { rounds: 'rondas', turns: 'sus propios turnos' },
   lastsPlaces:
@@ -130,6 +131,14 @@ export const es: Messages<typeof en> = {
       "En qué bando están sus copias en un combate. **Los enemigos**: los que encuentra el grupo (por defecto). **El del grupo**: sus aliados (un sabueso, una criatura invocada, un mercenario): van con el grupo a donde vaya (salvo que su `follows:` diga otra cosa), luchan en su bando y juegan sus propios turnos con **En su turno**, apuntando a quien diga el sistema (**Un aliado apunta a**). No están entre los que se encuentra (`present.*`), sino en `party.allies`:\n• `party.allies.count: { gte: 1 }` — si alguien va con el grupo\n• `party.allies.values.health: '=8'` — cada aliado de aquí\n• `acting.side: party` — quien actúa es un aliado",
     sideFoes: 'Los enemigos',
     sideParty: 'El del grupo: un aliado',
+    played: 'En un combate',
+    playedHelp:
+      'Quién juega los turnos de un aliado en un combate: hace por su cuenta lo que diga su **Turno**, o los juegas tú, con las acciones del combate, como los de uno del grupo. No cuenta para un enemigo.',
+    playedNo: 'Juega por su cuenta',
+    playedYes: 'Lo juegas tú',
+    copies: 'Hecho como',
+    copiesHelp:
+      'El personaje del que sale una copia, por su id: sus valores, objetos y etiquetas de ese momento, con los de esta plantilla por encima. Esta plantilla necesita la misma hoja que él.\n• `{{acting.id}}` — quien la hace venir: su doble',
     valuesHelp:
       'Los valores de la hoja con que empieza: un número, o una tirada entre llaves que se resuelve para cada copia. Vacío: el valor por defecto de la hoja (en gris).\n• `{{2d4}}` — dos dados de cuatro caras\n• `{{1d6+2}}`\n• `3`',
     tagsHelp:

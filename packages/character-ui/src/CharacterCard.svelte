@@ -208,6 +208,7 @@
     return [
       text(def.description),
       def.when !== undefined && t('holdsWhen', { when: `\`${inline(def.when)}\`` }),
+      def.unless !== undefined && t('immuneWhen', { when: `\`${inline(def.unless)}\`` }),
       readsWorld(sheet, id) && t('lastSeen'),
       def.blocks?.length && t('blocks', { list: def.blocks.map(names).join(', ') }),
       def.lasts &&

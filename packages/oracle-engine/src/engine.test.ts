@@ -169,6 +169,18 @@ fields:
   def: { roll: d% }
 template: '{{atk}} against {{def}}'
 ---
+# Once for each of a list, each read by a name or at a path.
+kind: generator
+id: roll-call
+fields:
+  all: { table: table.hit, each: '{{band}}', as: aim.at }
+template: '{{all}}'
+---
+kind: table
+id: hit
+entries:
+  - { result: '{{aim.at}} is hit by {{aim.how}}', effects: { 'who[aim.at].health': -1, tally: 1 } }
+---
 kind: table
 id: weather-by-season
 roll: 1d2
@@ -231,6 +243,29 @@ events:
 ]
 
 const load = (extra: PackFile[] = []) => loadPacks([...core, ...test, ...extra])
+
+describe('a field rolled once for each of a list (each)', () => {
+  const { registry } = loadPacks([...core, ...test])
+  const engine = createOracleEngine({ registry, random: seeded(1) })
+
+  it('reads each one at its path, and puts together what each brings', () => {
+    const { resolution } = engine.resolve('test/generator.roll-call', {
+      band: ['ana', 'bo'],
+      aim: { at: 'nobody', how: 'a blast' },
+    })
+    expect(resolution.text).toBe('ana is hit by a blast; bo is hit by a blast')
+    expect(resolution.value).toMatchObject({
+      all: { count: 2 },
+      effects: { 'who.ana.health': -1, 'who.bo.health': -1, tally: 2 },
+    })
+  })
+
+  it('of none, nothing', () => {
+    const { resolution } = engine.resolve('test/generator.roll-call', { band: [] })
+    expect(resolution.value.effects).toBeUndefined()
+    expect(resolution.value.all).toMatchObject({ count: 0 })
+  })
+})
 
 describe('loading and validation', () => {
   it('loads valid packs without diagnostics', () => {

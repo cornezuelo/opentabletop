@@ -328,6 +328,12 @@ export const es: Messages<typeof en> = {
     fieldMore: 'Condiciones y contexto',
     fieldWhenHelp:
       '**Solo si**: el campo solo se tira cuando se cumple, en filas (qué lee · comparación · valor), sobre lo que ve el generador (sus entradas, campos anteriores, el mapa o el viaje); si no, queda vacío.\n• `time.season: winter`\n• `danger: { lte: 2 }` — un campo anterior\n**Salvo**: no cuando se cumple:\n• `untouched: { lt: 90 }`\nVacío: siempre.',
+    fieldEach: 'Una vez por cada uno de',
+    fieldEachHelp:
+      'Se tira una vez por cada uno de una lista que se lee al tirar, con sus textos uno tras otro y los cambios de todos.\n• `{{party.fighters.ids}}` — cada uno del grupo y sus aliados aquí: un estallido que alcanza a todos\n• `{{present.fighters.ids}}` — cada enemigo de aquí\nVacío: se tira una vez.',
+    fieldAs: 'Cada uno se lee como',
+    fieldAsHelp:
+      'El nombre con el que lo que se tira lee a cada uno, o la ruta de uno que ya lee.\n• `foe` — `characters[foe].name`\n• `encounter.target` — a por quién va el turno de un enemigo, para que un golpe escrito para uno alcance a cada uno\nVacío: `each`.',
     fieldContext: 'Contexto',
     fieldContextHelp:
       "Valores que recibe la tabla o generador que tira este campo, una fila cada uno (un nombre y su valor):\n• `danger: 3` — como si el lugar fuera más peligrosa\n• `timeOfDay: night`\n• `terrain: '{{terrain}}'` — pasado de lo que ve el generador",

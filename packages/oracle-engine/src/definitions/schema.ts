@@ -167,6 +167,13 @@ const field = z
     when: condition.optional(),
     unless: condition.optional(),
     context: setValues.optional(),
+    /**
+     * With `table`, `generator` or `deck`: rolled once for each of a list read as it's rolled
+     * (`'{{party.fighters.ids}}'`), each one read as `as` (a name, or a path:
+     * `encounter.target`; absent, `each`).
+     */
+    each: z.string().min(1).optional(),
+    as: z.string().min(1).optional(),
     /** Where its card lies in a spread, `[column, row]` from the top left (none: in a row). */
     at: z.tuple([z.number(), z.number()]).optional(),
     /** Its card lies across the one at its place (the Celtic cross's second card). */
@@ -180,6 +187,14 @@ const field = z
       message: 'a field needs exactly one of table, generator, deck, roll or value',
     },
   )
+  .refine(
+    (f) =>
+      f.each === undefined || [f.table, f.generator, f.deck].some((source) => source !== undefined),
+    { message: 'only a field that rolls a table, a generator or a deck goes over a list (each)' },
+  )
+  .refine((f) => f.as === undefined || f.each !== undefined, {
+    message: 'as names each one of a list (each)',
+  })
   .refine((f) => f.shuffle === undefined || f.deck !== undefined, {
     message: 'only a field that draws from a deck can shuffle it',
   })

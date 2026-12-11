@@ -84,6 +84,16 @@ const template = z
     fights: z.boolean().optional(),
     /** Whose side its copies are on (absent: the bestiary's, else `foes`). */
     side: z.enum(SIDES).optional(),
+    /**
+     * Whether an ally's turns in a fight are the player's (`side: party`): the fight's
+     * actions, as a member's. Absent: it plays by itself.
+     */
+    played: z.boolean().optional(),
+    /**
+     * Whom a copy is made as (`'{{acting.id}}'`): that character's values, items and tags as
+     * they are then, with the template's own over them. It needs the same sheet as theirs.
+     */
+    copies: z.string().min(1).optional(),
   })
   .strict()
 
@@ -182,6 +192,10 @@ export interface Template {
   fights: boolean
   /** Whose side its copies are on: the party's allies, or the foes met. */
   side: TemplateSide
+  /** An ally whose turns in a fight are the player's. */
+  played?: true
+  /** Whom a copy is made as, as written (`'{{acting.id}}'`). */
+  copies?: string
 }
 
 /**
@@ -204,7 +218,15 @@ export function resolveTemplate(def: Bestiary, id: string): Template | undefined
   }
   // The furthest first, so each variant writes over what it's like.
   for (const t of [...chain].reverse()) {
-    for (const key of ['name', 'description', 'sheet', 'names', 'actions', 'token'] as const)
+    for (const key of [
+      'name',
+      'description',
+      'sheet',
+      'names',
+      'actions',
+      'token',
+      'copies',
+    ] as const)
       if (t[key] !== undefined) (out as unknown as Record<string, unknown>)[key] = t[key]
     for (const key of ['tags', 'conditions'] as const)
       for (const v of t[key] ?? []) if (!out[key].includes(v)) out[key].push(v)
@@ -214,6 +236,10 @@ export function resolveTemplate(def: Bestiary, id: string): Template | undefined
     if (t.follows !== undefined) setFollows(out, t.follows)
     if (t.fights !== undefined) out.fights = t.fights
     if (t.side) out.side = t.side
+    if (t.played !== undefined) {
+      if (t.played) out.played = true
+      else delete out.played
+    }
   }
   out.sheet ??= def.sheet
   if (!chain.some((t) => t.behind) && def.behind) out.behind = def.behind

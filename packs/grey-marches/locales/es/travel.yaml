@@ -289,6 +289,12 @@ travel-rules/default:
       name: Sacudírselo
       told: '{{acting.name}} se lo sacude'
       description: 'En un combate, en el turno de un compañero aturdido, que no lo gasta (una acción libre): deja de estar aturdido, y la Compañía gana 1 de fatiga.'
+    call-mist:
+      name: Llamar a la niebla
+      told: '{{acting.name}} llama a la niebla'
+      description: 'En un combate a oscuras, en el turno de un compañero de rango 2 o más: la niebla de la noche toma su forma y lucha a su lado, con sus turnos jugados por ti, hasta que un golpe la deshace o acaba el combate. Hiela a la Compañía: 1 de fatiga.'
+    mist-lifts:
+      name: La niebla se levanta
     stand:
       name: Plantar cara
       description: 'Con enemigos aquí: un combate por turnos, cada uno en el orden de lo que saca (1d6 y Sigilo, o el Daño de un enemigo), un minuto por ronda, hasta que no quede ningún enemigo. Golpear a uno en vuestros turnos, o replegaros.'

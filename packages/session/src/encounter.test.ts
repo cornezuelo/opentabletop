@@ -71,6 +71,20 @@ templates:
   chest: { name: Chest, fights: false }
   # On the party's side: it follows the party and bites the goblin it's set against.
   hound: { name: Hound, side: party, actions: table.hound-turn }
+  # Whoever calls it, over again: its turns are the player's.
+  double: { name: Double, side: party, sheet: sheet.fighter, copies: '{{acting.id}}', played: true, values: { health: 2 }, tags: [double] }
+  bomber: { name: Bomber, actions: generator.blast }
+---
+kind: generator
+id: blast
+fields:
+  all: { table: table.burnt, each: '{{party.fighters.ids}}', as: encounter.target }
+template: 'Fire: {{all}}'
+---
+kind: table
+id: burnt
+entries:
+  - { result: '{{characters[encounter.target].name}} burns', effects: { 'characters[encounter.target].values.health': -3 } }
 ---
 kind: table
 id: hound-turn
@@ -128,6 +142,8 @@ actions:
   march: { do: [{ travel.move: destination }] }
   rest: { do: [{ time: 60 }] }
   whistle: { do: [{ effects: { present.hound: 1 } }] }
+  call: { do: [{ effects: { present.double: 1 } }] }
+  bombed: { do: [{ effects: { present.bomber: 1, encounter: start, encounter.first: foes } }] }
   ambush: { do: [{ effects: { present.goblin: 2, encounter: start } }] }
   # A chest by a goblin: a thing present that doesn't fight.
   guarded: { do: [{ effects: { present.chest: 1, present.goblin: 1, encounter: start } }] }
@@ -420,7 +436,7 @@ describe('an encounter: a fight in turns', () => {
 
   it("the player's actions that start a fight: the host's own button isn't needed", () => {
     const { system } = systemOf(BY_SIDE)
-    expect(fightStarters(system.rules)).toEqual(['ambush', 'guarded'])
+    expect(fightStarters(system.rules)).toEqual(['bombed', 'ambush', 'guarded'])
   })
 
   it('a fight panel sees the round, who acts in order, whose turn it is and who has acted', () => {
@@ -628,6 +644,49 @@ describe('an encounter: a fight in turns', () => {
     const hound = hit.present!.find((p) => p.character.id === 'hound')!
     // Bitten by its goblin (its speed + 1), then the effect's 1.
     expect(hound.character.values).toMatchObject({ health: 8 - 4 - 1, rage: 0 })
+  })
+
+  it('an ally the player plays (played), made as whoever calls it (copies)', () => {
+    const { options, session } = begin(
+      '{ order: { by: side }, actions: [actions.strike, actions.flee], ends: { present.count: 0 } }',
+    )
+    session.members![0].values.speed = 4
+    let s = stepTrip(options, { ...session, acting: 'kael' }, { type: 'action', id: 'call' }).state
+    const double = () => s.present!.find((p) => p.character.id === 'double')!
+    expect(double()).toMatchObject({ side: 'party', played: true })
+    // Kael's values, but for what the template says of its own.
+    expect(double().character.values).toMatchObject({ speed: 4, health: 2 })
+    expect(double().character.tags).toEqual(['double'])
+    s = stepTrip(options, s, { type: 'action', id: 'ambush' }).state
+    const strike = () =>
+      (s = stepTrip(options, s, {
+        type: 'action',
+        id: 'strike',
+        with: { foe: 'goblin' },
+      }).state)
+    strike()
+    strike()
+    // Its turn waits for the player, as a member's, and takes the fight's actions.
+    expect(s.acting).toBe('double')
+    expect(s.encounter!.stage).toBe('acting')
+    expect(encounterView(s)!.choosing).toBe(true)
+    expect(tripAvailability(options, s).strike).toBeUndefined()
+    strike()
+    expect(s.acting).not.toBe('double')
+  })
+
+  it('a field rolled for each of a list hits everyone: the party and its allies', () => {
+    const { options, session } = begin(
+      '{ order: { by: side }, actions: [actions.strike, actions.flee], ends: { present.count: 0 } }',
+    )
+    const s = stepTrip(options, session, { type: 'action', id: 'whistle' }).state
+    const done = stepTrip(options, s, { type: 'action', id: 'bombed' })
+    expect(done.entries.some((e) => e.text === 'Fire: Kael burns; Mira burns; Hound burns')).toBe(
+      true,
+    )
+    // (And the moment's bite, at Kael.)
+    expect(done.state.members!.map((m) => m.values.health)).toEqual([6, 7])
+    expect(done.state.present!.find((p) => p.side === 'party')!.character.values.health).toBe(5)
   })
 
   it('an action asking whom: not asked when one of those listed came with it', () => {

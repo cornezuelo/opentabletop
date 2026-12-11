@@ -252,6 +252,19 @@ templates:
     values: { survival: 2, charisma: 1, health: 4, armour: 1 }
     actions: table.outrider-turn
     follows: { any: [{ place.region: { eq: Ashford Vale } }, { place.faction: the-vale }] }
+  # A companion's double out of the night mist (travel.yaml's _Call up the mist_): made as they
+  # are then (`copies:`: their skills, their gear), but for the health of a thing of mist, and
+  # its turns the player's (`played:`). It doesn't follow: the fight over, it's gone.
+  mist-double:
+    sheet: sheet.companion
+    name: Double of mist
+    description: A companion's very likeness, made of the night mist; it fights as they would, and one blow unravels it.
+    side: party
+    played: true
+    copies: '{{acting.id}}'
+    tags: [mist-double]
+    values: { health: 1 }
+    token: { icon: 'game:ghost', kind: npc }
   # A thing found in a crypt of the Deep Barrows (pieces.yaml's _In the crypt_), not a foe: no
   # side of a fight (`fights: false`), on a sheet of its own; it stays in its crypt.
   grave-chest:

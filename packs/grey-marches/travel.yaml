@@ -932,6 +932,24 @@ actions:
       - { time: 2 }
       - { roll: table.wide-blow, each: params.foe }
       - { effects: { acting.conditions.rattled: 2 } }
+  # An ally whose turns are the player's (bestiary.yaml's Double of mist), for one fight.
+  call-mist:
+    group: groups.fight
+    name: Call up the mist
+    description: 'In a fight in the dark, on the turn of a companion of rank 2 or more: the night mist takes their shape and fights beside them, its turns yours to play, until one blow unravels it or the fight is over. It chills the Company: 1 fatigue.'
+    when: { encounter.round: { gte: 1 }, time.tags: dark }
+    unless: { party.allies.tags: mist-double }
+    needs: { acting.values.rank: { gte: 2 } }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} calls up the mist'
+    do:
+      - { effects: { present.mist-double: 1, party.stats.fatigue: 1 } }
+  mist-lifts:
+    name: The mist lifts
+    on: encounter.end
+    when: { party.allies.tags: mist-double }
+    do:
+      - { effects: { present.mist-double: '=0' } }
   # A mark of one's own on a foe (bestiary.yaml's _Sized up_): only its giver's blows gain by
   # it, until the fight's over.
   size-up:

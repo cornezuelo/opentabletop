@@ -78,6 +78,12 @@ travel-rules/default:
       do:
         ran:
           say: 'El grupo huye, y los enemigos van tras él.'
+    call-likeness:
+      name: Llamar a tu imagen
+      description: 'En el turno de un miembro en un combate, por 2 de moral: su viva imagen lucha a su lado, con sus turnos jugados por ti, hasta que acaba el combate.'
+      told: '{{acting.name}} llama a su imagen'
+    likeness-goes:
+      name: La imagen se va
     call-hound:
       name: Llamar al sabueso
       description: 'Silbar para que un sabueso corra con vosotros: va a donde vayáis y muerde a quien combatáis. Una vez al día, mientras no corra ninguno con vosotros.'

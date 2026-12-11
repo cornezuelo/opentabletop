@@ -160,6 +160,9 @@ sheet/companion:
       told:
         gains: '{{name}} se tambalea'
         loses: '{{name}} se recompone'
+    unravelled:
+      name: Deshecho
+      description: Al final, solo niebla.
     dragged-down:
       name: Derribado
       description: Tirado al suelo por un lobo; el compañero pierde su siguiente turno en el combate.

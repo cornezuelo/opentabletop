@@ -34,7 +34,8 @@ bestiary: [bestiary.foes]
 # (`present.fighters`: a chest here doesn't fight).
 encounter:
   order: { by: side, first: party }
-  actions: [actions.strike, actions.swing-wide, actions.win-over, actions.dig-deep]
+  actions:
+    [actions.strike, actions.swing-wide, actions.win-over, actions.call-likeness, actions.dig-deep]
   # Dig deep doesn't end the turn: a free action, one a round each.
   free: { actions: [actions.dig-deep], most: 1 }
   foes: table.foe-turn

@@ -755,6 +755,59 @@ describe('a sheet’s main value', () => {
   })
 })
 
+describe('a condition somebody is immune to (unless)', () => {
+  const { sheet, errors } = parseSheet({
+    kind: 'sheet',
+    id: 'immune',
+    values: { fear: { default: 0 } },
+    conditions: {
+      poisoned: { unless: { any: [{ 'self.tags': 'stone' }, { 'self.conditions': 'warded' }] } },
+      warded: {},
+      afraid: { when: { 'self.values.fear': { gte: 1 } }, unless: { 'self.tags': 'stone' } },
+      frozen: { unless: { 'place.hot': true } },
+    },
+  })
+  const make = (tags: string[] = []) => createCharacter(sheet!, 'test/immune', { id: 'ana', tags })
+  const change = (s: CharacterState, effects: Record<string, boolean | number>) =>
+    applyCharacter(sheet!, s, { type: 'change', effects })
+
+  it('is not given, nor holds by itself', () => {
+    expect(errors).toEqual([])
+    const stone = change(make(['stone']), { 'conditions.poisoned': true, 'values.fear': 2 })
+    expect(stone.state.conditions).toEqual({})
+    expect(stone.events.some((e) => e.type === 'CONDITION_SET')).toBe(false)
+    expect(change(make(), { 'conditions.poisoned': true }).state.conditions).toHaveProperty(
+      'poisoned',
+    )
+  })
+
+  it('goes as the immunity comes', () => {
+    let s = change(make(), { 'conditions.poisoned': true }).state
+    const done = change(s, { 'conditions.warded': true })
+    s = done.state
+    expect(Object.keys(s.conditions)).toEqual(['warded'])
+    expect(done.events).toContainEqual({
+      type: 'CONDITION_CLEARED',
+      character: 'ana',
+      condition: 'poisoned',
+    })
+  })
+
+  it('one that reads the world waits for it', () => {
+    const s = change(make(), { 'conditions.frozen': true }).state
+    expect(s.conditions).toHaveProperty('frozen')
+    const there = settleCharacter(sheet!, s, { world: { place: { hot: true } } }).state
+    expect(there.conditions).toEqual({})
+  })
+
+  it('says what is wrong in it', () => {
+    expect(
+      parseSheet({ kind: 'sheet', id: 'x', conditions: { a: { unless: { b: { huh: 1 } } } } })
+        .errors.length,
+    ).toBeGreaterThan(0)
+  })
+})
+
 describe('a condition that adds to values while it holds (adds)', () => {
   const { sheet, errors } = parseSheet({
     kind: 'sheet',

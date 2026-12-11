@@ -49,6 +49,7 @@ export const en = {
   lasts:
     'Given for a while in a fight: {unit} counted down as each begins, gone with the fight. What’s left is read as {key}.',
   until: 'It ends by itself at: {list}.',
+  immuneWhen: 'Immune to it while {when}.',
   givers: 'It keeps who gave it, read as {key}.',
   lastsUnit: { rounds: 'rounds', turns: 'its own turns' },
   lastsPlaces:
@@ -129,6 +130,14 @@ export const en = {
       "Whose side its copies are on in a fight. **The foes**: those the party meets (the default). **The party's**: its allies (a hound, a summoned creature, a hired sword): they go along with the party wherever it goes (unless its `follows:` says otherwise), fight on its side and play their own turns by **On its turn**, aiming at whom the system says (**An ally aims at**). They aren't among those met (`present.*`), but `party.allies`:\n• `party.allies.count: { gte: 1 }` — whether anyone goes with the party\n• `party.allies.values.health: '=8'` — every ally here\n• `acting.side: party` — the one acting is an ally",
     sideFoes: 'The foes',
     sideParty: "The party's: an ally",
+    played: 'In a fight',
+    playedHelp:
+      "Who plays an ally's turns in a fight: it does by itself what its **Turn** says, or you do, with the fight's actions, as for one of the party's. Nothing for a foe.",
+    playedNo: 'It plays itself',
+    playedYes: 'You play it',
+    copies: 'Made as',
+    copiesHelp:
+      "The character a copy is made as, by its id: their values, items and tags as they are then, with this template's own over them. This template needs the same sheet as theirs.\n• `{{acting.id}}` — whoever made it come: their double",
     valuesHelp:
       "The sheet's values it starts with: a number, or a roll in braces that is rolled for every copy. Empty: the sheet's default (shown faint).\n• `{{2d4}}` — two four-sided dice\n• `{{1d6+2}}`\n• `3`",
     tagsHelp: 'Words conditions read it by, each one a pill:\n• `beast`, `leader`',

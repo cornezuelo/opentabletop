@@ -10,6 +10,7 @@ import {
   stepTrip,
   travelSystems,
   tripAvailability,
+  tripContext,
   type JournalEntry,
   type SessionState,
   type TravelSystem,
@@ -1667,8 +1668,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
         .filter((e) => e.code === 'ORACLE_RESULT' && e.data?.table === 'ker-nethalas/rotwalker')
         .map((e) => e.data?.value as { parrying?: number; dodging?: number })
         .filter((v) => v.parrying !== undefined)
-      // Parry 73, the shield's 10 and the Defensive shortsword's 10.
-      for (const v of attacks) expect(v.parrying).toBe(93)
+      // Parry 73, the shield's 10 and the Defensive shortsword's 10 (less a Defensive Move's 20).
+      for (const v of attacks) expect([93, 73]).toContain(v.parrying)
       const used = entries.some(
         (e) => e.code === 'CHANGED' && String(e.data?.path).endsWith('conditions.shield-struck'),
       )
@@ -2151,7 +2152,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
         const [, hurt] = Object.entries(value.effects!).find(([k]) => k.endsWith('.values.health'))!
         const twice = value.armor === 'armor-head' || (value.outcome as { crit: number }).crit
         const through = (value.dmg as number) * (twice ? 2 : 1)
-        expect(-hurt).toBe(Math.floor((through + (through <= 3 ? 1 : 0)) / 2))
+        // Rounded up (p. 70).
+        expect(-hurt).toBe(Math.ceil((through + (through <= 3 ? 1 : 0)) / 2))
         checked++
       }
     }
@@ -3159,7 +3161,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     // The amalgam's chest wears 2: gone in two turns, then it spreads or stops.
     const rot = casting(
       { amalgam: 1 },
-      'rot',
+      'rot-2',
       'putrefy-armor',
       { 'characters.erthos.items.hexmancer-5': 1 },
       { aether: 6 },
@@ -3577,6 +3579,209 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     },
   )
 
+  it('Passives on the sheet: what they add, what you take of a type, what you are immune to', () => {
+    const { session, apply } = inRoom('passives', { sanity: 13, endurance: 20, spellward: 20 })
+    const all = apply(session, {
+      'characters.erthos.items.abyssal-reaver-3': 1,
+      'characters.erthos.items.bulwark-1': 1,
+      'characters.erthos.items.bulwark-5': 1,
+      'characters.erthos.items.umbra-phantom-1': 1,
+      'characters.erthos.items.flamecaster-1': 1,
+      'characters.erthos.items.gravecaller-5': 1,
+      'characters.erthos.items.wrathspawn-5': 1,
+      'characters.erthos.items.mail': 1,
+      'characters.erthos.values.fear': '=20',
+      'characters.erthos.conditions.poisoned': true,
+    })
+    const pc = all.members![0]!
+    const now = valuesNow(kn().system.sheet!.def, pc)
+    // Demonic Pact -5, One With Darkness +5 Sanity and +10 Spellward, Hard Training.
+    expect(now).toMatchObject({ 'max-sanity': 13, endurance: 30, spellward: 30, maneuver: 0 })
+    expect(now['maneuver-worn']).toBeGreaterThan(0)
+    expect(now).toMatchObject({
+      'taken-bludgeoning': 0,
+      'taken-piercing': 0.5,
+      'taken-slashing': 0.5,
+      'taken-fire': -1,
+      'taken-necrotic': -1,
+    })
+    // Immune to both, however given.
+    expect(pc.conditions).not.toHaveProperty('poisoned')
+    expect(pc.conditions).not.toHaveProperty('frightened')
+    const { bad } = { bad: apply(session, { 'characters.erthos.conditions.poisoned': true }) }
+    expect(bad.members![0]!.conditions).toHaveProperty('poisoned')
+  })
+
+  it('what you take of each type: Resistant rounded up, Immune nothing, Restored healed; Will to Survive, once', () => {
+    const { registry } = kn()
+    const engine = createOracleEngine({ registry, random: seeded('taken') })
+    const hurt = (harm: number, taken: string, values: Record<string, number>, items = {}) =>
+      engine.resolve('ker-nethalas/table.pc-harmed', {
+        harm,
+        taken,
+        who: 'erthos',
+        acting: { side: 'foes', tags: [], conditions: [], values: {} },
+        characters: {
+          erthos: {
+            values: {
+              health: 10,
+              'max-health': 13,
+              toughness: 4,
+              'max-toughness': 30,
+              'will-used': 0,
+              ...values,
+            },
+            items,
+            conditions: [],
+          },
+        },
+      }).resolution.value.effects as Record<string, number | string>
+    const T = 'characters[who].values.toughness'
+    const H = 'characters[who].values.health'
+    expect(Number(hurt(7, 'taken-slashing', { 'taken-slashing': 0.5 })[T])).toBe(-4)
+    expect(Number(hurt(7, 'taken-slashing', {})[H])).toBe(-3)
+    expect(Number(hurt(7, 'unmitigated', { 'taken-slashing': 0.5 })[H])).toBe(-3)
+    expect(Number(hurt(7, 'taken-bludgeoning', { 'taken-bludgeoning': 0 })[T])).toBeCloseTo(0)
+    expect(Number(hurt(7, 'taken-fire', { 'taken-fire': -1 })[T])).toBe(7)
+    const tough = { 'tracker-4': { count: 1 } }
+    expect(hurt(40, 'x', {}, tough)).toMatchObject({
+      [H]: '=1',
+      [T]: '=0',
+      'characters[who].values.will-used': '=1',
+    })
+    expect(Number(hurt(40, 'x', { 'will-used': 1 }, tough)[H])).toBe(-36)
+  })
+
+  it("Passives in a room: Absolution, Conceal Camp, Avoid Danger's Tension Die, Battle Form as it is learnt", () => {
+    const { session, apply, act, options } = inRoom('quiet', { sanity: 5, health: 5, level: 4 })
+    let s = apply(session, {
+      'characters.erthos.items.zealot-3': 1,
+      'characters.erthos.items.bulwark-3': 1,
+      'characters.erthos.items.tracker-5': 1,
+      'characters.erthos.values.points': '=1',
+    })
+    s = act(s, 'absolution').state
+    expect(s.members![0]!.values).toMatchObject({ sanity: 7, health: 7, absolved: 1 })
+    expect(tripAvailability(options, { ...s, acting: 'erthos' }).absolution).toBeDefined()
+    const { toughness, 'max-toughness': most } = s.members![0]!.values
+    s = act(s, 'learn', 'bulwark-4').state
+    expect(s.members![0]!.values).toMatchObject({
+      toughness: toughness! + 4,
+      'max-toughness': most! + 4,
+    })
+  })
+
+  it('a lightsource: none left, you are in the dark; Create Light and Darksight need none', () => {
+    const { session, apply, act } = inRoom('dark', { aether: 20 })
+    let s = apply(session, {
+      'characters.erthos.items.arcanist-3': 1,
+      'characters.erthos.items.umbra-phantom-1': 1,
+      'party.values.light': '=0',
+      'party.values.torches': '=1',
+    })
+    const dark = () => 'in-darkness' in s.members![0]!.conditions
+    s = act(s, 'breather').state
+    expect(dark()).toBe(true)
+    const lit = s
+    s = act(s, 'create-light').state
+    expect(dark()).toBe(false)
+    expect(s.party!.values.lit).toBe(1)
+    s = act(s, 'let-weapon-go').state
+    expect(dark()).toBe(true)
+    expect(s.party!.values.lit).toBe(0)
+    s = act(lit, 'darksight').state
+    expect(dark()).toBe(false)
+    s = act(lit, 'light-torch').state
+    expect(dark()).toBe(false)
+    expect(s.party!.values).toMatchObject({ light: 20, torches: 0 })
+  })
+
+  it('what frightens you: only your attacks on it are worse; Mind Blur, Hard to Hit and the Weak Spot', () => {
+    const { registry } = kn()
+    const engine = createOracleEngine({ registry, random: seeded('fear') })
+    const { session, apply, rules } = inRoom('fear', { bladed: 60, dodge: 20, acrobatics: 70 })
+    const s = apply(session, {
+      'present.rotwalker': 2,
+      'characters.erthos.items.longsword': 1,
+      'characters.erthos.values.fear': '=20',
+    })
+    // Frightened by the first of them.
+    const scared = applyResult(
+      { ...s, acting: 'rotwalker' },
+      { effects: { 'characters.erthos.conditions.afraid': true } },
+      {},
+      rules,
+    )
+    const aim = (foe: string, doing = 'attack') => {
+      const v = engine.resolve('ker-nethalas/generator.attack', {
+        ...tripContext({ ...scared, acting: 'erthos' }, {}, {}, rules),
+        params: { foe, weapon: 'longsword' },
+        trip: { doing },
+      }).resolution.value as { aim: number; outcome: { result: string }; weak?: string }
+      return v
+    }
+    expect(aim('rotwalker').aim).toBe(50)
+    expect(aim('rotwalker-2').aim).toBe(70)
+    // Aimed at its Weak Spot, a hit lands there.
+    const hits = Array.from({ length: 40 }, () => aim('rotwalker-2', 'attack-aimed')).filter(
+      (v) => v.outcome.result === 'hit',
+    )
+    expect(hits.length).toBeGreaterThan(0)
+    expect(hits.every((v) => v.weak === 'weak-head')).toBe(true)
+    const attacked = (items: Record<string, unknown>) =>
+      engine.resolve('ker-nethalas/generator.foe-attack', {
+        ...tripContext(
+          { ...apply(scared, items), acting: 'rotwalker' },
+          {},
+          { encounter: { target: 'erthos' } },
+          rules,
+        ),
+        harm: 1,
+      }).resolution.value as { aim: number; dodging: number }
+    const plain = attacked({})
+    const wraith = attacked({
+      'characters.erthos.items.mindbinder-1': 1,
+      'characters.erthos.items.wraith-1': 1,
+    })
+    expect(wraith.aim).toBe(plain.aim - 10)
+    expect([plain.dodging, wraith.dodging]).toEqual([20, 70])
+  })
+
+  it('an Action on every creature in the room hits each of you and of your Minions; half the damage resisted, rounded up', () => {
+    const { registry } = kn()
+    const engine = createOracleEngine({ registry, random: seeded('area') })
+    const { session, apply, rules } = inRoom('area', { endurance: 1, toughness: 30 })
+    const s = apply(session, { 'present.amalgam': 1, 'present.skeleton': 2 })
+    const ctx = tripContext(
+      { ...s, acting: 'amalgam' },
+      {},
+      { encounter: { target: 'erthos' }, by: 'resisted', resist: 'endurance', harm: 5 },
+      rules,
+    )
+    const out = engine.resolve('ker-nethalas/generator.everyone', ctx).resolution
+    expect(out.value.all).toMatchObject({ count: 3 })
+    expect(String(out.text)).toMatch(/Erthos: .*; Skeleton 1: .*; Skeleton 2: /)
+    // Erthos, who can't resist, all of it; with Endurance to spare, half.
+    const took = (more: Record<string, unknown>) =>
+      Number(
+        (
+          engine.resolve('ker-nethalas/generator.resisted', {
+            ...tripContext(
+              {
+                ...apply(s, more),
+                acting: 'amalgam',
+              },
+              {},
+              { encounter: { target: 'erthos' }, resist: 'endurance', harm: 5, half: 1 },
+              rules,
+            ),
+          }).resolution.value.effects as Record<string, number | string>
+        )['characters[who].values.toughness'],
+      )
+    expect(took({ 'characters.erthos.values.endurance': '=200' })).toBe(-3)
+    expect(took({ 'characters.erthos.values.endurance': '=0' })).toBe(-5)
+  })
+
   it('Wounds heal Toughness first, up to its most, then Health; rested, what was temporary is gone', () => {
     const { session, apply, act, options } = inRoom('wounds', {
       aether: 40,
@@ -3691,15 +3896,69 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     )
     expect(shadow.cast).toHaveLength(1)
     const turns = turnsOf(shadow.entries).filter((t) => t.id === 'shadow-clone')
-    // D4+1 rounds.
+    // D4+1 rounds, each of its turns the player's: it strikes with what you hold, or casts.
     expect(turns.length).toBeGreaterThanOrEqual(1)
     expect(turns.length).toBeLessThanOrEqual(6)
     expect(
-      turns.some((t) => t.lines.some((e) => /It strikes|Fire Bolt/.test(String(e.text)))),
+      turns.every((t) =>
+        t.lines.some((e) => e.code === 'ACTION_TAKEN' || e.code === 'ORACLE_RESULT'),
+      ),
     ).toBe(true)
     expect(shadow.state.present?.some((p) => p.character.id === 'shadow-clone') ?? false).toBe(
       false,
     )
+    expect(problemsIn(shadow.entries)).toEqual([])
+  })
+
+  it('a Shadow Clone is you: your values, gear and Abilities, its turns yours', () => {
+    const { options, session, apply, act } = inRoom('clone', {
+      aether: 30,
+      bladed: 61,
+      toughness: 7,
+    })
+    let s = apply(
+      { ...session, foesAtOnce: true, choosesForMe: true as const },
+      {
+        'present.rotwalker': 2,
+        'characters.erthos.items.longsword': 1,
+        'characters.erthos.items.umbra-phantom-5': 1,
+        'characters.erthos.items.flamecaster-1': 1,
+        'party.values.ambush': '=2',
+      },
+    )
+    s = stepTrip(options, s, { type: 'action', id: 'fight' }).state
+    for (let i = 0; i < 20 && s.acting !== 'erthos'; i++)
+      s = stepTrip(options, s, { type: 'resume' }).state
+    s = stepTrip(options, s, { type: 'action', id: 'shadow-clone' }).state
+    const clone = () => s.present!.find((p) => p.character.id === 'shadow-clone')!
+    expect(clone()).toMatchObject({ side: 'party', played: true })
+    expect(clone().character.values).toMatchObject({ bladed: 61 })
+    expect(clone().character.items!.map((i) => i.id)).toEqual(
+      s.members![0]!.items!.map((i) => i.id),
+    )
+    for (let i = 0; i < 40 && s.encounter && s.acting !== 'shadow-clone'; i++) {
+      const foe = s.present!.find((p) => p.side !== 'party')!.character.id
+      s = stepTrip(options, s, {
+        type: 'action',
+        id: 'attack',
+        with: { foe, weapon: 'longsword' },
+      }).state
+    }
+    expect(s.acting).toBe('shadow-clone')
+    expect(s.encounter?.stage).toBe('acting')
+    const open = tripAvailability(options, s)
+    expect(open['fire-bolt']).toBeUndefined()
+    // It can't make another.
+    expect(open['shadow-clone']).toBeDefined()
+    const { aether } = clone().character.values
+    const foe = s.present!.find((p) => p.side !== 'party')!.character.id
+    const yours = s.members![0]!.values.aether
+    s = stepTrip(options, s, { type: 'action', id: 'fire-bolt', with: { foe } }).state
+    // Its own Aether pays it, not yours.
+    if (s.present!.some((p) => p.character.id === 'shadow-clone'))
+      expect(clone().character.values.aether).toBe(aether! - 4)
+    expect(s.members![0]!.values.aether).toBe(yours)
+    void act
   })
 
   it('Icons: two at most, one destroyed for a third; what each does as the next round starts; a creature’s area Action destroys them', () => {

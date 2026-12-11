@@ -137,6 +137,9 @@ bestiary/marches:
     vale-outrider:
       name: Batidor del Valle
       description: Un jinete de la patrulla del Valle que cabalga con la Compañía, hasta donde llegan las tierras del Valle.
+    mist-double:
+      name: Doble de niebla
+      description: La viva imagen de un compañero, hecha de la niebla de la noche; lucha como él lo haría, y un golpe la deshace.
     grave-chest:
       name: Cofre de ajuar
       description: Un cofre reforzado con hierro, con el ajuar de los antiguos; alguno aún guarda una aguja en la cerradura.

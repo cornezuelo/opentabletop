@@ -199,6 +199,15 @@ const condition = z
       })
       .optional(),
     /**
+     * What keeps it off (an immunity): while this is true it isn't given, one already had goes,
+     * and one that holds by itself doesn't. Read as `when` is.
+     */
+    unless: z
+      .custom<Condition>((v) => typeof v === 'object' && v !== null && !Array.isArray(v), {
+        message: 'a condition',
+      })
+      .optional(),
+    /**
      * Takes a character off where it's only present (a trip's copies of a template), as soon
      * as it has this condition: killed, fled, bought off. Nothing for the party's own.
      */
@@ -521,6 +530,8 @@ export function parseSheet(raw: unknown): { sheet?: Sheet; errors: string[] } {
   for (const [id, c] of Object.entries(sheet.conditions)) {
     if (c.blocks?.some((b) => !b.trim())) errors.push(`conditions.${id}.blocks: empty entry`)
     if (c.when !== undefined) errors.push(...validateCondition(c.when, `conditions.${id}.when`))
+    if (c.unless !== undefined)
+      errors.push(...validateCondition(c.unless, `conditions.${id}.unless`))
     if (c.when !== undefined && c.lasts !== undefined)
       errors.push(`conditions.${id}.lasts: one that holds by itself (when) isn't given for a while`)
     for (const key of ['until', 'givers'] as const)
@@ -615,12 +626,14 @@ export const holdsByItself = (sheet: Sheet, id: string): boolean =>
   sheet.conditions[id]?.when !== undefined
 
 /**
- * Whether a condition that holds by itself reads the world (anything but `self.*`): it's
+ * Whether a condition's `when` or `unless` reads the world (anything but `self.*`): it's
  * settled only where there's a world, and stays as last seen elsewhere.
  */
 export function readsWorld(sheet: Sheet, id: string): boolean {
-  const when = sheet.conditions[id]?.when
-  return when !== undefined && conditionNames(when).some((n) => !/^self(\.|$)/.test(n))
+  const { when, unless } = sheet.conditions[id] ?? {}
+  return [when, unless].some(
+    (c) => c !== undefined && conditionNames(c).some((n) => !/^self(\.|$)/.test(n)),
+  )
 }
 
 /** Every name a condition reads: its keys and the `{{…}}` it compares with. */
@@ -1067,9 +1080,16 @@ export function copyOf(
   sheetId: string,
   template: Template,
   init: { id: string; name?: string; from: string },
-  options: { roller?: Roller; context?: Record<string, unknown>; items?: ItemLookup } = {},
+  options: {
+    roller?: Roller
+    context?: Record<string, unknown>
+    items?: ItemLookup
+    /** Whom it's made as (the template's `copies`), with the same sheet. */
+    as?: CharacterState
+  } = {},
 ): CharacterState {
   const seen = options.context ?? {}
+  const as = options.as?.sheet === sheetId ? options.as : undefined
   const read = (written: number | string): number | undefined => {
     const change = resolveChange(written, seen, options.roller)
     if (typeof change === 'number') return change
@@ -1088,10 +1108,10 @@ export function copyOf(
     {
       id: init.id,
       ...(init.name !== undefined && { name: init.name }),
-      values,
+      values: { ...as?.values, ...values },
       conditions: Object.fromEntries(template.conditions.map((c) => [c, {}])),
-      tags: [...template.tags],
-      ...(template.items && { items: [] }),
+      tags: [...new Set([...(as?.tags ?? []), ...template.tags])],
+      ...(as ? { items: structuredClone(as.items ?? []) } : template.items && { items: [] }),
       template: { id: template.id, from: init.from },
     },
     options.items,
@@ -1231,6 +1251,14 @@ export function applyCharacter(
           if (!sheet.conditions[id])
             events.push({ type: 'UNKNOWN_CONDITION', character: who, condition: id })
           const had = state.conditions[id]
+          // Immune to it (`unless`): not given. One that reads the world may go as it's settled.
+          const { unless } = sheet.conditions[id] ?? {}
+          if (
+            !had &&
+            unless !== undefined &&
+            matches(unless, { ...options.context, self: characterFacts(state, sheet) })
+          )
+            continue
           /** Who gives it, kept with those who did before (`givers`). */
           const giver =
             sheet.conditions[id]?.givers &&
@@ -1441,13 +1469,18 @@ function settle(
   bounded()
   // Conditions that hold by themselves, again while one of them changes another's say.
   const own = Object.keys(sheet.conditions).filter(
-    (id) => holdsByItself(sheet, id) && (options.world !== undefined || !readsWorld(sheet, id)),
+    (id) =>
+      (holdsByItself(sheet, id) || sheet.conditions[id].unless !== undefined) &&
+      (options.world !== undefined || !readsWorld(sheet, id)),
   )
   for (let pass = 0; pass <= own.length; pass++) {
     const seen = { ...options.world, self: facts() }
     let moved = false
     for (const id of own) {
-      const holds = matches(sheet.conditions[id].when, seen)
+      const { when, unless } = sheet.conditions[id]
+      const holds =
+        (when === undefined ? !!state.conditions[id] : matches(when, seen)) &&
+        !(unless !== undefined && matches(unless, seen))
       if (holds && !state.conditions[id]) {
         state.conditions[id] = options.time !== undefined ? { since: options.time } : {}
         events.push({ type: 'CONDITION_SET', character: who, condition: id })

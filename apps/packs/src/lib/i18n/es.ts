@@ -572,6 +572,10 @@ export const es: Messages<typeof en> = {
     until: 'Hasta',
     untilHelp:
       'Los momentos que lo acaban al llegar, quede lo que quede de él: no hace falta que nada más lo quite.\n• `encounter.end` — hasta que acabe el combate\n• `actions.camp.done` — hasta que el grupo haya acampado (cualquier acción del sistema, una vez hecha)\n• `time.day-end` — hasta que acabe el día\nVarios: el primero que llegue. Vacío: hasta que algo lo quite, o se agote lo que dura.',
+    immuneWhen: 'Inmune mientras',
+    never: 'Nunca',
+    immuneWhenHelp:
+      'Lo que libra de él a un personaje: mientras se cumpla no se le da, el que ya tenía se va y el que se cumple por sí solo no se cumple. El personaje se lee como `self.*`.\n• `self.tags: stone` — los que son de piedra\n• `self.items.charm.count: { gte: 1 }` — quien lleva el amuleto',
     givers: 'Guarda quién lo dio',
     giversHelp:
       "Recuerda quién actuaba cuando un efecto lo dio, para una marca que solo ayuda a quien la puso: se lee como `by.<id>`, una lista.\n• `'characters[params.foe].by.marked': '{{acting.id}}'` — quien actúa marcó a ese enemigo",
