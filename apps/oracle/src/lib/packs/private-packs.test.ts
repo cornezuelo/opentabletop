@@ -1603,13 +1603,10 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     expect(rolled).toHaveLength(1)
   })
 
-  it('Set Camp: a ration for each of you, and each one rests', () => {
+  it('Set Camp: a ration for each of you, and each one rests; with too few Rations or the Camp Check failed, half of it', () => {
     const { registry } = read
     const system = kerSystem()
     const rules = partyOf(system)
-    const members = ['erthos', 'vala'].map((id) =>
-      newMember(rules, { id, name: id, values: { health: 5, exhaustion: 12 } }),
-    )
     const room: TravelWorld = {
       km: () => 0.01,
       place: () => ({ terrain: 'stone-floor', tags: ['room'] }),
@@ -1617,17 +1614,200 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       distance: () => 0,
       connections: () => [],
     }
-    const options = {
-      system,
-      world: room,
-      oracle: createOracleEngine({ registry, random: seeded('c') }),
+    /** Sets Camp with so many Rations; whatever the night brings is seen to. */
+    const camp = (seed: string, rations: number) => {
+      const members = ['erthos', 'vala'].map((id) =>
+        newMember(rules, { id, name: id, values: { health: 5, exhaustion: 12, toughness: 10 } }),
+      )
+      const options = {
+        system,
+        world: room,
+        oracle: createOracleEngine({ registry, random: seeded(seed) }),
+      }
+      const { session } = startTrip({ system, location: 'a', members, seed })
+      const start = applyResult(
+        session,
+        { effects: { 'party.values.rations': `=${rations}` } },
+        {},
+        rules,
+      )
+      let done = stepTrip(options, start, { type: 'action', id: 'camp' })
+      const entries = [...done.entries]
+      for (let i = 0; i < 12; i++) {
+        const t = done.state.travel
+        if (t.pendingChecks[0])
+          done = stepTrip(options, done.state, { type: 'resolveCheck', id: t.pendingChecks[0].id })
+        else if (done.state.encounter)
+          done = stepTrip(options, done.state, { type: 'encounter', what: 'end' })
+        else if (t.waiting) done = stepTrip(options, done.state, { type: 'resume' })
+        else break
+        entries.push(...done.entries)
+      }
+      const found = entries.some(
+        (e) =>
+          e.code === 'ORACLE_RESULT' &&
+          e.data?.table === 'ker-nethalas/camp-check' &&
+          e.data?.pause,
+      )
+      return { state: done.state, found }
     }
-    const { session } = startTrip({ system, location: 'a', members, seed: 'c' })
-    let done = stepTrip(options, session, { type: 'action', id: 'camp' })
-    if (done.state.travel.waiting) done = stepTrip(options, done.state, { type: 'resume' })
-    expect(done.state.party!.values.rations).toBe(1)
-    for (const m of done.state.members!)
-      expect(m.values).toMatchObject({ health: 6, exhaustion: 2 })
+    const seeds = Array.from({ length: 40 }, (_, i) => `camp-${i}`)
+    const quiet = seeds.find((seed) => !camp(seed, 3).found)!
+    const found = seeds.find((seed) => camp(seed, 3).found)!
+    // Rested safely, a Ration each: all the Toughness, 1 Health, -10 Exhaustion.
+    let { state } = camp(quiet, 3)
+    expect(state.party!.values).toMatchObject({ rations: 1, 'camp-mod': 0 })
+    for (const m of state.members!) {
+      expect(m.values).toMatchObject({ health: 6, exhaustion: 2, toughness: 30 })
+      expect(m.values.sanity).toBeGreaterThanOrEqual(13)
+    }
+    // One Ration for two: half of it (rounded down), no Health.
+    state = camp(quiet, 1).state
+    expect(state.party!.values.rations).toBe(0)
+    for (const m of state.members!)
+      expect(m.values).toMatchObject({ health: 5, exhaustion: 7, toughness: 20 })
+    // Something found the Camp: half of it (and the D4 Toughness after the fight, a respite).
+    state = camp(found, 3).state
+    for (const m of state.members!) {
+      expect(m.values).toMatchObject({ health: 5, exhaustion: 7 })
+      expect(m.values.toughness).toBeGreaterThanOrEqual(20)
+      expect(m.values.toughness).toBeLessThan(30)
+    }
+    // Both: a quarter.
+    state = camp(found, 0).state
+    for (const m of state.members!) {
+      expect(m.values).toMatchObject({ health: 5, exhaustion: 10 })
+      expect(m.values.toughness).toBeGreaterThanOrEqual(15)
+      expect(m.values.toughness).toBeLessThan(25)
+    }
+  })
+
+  it('Camp Activities: Barricade, Cook and Craft once whatever their amount, Heal a condition, Repair, Sleep alone (but for Barricade)', () => {
+    const { session, apply, options } = inRoom('activities')
+    /** Takes an action, answering what it asks in order. */
+    const act = (s: typeof session, id: string, ...answers: string[]) => {
+      let done = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id })
+      const entries = [...done.entries]
+      for (let i = 0; i < 12 && done.state.travel.waiting; i++) {
+        done = stepTrip(options, done.state, { type: 'resume', choice: answers.shift() } as never)
+        entries.push(...done.entries)
+      }
+      expect(problemsIn(entries)).toEqual([])
+      return done.state
+    }
+    const offered = (s: typeof session, id: string) =>
+      tripAvailability(options, { ...s, acting: 'erthos' })[id] === undefined
+    let s = apply(session, {
+      'party.values.crafting': 20,
+      'party.values.cooking': 4,
+      'party.values.bandages': '=2',
+      'party.values.rations': '=0',
+      'party.items.longsword': 1,
+      'party.items.mail': 1,
+    })
+    const pc = () => s.members![0]!
+    // Barricade: 1 Exhaustion and +5 for each Crafting Supplies.
+    s = act(s, 'barricade', '2')
+    expect(s.party!.values).toMatchObject({ crafting: 18, 'camp-mod': 10 })
+    expect(pc().values.exhaustion).toBe(2)
+    // Cooking twice: Rations made each time, its Exhaustion and -1 once.
+    s = act(s, 'cook', '3')
+    s = act(s, 'cook', '1')
+    expect(s.party!.values).toMatchObject({ cooking: 0, rations: 4, 'camp-mod': 9 })
+    expect(pc().values.exhaustion).toBe(3)
+    // Crafting: Bandages (-1), Torches twice (-2 once), Lamp Oil, one for two Supplies (-2).
+    s = act(s, 'craft', 'bandages', '2')
+    s = act(s, 'craft', 'torches', '1')
+    s = act(s, 'craft', 'torches', '1')
+    s = act(s, 'craft', 'oil', '3')
+    expect(s.party!.values).toMatchObject({ crafting: 8, bandages: 4, torches: 5, 'camp-mod': 4 })
+    expect(pc().values.exhaustion).toBe(6)
+    // Heal a condition: a Bandage and 1 Exhaustion, no check; only those you have are offered.
+    s = apply(s, {
+      'characters.erthos.conditions.poisoned': true,
+      'characters.erthos.values.bleeding': 2,
+    })
+    s = act(s, 'heal-condition', 'bleeding')
+    expect(pc().values.bleeding).toBe(0)
+    expect(pc().conditions.poisoned).toBeTruthy()
+    s = act(s, 'heal-condition', 'poisoned')
+    expect(pc().conditions.poisoned).toBeFalsy()
+    expect(offered(s, 'heal-condition')).toBe(false)
+    expect(s.party!.values.bandages).toBe(2)
+    expect(pc().values.exhaustion).toBe(8)
+    // Repair: the sword broken, the mail worn down two stages and eaten by Acid on the chest;
+    // 2 Supplies each, 2 Exhaustion and -2 once.
+    expect(offered(s, 'repair')).toBe(false)
+    s = apply(s, {
+      'characters.erthos.items.longsword.broken': 1,
+      'characters.erthos.items.mail.integrity': -2,
+      'characters.erthos.items.mail.wear': 2,
+      'characters.erthos.items.mail.place': 'torso',
+      'characters.erthos.values.acid-chest': 1,
+    })
+    expect(pc().items!.find((i) => i.id === 'mail')!.fields.integrity).toBe(4)
+    s = act(s, 'repair', 'longsword')
+    s = act(s, 'repair', 'mail')
+    const item = (id: string) => pc().items!.find((i) => i.id === id)!.fields
+    expect(item('longsword').broken).toBe(0)
+    expect(item('mail')).toMatchObject({ integrity: 8, wear: 0 })
+    expect(pc().values['acid-chest']).toBe(0)
+    expect(s.party!.values).toMatchObject({ crafting: 4, 'camp-mod': 2 })
+    expect(pc().values.exhaustion).toBe(10)
+    expect(offered(s, 'repair')).toBe(false)
+    // Busy: no Sleep. Set Camp clears it all.
+    expect(offered(s, 'sleep')).toBe(false)
+    s = act(s, 'camp')
+    for (let i = 0; i < 12; i++) {
+      const t = s.travel
+      if (t.pendingChecks[0])
+        s = stepTrip(options, s, { type: 'resolveCheck', id: t.pendingChecks[0].id }).state
+      else if (s.encounter) s = stepTrip(options, s, { type: 'encounter', what: 'end' }).state
+      else if (t.waiting) s = stepTrip(options, s, { type: 'resume' }).state
+      else break
+    }
+    expect(pc().values).toMatchObject({
+      'camp-busy': 0,
+      cooked: 0,
+      'crafted-torches': 0,
+      repaired: 0,
+    })
+    expect(s.party!.values['camp-mod']).toBe(0)
+    // Sleep: +2, nothing else but Barricade; 5 Exhaustion less and 1 Health as the Camp is set.
+    s = apply(s, {
+      'characters.erthos.values.exhaustion': '=12',
+      'characters.erthos.values.health': '=5',
+      'party.values.cooking': 1,
+      'party.values.rations': 5,
+    })
+    s = act(s, 'sleep')
+    expect(s.party!.values['camp-mod']).toBe(2)
+    expect(offered(s, 'cook')).toBe(false)
+    expect(offered(s, 'craft')).toBe(false)
+    expect(offered(s, 'barricade')).toBe(true)
+    const before = s.journal.length
+    s = act(s, 'camp')
+    for (let i = 0; i < 12; i++) {
+      const t = s.travel
+      if (t.pendingChecks[0])
+        s = stepTrip(options, s, { type: 'resolveCheck', id: t.pendingChecks[0].id }).state
+      else if (s.encounter) s = stepTrip(options, s, { type: 'encounter', what: 'end' }).state
+      else if (t.waiting) s = stepTrip(options, s, { type: 'resume' }).state
+      else break
+    }
+    const found = s.journal
+      .slice(before)
+      .some(
+        (e) =>
+          e.code === 'ORACLE_RESULT' &&
+          e.data?.table === 'ker-nethalas/camp-check' &&
+          e.data?.pause,
+      )
+    // Whole: 12 - 10 - 5; halved if found: 12 - 5 - 5, Health 5 + 0 + 1.
+    expect(pc().values).toMatchObject(
+      found ? { exhaustion: 2, health: 6 } : { exhaustion: 0, health: 7 },
+    )
+    expect(pc().values.slept).toBe(0)
   })
 
   it('fights with gear: the weapon in hand and the Armor worn count, and each piece struck rolls its Integrity after', () => {
