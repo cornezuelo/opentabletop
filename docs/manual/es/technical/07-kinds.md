@@ -554,7 +554,7 @@ main: health # el valor dibujado junto al nombre donde no cabe la hoja entera (l
 build: { points: 2, values: [survival, pathfinding], max: 2 } # puntos que un personaje nuevo reparte entre ellos al crearlo
 groups: # las tarjetas en las que se muestran los valores, en este orden
   skills: { name: Habilidades }
-  body: { name: Cuerpo }
+  body: { name: Cuerpo, folded: true } # plegado: solo lo que no está como en un personaje nuevo, y un botón para verlo todo
 conditions: # estados que un personaje tiene o no, y lo que el grupo no puede hacer mientras alguien lo tenga
   wounded: { name: Herido, blocks: [actions.forced-march] } # una acción del sistema
   sprained: { name: Tobillo torcido, blocks: [travel.move] } # marchar

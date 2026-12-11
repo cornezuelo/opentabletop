@@ -550,6 +550,9 @@ export const es: Messages<typeof en> = {
     groupsHelp:
       'Los encabezados bajo los que se muestran los valores, en este orden, con un nombre en cada idioma. Un valor dice su grupo en su columna **Grupo**.\n• `skills` — **Habilidades**\n• `body` — **Cuerpo**',
     groupName: 'Nombre',
+    folded: 'Plegado',
+    foldedHelp:
+      'En la ficha de un personaje, el grupo enseña solo los valores que no están como los tiene un personaje nuevo, y un botón para verlos todos. Para lo que casi nunca se mira: números que llevan las reglas, lo que añade cada cosa puesta…',
     conditions: 'Estados',
     conditionsHelp:
       'Estados que un personaje tiene o no (herido, hambriento, un trauma). Cada uno puede bloquear cosas a todo el grupo mientras alguien lo tenga. Los efectos los ponen y los quitan, o uno se cumple por sí solo mientras se cumpla su **Se cumple mientras**; las condiciones los leen:\n• `acting.conditions.wounded: true` — el personaje que actúa queda herido\n• `characters.mara.conditions: wounded` — si Mara lo está\n• `unless: { conditions: wounded }` en una característica del grupo — cuenta solo a los que no están heridos',

@@ -64,6 +64,13 @@ const kael = (): CharacterState =>
   createCharacter(sheet!, 'test/wanderer', { id: 'kael', name: 'Kael' })
 
 describe('sheets', () => {
+  it('a group may be shown folded', () => {
+    const groups = { stats: { name: 'Stats', folded: true } }
+    const { sheet } = parseSheet({ ...raw, groups })
+    expect(sheet?.groups?.stats).toEqual({ name: 'Stats', folded: true })
+    expect(parseSheet({ ...raw, groups: { stats: { folded: 'yes' } } }).sheet).toBeUndefined()
+  })
+
   it('are read with their values, conditions and relations', () => {
     expect(errors).toEqual([])
     expect(Object.keys(sheet!.values)).toEqual([

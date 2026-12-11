@@ -49,6 +49,7 @@ import {
   type ItemState,
   type ItemsFrom,
   type OwnPlace,
+  type Place,
   type SheetItems,
 } from './items'
 import type { Template } from './bestiary'
@@ -415,7 +416,14 @@ export const sheetSchema = z
     groups: z
       .record(
         z.string().min(1),
-        z.object({ name: text.optional(), description: text.optional() }).strict(),
+        z
+          .object({
+            name: text.optional(),
+            description: text.optional(),
+            /** Shown folded: only its values that aren't as a new character has them, till unfolded. */
+            folded: z.boolean().optional(),
+          })
+          .strict(),
       )
       .optional(),
   })
@@ -598,6 +606,15 @@ function fromCycle(sheet: Sheet): string[] | undefined {
 
 /** The values made of others, each after the ones it's made of. */
 function fromOrder(sheet: Sheet): string[] {
+  let order = orders.get(sheet)
+  if (!order) orders.set(sheet, (order = orderFrom(sheet)))
+  return order
+}
+
+/** Each sheet's order, worked out once: a sheet read doesn't change. */
+const orders = new WeakMap<Sheet, string[]>()
+
+function orderFrom(sheet: Sheet): string[] {
   const out: string[] = []
   const seen = new Set<string>()
   const visit = (id: string, depth: number) => {
@@ -1444,11 +1461,14 @@ function settle(
   // The character's facts, read again only once a value or a condition has changed.
   let known: Record<string, unknown> | undefined
   const facts = () => (known ??= characterFacts(state, sheet))
+  let places: Place[] | undefined
+  const placesNow = () => (places ??= placesOf(sheet.items, state))
   const write = (id: string, to: number) => {
     const from = state.values[id] ?? 0
     if (to === from) return
     state.values[id] = to
     known = undefined
+    places = undefined
     events.push({ type: 'VALUE_CHANGED', character: who, value: id, from, to })
   }
   const bounded = () => {
@@ -1462,7 +1482,7 @@ function settle(
     const made =
       typeof from === 'string'
         ? readOwn(from, state.values)
-        : itemsValue(from as ItemsFrom, state.items ?? [], placesOf(sheet.items, state), facts())
+        : itemsValue(from as ItemsFrom, state.items ?? [], placesNow(), facts())
     if (made !== undefined) write(id, changeValue(made, 0, boundsOf(sheet, state, id)).to)
   }
   // And what's bounded by a value made of others.
@@ -1577,6 +1597,11 @@ export function valuesNow(sheet: Sheet | undefined, state: CharacterState): Reco
  * what the items add, so no value is made of itself.
  */
 function plusParts(sheet: Sheet, state: CharacterState, plus: ItemsFrom): ItemPart[] {
+  // Nothing held has any of it: no need to look where each thing is.
+  if (plus.sum !== undefined && plus.sum !== 'items.count') {
+    const field = plus.sum.replace(/^items\./, '')
+    if (!state.items?.some((i) => i.fields[field])) return []
+  }
   const self = {
     ...state.values,
     id: state.id,

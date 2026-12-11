@@ -37,6 +37,8 @@ Los valores y estados tienen una columna **Usado en**: las características que 
 
 Los valores, grupos, estados y tipos de relación tienen cada uno una **Descripción (su ayuda)**: qué es, en una o dos frases. Donde se enseñe la hoja (la ficha de un personaje, la del grupo, la de una facción), su nombre aparece subrayado y al hacer clic la columna de ayuda enseña primero esa descripción, antes de lo que añaden las aplicaciones (cómo lo leen las tablas, sus límites, lo que bloquea). Como los nombres, se escribe en el idioma actual: el del pack o su fichero de traducción. Las Marcas Grises describen cada parte de las suyas.
 
+Un grupo puede ir **Plegado**: en una ficha enseña solo los valores que no están como los tiene un personaje nuevo, con **Todos** para ver el resto. Va bien en una hoja con muchos números que casi nunca se miran. Las Marcas Grises pliegan _Posición_: un compañero que aún no ha ganado nada no enseña nada ahí.
+
 Lo que el grupo toma de sus personajes se dice en [Comprobaciones](06-checks.md) (**De las hojas** en una característica del grupo) y en sus objetos ([abajo](#objetos): cómo se reparte lo que gasta).
 
 ## Cómo se muestran los valores

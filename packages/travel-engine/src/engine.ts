@@ -1554,6 +1554,20 @@ export function createTravelEngine(options: {
   const takenIds = Object.keys(actions.all)
   const keptIds = Object.keys(kept)
   /**
+   * What was spent (or gained), every number kept and nested: read at every check and seldom
+   * changed, so made again only when it is.
+   */
+  const numbersNow = () => {
+    let last: { key: string; made: Record<string, unknown> } | undefined
+    return (flat: Record<string, number>) => {
+      const key = JSON.stringify(flat)
+      if (last?.key !== key) last = { key, made: nested({ ...zeros(keptIds), ...flat }) }
+      return last.made
+    }
+  }
+  const spentNow = numbersNow()
+  const gainedNow = numbersNow()
+  /**
    * The trip's totals as conditions read them: `trip.km`, `trip.hours`, `trip.taken.camp`,
    * `trip.spent.party.items.ration`… (each of the system's actions and of the numbers the
    * host keeps, 0 until it counts).
@@ -1566,8 +1580,8 @@ export function createTravelEngine(options: {
       hours: totals.marched / 60,
       taken: { ...zeros(takenIds), ...totals.taken },
       checks: totals.checks,
-      spent: nested({ ...zeros(keptIds), ...totals.spent }),
-      gained: nested({ ...zeros(keptIds), ...totals.gained }),
+      spent: spentNow(totals.spent),
+      gained: gainedNow(totals.gained),
     }
   }
   /** The trip's totals, to count in (older trips start them now). */

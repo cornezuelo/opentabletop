@@ -624,8 +624,8 @@ export interface ItemPart {
 }
 
 /**
- * What each item gives a value made of items: for a `sum`, every item counted (its field ×
- * its count); for `count`, every item counted (its count); for `max` / `min`, the one taken.
+ * What each item gives a value made of items: for a `sum`, every item counted that has
+ * any of its field (its field × its count); for `count`, every item counted (its count); for `max` / `min`, the one taken.
  */
 export function itemsParts(
   from: ItemsFrom,
@@ -633,13 +633,16 @@ export function itemsParts(
   places: Place[],
   self: Record<string, unknown>,
 ): ItemPart[] {
+  const field = (from.sum ?? from.max ?? from.min ?? '').replace(/^items\./, '')
+  const of = (i: ItemState) => (field === 'count' ? i.count : (i.fields[field] ?? 0))
   const counted = all.filter(
-    (i) => from.where === undefined || matches(from.where, { ...itemFacts(i, all, places), self }),
+    (i) =>
+      // One with nothing to add to a sum needn't be asked whether it counts.
+      (from.sum === undefined || of(i) !== 0) &&
+      (from.where === undefined || matches(from.where, { ...itemFacts(i, all, places), self })),
   )
   const part = (i: ItemState, amount: number) => ({ key: i.key, id: i.id, count: i.count, amount })
   if (from.count !== undefined) return counted.map((i) => part(i, i.count))
-  const field = (from.sum ?? from.max ?? from.min ?? '').replace(/^items\./, '')
-  const of = (i: ItemState) => (field === 'count' ? i.count : (i.fields[field] ?? 0))
   if (from.sum !== undefined)
     return counted.map((i) => part(i, field === 'count' ? i.count : of(i) * i.count))
   if (!counted.length) return []

@@ -1,3 +1,4 @@
+import { copySession } from './copy'
 import {
   findRef,
   isDynamicRef,
@@ -1679,7 +1680,7 @@ export function stepTrip(
   // with a moment that names nothing; nothing changes in a system whose fights have no turns.
   if (action.type === 'encounter') {
     if (!system.encounter) return { state: session, entries: [], discovered: {}, laid: [] }
-    const s = structuredClone(session)
+    const s = copySession(session)
     s.lastStep = s.nextEntry
     // A foe's turn read: on to the next one.
     if (action.what === 'next') {
@@ -1695,7 +1696,7 @@ export function stepTrip(
   if (action.type === 'rolled') {
     if (!session.yours?.some((y) => y.id === action.id))
       return { state: session, entries: [], discovered: {}, laid: [] }
-    const s = structuredClone(session)
+    const s = copySession(session)
     s.handTotal = action.total
     return stepTrip(options, s, { type: 'resolveCheck', id: action.id })
   }
@@ -1703,7 +1704,7 @@ export function stepTrip(
   if (action.type === 'drawn') {
     if (!session.yours?.some((y) => y.id === action.id && y.draw))
       return { state: session, entries: [], discovered: {}, laid: [] }
-    const s = structuredClone(session)
+    const s = copySession(session)
     s.handCard = {
       card: action.card,
       ...(action.reversed !== undefined && { reversed: action.reversed }),
@@ -1714,7 +1715,7 @@ export function stepTrip(
   if (action.type === 'chosen') {
     if (!session.yours?.some((y) => y.id === action.id && y.choice))
       return { state: session, entries: [], discovered: {}, laid: [] }
-    const s = structuredClone(session)
+    const s = copySession(session)
     s.handChoice = action.choice
     return stepTrip(options, s, { type: 'resolveCheck', id: action.id })
   }
@@ -1779,7 +1780,7 @@ function useItem(
   const sheet = options.system.sheet?.def
   if (!member || !item || !use || !sheet) return nothing
   if (useUnavailable(options, session, who, key) !== false) return nothing
-  const s = structuredClone(session)
+  const s = copySession(session)
   s.acting = who
   let line: JournalEntry | undefined
   if (item.unknown) {
@@ -1890,7 +1891,7 @@ function playStep(
   const reads = (s: SessionState) => tripContext(s, options.facts ?? {}, {}, partyOf(system))
   if (encounterCloses(system, session, action, () => reads(session)))
     return { state: session, entries: [], discovered: {}, laid: [] }
-  const input = system.encounter && session.encounter ? structuredClone(session) : session
+  const input = system.encounter && session.encounter ? copySession(session) : session
   takingTurn(input, system.encounter, action)
   let first: ReturnType<typeof played.step>
   let result: ReturnType<typeof driveEncounter>
@@ -1943,7 +1944,7 @@ function waitForStepRoll(
   dice: string,
   source: string,
 ): ReturnType<typeof stepTrip> {
-  const s = structuredClone(session)
+  const s = copySession(session)
   const id = `step-${s.nextEntry}`
   const who = s.acting
   s.yours = [

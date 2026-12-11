@@ -40,6 +40,7 @@ import {
   type Present,
   type PresentEvent,
 } from './present'
+import { copySession } from './copy'
 import { encounterFacts, participantName, type Encounter } from './encounter'
 import { definitionId } from './refs'
 import { aimed, isTargetForm, targetsOf } from './target'
@@ -615,7 +616,7 @@ export function applyResult(
   /** The party's members' sheet and bindings, when the system has them. */
   party: PartyRules = {},
 ): SessionState {
-  const s = structuredClone(input)
+  const s = copySession(input)
   refreshParty(s, party)
   const context = { ...tripContext(s, {}, {}, party), ...value }
   const effects = namedEffects(effectsOf(value), context)
@@ -1077,7 +1078,7 @@ export function createSession(options: {
       // to be made for it (`full: ask`): the trip waits too.
       if (!quiet && (input.sharing?.length || waitingForRoom(input).length))
         return { state: input, entries: [] }
-      const s = structuredClone(input)
+      const s = copySession(input)
       const entries: JournalEntry[] = []
       s.lastStep = s.nextEntry
       // The members as they are now (the player may have changed them by hand).
@@ -2039,7 +2040,7 @@ export function createSession(options: {
       return done
     },
     lapse(input, unit, who) {
-      const s = structuredClone(input)
+      const s = copySession(input)
       const entries: JournalEntry[] = []
       const events = lapseStates(s, party, unit, who)
       // Counted down, nothing gone: the same trip with what's left changed.
@@ -2049,7 +2050,7 @@ export function createSession(options: {
       return { state: s, entries }
     },
     share(input, moved) {
-      const s = structuredClone(input)
+      const s = copySession(input)
       const entries: JournalEntry[] = []
       const done = answerSharing(s, party, moved, s.travel.time)
       if (!done) return { state: input, entries }
@@ -2314,7 +2315,7 @@ export function addEntry(
   entry: Omit<JournalEntry, 'id' | 'at' | 'time'> & { time?: number },
   at: string = new Date().toISOString(),
 ): SessionState {
-  const s = structuredClone(input)
+  const s = copySession(input)
   s.journal.push({ id: `j${s.nextEntry++}`, time: s.travel.time, at, ...entry })
   return s
 }

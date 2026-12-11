@@ -8,6 +8,8 @@ export const es: Messages<typeof en> = {
   tokenHelp:
     'Cómo se dibuja el personaje en pequeño: su cara en las tarjetas de un combate y en el orden de la ronda (más adelante, su propio token en un mapa). Su retrato si lo tiene; si no, elige un icono; sin ninguno, una copia de una plantilla tiene el de su plantilla, y cualquier otro su inicial.',
   values: 'Valores',
+  unfoldGroup: 'Todos ({n})',
+  foldGroup: 'Plegar',
   conditions: 'Estados',
   tags: 'Etiquetas',
   tagsHelp:

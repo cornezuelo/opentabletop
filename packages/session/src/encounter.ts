@@ -10,6 +10,7 @@ import {
 } from '@open-tabletop/travel-engine'
 import { resolveChange } from '@open-tabletop/variables'
 import type { CharacterState } from '@open-tabletop/character-engine'
+import { copySession } from './copy'
 import { PARTY_ID } from './party'
 import { chooseTarget, ONE_TARGET } from './target'
 import { alliesHere, fightersHere } from './present'
@@ -541,7 +542,7 @@ export function driveEncounter(
   let { state } = input
   const entries = [...input.entries]
   const line = (code: string, data: Record<string, unknown> = {}) => {
-    state = structuredClone(state)
+    state = copySession(state)
     const entry: JournalEntry = {
       id: `j${state.nextEntry++}`,
       time: state.travel.time,
@@ -559,7 +560,7 @@ export function driveEncounter(
     entries.push(...done.entries)
   }
   const edit = (change: (e: Encounter, s: SessionState) => void) => {
-    state = structuredClone(state)
+    state = copySession(state)
     change(state.encounter!, state)
   }
   /** Whom one's turn goes for, by the side it's on now (kept as the fight's `target`). */
@@ -595,7 +596,7 @@ export function driveEncounter(
   }
   // A system without fights in turns: an encounter asked for is none.
   if (!rules && state.encounter) {
-    state = structuredClone(state)
+    state = copySession(state)
     delete state.encounter
   }
   for (let guard = 0; guard < 500 && rules && state.encounter && !waits(state); guard++) {
@@ -604,7 +605,7 @@ export function driveEncounter(
       case 'start':
         // Nobody to fight it: a party with no characters, in a system whose fights need them.
         if (!rules.whole && !state.members?.length) {
-          state = structuredClone(state)
+          state = copySession(state)
           delete state.encounter
           line('ENCOUNTER_NOBODY')
           break

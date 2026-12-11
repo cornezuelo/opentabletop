@@ -7,6 +7,8 @@ export const en = {
   tokenHelp:
     'How the character is drawn small: its face on a fight’s cards and in the round’s order (later, its own token on a map). Its portrait when it has one; else choose an icon; with none, a copy of a template has its template’s, anyone else their initial.',
   values: 'Values',
+  unfoldGroup: 'All ({n})',
+  foldGroup: 'Fold',
   conditions: 'Conditions',
   tags: 'Tags',
   tagsHelp:

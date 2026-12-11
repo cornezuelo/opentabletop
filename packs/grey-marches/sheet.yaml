@@ -18,7 +18,7 @@ description: |-
   `default: '{{1d3+2}}'`, shown in Characters as it came up, with Roll again), each value shown its own way (skills as pips, health as
   a bar whose tone falls with it, dread as boxes that turn red,
   nerve as a die that steps from d4 to d12 (`steps: [4, 6, 8, 10, 12]`, `display: die`), a bond's number as pips), a
-  value made of others (wounds, `from: '{{self.values.maxHealth - self.values.health}}'`), named groups, conditions that block an action (one, _Burdened_, also taking a point off Stealth while it holds, `adds: { stealth: -1 }`; another, _Wounded_, a point off the max health that bounds health, `adds: { maxHealth: -1 }`: health falls to it), a value that what's worn adds to (Stealth, a fen-walker's cloak worn, `plus: { sum: items.stealth, where: { place.tags: worn } }`), a
+  value made of others (wounds, `from: '{{self.values.maxHealth - self.values.health}}'`), named groups (one folded, _Standing_), conditions that block an action (one, _Burdened_, also taking a point off Stealth while it holds, `adds: { stealth: -1 }`; another, _Wounded_, a point off the max health that bounds health, `adds: { maxHealth: -1 }`: health falls to it), a value that what's worn adds to (Stealth, a fen-walker's cloak worn, `plus: { sum: items.stealth, where: { place.tags: worn } }`), a
   way of travelling or travel itself, a condition given for some rounds of a fight (_Rattled_,
   `lasts: rounds`), conditions that hold by themselves (`when:`: _Terrified_
   while dread is full, _Seasick_ while the party travels by boat, reading the world, _Burdened_
@@ -245,7 +245,11 @@ groups:
   gear:
     { name: Gear, description: 'What a companion carries, for themselves and the whole Company.' }
   standing:
-    { name: Standing, description: 'Their renown, their rank and the knacks they’ve learnt.' }
+    {
+      name: Standing,
+      description: 'Their renown, their rank and the knacks they’ve learnt.',
+      folded: true,
+    }
 conditions:
   # Behind a shield (travel.yaml's Shieldwall), until their next turn: a foe going for them
   # rolls with disadvantage (bestiary.yaml's _A foe's turn_).

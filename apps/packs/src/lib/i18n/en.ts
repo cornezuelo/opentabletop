@@ -538,6 +538,9 @@ export const en = {
     groupsHelp:
       'The headings values are shown under, in this order, with a name in each language. A value says its group in its **Group** column.\n• `skills` — **Skills**\n• `body` — **Body**',
     groupName: 'Name',
+    folded: 'Folded',
+    foldedHelp:
+      'On a character’s card, the group shows only its values that aren’t as a new character has them, and a button for all of them. For what is seldom looked at: numbers the rules keep, what each thing worn adds…',
     conditions: 'Conditions',
     conditionsHelp:
       'States a character has or not (wounded, hungry, a trauma). Each may block things for the whole party while someone has it. Effects set and clear them, or one holds by itself while its **Holds while** does; conditions read them:\n• `acting.conditions.wounded: true` — the acting character is wounded\n• `characters.mara.conditions: wounded` — whether Mara is\n• `unless: { conditions: wounded }` in a party stat — counts only the unwounded',

@@ -553,7 +553,7 @@ main: health # the value drawn beside the name where the whole sheet doesn't fit
 build: { points: 2, values: [survival, pathfinding], max: 2 } # points a new character spreads among them as it's made
 groups: # the cards values are shown in, in this order
   skills: { name: Skills }
-  body: { name: Body }
+  body: { name: Body, folded: true } # folded: only what isn't as a new character has it, and a button for all
 conditions: # states a character has or not, and what the party can't do while someone has one
   wounded: { name: Wounded, blocks: [actions.forced-march] } # an action of the system
   sprained: { name: Sprained ankle, blocks: [travel.move] } # marching

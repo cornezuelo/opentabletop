@@ -171,6 +171,17 @@
 
   /** The displays that take a whole row of their group. */
   const WIDE: readonly Display[] = ['bar', 'boxes', 'ticks', 'pips']
+  /** The folded groups unfolded here. */
+  let unfolded = $state<string[]>([])
+  /** The values of a group shown: folded, those that aren't as a new character has them. */
+  function shownIn(group: string, ids: string[]): string[] {
+    if (!sheet.groups?.[group]?.folded || unfolded.includes(group)) return ids
+    return ids.filter((id) => {
+      const start = sheet.values[id].default ?? 0
+      return typeof start !== 'number' || viewOf(id).value !== start
+    })
+  }
+
   /** How a value looks now, as its sheet says. */
   const viewOf = (id: string) => characterValueView(sheet, character, id, locale)
 
@@ -306,6 +317,7 @@
 
       <div class="groups">
         {#each groups as { group, ids } (group)}
+          {@const shown = shownIn(group, ids)}
           <section class="group">
             {#if group}
               {@const about = text(sheet.groups?.[group]?.description)}
@@ -313,10 +325,22 @@
                 {text(sheet.groups?.[group]?.name, group)}{#if about}<InfoTip
                     markdown={about}
                   />{/if}
+                {#if sheet.groups?.[group]?.folded}
+                  {@const open = unfolded.includes(group)}
+                  <button
+                    class="unfold"
+                    aria-expanded={open}
+                    onclick={() =>
+                      (unfolded = open
+                        ? unfolded.filter((g) => g !== group)
+                        : [...unfolded, group])}
+                    >{open ? t('foldGroup') : t('unfoldGroup', { n: ids.length })}</button
+                  >
+                {/if}
               </h4>
             {/if}
             <div class="values">
-              {#each ids as id (id)}
+              {#each shown as id (id)}
                 {@const view = viewOf(id)}
                 <div class="field" class:wide={WIDE.includes(view.display)}>
                   <span>{text(sheet.values[id].name, id)}<InfoTip markdown={valueHelp(id)} /></span>
@@ -584,6 +608,18 @@
 
   .group .subhead {
     margin: 0;
+  }
+
+  .unfold {
+    margin-left: 6px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: normal;
+    cursor: pointer;
+    text-decoration: underline;
   }
 
   .values {

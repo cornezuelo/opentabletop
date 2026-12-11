@@ -400,6 +400,12 @@
           help: t('forms.descriptionHelp'),
           type: 'text',
         },
+        {
+          field: 'folded',
+          label: t('sheet.folded'),
+          help: t('sheet.foldedHelp'),
+          type: 'check',
+        },
       ]}
     />
   </section>

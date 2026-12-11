@@ -1,5 +1,5 @@
 import { createOracleEngine, formatDiagnostic, loadPacks } from '@open-tabletop/oracle-engine'
-import { seeded } from '@open-tabletop/random'
+import { seeded, type RandomSource } from '@open-tabletop/random'
 import {
   applyResult,
   encounterView,
@@ -11,6 +11,7 @@ import {
   travelSystems,
   tripAvailability,
   tripContext,
+  tripFacts,
   type JournalEntry,
   type SessionState,
   type TravelSystem,
@@ -30,11 +31,15 @@ import { engineFiles } from '@open-tabletop/pack-ui'
  * that have it, so these tests skip elsewhere. They play the rules, not the content.
  */
 const personal = bundledPacks.filter((p) => p.personal)
+
+// Read once for every test: reading all the packs takes seconds.
+const read = loadPacks(engineFiles(bundledPacks))
+const systemsRead = travelSystems(read.registry)
 const kal = personal.some((p) => p.root === 'kal-arath')
 
 describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
-  const { registry, diagnostics } = loadPacks(engineFiles(bundledPacks))
-  const system = () => travelSystems(registry).systems.find((s) => s.id === 'kal-arath')!
+  const { registry, diagnostics } = read
+  const system = () => systemsRead.systems.find((s) => s.id === 'kal-arath')!
   const plains: TravelWorld = {
     km: () => 30,
     place: (hex) => (['0', '1', '2'].includes(hex) ? { terrain: 'grassland' } : null),
@@ -63,7 +68,7 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
 
   it('loads without problems', () => {
     expect(diagnostics.map(formatDiagnostic)).toEqual([])
-    expect(travelSystems(registry).problems.map(formatDiagnostic)).toEqual([])
+    expect(systemsRead.problems.map(formatDiagnostic)).toEqual([])
   })
 
   it('forages: halves the day, once a day, and what is found adds to the food', () => {
@@ -1267,7 +1272,7 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
 const ker = personal.some((p) => p.root === 'ker-nethalas')
 
 describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
-  const { diagnostics } = loadPacks(engineFiles(bundledPacks))
+  const { diagnostics } = read
 
   it('loads without problems', () => {
     const own = diagnostics.filter((d) => d.pack === 'ker-nethalas')
@@ -1275,8 +1280,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('walks a Domain: the map grows, the dice run down, and something finds the lair', () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
-    const system = travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!
+    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
     expect(system.pieces?.length).toBeGreaterThan(0)
   })
 
@@ -1286,10 +1290,10 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   /** The packs loaded once, and Ker Nethalas' system. */
   const kn = () =>
     (loaded ??= (() => {
-      const { registry } = loadPacks(engineFiles(bundledPacks))
+      const { registry } = read
       return {
         registry,
-        system: travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!,
+        system: systemsRead.systems.find((s) => s.id === 'ker-nethalas')!,
       }
     })())
   function fight(
@@ -1301,10 +1305,10 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     more: Record<string, number | string> = {},
   ) {
     loaded ??= (() => {
-      const { registry } = loadPacks(engineFiles(bundledPacks))
+      const { registry } = read
       return {
         registry,
-        system: travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!,
+        system: systemsRead.systems.find((s) => s.id === 'ker-nethalas')!,
       }
     })()
     const { registry, system } = loaded
@@ -1454,10 +1458,10 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
 
   it('a fight is over when the last of you falls', () => {
     loaded ??= (() => {
-      const { registry } = loadPacks(engineFiles(bundledPacks))
+      const { registry } = read
       return {
         registry,
-        system: travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!,
+        system: systemsRead.systems.find((s) => s.id === 'ker-nethalas')!,
       }
     })()
     const { registry, system } = loaded
@@ -1487,8 +1491,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('progression: two Masteries started with the Ability Points, a level at 1,000 XP, no third Mastery', () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
-    const system = travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!
+    const { registry } = read
+    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'erthos', name: 'Erthos' })
     const room: TravelWorld = {
@@ -1536,8 +1540,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('Skill Improvement at Camp: each Skill marked is rolled, raised and unmarked; the others not', () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
-    const system = travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!
+    const { registry } = read
+    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'erthos', name: 'Erthos', values: { bladed: 40, dodge: 30 } })
     const room: TravelWorld = {
@@ -1582,8 +1586,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('Set Camp: a ration for each of you, and each one rests', () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
-    const system = travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!
+    const { registry } = read
+    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
     const rules = partyOf(system)
     const members = ['erthos', 'vala'].map((id) =>
       newMember(rules, { id, name: id, values: { health: 5, exhaustion: 12 } }),
@@ -1683,8 +1687,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it("the weapon wielded: its Skill and die, Two-Handed filling both hands, Versatile, dual wielding and a Defensive weapon's +10 beside a shield", () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
-    const system = travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!
+    const { registry } = read
+    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'e', name: 'E' })
     const { session } = startTrip({ system, location: 'a', members: [pc], seed: 'w' })
@@ -1765,8 +1769,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('every creature of the Combat Encounters fights to its end, its Actions rolled without a problem', () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
-    const system = travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!
+    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
     // The creatures met, not the Minions your Abilities summon (`side: party`), nor the
     // Overseers (each Domain's ruler, too much for a PC of level 1: below).
     const templates = system
@@ -1897,7 +1900,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it("the Overseer's influence in a blow: Tough takes no Critical, Resistant halves the Domain's type", () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
+    const { registry } = read
     const engine = createOracleEngine({ registry, random: seeded('influence-blow') })
     const hurt = (code: number, values: Record<string, number>, crit = 0, resistant = 14) =>
       0 -
@@ -2091,7 +2094,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('damage types: the weapon in hand names its type, its Armor rule and what the creature takes of it', () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
+    const { registry } = read
     const engine = createOracleEngine({ registry, random: seeded('types') })
     // The weapon wielded names it by its tag.
     const typeOf = (tag: string | undefined) =>
@@ -2161,8 +2164,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('gear found goes where there is room, else to the bags; Armor and shields a stage down their Integrity', () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
-    const system = travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!
+    const { registry } = read
+    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'e', name: 'E' })
     const { session } = startTrip({ system, location: 'a', members: [pc], seed: 'loot' })
@@ -2212,8 +2215,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('a Prone foe is attacked with Advantage: the d100 read either way round, the lower kept', () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
-    const system = travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!
+    const { registry } = read
+    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'e', name: 'E', values: { bladed: 60, perception: 80 } })
     const room: TravelWorld = {
@@ -2254,8 +2257,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('a Stunned creature loses its turn, and the Stun wears off by itself', () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
-    const system = travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!
+    const { registry } = read
+    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'e', name: 'E', values: { perception: 1, dodge: 40 } })
     const room: TravelWorld = {
@@ -2285,8 +2288,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('an ambush before a fight: won, the Initiative and +20; noticed, Initiative at -20', () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
-    const system = travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!
+    const { registry } = read
+    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
     const rules = partyOf(system)
     const room: TravelWorld = {
       km: () => 0.01,
@@ -2458,17 +2461,25 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   }
 
   it('Reactions chosen as a creature attacks: each after the first in a round at -20, back to -0 the next', () => {
-    const { asked } = reacting({ rotwalker: 5 }, 'reacting', {}, () => 'dodge', { bladed: 5 })
+    const asked: ReturnType<typeof reacting>['asked'] = []
+    // Several fights, as the dice fall: three of them at you in a round isn't of every one.
+    let most = 0
+    for (let n = 0; n < 4; n++) {
+      const fight = reacting({ rotwalker: 5 }, `reacting${n}`, {}, () => 'dodge', { bladed: 5 })
+      asked.push(...fight.asked)
+      // (A Defensive Move of theirs may take 20 off the next defence: left out, as `guarding`.)
+      // Dodge 60, less the mail's Maneuverability (none here): 60, 40, 20 in a round.
+      const rounds = new Map<number, number[]>()
+      for (const a of fight.asked)
+        rounds.set(a.round, [...(rounds.get(a.round) ?? []), a.offered.dodge! - a.guarding])
+      // Erthos's own attack is no Reaction of his: the first defence of each round is at -0.
+      for (const scores of rounds.values()) {
+        expect(scores).toEqual([60, 40, 20, 0, -20].slice(0, scores.length))
+        most = Math.max(most, scores.length)
+      }
+    }
     expect(asked.length).toBeGreaterThan(3)
-    // (A Defensive Move of theirs may take 20 off the next defence: left out, as `guarding`.)
-    // Dodge 60, less the mail's Maneuverability (none here): 60, 40, 20 in a round.
-    const rounds = new Map<number, number[]>()
-    for (const a of asked)
-      rounds.set(a.round, [...(rounds.get(a.round) ?? []), a.offered.dodge! - a.guarding])
-    // Erthos's own attack is no Reaction of his: the first defence of each round is at -0.
-    for (const scores of rounds.values())
-      expect(scores).toEqual([60, 40, 20, 0, -20].slice(0, scores.length))
-    expect([...rounds.values()].some((scores) => scores.length >= 3)).toBe(true)
+    expect(most).toBeGreaterThanOrEqual(3)
     // Parry beside it (a Parrying longsword), at the same penalty.
     for (const a of asked) expect(a.offered.parry).toBe(a.offered.dodge! - 10)
   })
@@ -3024,7 +3035,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     }
     expect(hits).toBeGreaterThan(0)
     // Without any, the blow is what it was: no other die is rolled.
-    const plain = casting({ amalgam: 1 }, 'plain', 'none', {}, { bladed: 60 })
+    const plain = casting({ amalgam: 1 }, 'plain', 'attack', {}, { bladed: 60 })
     for (const b of blowsOf(plain.entries)) {
       expect(b.edge).toBeUndefined()
       expect(b.hell).toBeUndefined()
@@ -3072,6 +3083,220 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     expect(ruthless.cast).toHaveLength(1)
     const [first] = blowsOf(ruthless.entries)
     if (first!.outcome.result === 'hit') expect(first!.crit).toBe(1)
+  })
+
+  /** A seeded source whose first number makes a d100 roll `d100`. */
+  const rigged = (seed: string, d100: number): RandomSource => {
+    const rest = seeded(seed)
+    let at = 0
+    return { next: () => (at++ === 0 ? (d100 - 0.5) / 100 : rest.next()) }
+  }
+
+  /**
+   * Erthos strikes the one creature here once for each seed, no fight going on (so quick),
+   * with a longsword of these fields; `more` changes first.
+   */
+  function strikes(
+    seeds: number,
+    fields: Record<string, number>,
+    values: Record<string, number> = {},
+    more: Record<string, number | string> = {},
+    weapon = 'longsword',
+    /** Every attack's d100 (its first roll). */
+    first?: number,
+  ) {
+    // The packs loaded once, rolled afresh for each seed.
+    const room = inRoom('strikes', {
+      bladed: 80,
+      shafted: 80,
+      blunt: 80,
+      unarmed: 80,
+      health: 60,
+      toughness: 10,
+      'max-toughness': 30,
+      ...values,
+    })
+    const { registry } = kn()
+    return Array.from({ length: seeds }, (_, n) => {
+      const { session, apply } = room
+      const oracle = createOracleEngine({
+        registry,
+        random: first === undefined ? seeded(`strike${n}`) : rigged(`strike${n}`, first),
+      })
+      const options = { ...room.options, oracle }
+      const s = apply(
+        { ...session, choosesForMe: true as const },
+        {
+          'present.rotwalker': 1,
+          [`party.items.${weapon}`]: 1,
+          ...Object.fromEntries(
+            Object.entries(fields).map(([k, v]) => [`characters.erthos.items.${weapon}.${k}`, v]),
+          ),
+          ...more,
+        },
+      )
+      const foe = s.present![0]!.character.id
+      const strike = (st: typeof s) =>
+        stepTrip(
+          options,
+          { ...st, acting: 'erthos' },
+          { type: 'action', id: 'attack', with: { foe, weapon } },
+        )
+      const done = strike(s)
+      const blow = blowsOf(done.entries)[0] as Blow & Record<string, unknown>
+      const changed = (path: RegExp) =>
+        done.entries.filter((e) => e.code === 'CHANGED' && path.test(String(e.data?.path)))
+      return { before: s, state: done.state, entries: done.entries, blow, changed, strike, options }
+    })
+  }
+
+  it("a magic weapon's properties play as it strikes: its dice, what its damage brings, its burst and fury", () => {
+    const hit = <T extends { blow: Blow }>(played: T[]) => {
+      const all = played.filter((p) => p.blow.outcome.result === 'hit')
+      expect(all.length).toBeGreaterThan(0)
+      return all
+    }
+    // +D4 Fire, through all its Armor: at least as much is dealt.
+    const foe = { 'characters.rotwalker.values.health': 40 }
+    for (const { blow } of hit(strikes(10, { 'bonus-dice': 1, 'bonus-type': 6 }, {}, foe))) {
+      expect(Number(blow.gem)).toBeGreaterThanOrEqual(1)
+      expect(Number(blow.gem)).toBeLessThanOrEqual(4)
+      expect(blow.lost).toBeGreaterThanOrEqual(Number(blow.gem))
+    }
+    // +D6 on the first attack in the room alone.
+    for (const p of hit(strikes(10, { 'first-blow': 1 }, {}, foe))) {
+      expect(blow(p).dmg).toBeGreaterThanOrEqual(Number(p.blow.first))
+      const again = blowsOf(p.strike(p.state).entries)[0] as Blow & Record<string, unknown>
+      expect(again.first).toBeUndefined()
+    }
+    // Once per room, when you say so (the computer says so).
+    for (const p of hit(strikes(10, { burst: 3 }, {}, foe))) {
+      expect(p.blow.dmg).toBeGreaterThanOrEqual(Number(p.blow.burst))
+      const again = blowsOf(p.strike(p.state).entries)[0] as Blow & Record<string, unknown>
+      expect(again.burst).toBeUndefined()
+    }
+    // On a Critical alone, and Wounds healed.
+    let crits = 0
+    for (const p of hit(strikes(40, { 'crit-dice': 1, 'crit-heal': 1 }, {}, foe))) {
+      const crit = p.blow.outcome.crit === 1
+      expect(p.blow.keen !== undefined).toBe(crit)
+      expect(p.changed(/values\.toughness$/).length > 0).toBe(crit)
+      if (crit) crits++
+    }
+    expect(crits).toBeGreaterThan(0)
+    // Blood, asked, is given only when you say so; then it's taken too.
+    for (const p of hit(strikes(10, { blood: 1 }, {}, foe))) expect(p.blow.bloodied).toBeUndefined()
+    let drunk = 0
+    for (const p of strikes(10, { blood: 1 }, {}, foe)) {
+      let done = p.strike({ ...p.before, choosesForMe: undefined })
+      const asked = done.state.yours?.find((y) => y.choice)
+      if (!asked) continue
+      done = stepTrip(p.options, done.state, { type: 'chosen', id: asked.id, choice: 'blood' })
+      const b = blowsOf(done.entries)[0] as (Blow & Record<string, unknown>) | undefined
+      if (!b?.bloodied) continue
+      drunk++
+      expect(b.dmg).toBeGreaterThanOrEqual(Number(b.bloodied))
+      const pc = done.state.members![0].values
+      expect(pc.toughness).toBe(10 - Number(b.bloodied))
+    }
+    expect(drunk).toBeGreaterThan(0)
+    // Bleeding and Poisoned each time it's hurt; +10 Dodge after it; none from a plain one.
+    for (const [field, path] of [
+      ['bleed', /rotwalker\.values\.bleeding$/],
+      ['venom', /rotwalker\.values\.poison$/],
+      ['dodge-hit', /erthos\.conditions\.quickened$/],
+    ] as const) {
+      for (const p of hit(strikes(10, { [field]: 1 }, {}, foe)))
+        expect(p.changed(path).length > 0, field).toBe(p.blow.lost! >= 1)
+      for (const p of strikes(5, {}, {}, foe)) expect(p.changed(path)).toHaveLength(0)
+    }
+    // Its bane (6, the Undead): +3 against one, none against what isn't; +1 once hurt.
+    const might = (fields: Record<string, number>, values = {}) =>
+      (strikes(1, fields, values)[0]!.blow.arm as { might: number }).might
+    const plain = might({})
+    expect(might({ bane: 6, 'bane-damage': 3 })).toBe(plain + 3)
+    expect(might({ bane: 1, 'bane-damage': 3 })).toBe(plain)
+    expect(might({ revenge: 1 })).toBe(plain)
+    expect(might({ revenge: 1 }, { hurt: 1 })).toBe(plain + 1)
+    // A 66 is under the Skill, whatever it is: a Critical, unless a better one beats it.
+    for (const p of strikes(10, { 'crit-66': 1 }, { bladed: 5 }, {}, 'longsword', 66)) {
+      expect(p.blow).toMatchObject({ atk: 66, aim: 66 })
+      if (p.blow.outcome.result === 'hit') expect(p.blow.outcome.crit).toBe(1)
+    }
+    const [none] = strikes(1, {}, { bladed: 5 }, {}, 'longsword', 66)
+    expect(none!.blow.outcome.result).not.toBe('hit')
+    // A kill: temporary Toughness (over its most) and Aether.
+    for (const [field, value] of [
+      ['kill-toughness', 'toughness'],
+      ['kill-aether', 'aether'],
+    ] as const) {
+      const killed = hit(
+        strikes(
+          10,
+          { [field]: 1 },
+          { toughness: 30 },
+          { 'characters.rotwalker.values.health': '=1' },
+        ),
+      ).filter((p) => p.blow.lost! >= 1)
+      expect(killed.length).toBeGreaterThan(0)
+      for (const p of killed) {
+        const up = p.state.members![0].values[value]! - p.before.members![0].values[value]!
+        expect(up).toBeGreaterThanOrEqual(1)
+        expect(up).toBeLessThanOrEqual(6)
+      }
+      // Left alive, nothing.
+      for (const p of strikes(5, { [field]: 1 }, {}, foe))
+        expect(p.state.members![0].values[value]).toBe(p.before.members![0].values[value])
+    }
+    // Its fury: what isn't a Critical twice what it was, with the same dice.
+    const calm = strikes(10, { fury: 1 }, {}, foe)
+    const furious = strikes(10, { fury: 1 }, { fury: 2 }, foe)
+    for (const [i, p] of furious.entries())
+      if (p.blow.outcome.result === 'hit')
+        expect(p.blow.lost).toBe(calm[i]!.blow.lost! * (p.blow.outcome.crit ? 1 : 2))
+    function blow(p: { blow: Blow }) {
+      return p.blow
+    }
+  })
+
+  it("a magic weapon's Arcane burst, once per room; its fury, a Free Action that doubles what you take, for its rounds", () => {
+    const { session, apply, options } = inRoom('arcane', { perception: 80 })
+    const s = apply(
+      { ...session, choosesForMe: true as const, foesAtOnce: true },
+      {
+        'present.rotwalker': 3,
+        'party.items.longsword': 1,
+        'characters.erthos.items.longsword.arcane': 2,
+      },
+    )
+    const burst = stepTrip(
+      options,
+      { ...s, acting: 'erthos' },
+      { type: 'action', id: 'arcane-burst' },
+    )
+    const told = burst.entries.filter((e) => /A burst of Arcane energy/.test(String(e.text)))
+    expect(told.length).toBe(3)
+    expect(
+      tripAvailability(options, { ...burst.state, acting: 'erthos' })['arcane-burst'],
+    ).toBeDefined()
+    // A fury, only with such a weapon, in a fight; over as its rounds go.
+    const fury = casting(
+      { rotwalker: 1 },
+      'fury',
+      'weapon-fury',
+      {
+        'characters.erthos.items.longsword.fury': 1,
+        'characters.rotwalker.values.health': 40,
+      },
+      { bladed: 40 },
+      true,
+    )
+    expect(fury.cast).toHaveLength(1)
+    const rounds = fury.entries
+      .filter((e) => e.code === 'CHANGED' && /erthos\.values\.fury$/.test(String(e.data?.path)))
+      .map((e) => Number(e.data?.to))
+    expect(rounds[0]).toBeLessThanOrEqual(4)
+    expect(rounds.slice(1)).toEqual(rounds.slice(1).map((_, i) => rounds[0]! - 1 - i))
   })
 
   it('a Frost Weapon in a free hand: D8+1 Cold; Dedication adds 10 to its weapon, once', () => {
@@ -3525,8 +3750,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
 
   /** A room to play locks, traps and potions in: Erthos alone, the trip on it. */
   function inRoom(seed: string, values: Record<string, number> = {}) {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
-    const system = travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!
+    const { registry } = read
+    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'erthos', name: 'Erthos', values })
     const room: TravelWorld = {
@@ -4084,7 +4309,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     turn('firebomb-icon', 'icon-strength')
     expect(s.party!.conditions['icon-strength']).toBeUndefined()
     // Every area Action of a creature takes them all off.
-    const { registry } = loadPacks(engineFiles(bundledPacks))
+    const { registry } = read
     const burst = createOracleEngine({ registry, random: seeded('area') })
     let area = 0
     for (let n = 0; n < 40 && !area; n++) {
@@ -4267,8 +4492,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('doors one by one: each opened, investigated, picked or forced alone; a locked one not crossed', () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
-    const system = travelSystems(registry).systems.find((s) => s.id === 'ker-nethalas')!
+    const { registry } = read
+    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
     const rules = partyOf(system)
     const doors: Record<
       string,
@@ -4356,7 +4581,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('a magic item is found as what it is, marked magic; a magic weapon is a weapon of the gear, its own piece', () => {
-    const { registry } = loadPacks(engineFiles(bundledPacks))
+    const { registry } = read
     const kinds = new Set<string>()
     for (let n = 0; n < 60; n++) {
       const { session, rules } = inRoom(`m${n}`)
@@ -4495,6 +4720,293 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     s = apply(s, { 'party.items.borestian-stone': 1, 'party.items.heal.unknown': 1 })
     s = act(s, 'identify', 'heal').state
     expect(s.members![0].items!.find((i) => i.id === 'heal')!.unknown).toBeFalsy()
+  })
+
+  it('magic worn plays: what it takes off a blow, thorns, the Aegis, the Echo, your own shadow', () => {
+    const { registry } = kn()
+    // A creature's blow of a type landed on Erthos, wearing a ring of these fields.
+    const hurt = (
+      fields: Record<string, number>,
+      context: Record<string, unknown>,
+      values: Record<string, number> = {},
+      more: Record<string, number | string> = {},
+    ) => {
+      const { session, apply, rules, options } = inRoom('worn', {
+        toughness: 10,
+        health: 13,
+        ...values,
+      })
+      const s = apply(session, {
+        'present.rotwalker': 1,
+        'party.items.magic-ring': 1,
+        ...Object.fromEntries(
+          Object.entries(fields).map(([k, v]) => [`characters.erthos.items.magic-ring.${k}`, v]),
+        ),
+        ...more,
+      })
+      const seen = {
+        ...tripFacts(options, s),
+        acting: { side: 'foes', values: {}, conditions: [] },
+      }
+      const r = createOracleEngine({ registry, random: seeded('worn') }).resolve(
+        'ker-nethalas/pc-harmed',
+        { ...seen, who: 'erthos', ...context },
+      ).resolution
+      const value = { ...(r.value as Record<string, unknown>), who: 'erthos' }
+      const done = applyResult(s, value, {}, rules)
+      return { pc: done.members![0] }
+    }
+    expect(hurt({}, { harm: 6, taken: 'taken-fire' }).pc.values.toughness).toBe(4)
+    // Damage reduction (2) against Fire (6) alone; Resistant, halved.
+    const cut = { reduction: 2, 'reduction-type': 6 }
+    expect(hurt(cut, { harm: 6, taken: 'taken-fire' }).pc.values.toughness).toBe(6)
+    expect(hurt(cut, { harm: 6, taken: 'taken-cold' }).pc.values.toughness).toBe(4)
+    expect(hurt(cut, { harm: 1, taken: 'taken-fire' }).pc.values.toughness).toBe(10)
+    const half = { 'taken-fire': -0.5 }
+    expect(hurt(half, { harm: 5, taken: 'taken-fire' }).pc.values.toughness).toBe(7)
+    // Your own shadow: only Arcane damage hurts.
+    const dark = { shadowed: 3 }
+    expect(hurt({}, { harm: 6, taken: 'taken-fire' }, dark).pc.values.toughness).toBe(10)
+    expect(hurt({}, { harm: 6 }, dark).pc.values.toughness).toBe(10)
+    expect(hurt({}, { harm: 6, taken: 'taken-arcane' }, dark).pc.values.toughness).toBe(4)
+    // Your weapon's fury: twice as much.
+    expect(hurt({}, { harm: 3 }, { fury: 2 }).pc.values.toughness).toBe(4)
+    // The Aegis in hand takes it all, once per room.
+    const aegis = { 'party.items.aegis': 1 }
+    const warded = hurt({}, { harm: 6 }, {}, aegis)
+    expect(warded.pc.values.toughness).toBe(10)
+    expect(
+      hurt({}, { harm: 6 }, {}, { ...aegis, 'place.values.aegis': '=1' }).pc.values.toughness,
+    ).toBe(4)
+    // The Echo: a blow that would kill is ignored, and it shatters; one that wouldn't, not.
+    const echo = { 'party.items.echo-of-resurgence': 1 }
+    const saved = hurt({}, { harm: 40 }, { health: 5 }, echo)
+    expect(saved.pc.values.health).toBeGreaterThan(5)
+    expect(saved.pc.values.toughness).toBe(10)
+    expect(saved.pc.items!.some((i) => i.id === 'echo-of-resurgence')).toBe(false)
+    const bruised = hurt({}, { harm: 4 }, { health: 5 }, echo)
+    expect(bruised.pc.values.toughness).toBe(6)
+    expect(bruised.pc.items!.some((i) => i.id === 'echo-of-resurgence')).toBe(true)
+  })
+
+  it('magic worn acts: Wounds, vines, a kick, an Ability free of Aether, your own shadow; each till its rest', () => {
+    /** Erthos with these fields on a ring, this and that held, two Rotwalkers here. */
+    const worn = (
+      fields: Record<string, number>,
+      more: Record<string, number | string> = {},
+      values: Record<string, number> = {},
+    ) => {
+      const made = inRoom('acts', { toughness: 5, 'max-toughness': 40, unarmed: 80, ...values })
+      const s = made.apply(
+        { ...made.session, choosesForMe: true as const, foesAtOnce: true },
+        {
+          'present.rotwalker': 2,
+          'characters.rotwalker.values.health': 40,
+          'party.items.magic-ring': 1,
+          ...Object.fromEntries(
+            Object.entries(fields).map(([k, v]) => [`characters.erthos.items.magic-ring.${k}`, v]),
+          ),
+          ...more,
+        },
+      )
+      const take = (st: typeof s, id: string, given: Record<string, unknown> = {}) =>
+        stepTrip(made.options, { ...st, acting: 'erthos' }, { type: 'action', id, with: given })
+      const closed = (st: typeof s, id: string) =>
+        tripAvailability(made.options, { ...st, acting: 'erthos' })[id] !== undefined
+      const me = (st: typeof s) => st.members![0].values
+      return { ...made, s, take, closed, me, foe: s.present![0]!.character.id }
+    }
+    // Wounds: once per Camp Rest (D10+3), once per Rest (D10); a Breather gives the second back.
+    for (const [id, field, n, most] of [
+      ['magic-heal', 'heal-other', 3, 13],
+      ['magic-rest', 'rest-heal', 1, 10],
+    ] as const) {
+      const w = worn({ [field]: n })
+      const done = w.take(w.s, id).state
+      expect(w.me(done).toughness).toBeGreaterThan(5)
+      expect(w.me(done).toughness).toBeLessThanOrEqual(5 + most)
+      expect(w.closed(done, id)).toBe(true)
+      const rested = w.take(done, 'breather').state
+      expect(w.closed(rested, id), id).toBe(id === 'magic-heal')
+      const plain = worn({})
+      expect(plain.closed(plain.s, id)).toBe(true)
+    }
+    const v = worn({ vines: 1 })
+    const held = v.take(v.s, 'vines', { foe: v.foe }).state
+    expect(held.present![0]!.character.conditions.restrained).toBeTruthy()
+    expect(v.closed(held, 'vines')).toBe(true)
+    // In a fight: a kick, a Free Action once per Encounter, 2D6+2 with the bare fists.
+    const start = (w: ReturnType<typeof worn>) => {
+      let done = w.take(w.s, 'fight')
+      for (let i = 0; i < 20 && done.state.travel.waiting; i++)
+        done = stepTrip(w.options, done.state, { type: 'resume' })
+      return done.state
+    }
+    const k = worn({ strike: 1 }, { 'party.items.longsword': 1 }, { health: 80, perception: 80 })
+    const kicked = k.take(start(k), 'special-strike', { foe: k.foe })
+    const [kick] = blowsOf(kicked.entries) as (Blow & { arm: { skill: string } })[]
+    expect(kick!.arm.skill).toBe('unarmed')
+    expect(kick!.edge).toBeGreaterThanOrEqual(1)
+    expect(k.closed(kicked.state, 'special-strike')).toBe(true)
+    // An Ability's Aether given back, once; unspent, as the fight ends.
+    const f = worn(
+      { 'free-ability': 1 },
+      { 'party.items.flamecaster-1': 1 },
+      { aether: 3, health: 80, perception: 80 },
+    )
+    const ready = f.take(start(f), 'free-ability').state
+    expect(f.me(ready).aether).toBe(33)
+    const cast = f.take(ready, 'fire-bolt', { foe: f.foe })
+    expect(blowsOf(cast.entries)).toHaveLength(0)
+    expect(JSON.stringify(cast.entries)).toContain('Fire Bolt')
+    expect(f.me(cast.state)).toMatchObject({ aether: 3, lent: 0 })
+    // Your own shadow, once per Domain.
+    const o = worn({ shadow: 1 }, {}, { health: 80, perception: 80 })
+    const dark = o.take(start(o), 'own-shadow').state
+    expect(o.me(dark).shadowed).toBeGreaterThanOrEqual(1)
+    expect(o.closed(dark, 'own-shadow')).toBe(true)
+    // Less Exhaustion gained, and never less than 1; a Breather that keeps the Tension Die.
+    const search = (fields: Record<string, number>) => {
+      const w = worn(fields)
+      return w.me(w.take(w.s, 'deep-search').state).exhaustion
+    }
+    expect([
+      search({}),
+      search({ 'less-exhaustion': 1 }),
+      search({ 'less-exhaustion': 3 }),
+    ]).toEqual([2, 1, 1])
+    // A Fumble ignored, once per Camp Rest (a 99 with the longsword).
+    const fumbled = (used: number) =>
+      strikes(
+        1,
+        {},
+        { bladed: 5, 'fumbles-used': used },
+        { 'party.items.magic-ring': 1, 'characters.erthos.items.magic-ring.fumble': 1 },
+        'longsword',
+        99,
+      )[0]!
+    expect(fumbled(0).blow.spare).toMatchObject({ spared: 1 })
+    expect(fumbled(0).blow.fumble).toBeUndefined()
+    expect(fumbled(0).state.members![0].values['fumbles-used']).toBe(1)
+    expect(fumbled(1).blow.fumble).toBeDefined()
+    // Each foe defeated heals.
+    const d = strikes(
+      12,
+      {},
+      {},
+      {
+        'characters.rotwalker.values.health': '=1',
+        'party.items.magic-ring': 1,
+        'characters.erthos.items.magic-ring.heal-defeat': 1,
+      },
+    ).filter((p) => p.blow.lost! >= 1)
+    expect(d.length).toBeGreaterThan(0)
+    for (const p of d) expect(p.state.members![0].values.toughness).toBe(11)
+    // The Scavenging roll, adjusted by up to the D4 rolled.
+    let adjusted = 0
+    for (let n = 0; n < 12; n++) {
+      const { session, apply, options } = inRoom(`scav${n}`, { scavenge: 95 })
+      const s = apply(
+        { ...session, choosesForMe: true as const },
+        { 'party.items.magic-ring': 1, 'characters.erthos.items.magic-ring.scavenge-adjust': 1 },
+      )
+      const done = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id: 'scavenge' })
+      const told = /ker-nethalas\/scavenging"/.test(JSON.stringify(done.entries))
+      if (told) adjusted++
+    }
+    expect(adjusted).toBeGreaterThan(6)
+  })
+
+  it('the Relics play: weapons, what they do worn, once per Camp Rest', () => {
+    const tough = { 'characters.rotwalker.values.health': 60 }
+    const armored = {
+      ...tough,
+      ...Object.fromEntries(
+        ['head', 'chest', 'abdomen', 'arms', 'legs'].map((l) => [
+          `characters.rotwalker.values.armor-${l}`,
+          5,
+        ]),
+      ),
+    }
+    const hits = (id: string, more: Record<string, number | string> = tough) => {
+      const all = strikes(14, {}, { athletics: 70 }, more, id).filter(
+        (p) => p.blow?.outcome.result === 'hit',
+      )
+      expect(all.length, id).toBeGreaterThan(0)
+      return all
+    }
+    // The Requiem Blade through Armor; the Gauntlets, 1 at least; Obliteration, always 4.
+    for (const p of hits('ethereal-requiem-blade', armored))
+      expect(p.blow.lost).toBeGreaterThanOrEqual(p.blow.dmg)
+    for (const p of hits('voidclasp-gauntlets', {
+      ...armored,
+      'characters.rotwalker.values.armor-head': 30,
+      'characters.rotwalker.values.armor-chest': 30,
+      'characters.rotwalker.values.armor-abdomen': 30,
+      'characters.rotwalker.values.armor-arms': 30,
+      'characters.rotwalker.values.armor-legs': 30,
+    }))
+      expect(p.blow.lost).toBe(1)
+    for (const p of hits('mace-of-obliteration', armored)) expect(p.blow.lost).toBe(4)
+    // Wyrmfang: D6 Lightning, and 5 off its Combat Skill; Eclipse, 2 Force and an Endurance check.
+    for (const p of hits('wyrmfang')) {
+      expect(Number(p.blow.gem)).toBeGreaterThanOrEqual(1)
+      expect(p.changed(/rotwalker\.values\.sapped$/)).toHaveLength(1)
+    }
+    for (const p of hits('mace-of-eclipse', armored)) expect(p.blow.lost).toBeGreaterThanOrEqual(2)
+    expect(
+      hits('mace-of-eclipse').some((p) => p.changed(/rotwalker\.conditions\.dazed$/).length),
+    ).toBe(true)
+    // Worn: the Ring of Arcane Tempest, the phoenix gloves, the Inferno Plate, the Cinch.
+    const made = inRoom('relics', { health: 80, aether: 6, perception: 80 })
+    const here = made.apply(
+      { ...made.session, choosesForMe: true as const, foesAtOnce: true },
+      {
+        'present.rotwalker': 2,
+        'characters.rotwalker.values.health': 60,
+        'party.items.ring-of-arcane-tempest': 1,
+        'party.items.gloves-of-the-blazing-phoenix': 1,
+        'party.items.inferno-plate': 1,
+        'party.items.vitalbane-cinch': 1,
+        'party.items.band-of-knowledge': 1,
+        'party.items.ring-of-ethereal-grasp': 1,
+        'party.items.arcanist-4': 1,
+        'party.members.values.grasp': '=3',
+      },
+    )
+    const take = (st: typeof here, id: string, given: Record<string, unknown> = {}) =>
+      stepTrip(made.options, { ...st, acting: 'erthos' }, { type: 'action', id, with: given })
+    const closed = (st: typeof here) => tripAvailability(made.options, { ...st, acting: 'erthos' })
+    expect(closed(here)['drain-lifeforce']).toBeUndefined()
+    const tempest = take(here, 'ring-tempest')
+    for (const [i, p] of tempest.state.present!.entries())
+      expect(p.character.values.health).toBeLessThan(here.present![i]!.character.values.health!)
+    expect(closed(tempest.state)['ring-tempest']).toBeDefined()
+    // A Minion summoned with the ring's Aether first (4: its 3, and 1 of yours).
+    const companion = take(here, 'summon-arcane-companion').state
+    expect(companion.members![0].values).toMatchObject({ aether: 5, grasp: 0 })
+    // The phoenix gloves' elemental, gone as the room is left; resistant to Fire besides.
+    const burning = take(here, 'phoenix-elemental').state
+    const elemental = (st: typeof here) =>
+      st.present!.filter((p) => /^fire-elemental/.test(p.character.id)).length
+    expect(elemental(burning)).toBe(1)
+    expect(elemental(made.apply(burning, { 'present.fire-elemental': '=0' }))).toBe(0)
+    expect(closed(burning)['phoenix-elemental']).toBeDefined()
+    expect(valuesNow(made.rules.sheet!.def, here.members![0])['taken-fire']).toBe(0.5)
+    // The Band, asked after a Camp Rest: +50 until the next (but never over 80).
+    const rested = { ...made.apply(here, { 'present.rotwalker': '=0' }), acting: 'erthos' }
+    let camp = stepTrip(made.options, rested, { type: 'action', id: 'camp' })
+    for (let i = 0; i < 20 && camp.state.travel.waiting; i++)
+      camp = stepTrip(made.options, camp.state, {
+        type: 'resume',
+        ...(camp.state.travel.waiting.ask === 'skill' && { choice: 'medicine' }),
+      })
+    const wise = valuesNow(made.rules.sheet!.def, camp.state.members![0])
+    expect(wise.medicine).toBe(camp.state.members![0].values.medicine! + 50)
+    // The Plate burns everyone as each round starts.
+    const fight = take(here, 'fight')
+    const burnt = fight.entries.filter((e) => e.data?.action === 'plate-burns')
+    expect(burnt.length).toBeGreaterThan(0)
   })
 
   it('an Amulet worn opens a third Mastery to learn; in the bags it does not', () => {
