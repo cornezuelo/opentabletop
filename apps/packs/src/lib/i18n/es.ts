@@ -915,9 +915,18 @@ export const es: Messages<typeof en> = {
     skip: 'Se pierde un turno cuando',
     skipHelp:
       'Cuándo pierde su turno uno de los que luchan: se lee al empezar cada turno, actuando como aquel de quien es el turno, antes de que cuente hacia atrás lo que se le dio hasta su turno. El turno pasa solo (el diario lo dice); su momento (`encounter.turn`) llega igualmente, así que lo que pasa en cada turno sigue pasando. Vacío: no se pierde ningún turno.\n• `acting.conditions: stunned` — mientras está aturdido\n• `acting.conditions: surprised` — con `lasts: turns` en la hoja y dado `1`: pierde el primer turno y se le pasa',
+    standoff: 'Con enemigos delante y sin combate',
+    standoffHelp:
+      'Lo que no se puede hacer mientras hay enemigos aquí y ningún combate en marcha (el grupo no lo ha empezado, o lo ha dejado estar): el botón dice que primero, ellos. Elige si la lista es de lo que se cierra o de lo único que queda abierto; irse andando no lo cierra nunca.\n• **Cierra**: `actions.camp` — nadie duerme con enemigos a la vista\n• **Solo deja abiertas**: `actions.fight`, `actions.march` — luchar o seguir andando; nada más',
+    standoffNone: 'Se puede hacer todo',
+    standoffCloses: 'Cierra estas acciones',
+    standoffAllows: 'Solo deja abiertas estas acciones',
+    standoffWhen: 'Cuándo hay enemigos que cuenten',
+    standoffWhenHelp:
+      'Cuándo se aplica. Vacío: mientras haya aquí alguien que luche (`present.fighters`).\n• `present.conditions: hostile` — solo con alguien hostil',
     whole: 'Un grupo sin personajes pelea como un todo',
     wholeHelp:
-      'Si un viaje sin personajes pelea o no: marcado, el grupo pelea como un todo, con su propia hoja, así que lo que quitan las tablas de los enemigos (el `health` de un golpe) tiene que estar en esa hoja; sin marcar, un combate pedido no empieza y el diario dice que el viaje no tiene personajes que lo libren.\n• **Marcado**: un sistema que se juega sin personajes, con lo que golpean los enemigos en su hoja de grupo\n• **Sin marcar**: los combates son de los personajes (un viaje necesita alguno para pelear)',
+      'Si un viaje sin personajes pelea o no: marcado, el grupo pelea como un todo, con su propia hoja, así que lo que quitan las tablas de los enemigos (el `health` de un golpe) tiene que estar en esa hoja; sin marcar, un combate pedido espera a que el viaje tenga personajes que lo libren, o a que el jugador lo deje estar.\n• **Marcado**: un sistema que se juega sin personajes, con lo que golpean los enemigos en su hoja de grupo\n• **Sin marcar**: los combates son de los personajes (un viaje necesita alguno para pelear)',
   },
   overview: {
     sheet: 'Hoja de personajes',

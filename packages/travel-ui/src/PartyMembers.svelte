@@ -337,7 +337,7 @@
     {/each}
   </div>
   <div class="adding">
-    <button class="add" onclick={add}>{t('members.add')}</button>
+    <button class="add add-member" onclick={add}>{t('members.add')}</button>
     {#if available.length}
       <label class="from">
         <span>{t('members.fromRoster')}<InfoTip markdown={t('members.fromRosterHelp')} /></span>

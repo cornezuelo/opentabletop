@@ -1,4 +1,4 @@
-import { type TravelSystem } from '@open-tabletop/session'
+import { fightWaits, type TravelSystem } from '@open-tabletop/session'
 import { createOracleEngine, loadPacks } from '@open-tabletop/oracle-engine'
 import { seeded } from '@open-tabletop/random'
 import { corePack, coreSystem } from '../../session/src/core.testing'
@@ -202,11 +202,13 @@ describe('a trip store', () => {
     // It plays in the campaign as a trip does.
     await store.step({ type: 'action', id: 'fight' })
     expect(campaign.playing).toMatchObject({ app: 'scene', id: store.saved.id })
-    // No characters in it, and Core's fights are its characters': no fight, even started by
-    // hand, said why.
+    // No characters in it, and Core's fights are its characters': it waits for them, even
+    // started by hand, said why; put aside, it's gone.
     await store.step({ type: 'encounter', what: 'start' })
-    expect(store.saved.session!.encounter).toBeUndefined()
+    expect(fightWaits(store.saved.session!)).toBe(true)
     expect(store.saved.session!.journal.at(-1)?.code).toBe('ENCOUNTER_NOBODY')
+    await store.step({ type: 'encounter', what: 'end' })
+    expect(store.saved.session!.encounter).toBeUndefined()
     store.remove()
     expect(store.tripsIn('vale')).toEqual([])
     expect(campaign.playing).toBeUndefined()

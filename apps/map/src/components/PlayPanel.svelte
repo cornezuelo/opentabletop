@@ -3,7 +3,7 @@
   import HexSubMaps from './hex/HexSubMaps.svelte'
   import { openLibraryMap } from '../lib/io/actions.svelte'
   import { systemName, travels } from '@open-tabletop/session'
-  import { pacing, TripPanel, TripSetup } from '@open-tabletop/travel-ui'
+  import { NeedsCharacters, pacing, TripPanel, TripSetup } from '@open-tabletop/travel-ui'
   import { getLocale, t, type MessageKey } from '../lib/i18n/index.svelte'
   import {
     clearTrail,
@@ -281,6 +281,7 @@
       <p class="hint">{t('play.simpleHelp', { hex: coord(party.hex) })}</p>
     {/if}
     {#if travels(system)}
+      <NeedsCharacters {system} campaign={editor.campaign.id} locale={getLocale()} />
       <TripSetup
         systems={playSystems()}
         system={mapSystem}

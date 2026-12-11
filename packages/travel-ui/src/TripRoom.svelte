@@ -21,6 +21,7 @@
   import { untrack } from 'svelte'
   import { idText, translator } from './i18n'
   import { terrainName } from './terrains'
+  import NeedsCharacters from './NeedsCharacters.svelte'
   import TripPanel from './TripPanel.svelte'
   import type { TableRow } from './turns'
   import TripSetup from './TripSetup.svelte'
@@ -267,6 +268,7 @@
       <WayEditor {trip} {system} {locale} {tags} />
       {#if !session}
         <!-- No trip going on: the way above, then the one thing to do. -->
+        <NeedsCharacters {system} campaign={trip.saved.campaign} {locale} />
         <button class="primary start" use:busy={starting} onclick={() => start(system.id, season)}
           >{t('play.switch', { system: name(system) })}</button
         >

@@ -103,6 +103,13 @@
     writeFree(out, on ? [...without(id), `actions.${id}`] : without(id))
     onchange(out)
   }
+  /** What can't be done with foes here and no fight (`standoff:`): its list, and which it is. */
+  const standoff = $derived((raw?.standoff ?? {}) as Raw)
+  const standoffKey = $derived(
+    Array.isArray(standoff.allows) ? 'allows' : Array.isArray(standoff.closes) ? 'closes' : '',
+  )
+  const standoffIds = $derived(standoffKey ? (standoff[standoffKey] as string[]) : [])
+  const inStandoff = (id: string) => standoffIds.some((a) => a === id || a === `actions.${id}`)
   function setMost(written: string) {
     const next: Raw = { ...free }
     if (!written) delete next.most
@@ -355,6 +362,66 @@
         onchange={(c) => set('skip', c)}
       />
     </div>
+    <div class="ends">
+      <label class="standoff">
+        <span>{t('encounter.standoff')}<InfoTip markdown={t('encounter.standoffHelp')} /></span>
+        <select
+          value={standoffKey}
+          {disabled}
+          onchange={(e) => {
+            const key = e.currentTarget.value
+            const { when } = standoff
+            set(
+              'standoff',
+              key ? { ...(when !== undefined && { when }), [key]: standoffIds } : undefined,
+            )
+          }}
+        >
+          <option value="">{t('encounter.standoffNone')}</option>
+          <option value="closes">{t('encounter.standoffCloses')}</option>
+          <option value="allows">{t('encounter.standoffAllows')}</option>
+        </select>
+      </label>
+      {#if standoffKey}
+        <div class="ticks">
+          {#each actions as id (id)}
+            <label class="check">
+              <input
+                type="checkbox"
+                checked={inStandoff(id)}
+                {disabled}
+                onchange={(e) =>
+                  set('standoff', {
+                    ...standoff,
+                    [standoffKey]: [
+                      ...standoffIds.filter((a) => a !== id && a !== `actions.${id}`),
+                      ...(e.currentTarget.checked ? [`actions.${id}`] : []),
+                    ],
+                  })}
+              />
+              {actionName(id)}
+              <code>actions.{id}</code>
+            </label>
+          {/each}
+        </div>
+        <span class="label"
+          >{t('encounter.standoffWhen')}<InfoTip markdown={t('encounter.standoffWhenHelp')} /></span
+        >
+        <ConditionEditor
+          value={standoff.when}
+          suggestions={hints}
+          locale={getLocale()}
+          {disabled}
+          label={t('encounter.standoffWhen')}
+          onchange={(c) => {
+            const next: Raw = { ...standoff }
+            if (c === undefined) delete next.when
+            else next.when = c
+            set('standoff', next)
+          }}
+        />
+      {/if}
+    </div>
     <label class="check">
       <input
         type="checkbox"
@@ -420,6 +487,10 @@
   label.check.free {
     font-size: 12px;
     color: var(--text-muted);
+  }
+
+  .standoff {
+    max-width: 320px;
   }
 
   .most {

@@ -87,13 +87,19 @@ describe.skipIf(!here)('Ker Nethalas’ Domains', () => {
       const session = () => play.sessionOf(editor.map.play!)!
       const first = editor.map.meta.id
 
-      /** Settles what's waiting: checks, fights called off, pauses. */
+      /** Settles what's waiting: checks, fights called off (and their foes gone), pauses. */
       const clear = () => {
         for (let j = 0; j < 12; j++) {
           const [check] = session().travel.pendingChecks
           if (check) play.resolvePending(check.id)
-          else if (session().encounter) play.step({ type: 'encounter', what: 'end' })
-          else if (session().travel.waiting) play.step({ type: 'resume' })
+          else if (session().encounter) {
+            // Those of it gone too: they'd be waiting on the way back.
+            play.step({ type: 'encounter', what: 'end' })
+            play.editSession((s) => ({
+              ...s,
+              present: s.present?.filter((p) => p.side === 'party'),
+            }))
+          } else if (session().travel.waiting) play.step({ type: 'resume' })
           else break
         }
       }

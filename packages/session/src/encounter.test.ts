@@ -4,7 +4,13 @@ import { seeded } from '@open-tabletop/random'
 import { createCharacter } from '@open-tabletop/character-engine'
 import type { TravelWorld } from '@open-tabletop/travel-engine'
 import { describe, expect, it } from 'vitest'
-import { encounterView, fightStarters, parseEncounter, participantName } from './encounter'
+import {
+  encounterView,
+  fightStarters,
+  fightWaits,
+  parseEncounter,
+  participantName,
+} from './encounter'
 import { applyResult } from './index'
 import { beatsOf, notableLines } from './journal'
 import {
@@ -719,12 +725,81 @@ describe('an encounter: a fight in turns', () => {
     const options = { system, world, oracle: createOracleEngine({ registry, random: seeded(1) }) }
     const { session } = startTrip({ system, location: 'a', time: 8 * 60, seed: 's' })
     const done = stepTrip(options, session, { type: 'action', id: 'ambush' })
-    expect(done.state.encounter).toBeUndefined()
-    expect(done.state.journal.some((e) => e.code === 'ENCOUNTER_NOBODY')).toBe(true)
+    // It waits for them, said once: nothing else goes on meanwhile.
+    expect(fightWaits(done.state)).toBe(true)
+    const said = (s: typeof session) => s.journal.filter((e) => e.code === 'ENCOUNTER_NOBODY')
+    expect(said(done.state)).toHaveLength(1)
+    expect(said(done.state)[0].data).toEqual({ waits: true })
+    expect(tripAvailability(options, done.state)).toMatchObject({
+      travel: { encounter: 'nobody' },
+      strike: { encounter: 'nobody' },
+    })
+    const still = stepTrip(options, done.state, { type: 'action', id: 'strike' })
+    expect(still.entries).toEqual([])
+    const asked = stepTrip(options, done.state, { type: 'encounter', what: 'start' })
+    expect(said(asked.state)).toHaveLength(1)
+    // Put aside, it's gone; with somebody to fight it, it begins.
+    const aside = stepTrip(options, done.state, { type: 'encounter', what: 'end' })
+    expect(aside.state.encounter).toBeUndefined()
+    const kael = createCharacter(system.sheet!.def, system.sheet!.id, { id: 'kael', name: 'Kael' })
+    const joined = stepTrip(
+      options,
+      { ...done.state, members: [kael] },
+      { type: 'encounter', what: 'start' },
+    )
+    expect(fightWaits(joined.state)).toBe(false)
+    expect(joined.state.journal.some((e) => e.code === 'ENCOUNTER_STARTED')).toBe(true)
+    // A system with no sheet to make any: no fight at all.
+    const none = stepTrip({ ...options, system: { ...system, sheet: undefined } }, session, {
+      type: 'action',
+      id: 'ambush',
+    })
+    expect(none.state.encounter).toBeUndefined()
+    expect(said(none.state)).toHaveLength(1)
     expect(done.state.journal.some((e) => e.code === 'ENCOUNTER_STARTED')).toBe(false)
     expect(done.state.party!.values.health).toBe(10)
     expect(parseEncounter({ whole: 'yes' }, []).errors).toEqual([
       'encounter.whole: expected true or false',
+    ])
+  })
+
+  it('a standoff (foes here, no fight): what the system closes, or all but what it leaves', () => {
+    const play = (standoff: string) => {
+      const {
+        options,
+        session: none,
+        system,
+      } = begin(
+        `{ order: { by: side }, actions: [actions.strike], ends: { present.count: 0 }, standoff: ${standoff} }`,
+      )
+      const session = applyResult(none, { effects: { 'present.goblin': 1 } }, {}, partyOf(system))
+      return {
+        with: tripAvailability(options, session),
+        without: tripAvailability(options, none),
+        take: (id: string) => stepTrip(options, session, { type: 'action', id }).entries.length,
+      }
+    }
+    const standoff = { encounter: 'standoff' }
+    const closes = play('{ closes: [actions.rest] }')
+    expect(closes.with.rest).toEqual(standoff)
+    expect(closes.without.rest).toBeUndefined()
+    expect(closes.with.ambush).toBeUndefined()
+    expect(closes.take('rest')).toBe(0)
+    expect(closes.take('ambush')).toBeGreaterThan(0)
+    const allows = play('{ allows: [actions.ambush] }')
+    expect(allows.with.rest).toEqual(standoff)
+    expect(allows.with.strike).toEqual(standoff)
+    expect(allows.with.ambush).toBeUndefined()
+    // Walking on isn't its to close.
+    expect(allows.with.travel).toBeUndefined()
+    // Its own `when` in place of "anyone who fights here".
+    expect(play('{ when: { present.count: 99 }, allows: [] }').with.rest).toBeUndefined()
+    expect(
+      parseEncounter({ standoff: { closes: ['actions.no'], allows: [], hm: 1 } }, ['rest']).errors,
+    ).toEqual([
+      'encounter.standoff.hm: unknown key',
+      'encounter.standoff: expected either closes or allows',
+      'encounter.standoff.closes.0: the system has no action "actions.no"',
     ])
   })
 

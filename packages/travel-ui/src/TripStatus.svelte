@@ -256,7 +256,7 @@
           >⏸ <StyledText text={waits.text} />
           {#if waits.go && onstep}
             <button class="go" onclick={() => onstep(waits.go!)}
-              >{waits.label === 'next' ? t('fight.next') : t('continue')}</button
+              >{t(waits.label ? `fight.${waits.label}` : 'continue')}</button
             >
           {:else if !waits.go && onshow}
             <button class="go" onclick={onshow}>{t('status.choose')}</button>

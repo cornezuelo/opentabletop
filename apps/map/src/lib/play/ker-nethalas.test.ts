@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { bundledPacks } from '@open-tabletop/pack-ui/bundled'
 import { createMap, type HexKey } from '@open-tabletop/map'
-import { newMember, partyOf, presentHere } from '@open-tabletop/session'
+import {
+  applyResult,
+  newMember,
+  partyOf,
+  presentHere,
+  tripAvailability,
+} from '@open-tabletop/session'
 import { editor } from '../store/editor.svelte'
 import * as play from './play'
 import { activeSystem } from './systems'
@@ -40,6 +46,11 @@ describe.skipIf(!here)('Ker Nethalas', () => {
     play.editSession((s) => ({ ...s, members: [pc], acting: 'erthos' }))
   }
   const session = () => play.sessionOf(editor.map.play!)!
+  /** A fight called off, and those of it gone: they'd be waiting on the way back. */
+  function callOff() {
+    play.step({ type: 'encounter', what: 'end' })
+    play.editSession((s) => ({ ...s, present: s.present?.filter((p) => p.side === 'party') }))
+  }
   /**
    * A door (rolled so as its piece was laid) is crossed once opened: from the room it leaves,
    * Erthos opens it, or breaks it open while it's locked, as the player would.
@@ -52,7 +63,7 @@ describe.skipIf(!here)('Ker Nethalas', () => {
     )
     if (inside) play.walkTo(inside as HexKey)
     for (let i = 0; i < 12 && session().travel.connections?.[way.id]?.state !== 'open'; i++) {
-      if (session().encounter) play.step({ type: 'encounter', what: 'end' })
+      if (session().encounter) callOff()
       if (session().travel.waiting) {
         play.step({ type: 'resume', choice: way.id })
         continue
@@ -74,7 +85,7 @@ describe.skipIf(!here)('Ker Nethalas', () => {
     for (let j = 0; j < 8; j++) {
       const [check] = session().travel.pendingChecks
       if (check) play.resolvePending(check.id)
-      else if (session().encounter) play.step({ type: 'encounter', what: 'end' })
+      else if (session().encounter) callOff()
       else if (session().travel.waiting) play.step({ type: 'resume' })
       else break
     }
@@ -95,7 +106,7 @@ describe.skipIf(!here)('Ker Nethalas', () => {
       expect(editor.map.pieces?.[0]?.id).toBe('s026')
       for (let i = 0; i < 80 && editor.map.pieces!.length < 20; i++) {
         // A fight met on the way is called off: this walks the Domain.
-        if (session().encounter) play.step({ type: 'encounter', what: 'end' })
+        if (session().encounter) callOff()
         if (!walkOn(i)) break
         if (session().travel.waiting) play.step({ type: 'resume' })
       }
@@ -157,6 +168,48 @@ describe.skipIf(!here)('Ker Nethalas', () => {
     for (const e of told.filter((x) => x.data?.hex === hex)) expect(came).toContain(e.text)
   })
 
+  it('a creature left alive is waiting on the way back; with it here and no fight, only that is open', () => {
+    domain()
+    const start = session().travel.location
+    for (let i = 0; i < 20 && editor.map.pieces!.length < 2; i++) {
+      if (session().encounter) callOff()
+      if (!walkOn(i)) break
+      if (session().travel.waiting) play.step({ type: 'resume' })
+    }
+    for (let j = 0; j < 8; j++) {
+      const [check] = session().travel.pendingChecks
+      if (check) play.resolvePending(check.id)
+      else if (session().encounter) callOff()
+      else if (session().travel.waiting) play.step({ type: 'resume' })
+      else break
+    }
+    const there = session().travel.location
+    expect(there).not.toBe(start)
+    // One left here alive, the fight put aside.
+    const rules = partyOf(activeSystem())
+    play.editSession((s) => applyResult(s, { effects: { 'present.rotwalker': 1 } }, {}, rules))
+    const why = tripAvailability({ system: activeSystem() }, session())
+    expect(why.breather).toEqual({ encounter: 'standoff' })
+    expect(why['attack-unarmed']).toBeDefined()
+    expect(why.fight).toBeUndefined()
+    // Away from it, and back.
+    play.walkTo(start as HexKey)
+    expect(session().travel.location).toBe(start)
+    for (let j = 0; j < 8 && session().travel.pendingChecks[0]; j++)
+      play.resolvePending(session().travel.pendingChecks[0]!.id)
+    expect(session().encounter).toBeUndefined()
+    play.walkTo(there as HexKey)
+    for (let j = 0; j < 8; j++) {
+      const [check] = session().travel.pendingChecks
+      if (check) play.resolvePending(check.id)
+      else if (session().travel.waiting) play.step({ type: 'resume' })
+      else break
+    }
+    expect(session().travel.location).toBe(there)
+    expect(session().encounter).toBeDefined()
+    expect(session().journal.some((e) => e.code === 'ENCOUNTER_STARTED')).toBe(true)
+  })
+
   it('a creature met as its room is laid is in that room: the fight goes on until it ends', () => {
     domain()
     // Walked on until an encounter pauses the trip (the room laid as the party enters it).
@@ -214,7 +267,7 @@ describe.skipIf(!here)('Ker Nethalas', () => {
         map: { ...x.map!, values: { ...x.map!.values, 'domain-rooms': 15 } },
       }))
       for (let i = 1; i < 12 && !values()['lair-found']; i++) {
-        if (session().encounter) play.step({ type: 'encounter', what: 'end' })
+        if (session().encounter) callOff()
         if (!walkOn(i)) break
       }
       expect(values()['lair-found']).toBe(1)

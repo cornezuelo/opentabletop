@@ -92,7 +92,7 @@
           onclick={() => {
             putAway()
             onstep(waits.go!)
-          }}>{waits.label === 'next' ? t('fight.next') : t('continue')}</button
+          }}>{t(waits.label ? `fight.${waits.label}` : 'continue')}</button
         >
       {:else if waits && onshow}
         <button class="primary" onclick={onshow}>{t('status.choose')}</button>

@@ -86,10 +86,23 @@ export interface EncounterRules {
   skip?: Condition
   /**
    * Whether a party with no characters fights as a whole, by its own sheet (`whole: true`).
-   * Absent: a fight needs characters, and one asked for with none doesn't start (the journal
-   * says why).
+   * Absent: a fight needs characters, and one asked for with none waits for them (the
+   * journal says why), the trip going nowhere until it's fought or called off.
    */
   whole?: boolean
+  /** What the party can't do with foes here and no fight going on. */
+  standoff?: Standoff
+}
+
+/**
+ * A standoff (`encounter.standoff`): foes here and no fight going on. Either the actions it
+ * closes, or the only ones it leaves open; travelling on is the system's to forbid.
+ */
+export interface Standoff {
+  /** When there is one; absent: while anyone who fights is here (`present.fighters`). */
+  when?: Condition
+  closes?: string[]
+  allows?: string[]
 }
 
 /**
@@ -123,7 +136,19 @@ export interface Encounter {
   freed?: Record<string, number>
   /** Whom the foe whose turn it is aims at (the rules' `aim`), chosen as its turn began. */
   target?: string
+  /** It waits to begin for characters to fight it (the trip has none), already said. */
+  nobody?: true
 }
+
+/** Whether a fight waits for characters (`nobody`), the trip going nowhere meanwhile. */
+export const fightWaits = (s: Pick<SessionState, 'encounter'>): boolean =>
+  s.encounter?.stage === 'start' && !!s.encounter.nobody
+
+/** Whether a system's fights are its characters' (a sheet to make them with, no `whole`). */
+export const fightsNeedCharacters = (system: {
+  encounter?: EncounterRules
+  sheet?: unknown
+}): boolean => !!system.encounter && !system.encounter.whole && !!system.sheet
 
 /**
  * An effect on the encounter: `encounter: start` / `encounter: end`, and `encounter.first:
@@ -148,6 +173,7 @@ const KEYS = new Set([
   'ends',
   'skip',
   'whole',
+  'standoff',
 ])
 
 /** A system's `encounter:` read, with what's wrong in it (paths from `encounter`). */
@@ -266,6 +292,41 @@ export function parseEncounter(
   if (raw.skip !== undefined) errors.push(...validateCondition(raw.skip, 'encounter.skip'))
   if (raw.whole !== undefined && typeof raw.whole !== 'boolean')
     errors.push('encounter.whole: expected true or false')
+  let standoff: Standoff | undefined
+  if (raw.standoff !== undefined) {
+    const s = raw.standoff
+    if (typeof s !== 'object' || s === null || Array.isArray(s))
+      errors.push('encounter.standoff: expected what it closes or allows (closes, allows, when)')
+    else {
+      const given = s as Record<string, unknown>
+      standoff = {}
+      for (const key of Object.keys(given))
+        if (!['when', 'closes', 'allows'].includes(key))
+          errors.push(`encounter.standoff.${key}: unknown key`)
+      if (given.when !== undefined) {
+        errors.push(...validateCondition(given.when, 'encounter.standoff.when'))
+        standoff.when = given.when as Condition
+      }
+      if ((given.closes === undefined) === (given.allows === undefined))
+        errors.push('encounter.standoff: expected either closes or allows')
+      for (const key of ['closes', 'allows'] as const) {
+        const list = given[key]
+        if (list === undefined) continue
+        if (!Array.isArray(list)) {
+          errors.push(
+            `encounter.standoff.${key}: expected a list of the system’s actions (actions.rest)`,
+          )
+          continue
+        }
+        standoff[key] = list.flatMap((a: unknown, i) => {
+          const id = refId('actions', a) ?? (typeof a === 'string' ? a : undefined)
+          if (id !== undefined && actionIds.includes(id)) return [id]
+          errors.push(`encounter.standoff.${key}.${i}: the system has no action "${String(a)}"`)
+          return []
+        })
+      }
+    }
+  }
   if (errors.length) return { errors }
   return {
     rules: {
@@ -284,6 +345,7 @@ export function parseEncounter(
       ...(raw.ends !== undefined && { ends: raw.ends as Condition }),
       ...(raw.skip !== undefined && { skip: raw.skip as Condition }),
       ...(raw.whole === true && { whole: true }),
+      ...(standoff && { standoff }),
     },
     errors,
   }
@@ -550,6 +612,8 @@ export function driveEncounter(
     unit: 'rounds' | 'turns' | 'end',
     who?: string,
   ) => { state: SessionState; entries: JournalEntry[] } = (state) => ({ state, entries: [] }),
+  /** Whether a fight with nobody to fight it waits for characters (the system has a sheet). */
+  canWait = false,
 ): { state: SessionState; entries: JournalEntry[] } {
   let { state } = input
   const entries = [...input.entries]
@@ -617,12 +681,20 @@ export function driveEncounter(
       case 'start':
         // Nobody to fight it: a party with no characters, in a system whose fights need them.
         if (!rules.whole && !state.members?.length) {
-          state = copySession(state)
-          delete state.encounter
-          line('ENCOUNTER_NOBODY')
-          break
+          // With no sheet to make any with, there's none to wait for; else it waits for them.
+          const said = e.nobody
+          if (canWait) edit((e) => (e.nobody = true))
+          else {
+            state = copySession(state)
+            delete state.encounter
+          }
+          if (!said) line('ENCOUNTER_NOBODY', canWait ? { waits: true } : {})
+          return { state, entries }
         }
-        edit((e) => (e.stage = 'begun'))
+        edit((e) => {
+          e.stage = 'begun'
+          delete e.nobody
+        })
         line('ENCOUNTER_STARTED')
         say({ type: 'moment', at: 'encounter.start' })
         break
@@ -821,8 +893,8 @@ export function takingTurn(
 
 /**
  * What an encounter closes (in place), while it goes on: travelling and the trip's other
- * actions; its own actions when it isn't a turn of the party's. Outside a fight it closes
- * nothing (a system that wants its fight's actions only in one says so in their `when`).
+ * actions; its own actions when it isn't a turn of the party's. Outside a fight, what the
+ * rules' `standoff` closes while foes are here.
  */
 export function encounterAvailability(
   s: SessionState,
@@ -832,7 +904,19 @@ export function encounterAvailability(
   /** What conditions read now, acting as whoever's turn it is: how many free actions (`free`). */
   context: () => Record<string, unknown> = () => ({}),
 ): void {
-  if (!rules || !s.encounter) return
+  if (!rules) return
+  if (!s.encounter) {
+    if (!rules.standoff) return
+    const closed = actionIds.filter((id) => !out[id] && standoffCloses(s, rules, id))
+    if (closed.length && inStandoff(s, rules, context))
+      for (const id of closed) out[id] = { encounter: 'standoff' }
+    return
+  }
+  if (fightWaits(s)) {
+    out.travel = { encounter: 'nobody' }
+    for (const id of actionIds) out[id] ??= { encounter: 'nobody' }
+    return
+  }
   const turn = s.encounter.stage === 'acting'
   // A fight is the reason travelling waits, whatever else would stop it too (foes besetting).
   out.travel = { encounter: 'fight' }
@@ -844,8 +928,39 @@ export function encounterAvailability(
   }
 }
 
+/** Whether the rules' `standoff` would close this action (foes here, no fight going on). */
+const standoffCloses = (s: SessionState, rules: EncounterRules, id: string): boolean =>
+  !s.encounter &&
+  (rules.standoff?.allows
+    ? !rules.standoff.allows.includes(id)
+    : !!rules.standoff?.closes?.includes(id))
+
+/** Whether there's a standoff now: its `when`, or anyone here who fights. */
+function inStandoff(
+  s: SessionState,
+  rules: EncounterRules,
+  context: () => Record<string, unknown>,
+): boolean {
+  const when = rules.standoff?.when
+  if (when === undefined) return fightersHere(s).length > 0
+  return matches(when, qualify(context()), {
+    roller: momentRolls(s.travel, s.travel.location, `encounter.standoff|${s.nextEntry}`),
+  })
+}
+
+/** Whether a standoff closes this action now. */
+export const standoffStops = (
+  s: SessionState,
+  rules: EncounterRules | undefined,
+  id: string,
+  context: () => Record<string, unknown>,
+): boolean => !!rules && standoffCloses(s, rules, id) && inStandoff(s, rules, context)
+
 /**
  * Why an action can't be taken because of an encounter: `fight`, not during one; `turn`, not
- * now (it isn't a turn of the party's); `free`, no more free actions this round.
+ * now (it isn't a turn of the party's); `free`, no more free actions this round; `nobody`,
+ * one waits for characters to fight it; `standoff`, foes are here and no fight goes on.
  */
-export type EncounterUnavailable = { encounter: 'fight' | 'turn' | 'free' }
+export type EncounterUnavailable = {
+  encounter: 'fight' | 'turn' | 'free' | 'nobody' | 'standoff'
+}

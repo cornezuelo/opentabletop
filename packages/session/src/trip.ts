@@ -81,6 +81,7 @@ import {
   freeAction,
   parseEncounter,
   participantName,
+  standoffStops,
   takingTurn,
   type EncounterRules,
   type EncounterUnavailable,
@@ -1929,6 +1930,7 @@ function playStep(
       reads,
       (s, id) => foeTable(system, s, id),
       (s, unit, who) => played.lapse(s, unit, who),
+      !!system.sheet,
     )
   } catch (error) {
     // A die of the action's own steps the player rolls: it waits, nothing of the step done.
@@ -2018,7 +2020,7 @@ function foeTable(system: TravelSystem, s: SessionState, id: string): string | u
 
 /**
  * Whether an encounter going on closes this action: travelling, what isn't its turn's, or a
- * free action when no more can be taken this round.
+ * free action when no more can be taken this round; with none, what a standoff closes.
  */
 function encounterCloses(
   system: TravelSystem,
@@ -2027,7 +2029,9 @@ function encounterCloses(
   context: () => Record<string, unknown>,
 ): boolean {
   const rules = system.encounter
-  if (!rules || !session.encounter) return false
+  if (!rules) return false
+  if (!session.encounter)
+    return action.type === 'action' && standoffStops(session, rules, action.id, context)
   if (action.type === 'action')
     return (
       !rules.actions.includes(action.id) ||

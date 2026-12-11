@@ -324,6 +324,15 @@ export const es: Messages<typeof en> = {
     log: 'Lo que ha pasado en el combate',
     shown: '{name} ha actuado. Le toca a: {next}.',
     next: 'Siguiente',
+    nobody: 'Os espera un combate: hacen falta personajes, y el viaje no tiene ninguno.',
+    ready: 'Os espera un combate, y ya hay quien lo libre.',
+    fight: 'Luchar',
+    addCharacter: 'Añadir un personaje',
+    putAside: 'Dejarlo estar',
+    putAsideTip: 'Sin combate: el viaje sigue, y los que están aquí se quedan.',
+    needs:
+      'Los combates de este sistema los libran personajes, y este viaje empezaría sin ninguno.',
+    make: 'Crear un personaje',
     nextIs: 'Siguiente: {next}',
     more: 'Y {n} más',
     over: 'Se acabó el combate',
@@ -369,6 +378,7 @@ export const es: Messages<typeof en> = {
     held: 'El viaje te espera: elige, o pulsa Continuar, primero.',
     fight: 'No durante un combate.',
     notTurn: 'Ahora no: no es un turno del grupo.',
+    standoff: 'No con enemigos delante: primero, ellos.',
     noFree: 'No quedan acciones libres en esta ronda.',
   },
   events: {

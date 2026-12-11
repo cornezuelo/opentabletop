@@ -1271,6 +1271,19 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
 
 const ker = personal.some((p) => p.root === 'ker-nethalas')
 
+/**
+ * Ker Nethalas' system, its standoff aside: these try the fight's actions one by one, with
+ * no fight going on (`standoff` has a test of its own).
+ */
+let kerRead: TravelSystem | undefined
+function kerSystem(): TravelSystem {
+  if (kerRead) return kerRead
+  const { encounter, ...system } = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
+  const rules = { ...encounter! }
+  delete rules.standoff
+  return (kerRead = { ...system, encounter: rules })
+}
+
 describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   const { diagnostics } = read
 
@@ -1280,7 +1293,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('walks a Domain: the map grows, the dice run down, and something finds the lair', () => {
-    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
+    const system = kerSystem()
     expect(system.pieces?.length).toBeGreaterThan(0)
   })
 
@@ -1293,7 +1306,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       const { registry } = read
       return {
         registry,
-        system: systemsRead.systems.find((s) => s.id === 'ker-nethalas')!,
+        system: kerSystem(),
       }
     })())
   function fight(
@@ -1308,7 +1321,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       const { registry } = read
       return {
         registry,
-        system: systemsRead.systems.find((s) => s.id === 'ker-nethalas')!,
+        system: kerSystem(),
       }
     })()
     const { registry, system } = loaded
@@ -1461,7 +1474,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       const { registry } = read
       return {
         registry,
-        system: systemsRead.systems.find((s) => s.id === 'ker-nethalas')!,
+        system: kerSystem(),
       }
     })()
     const { registry, system } = loaded
@@ -1492,7 +1505,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
 
   it('progression: two Masteries started with the Ability Points, a level at 1,000 XP, no third Mastery', () => {
     const { registry } = read
-    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
+    const system = kerSystem()
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'erthos', name: 'Erthos' })
     const room: TravelWorld = {
@@ -1541,7 +1554,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
 
   it('Skill Improvement at Camp: each Skill marked is rolled, raised and unmarked; the others not', () => {
     const { registry } = read
-    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
+    const system = kerSystem()
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'erthos', name: 'Erthos', values: { bladed: 40, dodge: 30 } })
     const room: TravelWorld = {
@@ -1587,7 +1600,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
 
   it('Set Camp: a ration for each of you, and each one rests', () => {
     const { registry } = read
-    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
+    const system = kerSystem()
     const rules = partyOf(system)
     const members = ['erthos', 'vala'].map((id) =>
       newMember(rules, { id, name: id, values: { health: 5, exhaustion: 12 } }),
@@ -1688,7 +1701,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
 
   it("the weapon wielded: its Skill and die, Two-Handed filling both hands, Versatile, dual wielding and a Defensive weapon's +10 beside a shield", () => {
     const { registry } = read
-    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
+    const system = kerSystem()
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'e', name: 'E' })
     const { session } = startTrip({ system, location: 'a', members: [pc], seed: 'w' })
@@ -1769,7 +1782,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it('every creature of the Combat Encounters fights to its end, its Actions rolled without a problem', () => {
-    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
+    const system = kerSystem()
     // The creatures met, not the Minions your Abilities summon (`side: party`), nor the
     // Overseers (each Domain's ruler, too much for a PC of level 1: below).
     const templates = system
@@ -2165,7 +2178,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
 
   it('gear found goes where there is room, else to the bags; Armor and shields a stage down their Integrity', () => {
     const { registry } = read
-    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
+    const system = kerSystem()
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'e', name: 'E' })
     const { session } = startTrip({ system, location: 'a', members: [pc], seed: 'loot' })
@@ -2216,7 +2229,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
 
   it('a Prone foe is attacked with Advantage: the d100 read either way round, the lower kept', () => {
     const { registry } = read
-    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
+    const system = kerSystem()
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'e', name: 'E', values: { bladed: 60, perception: 80 } })
     const room: TravelWorld = {
@@ -2258,7 +2271,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
 
   it('a Stunned creature loses its turn, and the Stun wears off by itself', () => {
     const { registry } = read
-    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
+    const system = kerSystem()
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'e', name: 'E', values: { perception: 1, dodge: 40 } })
     const room: TravelWorld = {
@@ -2289,7 +2302,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
 
   it('an ambush before a fight: won, the Initiative and +20; noticed, Initiative at -20', () => {
     const { registry } = read
-    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
+    const system = kerSystem()
     const rules = partyOf(system)
     const room: TravelWorld = {
       km: () => 0.01,
@@ -3764,7 +3777,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   /** A room to play locks, traps and potions in: Erthos alone, the trip on it. */
   function inRoom(seed: string, values: Record<string, number> = {}) {
     const { registry } = read
-    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
+    const system = kerSystem()
     const rules = partyOf(system)
     const pc = newMember(rules, { id: 'erthos', name: 'Erthos', values })
     const room: TravelWorld = {
@@ -4506,7 +4519,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
 
   it('doors one by one: each opened, investigated, picked or forced alone; a locked one not crossed', () => {
     const { registry } = read
-    const system = systemsRead.systems.find((s) => s.id === 'ker-nethalas')!
+    const system = kerSystem()
     const rules = partyOf(system)
     const doors: Record<
       string,

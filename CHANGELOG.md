@@ -6,6 +6,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **A fight that can't be ignored**: in a system whose fights are its characters', one that comes up with no characters on the trip waits (**Add a character**, or **Put it aside**) instead of being dropped, the trip with it; a trip that would start with none says so first. A system says what can't be done with foes here and no fight going on (`standoff`; **With foes here and no fight** in Packs), as Core and the **Grey Marches** do.
 - **Starting a campaign** goes from choosing the game to playing it: what, who and where, all already set, and **Play**. A campaign with no trip going on says **what's missing to play** in its Overview. A new trip takes the campaign's characters along, in Map too, without asking.
 - **Somebody always acts**: with characters on a trip, the first acts until another is chosen (nothing to choose with only one); **Acting: Nobody** is gone.
 - **A new character joins the campaign you're playing**: **Campaign** in New character and in a template's page. Opening a character of another campaign lists it, marked, without changing the **Campaign** filter.
@@ -36,6 +37,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Fixes
 
+- **Trips**: what comes up as a place is entered reads those present there (`present.*`), no longer those of the place just left.
 - **Trips**: a parameter's choices that are numbers are compared as numbers in its `where:` (how many to spend, of those there are); none was offered before.
 - **Oracle**: **Context** asks for the values a table reads in its conditions' values (`gt: '{{challenge}}'`) and in worked-out values (`{{floor(…)}}`), and for those its own conditions read though an entry passes them on with `set:`; such a table rolled by hand said nothing.
 - **Trips**: a choice listed from a catalogue reads the action's parameters in its `where:` when it's asked; they were missing then, so it could list nothing.

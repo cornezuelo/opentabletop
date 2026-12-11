@@ -70,6 +70,18 @@ encounter:
   # An ally without a turn of its own (an outlaw sworn to the Company): as any foe's.
   allies: table.foe-turn
   minutes: 1
+  # Foes here and no fight on (it was called off, or they still weigh the Company up): what
+  # takes quiet waits. Not for the vale's folk, who want no quarrel (bestiary.yaml).
+  standoff:
+    when: { present.fighters.count: { gte: 1 }, not: { present.tags: vale } }
+    closes:
+      - actions.camp
+      - actions.rest
+      - actions.forage
+      - actions.fish
+      - actions.tale
+      - actions.tend
+      - actions.delve
   # Over when no foe is left here, or no companion is left standing (travel.yaml's
   # `standing`, and what follows it: _The Company is overcome_).
   ends: { any: [{ present.fighters.count: 0 }, { party.stats.standing: 0 }] }

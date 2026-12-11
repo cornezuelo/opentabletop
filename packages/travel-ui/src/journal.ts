@@ -205,11 +205,15 @@ export function whyText(
   if ('held' in because) return t('blocked.held')
   if ('encounter' in because)
     return t(
-      because.encounter === 'fight'
-        ? 'blocked.fight'
-        : because.encounter === 'free'
-          ? 'blocked.noFree'
-          : 'blocked.notTurn',
+      (
+        {
+          fight: 'blocked.fight',
+          free: 'blocked.noFree',
+          turn: 'blocked.notTurn',
+          nobody: 'fight.nobody',
+          standoff: 'blocked.standoff',
+        } as const
+      )[because.encounter],
     )
   // A member's condition: who has it, until it's cleared.
   if ('value' in because && because.who !== undefined)
@@ -706,7 +710,7 @@ export function entryText(e: JournalEntry, context: JournalContext) {
     case 'ENCOUNTER_STARTED':
       return t('journal.encounterStarted')
     case 'ENCOUNTER_NOBODY':
-      return t('journal.encounterNobody')
+      return t(d.waits ? 'fight.nobody' : 'journal.encounterNobody')
     case 'ENCOUNTER_ROUND':
       return t('journal.encounterRound', { round: Number(d.round ?? 1) })
     case 'ENCOUNTER_TURN':

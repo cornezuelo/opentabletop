@@ -55,6 +55,8 @@ encounter:
   allies: table.ally-turn
   # Over with no foe left, or with everyone in the party down.
   ends: { any: [{ present.fighters.count: 0 }, { party.highest.values.health: { lte: 0 } }] }
+  # With foes here and no fight, nobody makes camp or rests (the rest is up to the party).
+  standoff: { closes: [actions.camp, actions.rest] }
   # A staggered foe (sheet.yaml, `lasts: rounds`) loses its turns while it lasts.
   skip: { acting.conditions: staggered }
 # What exploring may find (places.yaml): a place written on the map's hex.

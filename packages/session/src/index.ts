@@ -35,6 +35,7 @@ import {
   alliesHere,
   extremes,
   followParty,
+  presentByPlace,
   settlePresent,
   type Follower,
   type Present,
@@ -588,6 +589,8 @@ export function tripContext(
     },
     ...(s.map && { map: mapFacts(s.map, party.mapSheet?.def) }),
     ...(party.placeSheet && placeContext(s, facts, party)),
+    // Who is at the other places, for a step that enters one (none is in a fight).
+    ...(s.present?.length && !s.encounter && { presents: presentByPlace(s, party) }),
     ...(encounterFacts(s) && { encounter: encounterFacts(s) }),
     today,
     yesterday,
@@ -2226,6 +2229,21 @@ export function bringParty(
   return { roster: settleSession(next, out, place, now), session: out }
 }
 
+/** The characters of a system's sheet in a campaign without a trip. */
+const looseCast = (roster: Roster, campaign: string, rules: PartyRules) =>
+  roster.characters.filter(
+    (e) =>
+      !e.members &&
+      e.character.sheet === rules.sheet?.id &&
+      e.playing?.app === 'campaign' &&
+      e.playing.id === campaign,
+  )
+
+/** Whether a new trip of a campaign would have characters along (`bringCast`). */
+export const hasCast = (roster: Roster, campaign: string, rules: PartyRules): boolean =>
+  looseCast(roster, campaign, rules).length > 0 ||
+  !!(rules.partySheet && partyInCampaign(roster, campaign, rules.partySheet.id)?.members?.length)
+
 /**
  * Brings a campaign's cast to a scene (a trip standing at one place, docs/conflicts.md): the
  * party in the campaign without a trip, if one of the system's party sheet is, with its
@@ -2243,13 +2261,7 @@ export function bringCast(
   let next = { roster, session: s }
   const party = rules.partySheet && partyInCampaign(roster, campaign, rules.partySheet.id)
   if (party) next = bringParty(roster, s, party.character.id, place, rules, now)
-  const loose = next.roster.characters.filter(
-    (e) =>
-      !e.members &&
-      e.character.sheet === rules.sheet?.id &&
-      e.playing?.app === 'campaign' &&
-      e.playing.id === campaign,
-  )
+  const loose = looseCast(next.roster, campaign, rules)
   if (!loose.length) return next
   let r = next.roster
   const out = structuredClone(next.session)

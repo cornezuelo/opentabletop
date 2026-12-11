@@ -4,6 +4,7 @@
   import {
     encounterView,
     fightStarters,
+    fightWaits,
     participant,
     participantName,
     fromCatalogue,
@@ -312,6 +313,8 @@
    * those an item's **Use** takes, the ones that move first; one that hides while it can't
    * be taken only shows when it can.
    */
+  /** A fight that waits for characters to fight it: nothing else goes on. */
+  const fightless = $derived(fightWaits(session))
   const buttons = $derived(
     Object.keys(actions.all)
       .filter((id) => {
@@ -321,7 +324,7 @@
             because &&
             !('condition' in because && because.condition === 'needs')) ||
           // In a fight, only its own actions show.
-          (!!session.encounter && !system.encounter?.actions.includes(id)) ||
+          (!!session.encounter && (fightless || !system.encounter?.actions.includes(id))) ||
           // A scene goes nowhere.
           (scene && movers.has(id))
         return !actions.all[id].on && !usedByItems.has(id) && !hidden
@@ -344,6 +347,14 @@
       fightersHere(session).length > 0 &&
       !fightStarters(system.rules).length,
   )
+  /** The Party tab, at its **+ Character** (a fight waits for somebody to fight it). */
+  async function toAddCharacter() {
+    tripTab.choose('party')
+    await tick()
+    const add = tripEl?.querySelector<HTMLElement>('.add-member')
+    add?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    add?.focus({ preventScroll: true })
+  }
   /** The fight's stage put aside for a while (**See behind**); a new fight shows it again. */
   let stageAway = $state(false)
   $effect(() => {
@@ -1287,6 +1298,23 @@
       {#each stepRolls as yours (yours.id)}{@render yourRoll(yours.id, '', yours)}{/each}
     {/if}
     {#if !fight}{@render tripAsks()}{/if}
+    {#if fightless}
+      <!-- Foes, and nobody to fight them: someone joins, or the player lets it be. -->
+      <div class="pending asks">
+        <span>⚔ {t(session.members?.length ? 'fight.ready' : 'fight.nobody')}</span>
+        {#if session.members?.length}
+          <button class="primary" onclick={() => onstep({ type: 'encounter', what: 'start' })}
+            >{t('fight.fight')}</button
+          >
+        {:else}
+          <button class="primary" onclick={toAddCharacter}>{t('fight.addCharacter')}</button>
+        {/if}
+        <button
+          use:tooltip={t('fight.putAsideTip')}
+          onclick={() => onstep({ type: 'encounter', what: 'end' })}>{t('fight.putAside')}</button
+        >
+      </div>
+    {/if}
 
     <!-- Nothing goes on while a share waits for who gives it, or an item for room. -->
     <!-- In a fight what's done is in its panel (on the foes' cards and its turn's bar). -->

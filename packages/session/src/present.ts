@@ -530,6 +530,26 @@ export function presentFacts(
 }
 
 /**
+ * What the party would meet at each place (`present.*`), for the travel engine to read as a
+ * step enters one: where copies are, and anywhere else (`''`), those who always follow the
+ * party with it (one who follows on a condition is read once the step is done).
+ */
+export function presentByPlace(
+  s: Pick<PresentTarget, 'present' | 'travel'>,
+  rules: PresentRules,
+): Record<string, Record<string, unknown>> {
+  const all = s.present ?? []
+  const along = metHere(s).filter((p) => p.follows === true)
+  return Object.fromEntries(
+    ['', ...new Set(all.map((p) => p.at))].map((at) => {
+      const there = all.filter((p) => p.at === at || along.includes(p))
+      const present = there.map((p) => ({ ...p, at }))
+      return [at, presentFacts({ present, travel: { location: at } }, rules).present]
+    }),
+  )
+}
+
+/**
  * What conditions and tables read of the party's allies here (`party.allies.*`): `count`,
  * `ids`, `tags`, `conditions` and the most and least of a value among them (`highest`,
  * `lowest`); each one is also a character (`characters.<id>.*`).

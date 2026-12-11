@@ -1,5 +1,6 @@
 import {
   encounterView,
+  fightWaits,
   participantName,
   type SessionState,
   type TripAction,
@@ -15,7 +16,7 @@ export function tripWaits(
   session: SessionState,
   context: JournalContext,
   t: Translate,
-): { text: string; go?: TripAction; label?: 'next' } | null {
+): { text: string; go?: TripAction; label?: 'next' | 'fight' } | null {
   const travel = session.travel
   // A die of an action's own steps, the player's to roll.
   const inSteps = session.yours?.find((y) => y.action)
@@ -43,6 +44,11 @@ export function tripWaits(
       ...(!asks && { go: { type: 'resolveCheck', id: check.id } }),
     }
   }
+  // A fight with nobody to fight it: once the trip has characters, it can begin.
+  if (fightWaits(session))
+    return session.members?.length
+      ? { text: t('fight.ready'), go: { type: 'encounter', what: 'start' }, label: 'fight' }
+      : { text: t('fight.nobody') }
   const fight = session.encounter
   // A foe's turn done, read before the next: Next goes on.
   if (fight?.stage === 'shown') {

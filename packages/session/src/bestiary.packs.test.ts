@@ -842,6 +842,7 @@ describe('the bundled packs fight in turns', () => {
       free: { actions: ['dig-deep', 'press-on'], most: '1' },
       aim: 'party.fighters.random',
       alliesAim: 'present.fighters.random',
+      standoff: { closes: ['camp', 'rest'] },
       foes: 'table.foe-turn',
       allies: 'table.ally-turn',
       aimWhere: { not: { 'characters[candidate].conditions': 'down' } },

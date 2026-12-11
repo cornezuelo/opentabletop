@@ -3035,6 +3035,13 @@ export function createTravelEngine(options: {
     totals.places++
     const terrain = world.place(place)?.terrain
     state.location = place
+    // Those met here, as the host says who is where (`presents`, `''` for anywhere else):
+    // what the moment's actions and checks read, not those of the place left.
+    if (isRecord(hostFacts.presents))
+      hostFacts = {
+        ...hostFacts,
+        present: hostFacts.presents[place] ?? hostFacts.presents[''],
+      }
     state.visits = { ...state.visits, [place]: (state.visits?.[place] ?? 0) + 1 }
     events.push({
       type: 'PLACE_ENTERED',
