@@ -385,6 +385,14 @@ const action = z
      * stays in sight, disabled, saying why, even with `hideWhenUnavailable`.
      */
     needs: condition.optional(),
+    /**
+     * Taken only right after one of these (`actions.attack`), by whoever took it and with its
+     * parameters, before anything else goes on: a choice offered beside what it did (more
+     * damage for a price, once the blow has landed), never a question that stops it: the trip
+     * and a fight go on, and it stays open until the player does something else. It takes no
+     * turn.
+     */
+    follows: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional(),
     /** Only once a day. */
     oncePerDay: z.boolean().optional(),
     /** Its button is hidden while it can't be taken (instead of shown disabled). */
@@ -710,6 +718,22 @@ export const travelRulesSchema = z
         })
     for (const [id, a] of Object.entries(rules.actions ?? {})) {
       badMoments(a.on, ['actions', id, 'on'])
+      // What it follows: the system's actions, none taken by itself.
+      ;[a.follows ?? []].flat().forEach((what, i) => {
+        if (!taken.includes(what))
+          ctx.addIssue({
+            code: 'custom',
+            path: ['actions', id, 'follows', ...(Array.isArray(a.follows) ? [i] : [])],
+            message: `expected one of the system's actions (${taken.slice(0, 4).join(', ')}…)${meant(what, taken)}`,
+          })
+      })
+      if (a.follows !== undefined && a.on !== undefined)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['actions', id, 'follows'],
+          message:
+            'follows: is for an action the player takes, not one the system takes at a moment (on:)',
+        })
       // For each member, at its moments: without one the player takes it, once.
       if (a.for !== undefined && a.on === undefined)
         ctx.addIssue({

@@ -16,6 +16,7 @@ import {
   partyOf,
   settleTrip,
   startTrip as startPaced,
+  followUps,
   stepTrip,
   travelSystems,
   tripAvailability,
@@ -1706,6 +1707,58 @@ describe('the bundled packs fight in turns', () => {
     return { options, done }
   }
 
+  it('an action that follows the blow: Core’s Follow through and the Marches’ Drive it home, by whoever struck, at the same foe, before Next', () => {
+    const { options, done } = begin(core, 'foe', 'fight')
+    const who = done.state.acting!
+    expect(tripAvailability(options, done.state)['follow-through']).toEqual({
+      follows: ['actions.strike'],
+    })
+    const morale = done.state.party!.values.morale!
+    let s = stepTrip(options, done.state, {
+      type: 'action',
+      id: 'strike',
+      with: { foe: 'foe' },
+    }).state
+    const health = (st: SessionState, id: string) =>
+      st.present?.find((p) => p.character.id === id)?.character.values.health ?? 0
+    // Still standing: the turn waits for Next, Follow through offered beside the blow.
+    if (health(s, 'foe') > 0) {
+      expect(s.encounter?.stage).toBe('shown')
+      expect(followUps(options, s)).toEqual(['follow-through'])
+      const before = health(s, 'foe')
+      s = stepTrip(options, s, { type: 'action', id: 'follow-through' }).state
+      expect(s.party!.values.morale).toBe(morale - 1)
+      expect(health(s, 'foe')).toBe(before - 1)
+      expect(s.acting).toBe(who)
+      expect(followUps(options, s)).toEqual([])
+    }
+
+    // The Marches: only with the opening a stumble leaves; 1 fatigue, 1d3 more to that foe.
+    const m = begin(marches, 'bandit', 'stand')
+    const acting = m.done.state.acting!
+    const foe = fightersHere(m.done.state)[0]!.character.id
+    // Paced: the blow is read before the bandits' turns, the action beside it.
+    const open = applyResult(
+      { ...m.done.state, foesAtOnce: false },
+      { effects: { [`characters.${acting}.conditions.opening`]: 1 } },
+      {},
+      partyOf(marches),
+    )
+    let st = stepTrip(m.options, open, { type: 'action', id: 'strike', with: { foe } }).state
+    expect(followUps(m.options, st)).toEqual(['drive-home'])
+    const fatigue = st.stats.fatigue ?? 0
+    const before = health(st, foe)
+    st = stepTrip(m.options, st, { type: 'action', id: 'drive-home' }).state
+    expect(st.stats.fatigue).toBe(fatigue + 1)
+    // 1d3 more, if it was still standing.
+    if (before > 0) expect(before - health(st, foe)).toBeGreaterThanOrEqual(Math.min(1, before))
+    expect(before - health(st, foe)).toBeLessThanOrEqual(3)
+    expect(st.members!.find((x) => x.id === acting)!.conditions.opening).toBeUndefined()
+    // Without the opening, the blow goes straight on: nothing follows it.
+    const plain = stepTrip(m.options, m.done.state, { type: 'action', id: 'strike', with: { foe } })
+    expect(followUps(m.options, plain.state)).toEqual([])
+  })
+
   it('free actions: Core’s Dig deep keeps the turn, once a round; the Marches’ two, more of them from rank 2 on', () => {
     const { options, done } = begin(core, 'foe', 'fight')
     const who = done.state.acting!
@@ -2023,14 +2076,16 @@ describe('the bundled packs fight in turns', () => {
     // At 1 health, no longer enraged: it begs as its turn begins. Spared, it's gone.
     s = apply(s, { 'present.all.values.health': '=20', 'present.all.values.morale': '=12' })
     s = apply(s, { 'present.all.conditions.enraged': false })
-    s = stepTrip(options, s, { type: 'encounter', what: 'start' }).state
-    for (let i = 0; i < 10 && s.travel.waiting?.ask !== 'answer'; i++)
+    // Paced, so its health is set before each of the foes' turns (Next).
+    s = stepTrip(options, { ...s, foesAtOnce: false }, { type: 'encounter', what: 'start' }).state
+    for (let i = 0; i < 10 && s.travel.waiting?.ask !== 'answer'; i++) {
       s = encounterView(s)?.choosing
         ? stepTrip(options, s, { type: 'action', id: 'strike', with: { foe: 'bandit' } }).state
         : stepTrip(options, apply(s, { 'present.all.values.health': '=1' }), {
             type: 'encounter',
             what: 'next',
           }).state
+    }
     expect(s.travel.waiting?.ask).toBe('answer')
     s = stepTrip(options, s, { type: 'resume', choice: 'spare' }).state
     expect(fightersHere(s)).toEqual([])

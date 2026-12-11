@@ -714,8 +714,11 @@ describe('example maps', () => {
     const storm = { ...session, travel: { ...session.travel, weather: 'storm' } }
     expect(tripAvailability({ system, world }, storm).forage).toMatchObject({ condition: 'unless' })
     const unavailable = tripAvailability({ system, world }, session)
-    // Each by its rule (and the pairs that stopped it), and nothing else.
-    expect(Object.values(unavailable).every((u) => !!u && 'failed' in u)).toBe(true)
+    // Each by its rule (and the pairs that stopped it), or as one that follows another.
+    expect(Object.values(unavailable).every((u) => !!u && ('failed' in u || 'follows' in u))).toBe(
+      true,
+    )
+    expect(unavailable['drive-home']).toEqual({ follows: ['actions.strike'] })
     expect(unavailable).toMatchObject({
       'mode.boat': { condition: 'when' }, // Ashford is inland
       'forced-march': { condition: 'when' }, // fatigue 2
@@ -768,7 +771,7 @@ describe('example maps', () => {
       drink: { condition: 'needs' }, // a flask's Use: nobody acting
       taste: { condition: 'when' }, // no flask held unknown
     })
-    expect(Object.keys(unavailable)).toHaveLength(56)
+    expect(Object.keys(unavailable)).toHaveLength(57)
   })
 
   it('the Grey Marches: delving a ruin rolls a generator from a step, no check around it', () => {

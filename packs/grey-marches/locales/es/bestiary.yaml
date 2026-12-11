@@ -214,11 +214,11 @@ blow:
 foe-stumbles:
   name: Tropieza
   description: |-
-    El 1 de daño de más que hace el golpe de un compañero a un enemigo al que le falla el equilibrio (un 1 en su propia tirada).
+    El 1 de daño de más que hace el golpe de un compañero a un enemigo al que le falla el equilibrio (un 1 en su propia tirada), y la apertura que le deja: justo después del golpe, puede rematarlo.
 
-    **Enseña:** una tabla a la que lleva una tirada que no es del jugador (`by:` en _Un golpe_), leída como cualquier otro campo.
+    **Enseña:** una tabla a la que lleva una tirada que no es del jugador (`by:` en _Un golpe_), leída como cualquier otro campo; una condición dada por un turno (`acting.conditions.opening: 1`) que abre una acción que sigue al golpe (_Rematarlo_).
   entries:
-    stumbles: 'Tropieza: 1 más'
+    stumbles: 'Tropieza: 1 más, y una apertura'
 known-weakness:
   name: Dónde darle
   description: |-

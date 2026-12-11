@@ -7,6 +7,7 @@ import {
   partyOf,
   startChoices,
   startTrip,
+  followUps,
   stepTrip,
   travelSystems,
   tripAvailability,
@@ -2250,7 +2251,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
         oracle: createOracleEngine({ registry, random: seeded('adv') }),
       }
       const { session } = startTrip({ system, location: 'a', members: [pc], seed: 'adv' })
-      // What a hit asks (Exhaustion for damage), chosen by the computer.
+      // What a hit asks, chosen by the computer.
       let s = applyResult(
         { ...session, choosesForMe: true as const },
         { effects: { 'present.necropede': 1 } },
@@ -3240,10 +3241,6 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       const asked = done.state.yours?.find((y) => y.choice)
       if (!asked) continue
       done = stepTrip(p.options, done.state, { type: 'chosen', id: asked.id, choice: 'blood' })
-      // Landed, it might cost him Exhaustion for more damage.
-      const more = done.state.yours?.find((y) => y.choice)
-      if (more)
-        done = stepTrip(p.options, done.state, { type: 'chosen', id: more.id, choice: 'none' })
       const b = blowsOf(done.entries)[0] as (Blow & Record<string, unknown>) | undefined
       if (!b?.bloodied) continue
       drunk++
@@ -5015,23 +5012,42 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     expect(magic.some((p) => p.state.members![0]!.conditions.disarmed)).toBe(true)
     expect(magic.every((p) => sword(p.state).fields.broken !== 1)).toBe(true)
 
-    // 2 Exhaustion for each +1, once it has landed.
+    // 2 Exhaustion for each +1, once a blow has dealt damage: offered beside it, not asked.
     let pushed = 0
     for (const p of strikes(8, {}, {}, { 'characters.rotwalker.values.health': 40 })) {
-      const asked = p.strike({ ...p.before, choosesForMe: undefined })
-      const choice = asked.state.yours?.find((y) => y.choice)
-      if (!choice) continue
+      const done = p.strike({ ...p.before, choosesForMe: undefined })
+      const landed = ((blowsOf(done.entries)[0] as Blow | undefined)?.lost ?? 0) >= 1
+      expect(done.state.yours?.some((y) => y.choice) ?? false).toBe(false)
+      expect(followUps(p.options, done.state).includes('exert')).toBe(landed)
+      if (!landed) continue
       pushed++
-      const on = (how: string) =>
-        stepTrip(p.options, asked.state, { type: 'chosen', id: choice.id, choice: how })
-      const plain = on('none')
-      const hard = on('more-2')
-      const left = (d: typeof plain) => d.state.present![0]!.character.values.health!
-      const dealt = blowsOf(plain.entries)[0]!
-      if (left(plain) < 40) expect(left(plain) - left(hard), JSON.stringify(dealt)).toBe(2)
-      expect(hard.state.members![0]!.values.exhaustion).toBe(4)
+      const left = (st: typeof done.state) => st.present![0]!.character.values.health!
+      let hard = stepTrip(p.options, done.state, { type: 'action', id: 'exert' }).state
+      hard = stepTrip(p.options, hard, { type: 'resume', choice: 2 }).state
+      expect(left(done.state) - left(hard)).toBe(2)
+      expect(hard.members![0]!.values.exhaustion).toBe(4)
+      // Once: it's spent with the blow.
+      expect(followUps(p.options, hard)).toEqual([])
     }
     expect(pushed).toBeGreaterThan(0)
+    // Savage Will (Wrathspawn I), once per Rest: Aether for as much damage, beside it too.
+    let willed = 0
+    const wrath = {
+      'characters.rotwalker.values.health': 40,
+      'characters.erthos.items.wrathspawn-1': 1,
+    }
+    for (const p of strikes(8, {}, {}, wrath)) {
+      if ((p.blow.lost ?? 0) < 1) continue
+      expect(followUps(p.options, p.state)).toContain('savage-will')
+      willed++
+      let st = stepTrip(p.options, p.state, { type: 'action', id: 'savage-will' }).state
+      st = stepTrip(p.options, st, { type: 'resume', choice: 3 }).state
+      const left = (x: typeof st) => x.present![0]!.character.values.health!
+      expect(left(p.state) - left(st)).toBe(3)
+      expect(st.members![0]!.values['savage-used']).toBe(1)
+      expect(tripAvailability(p.options, st)['savage-will']).toBeDefined()
+    }
+    expect(willed).toBeGreaterThan(0)
   })
 
   it('a Critical Strike costs a shield instead, and a Defensive Move Armor', () => {

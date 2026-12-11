@@ -392,6 +392,25 @@
             />
             {#if d.on}<small class="said">{saidMoments(d.on)}</small>{/if}
           </label>
+          {#if d.on === undefined}
+            <label>
+              <span>{t('actions.follows')}<InfoTip text={t('actions.followsHelp')} /></span>
+              <TagInput
+                label={t('actions.follows')}
+                placeholder={t('actions.followsNone')}
+                value={[d.follows ?? []].flat()}
+                choices={ids.filter((a) => a !== id).map((a) => ref('actions', a))}
+                removeLabel={t('forms.removeItem')}
+                {disabled}
+                onchange={(v) =>
+                  doc.edit(
+                    'travel-rules',
+                    ['actions', id, 'follows'],
+                    v.length === 0 ? undefined : v.length === 1 ? v[0] : v,
+                  )}
+              />
+            </label>
+          {/if}
           {#if d.on !== undefined || d.for !== undefined}
             <label class="inline">
               <input

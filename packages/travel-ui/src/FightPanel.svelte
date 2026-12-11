@@ -83,6 +83,7 @@
     roll,
     asking = '',
     asks,
+    after,
     onhide,
   }: {
     round: number
@@ -148,6 +149,11 @@
     asking?: string
     /** Whatever else the trip waits for meanwhile (a question, a share), in the centre. */
     asks?: Snippet
+    /**
+     * What may follow the action just taken (the host's buttons: actions that follow another),
+     * offered beside the turn while the fight goes on, until the player does something else.
+     */
+    after?: Snippet
     /** Puts the stage away for a while, the trip (or map) behind it in sight. */
     onhide?: () => void
   } = $props()
@@ -511,6 +517,7 @@
           {#if shown}{@render told(shown)}{/if}
           {@render roll?.()}
           {@render asks?.()}
+          {@render after?.()}
           {#if next !== undefined && onnext}
             {@const up = fighters.find((f) => f.id === next)}
             <div class="next">

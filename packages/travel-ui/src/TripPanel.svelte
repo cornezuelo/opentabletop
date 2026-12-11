@@ -19,6 +19,7 @@
     faceIcon,
     type Declared,
     type EncounterUnavailable,
+    type FollowsUnavailable,
     type YourRoll as YourRollState,
     type TripAction,
     type Use,
@@ -323,8 +324,12 @@
           (actions.all[id].hideWhenUnavailable &&
             because &&
             !('condition' in because && because.condition === 'needs')) ||
-          // In a fight, only its own actions show.
-          (!!session.encounter && (fightless || !system.encounter?.actions.includes(id))) ||
+          // One that follows another shows only right after it.
+          (!!because && 'follows' in because) ||
+          // In a fight, only its own actions show (and those that follow the turn just played,
+          // beside it).
+          (!!session.encounter &&
+            (fightless || !system.encounter?.actions.includes(id) || followers.includes(id))) ||
           // A scene goes nowhere.
           (scene && movers.has(id))
         return !actions.all[id].on && !usedByItems.has(id) && !hidden
@@ -452,6 +457,13 @@
         String(p.from ?? '').startsWith('present.') && !everyone.has(key) && p.most === undefined,
     )?.[0]
   }
+  /**
+   * Those open now that follow the action just taken (`follows`): in a fight, offered on its
+   * stage while it goes on, until the player does something else.
+   */
+  const followers = $derived(
+    Object.keys(actions.all).filter((id) => actions.all[id].follows !== undefined && !blocked[id]),
+  )
   /** The fight's actions open on a turn of the party's (the system's `encounter.actions`). */
   const turnActions = $derived(
     fight?.choosing && !waiting
@@ -600,8 +612,9 @@
   /** The party's characters' values and conditions in words ("Kael: Health"). */
   const memberName = $derived(context.memberName)
   /** Why a button is disabled, in words ('' when it isn't). */
-  const why = (because: Unavailable | EncounterUnavailable | undefined): string =>
-    whyText(because, { t, dayValues, memberName, valueName, terrainName })
+  const why = (
+    because: Unavailable | EncounterUnavailable | FollowsUnavailable | undefined,
+  ): string => whyText(because, { t, dayValues, memberName, valueName, terrainName })
   /** With characters, the stats made of theirs follow them. */
   const hasMembers = $derived(!!system.sheet && !!session.members?.length)
   const fromMembers = (stat: StatDefinition) => hasMembers && !!stat.from
@@ -1290,6 +1303,13 @@
           {/snippet}
           {#snippet turnBar()}
             {#each barActions as id (id)}{@render actionButton(id)}{/each}
+          {/snippet}
+          {#snippet after()}
+            {#if followers.length}
+              <div class="followers">
+                {#each followers as id (id)}{@render actionButton(id)}{/each}
+              </div>
+            {/if}
           {/snippet}
           {#snippet tools()}<span class="fight-rolls">{@render rollWayChoice()}</span>{/snippet}
         </FightPanel>
@@ -2087,6 +2107,14 @@
   .actions button:disabled {
     opacity: 0.4;
     cursor: default;
+  }
+
+  /* What may follow the turn just played, beside it on the fight's stage. */
+  .followers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
   }
 
   /* An action and the choices of its parameters, as one control: March · to the destination. */

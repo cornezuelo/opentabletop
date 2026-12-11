@@ -268,6 +268,19 @@ actions:
       - { ask: params.foe }
       # A blow of 1d3; a glancing 1 staggers it for a round (bestiary.yaml's _A strike_).
       - { roll: table.strike }
+  # Right after a Strike (`follows:`), by whoever struck, at the same foe (its `foe`): a choice
+  # offered beside the blow, never a question that stops it; it takes no turn.
+  follow-through:
+    name: Follow through
+    description: 'Right after a Strike, before anything else: 1 of the party’s morale for 1 more harm to the same foe. It takes no turn.'
+    follows: actions.strike
+    when: { encounter.round: { gte: 1 }, present.fighters.count: { gte: 1 } }
+    needs: { party.values.morale: { gte: 1 } }
+    told: '{{acting.name}} follows through'
+    params:
+      foe: { name: Whom?, from: present.ids }
+    do:
+      - { effects: { party.values.morale: -1, 'characters[params.foe].values.health': -1 } }
   # Several at once: up to two foes chosen (`most:`), and a change done for each (`each:`).
   swing-wide:
     name: Swing wide

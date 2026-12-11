@@ -16,6 +16,7 @@ import { beatsOf, notableLines, type RolledNode } from './journal'
 import {
   partyOf,
   startTrip as startPaced,
+  followUps,
   stepTrip,
   travelSystems,
   tripAvailability,
@@ -168,6 +169,13 @@ actions:
     params: { foe: { from: present.ids } }
     do: [{ roll: generator.swing }]
   flee: { do: [{ effects: { encounter: end } }] }
+  # Right after a strike, the one who struck may put their back into it: what it follows,
+  # by them and at the same foe, taking no turn.
+  heave:
+    follows: actions.strike
+    when: { acting.values.speed: { gte: 2 } }
+    params: { foe: { from: present.ids } }
+    do: [{ effects: { 'characters[params.foe].values.health': -2, acting.values.speed: -1 } }]
   mark:
     params: { foe: { from: present.ids } }
     do: [{ effects: { 'characters[params.foe].conditions.marked': true } }]
@@ -315,6 +323,60 @@ describe('an encounter: a fight in turns', () => {
     expect(done.state.encounter).toBeUndefined()
     expect(done.state.present ?? []).toEqual([])
     expect(tripAvailability(options, done.state).travel).toBeUndefined()
+  })
+
+  it('an action that follows another is open right after it alone, as whoever took it, while the fight goes on', () => {
+    const { options, session: atOnce } = begin()
+    // Kael has the speed to put into it (2), Mira hasn't (1).
+    const session: SessionState = {
+      ...atOnce,
+      foesAtOnce: false,
+      members: atOnce.members!.map((m) =>
+        m.id === 'kael' ? { ...m, values: { ...m.values, speed: 2 } } : m,
+      ),
+    }
+    let done = stepTrip(options, session, { type: 'action', id: 'ambush' })
+    // Nothing struck yet: closed, saying what it follows.
+    expect(tripAvailability(options, done.state).heave).toEqual({ follows: ['actions.strike'] })
+    done = stepTrip(options, done.state, { type: 'action', id: 'strike', with: { foe: 'goblin' } })
+    // Kael struck, and nothing stops: it's Mira's turn, with Heave still open to Kael.
+    expect(encounterView(done.state)!.choosing).toBe(true)
+    expect(done.state.acting).toBe('mira')
+    expect(followUps(options, done.state)).toEqual(['heave'])
+    // At the same goblin, by Kael, taking no turn: Mira still acts.
+    done = stepTrip(options, done.state, { type: 'action', id: 'heave' })
+    expect(done.state.present![0]!.character.values.health).toBe(2)
+    expect(done.state.members![0]!.values.speed).toBe(1)
+    expect(done.state.acting).toBe('mira')
+    expect(encounterView(done.state)!.choosing).toBe(true)
+    expect(followUps(options, done.state)).toEqual([])
+    // Mira strikes without the speed for it: nothing follows; the goblins' turn is read first.
+    done = stepTrip(options, done.state, {
+      type: 'action',
+      id: 'strike',
+      with: { foe: 'goblin-2' },
+    })
+    expect(done.state.encounter).toMatchObject({ stage: 'shown' })
+    expect(followUps(options, done.state)).toEqual([])
+    // Left alone, it goes with whatever comes next: Next closes it.
+    const again = stepTrip(options, session, { type: 'action', id: 'ambush' })
+    let k = stepTrip(options, again.state, {
+      type: 'action',
+      id: 'strike',
+      with: { foe: 'goblin' },
+    })
+    k = stepTrip(options, k.state, { type: 'action', id: 'strike', with: { foe: 'goblin' } })
+    expect(k.state.followed).toMatchObject({ action: 'strike', who: 'mira' })
+    expect(followUps(options, k.state)).toEqual([])
+    k = stepTrip(options, k.state, { type: 'encounter', what: 'next' })
+    expect(k.state.followed).toBeUndefined()
+    // What's wrong in it is a problem.
+    const files = pack(BY_SIDE).map((f) => ({
+      ...f,
+      content: f.content.replace('follows: actions.strike', 'follows: actions.nowhere'),
+    }))
+    const wrong = travelSystems(loadPacks(files).registry).problems.map((p) => p.message)
+    expect(wrong.join()).toContain("expected one of the system's actions")
   })
 
   it('free actions leave the turn to whoever takes them, so many a round; one that ends the fight ends it', () => {

@@ -384,6 +384,7 @@ export const en = {
     fight: 'Not during a fight.',
     notTurn: 'Not now: it isn’t a turn of the party’s.',
     standoff: 'Not with foes here: they come first.',
+    follows: 'Only right after what it follows, before anything else goes on.',
     noFree: 'No more free actions this round.',
   },
   events: {

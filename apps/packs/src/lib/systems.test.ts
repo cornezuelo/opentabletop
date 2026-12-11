@@ -180,6 +180,7 @@ describe('systems in the Packs app', () => {
       'likeness-goes',
       'run',
       'strike',
+      'follow-through',
       'swing-wide',
       'win-over',
       'dig-deep',

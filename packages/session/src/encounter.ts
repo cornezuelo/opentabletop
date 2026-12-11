@@ -900,7 +900,7 @@ export function encounterAvailability(
   s: SessionState,
   rules: EncounterRules | undefined,
   actionIds: string[],
-  out: Record<string, Unavailable | EncounterUnavailable>,
+  out: Record<string, Unavailable | EncounterUnavailable | FollowsUnavailable>,
   /** What conditions read now, acting as whoever's turn it is: how many free actions (`free`). */
   context: () => Record<string, unknown> = () => ({}),
 ): void {
@@ -964,3 +964,9 @@ export const standoffStops = (
 export type EncounterUnavailable = {
   encounter: 'fight' | 'turn' | 'free' | 'nobody' | 'standoff'
 }
+
+/**
+ * Why an action that follows another (`follows`) can't be taken now: that one wasn't the last
+ * thing done. `follows` lists what it follows (`actions.attack`).
+ */
+export type FollowsUnavailable = { follows: string[] }

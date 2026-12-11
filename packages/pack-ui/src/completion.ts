@@ -252,6 +252,7 @@ const KEYS = [
   'oncePerDay',
   'needs',
   'hideWhenUnavailable',
+  'follows',
   'nothing',
   'checks',
   'event',

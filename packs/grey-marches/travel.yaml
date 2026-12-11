@@ -909,6 +909,30 @@ actions:
       - { time: 2 }
       # The blow (bestiary.yaml's _A blow_): worse in the dark, better on a foe left alone.
       - { roll: generator.blow }
+  # Right after a blow (`follows:`), by whoever struck and at the same foe (Strike one down's
+  # `foe`), while the foe's stumble left them an opening (sheet.yaml): a choice beside the
+  # blow, never a question that stops it, and no turn of its own.
+  drive-home:
+    group: groups.fight
+    name: Drive it home
+    description: 'Right after a blow whose foe stumbled (an opening), before anything else: 1 fatigue for the Company, and 1d3 more harm to the same foe. It takes no turn.'
+    follows: actions.strike
+    when:
+      {
+        encounter.round: { gte: 1 },
+        acting.conditions: opening,
+        present.fighters.count: { gte: 1 },
+      }
+    told: '{{acting.name}} drives it home'
+    params:
+      foe: { name: Whom?, from: present.ids }
+    do:
+      - effects:
+          {
+            party.stats.fatigue: 1,
+            'characters[params.foe].values.health': '-{{1d3}}',
+            acting.conditions.opening: false,
+          }
   # Several foes at once: as many as the companion's rank and one more (`most:`), chosen among
   # those here and not struck down; each takes its own blow (`each:`, bestiary.yaml's _A wide
   # blow_), and the companion is left rattled a round by the effort, and open.

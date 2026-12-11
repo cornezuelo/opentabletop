@@ -484,13 +484,13 @@ id: foe-stumbles
 tags: [encounters]
 name: It stumbles
 description: |-
-  The 1 harm more a companion's blow does to a foe whose footing failed it (a 1 on its own roll).
+  The 1 harm more a companion's blow does to a foe whose footing failed it (a 1 on its own roll), and the opening it leaves them: right after the blow, they may drive it home.
 
-  **Shows:** a table led to by a roll that isn't the player's (`by:` in _A blow_), read like any other field.
+  **Shows:** a table led to by a roll that isn't the player's (`by:` in _A blow_), read like any other field; a condition given for one turn (`acting.conditions.opening: 1`) that opens an action following the blow (_Drive it home_).
 entries:
   - id: stumbles
-    result: 'It stumbles: 1 more'
-    effects: { 'characters[params.foe].values.health': -1 }
+    result: 'It stumbles: 1 more, and an opening'
+    effects: { 'characters[params.foe].values.health': -1, acting.conditions.opening: 1 }
 ---
 kind: table
 id: known-weakness

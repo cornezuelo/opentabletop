@@ -1228,6 +1228,10 @@ export const es: Messages<typeof en> = {
     onHelp:
       '**Vacío**: la hace el jugador, con un botón.\nSi no, los **momentos en que la hace el propio sistema**, si se cumplen sus condiciones; entonces no es un botón, y va antes de las comprobaciones de ese momento:\n• una hora, p. ej. `06:00` — al dar esa hora\n• una parte del día del calendario, p. ej. `time.part.morning` — al empezar\n• `trip.place-enter` — al entrar en cada casilla\n• `time.day-end` — al acabar cada día, se acampe o no\n• una acción, p. ej. `actions.camp` — justo al empezar esa acción\n• el final de una acción, p. ej. `actions.forage.done` — cuando acaban sus pasos\n• una comprobación, p. ej. `checks.WEATHER` — justo después de resolverse (tras **Continuar**, si pausó), antes de las siguientes comprobaciones de su momento, que ven lo que cambió esta acción: el clima de hoy recién tirado, por ejemplo\n• un reloj de progreso al llenarse, p. ej. `world.clocks.the-threat.full` — en cuanto acaba el paso que lo llenó, o al momento si se llena a mano o en otra aplicación (allí, en el siguiente paso del viaje); uno hecho a mano se nombra por su nombre en minúsculas con guiones\n• `world.turn` — tras un turno del mundo de la campaña (los turnos de sus facciones), lo traiga lo que lo traiga: el tiempo que avanza, una mano en el panel Mundo o un paso `do: world.turn`; en el siguiente paso del viaje\n• los momentos de un combate, `encounter.start`, `encounter.round`, `encounter.turn`, `encounter.end` — en un combate por turnos, al empezar, al empezar cada asalto y cada turno, al acabar\n• `present.leave` — cuando se va uno de los presentes (caído por una condición de su hoja que lo hace irse, quitado por un efecto o dejado atrás), actuando él: su botín, por ejemplo (`acting.tags`, `acting.conditions`)\nVarios, cada uno una pastilla (Intro o una coma lo añade): `06:00` y `trip.place-enter`. Sus condiciones ven cuál es como `trip.moment` (`when: { trip.moment: trip.place-enter }`).\nEjemplos:\n• comer al acabar cada día: `time.day-end`\n• los porteadores refunfuñan por la mañana tras un día de hambre: `time.part.morning` (o `06:00`) con **Solo si** `yesterday.hungry: true`',
     onButton: 'nada: un botón para el jugador',
+    follows: 'Justo después de',
+    followsHelp:
+      '**Vacío**: su botón está siempre que se cumplan sus condiciones.\nSi no, las acciones a las que **sigue**: solo se ofrece justo después de una de ellas, como quien la hizo y con lo que eligió (un parámetro del mismo nombre, por ejemplo el enemigo al que golpeó). Es una opción junto a lo que hizo esa acción, nunca una pregunta que la detenga: el juego sigue, y se sigue ofreciendo hasta que el jugador hace otra cosa (otra acción, **Siguiente**). En un combate no gasta turno.\nEjemplos:\n• `actions.strike` — más daño a un precio cuando un golpe acierta, con **Solo si** un valor que dejó el golpe\n• `actions.search` — llevarse lo encontrado, justo después de buscar',
+    followsNone: 'nada: siempre que se pueda',
     paramMost: 'Como mucho',
     paramOne: 'solo uno',
     paramLeast: 'Al menos',
@@ -1248,6 +1252,7 @@ export const es: Messages<typeof en> = {
       button: 'Con su botón',
       byItself: 'Por sí sola ({moments})',
       oncePerDay: 'una vez al día',
+      follows: 'justo después de {actions}',
       choosing: 'eligiendo {params}',
       grouped: 'una condición con grupos (mira su campo, abajo)',
       more: '…y {count} más',

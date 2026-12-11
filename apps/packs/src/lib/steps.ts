@@ -259,6 +259,8 @@ export function actionReading(
   return {
     lead: [
       whoTakes(reading),
+      action.follows !== undefined &&
+        t('actions.reading.follows', { actions: [action.follows].flat().join(', ') }),
       action.oncePerDay === true && t('actions.reading.oncePerDay'),
       reading.params.length && t('actions.reading.choosing', { params: reading.params.join(', ') }),
     ]

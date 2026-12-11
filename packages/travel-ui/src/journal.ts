@@ -10,6 +10,7 @@ import {
   type JournalTopic,
   type RolledNode,
   type EncounterUnavailable,
+  type FollowsUnavailable,
 } from '@open-tabletop/session'
 import {
   availableActions,
@@ -196,11 +197,12 @@ export function failedText(
 
 /** Why something can't be done now, in words ('' when the system simply has no such thing). */
 export function whyText(
-  because: Unavailable | EncounterUnavailable | undefined,
+  because: Unavailable | EncounterUnavailable | FollowsUnavailable | undefined,
   context: Pick<JournalContext, 't' | 'dayValues' | 'memberName' | 'valueName' | 'terrainName'>,
 ): string {
   const { t, dayValues, memberName } = context
   if (!because || 'off' in because) return ''
+  if ('follows' in because) return t('blocked.follows')
   if ('pending' in because) return t('blocked.pending')
   if ('held' in because) return t('blocked.held')
   if ('encounter' in because)

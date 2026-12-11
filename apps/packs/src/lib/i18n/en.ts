@@ -1215,6 +1215,10 @@ export const en = {
     onHelp:
       "**Empty**: the player takes it, with a button.\nOtherwise the **moments the system takes it by itself**, if its conditions hold; it isn't a button then, and it comes before that moment's checks:\n• a clock, e.g. `06:00` — as it strikes\n• a part of the calendar's day, e.g. `time.part.morning` — as it begins\n• `trip.place-enter` — entering each cell\n• `time.day-end` — as each day ends, camping or not\n• an action, e.g. `actions.camp` — right after that action starts\n• an action's end, e.g. `actions.forage.done` — once its steps are done\n• a check, e.g. `checks.WEATHER` — right after it's resolved (after **Continue**, if it paused), before the next checks of its moment, which see what this action changed: today's weather just rolled, for instance\n• a progress clock filling, e.g. `world.clocks.the-threat.full` — once the step that filled it is done, or at once when it fills by hand or in another app (on the trip's next step there); one made by hand is named by its name in lowercase with dashes\n• `world.turn` — after a world turn of the campaign (its factions' turns), whatever brought it: time moving on, a hand on the World panel, or a step `do: world.turn`; on the trip's next step\n• a fight's moments, `encounter.start`, `encounter.round`, `encounter.turn`, `encounter.end` — in a fight in turns, as it begins, as each round and each turn begins, as it ends\n• `present.leave` — as one of those present leaves (fallen by a condition of its sheet that makes it leave, taken away by an effect, or left behind), with it acting: its spoils, say (`acting.tags`, `acting.conditions`)\nSeveral, each one a pill (Enter or a comma adds it): `06:00` and `trip.place-enter`. Its conditions see which one it is as `trip.moment` (`when: { trip.moment: trip.place-enter }`).\nExamples:\n• eating as each day ends: `time.day-end`\n• porters grumbling in the morning after a hungry day: `time.part.morning` (or `06:00`) with **Only when** `yesterday.hungry: true`",
     onButton: 'nothing: a button for the player',
+    follows: 'Right after',
+    followsHelp:
+      "**Empty**: its button is there whenever its conditions hold.\nOtherwise the actions it **follows**: it's offered only right after one of them, as whoever took that one and with its choices (a parameter of the same name, say the foe it struck). It's a choice beside what that action did, never a question that stops it: play goes on, and it stays offered until the player does something else (another action, **Next**). In a fight it takes no turn.\nExamples:\n• `actions.strike` — more damage for a price once a blow lands, with **Only when** a value the strike set\n• `actions.search` — taking what was found, right after looking",
+    followsNone: 'nothing: whenever it can be taken',
     paramMost: 'At most',
     paramOne: 'just one',
     paramLeast: 'At least',
@@ -1235,6 +1239,7 @@ export const en = {
       button: 'With its button',
       byItself: 'By itself ({moments})',
       oncePerDay: 'once a day',
+      follows: 'right after {actions}',
       choosing: 'choosing {params}',
       grouped: 'a condition with groups (see its field below)',
       more: '…and {count} more',

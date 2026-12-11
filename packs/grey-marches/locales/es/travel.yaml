@@ -241,6 +241,12 @@ travel-rules/default:
         foe:
           name: ¿A quién golpeáis?
           description: Uno de los que están aquí.
+    drive-home:
+      name: Rematarlo
+      told: '{{acting.name}} lo remata'
+      description: 'Justo después de un golpe cuyo enemigo trastabilló (una apertura), antes de nada más: 1 de fatiga para la Compañía y 1d3 de daño más al mismo enemigo. No gasta turno.'
+      params:
+        foe: { name: ¿A quién? }
     lay-about:
       name: Golpear a diestro y siniestro
       told: '{{acting.name}} golpea a diestro y siniestro'

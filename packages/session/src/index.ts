@@ -387,6 +387,12 @@ export interface SessionState {
   /** The member acting now (`acting.*`), chosen by the player, or whoever's turn it is in a fight. */
   acting?: string
   /**
+   * The action the player took last, while nothing else has gone on since (answering what it
+   * asks and rolling its dice go on with it): the actions that follow it (`follows`) are open,
+   * taken as whoever took it (`who`) and with its parameters (`with`).
+   */
+  followed?: { action: string; who?: string; with?: Record<string, unknown> }
+  /**
    * A reaction played for a member (or one of those present leaving) that waits for the
    * player (an `ask:`, a `pause:`): who was acting before, given back once it's done. Until
    * then that member keeps acting, so what's chosen goes to them.

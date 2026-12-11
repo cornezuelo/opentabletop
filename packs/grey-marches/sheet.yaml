@@ -297,6 +297,12 @@ conditions:
     unless: { self.conditions: braced }
     adds: { reaction-cost: 1 }
     told: { gains: '{{name}} reels', loses: '{{name}} steadies' }
+  # A foe that stumbled under a companion's blow (bestiary.yaml's _It stumbles_) leaves them an
+  # opening, till their next turn: what _Drive it home_ (travel.yaml), right after the blow, needs.
+  opening:
+    name: An opening
+    description: The foe they struck stumbled; right after the blow they may drive it home.
+    lasts: turns
   # A double of the mist (bestiary.yaml) struck down: it's gone (`leaves:`); nobody else's.
   unravelled:
     name: Unravelled

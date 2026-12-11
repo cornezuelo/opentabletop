@@ -108,6 +108,12 @@ travel-rules/default:
       description: 'En el turno de un miembro en un combate: 2 de la moral del grupo, y un enemigo con 1 de salud cambia de bando: lucha a vuestro lado y va con vosotros.'
       params:
         foe: { name: ¿A quién? }
+    follow-through:
+      name: Rematar el golpe
+      told: '{{acting.name}} remata el golpe'
+      description: 'Justo después de Golpear, antes de nada más: 1 de la moral del grupo por 1 de daño más al mismo enemigo. No gasta turno.'
+      params:
+        foe: { name: ¿A quién? }
     dig-deep:
       name: Sacar fuerzas
       told: '{{acting.name}} saca fuerzas de flaqueza'

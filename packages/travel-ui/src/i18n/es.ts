@@ -379,6 +379,7 @@ export const es: Messages<typeof en> = {
     fight: 'No durante un combate.',
     notTurn: 'Ahora no: no es un turno del grupo.',
     standoff: 'No con enemigos delante: primero, ellos.',
+    follows: 'Solo justo después de la acción a la que sigue, antes de que pase nada más.',
     noFree: 'No quedan acciones libres en esta ronda.',
   },
   events: {

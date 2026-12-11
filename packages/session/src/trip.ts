@@ -85,6 +85,7 @@ import {
   takingTurn,
   type EncounterRules,
   type EncounterUnavailable,
+  type FollowsUnavailable,
 } from './encounter'
 import { definitionId } from './refs'
 import { handOf, Wanted, type Given } from './hand'
@@ -1708,6 +1709,7 @@ export function stepTrip(
     if (!system.encounter) return { state: session, entries: [], discovered: {}, laid: [] }
     const s = copySession(session)
     s.lastStep = s.nextEntry
+    delete s.followed
     // A foe's turn read: on to the next one.
     if (action.what === 'next') {
       if (s.encounter?.stage !== 'shown')
@@ -1781,7 +1783,7 @@ export function useUnavailable(
   session: SessionState,
   who: string,
   key: string,
-): Unavailable | EncounterUnavailable | false | undefined {
+): Unavailable | EncounterUnavailable | FollowsUnavailable | false | undefined {
   const item = session.members?.find((m) => m.id === who)?.items?.find((i) => i.key === key)
   const use = item && itemUse(options.system, item)
   if (!use) return undefined
@@ -1915,14 +1917,46 @@ function playStep(
   })
   // In a fight, only what it allows (a member's turn, going on from what waits).
   const reads = (s: SessionState) => tripContext(s, options.facts ?? {}, {}, partyOf(system))
-  if (encounterCloses(system, session, action, () => reads(session)))
+  // An action that follows the one just taken (`follows`): as whoever took it, with its
+  // parameters, taking no turn.
+  const following = action.type === 'action' && followsNow(system.rules, session, action.id)
+  if (!following && encounterCloses(system, session, action, () => reads(session)))
     return { state: session, entries: [], discovered: {}, laid: [] }
-  const input = system.encounter && session.encounter ? copySession(session) : session
-  takingTurn(input, system.encounter, action)
+  const input =
+    (system.encounter && session.encounter) || session.followed ? copySession(session) : session
+  // Anything else going on forgets the action just taken; answering it and its rolls go on with it.
+  if (action.type !== 'action' && !GOES_ON.has(action.type)) delete input.followed
+  if (following && action.type === 'action') {
+    const { who, with: given } = session.followed!
+    if (who !== undefined) input.acting = who
+    action = withFollowed(system.rules, action, given)
+  } else takingTurn(input, system.encounter, action)
   let first: ReturnType<typeof played.step>
   let result: ReturnType<typeof driveEncounter>
   try {
     first = played.step(input, action)
+    // What the player took is what actions that follow it follow, until something else goes on.
+    if (action.type === 'action' && action.on === undefined) {
+      const who = actingOf(input)
+      first = {
+        ...first,
+        state: {
+          ...first.state,
+          followed: {
+            action: action.id,
+            ...(who !== undefined && { who }),
+            ...(action.with && { with: { ...action.with } }),
+          },
+        },
+      }
+    }
+    // Taken as whoever took the one it follows: who was acting acts again.
+    if (following && session.acting !== first.state.acting) {
+      const back = { ...first.state }
+      if (session.acting === undefined) delete back.acting
+      else back.acting = session.acting
+      first = { ...first, state: back }
+    }
     result = driveEncounter(
       system.encounter,
       first,
@@ -2183,7 +2217,7 @@ const copyOf = (session: SessionState): SessionState => JSON.parse(JSON.stringif
 export function tripAvailability(
   options: { system: TravelSystem; world?: TravelWorld; facts?: Record<string, unknown> },
   session: SessionState,
-): Record<string, Unavailable | EncounterUnavailable> {
+): Record<string, Unavailable | EncounterUnavailable | FollowsUnavailable> {
   const engine = createTravelEngine({
     world: relatedWorld(options.world ?? NO_WORLD, session.members),
     rules: options.system.rules,
@@ -2195,15 +2229,18 @@ export function tripAvailability(
   })
   const current = copyOf(session)
   refreshParty(current, partyOf(options.system))
-  const out: Record<string, Unavailable | EncounterUnavailable> = engine.availability(
-    current.travel,
-    tripContext(
-      current,
-      withBlocks(options.system, current, options.facts ?? {}),
-      {},
-      partyOf(options.system),
-    ),
-  )
+  const out: Record<string, Unavailable | EncounterUnavailable | FollowsUnavailable> =
+    engine.availability(
+      current.travel,
+      tripContext(
+        current,
+        withBlocks(options.system, current, options.facts ?? {}),
+        {},
+        partyOf(options.system),
+      ),
+    )
+  // What the rules alone say, for those that follow another (a fight doesn't close them).
+  const own = { ...out }
   // What a fight closes, or opens only in one.
   encounterAvailability(
     current,
@@ -2212,7 +2249,80 @@ export function tripAvailability(
     out,
     () => tripContext(current, options.facts ?? {}, {}, partyOf(options.system)),
   )
+  // Those that follow another (`follows`): only right after it, as whoever took it, in a
+  // fight or out of one.
+  const followers = Object.entries(options.system.rules.actions ?? {}).filter(
+    ([, a]) => a.follows !== undefined,
+  )
+  if (!followers.length) return out
+  const by = current.followed?.who
+  const as =
+    by !== undefined && by !== actingOf(current)
+      ? engine.availability(
+          current.travel,
+          tripContext(
+            { ...current, acting: by },
+            withBlocks(options.system, { ...current, acting: by }, options.facts ?? {}),
+            {},
+            partyOf(options.system),
+          ),
+        )
+      : undefined
+  for (const [id, a] of followers) {
+    if (!followsNow(options.system.rules, current, id)) {
+      out[id] = { follows: [a.follows!].flat() }
+      continue
+    }
+    const why = (as ?? own)[id]
+    if (why) out[id] = why
+    else delete out[id]
+  }
   return out
+}
+
+/** Steps that go on with the action just taken: answering what it asks, rolling its dice. */
+const GOES_ON = new Set(['resolveCheck', 'resume', 'choose', 'rolled', 'drawn', 'chosen'])
+
+/** Whether an action follows the one the player just took (its `follows`), nothing since. */
+function followsNow(rules: TravelSystem['rules'], s: SessionState, id: string): boolean {
+  const follows = rules.actions?.[id]?.follows
+  return (
+    !!s.followed &&
+    follows !== undefined &&
+    [follows].flat().includes(`actions.${s.followed.action}`)
+  )
+}
+
+/** An action that follows another, with that one's parameters it also has and wasn't given. */
+function withFollowed(
+  rules: TravelSystem['rules'],
+  action: Extract<TravelAction, { type: 'action' }>,
+  given: Record<string, unknown> | undefined,
+): Extract<TravelAction, { type: 'action' }> {
+  const params = Object.keys(rules.actions?.[action.id]?.params ?? {})
+  const carried = Object.entries(given ?? {}).filter(
+    ([key]) => params.includes(key) && action.with?.[key] === undefined,
+  )
+  return carried.length
+    ? { ...action, with: { ...Object.fromEntries(carried), ...action.with } }
+    : action
+}
+
+/**
+ * The actions open now that follow the one the player just took (`follows`), by id: offered
+ * beside what it did while play goes on, until the player does something else.
+ */
+export function followUps(
+  options: { system: TravelSystem; world?: TravelWorld; facts?: Record<string, unknown> },
+  session: SessionState,
+): string[] {
+  if (!session.followed) return []
+  const ids = Object.keys(options.system.rules.actions ?? {}).filter((id) =>
+    followsNow(options.system.rules, session, id),
+  )
+  if (!ids.length) return []
+  const open = tripAvailability(options, session)
+  return ids.filter((id) => !open[id])
 }
 
 /**
