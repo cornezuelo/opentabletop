@@ -2433,15 +2433,21 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
         const { guarding } = s.members![0].values
         asked.push({ round: s.encounter!.round, offered, chose, guarding: guarding! })
         done = stepTrip(options, s, { type: 'chosen', id: waiting.id, choice: chose })
-      } else if (s.travel.waiting) done = stepTrip(options, s, { type: 'resume' })
-      else {
+      } else if (s.travel.waiting) {
+        // Dual wielding, the gauntlets are the dominant weapon.
+        const { dual, offhand } = s.members![0].values
+        const choice = dual && !offhand ? 'voidclasp-gauntlets' : undefined
+        done = stepTrip(options, s, { type: 'resume', ...(choice && { choice }) })
+      } else {
         const foe = s.present!.find((p) => p.at === s.travel.location && p.side !== 'party')
         if (!foe) break
-        // The longsword (dual wielding with the gauntlets, it's asked which).
         done = stepTrip(options, s, {
           type: 'action',
           id: 'attack',
-          with: { foe: foe.character.id, weapon: 'longsword' },
+          with: {
+            foe: foe.character.id,
+            weapon: s.members![0].values.dual ? 'voidclasp-gauntlets' : 'longsword',
+          },
         })
         if (done.state.travel.waiting)
           done = stepTrip(options, done.state, { type: 'resume', choice: foe.character.id })
@@ -2499,14 +2505,86 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     const turned = reacting(
       { rotwalker: 3 },
       'void',
-      { 'characters.erthos.items.voidclasp-gauntlets': 1 },
+      {
+        'characters.erthos.items.voidclasp-gauntlets': 1,
+        // Feint, so there's still a choice once they're used (they can't Parry).
+        'characters.erthos.items.brawler-1': 1,
+      },
       (o) => (o.voidclasp !== undefined ? 'voidclasp' : 'dodge'),
+      { unarmed: 80 },
     )
     expect(turned.asked.filter((a) => a.chose === 'voidclasp')).toHaveLength(1)
     expect(turned.asked.length).toBeGreaterThan(1)
     expect(
       turned.entries.some((e) => JSON.stringify(e).includes('ker-nethalas/attack-turned')),
     ).toBe(true)
+  }, 60_000)
+
+  it("dual wielding, the dominant weapon chosen as the fight starts: only its Traits count, till it's over", () => {
+    const { registry, system } = kn()
+    const rules = partyOf(system)
+    const pc = newMember(rules, {
+      id: 'erthos',
+      name: 'Erthos',
+      values: { bladed: 60, blunt: 60, dodge: 60, parry: 60, health: 60, toughness: 60 },
+    })
+    const options = {
+      system,
+      world: {
+        km: () => 0.01,
+        place: () => ({ terrain: 'stone-floor', tags: ['room'] }),
+        neighbors: () => [],
+        distance: () => 0,
+        connections: () => [],
+      } as TravelWorld,
+      oracle: createOracleEngine({ registry, random: seeded('dominant') }),
+    }
+    const { session } = startTrip({ system, location: 'a', members: [pc], seed: 'dominant' })
+    const armed = applyResult(
+      { ...session, choosesForMe: true, foesAtOnce: true },
+      {
+        effects: {
+          'present.rotwalker': 1,
+          // A dagger (Quick, Parrying) and a flail (Speed 5, Powerful).
+          'characters.erthos.items.dagger': 1,
+          'characters.erthos.items.flail': 1,
+        },
+      },
+      {},
+      rules,
+    )
+    const me = (s: typeof armed) => s.members![0].values
+    expect(me(armed)).toMatchObject({ dual: 1, quick: 10, speed: 5, might: 1, parries: 1 })
+    // Asked before the Initiative.
+    let done = stepTrip(options, armed, { type: 'action', id: 'fight' })
+    expect(done.state.travel.waiting).toBeTruthy()
+    const key = (id: string) => armed.members![0].items!.find((i) => i.id === id)!.key
+    const start = done.state
+    const dagger = stepTrip(options, start, { type: 'resume', choice: key('dagger') })
+    expect(me(dagger.state)).toMatchObject({
+      offhand: 1,
+      quick: 10,
+      speed: 0,
+      might: 0,
+      parries: 1,
+    })
+    done = stepTrip(options, start, { type: 'resume', choice: key('flail') })
+    expect(me(done.state)).toMatchObject({ offhand: 1, quick: 0, speed: 5, might: 1, parries: 0 })
+    // Asked once: the fight goes on to its end, every blow with the flail, and both count again.
+    expect(done.state.travel.waiting).toBeFalsy()
+    for (let i = 0; i < 80 && done.state.encounter; i++) {
+      const s = done.state
+      const foe = s.present?.find((p) => p.side !== 'party')
+      if (!foe) break
+      if (s.travel.waiting) done = stepTrip(options, s, { type: 'resume' })
+      else {
+        const params = { foe: foe.character.id }
+        done = stepTrip(options, s, { type: 'action', id: 'attack', with: params })
+      }
+      expect(me(done.state).offhand).toBe(done.state.encounter ? 1 : 0)
+    }
+    expect(done.state.encounter).toBeUndefined()
+    expect(me(done.state)).toMatchObject({ dual: 1, quick: 10, speed: 5, parries: 1 })
   })
 
   it('Feint, Brace and Magic Shell: chosen as Reactions, their costs paid, Brace and the Shell counting two', () => {
