@@ -1308,8 +1308,10 @@ function undeclaredEffects(
   const check = (effects: unknown, where: { file: string; at: string }) => {
     if (typeof effects !== 'object' || effects === null) return
     for (const written of Object.keys(effects)) {
-      // A part named by brackets (`characters[target]`): whoever it is, checked as one of them.
-      const path = written.replace(/\[[^\]]*\]/g, '.named')
+      // A part named by brackets (`characters[target]`): whoever it is, checked as one of them;
+      // brackets inside brackets (`items[acting.places.belt.slots[1]]`) from the innermost out.
+      let path = written
+      while (/\[[^[\]]*\]/.test(path)) path = path.replace(/\[[^[\]]*\]/g, '.named')
       const statId = /^party\.stats\.(.+)$/.exec(path)?.[1]
       // A member's value or condition: its sheet's.
       const [, who, part, partId] = MEMBER_PATH.exec(path) ?? []

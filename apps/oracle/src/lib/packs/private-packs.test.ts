@@ -1634,6 +1634,62 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     expect(waitsForRoom(erthos(s))).toBe(true)
   })
 
+  it('a Belt (p. 212): 4 quickslots while worn; a Belt check breaks what is in the slot a D4 picks, nothing in an empty one, nothing with a Belt that keeps them safe', () => {
+    const { session, apply, options } = inRoom('belt')
+    const rules = partyOf(kerSystem())
+    const erthos = (s: SessionState) => s.members!.find((m) => m.id === 'erthos')!
+    const quick = (s: SessionState) =>
+      (
+        characterFacts(erthos(s), rules.sheets!['ker-nethalas/gravebound']).places as Record<
+          string,
+          { room?: number; slots: string[] }
+        >
+      ).quick
+    // No Belt, no quickslots.
+    expect(quick(session).room ?? 0).toBe(0)
+    let s = apply(session, { 'characters.erthos.items.belt': 1 })
+    s = apply(s, { 'characters.erthos.items.belt.place': 'belt' })
+    expect(quick(s).room).toBe(4)
+    // A Bandage and a Lockpick at hand: slots 1 and 2; 3 and 4 empty.
+    s = apply(s, {
+      'characters.erthos.items.bandage.place': 'quick',
+      'characters.erthos.items.lockpick': 1,
+    })
+    s = apply(s, { 'characters.erthos.items.lockpick.place': 'quick' })
+    // One Bandage of the two moved: its own key.
+    expect(quick(s).slots).toEqual(['bandage-2', 'lockpick'])
+    const roll = (state: SessionState, entry: string) => {
+      const context = tripContext(
+        { ...state, acting: 'erthos' },
+        tripFacts(options, state),
+        {},
+        rules,
+      )
+      for (let seed = 1; seed < 200; seed++) {
+        const out = createOracleEngine({ registry: read.registry, random: seeded(seed) }).resolve(
+          'ker-nethalas/belt-check',
+          context,
+        )
+        if (out.resolution.entry === entry) return out.resolution
+      }
+      throw new Error(`no ${entry}`)
+    }
+    const count = (state: SessionState, id: string) =>
+      erthos(state)
+        .items!.filter((i) => i.id === id)
+        .reduce((n, i) => n + i.count, 0)
+    const bandages = count(s, 'bandage')
+    s = applyResult({ ...s, acting: 'erthos' }, roll(s, 'slot-1').value, {}, rules)
+    expect(count(s, 'bandage')).toBe(bandages - 1)
+    const lockpicks = count(s, 'lockpick')
+    s = applyResult({ ...s, acting: 'erthos' }, roll(s, 'empty-4').value, {}, rules)
+    expect(count(s, 'lockpick')).toBe(lockpicks)
+    // A Belt whose magic keeps what it stores safe: nothing breaks.
+    s = apply(s, { 'characters.erthos.items.belt.safe-belt': 1 })
+    s = applyResult({ ...s, acting: 'erthos' }, roll(s, 'safe').value, {}, rules)
+    expect(count(s, 'lockpick')).toBe(lockpicks)
+  })
+
   describe('Madness (p. 91) and Exhaustion (p. 90)', () => {
     const madnessOf = (entries: { data?: Record<string, unknown> }[]) =>
       entries

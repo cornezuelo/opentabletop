@@ -136,12 +136,25 @@ ford-mishap:
     Lo que se lleva el río. Se tira desde las respuestas del _Vado_.
 
     **Enseña:** `set` sobre provisiones (`food`, `fodder`) y sobre `fatigue`, y efectos
-    sobre el personaje que actúa (`acting.…`): quien guía el cruce se tuerce un tobillo.
+    sobre el personaje que actúa (`acting.…`): quien guía el cruce se tuerce un tobillo, o
+    pierde lo que cuelga en un hueco de su cinturón (_Arrancado del cinturón_).
   entries:
     food: se pierde un fardo de comida
     tired: salís del agua agotados
     fodder: el forraje se empapa y se echa a perder
     rocks: quien guía el cruce se golpea contra las rocas
+    belt: 'la corriente tira del cinturón de quien guía el cruce: {{result}}'
+belt-torn:
+  name: Arrancado del cinturón
+  description: |-
+    Cuál de los dos huecos del cinturón de quien guía vacía el río, y qué había en él.
+
+    **Enseña:** un lugar leído hueco a hueco (`acting.places.belt.slots[1]`: la clave de lo que llena su primer hueco, algo que ocupa dos huecos en los dos), lo que hay en él perdido por su clave (`'acting.items[acting.places.belt.slots[1]]': -1`), y una entrada para un hueco vacío (`unless` existe).
+  entries:
+    first: lo primero que colgaba de él se ha perdido
+    second: lo último que colgaba de él se ha perdido
+    first-empty: pero no colgaba nada ahí
+    second-empty: pero no colgaba nada ahí
 hunger:
   name: Hambre
   description: |-

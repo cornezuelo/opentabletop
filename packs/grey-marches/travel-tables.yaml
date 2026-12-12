@@ -331,7 +331,8 @@ description: |-
   What the river takes. Rolled from the _Ford_'s answers.
 
   **Shows:** `set` on supplies (`food`, `fodder`) and on `fatigue`, and effects on the
-  character who acts (`acting.…`): whoever leads the crossing sprains an ankle.
+  character who acts (`acting.…`): whoever leads the crossing sprains an ankle, or loses what
+  hangs in a slot of their belt (_Torn from the belt_).
 entries:
   - { id: food, result: a pack of food is lost, effects: { party.items.ration: -1 } }
   # Whoever leads the crossing (the character acting, chosen in the trip): hurt, and an
@@ -341,6 +342,51 @@ entries:
     effects: { acting.values.health: -1, acting.conditions.sprained: true }
   - { id: tired, result: you drag yourselves out exhausted, effects: { party.stats.fatigue: 1 } }
   - { id: fodder, result: the fodder is soaked and spoiled, effects: { party.values.fodder: -1 } }
+  - {
+      id: belt,
+      result: 'the current tears at the belt of whoever leads the crossing: {{result}}',
+      table: table.belt-torn,
+    }
+---
+# What the current tears from the belt of whoever leads the crossing: a d2 for which of its two
+# slots, and whatever is in that one is lost (the place laid out slot by slot,
+# `acting.places.belt.slots[1]`); an empty slot, nothing.
+kind: table
+id: belt-torn
+tags: [travel, rules]
+name: Torn from the belt
+description: |-
+  Which of the two slots of the leader's belt the river empties, and what was in it.
+
+  **Shows:** a place read slot by slot (`acting.places.belt.slots[1]`: the key of what fills its first slot, a thing that takes two slots in both), what's in it lost by its key (`'acting.items[acting.places.belt.slots[1]]': -1`), and an entry for an empty slot (`unless` it exists).
+roll: 1d2
+entries:
+  - {
+      id: first,
+      range: 1,
+      when: { 'acting.places.belt.slots[1]': { exists: true } },
+      result: what hung first on it is gone,
+      effects: { 'acting.items[acting.places.belt.slots[1]]': -1 },
+    }
+  - {
+      id: second,
+      range: 2,
+      when: { 'acting.places.belt.slots[2]': { exists: true } },
+      result: what hung last on it is gone,
+      effects: { 'acting.items[acting.places.belt.slots[2]]': -1 },
+    }
+  - {
+      id: first-empty,
+      range: 1,
+      unless: { 'acting.places.belt.slots[1]': { exists: true } },
+      result: but nothing hung there,
+    }
+  - {
+      id: second-empty,
+      range: 2,
+      unless: { 'acting.places.belt.slots[2]': { exists: true } },
+      result: but nothing hung there,
+    }
 ---
 # Hunger, when camping with no food left (the check reads party.items.ration.count). The
 # party's morale decides what follows: conditions on party values, a cascade into another

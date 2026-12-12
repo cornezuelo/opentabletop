@@ -917,6 +917,15 @@ describe('a place measured its own way, and light things bundled', () => {
     expect(s.items!.filter((i) => i.id === 'coin').reduce((n, i) => n + i.count, 0)).toBe(100)
   })
 
+  it('lays a place out slot by slot: each key as many times as the room it takes', () => {
+    let s = createCharacter(kit!, 'test/kit', { id: 'mira' })
+    s = give(s, { 'items.tower': 1, 'items.ration': 12 })
+    s = give(s, { 'items.tower.place': 'bags' })
+    const slots = (characterFacts(s, kit!).places as Record<string, { slots: string[] }>).bags.slots
+    // In the order they're kept: the shield's two, then the rations' two bundles.
+    expect(slots).toEqual(['tower', 'tower', 'ration', 'ration'])
+  })
+
   it('is refused naming a field that does not exist', () => {
     const { errors } = parseSheet({
       kind: 'sheet',

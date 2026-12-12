@@ -7,7 +7,7 @@ import type { TravelWorld } from '@open-tabletop/travel-engine'
 import { describe, expect, it } from 'vitest'
 import { corePack, greyMarchesPack } from './core.testing'
 import { encounterView, fightStarters } from './encounter'
-import { applyResult, rolledNodes, type JournalEntry } from './index'
+import { applyResult, rolledNodes, tripContext, type JournalEntry } from './index'
 import { newMember } from './party'
 import { faceIcon, fightersHere, templateLook } from './present'
 import { templateCopy } from './index'
@@ -2324,6 +2324,43 @@ describe('the bundled packs fight in turns', () => {
         .items!.filter((i) => i.id === 'ration')
         .reduce((n, i) => n + i.count, 0),
     ).toBe(20)
+  })
+
+  it("the Marches' ford tears from the leader's belt what hangs in the slot a d2 picks; an empty one loses nothing", () => {
+    const rules = partyOf(marches)
+    const { session } = startTrip({
+      system: marches,
+      location: 'a',
+      members: people(marches),
+      seed: 'f',
+    })
+    // Kael leads: a rope in his belt's first slot, nothing in the second.
+    let s: SessionState = {
+      ...applyResult(
+        session,
+        {
+          effects: { 'characters.kael.items.rope': 1, 'characters.kael.items.rope.place': 'belt' },
+        },
+        {},
+        rules,
+      ),
+      acting: 'kael',
+    }
+    const kael = () => s.members!.find((m) => m.id === 'kael')!
+    const ropes = () =>
+      kael()
+        .items!.filter((i) => i.id === 'rope')
+        .reduce((n, i) => n + i.count, 0)
+    expect(kael().items!.find((i) => i.id === 'rope')!.place).toBe('belt')
+    const context = tripContext(s, {}, {}, rules)
+    const acting = context.acting as { places: Record<string, { slots: string[] }> }
+    expect(acting.places.belt.slots).toEqual(['rope'])
+    const empty = rollUntil('grey-marches/belt-torn', 'second-empty', context)
+    s = applyResult(s, empty.value, marches.bindings?.stats, rules)
+    expect(ropes()).toBe(1)
+    const torn = rollUntil('grey-marches/belt-torn', 'first', context)
+    s = applyResult(s, torn.value, marches.bindings?.stats, rules)
+    expect(ropes()).toBe(0)
   })
 
   it("Core's place of abilities: Tough goes there and nowhere else, weighs nothing, and raises the most health", () => {

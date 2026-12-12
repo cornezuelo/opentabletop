@@ -782,6 +782,11 @@ export function itemsFacts(
         items: [...new Set(all.filter((i) => i.place === p.id).map((i) => i.id))],
         // Each one right in it by its key, to name one of them (`each: params.piece`).
         keys: all.filter((i) => i.place === p.id).map((i) => i.key),
+        // Laid out slot by slot, in order: each key as many times as the room it takes
+        // (`slots[1d4]`, what's in the slot a die picks; past the last, nothing).
+        slots: all
+          .filter((i) => i.place === p.id)
+          .flatMap((i) => Array.from({ length: sizeOf(items, i) }, () => i.key)),
       },
     ]),
   )
