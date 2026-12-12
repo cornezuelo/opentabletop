@@ -20,9 +20,11 @@ import {
 import {
   applyCharacter,
   buildProblems,
+  characterFacts,
   mainValue,
   shownAgainst,
   valuesNow,
+  waitsForRoom,
 } from '@open-tabletop/character-engine'
 import {
   createTravelEngine,
@@ -1296,6 +1298,29 @@ function kerSystem(): TravelSystem {
 }
 
 describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
+  /** The expedition's sheet, with its supplies counted as they were (items carried by any of you). */
+  const stock = (s: SessionState): Record<string, number | undefined> => {
+    const all = [...(s.party?.items ?? []), ...(s.members ?? []).flatMap((m) => m.items ?? [])]
+    const count = (...ids: string[]) =>
+      all.filter((i) => ids.includes(i.id)).reduce((n, i) => n + i.count, 0)
+    return {
+      ...s.party!.values,
+      rations: count('ration'),
+      cooking: count('cooking'),
+      bandages: count('bandage'),
+      coins: count('coin'),
+      lockpicks: count('lockpick'),
+      toolkit: count('toolkit'),
+      crowbar: count('crowbar'),
+      crystals: count('crystal'),
+      crafting: count('crafting'),
+      ritual: count('ritual'),
+      torches: count('torch', 'lamp-oil'),
+    }
+  }
+  /** What a Gravebound carries but its supplies. */
+  const gear = <T extends { from?: string }>(items: T[]) =>
+    items.filter((i) => i.from !== 'ker-nethalas/supplies')
   const { diagnostics } = read
 
   it('loads without problems', () => {
@@ -1405,8 +1430,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     // expedition's (its sheet keeps what's shared).
     const pc = state.members!.find((m) => m.id === 'erthos')!.values
     expect(state.present?.length === 0 || pc.toughness! < 30).toBe(true)
-    expect(state.party!.values.toughness).toBeUndefined()
-    expect(state.party!.values).toMatchObject({ light: expect.any(Number), rations: 3 })
+    expect(stock(state).toughness).toBeUndefined()
+    expect(stock(state)).toMatchObject({ light: expect.any(Number), rations: 3 })
   })
 
   it("the Gravebound's pools are each one's: a creature aims at one of you, and its blows land on that one", () => {
@@ -1547,7 +1572,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     s = step.state
     const erthos = () => s.members!.find((m) => m.id === 'erthos')!
     expect(erthos().values).toMatchObject({ points: 0, masteries: 2 })
-    expect(erthos().items!.map((i) => [i.id, i.place])).toEqual([
+    expect(gear(erthos().items!).map((i) => [i.id, i.place])).toEqual([
       ['abyssal-reaver-1', 'masteries'],
       ['arcanist-1', 'masteries'],
     ])
@@ -1561,6 +1586,52 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     // Two Masteries followed: only their next tiers.
     step = learn(s, 'arcanist-2')
     expect(step.offered).toEqual(['abyssal-reaver-2', 'arcanist-2'])
+  })
+
+  it('carrying (p. 205): 10 slots in the bags, a Backpack +20 and Pouches +5 worn; Light things ten to a slot, coins a hundred, Heavy ones two; what has no room waits', () => {
+    const { session, apply } = inRoom('bags')
+    const erthos = (s: SessionState) => s.members!.find((m) => m.id === 'erthos')!
+    const bags = (s: SessionState) =>
+      (
+        characterFacts(erthos(s), partyOf(kerSystem()).sheets!['ker-nethalas/gravebound'])
+          .places as Record<string, { used: number; room: number }>
+      ).bags
+    // Setting out: 3 Rations and 2 Bandages, a slot each bundle.
+    expect(bags(session)).toEqual(expect.objectContaining({ used: 2, room: 10 }))
+    // 7 more Rations share their slot; 250 coins take three; a Great Axe two.
+    let s = apply(session, {
+      'characters.erthos.items.ration': 7,
+      'characters.erthos.items.coin': 250,
+      'characters.erthos.items.great-axe': 1,
+      'characters.erthos.items.great-axe.place': 'bags',
+    })
+    expect(bags(s).used).toBe(7)
+    // A Backpack and two Pouches worn: 40 slots.
+    s = apply(s, {
+      'characters.erthos.items.backpack': 1,
+      'characters.erthos.items.pouch': 2,
+    })
+    s = apply(s, {
+      'characters.erthos.items.backpack.place': 'back',
+      'characters.erthos.items.pouch.place': 'pouches',
+    })
+    s = apply(s, { 'characters.erthos.items.pouch.place': 'pouches' })
+    expect(bags(s)).toEqual(expect.objectContaining({ room: 40 }))
+    // Off again: back to 10, and what's in the bags stays; more found has no room and waits.
+    s = apply(s, {
+      'characters.erthos.items.backpack.place': 'bags',
+      'characters.erthos.items.pouch.place': 'bags',
+    })
+    s = apply(s, { 'characters.erthos.items.pouch.place': 'bags' })
+    // Two Bedrolls, Heavy: 7 + 2 fit, the second waits.
+    s = apply(s, { 'characters.erthos.items.bedroll': 2 })
+    expect(bags(s).room).toBe(10)
+    expect(
+      erthos(s)
+        .items!.filter((i) => i.loose)
+        .map((i) => i.id),
+    ).toEqual(['bedroll'])
+    expect(waitsForRoom(erthos(s))).toBe(true)
   })
 
   describe('Madness (p. 91) and Exhaustion (p. 90)', () => {
@@ -1799,7 +1870,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       const { session } = startTrip({ system, location: 'a', members, seed })
       const start = applyResult(
         session,
-        { effects: { 'party.values.rations': `=${rations}` } },
+        { effects: { 'party.items.ration': `=${rations}` } },
         {},
         rules,
       )
@@ -1829,14 +1900,14 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     // Rested safely, a Ration each: all the Toughness, 1 Health, -10 Exhaustion; the Health
     // halved to nothing, as they camp with 12 Exhaustion (p. 90: half of each healing from 11).
     let { state } = camp(quiet, 3)
-    expect(state.party!.values).toMatchObject({ rations: 1, 'camp-mod': 0 })
+    expect(stock(state)).toMatchObject({ rations: 1, 'camp-mod': 0 })
     for (const m of state.members!) {
       expect(m.values).toMatchObject({ health: 5, exhaustion: 2, toughness: 30 })
       expect(m.values.sanity).toBeGreaterThanOrEqual(13)
     }
     // One Ration for two: half of it (rounded down), no Health.
     state = camp(quiet, 1).state
-    expect(state.party!.values.rations).toBe(0)
+    expect(stock(state).rations).toBe(0)
     for (const m of state.members!)
       expect(m.values).toMatchObject({ health: 5, exhaustion: 7, toughness: 20 })
     // Something found the Camp: half of it (and the D4 Toughness after the fight, a respite).
@@ -1871,29 +1942,29 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     const offered = (s: typeof session, id: string) =>
       tripAvailability(options, { ...s, acting: 'erthos' })[id] === undefined
     let s = apply(session, {
-      'party.values.crafting': 20,
-      'party.values.cooking': 4,
-      'party.values.bandages': '=2',
-      'party.values.rations': '=0',
+      'party.items.crafting': 20,
+      'party.items.cooking': 4,
+      'party.items.bandage': '=2',
+      'party.items.ration': '=0',
       'party.items.longsword': 1,
       'party.items.mail': 1,
     })
     const pc = () => s.members![0]!
     // Barricade: 1 Exhaustion and +5 for each Crafting Supplies.
     s = act(s, 'barricade', '2')
-    expect(s.party!.values).toMatchObject({ crafting: 18, 'camp-mod': 10 })
+    expect(stock(s)).toMatchObject({ crafting: 18, 'camp-mod': 10 })
     expect(pc().values.exhaustion).toBe(2)
     // Cooking twice: Rations made each time, its Exhaustion and -1 once.
     s = act(s, 'cook', '3')
     s = act(s, 'cook', '1')
-    expect(s.party!.values).toMatchObject({ cooking: 0, rations: 4, 'camp-mod': 9 })
+    expect(stock(s)).toMatchObject({ cooking: 0, rations: 4, 'camp-mod': 9 })
     expect(pc().values.exhaustion).toBe(3)
     // Crafting: Bandages (-1), Torches twice (-2 once), Lamp Oil, one for two Supplies (-2).
-    s = act(s, 'craft', 'bandages', '2')
-    s = act(s, 'craft', 'torches', '1')
-    s = act(s, 'craft', 'torches', '1')
-    s = act(s, 'craft', 'oil', '3')
-    expect(s.party!.values).toMatchObject({ crafting: 8, bandages: 4, torches: 5, 'camp-mod': 4 })
+    s = act(s, 'craft', 'bandage', '2')
+    s = act(s, 'craft', 'torch', '1')
+    s = act(s, 'craft', 'torch', '1')
+    s = act(s, 'craft', 'lamp-oil', '3')
+    expect(stock(s)).toMatchObject({ crafting: 8, bandages: 4, torches: 5, 'camp-mod': 4 })
     expect(pc().values.exhaustion).toBe(6)
     // Heal a condition: a Bandage and 1 Exhaustion, no check; only those you have are offered.
     s = apply(s, {
@@ -1906,7 +1977,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     s = act(s, 'heal-condition', 'poisoned')
     expect(pc().conditions.poisoned).toBeFalsy()
     expect(offered(s, 'heal-condition')).toBe(false)
-    expect(s.party!.values.bandages).toBe(2)
+    expect(stock(s).bandages).toBe(2)
     expect(pc().values.exhaustion).toBe(8)
     // Repair: the sword broken, the mail worn down two stages and eaten by Acid on the chest;
     // 2 Supplies each, 2 Exhaustion and -2 once.
@@ -1925,7 +1996,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     expect(item('longsword').broken).toBe(0)
     expect(item('mail')).toMatchObject({ integrity: 8, wear: 0 })
     expect(pc().values['acid-chest']).toBe(0)
-    expect(s.party!.values).toMatchObject({ crafting: 4, 'camp-mod': 2 })
+    expect(stock(s)).toMatchObject({ crafting: 4, 'camp-mod': 2 })
     expect(pc().values.exhaustion).toBe(10)
     expect(offered(s, 'repair')).toBe(false)
     // Busy: no Sleep. Set Camp clears it all.
@@ -1945,16 +2016,16 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       'crafted-torches': 0,
       repaired: 0,
     })
-    expect(s.party!.values['camp-mod']).toBe(0)
+    expect(stock(s)['camp-mod']).toBe(0)
     // Sleep: +2, nothing else but Barricade; 5 Exhaustion less and 1 Health as the Camp is set.
     s = apply(s, {
       'characters.erthos.values.exhaustion': '=12',
       'characters.erthos.values.health': '=5',
-      'party.values.cooking': 1,
-      'party.values.rations': 5,
+      'party.items.cooking': 1,
+      'party.items.ration': 5,
     })
     s = act(s, 'sleep')
-    expect(s.party!.values['camp-mod']).toBe(2)
+    expect(stock(s)['camp-mod']).toBe(2)
     expect(offered(s, 'cook')).toBe(false)
     expect(offered(s, 'craft')).toBe(false)
     expect(offered(s, 'barricade')).toBe(true)
@@ -1998,7 +2069,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       maneuver: 15,
     })
     // In one fight a piece drops a stage at most: none is discarded yet.
-    expect(pc.items!.map((i) => [i.id, i.place])).toEqual([
+    expect(gear(pc.items!).map((i) => [i.id, i.place])).toEqual([
       ['longsword', 'hands'],
       ['mail', 'torso'],
       ['light-vambraces', 'arms'],
@@ -2155,7 +2226,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       const { entries, state } = fight({ [id]: 1 }, id)
       expect(entries.filter((e) => e.code === 'CHECK_FAILED').map((e) => e.text)).toEqual([])
       // Over within the turns played, or still going with the PC standing.
-      expect(state.encounter === undefined || state.party!.values.health! > 0).toBe(true)
+      expect(state.encounter === undefined || stock(state).health! > 0).toBe(true)
       for (const e of entries)
         if (e.code === 'ORACLE_RESULT' && e.data?.table === `ker-nethalas/${id}`) acted.add(id)
     }
@@ -2588,7 +2659,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     s = give(s, row('torso-piece', 'mail'))
     s = give(s, row('random-shield', 'normal'))
     s = give(s, row('weapon', 'dagger'))
-    const items = s.members![0].items!.map((i) => [i.id, i.place, i.fields.integrity])
+    const items = gear(s.members![0].items!).map((i) => [i.id, i.place, i.fields.integrity])
     expect(items).toEqual([
       ['mail', 'torso', 8],
       ['great-sword', 'hands', undefined],
@@ -2728,7 +2799,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     expect(rolled(won)).toEqual(['generator.surprise'])
     expect(won.state.encounter!.order[won.state.encounter!.turn]).toBe('e')
     expect(won.state.members![0].values.bonus).toBe(20)
-    expect(won.state.party!.values.ambush).toBe(1)
+    expect(stock(won.state).ambush).toBe(1)
     // Stealth 0: noticed, and the Initiative rolled with Perception 50 - 20.
     const lost = ambush(0, 'l')
     expect(rolled(lost).slice(0, 2)).toEqual(['generator.surprise', 'generator.initiative'])
@@ -2746,7 +2817,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       won.state,
       { type: 'action', id: 'flee' },
     )
-    if (!fled.state.encounter) expect(fled.state.party!.values.ambush).toBe(0)
+    if (!fled.state.encounter) expect(stock(fled.state).ambush).toBe(0)
   })
 
   it("the Initiative's Critical Failure: Taken by Surprise, the PC's first turn lost", () => {
@@ -4271,14 +4342,14 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
           'aetheric-blessing',
           'ritualist-2',
           /Wounds healed/,
-          { 'party.values.ritual': 6 },
+          { 'party.items.ritual': 6 },
           { toughness: 10 },
         ],
         [
           'cleanse-mind',
           'ritualist-3',
           /1 Sanity recovered/,
-          { 'party.values.ritual': 3 },
+          { 'party.items.ritual': 3 },
           // Over what a Frightening creature takes: at 0, a Madness episode gives it all back.
           { sanity: 6 },
         ],
@@ -4286,10 +4357,10 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
           'astral-punishment',
           'ritualist-1',
           /Astral Punishment: (Resisted|\d+ Arcane)/,
-          { 'party.values.ritual': 4 },
+          { 'party.items.ritual': 4 },
         ],
         ['shadow-madness', 'umbra-phantom-2', /Shadow Madness: \d+ Psychic/, {}, { sanity: 5 }],
-        ['sigil-of-power', 'ritualist-4', /./, { 'party.values.ritual': 5 }],
+        ['sigil-of-power', 'ritualist-4', /./, { 'party.items.ritual': 5 }],
         ['dominate', 'mindbinder-5', /Resisted|Its will is yours/],
         ['shadow-clone', 'umbra-phantom-5', /./],
         ['calm', 'mindbinder-3', /./],
@@ -4425,7 +4496,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       'characters.erthos.items.arcanist-3': 1,
       'characters.erthos.items.umbra-phantom-1': 1,
       'party.values.light': '=0',
-      'party.values.torches': '=1',
+      'party.items.torch': '=1',
     })
     const dark = () => 'in-darkness' in s.members![0]!.conditions
     s = act(s, 'breather').state
@@ -4433,15 +4504,15 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     const lit = s
     s = act(s, 'create-light').state
     expect(dark()).toBe(false)
-    expect(s.party!.values.lit).toBe(1)
+    expect(stock(s).lit).toBe(1)
     s = act(s, 'let-weapon-go').state
     expect(dark()).toBe(true)
-    expect(s.party!.values.lit).toBe(0)
+    expect(stock(s).lit).toBe(0)
     s = act(lit, 'darksight').state
     expect(dark()).toBe(false)
     s = act(lit, 'light-torch').state
     expect(dark()).toBe(false)
-    expect(s.party!.values).toMatchObject({ light: 20, torches: 0 })
+    expect(stock(s)).toMatchObject({ light: 20, torches: 0 })
   })
 
   it('what frightens you: only your attacks on it are worse; Mind Blur, Hard to Hit and the Weak Spot', () => {
@@ -4669,23 +4740,23 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       'party.items.ritualist-3': 1,
       'party.items.ritualist-4': 1,
       'party.items.longsword': 1,
-      'party.values.crafting': 12,
+      'party.items.crafting': 12,
     })
     s = act(s, 'prepare-components', '10').state
-    expect(s.party!.values).toMatchObject({ crafting: 2, ritual: 10, 'camp-mod': -4 })
+    expect(stock(s)).toMatchObject({ crafting: 2, ritual: 10, 'camp-mod': -4 })
     s = act(s, 'prepare-components', '2').state
-    expect(s.party!.values).toMatchObject({ crafting: 0, ritual: 12, 'camp-mod': -4 })
+    expect(stock(s)).toMatchObject({ crafting: 0, ritual: 12, 'camp-mod': -4 })
     s = act(s, 'cleanse-mind', '6').state
-    expect(s.party!.values.ritual).toBe(6)
+    expect(stock(s).ritual).toBe(6)
     expect(s.members![0]!.values.sanity).toBe(4)
     s = act(s, 'sigil-of-power').state
-    expect(s.party!.values.ritual).toBe(1)
+    expect(stock(s).ritual).toBe(1)
     expect(s.members![0]!.items!.find((i) => i.id === 'longsword')!.fields.sigil).toBe(1)
     s = act(s, 'camp').state
     // (Something may find the camp, and the trip stops to say so.)
     for (let i = 0; i < 6 && s.travel.pendingChecks.length; i++)
       s = stepTrip(options, s, { type: 'resolveCheck', id: s.travel.pendingChecks[0]!.id }).state
-    expect(s.party!.values['camp-mod']).toBe(0)
+    expect(stock(s)['camp-mod']).toBe(0)
     // The sigil's die is in the pool of every blow from then on.
     const struck = casting({ amalgam: 1 }, 'sigil', 'attack', {
       'characters.erthos.items.longsword.sigil': 1,
@@ -4699,12 +4770,12 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       { amalgam: 2 },
       'torrent',
       'arcane-torrent',
-      { 'characters.erthos.items.ritualist-5': 1, 'party.values.ritual': 5 },
+      { 'characters.erthos.items.ritualist-5': 1, 'party.items.ritual': 5 },
       { aether: 5 },
       true,
     )
     expect(torrent.entries.filter((e) => /Arcane Torrent:/.test(String(e.text))).length).toBe(2)
-    expect(torrent.state.party!.values.ritual).toBe(1)
+    expect(stock(torrent.state).ritual).toBe(1)
   })
 
   it('Dominate: a creature that fails its check fights beside you, and goes for its old friends', () => {
@@ -4855,7 +4926,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       'party.conditions.icon-razorwind': true,
       'party.conditions.icon-strength': true,
     })
-    expect(s.party!.values.icons ?? 0).toBe(0)
+    expect(stock(s).icons ?? 0).toBe(0)
     turn('firebomb-icon', 'icon-strength')
     expect(s.party!.conditions['icon-strength']).toBeUndefined()
     // Every area Action of a creature takes them all off.
@@ -4958,17 +5029,17 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       })
       let state = apply(session, {
         'present.container': 1,
-        'party.values.lockpicks': 2,
-        'party.values.toolkit': 1,
+        'party.items.lockpick': 2,
+        'party.items.toolkit': 1,
       })
       const box = things(state)[0].id
       state = act(state, 'investigate', box).state
       const looked = things(state)[0]
       if (looked?.conditions.trapped) state = act(state, 'disarm', box).state
       for (let i = 0; i < 6 && things(state)[0]?.values.lock; i++) {
-        const before = state.party!.values.lockpicks!
+        const before = stock(state).lockpicks!
         state = act(state, before ? 'pick-lock' : 'force-lock', box).state
-        if (state.party!.values.lockpicks! < before) broke++
+        if (stock(state).lockpicks! < before) broke++
       }
       if (things(state).length) state = act(state, 'open', box).state
       const json = state.journal.map((e) => JSON.stringify(e))
@@ -5074,7 +5145,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
         values: { perception: 50, thievery: 60, dodge: 40, health: 30, toughness: 30 },
       })
       const { session } = startTrip({ system, location: 'a', members: [pc], seed })
-      let s = applyResult(session, { effects: { 'party.values.lockpicks': 3 } }, {}, rules)
+      let s = applyResult(session, { effects: { 'party.items.lockpick': 3 } }, {}, rules)
       const act = (id: string, door: string) => {
         let done = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id })
         if (done.state.travel.waiting?.ask === 'door')
@@ -5198,7 +5269,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     for (let n = 0; n < 40; n++) {
       const { session, apply, options, rules } = inRoom(`attune${n}`)
       let s = apply(session, {
-        'party.values.crystals': 1,
+        'party.items.crystal': 1,
         'party.items.magic-ring': 1,
         'party.items.magic-ring.newest.magic': '=1',
       })
@@ -5245,7 +5316,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       }
       // Not offered again: it's attuned.
       expect(
-        tripAvailability(options, { ...apply(s, { 'party.values.crystals': 1 }), acting: 'erthos' })
+        tripAvailability(options, { ...apply(s, { 'party.items.crystal': 1 }), acting: 'erthos' })
           .attune,
       ).toBeDefined()
     }
