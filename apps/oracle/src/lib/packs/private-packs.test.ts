@@ -17,7 +17,13 @@ import {
   type SessionState,
   type TravelSystem,
 } from '@open-tabletop/session'
-import { applyCharacter, buildProblems, valuesNow } from '@open-tabletop/character-engine'
+import {
+  applyCharacter,
+  buildProblems,
+  mainValue,
+  shownAgainst,
+  valuesNow,
+} from '@open-tabletop/character-engine'
 import {
   createTravelEngine,
   initialTravelState,
@@ -2020,6 +2026,39 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       )
     expect(summoned).toBe(true)
   }, 60_000)
+
+  it("a creature's Health is drawn against what it came with, beside its name, as a PC's is", () => {
+    const { system, registry } = kn()
+    const rules = partyOf(system)
+    const pc = newMember(rules, { id: 'erthos', name: 'Erthos' })
+    const { session } = startTrip({ system, location: 'a', members: [pc], seed: 'bar' })
+    const s = stepTrip(
+      {
+        system,
+        world: {
+          km: () => 0.01,
+          place: () => ({ terrain: 'stone-floor', tags: ['room'] }),
+          neighbors: () => [],
+          distance: () => 0,
+          connections: () => [],
+        } as TravelWorld,
+        oracle: createOracleEngine({ registry, random: seeded('bar') }),
+      },
+      applyResult(
+        { ...session, foesAtOnce: true, choosesForMe: true },
+        { effects: { 'present.bladewing': 1 } },
+        {},
+        rules,
+      ),
+      { type: 'action', id: 'fight' },
+    ).state
+    const bladewing = s.present!.find((p) => p.character.id === 'bladewing')!.character
+    const sheet = rules.sheets![bladewing.sheet!]!
+    expect(mainValue(sheet)).toBe('health')
+    // Its template's 5, the most it's shown against, whatever the fight took off it.
+    expect(bladewing.values['max-health']).toBe(5)
+    expect(shownAgainst(sheet, bladewing, 'health')).toBe(5)
+  })
 
   it("the Overseer's influence: every creature of the Domain holds it, not the Overseer nor your Minions, until it falls", () => {
     const { system } = kn()
