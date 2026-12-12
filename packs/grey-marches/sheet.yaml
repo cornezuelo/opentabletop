@@ -22,7 +22,9 @@ description: |-
   way of travelling or travel itself, a condition given for some rounds of a fight (_Rattled_,
   `lasts: rounds`), conditions that hold by themselves (`when:`: _Terrified_
   while dread is full, _Seasick_ while the party travels by boat, reading the world, _Burdened_
-  while the load is over the capacity), kinds of relation (a bond with a number, a home), and
+  while the load is over the capacity, _Among the restless dead_ while the map's dead stir, taking
+  as much Stealth as they stir, `adds: { stealth: '{{0 - map.values.unrest}}' }`, read again as
+  it changes), kinds of relation (a bond with a number, a home), and
   items (`items:`): fields every item has (slots, uses that run out as pips, armour), places
   for a body (hands, body, belt, back) that items fit by tags, the slots filling them, values
   made of the items (the load, `{ sum: items.slots }`, shown against the capacity,
@@ -331,6 +333,14 @@ conditions:
     description: On a boat with a nerve of d6 or less. Can't forage while it lasts; it passes on landing.
     when: { trip.mode: boat, self.values.nerve: { lte: 6 } }
     blocks: [actions.forage]
+  # Holds by itself while the dead of this map stir (`map.values.unrest`, the map's own
+  # sheet below), and adds as much as they stir (an `adds` written with what it reads), read
+  # again as it changes: every sound carries, Stealth one less for each point of unrest.
+  hushed:
+    name: Among the restless dead
+    description: The dead of this place are stirred; every sound carries. Stealth one less for each point of unrest, while here.
+    when: { map.values.unrest: { gte: 1 } }
+    adds: { stealth: '{{0 - map.values.unrest}}' }
   # Holds by itself while the load is over the capacity: the companion's own items say so.
   # And clanks as they go: their Stealth reads one less while it holds (`adds:`), its value
   # itself unchanged, back once something is dropped.

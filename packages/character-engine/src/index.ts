@@ -242,8 +242,11 @@ const condition = z
      * What it adds to the character's values while it has it (`adds: { dodge: -10 }`): read
      * so by tables, conditions and the card, within each value's bounds; the value itself
      * (what effects change) stays as it was, and is itself again once the condition goes.
+     * An amount may be written with what it reads (`'{{10 * map.values.howls}}'`, no dice):
+     * read again each time conditions are settled, the amount kept on the character's
+     * condition (`adds`), as last read where the world it reads isn't known.
      */
-    adds: z.record(z.string(), z.number()).optional(),
+    adds: z.record(z.string(), z.union([z.number(), z.string().min(1)])).optional(),
     /**
      * How it's told when a character gains it and loses it, in the pack's words, `{{name}}`
      * the character's (`gains: '{{name}} falls'`). Absent: the generic _Name: Down_.
@@ -566,9 +569,12 @@ export function parseSheet(raw: unknown): { sheet?: Sheet; errors: string[] } {
     for (const key of ['until', 'givers'] as const)
       if (c.when !== undefined && c[key] !== undefined)
         errors.push(`conditions.${id}.${key}: one that holds by itself (when) isn't given`)
-    for (const value of Object.keys(c.adds ?? {}))
+    for (const [value, amount] of Object.entries(c.adds ?? {})) {
       if (!(value in sheet.values))
         errors.push(`conditions.${id}.adds.${value}: no value "${value}" in this sheet`)
+      if (typeof amount === 'string')
+        errors.push(...addsErrors(amount, `conditions.${id}.adds.${value}`))
+    }
   }
   for (const [id, p] of Object.entries(sheet.items?.places ?? {}))
     if (p.takes !== undefined)
@@ -594,6 +600,36 @@ function ownErrors(sheet: Sheet, written: string, at: string, expected: string):
     else if (!(own in sheet.values)) errors.push(`${at}: no value "${own}" on this sheet`)
   }
   return errors
+}
+
+/**
+ * What's wrong with a condition's written amount (`adds`): a whole `{{…}}`, no dice (it's
+ * read again each time conditions are settled).
+ */
+function addsErrors(written: string, at: string): string[] {
+  const expression = variableOf(written)
+  if (expression === undefined) return [`${at}: a number or a whole '{{…}}'`]
+  if (rollsIn(expression)) return [`${at}: no dice (it would change each time it's read)`]
+  return []
+}
+
+/** Whether a written amount reads the world (anything but `self.*`). */
+const amountReadsWorld = (written: string): boolean =>
+  namesIn(variableOf(written) ?? '').some((n) => !/^self(\.|$)/.test(n))
+
+/**
+ * What a condition the character has adds to a value now: what its written amount last
+ * read (kept on the character), else the sheet's number.
+ */
+function conditionAmount(
+  sheet: Sheet | undefined,
+  state: CharacterState,
+  c: string,
+  id: string,
+): number {
+  const written = sheet?.conditions[c]?.adds?.[id]
+  if (typeof written === 'number') return written
+  return written === undefined ? 0 : (state.conditions[c]?.adds?.[id] ?? 0)
 }
 
 /** The values a value is made of (`from`), by id. */
@@ -1004,7 +1040,16 @@ export interface CharacterState {
    * The conditions the character has, each with when it began (game time), if known, and
    * how many rounds or turns are left of one given for a while (`lasts`).
    */
-  conditions: Record<string, { since?: number; left?: number; by?: string[] }>
+  conditions: Record<
+    string,
+    {
+      since?: number
+      left?: number
+      by?: string[]
+      /** What its written `adds` read the last time conditions were settled, by value. */
+      adds?: Record<string, number>
+    }
+  >
   tags: string[]
   relations: Relation[]
   /** What it has (absent: nothing), in the order shown. */
@@ -1233,6 +1278,8 @@ export type CharacterEvent =
   | { type: 'VALUE_CHANGED'; character: string; value: string; from: number; to: number }
   | { type: 'LIMIT_REACHED'; character: string; value: string; limit: 'min' | 'max' }
   | { type: 'CONDITION_SET' | 'CONDITION_CLEARED'; character: string; condition: string }
+  /** What a condition held adds, written with what it reads, read anew as something else. */
+  | { type: 'CONDITION_CHANGED'; character: string; condition: string }
   | { type: 'TAGGED' | 'UNTAGGED'; character: string; tag: string }
   | { type: 'RELATION_ADDED' | 'RELATION_REMOVED'; character: string; to: string; kind: string }
   | {
@@ -1595,6 +1642,25 @@ function settle(
         moved = true
       }
     }
+    // What the conditions it has add, where written with what they read, read again.
+    for (const id of Object.keys(state.conditions)) {
+      const written = Object.entries(sheet.conditions[id]?.adds ?? {}).filter(
+        (e): e is [string, string] =>
+          typeof e[1] === 'string' && (options.world !== undefined || !amountReadsWorld(e[1])),
+      )
+      if (!written.length) continue
+      const had = state.conditions[id].adds ?? {}
+      const now: Record<string, number> = { ...had }
+      for (const [value, amount] of written) {
+        const n = evaluate(amount, lookupIn(seen))
+        now[value] = typeof n === 'number' && Number.isFinite(n) ? n : 0
+      }
+      if (written.some(([value]) => now[value] !== had[value])) {
+        state.conditions[id] = { ...state.conditions[id], adds: now }
+        events.push({ type: 'CONDITION_CHANGED', character: who, condition: id })
+        moved = true
+      }
+    }
     if (!moved) break
     known = undefined
   }
@@ -1659,8 +1725,11 @@ export function lapseConditions(
  * them (`adds:`), within its bounds. Without a sheet, or no condition adding, its own.
  */
 export function valuesNow(sheet: Sheet | undefined, state: CharacterState): Record<string, number> {
-  const adding: [string, number][] = Object.keys(state.conditions).flatMap((id) =>
-    Object.entries(sheet?.conditions[id]?.adds ?? {}),
+  const adding: [string, number][] = Object.keys(state.conditions).flatMap((c) =>
+    Object.keys(sheet?.conditions[c]?.adds ?? {}).map((id): [string, number] => [
+      id,
+      conditionAmount(sheet, state, c, id),
+    ]),
   )
   for (const [id, def] of Object.entries(sheet?.values ?? {})) {
     if (!def.plus) continue
@@ -1718,7 +1787,7 @@ function conditionAdds(
   id: string,
 ): { condition: string; amount: number }[] {
   return Object.keys(state.conditions).flatMap((c) => {
-    const amount = sheet?.conditions[c]?.adds?.[id]
+    const amount = conditionAmount(sheet, state, c, id)
     return amount ? [{ condition: c, amount }] : []
   })
 }

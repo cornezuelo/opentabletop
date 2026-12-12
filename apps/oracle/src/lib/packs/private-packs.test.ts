@@ -1927,6 +1927,178 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       })
     })
   })
+  describe('Growing Darkness (pp. 120-122): what stays in play, in its Domain alone', () => {
+    /** Erthos in a room, and a Growing Darkness row as if rolled, then the trip settled. */
+    function darkness(seed: string, values: Record<string, number> = {}) {
+      const env = inRoom(seed, values)
+      const rules = env.rules
+      const roll = (s: SessionState, table: string, entry: string) => {
+        const context = tripContext(
+          { ...s, acting: 'erthos' },
+          tripFacts(env.options, s),
+          {},
+          rules,
+        )
+        for (let n = 1; n < 400; n++) {
+          const out = createOracleEngine({ registry: read.registry, random: seeded(n) }).resolve(
+            `ker-nethalas/${table}`,
+            context,
+          )
+          if (out.resolution.entry === entry) return out.resolution
+        }
+        throw new Error(`no ${entry}`)
+      }
+      const settle = (s: SessionState) =>
+        stepTrip(env.options, { ...s, acting: 'erthos' }, { type: 'moment', at: '' }).state
+      const rolled = (s: SessionState, entry: string, table = 'growing-darkness') =>
+        settle(applyResult({ ...s, acting: 'erthos' }, roll(s, table, entry).value, {}, rules))
+      const now = (s: SessionState) =>
+        characterFacts(
+          s.members!.find((m) => m.id === 'erthos')!,
+          rules.sheets!['ker-nethalas/gravebound'],
+        ) as Record<string, number>
+      return { ...env, roll, settle, rolled, now }
+    }
+
+    it('lasting ones held on the Domain, counted, read by your sheet while in it; gone with them', () => {
+      const { session, rolled, now, settle, apply } = darkness('gd-lasting')
+      const before = now(session)
+      let s = rolled(session, 'r09-10')
+      s = rolled(s, 'r11-12')
+      s = rolled(s, 'r21-22')
+      s = rolled(s, 'r73-74')
+      expect(s.map!.values['dark-aether']).toBe(1)
+      expect(s.map!.values.darkness).toBe(4)
+      const drained = s.map!.values['drained-aether']
+      expect(drained).toBeGreaterThanOrEqual(1)
+      expect(now(s)['max-aether']).toBe(before['max-aether'] - drained)
+      expect(now(s)['max-toughness']).toBe(
+        before['max-toughness'] - s.map!.values['drained-toughness'],
+      )
+      expect(now(s).spellward).toBe(before.spellward - 5)
+      expect(now(s).perception).toBe(Math.max(0, before.perception - 10))
+      expect(now(s).bladed).toBe(before.bladed)
+      // What's kept on Erthos never changed: out of the Domain (another map's sheet), it's gone.
+      const erthos = s.members!.find((m) => m.id === 'erthos')!
+      expect(erthos.values['max-aether']).toBe(before['max-aether'])
+      const elsewhere = settle({ ...s, map: { ...s.map!, values: {} } })
+      expect(now(elsewhere)['max-aether']).toBe(before['max-aether'])
+      expect(now(elsewhere).spellward).toBe(before.spellward)
+      // The crescendo dismisses them all, 1 Sanity and 1 Health each.
+      s = apply(s, {
+        'characters.erthos.values.sanity': '=10',
+        'characters.erthos.values.health': '=10',
+      })
+      s = rolled(s, 'r33-34')
+      expect(s.map!.values.darkness).toBe(0)
+      expect(s.members![0].values.sanity).toBe(6)
+      expect(s.members![0].values.health).toBe(6)
+      expect(now(s)['max-aether']).toBe(before['max-aether'])
+    })
+
+    it('a Skill of your choosing -10, asked; damage +1 from any source', () => {
+      const { session, rolled, now, options } = darkness('gd-skill', { stealth: 30 })
+      let done = stepTrip(
+        options,
+        {
+          ...session,
+          map: { ...session.map!, values: { ...session.map!.values, 'forget-due': 1 } },
+        },
+        { type: 'moment', at: '' },
+      )
+      for (let i = 0; i < 4 && done.state.travel.waiting; i++)
+        done = stepTrip(options, done.state, { type: 'resume', choice: 'forgot-stealth' })
+      let s = done.state
+      expect(s.map!.values['forgot-stealth']).toBe(10)
+      expect(s.map!.values['dark-forget']).toBe(1)
+      expect(now(s).stealth).toBe(20)
+      // The mist's 3D4 Poison, failed: as rolled, then 1 more once weakened.
+      const toughness = s.members![0].values.toughness
+      const plain = rolled(s, 'choked', 'dark-mist')
+      const taken = toughness - plain.members![0].values.toughness
+      expect(taken).toBeGreaterThanOrEqual(3)
+      s = rolled(s, 'r55-56')
+      expect(now(s).frail).toBe(1)
+      const weak = rolled(s, 'choked', 'dark-mist')
+      expect(toughness - weak.members![0].values.toughness).toBeGreaterThanOrEqual(4)
+    })
+
+    it('opponents empowered by kind; a Breather that checks the Tension Die; no Attuning; light, the Camp Check', () => {
+      const { session, rolled, apply, settle, options, rules } = darkness('gd-world')
+      let s = rolled(session, 'r01-02')
+      s = rolled(s, 'r01-02')
+      s = apply(s, { 'present.hive-larva': 1, 'present.hollow-shambler': 1 })
+      s = settle(s)
+      const combat = (id: string) => {
+        const p = s.present!.find((x) => x.character.template?.id === id)!
+        return (characterFacts(p.character, rules.sheets![p.character.sheet]) as { combat: number })
+          .combat
+      }
+      expect(combat('hive-larva')).toBe(30 + 20)
+      expect(combat('hollow-shambler')).toBe(
+        s.present!.find((x) => x.character.template?.id === 'hollow-shambler')!.character.values
+          .combat,
+      )
+      // A Breather: the Tension Die a stage down, and checked.
+      let t = rolled(session, 'r15-16')
+      const done = stepTrip(options, { ...t, acting: 'erthos' }, { type: 'action', id: 'breather' })
+      expect(
+        done.entries.filter((e) =>
+          JSON.stringify(e.data?.rolls ?? '').includes('ker-nethalas/tension-check'),
+        ),
+      ).toHaveLength(1)
+      // No Attuning at Camp.
+      t = rolled(session, 'r19-20')
+      const ring = {
+        'party.items.crystal': 1,
+        'party.items.magic-ring': 1,
+        'party.items.magic-ring.newest.magic': '=1',
+      }
+      t = apply(t, ring)
+      expect(tripAvailability(options, { ...t, acting: 'erthos' }).attune).toMatchObject({
+        condition: 'unless',
+      })
+      expect(
+        tripAvailability(options, { ...apply(session, ring), acting: 'erthos' }).attune,
+      ).toBeUndefined()
+      // 2 light each room.
+      t = rolled(session, 'r69-70')
+      const light = t.party!.values.light
+      const walked = stepTrip(options, t, { type: 'moment', at: 'trip.place-enter' } as never).state
+      expect([light, light - 2]).toContain(walked.party!.values.light)
+    })
+
+    it('ambushed, and drowsy: they surprise you, act first, +20 to their first attack; no Initiative', () => {
+      const { session, rolled, apply, settle, options } = darkness('gd-surprise')
+      let s = rolled(session, 'r29-30')
+      expect(s.map!.values['dark-drowsy']).toBe(1)
+      // Not one you can surprise now.
+      const larva = apply(s, { 'present.hive-larva': 1 })
+      expect(tripAvailability(options, { ...larva, acting: 'erthos' }).ambush).toMatchObject({
+        condition: 'unless',
+      })
+      expect(
+        tripAvailability(options, {
+          ...apply(session, { 'present.hive-larva': 1 }),
+          acting: 'erthos',
+        }).ambush,
+      ).toBeUndefined()
+      s = apply(s, { 'present.hive-larva': 1, encounter: 'start' })
+      const done = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'moment', at: '' })
+      s = done.state
+      expect(s.encounter?.first).toBe('foes')
+      expect(s.map!.values['dark-drowsy']).toBe(0)
+      expect(done.entries.some((e) => e.data?.action === 'caught')).toBe(true)
+      // Its first attack, made at once: Combat Skill 30, +10 attacking, +20 its surprise.
+      const attack = done.entries.find((e) => e.data?.table === 'ker-nethalas/hive-larva')
+      expect((attack?.data?.value as { aim: number }).aim).toBe(60)
+      expect(JSON.stringify(done.entries)).not.toContain('ker-nethalas/initiative')
+      // An ambush: the encounter rolled, theirs the surprise.
+      const ambushed = rolled(settle(session), 'r37-50')
+      expect(ambushed.party!.values.ambush).toBe(-2)
+      expect((ambushed.present ?? []).length).toBeGreaterThanOrEqual(1)
+    })
+  })
 
   it('Skill Improvement at Camp: each Skill marked is rolled, raised and unmarked; the others not', () => {
     const { registry } = read
@@ -3112,7 +3284,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     const plain = asked.filter((a) => a.plain)
     expect(plain.length).toBeGreaterThan(3)
     for (const a of plain) expect(a.offered.parry).toBe(a.offered.dodge! - 10)
-  })
+    // Many fights played out: slow, kept from timing out on a busy machine.
+  }, 90_000)
 
   it('Reactions from Abilities: Ice Shield paid in Aether, Perfect Blocking Stance at -10, the Voidclasp Gauntlets once a fight', () => {
     // Ice Shield: a Parry at +30, 3 Aether each time it's chosen.

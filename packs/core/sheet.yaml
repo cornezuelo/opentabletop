@@ -6,7 +6,7 @@ name: Character
 description: |-
   A character of the Generic rules: their health, the harm they've taken, whether they're wounded and whether they're down.
 
-  **Shows:** the smallest character sheet: a value with bounds, drawn as a bar (its main value, by default the first drawn against a max: beside each one's name on a fight's cards), one made of it (`from:`), one kept that what they carry adds to (`guard`, `plus: { sum: items.guard }`: a shield's), a condition set by effects, one given for a while in a fight (_Staggered_, `lasts: rounds`), one given until their next turn (_Steeled_, `lasts: turns`), one given for some minutes of the trip's time (_Steadied_, `lasts: minutes`, adding to guard while it lasts), one that holds by itself (`when:`), a room in all for what they carry (`items.room`, ten things, no more, rations five to a thing: `bundle`), one thing chosen as they're made, a rope or a torch (`items.choose`, a torch for one made on a trip), an item field that is a die stepping down (`wear: { steps: [4, 6] }`), a place of abilities (`takes: { item.tags: ability }`, not carried, shown as cards) whose _Tough_ raises the most health they can have (a value made of it, `tough`, read by the bound) and takes one off each loss of health, never below one (`loss: '{{max(1, change - self.values.tough)}}'`), and the smallest advancement: experience and a level (`xp`, `level`), raised by the rules.
+  **Shows:** the smallest character sheet: a value with bounds, drawn as a bar (its main value, by default the first drawn against a max: beside each one's name on a fight's cards), one made of it (`from:`), one kept that what they carry adds to (`guard`, `plus: { sum: items.guard }`: a shield's), a condition set by effects, one given for a while in a fight (_Staggered_, `lasts: rounds`), one given until their next turn (_Steeled_, `lasts: turns`), one given for some minutes of the trip's time (_Steadied_, `lasts: minutes`, adding to guard while it lasts), one that holds by itself (`when:`), one that holds while the map says so and adds as much as it says (_Knows the ground_, `adds: { guard: '{{min(map.values.explored, 2)}}' }`), a room in all for what they carry (`items.room`, ten things, no more, rations five to a thing: `bundle`), one thing chosen as they're made, a rope or a torch (`items.choose`, a torch for one made on a trip), an item field that is a die stepping down (`wear: { steps: [4, 6] }`), a place of abilities (`takes: { item.tags: ability }`, not carried, shown as cards) whose _Tough_ raises the most health they can have (a value made of it, `tough`, read by the bound) and takes one off each loss of health, never below one (`loss: '{{max(1, change - self.values.tough)}}'`), and the smallest advancement: experience and a level (`xp`, `level`), raised by the rules.
 values:
   health:
     name: Health
@@ -88,6 +88,14 @@ conditions:
     description: The healing draught still in their blood; +1 guard for an hour of the journey.
     lasts: minutes
     adds: { guard: 1 }
+  # Holds by itself while the map says so (a `when` reading `map.values`), and adds as much as
+  # the map says (an `adds` written with what it reads), read again as it changes: guard one
+  # more for each time the party explored this map, two at most.
+  at-home:
+    name: Knows the ground
+    description: The party has explored this map; +1 guard for each time, +2 at most, while they're on it.
+    when: { map.values.explored: { gte: 1 } }
+    adds: { guard: '{{min(map.values.explored, 2)}}' }
   down:
     name: Down
     description: Out of the fight while their health is 0; it lifts by itself when health comes back. A foe made from the bestiary is gone once down.

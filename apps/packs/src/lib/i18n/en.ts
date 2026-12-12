@@ -565,7 +565,7 @@ export const en = {
       "How a fight and the journal tell it when someone gains it or loses it, in your system's words; `{{name}}` is that one's name. Empty: the generic _Name: Condition_.\n• `{{name}} falls` — a foe down\n• `{{name}} steadies` — rattled no more",
     adds: 'Adds',
     addsHelp:
-      "What it adds to the character's values while it holds: tables, conditions and the card read the value with it; the value itself (what effects change) stays as it was, and reads as before once the condition goes. Within the value's bounds.\n• `dodge` — `-10`: dodging worse while it lasts\n• `armor` — `1`: one more point of armour\nWith **Lasts** for **places**, a potion's effect for a few rooms; with **Holds while**, a penalty while hurt.",
+      "What it adds to the character's values while it holds: tables, conditions and the card read the value with it; the value itself (what effects change) stays as it was, and reads as before once the condition goes. Within the value's bounds.\n• `dodge` — `-10`: dodging worse while it lasts\n• `armor` — `1`: one more point of armour\n• `dodge` — `{{0 - 10 * map.values.howls}}`: as much as the map says, read again as it changes (no dice)\nWith **Lasts** for **places**, a potion's effect for a few rooms; with **Holds while**, a penalty while hurt.",
     until: 'Until',
     untilHelp:
       'The moments that end it as they come, whatever is left of it: nothing else needs to take it off.\n• `encounter.end` — until the fight is over\n• `actions.camp.done` — until the party has camped (any action of the system, once done)\n• `time.day-end` — until the day ends\nSeveral: whichever comes first. Empty: until something clears it, or what it lasts runs out.',

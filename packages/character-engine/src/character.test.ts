@@ -918,6 +918,52 @@ describe('a condition that adds to values while it holds (adds)', () => {
     })
     expect(errors).toContain('conditions.odd.adds.parry: no value "parry" in this sheet')
   })
+
+  it('adds an amount written with what it reads, read again as the world changes', () => {
+    const { sheet: cursed, errors } = parseSheet({
+      kind: 'sheet',
+      id: 'cursed',
+      values: { dodge: { default: 40, min: 0 }, wounds: { default: 2, min: 0 } },
+      conditions: {
+        // Held by itself while the map says so, by as much as the map says.
+        howled: {
+          when: { 'map.values.howls': { gte: 1 } },
+          adds: { dodge: '{{0 - 10 * map.values.howls}}' },
+        },
+        // Given, and reading only the character: read wherever it's settled.
+        aching: { adds: { dodge: '{{0 - self.values.wounds}}' } },
+      },
+    })
+    expect(errors).toEqual([])
+    let s = createCharacter(cursed!, 'test/cursed', { id: 'ana' })
+    s = settleCharacter(cursed!, s, { world: { map: { values: { howls: 2 } } } }).state
+    expect(s.conditions.howled.adds).toEqual({ dodge: -20 })
+    expect(valuesNow(cursed, s).dodge).toBe(20)
+    expect(valueParts(cursed!, s, 'dodge').adds).toEqual([{ condition: 'howled', amount: -20 }])
+    // Out of the world (a roster), as last read.
+    s = settleCharacter(cursed!, s).state
+    expect(valuesNow(cursed, s).dodge).toBe(20)
+    s = settleCharacter(cursed!, s, { world: { map: { values: { howls: 1 } } } }).state
+    expect(valuesNow(cursed, s).dodge).toBe(30)
+    s = settleCharacter(cursed!, s, { world: { map: { values: { howls: 0 } } } }).state
+    expect(s.conditions).toEqual({})
+    expect(valuesNow(cursed, s).dodge).toBe(40)
+    s = applyCharacter(cursed!, s, { type: 'change', effects: { 'conditions.aching': true } }).state
+    expect(valuesNow(cursed, s).dodge).toBe(38)
+  })
+
+  it('refuses a written amount with dice, or not a whole {{…}}', () => {
+    const { errors } = parseSheet({
+      kind: 'sheet',
+      id: 'bad',
+      values: { dodge: { default: 1 } },
+      conditions: { a: { adds: { dodge: '{{1d4}}' } }, b: { adds: { dodge: 'lots' } } },
+    })
+    expect(errors).toEqual([
+      "conditions.a.adds.dodge: no dice (it would change each time it's read)",
+      "conditions.b.adds.dodge: a number or a whole '{{…}}'",
+    ])
+  })
 })
 
 describe('what the items add to a value while they count (plus)', () => {

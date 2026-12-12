@@ -4,7 +4,8 @@ import type { TravelWorld } from '@open-tabletop/travel-engine'
 import { describe, expect, it } from 'vitest'
 import { corePack, greyMarchesPack } from './core.testing'
 import { applyResult, type SessionState } from './index'
-import { newPlaceSheet, placeSheetOf } from './party'
+import { newMember, newPlaceSheet, placeSheetOf } from './party'
+import { characterFacts } from '@open-tabletop/character-engine'
 import {
   partyOf,
   startTrip,
@@ -306,5 +307,42 @@ describe('the bundled packs: what each place remembers', () => {
     expect(
       told.some((t) => ['The bones lie still, for now', 'The dead rise again'].includes(String(t))),
     ).toBe(true)
+  })
+
+  it('a condition held while the map says so adds as much as it says, read again as it changes', () => {
+    // Core: guard one more for each time this map was explored, two at most.
+    const ana = newMember(partyOf(core), { id: 'ana', name: 'Ana' }, { kit: [] })
+    const { session } = startTrip({ system: core, location: 'a', time: 8 * 60, members: [ana] })
+    const guard = (s: SessionState) =>
+      (characterFacts(s.members![0], core.sheet?.def) as { guard: number }).guard
+    expect(guard(session)).toBe(0)
+    let s = stepTrip(play(core), session, { type: 'action', id: 'explore' }).state
+    expect(s.members![0].conditions['at-home']?.adds).toEqual({ guard: 1 })
+    expect(guard(s)).toBe(1)
+    s = walk(core, s, 'b').state
+    s = stepTrip(play(core), s, { type: 'action', id: 'explore' }).state
+    expect(guard(s)).toBe(2)
+    s = applyResult(s, { effects: { 'map.values.explored': 5 } }, {}, partyOf(core))
+    s = stepTrip(play(core), s, { type: 'moment', at: '' }).state
+    expect(guard(s)).toBe(2)
+
+    // The Grey Marches: Stealth one less for each point the dead of this map stir.
+    const kael = newMember(partyOf(marches), { id: 'kael', name: 'Kael' }, { kit: [] })
+    let m = startTrip({ system: marches, location: 'a', time: 8 * 60, members: [kael] }).session
+    const stealth = (s: SessionState) =>
+      (characterFacts(s.members![0], marches.sheet?.def) as { stealth: number }).stealth
+    m = applyResult(
+      m,
+      { effects: { 'characters.kael.values.stealth': '=3', 'map.values.unrest': '=0' } },
+      {},
+      partyOf(marches),
+    )
+    m = stepTrip(play(marches), m, { type: 'moment', at: '' }).state
+    expect(stealth(m)).toBe(3)
+    m = applyResult(m, { effects: { 'map.values.unrest': '=2' } }, {}, partyOf(marches))
+    m = stepTrip(play(marches), m, { type: 'moment', at: '' }).state
+    expect(Object.keys(m.members![0].conditions)).toContain('hushed')
+    expect(stealth(m)).toBe(1)
+    expect(m.members![0].values.stealth).toBe(3)
   })
 })

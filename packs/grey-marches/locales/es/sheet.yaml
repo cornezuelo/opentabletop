@@ -18,7 +18,9 @@ sheet/companion:
     acción, una forma de viajar o el propio viaje (uno, _Cargado_, que además quita un punto de Sigilo mientras dura, `adds: { stealth: -1 }`; otro, _Herido_, un punto a la salud máxima que limita la salud, `adds: { maxHealth: -1 }`: la salud baja hasta ella), un valor al que suma lo que se lleva puesto (Sigilo, una capa de caminante del pantano puesta, `plus: { sum: items.stealth, where: { place.tags: worn } }`), un valor cuya cada ganancia es mayor mientras otro está bajo (el pavor, uno más cada vez con el temple en un d4, `gain: '{{change + max(0, 6 - self.values.nerve) / 2}}'`), un estado que se da por unas rondas de un
     combate (_Aturdido_, `lasts: rounds`), estados que se cumplen por sí solos (`when:`:
     _Aterrado_ mientras el pavor está lleno, _Mareado_ mientras el grupo viaja en barco, leyendo el
-    mundo, _Cargado_ mientras la carga pasa de la capacidad), tipos de relación (un vínculo con un
+    mundo, _Cargado_ mientras la carga pasa de la capacidad, _Entre muertos inquietos_ mientras los
+    muertos del mapa se agitan, quitando tanto Sigilo como se agitan,
+    `adds: { stealth: '{{0 - map.values.unrest}}' }`, leído de nuevo cuando cambia), tipos de relación (un vínculo con un
     número, un hogar) y objetos (`items:`): campos que tiene todo objeto (huecos, usos que se
     gastan como puntos, armadura), lugares de un cuerpo (manos, cuerpo, cinturón, espalda) en los
     que caben los objetos por etiquetas, los huecos que los llenan, valores que salen de los
@@ -172,6 +174,9 @@ sheet/companion:
       told:
         gains: '{{name}} cae al suelo, arrastrado'
         loses: '{{name}} se levanta'
+    hushed:
+      name: Entre muertos inquietos
+      description: Los muertos de este lugar están agitados; cualquier ruido se oye. Sigilo uno menos por cada punto de inquietud, mientras esté aquí.
     burdened:
       name: Cargado
       description: Lleva más de lo que puede; ni marcha forzada ni marcha nocturna hasta que suelte algo, y se mueve con menos sigilo (Sigilo -1).
