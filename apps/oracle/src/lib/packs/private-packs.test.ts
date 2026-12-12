@@ -1854,6 +1854,78 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       expect(erthos().values.exhaustion).toBe(21)
       expect(erthos().values.health).toBe(0)
     })
+
+    it('Worn out (Exhaustion 16+): every check of yours at Disadvantage, nobody else’s, nothing but checks', () => {
+      const { registry } = kn()
+      const engine = createOracleEngine({ registry, random: seeded('worn') })
+      const at = (exhaustion: number) => {
+        const { session, apply, rules } = inRoom('worn', { exhaustion, bladed: 50, dodge: 40 })
+        const s = apply(session, {
+          'present.rotwalker': 1,
+          'characters.erthos.items.longsword': 1,
+        })
+        return { s, rules }
+      }
+      const rolls = (exhaustion: number) => {
+        const { s, rules } = at(exhaustion)
+        const mine = tripContext({ ...s, acting: 'erthos' }, {}, {}, rules)
+        const theirs = tripContext(
+          { ...s, acting: 'rotwalker' },
+          {},
+          { encounter: { target: 'erthos' } },
+          rules,
+        )
+        // Rolled twice (the d100 either way round), one kept: how many were set aside.
+        const twice = (r: { discarded?: unknown[] }) => r.discarded?.length ?? 0
+        const field = (id: string, context: Record<string, unknown>, label: string) => {
+          const r = engine.resolve(`ker-nethalas/generator.${id}`, context).resolution
+          return twice(r.rolls.find((d) => d.label === label)!)
+        }
+        return {
+          worn: (s.members![0]!.conditions ?? {})['spent-out'] !== undefined,
+          scavenge: engine.resolve('ker-nethalas/table.scavenge-check', mine).resolution.mode,
+          loot: engine.resolve('ker-nethalas/table.mundane', mine).resolution.mode,
+          attack: field(
+            'attack',
+            {
+              ...mine,
+              params: { foe: 'rotwalker', weapon: 'longsword', part: 'anywhere' },
+              trip: { doing: 'attack' },
+            },
+            'Your attack',
+          ),
+          itsDefence: field(
+            'attack',
+            {
+              ...mine,
+              params: { foe: 'rotwalker', weapon: 'longsword', part: 'anywhere' },
+              trip: { doing: 'attack' },
+            },
+            'Its defence',
+          ),
+          itsAttack: field('foe-attack', { ...theirs, harm: 1 }, 'Its attack'),
+          yourDefence: field('foe-attack', { ...theirs, harm: 1 }, 'Your defence'),
+        }
+      }
+      expect(rolls(15)).toEqual({
+        worn: false,
+        scavenge: undefined,
+        loot: undefined,
+        attack: 0,
+        itsDefence: 0,
+        itsAttack: 0,
+        yourDefence: 0,
+      })
+      expect(rolls(16)).toEqual({
+        worn: true,
+        scavenge: 'ker-nethalas/disadvantage',
+        loot: undefined,
+        attack: 1,
+        itsDefence: 0,
+        itsAttack: 0,
+        yourDefence: 1,
+      })
+    })
   })
 
   it('Skill Improvement at Camp: each Skill marked is rolled, raised and unmarked; the others not', () => {
@@ -1946,13 +2018,14 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
         (e) =>
           e.code === 'ORACLE_RESULT' &&
           e.data?.table === 'ker-nethalas/camp-check' &&
-          e.data?.pause,
+          (e.data?.value as { pause?: boolean } | undefined)?.pause,
       )
       return { state: done.state, found }
     }
     const seeds = Array.from({ length: 40 }, (_, i) => `camp-${i}`)
     const quiet = seeds.find((seed) => !camp(seed, 3).found)!
     const found = seeds.find((seed) => camp(seed, 3).found)!
+    expect([quiet, found].every(Boolean)).toBe(true)
     // Rested safely, a Ration each: all the Toughness, 1 Health, -10 Exhaustion; the Health
     // halved to nothing, as they camp with 12 Exhaustion (p. 90: half of each healing from 11).
     let { state } = camp(quiet, 3)
@@ -2101,7 +2174,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
         (e) =>
           e.code === 'ORACLE_RESULT' &&
           e.data?.table === 'ker-nethalas/camp-check' &&
-          e.data?.pause,
+          (e.data?.value as { pause?: boolean } | undefined)?.pause,
       )
     // Whole: 12 - 10 - 5; halved if found: 12 - 5 - 5. Health 5 + 0 + 1: the Camp's 1 halved
     // to nothing at 12 Exhaustion, Sleep's 1 whole once it's down.

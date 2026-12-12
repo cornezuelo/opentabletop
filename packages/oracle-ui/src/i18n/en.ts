@@ -325,6 +325,9 @@ export const en = {
     fieldLabel: 'What it rolls for',
     fieldLabelHelp:
       "A short name for **this roll**, shown to whoever rolls it as it's asked (_Kael: roll 1d4 for Damage_) and in front of its dice once rolled, so each die reads as what it is. Translated like the generator's other texts.\n• `label: Your attack`\n• `label: Its defence`\n• `label: Damage`\nEmpty: only the generator's name.",
+    tableBy: 'Whose roll',
+    tableByHelp:
+      "Whose roll this is, read as it's rolled: an id, usually one the trip or an earlier table names. It's who **roller** is in a roll mode's conditions, and when it's a foe present and the player rolls only their own (**Who rolls the dice**: _I roll my own rolls_), the computer rolls it.\n• `{{who}}` — the one an earlier table named\n• `{{encounter.target}}` — whoever a foe's turn aims at\nEmpty: whoever acts.",
     fieldBy: 'Whose roll',
     fieldByHelp:
       "Whose roll this is, read as it's rolled: an id, usually from an earlier field or the trip. When it's a foe present and the player rolls only their own (**Who rolls the dice**: _I roll my own rolls_), the computer rolls it and never asks: the player isn't asked for the creature's defence.\n• `by: '{{foe}}'` — the foe an earlier field named\n• `by: '{{acting.id}}'` — whoever acts\nEmpty: whoever rolls the generator's other rolls.",

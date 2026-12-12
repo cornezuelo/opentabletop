@@ -117,10 +117,23 @@ const choose = z.union([
 ])
 
 export const tableSchema = z
-  .object({ kind: z.literal('table'), ...common, ...tableBody, choose: choose.optional() })
+  .object({
+    kind: z.literal('table'),
+    ...common,
+    ...tableBody,
+    choose: choose.optional(),
+    /**
+     * With `roll`: whose roll it is, read as it's rolled (`'{{who}}'`), as a generator's
+     * rolled field says it; absent, whoever acts.
+     */
+    by: z.string().min(1).optional(),
+  })
   .strict()
   .refine((t) => t.choose === undefined || t.roll === undefined, {
     message: 'a table that is chosen (choose) has no roll',
+  })
+  .refine((t) => t.by === undefined || t.roll !== undefined, {
+    message: 'only a table that rolls says whose roll it is (by)',
   })
 
 export const oracleSchema = z
@@ -434,6 +447,14 @@ export const rollModesSchema = z
           keep: z.enum(['highest', 'lowest', 'middle']),
           /** Modes that, when both apply, cancel each other out (e.g. advantage and disadvantage). */
           cancels: z.union([ref, z.array(ref)]).optional(),
+          /**
+           * When it applies by itself to every roll (a table's, an oracle's, a generator's
+           * rolled field), whoever's roll it is read as `roller` (the field's `by`, else
+           * `acting`): `when: { roller.values.exhaustion: { gte: 16 } }`.
+           */
+          when: condition.optional(),
+          /** Unless this holds (with `when`, or alone: then always but this). */
+          unless: condition.optional(),
         })
         .strict()
         .refine((m) => [m.repeat, m.extra, m.swap].filter((x) => x !== undefined).length === 1, {

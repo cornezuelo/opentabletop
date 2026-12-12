@@ -579,13 +579,14 @@ class Run {
             effects = mergeEffects(effects, changes as Record<string, number | string> | undefined)
             if (pause) paused = true
           } else if (field.kind === 'roll') {
-            // Its own roll modes, when they hold (Advantage on this roll alone).
-            const mode = this.modeFor(field, fieldContext, undefined, node)
             // What it's for and whose it is, said as it's asked and kept with its dice.
             const label = field.label && (this.text(def.id, 'labels', field.name) ?? field.label)
             // A list (`present.ids`: the foes' highest Mind) is theirs: its first says whose.
             const whose = field.by && this.evalValue(field.by, fieldContext, node)
             const by = String((Array.isArray(whose) ? whose[0] : whose) ?? '')
+            // Its own roll modes, when they hold (Advantage on this roll alone), and those of
+            // every roll of whoever rolls.
+            const mode = this.modeFor(field, fieldContext, undefined, node, by || undefined, def)
             value = this.roll(
               field.parsedRoll ?? field.roll!,
               fieldContext,
@@ -625,8 +626,9 @@ class Run {
   /**
    * The roll mode a table or oracle is rolled with: the one chosen by hand (if it offers
    * it) and those that apply by themselves: their `modeWhen` holds and their `modeUnless`
-   * doesn't. Modes that cancel each other drop out; of the rest, the first (chosen, then in
-   * `modeWhen` order, then `modeUnless`) is used.
+   * doesn't; and the modes a system applies to every roll (their own `when` / `unless`).
+   * Whoever rolls is read as `roller` by all of them, what's rolled as `rolled`. Modes that cancel each other drop out; of the rest, the
+   * first (chosen, then in `modeWhen` order, then `modeUnless`, then every roll's) is used.
    */
   private modeFor(
     /** A table or an oracle, or a generator's rolled field (its own modes alone). */
@@ -634,18 +636,38 @@ class Run {
     context: Record<string, unknown>,
     chosen: string | undefined,
     node: Resolution,
+    /** Whose roll it is, when it says (a field's `by`); otherwise `acting`'s. */
+    whose?: string,
+    /** What's rolled (a field's generator), read as `rolled`: its `id`, `pack` and `tags`. */
+    of?: Compiled,
   ): RollMode | undefined {
     if (def.kind === 'generator' || def.kind === 'deck') return undefined
+    const what = of ?? (def as Compiled)
     const own = def as Partial<WithRollModes>
     const modeWhen = own.modeWhen ?? {}
     const modeUnless = own.modeUnless ?? {}
+    const everyRoll = [...this.registry.rollModes.values()].filter((m) => m.when || m.unless)
+    const characters = context.characters as Record<string, unknown> | undefined
+    const roller = whose ? characters?.[whose] : context.acting
+    // Whoever rolls is read as `roller` by every mode's condition, a table's own too, and
+    // what's rolled as `rolled` (its kind and id, `table.strike`, its pack and its tags).
+    const rolled = { id: `${what.kind}.${what.localId}`, pack: what.pack, tags: what.tags ?? [] }
+    const withRoller = { ...context, rolled, ...(roller !== undefined && { roller }) }
     const active = [
       ...(chosen && own.modes?.includes(chosen) ? [chosen] : []),
       ...[...Object.keys(modeWhen), ...Object.keys(modeUnless)].filter(
         (id) =>
-          this.holds(modeWhen[id], context, node) &&
-          !(modeUnless[id] && this.holds(modeUnless[id], context, node)),
+          this.holds(modeWhen[id], withRoller, node) &&
+          !(modeUnless[id] && this.holds(modeUnless[id], withRoller, node)),
       ),
+      ...everyRoll
+        .filter(
+          (m) =>
+            roller !== undefined &&
+            this.holds(m.when, withRoller, node) &&
+            !(m.unless && this.holds(m.unless, withRoller, node)),
+        )
+        .map((m) => m.id),
     ]
       .filter((id, i, all) => all.indexOf(id) === i)
       .map((id) => this.registry.rollModes.get(id))
@@ -666,15 +688,20 @@ class Run {
   ): Resolution {
     const node = this.node(def, context)
     const exhausted = (e: CompiledEntry) => this.exhausted(def.id, variant, e)
-    const mode = this.modeFor(def, context, chosen, node)
+    // Whose roll it is, when the table says (`by`): a list's first.
+    const written = def.kind === 'table' ? def.by : undefined
+    const whose = written && this.evalValue(written, context, node)
+    const by = String((Array.isArray(whose) ? whose[0] : whose) ?? '')
+    const mode = this.modeFor(def, context, chosen, node, by || undefined)
     if (mode) node.mode = mode.id
     // The list's own roll comes first, so its entries read its total as `roll` and what its
     // dice show as `dice.*` (`dice.doubles`): in their conditions (a roll-under:
     // `when: { party.stats.survival: { gte: '{{roll}}' } }`), texts, `set` and effects.
     // A number to beat (`against:`) is read before the roll, which may show it.
     const target = list.roll && list.against ? this.againstTarget(list, context, node) : undefined
+    const about = by ? { by } : undefined
     let rolled = list.roll
-      ? this.roll(list.parsedRoll ?? list.roll, context, node, mode, list.roll, target)
+      ? this.roll(list.parsedRoll ?? list.roll, context, node, mode, list.roll, target, about)
       : undefined
     let total = rolled?.total
     const withRoll = () => {
@@ -709,7 +736,15 @@ class Run {
 
     const pick = (from: CompiledEntry[], again: boolean) => {
       if (again && list.roll) {
-        rolled = this.roll(list.parsedRoll ?? list.roll, context, node, mode, list.roll, target)
+        rolled = this.roll(
+          list.parsedRoll ?? list.roll,
+          context,
+          node,
+          mode,
+          list.roll,
+          target,
+          about,
+        )
         total = rolled.total
       }
       return this.pick(from, total, def.clamp ?? true)

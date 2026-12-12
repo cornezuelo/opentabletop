@@ -28,9 +28,13 @@ export function contextSuggestions(
   /**
    * `reads`: leave out what entries set (only what tables read). `packs`: only what these
    * packs' systems and definitions name (e.g. a map's system and the packs it adds);
-   * absent: every pack's.
+   * absent: every pack's. `roller`: also whoever rolls (a roll mode's conditions).
    */
-  { reads = false, packs }: { reads?: boolean; packs?: readonly string[] } = {},
+  {
+    reads = false,
+    packs,
+    roller = false,
+  }: { reads?: boolean; packs?: readonly string[]; roller?: boolean } = {},
 ): Record<string, string[]> {
   const ours = (pack: string | undefined) => !packs || (pack !== undefined && packs.includes(pack))
   const out = new Map<string, Set<string>>()
@@ -42,6 +46,14 @@ export function contextSuggestions(
         out.get(key)!.add(String(v))
   }
 
+  // A roll mode's conditions: what's rolled, by its kind and id and its tags.
+  if (roller)
+    for (const def of registry.definitions.values())
+      if (def.kind !== 'deck' && ours(def.pack)) {
+        add('rolled.id', `${def.kind}.${def.localId}`)
+        add('rolled.pack', def.pack)
+        add('rolled.tags', ...(def.tags ?? []))
+      }
   // What a table's own roll gives its entries: its dice, and how it did against a number.
   add('dice.doubles', true, false)
   add('dice.faces')
@@ -180,7 +192,7 @@ export function contextSuggestions(
         add(`party.highest.values.${value}`)
         add(`party.lowest.values.${value}`)
       }
-      for (const who of ['acting', 'characters.<id>', ...roles]) {
+      for (const who of ['acting', 'characters.<id>', ...roles, ...(roller ? ['roller'] : [])]) {
         for (const value of values) add(`${who}.values.${value}`)
         add(`${who}.conditions`, ...conditions)
         add(`${who}.tags`)

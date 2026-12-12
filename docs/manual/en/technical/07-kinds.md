@@ -43,7 +43,7 @@ entries:
   - { id: storm, range: 4-6, result: Storm, table: table.storm-damage }
 ```
 
-Entries have a `range` of totals (or a `weight`), a `result` text (which may be [styled](09-syntax.md#styled-texts): `'[**hostile**]{red}'`), and optionally `when` / `unless` (conditions), `set` (values the result gives), `table` / `generator` (roll another one), `once` / `maxOccurrences` (limits per session), `effects` (changes to the party's values), `pause` (stop the trip when it comes up) and `notable` (`true`: an important moment of the trip, shown up front; `false`: never one, nor what it sets off: its pause, the fight it starts). The table may also have `against` (the number its roll is compared with, so its entries go by how it went: [Rolled against a number](../oracle/08-dice-and-templates.md#rolled-against-a-number)), `choose` (chosen by the player instead of rolled, and then no `roll`: `true`, or `{ by: '{{encounter.target}}', score: guard }`, who chooses and the value each entry sets that's shown beside it and taken highest by the computer: [Chosen, not rolled](../oracle/08-dice-and-templates.md#chosen-not-rolled)), `clamp`, `onExhausted`, `modes`, `modeWhen` and `modeUnless`, and, as every table, oracle, generator and deck, `tags`: words that sort it (`tags: [people, names]`), which the Oracle's and Map's **Filter** read; they mean nothing else, and `rules` is only our packs' habit for what their systems roll. Everything about them: [Editing](../oracle/04-editing.md) and [YAML](../packs/23-yaml-reference.md).
+Entries have a `range` of totals (or a `weight`), a `result` text (which may be [styled](09-syntax.md#styled-texts): `'[**hostile**]{red}'`), and optionally `when` / `unless` (conditions), `set` (values the result gives), `table` / `generator` (roll another one), `once` / `maxOccurrences` (limits per session), `effects` (changes to the party's values), `pause` (stop the trip when it comes up) and `notable` (`true`: an important moment of the trip, shown up front; `false`: never one, nor what it sets off: its pause, the fight it starts). The table may also have `against` (the number its roll is compared with, so its entries go by how it went: [Rolled against a number](../oracle/08-dice-and-templates.md#rolled-against-a-number)), `choose` (chosen by the player instead of rolled, and then no `roll`: `true`, or `{ by: '{{encounter.target}}', score: guard }`, who chooses and the value each entry sets that's shown beside it and taken highest by the computer: [Chosen, not rolled](../oracle/08-dice-and-templates.md#chosen-not-rolled)), `by` (whose roll it is, read as it's rolled, as a generator's rolled field says it: `by: '{{who}}'`; absent, whoever acts), `clamp`, `onExhausted`, `modes`, `modeWhen` and `modeUnless`, and, as every table, oracle, generator and deck, `tags`: words that sort it (`tags: [people, names]`), which the Oracle's and Map's **Filter** read; they mean nothing else, and `rules` is only our packs' habit for what their systems roll. Everything about them: [Editing](../oracle/04-editing.md) and [YAML](../packs/23-yaml-reference.md).
 
 **What other tables see:** a table rolled from another (`table:`) gives its text as `{{result}}` and its `set` values to the trip and to later checks of the day (see [What tables see](04-what-tables-see.md)).
 
@@ -113,7 +113,7 @@ fields:
 template: '{{attack}} against {{defence}}'
 ```
 
-A `roll` field can also say **what it's for** and **whose roll it is**. `label` is a short name shown to whoever rolls it as it's asked (_Kael: roll 1d4 for Damage_) and in front of its dice once rolled, so a moment with several dice reads each as what it is (without one, a die of a moment rolled by several tables says its table's name); it's translated in the overlay's `labels:`, by field. `by` names whose roll it is, read as it's rolled (an id, usually from an earlier field: `'{{foe}}'`; a list, its first one): when that's a foe present and the player rolls only their own (**Who rolls the dice**: _I roll my own rolls_), the computer rolls it and never asks for it, nor marks it as the player's: the creature's defence in the player's attack. Rolling for the foes too, it's asked as the rest. A roll that is only a value (`roll: '{{harm-dice}}'`) rolls the dice that value holds when it's dice (a row's `harm-dice: 2d6kh1`), or that number: a row says what it deals, and the generator rolls it only once it lands (`when:`).
+A `roll` field can also say **what it's for** and **whose roll it is**. `label` is a short name shown to whoever rolls it as it's asked (_Kael: roll 1d4 for Damage_) and in front of its dice once rolled, so a moment with several dice reads each as what it is (without one, a die of a moment rolled by several tables says its table's name); it's translated in the overlay's `labels:`, by field. `by` names whose roll it is, read as it's rolled (an id, usually from an earlier field: `'{{foe}}'`; a list, its first one): when that's a foe present and the player rolls only their own (**Who rolls the dice**: _I roll my own rolls_), the computer rolls it and never asks for it, nor marks it as the player's: the creature's defence in the player's attack. Rolling for the foes too, it's asked as the rest. It's also who `roller` is for the [roll modes](#roll-modes) every roll takes (a table says it the same way, its own `by`). A roll that is only a value (`roll: '{{harm-dice}}'`) rolls the dice that value holds when it's dice (a row's `harm-dice: 2d6kh1`), or that number: a row says what it deals, and the generator rolls it only once it lands (`when:`).
 
 ```yaml
 kind: generator
@@ -234,9 +234,25 @@ A table or oracle uses them with (a generator's `roll` field takes `modeWhen` an
 - `modeWhen: { roll-modes.advantage: { party.stats.explorer: { gte: 1 } } }`: used by itself when the condition holds, also on a trip. A mode can be in `modeWhen` without being in `modes`.
 - `modeUnless: { roll-modes.disadvantage: { place.tags: lit } }`: not used by itself when the condition holds. With `modeWhen` for the same mode, it applies when the first holds and this one doesn't (`modeWhen: { roll-modes.disadvantage: { timeOfDay: night } }` + this: at night, except where it's lit); alone, the mode is used always but then (a cursed table rolled with disadvantage `unless: { blessed: true }`).
 
-When several apply (one chosen by hand plus some on their own), the ones that cancel each other drop out and the first of the rest is used (the one chosen by hand, then `modeWhen`'s order, then `modeUnless`'). Modes are referenced like tables, by their kind and id (`roll-modes.advantage`): the pack's own first, then its dependencies' (the Grey Marches use Core's `roll-modes.advantage`), or with the pack in front (`core/roll-modes.advantage`). Core declares advantage and disadvantage and the Grey Marches add _Carefully_ (three rolls, the middle one). The old `advantage: true` does nothing now and warns.
+A mode can also say, itself, when it applies **to every roll** (a table's, an oracle's, a generator's rolled field), whichever pack the roll is from: its own `when` and `unless`, read with **whoever rolls** as `roller` (the roll's `by` if it says, else whoever acts: their values, conditions, items, as `acting.*` reads them) and **what's rolled** as `rolled` (`rolled.id`, its kind and id: `table.strike`; `rolled.pack`; `rolled.tags`). A roll with nobody rolling (the Oracle by hand) never takes it. A made-up example: whoever is that worn out rolls every check worse, and checks are the tables tagged `check`:
 
-**What tables see:** nothing: modes aren't values; a table uses them through `modes`, `modeWhen` and `modeUnless`.
+```yaml
+kind: roll-modes
+id: weary
+modes:
+  weary:
+    name: Weary
+    repeat: 2
+    keep: lowest
+    when: { roller.values.fatigue: { gte: 16 }, rolled.tags: check }
+    unless: { roller.conditions: rested } # alone, every roll but then
+```
+
+`roller` and `rolled` are read by a table's own `modeWhen` and `modeUnless` too. Core's disadvantage takes a Wounded member's strike (`when: { roller.conditions: wounded, rolled.pack: core, rolled.id: table.strike }`); the Grey Marches' _Quailing_ every roll of their nerve of one Terrified, unless their nerve is a d12.
+
+When several apply (one chosen by hand plus some on their own), the ones that cancel each other drop out and the first of the rest is used (the one chosen by hand, then `modeWhen`'s order, then `modeUnless`', then the modes of every roll). Modes are referenced like tables, by their kind and id (`roll-modes.advantage`): the pack's own first, then its dependencies' (the Grey Marches use Core's `roll-modes.advantage`), or with the pack in front (`core/roll-modes.advantage`). Core declares advantage and disadvantage and the Grey Marches add _Carefully_ (three rolls, the middle one). The old `advantage: true` does nothing now and warns.
+
+**What tables see:** nothing: modes aren't values; a table uses them through `modes`, `modeWhen` and `modeUnless`, and a mode with its own `when` / `unless` takes every roll it fits.
 
 ## Travel rules
 

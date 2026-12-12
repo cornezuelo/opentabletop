@@ -8,4 +8,4 @@ roll-modes/default:
       description: Lee el dado de porcentaje de las dos maneras, con decenas y unidades cambiadas, y quédate con el más bajo.
     disadvantage:
       name: Desventaja
-      description: Tira dos veces y quédate con el total más bajo.
+      description: Tira dos veces y quédate con el total más bajo. Quien está Herido golpea con ella.

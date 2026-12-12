@@ -125,6 +125,19 @@
         {/if}
       </div>
     </div>
+    {#if def.kind === 'table' && !choose}
+      <div class="field against">
+        <span>{t('edit.tableBy')}<InfoTip markdown={t('edit.tableByHelp')} /></span>
+        <SuggestInput
+          value={String(doc.raw.by ?? '')}
+          suggestions={valueHints}
+          disabled={doc.translating}
+          label={t('edit.tableBy')}
+          placeholder={'{{who}}'}
+          onchange={(by) => doc.edit(['by'], by.trim() || undefined)}
+        />
+      </div>
+    {/if}
     {#if def.kind === 'table'}
       <div class="field against">
         <label class="check">

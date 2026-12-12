@@ -328,6 +328,9 @@ export const es: Messages<typeof en> = {
     fieldLabel: 'Para qué se tira',
     fieldLabelHelp:
       'Un nombre corto para **esta tirada**, que ve quien la tira cuando se le pide (_Kael: tira 1d4 para Daño_) y delante de sus dados una vez tirada, para que cada dado se lea como lo que es. Se traduce como los demás textos del generador.\n• `label: Tu ataque`\n• `label: Su defensa`\n• `label: Daño`\nVacío: solo el nombre del generador.',
+    tableBy: 'De quién es',
+    tableByHelp:
+      'De quién es esta tirada, leído al tirarla: un id, normalmente uno que nombra el viaje o una tabla anterior. Es quién es **roller** en las condiciones de un modo de tirada, y, si es un enemigo presente y el jugador tira solo las suyas (**Quién tira los dados**: _Tiro mis tiradas_), la tira el ordenador.\n• `{{who}}` — a quien nombró una tabla anterior\n• `{{encounter.target}}` — a quien apunta el turno de un enemigo\nVacío: quien actúa.',
     fieldBy: 'De quién es',
     fieldByHelp:
       "De quién es esta tirada, leído al tirarla: un id, normalmente de un campo anterior o del viaje. Cuando es un enemigo presente y el jugador solo tira lo suyo (**Quién tira los dados**: _Tiro mis tiradas_), la tira el ordenador sin preguntar: al jugador no se le pide la defensa de la criatura.\n• `by: '{{foe}}'` — el enemigo que nombró un campo anterior\n• `by: '{{acting.id}}'` — quien actúa\nVacío: quien tira las demás tiradas del generador.",

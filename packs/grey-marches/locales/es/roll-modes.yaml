@@ -15,3 +15,6 @@ roll-modes/default:
     warned:
       name: Sobre aviso
       description: 'Se exploró el camino: tira dos veces y quédate con el total más bajo, el encuentro más amistoso.'
+    quailing:
+      name: Acobardado
+      description: 'Aterrado: su temple se tira dos veces y se queda el más bajo, salvo que sea un d12.'

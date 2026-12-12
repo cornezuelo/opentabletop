@@ -389,9 +389,9 @@ id: wolf-turn
 tags: [encounters]
 name: A wolf's turn
 description: |-
-  What a grey wolf (or the pack's leader) does on its turn in a fight: it goes for whoever of the Company is weakest, and bites, for its Harm, unless it only circles.
+  What a grey wolf (or the pack's leader) does on its turn in a fight: it goes for whoever of the Company is weakest, and bites, for its Harm, or lunges at the one its turn goes for to drag them down, unless it only circles.
 
-  **Shows:** a template's own turn (`actions: table.wolf-turn` in the bestiary, taken by its variant through `like`) over the system's; a target chosen by a value (`set: { target: party.members.lowest.values.health }`); a companion's turn lost (_Dragged down_ for one of their turns, `lasts: turns`, read by the system's `encounter.skip`).
+  **Shows:** a template's own turn (`actions: table.wolf-turn` in the bestiary, taken by its variant through `like`) over the system's; a target chosen by a value (`set: { target: party.members.lowest.values.health }`); a companion's turn lost (_Dragged down_ for one of their turns, `lasts: turns`, read by the system's `encounter.skip`) unless they hold their ground (_Hold your ground_, their own roll).
 roll: 1d6
 entries:
   - { id: circle, range: 1-2, result: '{{acting.name}} circles, snarling' }
@@ -400,15 +400,34 @@ entries:
     set: { target: party.members.lowest.values.health }
     result: '{{acting.name}} goes for the weakest of you: {{acting.values.harm}} harm'
     effects: { 'characters[target].values.health': '-{{acting.values.harm}}' }
-  # Dragged down (sheet.yaml, `lasts: turns`): that one loses their next turn (the system's
-  # `encounter.skip`).
+  # It lunges at the one its turn goes for (the system's `aim`) to drag them down: they roll
+  # their nerve to keep their feet (_Hold your ground_).
   - id: drag
     range: 6
-    set: { target: party.members.lowest.values.health }
-    result: '{{acting.name}} drags the weakest of you down: {{acting.values.harm}} harm'
+    result: '{{acting.name}} lunges at {{characters[encounter.target].name}}: {{acting.values.harm}} harm. {{result}}'
     effects:
-      'characters[target].values.health': '-{{acting.values.harm}}'
-      'characters[target].conditions.dragged-down': 1
+      'characters[encounter.target].values.health': '-{{acting.values.harm}}'
+    table: table.hold-ground
+---
+# Whoever a wolf lunges at (its turn's `encounter.target`) rolls their nerve die to keep their
+# feet: their roll, though it's the wolf's turn (`by`); 1-2, Dragged down (sheet.yaml, `lasts: turns`): they lose their next
+# turn (the system's `encounter.skip`). Terrified, they roll it Quailing (roll-modes.yaml).
+kind: table
+id: hold-ground
+tags: [encounters, nerve]
+name: Hold your ground
+description: |-
+  Rolled by whoever a grey wolf lunges at: their nerve die, to keep their feet. On a 1 or 2 they're dragged to the ground and lose their next turn in the fight. Whoever is Terrified rolls it twice and keeps the lower.
+
+  **Shows:** a table that says whose roll it is (`by: '{{encounter.target}}'`): the companion's, though it comes in the wolf's turn, so it's asked of the player who rolls their own, and a roll mode for every roll of whoever rolls reads them (`roller`, _Quailing_); a die whose size is that one's value (`'1d{{characters[encounter.target].values.nerve}}'`); a tag a roll mode reads (`nerve`, `rolled.tags`).
+roll: '1d{{characters[encounter.target].values.nerve}}'
+by: '{{encounter.target}}'
+entries:
+  - id: down
+    range: 1-2
+    result: Dragged down
+    effects: { 'characters[encounter.target].conditions.dragged-down': 1 }
+  - { id: holds, range: 3-12, result: They keep their feet }
 ---
 # The restless dead's turn in a fight (bestiary.yaml's barrow-dead `actions:`): a hand at one
 # of you, or the grave's cold on all of you, each rolled for, less for whoever wears armour.

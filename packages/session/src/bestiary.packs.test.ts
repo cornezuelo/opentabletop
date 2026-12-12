@@ -2711,7 +2711,8 @@ describe('the bundled packs fight in turns', () => {
 
   it('the Grey Marches: a wolf drags a companion down, and that one loses their next turn', () => {
     let lost = 0
-    for (let n = 1; n <= 30 && !lost; n++) {
+    // Dragged down only when their nerve fails them (Hold your ground): a 1 or 2.
+    for (let n = 1; n <= 120 && !lost; n++) {
       const { session } = startTrip({
         system: marches,
         location: 'a',
@@ -2761,6 +2762,67 @@ describe('the bundled packs fight in turns', () => {
       lost++
     }
     expect(lost).toBe(1)
+  })
+
+  it("a roll mode on every roll of whoever rolls: Core's Wounded strike, the Grey Marches' Terrified hold their ground", () => {
+    // Core: a Wounded member's strike is at disadvantage; nothing else of theirs is.
+    const coreRules = partyOf(core)
+    const coreTrip = (wounded: boolean) => {
+      const { session } = startTrip({
+        system: core,
+        location: 'a',
+        members: people(core),
+        seed: 'w',
+      })
+      const s = applyResult(
+        session,
+        { effects: { 'characters.kael.conditions.wounded': wounded } },
+        {},
+        coreRules,
+      )
+      return tripContext({ ...s, acting: 'kael' }, {}, { params: { foe: 'a-foe' } }, coreRules)
+    }
+    const coreMode = (table: string, wounded: boolean) =>
+      createOracleEngine({ registry, random: seeded('w') }).resolve(table, coreTrip(wounded))
+        .resolution.mode
+    expect(coreMode('core/table.strike', false)).toBeUndefined()
+    expect(coreMode('core/table.strike', true)).toBe('core/disadvantage')
+    expect(coreMode('core/table.twists', true)).toBeUndefined()
+
+    // The Grey Marches: whoever a wolf lunges at rolls their nerve (the roll is theirs, though
+    // it's the wolf's turn); Terrified, twice and the lower kept, unless their nerve is a d12.
+    const rules = partyOf(marches)
+    const lunge = (dread: number, nerve: number) => {
+      const { session } = startTrip({
+        system: marches,
+        location: 'a',
+        members: people(marches),
+        seed: 'h',
+        time: 9 * 60,
+      })
+      const s = applyResult(
+        session,
+        {
+          effects: {
+            'present.grey-wolf': 1,
+            'characters.mara.values.dread': `=${dread}`,
+            'characters.mara.values.nerve': `=${nerve}`,
+          },
+        },
+        {},
+        rules,
+      )
+      const wolf = s.present![0]!.character.id
+      const r = createOracleEngine({ registry, random: seeded('h') }).resolve(
+        'grey-marches/table.hold-ground',
+        tripContext({ ...s, acting: wolf }, {}, { encounter: { target: 'mara' } }, rules),
+      ).resolution
+      return r.mode
+    }
+    // Read off Mara, not the wolf acting.
+    expect(lunge(0, 8)).toBeUndefined()
+    expect(lunge(6, 8)).toBe('grey-marches/quailing')
+    expect(lunge(6, 12)).toBeUndefined()
   })
 })
 

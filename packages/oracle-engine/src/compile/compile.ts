@@ -95,6 +95,10 @@ export interface RollMode {
   keep: 'highest' | 'lowest' | 'middle'
   /** Full ids of the modes it cancels out with. */
   cancels: string[]
+  /** When it applies by itself to every roll, whoever rolls read as `roller`. */
+  when?: Condition
+  /** Unless this holds. */
+  unless?: Condition
 }
 
 /** How a table or oracle may be rolled: modes offered by hand, and modes that apply alone. */
@@ -113,6 +117,8 @@ export interface CompiledTable extends Base, EntryList, WithRollModes {
   onExhausted: 'reroll' | 'next' | 'none'
   /** Chosen by the player instead of rolled (the schema's `choose`). */
   choose?: { by?: string; score?: string }
+  /** Whose roll it is, read as it's rolled (`'{{who}}'`). */
+  by?: string
 }
 
 export interface CompiledOracle extends Base, WithRollModes {
@@ -313,6 +319,7 @@ class CompileContext {
           onExhausted: d.onExhausted ?? 'reroll',
           ...this.entryList(d.roll, d.entries, 'entries', d.against),
           ...(d.choose && { choose: d.choose === true ? {} : d.choose }),
+          ...(d.by && { by: d.by }),
         }
       case 'oracle': {
         const variants: Record<string, EntryList> = {}
@@ -685,7 +692,19 @@ function compileRollModes(loaded: LoadedPack[], registry: Registry, diagnostics:
           ...(m.swap && { swap: true as const }),
           keep: m.keep,
           cancels: [],
+          ...(m.when && { when: m.when as Condition }),
+          ...(m.unless && { unless: m.unless as Condition }),
         }
+        for (const key of ['when', 'unless'] as const)
+          if (m[key] !== undefined)
+            for (const problem of validateCondition(m[key], `roll-modes.${localId}.${key}`))
+              diagnostics.push({
+                severity: 'error',
+                message: problem,
+                pack: pack.manifest.id,
+                file: extra.file,
+                at: `roll-modes.${localId}.${key}`,
+              })
         registry.rollModes.set(id, mode)
         const cancels = m.cancels === undefined ? [] : [m.cancels].flat()
         pending.push({ mode, cancels, file: extra.file })

@@ -37,3 +37,13 @@ modes:
     description: 'The way was scouted: roll twice and keep the lower total, the friendlier meeting.'
     repeat: 2
     keep: lowest
+  # On every roll of their nerve (`when`, any table tagged `nerve`), whoever rolls it
+  # (`roller`: a table's `by`, else whoever acts) Terrified rolls twice and keeps the lower,
+  # unless their nerve is a d12 (`unless`). _Hold your ground_ (bestiary.yaml) is one.
+  quailing:
+    name: Quailing
+    description: 'Terrified: their nerve rolled twice, the lower kept, unless it is a d12.'
+    repeat: 2
+    keep: lowest
+    when: { roller.conditions: terrified, rolled.tags: nerve }
+    unless: { roller.values.nerve: { gte: 12 } }

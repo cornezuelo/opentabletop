@@ -5,6 +5,7 @@
   import RecordRows from '../forms/RecordRows.svelte'
   import { manifestOf } from '@open-tabletop/pack-ui/packs'
   import type { TravelSystem } from '@open-tabletop/session'
+  import { contextSuggestions } from '@open-tabletop/session'
   import { library } from '../../lib/packs.svelte'
   import { usesFor } from '../../lib/usage'
 
@@ -14,6 +15,8 @@
   const pack = $derived(library.pack(doc.root))
   const packId = $derived(pack ? manifestOf(pack).id : doc.root)
 
+  /** What a mode's own conditions read: whoever rolls among the rest. */
+  const hints = $derived(contextSuggestions(library.registry, {}, { roller: true }))
   const modes = $derived(Object.keys((doc.data().modes ?? {}) as Record<string, unknown>))
 </script>
 
@@ -67,6 +70,20 @@
         help: t('modes.cancelsHelp'),
         type: 'list',
         choices: modes,
+      },
+      {
+        field: 'when',
+        label: t('modes.when'),
+        help: t('modes.whenHelp'),
+        type: 'condition',
+        hints,
+      },
+      {
+        field: 'unless',
+        label: t('modes.unless'),
+        help: t('modes.unlessHelp'),
+        type: 'condition',
+        hints,
       },
     ]}
   />

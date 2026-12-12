@@ -51,7 +51,7 @@
   }
 
   /** What a mode's condition can read. */
-  const conditionHints = $derived(contextSuggestions(doc.ui.library.registry))
+  const conditionHints = $derived(contextSuggestions(doc.ui.library.registry, {}, { roller: true }))
   /** A mode's condition, built as rows; none removes it. */
   function setCondition(key: ModeKey, id: string, ref: string, value: unknown) {
     const rest = Object.fromEntries(

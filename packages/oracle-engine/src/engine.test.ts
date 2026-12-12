@@ -1699,6 +1699,89 @@ entries: [{ range: 1-6, result: X }]
     expect(mode('m/night', { timeOfDay: 'night' })).toBe('m/disadvantage')
     expect(mode('m/night', { timeOfDay: 'night', tags: ['lit'] })).toBeUndefined()
   })
+
+  it('apply to every roll of whoever rolls when their own condition holds', () => {
+    const { registry, diagnostics } = pack(`
+kind: roll-modes
+modes:
+  advantage: { repeat: 2, keep: highest, cancels: roll-modes.disadvantage }
+  disadvantage:
+    repeat: 2
+    keep: lowest
+    when: { roller.values.weary: { gte: 3 } }
+    unless: { any: [{ roller.conditions: rested }, { rolled.tags: luck }] }
+---
+kind: table
+id: climb
+roll: 1d6
+tags: [rules]
+modeWhen: { roll-modes.advantage: { roller.values.rope: 1 } }
+entries: [{ range: 1-6, result: X }]
+---
+kind: table
+id: resist
+roll: 1d6
+by: '{{who}}'
+entries: [{ range: 1-6, result: X }]
+---
+kind: generator
+id: duel
+fields:
+  mine: { roll: 1d6 }
+  theirs: { roll: 1d6, by: '{{foe}}' }
+`)
+    expect(diagnostics).toEqual([])
+    const broken = pack(`
+kind: roll-modes
+modes: { broken: { repeat: 2, keep: lowest, when: { a: { nope: 1 } } } }
+`)
+    expect(broken.diagnostics.map((d) => d.at)).toEqual(['roll-modes.broken.when'])
+    const engine = createOracleEngine({ registry, random: seeded('every') })
+    const mode = (context: Record<string, unknown>) =>
+      engine.resolve('m/climb', context).resolution.mode
+    const weary = { values: { weary: 3 }, conditions: [] }
+    // No one rolling (the Oracle by hand): nobody's to apply it to.
+    expect(mode({})).toBeUndefined()
+    expect(mode({ acting: { values: { weary: 2 }, conditions: [] } })).toBeUndefined()
+    expect(mode({ acting: weary })).toBe('m/disadvantage')
+    expect(mode({ acting: { ...weary, conditions: ['rested'] } })).toBeUndefined()
+    // A table's own Advantage and every roll's Disadvantage cancel out.
+    expect(mode({ acting: { ...weary, values: { weary: 3, rope: 1 } } })).toBeUndefined()
+    expect(mode({ acting: { values: { rope: 1 }, conditions: [] } })).toBe('m/advantage')
+    // What's rolled is read too: not on a table of luck.
+    const lucky = pack(`
+kind: roll-modes
+modes: { worse: { repeat: 2, keep: lowest, unless: { rolled.tags: luck } } }
+---
+kind: table
+id: fate
+tags: [luck]
+roll: 1d6
+entries: [{ range: 1-6, result: X }]
+---
+kind: table
+id: blow
+roll: 1d6
+modeWhen: { roll-modes.worse: { rolled.id: table.blow, rolled.pack: m } }
+entries: [{ range: 1-6, result: X }]
+`)
+    const luck = createOracleEngine({ registry: lucky.registry, random: seeded('luck') })
+    expect(luck.resolve('m/fate', { acting: weary }).resolution.mode).toBeUndefined()
+    expect(luck.resolve('m/blow', { acting: weary }).resolution.mode).toBe('m/worse')
+    // A field that says whose roll it is reads them, not who's acting.
+    const duel = (acting: unknown, foe: unknown) =>
+      engine
+        .resolve('m/duel', { acting, foe: 'troll', characters: { troll: foe } })
+        .resolution.rolls.map((r) => r.discarded?.length ?? 0)
+    // Rolled twice (Disadvantage), one kept: the roll of whoever's weary.
+    expect(duel(weary, { values: {}, conditions: [] })).toEqual([1, 0])
+    expect(duel({ values: {}, conditions: [] }, weary)).toEqual([0, 1])
+    // A table that says whose roll it is, too.
+    const resist = (who: string) =>
+      engine.resolve('m/resist', { acting: {}, who, characters: { troll: weary, elf: {} } })
+        .resolution.mode
+    expect([resist('troll'), resist('elf')]).toEqual(['m/disadvantage', undefined])
+  })
 })
 
 describe('YAML syntax errors', () => {

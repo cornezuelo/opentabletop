@@ -178,13 +178,22 @@ outrider-turn:
 wolf-turn:
   name: El turno de un lobo
   description: |-
-    Lo que hace un lobo gris (o el jefe de la manada) en su turno en un combate: va a por el más débil de la Compañía y muerde, por su Daño, salvo que solo ronde.
+    Lo que hace un lobo gris (o el jefe de la manada) en su turno en un combate: va a por el más débil de la Compañía y muerde, por su Daño, o se abalanza sobre aquel a quien va su turno para derribarlo, salvo que solo ronde.
 
-    **Enseña:** el turno propio de una plantilla (`actions: table.wolf-turn` en el bestiario, que su variante toma por `like`) por encima del del sistema; un objetivo elegido por un valor (`set: { target: party.members.lowest.values.health }`); el turno perdido de un compañero (_Derribado_ durante uno de sus turnos, `lasts: turns`, que lee el `encounter.skip` del sistema).
+    **Enseña:** el turno propio de una plantilla (`actions: table.wolf-turn` en el bestiario, que su variante toma por `like`) por encima del del sistema; un objetivo elegido por un valor (`set: { target: party.members.lowest.values.health }`); el turno perdido de un compañero (_Derribado_ durante uno de sus turnos, `lasts: turns`, que lee el `encounter.skip` del sistema) salvo que aguante (_Aguanta firme_, su propia tirada).
   entries:
     circle: '{{acting.name}} ronda, gruñendo'
     bite: '{{acting.name}} va a por el más débil de vosotros: {{acting.values.harm}} de daño'
-    drag: '{{acting.name}} derriba al más débil de vosotros: {{acting.values.harm}} de daño'
+    drag: '{{acting.name}} se abalanza sobre {{characters[encounter.target].name}}: {{acting.values.harm}} de daño. {{result}}'
+hold-ground:
+  name: Aguanta firme
+  description: |-
+    La tira aquel sobre quien se abalanza un lobo gris: su dado de temple, para seguir en pie. Con un 1 o un 2 lo derriba y pierde su siguiente turno del combate. Quien está Aterrado la tira dos veces y se queda la más baja.
+
+    **Enseña:** una tabla que dice de quién es la tirada (`by: '{{encounter.target}}'`): del compañero, aunque llegue en el turno del lobo, así que se le pide al jugador que tira las suyas, y un modo para toda tirada de quien tira lo lee (`roller`, _Acobardado_); un dado del tamaño de un valor de ese (`'1d{{characters[encounter.target].values.nerve}}'`); una etiqueta que lee un modo de tirada (`nerve`, `rolled.tags`).
+  entries:
+    down: Derribado
+    holds: Sigue en pie
 dead-turn:
   name: El turno de los muertos inquietos
   description: |-

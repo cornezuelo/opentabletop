@@ -828,6 +828,12 @@ export const en = {
     cancels: 'Cancels',
     cancelsHelp:
       'Modes this one cancels out with: when both apply, neither does (a normal roll).\n• `disadvantage`',
+    when: 'Every roll when',
+    whenHelp:
+      "Applies by itself to every roll (a table's, an oracle's, a check's, a generator's rolled field) when this holds. `roller` is whoever rolls: the roll's **Whose roll** if it says, else the character acting. A roll with nobody rolling (the Oracle by hand) never takes it.\n• `roller.values.exhaustion: { gte: 16 }` — anyone that worn out rolls with it\n• `roller.conditions: blinded` — whoever is blinded\nLeave it empty for a mode only tables offer or give by themselves.",
+    unless: 'Unless',
+    unlessHelp:
+      'Not on a roll when this holds, even if **Every roll when** does. Alone, the mode applies to every roll of anyone but then.\n• `roller.conditions: rested`',
   },
   discover: {
     title: 'Discovering the map',

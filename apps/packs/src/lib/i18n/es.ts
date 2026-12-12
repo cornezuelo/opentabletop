@@ -840,6 +840,12 @@ export const es: Messages<typeof en> = {
     cancels: 'Anula',
     cancelsHelp:
       'Modos con los que se anula: si se aplican los dos, no se aplica ninguno (una tirada normal).\n• `disadvantage`',
+    when: 'Toda tirada cuando',
+    whenHelp:
+      'Se aplica automáticamente a toda tirada (de una tabla, un oráculo, una prueba, el campo tirado de un generador) cuando esto se cumple. `roller` es quien tira: el **De quién es** de la tirada si lo dice, si no el personaje que actúa. Una tirada sin nadie que tire (el Oráculo a mano) nunca lo lleva.\n• `roller.values.exhaustion: { gte: 16 }` — quien esté así de agotado tira con él\n• `roller.conditions: blinded` — quien esté cegado\nDéjalo vacío para un modo que solo ofrecen o dan las tablas.',
+    unless: 'Salvo',
+    unlessHelp:
+      'No en una tirada cuando esto se cumple, aunque se cumpla **Toda tirada cuando**. Solo, el modo se aplica a toda tirada de cualquiera salvo entonces.\n• `roller.conditions: rested`',
   },
   discover: {
     title: 'Descubrir el mapa',

@@ -18,8 +18,11 @@ modes:
     description: Read the percentile die either way round, its tens and units swapped, and keep the lower.
     swap: true
     keep: lowest
+  # Also by itself on every roll its condition fits (`when`): whoever rolls (`roller`) is
+  # Wounded and it's Core's own strike (`rolled`), a blow struck hurt.
   disadvantage:
     name: Disadvantage
-    description: Roll twice and keep the lower total.
+    description: Roll twice and keep the lower total. A Wounded fighter strikes with it.
     repeat: 2
     keep: lowest
+    when: { roller.conditions: wounded, rolled.pack: core, rolled.id: table.strike }
