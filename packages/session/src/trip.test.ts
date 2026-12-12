@@ -695,6 +695,7 @@ describe("Core's system: the Generic rules as data", () => {
       'new-round',
       'search',
       'victory',
+      'hard-lessons',
       'level-up',
       'seasoned',
       'despair',

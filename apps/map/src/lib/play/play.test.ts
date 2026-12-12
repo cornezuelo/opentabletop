@@ -1013,6 +1013,9 @@ describe('the Company: a party made of characters', () => {
         partyOf(system),
       ),
     )
+    // Their dread grown, each rolls their nerve against it (_Fear takes hold_).
+    for (let i = 0; i < 5 && trip().travel.pendingChecks.length; i++)
+      for (const c of trip().travel.pendingChecks) step({ type: 'resolveCheck', id: c.id })
     const kael = member('kael')
     expect(kael.values.wounds).toBe(kael.values.maxHealth - kael.values.health)
     expect(kael.values.wounds).toBe(2)
@@ -1084,6 +1087,9 @@ describe('the Company: a party made of characters', () => {
     })
     expect(member('mara').conditions).toHaveProperty('wounded')
     expect(member('mara').values.dread).toBe(1)
+    // Her dread grown, she rolls her nerve against it (_Fear takes hold_), still acting.
+    expect(trip().travel.pendingChecks.map((c) => c.event)).toEqual(['table.fear'])
+    for (const c of trip().travel.pendingChecks) step({ type: 'resolveCheck', id: c.id })
     expect(member('kael').conditions).not.toHaveProperty('wounded')
     expect(trip().acting).toBe('kael')
     const said = trip()

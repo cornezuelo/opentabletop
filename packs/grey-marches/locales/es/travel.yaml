@@ -410,6 +410,9 @@ travel-rules/default:
       do:
         carried:
           say: '{{acting.name}} cae, y hay que llevarle a cuestas.'
+    fear:
+      name: El miedo prende
+      description: 'Cada vez que crece el pavor de un compañero: su dado de temple contra él; si no lo supera, el grupo se desanima (1 de moral).'
     overcome:
       name: La Compañía es vencida
       description: 'Cuando un combate acaba sin ningún compañero en pie y con enemigos aún aquí: la Compañía pierde el ánimo (1 de moral) y queda donde ha caído; puede alejarse de ellos a rastras (_Ha cedido terreno_, hasta el siguiente lugar).'

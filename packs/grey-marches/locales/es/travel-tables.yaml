@@ -212,6 +212,15 @@ look-chest:
   entries:
     drawn: 'Una aguja en la cerradura, sacada con cuidado ({{roll}})'
     pricked: 'La aguja pincha a {{acting.name}} ({{roll}}): {{characters[params.chest].values.needle}} de daño'
+fear:
+  name: El miedo prende
+  description: |-
+    Se tira cada vez que crece el pavor de un compañero, sea lo que sea lo que lo hizo crecer (las luces embrujadas, una caída, el despertar de la Sierpe): su dado de temple, que debe superar su pavor. Si saca su pavor o menos, el miedo se contagia y el grupo se desanima: 1 de moral. Quien está Aterrado la tira dos veces y se queda con la menor.
+
+    **Enseña:** un momento que llega cada vez que se gana un valor (`on: { gained: acting.values.dread, for: party.members }`), en cada ganancia y para quien la ganó, cambie como cambie; un dado cuyo tamaño es un valor de quien actúa (`'1d{{acting.values.nerve}}'`) tirado contra otro suyo (`against: { gt: '{{acting.values.dread}}' }`); una etiqueta que lee un modo de tirada (`nerve`, _Acobardado_); el miedo de un compañero que alcanza a todo el grupo (`party.values.morale`).
+  entries:
+    steady: '{{acting.name}} domina su miedo ({{roll}} contra {{against.target}})'
+    shaken: 'El miedo de {{acting.name}} se contagia: el grupo se desanima ({{roll}} contra {{against.target}})'
 pick-door:
   name: Forzando la puerta
   description: |-

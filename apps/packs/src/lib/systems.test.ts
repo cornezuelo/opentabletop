@@ -192,6 +192,7 @@ describe('systems in the Packs app', () => {
       'new-round',
       'search',
       'victory',
+      'hard-lessons',
       'level-up',
       'seasoned',
       'despair',

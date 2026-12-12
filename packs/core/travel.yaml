@@ -421,6 +421,14 @@ actions:
     when: { present.fighters.count: 0, acting.values.health: { gte: 1 } }
     do:
       - { effects: { acting.values.xp: 1 } }
+  # …and each time a Wounded member loses health again (a moment as a value is lost, `lost:`,
+  # coming at every loss), they learn from it…
+  hard-lessons:
+    name: Hard lessons
+    description: 'Each time a Wounded member loses health: they learn from it, 1 experience.'
+    on: { lost: acting.values.health, when: { acting.conditions: wounded }, for: party.members }
+    do:
+      - { effects: { acting.values.xp: 1 } }
   # …as one's experience reaches 3 (a reaction for each member), a level, the experience
   # starting again…
   level-up:

@@ -1996,6 +1996,27 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       expect(now(s)['max-aether']).toBe(before['max-aether'])
     })
 
+    it("your mind's wounds: each Sanity lost, an Endurance check, only while it's in play", () => {
+      const { session, rolled, apply, settle } = darkness('gd-scars')
+      const checks = (s: SessionState) =>
+        s.journal.filter(
+          (e) => e.code === 'ORACLE_RESULT' && e.data?.table === 'ker-nethalas/dark-scars',
+        ).length
+      let s = settle(apply(session, { 'characters.erthos.values.sanity': '=10' }))
+      // Not in play: losing Sanity asks for nothing.
+      s = settle(apply(s, { 'characters.erthos.values.sanity': '-1' }))
+      expect(checks(s)).toBe(0)
+      s = rolled(s, 'r61-62')
+      expect(s.map!.values['dark-scars']).toBe(1)
+      s = settle(apply(s, { 'characters.erthos.values.sanity': '-1' }))
+      expect(checks(s)).toBe(1)
+      // Again, at every loss; gaining asks nothing.
+      s = settle(apply(s, { 'characters.erthos.values.sanity': '-2' }))
+      expect(checks(s)).toBe(2)
+      s = settle(apply(s, { 'characters.erthos.values.sanity': '1' }))
+      expect(checks(s)).toBe(2)
+    })
+
     it('a Skill of your choosing -10, asked; damage +1 from any source', () => {
       const { session, rolled, now, options } = darkness('gd-skill', { stealth: 30 })
       let done = stepTrip(

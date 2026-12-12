@@ -84,16 +84,36 @@ export const isClock = (value: unknown): value is string =>
  * true, and again only after it has stopped holding. The host checks it after every change
  * of the trip and says when it came (`{ type: 'moment', at: reactionKey(…) }`). With
  * `for: party.members`, it's checked for each member, who acts in it.
+ *
+ * With `lost:` (or `gained:`) a value's full name (`acting.values.sanity`), it comes instead
+ * each time that value goes down (or up), however it changed, while `when` / `unless` hold.
  */
+const VALUE_NAME = /^[a-z][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)+$/
 const reaction = z
   .object({
     when: condition.optional(),
     unless: condition.optional(),
+    lost: z
+      .string()
+      .regex(VALUE_NAME, 'a value by its full name (acting.values.sanity)')
+      .optional(),
+    gained: z
+      .string()
+      .regex(VALUE_NAME, 'a value by its full name (acting.values.sanity)')
+      .optional(),
     for: z.literal('party.members').optional(),
   })
   .strict()
-  .refine((r) => r.when !== undefined || r.unless !== undefined, {
-    message: 'a moment written as a condition needs when or unless',
+  .refine(
+    (r) =>
+      r.when !== undefined ||
+      r.unless !== undefined ||
+      r.lost !== undefined ||
+      r.gained !== undefined,
+    { message: 'a moment written as a condition needs when, unless, lost or gained' },
+  )
+  .refine((r) => r.lost === undefined || r.gained === undefined, {
+    message: 'a moment comes as a value is lost or as it is gained, not both: two moments',
   })
 export type Reaction = z.infer<typeof reaction>
 /** One moment: a name (`trip.place-enter`, `actions.camp`…) or a condition (`{ when: … }`). */

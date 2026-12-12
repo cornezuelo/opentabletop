@@ -495,6 +495,16 @@ export const es: Messages<typeof en> = {
       'Se mira miembro a miembro, leyendo a cada uno como `acting` (`acting.values.health` como mucho `0`), y se juega con ese miembro actuando, así que sus efectos sobre `acting.…` le llegan a él; el diario dice a quién. Cada miembro llega una vez, al cumplirse para él.',
     said: 'Al cumplirse {when}',
     saidEach: 'Al cumplirse {when}, para cada miembro',
+    change: 'Cada vez que un valor',
+    changeHelp:
+      'Un momento que llega **cada vez que un valor baja** (**se pierde**) **o sube** (**se gana**), cambie como cambie: un efecto, un resultado, un daño, un cambio a mano. Vuelve a llegar en cada cambio, sin necesidad de dejar de cumplirse antes. Su condición de abajo, si la tiene, solo dice mientras qué puede llegar, leída justo tras cambiar el valor. Lo que vale un valor al empezar un viaje (o al unirse un miembro) solo se anota.\nEjemplos:\n• **se pierde** `acting.values.sanity`, para cada miembro — cada vez que alguien pierde cordura, una tirada\n• **se pierde** `acting.values.health`, mientras `acting.conditions.cursed` — la maldición muerde cada vez que le hieren\n• **se gana** `party.values.renown` — cada vez que el grupo gana renombre, un rumor\nSin elegir: el momento llega al cumplirse su condición.',
+    changeNone: '— (por su condición)',
+    lost: 'se pierde',
+    gained: 'se gana',
+    whileChange: 'Solo mientras',
+    saidLost: 'Cada vez que se pierde {value}',
+    saidGained: 'Cada vez que se gana {value}',
+    saidForEach: ', para cada miembro',
   },
   sheet: {
     name: 'Nombre',

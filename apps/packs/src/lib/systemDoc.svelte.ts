@@ -63,6 +63,11 @@ export const writeMoments = (
 export function reactionWords(value: unknown): string[] {
   const r = reactionIn(value)
   if (!r) return []
+  const changed = r.lost ?? r.gained
+  if (changed !== undefined) {
+    const key = r.lost !== undefined ? 'reaction.saidLost' : 'reaction.saidGained'
+    return [t(key, { value: String(changed) }) + (r.for ? t('reaction.saidForEach') : '')]
+  }
   const words = conditionWords(r.when ?? { not: r.unless }, getLocale())
   return [t(r.for ? 'reaction.saidEach' : 'reaction.said', { when: words })]
 }

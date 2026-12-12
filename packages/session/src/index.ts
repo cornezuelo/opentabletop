@@ -1,6 +1,6 @@
 import { mathRandom, seeded, type RandomSource } from '@open-tabletop/random'
 import { nextWeather, type WeatherModel } from '@open-tabletop/weather-engine'
-import { matches, type Condition } from '@open-tabletop/conditions'
+import { matches, resolvePath, type Condition } from '@open-tabletop/conditions'
 import {
   emptyState,
   mergeEffects,
@@ -453,7 +453,20 @@ export interface SessionState {
    * here. Absent in trips saved before reactions: they take what holds when next played.
    */
   reactions?: string[]
+  /**
+   * The values watched by reactions that come as one is lost or gained (`lost:` / `gained:`),
+   * as last seen, by the same keys: one comes when its value is lower (or higher) than here.
+   */
+  watched?: Record<string, number>
 }
+
+/** What a reaction that comes as a value changes watches: the value, and whether lost or gained. */
+const changeOf = (r: Reaction): { value: string; lost: boolean } | undefined =>
+  r.lost !== undefined
+    ? { value: r.lost, lost: true }
+    : r.gained !== undefined
+      ? { value: r.gained, lost: false }
+      : undefined
 
 export function initialSessionState(
   travel: TravelState,
@@ -1046,15 +1059,17 @@ export function createSession(options: {
     const holds = (r: Reaction, seen: Record<string, unknown>) =>
       matches(r.when as Condition | undefined, seen) &&
       !(r.unless && matches(r.unless as Condition, seen))
-    return reactions.flatMap(({ key, reaction }) =>
-      reaction.for === 'party.members'
-        ? (s.members ?? [])
-            .filter((m) => holds(reaction, worldOf({ ...s, acting: m.id })))
-            .map((m) => `${key}|${m.id}`)
-        : holds(reaction, world)
-          ? [key]
-          : [],
-    )
+    return reactions
+      .filter(({ reaction }) => !changeOf(reaction))
+      .flatMap(({ key, reaction }) =>
+        reaction.for === 'party.members'
+          ? (s.members ?? [])
+              .filter((m) => holds(reaction, worldOf({ ...s, acting: m.id })))
+              .map((m) => `${key}|${m.id}`)
+          : holds(reaction, world)
+            ? [key]
+            : [],
+      )
   }
   /**
    * The next reaction to come: one that holds now and didn't last time (what the trip has
@@ -1063,6 +1078,8 @@ export function createSession(options: {
    */
   const nextReaction = (s: SessionState): { key: string; who?: string } | undefined => {
     if (!reactions.length) return undefined
+    const moved = nextChange(s)
+    if (moved) return moved
     const now = holding(s)
     if (!s.reactions) {
       s.reactions = now
@@ -1074,6 +1091,44 @@ export function createSession(options: {
     if (!rising) return undefined
     const [key, who] = rising.split('|')
     return { key, ...(who !== undefined && { who }) }
+  }
+  /**
+   * The next reaction that comes as a value is lost or gained: its value now against the one
+   * last seen (`watched`), while its `when` / `unless` hold. Every value watched is noted as
+   * it is now; one seen for the first time (a trip begun, a member joining) brings nothing.
+   */
+  const nextChange = (
+    s: SessionState,
+    /** Only noting every value as it is now, bringing nothing (reactions that loop). */
+    fire = true,
+  ): { key: string; who?: string } | undefined => {
+    const watching = reactions.filter(({ reaction }) => changeOf(reaction))
+    if (!watching.length) return undefined
+    const before = s.watched ?? {}
+    const now: Record<string, number> = {}
+    let comes: { key: string; who?: string } | undefined
+    const look = (key: string, reaction: Reaction, seen: Record<string, unknown>, who?: string) => {
+      const change = changeOf(reaction)!
+      const value = Number(resolvePath(seen, change.value))
+      if (!Number.isFinite(value)) return
+      const at = who === undefined ? key : `${key}|${who}`
+      now[at] = value
+      const was = before[at]
+      if (!fire || was === undefined || (change.lost ? value >= was : value <= was)) return
+      const holds =
+        matches(reaction.when as Condition | undefined, seen) &&
+        !(reaction.unless && matches(reaction.unless as Condition, seen))
+      if (!holds) return
+      // One at a time: another that moved too keeps what it was, to come next.
+      if (comes) now[at] = was
+      else comes = { key, ...(who !== undefined && { who }) }
+    }
+    for (const { key, reaction } of watching)
+      if (reaction.for === 'party.members')
+        for (const m of s.members ?? []) look(key, reaction, worldOf({ ...s, acting: m.id }), m.id)
+      else look(key, reaction, worldOf(s))
+    s.watched = now
+    return comes
   }
   /** At most this many reactions in a row in one step: past it, they loop. */
   const MAX_REACTIONS = 10
@@ -1977,6 +2032,7 @@ export function createSession(options: {
           if (!r) return false
           if (++reacted > MAX_REACTIONS) {
             s.reactions = holding(s)
+            nextChange(s, false)
             add(s, entries, { source: 'travel', code: 'REACTIONS_LOOP', time: s.travel.time })
             return false
           }

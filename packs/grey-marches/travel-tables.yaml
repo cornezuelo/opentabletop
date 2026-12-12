@@ -542,6 +542,26 @@ entries:
       acting.values.health: '-{{characters[params.chest].values.needle}}'
       'characters[params.chest].values.needle': '=0'
 ---
+# Rolled by _Fear takes hold_ (travel.yaml) each time a companion's dread grows: their nerve
+# die over their dread, or the Company loses heart. Tagged `nerve`: Terrified, it's Quailing.
+kind: table
+id: fear
+tags: [rules, nerve]
+name: Fear takes hold
+description: |-
+  Rolled each time a companion's dread grows, whatever made it grow (the haunted lights, a fall, the Wyrm waking): their nerve die, needing more than their dread. At or under it, fear spreads and the Company loses heart: 1 morale. Whoever is Terrified rolls it twice and keeps the lower.
+
+  **Shows:** a moment that comes each time a value is gained (`on: { gained: acting.values.dread, for: party.members }`), at every gain and for whoever gained it, however it changed; a die whose size is a value of whoever acts (`'1d{{acting.values.nerve}}'`) rolled against another of theirs (`against: { gt: '{{acting.values.dread}}' }`); a tag a roll mode reads (`nerve`, _Quailing_); a companion's fear reaching the whole Company (`party.values.morale`).
+roll: '1d{{acting.values.nerve}}'
+against: { gt: '{{acting.values.dread}}' }
+entries:
+  - id: steady
+    when: { against.success: true }
+    result: '{{acting.name}} masters their fear ({{roll}} against {{against.target}})'
+  - id: shaken
+    result: '{{acting.name}}’s fear spreads: the Company loses heart ({{roll}} against {{against.target}})'
+    effects: { party.values.morale: -1 }
+---
 # Picking a door's lock (travel.yaml's Pick the lock): 7 and its Lock or more.
 kind: table
 id: pick-door

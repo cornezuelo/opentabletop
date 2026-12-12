@@ -484,6 +484,16 @@ export const en = {
       'Looked at member by member, reading each one as `acting` (`acting.values.health` at most `0`), and played with that member acting, so its effects on `acting.…` reach them; the journal says who. Each member comes once, as it turns true for them.',
     said: 'As {when}',
     saidEach: 'As {when}, for each member',
+    change: 'Each time a value',
+    changeHelp:
+      "A moment that comes **each time a value goes down** (**is lost**) **or up** (**is gained**), however it changed: an effect, a result, damage, a change by hand. It comes again at every change, with no need to stop first. Its condition below, if any, only says while it may come, read as the value has just changed. What a value is as a trip begins (or a member joins) is only noted.\nExamples:\n• **is lost** `acting.values.sanity`, for each member — each time someone loses sanity, a check\n• **is lost** `acting.values.health`, while `acting.conditions.cursed` — the curse bites each time they're hurt\n• **is gained** `party.values.renown` — each time the party gains renown, a rumour\nNot chosen: the moment comes as its condition turns true.",
+    changeNone: '— (by its condition)',
+    lost: 'is lost',
+    gained: 'is gained',
+    whileChange: 'Only while',
+    saidLost: 'Each time {value} is lost',
+    saidGained: 'Each time {value} is gained',
+    saidForEach: ', for each member',
   },
   sheet: {
     name: 'Name',

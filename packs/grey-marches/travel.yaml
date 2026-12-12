@@ -809,6 +809,15 @@ actions:
     do:
       - { effects: { acting.conditions.wounded: true, acting.values.dread: 1 } }
       - { id: carried, say: '{{acting.name}} falls, and has to be carried.' }
+  # Each time a companion's dread grows, however it grew (a moment as a value is gained,
+  # `gained:`, coming at every gain): their nerve against it (travel-tables.yaml's _Fear takes
+  # hold_).
+  fear:
+    name: Fear takes hold
+    description: 'Each time a companion’s dread grows: their nerve die against it; under or at their dread, the Company loses heart (1 morale).'
+    on: { gained: acting.values.dread, for: party.members }
+    do:
+      - { roll: table.fear }
   # A fight lost: it ended (`on: encounter.end`) with foes still here and nobody standing.
   overcome:
     name: The Company is overcome
