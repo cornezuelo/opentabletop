@@ -1563,6 +1563,172 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     expect(step.offered).toEqual(['abyssal-reaver-2', 'arcanist-2'])
   })
 
+  describe('Madness (p. 91) and Exhaustion (p. 90)', () => {
+    const madnessOf = (entries: { data?: Record<string, unknown> }[]) =>
+      entries
+        .flatMap((e) => (e.data?.rolls as { source: string; entry?: string }[] | undefined) ?? [])
+        .find((r) => r.source === 'ker-nethalas/madness')?.entry
+    /** Erthos' Sanity down to 0, and a Breather for the episode to come. */
+    function episode(seed: string, more: Record<string, unknown> = {}) {
+      const { session, apply, options } = inRoom(seed, { sanity: 2, 'max-sanity': 12 })
+      const s = apply(session, { 'characters.erthos.values.sanity': -2, ...more })
+      let done = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id: 'breather' })
+      const entries = [...done.entries]
+      // The Skill blocked out (8): Stealth, asked as the episode ends.
+      for (let i = 0; i < 4 && done.state.travel.waiting; i++) {
+        done = stepTrip(options, done.state, { type: 'resume', choice: 'stealth' })
+        entries.push(...done.entries)
+      }
+      const erthos = done.state.members!.find((m) => m.id === 'erthos')!
+      return { erthos, entry: madnessOf(entries), state: done.state }
+    }
+
+    it('Sanity at 0: a roll on the Madness table, what it leaves held as a card, and all the Sanity back', () => {
+      const seen = new Set<string>()
+      for (let n = 0; n < 60 && seen.size < 10; n++) {
+        const { erthos, entry } = episode(`mad-${n}`)
+        expect(entry).toBeDefined()
+        seen.add(entry!)
+        if (entry === 'r1') {
+          // Lost to the madness: dead.
+          expect(erthos.values.health).toBe(0)
+          continue
+        }
+        expect(erthos.values.sanity).toBe(12)
+        const cards = (erthos.items ?? []).filter((i) => i.place === 'madness').map((i) => i.id)
+        const card = {
+          r2: 'shambles',
+          r3: 'trembling',
+          r4: 'dread',
+          r5: 'haste',
+          r6: 'surrender',
+          r7: 'forgetful',
+        }[entry!]
+        expect(cards).toEqual(card ? [card] : [])
+        if (entry === 'r8') expect(erthos.values.stealth).toBe(0)
+        if (entry === 'r9') expect(erthos.values.toughness).toBeLessThan(30)
+        if (entry === 'r10') expect(erthos.values.xp).toBe(100)
+      }
+      expect([...seen].sort()).toEqual([
+        'r1',
+        'r10',
+        'r2',
+        'r3',
+        'r4',
+        'r5',
+        'r6',
+        'r7',
+        'r8',
+        'r9',
+      ])
+    })
+
+    it('each Madness held does what it says, once more for each, and a Shambles makes the next roll worse', () => {
+      const { session, apply } = inRoom('held', { sanity: 10, resolve: 40, scavenge: 30 })
+      let s = apply(session, {
+        'characters.erthos.items.dread': 2,
+        'characters.erthos.items.trembling': 1,
+        'characters.erthos.items.haste': 1,
+        'characters.erthos.items.surrender': 2,
+        'characters.erthos.items.forgetful': 1,
+        'characters.erthos.items.shambles': 3,
+      })
+      const sheet = partyOf(kerSystem()).sheets!['ker-nethalas/gravebound']!
+      const erthos = () => s.members!.find((m) => m.id === 'erthos')!
+      expect(
+        erthos()
+          .items!.filter((i) => i.place === 'madness')
+          .map((i) => [i.id, i.count]),
+      ).toEqual([
+        ['dread', 2],
+        ['trembling', 1],
+        ['haste', 1],
+        ['surrender', 2],
+        ['forgetful', 1],
+        ['shambles', 3],
+      ])
+      const now = valuesNow(sheet, erthos())
+      expect(now).toMatchObject({
+        'max-toughness': 29,
+        resolve: 20,
+        scavenge: 20,
+        'madness-roll': 3,
+      })
+      // A Frightening creature's 2 Sanity: 4 lost; 50 XP earned: 40.
+      s = apply(s, { 'characters.erthos.values.sanity': -2, 'characters.erthos.values.xp': 50 })
+      expect(erthos().values).toMatchObject({ sanity: 6, xp: 40 })
+      // With three Shambles, a 4 or less on the D10 is the end (rolled as 1D10-3).
+      const { erthos: lost } = (() => {
+        for (let n = 0; n < 40; n++) {
+          const ep = episode(`shambles-${n}`, { 'characters.erthos.items.shambles': 3 })
+          if (ep.entry === 'r1') return ep
+        }
+        throw new Error('never lost')
+      })()
+      expect(lost.values.health).toBe(0)
+    })
+
+    it('a magic item worn that ignores a Madness: one of yours counts for nothing until it is taken off', () => {
+      const { session, apply, act } = inRoom('calm', { sanity: 10, resolve: 40 })
+      let s = apply(session, {
+        'characters.erthos.items.surrender': 2,
+        'characters.erthos.items.magic-ring': 1,
+      })
+      const sheet = partyOf(kerSystem()).sheets!['ker-nethalas/gravebound']!
+      const erthos = () => s.members!.find((m) => m.id === 'erthos')!
+      // A ring attuned to ignore a Madness (its property, magic.yaml), worn.
+      s = apply(s, {
+        'characters.erthos.items.magic-ring.madness': 1,
+        'characters.erthos.items.magic-ring.place': 'rings',
+      })
+      expect(valuesNow(sheet, erthos())).toMatchObject({ calm: 1, resolve: 20 })
+      s = act(s, 'ignore-madness', 'surrender').state
+      expect(
+        erthos()
+          .items!.filter((i) => i.id === 'surrender')
+          .map((i) => [i.place, i.count]),
+      ).toEqual([
+        ['madness', 1],
+        ['calmed', 1],
+      ])
+      expect(valuesNow(sheet, erthos()).resolve).toBe(30)
+      // One item, one Madness ignored: no second.
+      expect(
+        act(s, 'ignore-madness', 'surrender').state.members![0].items!.filter(
+          (i) => i.place === 'calmed',
+        ),
+      ).toHaveLength(1)
+      // The ring off: the Madness counts again, as soon as anything happens.
+      s = apply(s, { 'characters.erthos.items.magic-ring.place': 'bags' })
+      s = act(s, 'breather').state
+      expect(erthos().items!.filter((i) => i.place === 'calmed')).toEqual([])
+      expect(valuesNow(sheet, erthos()).resolve).toBe(20)
+    })
+
+    it('Exhaustion: from 11 on, half of each healing (rounded down); at 21, death', () => {
+      const { session, apply, act } = inRoom('tired', { health: 5, exhaustion: 0 })
+      let s = apply(session, { 'characters.erthos.values.health': 3 })
+      const erthos = () => s.members!.find((m) => m.id === 'erthos')!
+      expect(erthos().values.health).toBe(8)
+      s = apply(s, {
+        'characters.erthos.values.exhaustion': 11,
+        'characters.erthos.values.health': -6,
+      })
+      s = apply(s, { 'characters.erthos.values.health': 3 })
+      expect(erthos().values.health).toBe(3)
+      // A level's Health isn't healing: all of it.
+      s = apply(s, {
+        'characters.erthos.values.health': '={{characters.erthos.values.health + 4}}',
+      })
+      expect(erthos().values.health).toBe(7)
+      // 23, a Breather's 2 off: 21.
+      s = apply(s, { 'characters.erthos.values.exhaustion': 12 })
+      s = act(s, 'breather').state
+      expect(erthos().values.exhaustion).toBe(21)
+      expect(erthos().values.health).toBe(0)
+    })
+  })
+
   it('Skill Improvement at Camp: each Skill marked is rolled, raised and unmarked; the others not', () => {
     const { registry } = read
     const system = kerSystem()
@@ -1660,11 +1826,12 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     const seeds = Array.from({ length: 40 }, (_, i) => `camp-${i}`)
     const quiet = seeds.find((seed) => !camp(seed, 3).found)!
     const found = seeds.find((seed) => camp(seed, 3).found)!
-    // Rested safely, a Ration each: all the Toughness, 1 Health, -10 Exhaustion.
+    // Rested safely, a Ration each: all the Toughness, 1 Health, -10 Exhaustion; the Health
+    // halved to nothing, as they camp with 12 Exhaustion (p. 90: half of each healing from 11).
     let { state } = camp(quiet, 3)
     expect(state.party!.values).toMatchObject({ rations: 1, 'camp-mod': 0 })
     for (const m of state.members!) {
-      expect(m.values).toMatchObject({ health: 6, exhaustion: 2, toughness: 30 })
+      expect(m.values).toMatchObject({ health: 5, exhaustion: 2, toughness: 30 })
       expect(m.values.sanity).toBeGreaterThanOrEqual(13)
     }
     // One Ration for two: half of it (rounded down), no Health.
@@ -1809,9 +1976,10 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
           e.data?.table === 'ker-nethalas/camp-check' &&
           e.data?.pause,
       )
-    // Whole: 12 - 10 - 5; halved if found: 12 - 5 - 5, Health 5 + 0 + 1.
+    // Whole: 12 - 10 - 5; halved if found: 12 - 5 - 5. Health 5 + 0 + 1: the Camp's 1 halved
+    // to nothing at 12 Exhaustion, Sleep's 1 whole once it's down.
     expect(pc().values).toMatchObject(
-      found ? { exhaustion: 2, health: 6 } : { exhaustion: 0, health: 7 },
+      found ? { exhaustion: 2, health: 6 } : { exhaustion: 0, health: 6 },
     )
     expect(pc().values.slept).toBe(0)
   })
@@ -4111,7 +4279,8 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
           'ritualist-3',
           /1 Sanity recovered/,
           { 'party.values.ritual': 3 },
-          { sanity: 2 },
+          // Over what a Frightening creature takes: at 0, a Madness episode gives it all back.
+          { sanity: 6 },
         ],
         [
           'astral-punishment',
