@@ -1130,3 +1130,53 @@ describe('points spread as a character is made (build)', () => {
     ])
   })
 })
+
+describe("a value's gains and losses adjusted (gain, loss)", () => {
+  const { sheet: adjusting, errors: problems } = parseSheet({
+    kind: 'sheet',
+    id: 'adjusting',
+    values: {
+      hardy: { default: 1, min: 0 },
+      dread: { default: 0 },
+      // One less of each gain, at least one.
+      fatigue: { default: 0, min: 0, gain: '{{max(1, change - self.values.hardy)}}' },
+      // Each loss, as much more as the dread.
+      nerve: { default: 10, min: 0, loss: '{{change + self.values.dread}}' },
+      // Every gain 10 less, never turned into a loss.
+      xp: { default: 0, min: 0, gain: '{{change - 10}}' },
+    },
+  })
+  const made = () => createCharacter(adjusting!, 'adjusting', { id: 'kael' })
+  const change = (state: CharacterState, effects: Record<string, number | string>) =>
+    applyCharacter(adjusting!, state, { type: 'change', effects }).state
+
+  it('reads', () => expect(problems).toEqual([]))
+
+  it('a gain goes through gain, a loss through loss, each reading how much and the character', () => {
+    let kael = change(made(), { 'values.fatigue': 3, 'values.dread': 2 })
+    expect(kael.values.fatigue).toBe(2)
+    expect(change(kael, { 'values.fatigue': 1 }).values.fatigue).toBe(3)
+    kael = change(kael, { 'values.nerve': -1 })
+    expect(kael.values.nerve).toBe(7)
+    // A loss of fatigue and a gain of nerve aren't adjusted: each value says which it takes.
+    expect(change(kael, { 'values.fatigue': -1 }).values.fatigue).toBe(1)
+    expect(change(kael, { 'values.nerve': '{{2}}' }).values.nerve).toBe(9)
+  })
+
+  it('never turns a gain into a loss, and leaves what sets a value as written', () => {
+    const kael = change(made(), { 'values.xp': 5 })
+    expect(kael.values.xp).toBe(0)
+    expect(change(kael, { 'values.xp': 25 }).values.xp).toBe(15)
+    expect(change(kael, { 'values.xp': '=25' }).values.xp).toBe(25)
+    expect(change(kael, { 'values.nerve': '=3' }).values.nerve).toBe(3)
+  })
+
+  it('is refused on a value made of others', () => {
+    const { errors } = parseSheet({
+      kind: 'sheet',
+      id: 'x',
+      values: { a: { default: 1 }, b: { from: '{{self.values.a}}', gain: '{{change}}' } },
+    })
+    expect(errors).toEqual([expect.stringContaining('values.b.gain')])
+  })
+})

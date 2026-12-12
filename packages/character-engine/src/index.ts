@@ -164,6 +164,14 @@ const value = z
      * condition adds; the value itself (what effects change) stays as it was.
      */
     plus: itemsFrom.optional(),
+    /**
+     * How much an effect's gain (`gain`) or loss (`loss`) really is: an expression reading
+     * `change` (how much, always positive) and the character as `self.*`, never under 0
+     * (`'{{max(1, change - self.values.hardy)}}'`: one less, at least one). Only effects that
+     * add or take away; one that sets (`'=3'`) and hand edits are as written.
+     */
+    gain: z.string().min(1).optional(),
+    loss: z.string().min(1).optional(),
     min: bound.optional(),
     max: bound.optional(),
     /**
@@ -505,6 +513,9 @@ export function parseSheet(raw: unknown): { sheet?: Sheet; errors: string[] } {
     }
     if (v.plus !== undefined)
       errors.push(...itemsFromErrors(v.plus, sheet.items, `values.${id}.plus`))
+    for (const key of ['gain', 'loss'] as const)
+      if (v[key] !== undefined && v.from !== undefined)
+        errors.push(`values.${id}.${key}: not with from (effects never change it)`)
     if (v.steps) {
       for (const key of ['min', 'max', 'from'] as const)
         if (v[key] !== undefined)
@@ -1264,6 +1275,33 @@ export function boundsOf(sheet: Sheet, state: CharacterState, id: string): Bound
   return { ...(min !== undefined && { min }), ...(max !== undefined && { max }) }
 }
 
+/**
+ * An effect's change as the value takes it: a gain through its `gain`, a loss through its
+ * `loss` (read with `change`, how much, and the character as `self`), never turned the other
+ * way round. A change that sets, or one the value doesn't adjust, is as it came.
+ */
+function adjusted(
+  sheet: Sheet,
+  state: CharacterState,
+  id: string,
+  change: number | string,
+  options: ApplyOptions,
+): number | string {
+  const n =
+    typeof change === 'number'
+      ? change
+      : /^[+-]?\d+(\.\d+)?$/.test(change.trim())
+        ? Number(change)
+        : undefined
+  if (n === undefined || n === 0) return change
+  const written = n > 0 ? sheet.values[id]?.gain : sheet.values[id]?.loss
+  if (written === undefined) return change
+  const context = { ...options.context, change: Math.abs(n), self: characterFacts(state, sheet) }
+  const out = resolveChange(written, context, options.roller)
+  if (typeof out !== 'number' || !Number.isFinite(out)) return change
+  return Math.sign(n) * Math.max(0, out)
+}
+
 /** What a character's change does: a new state and what happened, in order. */
 export function applyCharacter(
   sheet: Sheet,
@@ -1346,7 +1384,13 @@ export function applyCharacter(
           continue
         }
         if (scope !== 'values' || !id || typeof written === 'boolean') continue
-        const change = resolveChange(written, seen, options.roller)
+        const change = adjusted(
+          sheet,
+          state,
+          id,
+          resolveChange(written, seen, options.roller),
+          options,
+        )
         const from = state.values[id] ?? 0
         const { to, limit } = changeValue(from, change, boundsOf(sheet, state, id))
         state.values[id] = to

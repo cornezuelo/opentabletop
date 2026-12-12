@@ -374,13 +374,11 @@ describe('bundled open packs', () => {
     })
 
     it('asleep in camp where danger is 3 or more, nobody on watch: the middle watch brings the lights', () => {
-      const camp = (roles?: Record<string, string>, danger = 3) => {
-        const { session } = startTrip({
-          system,
-          location: '0',
-          season: 'summer',
-          members: company(),
-        })
+      const camp = (roles?: Record<string, string>, danger = 3, nerve?: number) => {
+        const members = company()
+        // Mara's nerve down to a die (a d4: one more dread each time).
+        if (nerve !== undefined) members[1].values.nerve = nerve
+        const { session } = startTrip({ system, location: '0', season: 'summer', members })
         const opts = options([{ terrain: 'heath', danger }])
         let step = stepTrip(
           opts,
@@ -402,6 +400,9 @@ describe('bundled open packs', () => {
       // One night, one middle watch: at 23:00, while the Company sleeps until the morning.
       expect(lights(night.entries)).toHaveLength(1)
       expect(night.state.members!.map((m) => m.values.dread)).toEqual([1, 1])
+      // With her nerve at a d4, the same light fills two of Mara's boxes (dread's `gain`); a d6, one.
+      expect(camp(undefined, 3, 4).state.members!.map((m) => m.values.dread)).toEqual([1, 2])
+      expect(camp(undefined, 3, 6).state.members!.map((m) => m.values.dread)).toEqual([1, 1])
       expect(calendarOf(system).describe(night.state.travel.time)).toMatchObject({
         hour: 6,
         divisions: { part: 'morning' },

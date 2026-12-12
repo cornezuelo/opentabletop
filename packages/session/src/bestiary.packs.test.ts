@@ -2264,6 +2264,24 @@ describe('the bundled packs fight in turns', () => {
     expect(kael.values).toMatchObject({ tough: 1, health: 4, harm: 0 })
     // Mara, without it, stays at 3.
     expect(s.members!.find((m) => m.id === 'mara')!.values.health).toBe(3)
+    // A blow of 2 on each: Tough takes one off Kael's (health's `loss`), never below one.
+    const hit = applyResult(
+      s,
+      { effects: { 'party.members.values.health': -2 } },
+      {},
+      partyOf(core),
+    )
+    expect(hit.members!.map((m) => [m.id, m.values.health])).toEqual([
+      ['kael', 3],
+      ['mara', 1],
+    ])
+    const grazed = applyResult(
+      hit,
+      { effects: { 'characters.kael.values.health': -1 } },
+      {},
+      partyOf(core),
+    )
+    expect(grazed.members!.find((m) => m.id === 'kael')!.values.health).toBe(2)
   })
 
   it('the Grey Marches: falling back, the clumsiest takes a blow from the fiercest; Core says how tough the toughest is', () => {

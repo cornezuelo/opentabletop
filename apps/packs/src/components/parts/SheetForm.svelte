@@ -251,6 +251,20 @@
           off: (row) => row.from !== undefined,
         },
         {
+          field: 'gain',
+          label: t('sheet.gain'),
+          help: t('sheet.gainHelp'),
+          type: 'value',
+          off: (row) => row.from !== undefined,
+        },
+        {
+          field: 'loss',
+          label: t('sheet.loss'),
+          help: t('sheet.lossHelp'),
+          type: 'value',
+          off: (row) => row.from !== undefined,
+        },
+        {
           field: 'display',
           label: t('sheet.display'),
           help: t('sheet.displayHelp'),

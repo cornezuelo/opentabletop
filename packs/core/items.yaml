@@ -39,7 +39,7 @@ items:
   tough:
     {
       name: Tough,
-      description: Hardier than most; one more health at most.,
+      description: 'Hardier than most; one more health at most, and each loss of it one less (never below one).',
       tags: [ability],
       fits: { place.tags: ability },
     }

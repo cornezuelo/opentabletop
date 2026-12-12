@@ -18,7 +18,7 @@ description: |-
   `default: '{{1d3+2}}'`, shown in Characters as it came up, with Roll again), each value shown its own way (skills as pips, health as
   a bar whose tone falls with it, dread as boxes that turn red,
   nerve as a die that steps from d4 to d12 (`steps: [4, 6, 8, 10, 12]`, `display: die`), a bond's number as pips), a
-  value made of others (wounds, `from: '{{self.values.maxHealth - self.values.health}}'`), named groups (one folded, _Standing_), conditions that block an action (one, _Burdened_, also taking a point off Stealth while it holds, `adds: { stealth: -1 }`; another, _Wounded_, a point off the max health that bounds health, `adds: { maxHealth: -1 }`: health falls to it), a value that what's worn adds to (Stealth, a fen-walker's cloak worn, `plus: { sum: items.stealth, where: { place.tags: worn } }`), a
+  value made of others (wounds, `from: '{{self.values.maxHealth - self.values.health}}'`), named groups (one folded, _Standing_), conditions that block an action (one, _Burdened_, also taking a point off Stealth while it holds, `adds: { stealth: -1 }`; another, _Wounded_, a point off the max health that bounds health, `adds: { maxHealth: -1 }`: health falls to it), a value that what's worn adds to (Stealth, a fen-walker's cloak worn, `plus: { sum: items.stealth, where: { place.tags: worn } }`), a value whose every gain is more while another is low (dread, one more each time with nerve at a d4, `gain: '{{change + max(0, 6 - self.values.nerve) / 2}}'`), a
   way of travelling or travel itself, a condition given for some rounds of a fight (_Rattled_,
   `lasts: rounds`), conditions that hold by themselves (`when:`: _Terrified_
   while dread is full, _Seasick_ while the party travels by boat, reading the world, _Burdened_
@@ -162,13 +162,15 @@ values:
     from: { max: items.armour, where: { place.tags: worn } }
     group: gear
   # A track of boxes, filled by haunted nights and emptied by the Ember Moon's rite;
-  # amber from 4 up and red when full.
+  # amber from 4 up and red when full. With their nerve down to a d4, each time it fills one
+  # more (`gain`, reading how much, `change`: `6 - nerve` is 2 at a d4, halved; 0 from a d6).
   dread:
     name: Dread
-    description: Filled by the haunted lights of the Greywood; the rite at a shrine empties it.
+    description: Filled by the haunted lights of the Greywood, one more each time while their nerve is down to a d4; the rite at a shrine empties it.
     default: 0
     min: 0
     max: 6
+    gain: '{{change + max(0, 6 - self.values.nerve) / 2}}'
     display: boxes
     tones: { 4: warning, 6: danger }
     group: body
