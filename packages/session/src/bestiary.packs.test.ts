@@ -11,7 +11,12 @@ import { applyResult, rolledNodes, type JournalEntry } from './index'
 import { newMember } from './party'
 import { faceIcon, fightersHere, templateLook } from './present'
 import { templateCopy } from './index'
-import { lookupTemplates, valuesNow } from '@open-tabletop/character-engine'
+import {
+  carriedOf,
+  characterFacts,
+  lookupTemplates,
+  valuesNow,
+} from '@open-tabletop/character-engine'
 import {
   partyOf,
   settleTrip,
@@ -2238,6 +2243,87 @@ describe('the bundled packs fight in turns', () => {
     const health = (id: string) => camped.state.members!.find((m) => m.id === id)!.values.health
     expect(health('kael')).toBe(2)
     expect(health('mara')).toBe(0)
+  })
+
+  it("a place measured its own way, things bundled: the Marches' bow takes both hands but a slot; rations three to a slot, five to a thing in Core", () => {
+    const { session } = startTrip({
+      system: marches,
+      location: 'a',
+      members: people(marches),
+      seed: 'b',
+    })
+    const placed = (s: SessionState) =>
+      Object.fromEntries(
+        s
+          .members!.find((m) => m.id === 'kael')!
+          .items!.filter((i) => i.place)
+          .map((i) => [i.id, i.place]),
+      )
+    const used = (s: SessionState) =>
+      characterFacts(
+        s.members!.find((m) => m.id === 'kael')!,
+        partyOf(marches).sheets!['grey-marches/companion'],
+      ).places as Record<string, { used: number }>
+    // The bow in hand: both hands (its `hands: 2`, the hands measured by `hands`), no torch beside it.
+    // His two rations, in his hands as he starts, eaten first.
+    let s = applyResult(
+      session,
+      {
+        effects: { 'characters.kael.items.ration': -2, 'characters.kael.items.hunting-bow': 1 },
+      },
+      {},
+      partyOf(marches),
+    )
+    s = applyResult(
+      s,
+      { effects: { 'characters.kael.items.hunting-bow.place': 'hands' } },
+      {},
+      partyOf(marches),
+    )
+    expect(placed(s)['hunting-bow']).toBe('hands')
+    expect(used(s).hands.used).toBe(2)
+    // Slung on the back: a single slot.
+    s = applyResult(
+      s,
+      { effects: { 'characters.kael.items.hunting-bow.place': 'back' } },
+      {},
+      partyOf(marches),
+    )
+    expect(used(s).back.used).toBe(1)
+    // Two rations take a slot wherever they go; a third shares it, a fourth takes another.
+    const at = (x: SessionState) =>
+      x.members!.find((m) => m.id === 'kael')!.items!.find((i) => i.id === 'ration')!.place!
+    s = applyResult(s, { effects: { 'characters.kael.items.ration': 2 } }, {}, partyOf(marches))
+    expect(used(s)[at(s)].used).toBe(1)
+    s = applyResult(s, { effects: { 'characters.kael.items.ration': 1 } }, {}, partyOf(marches))
+    expect(used(s)[at(s)].used).toBe(1)
+    s = applyResult(s, { effects: { 'characters.kael.items.ration': 1 } }, {}, partyOf(marches))
+    expect(used(s)[at(s)].used).toBe(2)
+    // Core: ten things, rations five to a thing: twenty rations and eight more things.
+    const { session: c } = startTrip({
+      system: core,
+      location: 'a',
+      members: people(core),
+      seed: 'c',
+    })
+    let t = applyResult(
+      c,
+      { effects: { 'characters.kael.items.ration': 20, 'characters.kael.items.rope': 8 } },
+      {},
+      partyOf(core),
+    )
+    const kael = () => t.members!.find((m) => m.id === 'kael')!
+    expect(carriedOf(partyOf(core).sheets!['core/character']!.items, kael())).toMatchObject({
+      used: 10,
+      room: 10,
+    })
+    // A 21st ration needs a thing more: left behind.
+    t = applyResult(t, { effects: { 'characters.kael.items.ration': 1 } }, {}, partyOf(core))
+    expect(
+      kael()
+        .items!.filter((i) => i.id === 'ration')
+        .reduce((n, i) => n + i.count, 0),
+    ).toBe(20)
   })
 
   it("Core's place of abilities: Tough goes there and nowhere else, weighs nothing, and raises the most health", () => {

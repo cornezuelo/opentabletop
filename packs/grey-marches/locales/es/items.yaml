@@ -2,7 +2,7 @@ items/gear:
   name: El equipo de la Compañía
   description: |-
     Equipo para el camino: raciones, cuerda para los vados, antorchas para marchar de noche,
-    una mochila, una cota de malla, el cordial de las brujas, una capa de caminante del pantano, un mapa de las Colinas Huecas, y la Espada de Keld si el tesoro llega a darla.
+    una mochila, una cota de malla, el cordial de las brujas, una capa de caminante del pantano, un mapa de las Colinas Huecas, un arco de caza, y la Espada de Keld si el tesoro llega a darla.
 
     **Enseña:** un catálogo de objetos (`kind: items`): objetos con etiquetas (`climbing`,
     `light`) que leen las reglas (la tirada del vado cuenta los compañeros con cuerda,
@@ -15,11 +15,11 @@ items/gear:
     hasta que se sabe qué es (el cordial, hallado como _Un frasco tapado_, `unknown:`), con un
     **Usar** que hace una de las acciones del sistema (`use: actions.drink`); y una capa que
     suma al Sigilo de quien la lleva puesta (su `stealth: 1`, el `plus` de la hoja); un mapa
-    cuya etiqueta nombra la habilidad a la que ayuda (`scouts-pathfinding`), que lee _Explorando el camino_.
+    cuya etiqueta nombra la habilidad a la que ayuda (`scouts-pathfinding`), que lee _Explorando el camino_; raciones de tres en tres por hueco (`bundle: 3`, el `bundle` de la hoja); y un arco que ocupa las dos manos pero un solo hueco (`hands: 2`: las manos de la hoja se miden por `hands`, `size: hands`, y lo demás por `slots`).
   items:
     ration:
       name: Ración
-      description: La comida de un día para uno. El grupo come una por boca al acabar cada día, primero de las reservas de la Compañía.
+      description: La comida de un día para uno, tres por hueco. El grupo come una por boca al acabar cada día, primero de las reservas de la Compañía.
     rope:
       name: Cuerda
       description: Quince metros de cáñamo. Un compañero con cuerda facilita el vado (+1 al cruce).
@@ -47,3 +47,6 @@ items/gear:
     sword-of-keld:
       name: La Espada de Keld
       description: Perdida hace cien años; el tesoro se la da a quien la encuentre.
+    hunting-bow:
+      name: Arco de caza
+      description: Tejo y tripa. Hacen falta las dos manos para tensarlo, pero colgado ocupa un solo hueco.

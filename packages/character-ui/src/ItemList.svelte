@@ -104,7 +104,7 @@
         sheet.items,
         character,
         place,
-        sizeOf(sheet.items, { ...item, count }),
+        sizeOf(sheet.items, { ...item, count }, place.id),
         count < item.count ? undefined : item.key,
       ))
   /** The places an item may be moved to (where it is, and those with room for it). */

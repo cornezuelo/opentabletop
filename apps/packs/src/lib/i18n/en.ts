@@ -605,6 +605,14 @@ export const en = {
     placeDisplayHelp:
       "How the character's card shows it:\n• **list** (the default): names, counts and where each goes\n• **cards**: each one a card with its description and fields, for abilities, knacks, talents",
     placeDisplayList: 'list (default)',
+    placeSize: 'Measured by',
+    placeSizeHelp:
+      "The item field that says how much room each item takes in this place, when it isn't the sheet's **What fills a place**: a thing takes one hand but weighs two in the bags.\n• `weight` — the bags filled by weight, while the hands are filled by `slots`\nEmpty: the sheet's **What fills a place**.",
+    placeSizeSheet: "the sheet's",
+    bundle: 'Bundled by',
+    bundleHelp:
+      'The item field that says how many of one item share one unit of room (light things bundled, coins by the hundred): a stack takes its count over it, rounded up, times its size, so one more of a bundle not yet full takes no room.\n• `bundle` — rations with `bundle: 10`: 1 to 10 take one slot, 11 take two\n• coins with `bundle: 100`: 250 coins take three\nEmpty: each item takes its own room.',
+    bundleNone: 'none',
     room: 'Room',
     size: 'What fills a place',
     sizeHelp:

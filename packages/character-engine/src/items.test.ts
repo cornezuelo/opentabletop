@@ -856,3 +856,79 @@ describe('choices as a character is made (items.choose)', () => {
     ])
   })
 })
+
+describe('a place measured its own way, and light things bundled', () => {
+  // Hands filled by how many hands a thing takes, bags by its weight; light things ten to a
+  // unit of weight, coins a hundred.
+  const { sheet: kit, errors: problems } = parseSheet({
+    kind: 'sheet',
+    id: 'kit',
+    values: {},
+    items: {
+      fields: {
+        hands: { default: 1, min: 0 },
+        weight: { default: 1, min: 0 },
+        per: { default: 1, min: 1 },
+      },
+      places: {
+        grip: { tags: ['hand'], room: 2, over: 'refuse' },
+        bags: { tags: ['bag'], room: 4, over: 'refuse', size: 'weight' },
+      },
+      size: 'hands',
+      bundle: 'per',
+    },
+  })
+  const { catalogue: things } = parseCatalogue({
+    kind: 'items',
+    id: 'things',
+    items: {
+      tower: { name: 'Tower shield', hands: 1, weight: 2, fits: { 'place.tags': ['hand', 'bag'] } },
+      ration: { name: 'Ration', weight: 1, per: 10, fits: { 'place.tags': 'bag' } },
+      coin: { name: 'Coin', weight: 1, per: 100, fits: { 'place.tags': 'bag' } },
+    },
+  })
+  const find = lookupItems([{ id: 'test/things', def: things! }])
+  const give = (s: CharacterState, effects: Record<string, number | string>) =>
+    applyCharacter(kit!, s, { type: 'change', effects }, { items: find }).state
+  const used = (s: CharacterState) =>
+    characterFacts(s, kit!).places as Record<string, { used: number }>
+
+  it('reads', () => expect(problems).toEqual([]))
+
+  it('a place measures by its own field: a tower shield is a hand in the grip, two in the bags', () => {
+    let s = createCharacter(kit!, 'test/kit', { id: 'mira' })
+    s = give(s, { 'items.tower': 1 })
+    expect(used(s).grip.used).toBe(1)
+    s = give(s, { 'items.tower.place': 'bags' })
+    expect(used(s).bags.used).toBe(2)
+  })
+
+  it('light things share a unit: 25 rations take 3, 250 coins 3; one more of a bundle not full takes none', () => {
+    let s = createCharacter(kit!, 'test/kit', { id: 'mira' })
+    s = give(s, { 'items.ration': 25 })
+    expect(used(s).bags.used).toBe(3)
+    // Five more fill the third bundle: no more room taken.
+    s = give(s, { 'items.ration': 5 })
+    expect(used(s).bags.used).toBe(3)
+    // One unit left: 100 coins fit, the 101st doesn't.
+    s = give(s, { 'items.coin': 100 })
+    expect(used(s).bags.used).toBe(4)
+    s = give(s, { 'items.coin': 1 })
+    expect(s.items!.filter((i) => i.id === 'coin').reduce((n, i) => n + i.count, 0)).toBe(100)
+  })
+
+  it('is refused naming a field that does not exist', () => {
+    const { errors } = parseSheet({
+      kind: 'sheet',
+      id: 'x',
+      values: {},
+      items: { fields: { a: {} }, places: { p: { size: 'b' } }, bundle: 'c' },
+    })
+    expect(errors).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('items.bundle'),
+        expect.stringContaining('items.places.p.size'),
+      ]),
+    )
+  })
+})

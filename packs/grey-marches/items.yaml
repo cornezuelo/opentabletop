@@ -5,7 +5,7 @@ id: gear
 name: The Company's gear
 description: |-
   Gear for the road: rations, rope for the fords, torches for marching by night, a backpack,
-  a mail shirt, the hedge-witches' cordial, a fen-walker's cloak, a map of the Hollow Hills, and the Sword of Keld if the hoard ever gives it up.
+  a mail shirt, the hedge-witches' cordial, a fen-walker's cloak, a map of the Hollow Hills, a hunting bow, and the Sword of Keld if the hoard ever gives it up.
 
   **Shows:** an item catalogue (`kind: items`): items with tags (`climbing`, `light`) that
   rules read (the ford's roll counts the companions with a rope, `party.stats.roped`; the
@@ -17,11 +17,13 @@ description: |-
   held unknown until it's identified (the cordial found as _A stoppered flask_, `unknown:`),
   with a **Use** that takes one of the system's actions (`use: actions.drink`); and a cloak
   that adds to its wearer's Stealth while worn (its `stealth: 1`, the sheet's `plus`); a map
-  whose tag names the skill it helps (`scouts-pathfinding`), read by _Scouting ahead_.
+  whose tag names the skill it helps (`scouts-pathfinding`), read by _Scouting ahead_; rations three to a slot (`bundle: 3`, the sheet's `bundle`); and a bow that takes both hands but one slot (`hands: 2`: the sheet's hands are measured by `hands`, `size: hands`, the rest by `slots`).
 items:
   ration:
     name: Ration
-    description: A day's food for one. The party eats one per mouth as each day ends, the Company's stores first.
+    description: A day's food for one, three to a slot. The party eats one per mouth as each day ends, the Company's stores first.
+    # Three share a slot (the sheet's `bundle`): 1 to 3 take one, 4 take two.
+    bundle: 3
     tags: [food]
   rope:
     name: Rope
@@ -77,5 +79,15 @@ items:
     name: The Sword of Keld
     description: Lost these hundred years; the hoard gives it to whoever finds it.
     slots: 2
+    # Both hands to wield (the hands are measured by `hands`).
+    hands: 2
     fits: { place.tags: [hand, belt] }
     tags: [weapon, relic]
+  # Both hands to draw, a single slot slung on the back or the belt: the hands are measured by
+  # `hands`, the rest by `slots`.
+  hunting-bow:
+    name: Hunting bow
+    description: Yew and gut. Both hands to draw it, but slung it takes a single slot.
+    hands: 2
+    fits: { place.tags: [hand, back, belt] }
+    tags: [weapon]

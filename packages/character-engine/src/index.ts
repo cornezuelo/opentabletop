@@ -303,12 +303,22 @@ const sheetItems = z
             carried: z.boolean().optional(),
             /** How it's shown: `list` (names and counts, the default) or `cards` (abilities). */
             display: z.enum(['list', 'cards']).optional(),
+            /**
+             * The field that measures what's in it, when it isn't the sheet's `size` (hands
+             * filled by `slots`, bags by `weight`).
+             */
+            size: z.string().min(1).optional(),
           })
           .strict(),
       )
       .optional(),
     /** The field that says how much room an item takes (× its count); absent: one each. */
     size: z.string().min(1).optional(),
+    /**
+     * The field that says how many of one item share one unit of its size (light things ten
+     * to a slot, coins a hundred): a stack takes its count over it, rounded up, × its size.
+     */
+    bundle: z.string().min(1).optional(),
     /**
      * How what the party spends or gains of an item (`party.items.ration: -3`) is shared out
      * among members of this sheet: `even` (taken from whoever has most, given to whoever has

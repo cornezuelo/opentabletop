@@ -11,11 +11,18 @@ description: |-
   (`light`, `food`), in no place of the sheet (a list with counts) and two fields, a die
   that steps down (the shield's `wear: 6`) and one that adds to a value while carried (its `guard: 1`); an ability is an item too (_Tough_, tagged
   `ability`, fitting only the sheet's place of abilities); an item held unknown until it's
-  used (_A strange potion_, `unknown:`), its **Use** one of the rules' actions (`use:`).
+  used (_A strange potion_, `unknown:`), its **Use** one of the rules' actions (`use:`); rations five to one thing carried (`bundle: 5`, the sheet's `bundle`).
 items:
   rope: { name: Rope, description: A good length of rope., tags: [climbing] }
   torch: { name: Torch, description: Light for a few hours., tags: [light] }
-  ration: { name: Ration, description: A day's food for one., tags: [food] }
+  # Five share one of the ten things a character carries (the sheet's `bundle`).
+  ration:
+    {
+      name: Ration,
+      description: A day's food for one; five count as one thing carried.,
+      bundle: 5,
+      tags: [food],
+    }
   # Its wear (the sheet's field, a die): a d6 that drops to a d4 as foes' blows land; its
   # guard adds to its carrier's (the sheet's `guard`, `plus`).
   shield:

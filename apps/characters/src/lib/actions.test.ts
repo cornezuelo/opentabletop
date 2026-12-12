@@ -84,7 +84,7 @@ describe('the roster in the Characters app', () => {
 
   it('a companion chooses two of their kit as made; one made elsewhere takes the defaults', () => {
     const [kit] = startChoices(marches())
-    expect(kit!.entries).toEqual(['rope', 'torch', 'backpack'])
+    expect(kit!.entries).toEqual(['rope', 'torch', 'backpack', 'hunting-bow'])
     expect(kit!.choice.name).toMatchObject({ es: 'Equipo' })
     expect(choicesDone([kit!], { kit: ['rope'] })).toBe(false)
     const made = entryOf(

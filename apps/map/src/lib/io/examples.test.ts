@@ -207,6 +207,8 @@ describe('example maps', () => {
       system,
       world,
       oracle: createOracleEngine({ registry, random: seeded('hollow-hills') }),
+      // The trip's own dice too (the weather, its checks): the same journey every time.
+      random: seeded('hollow-hills'),
       locale: 'en',
     }
     // From the way out of Fort Keld to the Barrow-halls, by the watch-cairn and the ford.
@@ -226,8 +228,13 @@ describe('example maps', () => {
       const step = stepTrip(options, session, { type: 'travel' })
       events.push(...step.entries.flatMap((e) => (e.data?.event ? [String(e.data.event)] : [])))
       session = step.state
-      if (session.travel.location !== '10,8' && !session.travel.pendingChecks.length)
+      if (session.travel.location !== '10,8' && !session.travel.pendingChecks.length) {
+        const before = session.travel.time
         session = stepTrip(options, session, { type: 'action', id: 'camp' }).state
+        // A storm at dawn: nobody travels, and camping in the morning takes no time. Wait it out.
+        if (session.travel.time === before && !session.travel.pendingChecks.length)
+          session = stepTrip(options, session, { type: 'wait', until: before + 6 * 60 }).state
+      }
     }
     expect(session.travel.location).toBe('10,8')
     expect(events).toEqual(

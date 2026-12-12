@@ -191,6 +191,8 @@ export interface SheetPlace {
   carried?: boolean
   /** How it's shown: `list` (the default) or `cards`. */
   display?: 'list' | 'cards'
+  /** The field that measures what's in it, when it isn't the sheet's `size`. */
+  size?: string
 }
 
 /** What the sheet says of items: their fields, places and what fills a place's room. */
@@ -199,6 +201,8 @@ export interface SheetItems {
   places?: Record<string, SheetPlace>
   /** The field that says how much room an item takes (× its count); absent: one each. */
   size?: string
+  /** The field that says how many of one item share one unit of its size (light things, coins). */
+  bundle?: string
   /** How what the party spends or gains is shared out among its members (`even`, `order`). */
   share?: 'even' | 'order'
   /** What a new character of this sheet carries, from the system's catalogues. */
@@ -301,10 +305,24 @@ export function placesOf(
   return out
 }
 
-/** How much room an item takes: its `size` field × its count, or its count. */
-export function sizeOf(items: SheetItems | undefined, item: ItemState): number {
-  const size = items?.size
-  return size === undefined ? item.count : (item.fields[size] ?? 0) * item.count
+/**
+ * How much room an item takes where it is (or in `place`): its size field (the place's own,
+ * else the sheet's `size`) × its count, or its count; with a `bundle` field, as many as it
+ * says share one unit, rounded up (12 rations ten to a slot take 2).
+ */
+export function sizeOf(items: SheetItems | undefined, item: ItemState, place?: string): number {
+  const at = place ?? item.place
+  const size = (at !== undefined ? items?.places?.[at]?.size : undefined) ?? items?.size
+  // A field the item doesn't carry (kept before the field was declared) reads its default.
+  const read = (field: string) => item.fields[field] ?? items?.fields?.[field]?.default
+  const per = items?.bundle !== undefined ? (read(items.bundle) ?? 1) : 1
+  const units = per > 1 ? Math.ceil(item.count / per) : item.count
+  return size === undefined ? units : (read(size) ?? 0) * units
+}
+
+/** How much more room `more` of an item take on top of those there (bundled ones may take none). */
+function sizeMore(items: SheetItems | undefined, item: ItemState, more: number): number {
+  return sizeOf(items, { ...item, count: item.count + more }) - sizeOf(items, item)
 }
 
 /**
@@ -476,14 +494,17 @@ function placeFor(
 ): { place?: string; full?: boolean } {
   const all = state.items ?? []
   const used = roomUsed(items, state)
-  const size = sizeOf(items, { ...item, key: item.key ?? '' })
+  // Measured as the sheet measures (a place's own `size` is checked as it's chosen).
+  const size = sizeOf(items, { ...item, key: item.key ?? '' }, '')
   // More than the character may carry in all: only a place that isn't carried takes it.
   const carryable = totalTakes(items, state, size)
   const fitting = placesOf(items, state).filter(
     (p) => fitsIn({ ...item, key: item.key ?? '' }, p, all) && (carryable || p.apart),
   )
   if (!fitting.length && !carryable) return { full: true }
-  const roomy = (p: Place) => p.room === undefined || (used[p.id] ?? 0) + size <= p.room
+  const roomy = (p: Place) =>
+    p.room === undefined ||
+    (used[p.id] ?? 0) + sizeOf(items, { ...item, key: item.key ?? '' }, p.id) <= p.room
   const own = fitting.filter((p) => p.item === undefined)
   const inside = fitting.filter((p) => p.item !== undefined)
   const place = (
@@ -923,7 +944,7 @@ export function addItem(
       return undefined
     }
     // No room where it was put: it goes wherever it has room, as if nothing said where.
-    const size = sizeOf(items, { ...draft, key: '' })
+    const size = sizeOf(items, { ...draft, key: '' }, place)
     if (
       where &&
       (!hasRoom(items, state, where, size) || (!where.apart && !totalTakes(items, state, size)))
@@ -1013,7 +1034,13 @@ export function moveItem(
       return
     }
     if (
-      !hasRoom(items, state, where, sizeOf(items, { ...item, count: n }), some ? undefined : key)
+      !hasRoom(
+        items,
+        state,
+        where,
+        sizeOf(items, { ...item, count: n }, place),
+        some ? undefined : key,
+      )
     ) {
       events.push({ type: 'ITEM_NO_ROOM', character: state.id, item: item.id, key, place })
       return
@@ -1221,7 +1248,7 @@ export function itemEffect(
     const first = these.find((i) => !i.unknown === !unknown)
     if (first) {
       const where = placesOf(items, state).find((p) => p.id === first.place)
-      const more = sizeOf(items, { ...first, count: delta })
+      const more = sizeMore(items, first, delta)
       if (
         !first.loose &&
         (!where || hasRoom(items, state, where, more)) &&
@@ -1311,6 +1338,11 @@ export function sheetItemsErrors(
   if (typeof items.room === 'string') errors.push(...ownErrors(items.room, 'items.room'))
   if (items.size !== undefined && !items.fields?.[items.size])
     errors.push(`items.size: no item field "${items.size}" (items.fields)`)
+  if (items.bundle !== undefined && !items.fields?.[items.bundle])
+    errors.push(`items.bundle: no item field "${items.bundle}" (items.fields)`)
+  for (const [id, p] of Object.entries(items.places ?? {}))
+    if (p.size !== undefined && !items.fields?.[p.size])
+      errors.push(`items.places.${id}.size: no item field "${p.size}" (items.fields)`)
   for (const [id, c] of Object.entries(items.choose ?? {})) {
     if (!/^(?:[a-z0-9][a-z0-9-]*\/)?items\.[^.\s]+$/.test(c.from))
       errors.push(`items.choose.${id}.from: a catalogue, 'items.<id>' ("${c.from}")`)

@@ -178,6 +178,8 @@ sheet/companion:
   items:
     fields:
       slots: { name: Huecos, description: Cuánto sitio ocupa. }
+      hands: { name: Manos, description: Cuántas manos hacen falta para sostenerlo. }
+      bundle: { name: Por hueco, description: Cuántos comparten un hueco. }
       uses:
         name: Usos
         description: Lo que le queda (las horas de una antorcha); a 0 se gasta uno, y el siguiente empieza lleno.

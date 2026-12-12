@@ -618,6 +618,14 @@ export const es: Messages<typeof en> = {
       'Cómo lo enseña la ficha del personaje:\n• **lista** (por defecto): nombres, cantidades y adónde va cada uno\n• **cartas**: cada uno una carta con su descripción y sus campos, para capacidades, mañas, talentos',
     placeDisplayList: 'lista (por defecto)',
     room: 'Sitio',
+    placeSize: 'Se mide por',
+    placeSizeHelp:
+      'El campo de los objetos que dice cuánto sitio ocupa cada uno en este lugar, cuando no es el **Lo que ocupa un lugar** de la hoja: algo ocupa una mano pero pesa dos en las bolsas.\n• `weight` — las bolsas se llenan por peso, mientras las manos se llenan por `slots`\nVacío: el **Lo que ocupa un lugar** de la hoja.',
+    placeSizeSheet: 'el de la hoja',
+    bundle: 'Agrupados por',
+    bundleHelp:
+      'El campo de los objetos que dice cuántos de un mismo objeto comparten una unidad de sitio (cosas ligeras en fardos, monedas de cien en cien): un montón ocupa su cantidad entre él, redondeando hacia arriba, por su tamaño, así que uno más en un fardo que no está lleno no ocupa sitio.\n• `bundle` — raciones con `bundle: 10`: de 1 a 10 ocupan un hueco, 11 ocupan dos\n• monedas con `bundle: 100`: 250 monedas ocupan tres\nVacío: cada objeto ocupa su propio sitio.',
+    bundleNone: 'ninguno',
     size: 'Lo que ocupa un lugar',
     sizeHelp:
       'El campo que dice cuánto sitio ocupa un objeto (por cuántos haya). Vacío: cada objeto ocupa uno.\n• `slots`',

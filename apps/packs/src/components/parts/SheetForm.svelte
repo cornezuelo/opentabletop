@@ -70,6 +70,7 @@
   )
   const size = $derived((data?.items as Record<string, unknown> | undefined)?.size)
   const share = $derived((data?.items as Record<string, unknown> | undefined)?.share)
+  const bundle = $derived((data?.items as Record<string, unknown> | undefined)?.bundle)
   const over = $derived((data?.items as Record<string, unknown> | undefined)?.over)
   const room = $derived((data?.items as Record<string, unknown> | undefined)?.room)
   const full = $derived((data?.items as Record<string, unknown> | undefined)?.full)
@@ -622,6 +623,14 @@
           choices: ['cards'],
           placeholder: t('sheet.placeDisplayList'),
         },
+        {
+          field: 'size',
+          label: t('sheet.placeSize'),
+          help: t('sheet.placeSizeHelp'),
+          type: 'select',
+          choices: itemFields,
+          placeholder: t('sheet.placeSizeSheet'),
+        },
       ]}
     />
     <label class="name">
@@ -632,6 +641,17 @@
         onchange={(e) => doc.edit('', ['items', 'size'], e.currentTarget.value || undefined)}
       >
         <option value="">{t('sheet.sizeCount')}</option>
+        {#each itemFields as id (id)}<option value={id}>{id}</option>{/each}
+      </select>
+    </label>
+    <label class="name">
+      <span>{t('sheet.bundle')}<InfoTip markdown={t('sheet.bundleHelp')} /></span>
+      <select
+        value={typeof bundle === 'string' ? bundle : ''}
+        {disabled}
+        onchange={(e) => doc.edit('', ['items', 'bundle'], e.currentTarget.value || undefined)}
+      >
+        <option value="">{t('sheet.bundleNone')}</option>
         {#each itemFields as id (id)}<option value={id}>{id}</option>{/each}
       </select>
     </label>

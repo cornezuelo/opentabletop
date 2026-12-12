@@ -345,6 +345,11 @@ conditions:
 items:
   fields:
     slots: { name: Slots, description: How much room it takes., default: 1, min: 0 }
+    # How many hands it takes to hold (the hands are measured by it, not by slots: a bow takes
+    # both hands but a single slot slung on the back).
+    hands: { name: Hands, description: How many hands it takes to hold., default: 1, min: 0 }
+    # How many of it share one slot (rations three to a slot): the sheet's `bundle`.
+    bundle: { name: To a slot, description: How many of it share one slot., default: 1, min: 1 }
     uses:
       name: Uses
       description: What's left of it (a torch's hours); at 0 one is spent, and the next starts full.
@@ -372,7 +377,8 @@ items:
       display: levels
       levels: [{ id: idle, name: Idle }, { id: active, name: Active }]
   places:
-    hands: { name: Hands, tags: [hand], room: 2 }
+    # Filled by how many hands each thing takes (`size: hands`), not by its slots.
+    hands: { name: Hands, tags: [hand], room: 2, size: hands }
     body: { name: Body, description: What is worn., tags: [worn], room: 2 }
     belt: { name: Belt, tags: [belt], room: 2 }
     back:
@@ -392,6 +398,8 @@ items:
       display: cards
   # A place's room counts slots: a mail shirt (2 slots) fills more than a torch.
   size: slots
+  # Some things share a slot (`bundle`, their field): three rations take one.
+  bundle: bundle
   # Hands, body, belt and back take no more than their room: what's given with no room
   # left goes in a backpack (which takes more, items.yaml).
   over: refuse
@@ -412,7 +420,7 @@ items:
       name: Kit
       description: Two things a companion sets out with, besides their rations.
       from: items.gear
-      where: { item.id: [rope, torch, backpack] }
+      where: { item.id: [rope, torch, backpack, hunting-bow] }
       count: 2
       default: [rope, torch]
 relations:
