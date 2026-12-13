@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { roster } from '@open-tabletop/character-ui'
+import { makeMember, roster } from '@open-tabletop/character-ui'
+import { seeded } from '@open-tabletop/random'
 import { emptyRoster, newMember, partyOf, rosterToOtd, startChoices } from '@open-tabletop/session'
 import { validateBundle } from '@open-tabletop/schema'
 import {
@@ -16,6 +17,10 @@ import {
   arrangeBuild,
   buildProblems,
   choicesDone,
+  creationSteps,
+  randomBuild,
+  randomChoice,
+  rolledAtStart,
 } from '@open-tabletop/character-engine'
 import {
   createCharacter,
@@ -165,5 +170,56 @@ describe('the roster in the Characters app', () => {
     expect(map).toBeDefined()
     const done = await importCharacters(map!)
     expect(done).toEqual({ names: expect.arrayContaining(['Kael', 'Mara']) })
+  })
+})
+
+describe('a character made step by step (CharacterWizard)', () => {
+  beforeEach(() => roster.set(emptyRoster()))
+
+  it('takes the steps each bundled sheet asks, and every one at random makes a right character', () => {
+    const steps = (id: string) =>
+      creationSteps(systems.list.find((s) => s.id === id)!.sheet.def).map((s) =>
+        s.kind === 'choose' ? `choose:${s.id}` : s.kind,
+      )
+    expect(steps('core')).toEqual(['name', 'choose:kit'])
+    expect(steps('grey-marches')).toEqual(['name', 'build', 'rolls', 'choose:kit'])
+    expect(steps('ironsworn')).toEqual(['name', 'build', 'choose:bazas'])
+    for (const system of systems.list) {
+      const sheet = system.sheet.def
+      for (let n = 0; n < 5; n++) {
+        const random = seeded(`${system.id}${n}`)
+        const built = randomBuild(sheet, random)
+        if (built) expect(buildProblems(sheet, built.values, built.arranged)).toEqual([])
+        const choices = startChoices(system)
+        const chosen = Object.fromEntries(
+          choices.map((c) => [c.id, randomChoice(c.choice, c.entries, random)]),
+        )
+        expect(choicesDone(choices, chosen)).toBe(true)
+        // As the sheet beside the steps shows it, so it's made.
+        const seed = `seed${n}`
+        const shown = makeMember(
+          system,
+          { id: 'preview', name: 'Kael', ...(built && { values: built.values }) },
+          chosen,
+          seed,
+        )
+        const made = entryOf(
+          createCharacter(system, `Kael ${n}`, false, built?.values, chosen, undefined, seed),
+        )!.character
+        expect(made.values).toEqual(shown.values)
+        expect(made.items?.map((i) => i.id).sort()).toEqual(shown.items?.map((i) => i.id).sort())
+      }
+    }
+  })
+
+  it('rolls the starting values again only when that step is rolled', () => {
+    const sheet = marches().sheet.def
+    const make = (seed: string) =>
+      makeMember(marches(), { id: 'preview', name: 'Kael' }, undefined, seed)
+    expect(make('a').values).toEqual(make('a').values)
+    const seen = new Set(
+      Array.from({ length: 12 }, (_, n) => make(`roll${n}`).values[rolledAtStart(sheet)[0]!]),
+    )
+    expect(seen.size).toBeGreaterThan(1)
   })
 })

@@ -56,6 +56,7 @@ import type { Template } from './bestiary'
 
 export * from './items'
 export * from './bestiary'
+export * from './creation'
 
 /** A text a player reads, or the same in several languages (translations fold in as these). */
 const text = z.union([z.string(), z.record(z.string(), z.string())])
@@ -1076,7 +1077,7 @@ export interface CharacterState {
 }
 
 /** Whether a value's start rolls dice (`'{{3d6}}'`), not only reads others. */
-const rollsAtStart = (start: number | string | undefined): start is string =>
+export const rollsAtStart = (start: number | string | undefined): start is string =>
   typeof start === 'string' && rollsIn(start.replace(/^\{\{|\}\}$/g, ''))
 
 /** A value's start: its number, its dice rolled (seeded by `key`), or 0. */

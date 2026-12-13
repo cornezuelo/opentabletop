@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@open-tabletop/conditions": "*",
+    "@open-tabletop/random": "*",
     "@open-tabletop/variables": "*",
     "zod": "^4.6.5"
   }

@@ -190,6 +190,28 @@ export const en = {
     done: 'Chosen',
     none: 'Nothing of the system’s catalogues to choose here.',
   },
+  wizard: {
+    steps: 'Steps',
+    name: 'Name',
+    namePlaceholder: 'Old Tobin',
+    unnamed: 'Unnamed',
+    build: 'Values',
+    rolls: 'Rolls',
+    stepOf: '{n} of {of} · {name}',
+    rollStep: 'Roll this step',
+    whole: 'All at once',
+    rollRest: 'Roll the rest',
+    rollRestHelp:
+      'Decides this step and every one after it at random: numbers arranged and points spread as the sheet allows, its rolls rolled again, each choice made among what it offers. The steps before stay as they are; any can be changed afterwards.',
+    createNow: 'Create now',
+    createNowHelp:
+      'Makes the character with what’s decided so far, and the sheet’s defaults for the rest (its numbers in order, what each choice gives by default). Only the name is needed.',
+    rollsHelp:
+      'The values the sheet rolls as a character is made, as they came up. **Roll this step** rolls them again; what starts from them (a health starting at a rolled maximum) follows. Going back to another step keeps them.',
+    back: '◀ Back',
+    next: 'Next ▶',
+    sheet: 'The sheet so far',
+  },
   startRolls: {
     title: 'Rolled as it was made',
     help: "Values whose start the sheet rolls (`default: '{{3d6}}'`), as they came up for this character. **Roll again** rolls them anew, and what starts from them (a health starting at a rolled maximum) starts again; the rest stays. It's offered until something changes them: a trip, an edit.",

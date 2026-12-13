@@ -4,6 +4,10 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **A character made step by step**: Characters' **New character** goes through what the system's sheet asks, one step at a time (its name, the values it gives, what it rolls, each thing it chooses), the steps at the left with what each decided (any to go back to), the step in the middle with the sheet's words, and the sheet at the right taking shape. **Roll this step**, **Roll the rest** (a whole character at random) and **Create now** (the defaults for the rest); its rolls are seen, and rolled again, before it's made.
+
 ## [0.95.0] - 2026-12-13
 
 ### Apps

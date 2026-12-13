@@ -1,0 +1,90 @@
+import { randomInt, shuffled, type RandomSource } from '@open-tabletop/random'
+import {
+  arrangeBuild,
+  buildProblems,
+  buildRange,
+  buildSpent,
+  choiceCount,
+  rollsAtStart,
+  type BuildArranged,
+  type ItemChoice,
+  type Sheet,
+} from './index'
+
+/**
+ * One step of making a character, in the order it's made (docs/BACKLOG.md, _A character made
+ * step by step_): its name, its sheet's `build` (the array arranged, the points spread), the
+ * values it rolls as it starts, and each of its sheet's `items.choose`.
+ */
+export type CreationStep =
+  | { kind: 'name' }
+  | { kind: 'build' }
+  | { kind: 'rolls'; values: string[] }
+  | { kind: 'choose'; id: string }
+
+/** The values of a sheet whose start is dice, in the sheet's order. */
+export function rolledAtStart(sheet: Sheet): string[] {
+  return Object.entries(sheet.values).flatMap(([id, v]) => (rollsAtStart(v.default) ? [id] : []))
+}
+
+/**
+ * The steps of making a character of a sheet, from what the sheet asks: a name, its build,
+ * its rolls, then each choice among the catalogues, in the sheet's order. A sheet that asks
+ * nothing but a name has that step alone.
+ */
+export function creationSteps(sheet: Sheet): CreationStep[] {
+  const rolls = rolledAtStart(sheet)
+  return [
+    { kind: 'name' },
+    ...(sheet.build ? [{ kind: 'build' as const }] : []),
+    ...(rolls.length ? [{ kind: 'rolls' as const, values: rolls }] : []),
+    ...Object.keys(sheet.items?.choose ?? {}).map((id) => ({ kind: 'choose' as const, id })),
+  ]
+}
+
+/**
+ * A build at random that's right for the sheet: the array's numbers dealt among its values
+ * in a random order, then its points given one at a time to a value that may still take one,
+ * none past its most. Undefined for a sheet without `build`.
+ */
+export function randomBuild(
+  sheet: Sheet,
+  random: RandomSource,
+): { values: Record<string, number>; arranged: BuildArranged } | undefined {
+  const b = sheet.build
+  if (!b) return undefined
+  let arranged: BuildArranged = {}
+  let values: Record<string, number> = {}
+  const order = shuffled(random, b.values)
+  ;(b.array ?? []).forEach((n, i) => {
+    const id = order[i]
+    if (id !== undefined) ({ arranged, values } = arrangeBuild(sheet, arranged, values, id, n))
+  })
+  for (const id of b.values) values[id] ??= buildRange(sheet, id, arranged).start
+  const points = b.points ?? 0
+  while (buildSpent(sheet, values, arranged) < points) {
+    const open = b.values.filter((id) => {
+      const { max } = buildRange(sheet, id, arranged)
+      return max === undefined || values[id]! < max
+    })
+    if (!open.length) break
+    const id = open[randomInt(random, 0, open.length - 1)]!
+    values = { ...values, [id]: values[id]! + 1 }
+  }
+  return { values, arranged }
+}
+
+/** Whether a build at random came out right (it always should; a sheet asking the impossible may not). */
+export const buildDone = (
+  sheet: Sheet,
+  built: { values: Record<string, number>; arranged: BuildArranged },
+): boolean => buildProblems(sheet, built.values, built.arranged).length === 0
+
+/** What a choice among a catalogue takes at random: as many as it takes of those it offers. */
+export function randomChoice(
+  choice: ItemChoice,
+  entries: readonly string[],
+  random: RandomSource,
+): string[] {
+  return shuffled(random, entries).slice(0, choiceCount(choice))
+}

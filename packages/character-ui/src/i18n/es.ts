@@ -192,6 +192,28 @@ export const es: Messages<typeof en> = {
     done: 'Elegido',
     none: 'Nada de los catálogos del sistema que elegir aquí.',
   },
+  wizard: {
+    steps: 'Pasos',
+    name: 'Nombre',
+    namePlaceholder: 'El viejo Tobin',
+    unnamed: 'Sin nombre',
+    build: 'Valores',
+    rolls: 'Tiradas',
+    stepOf: '{n} de {of} · {name}',
+    rollStep: 'Tirar este paso',
+    whole: 'Todo de una vez',
+    rollRest: 'Tirar el resto',
+    rollRestHelp:
+      'Decide al azar este paso y todos los siguientes: los números colocados y los puntos repartidos como permita la hoja, sus tiradas tiradas de nuevo, cada elección hecha entre lo que ofrece. Los pasos anteriores se quedan como están; cualquiera se puede cambiar después.',
+    createNow: 'Crear ya',
+    createNowHelp:
+      'Crea el personaje con lo decidido hasta ahora y lo que la hoja da por defecto para el resto (sus números en orden, lo que cada elección da por defecto). Solo hace falta el nombre.',
+    rollsHelp:
+      'Los valores que la hoja tira al crear un personaje, tal como salieron. **Tirar este paso** los vuelve a tirar; lo que parte de ellos (una salud que empieza en un máximo tirado) los sigue. Volver a otro paso los conserva.',
+    back: '◀ Atrás',
+    next: 'Siguiente ▶',
+    sheet: 'La hoja hasta ahora',
+  },
   startRolls: {
     title: 'Tirado al crearlo',
     help: "Valores cuyo inicio tira la hoja (`default: '{{3d6}}'`), tal como le salieron a este personaje. **Volver a tirar** los tira de nuevo, y lo que empieza a partir de ellos (una salud que empieza en un máximo tirado) vuelve a empezar; lo demás se queda. Se ofrece hasta que algo los cambia: un viaje, una edición.",

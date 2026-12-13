@@ -9,7 +9,23 @@ import {
   type RosterPlace,
   type TravelSystem,
 } from '@open-tabletop/session'
+import { rollAgain, type CharacterState } from '@open-tabletop/character-engine'
 import { roster } from './roster.svelte'
+
+/**
+ * A new member of a system as it's being made (or made): its sheet's defaults, the values
+ * of its build, what it chose and, with `seed`, its starting rolls rolled with that seed (the
+ * same seed, the same dice: going back to a step keeps what was rolled).
+ */
+export function makeMember(
+  system: TravelSystem,
+  init: { id: string; name?: string; values?: Record<string, number> },
+  chosen?: Record<string, string[]>,
+  seed?: string,
+): CharacterState {
+  const made = newMember(partyOf(system), init, chosen)
+  return seed && system.sheet ? rollAgain(system.sheet.def, made, seed) : made
+}
 
 /**
  * A new character of a system's characters' sheet, in the roster (or, with `party`, a new
@@ -25,6 +41,8 @@ export function createCharacter(
   chosen?: Record<string, string[]>,
   /** The campaign it goes into, without a trip yet (absent: none). */
   place?: RosterPlace,
+  /** What its starting rolls were rolled with as it was made (absent: its id). */
+  seed?: string,
 ): string {
   const now = new Date().toISOString()
   const id = characterId(
@@ -37,10 +55,11 @@ export function createCharacter(
     roster.set(place ? putInCampaign(kept.roster, kept.id, place, now) : kept.roster)
     return kept.id
   }
-  const character = newMember(
-    partyOf(system),
+  const character = makeMember(
+    system,
     { id, ...(name && { name }), ...(values && { values }) },
     chosen,
+    seed,
   )
   const kept = keepInRoster(roster.roster, character, now)
   roster.set(place ? putInCampaign(kept.roster, kept.id, place, now) : kept.roster)

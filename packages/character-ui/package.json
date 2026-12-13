@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@open-tabletop/character-engine": "*",
+    "@open-tabletop/random": "*",
     "@open-tabletop/ui-kit": "*",
     "@open-tabletop/session": "*",
     "@open-tabletop/storage": "*"
