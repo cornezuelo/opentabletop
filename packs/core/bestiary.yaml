@@ -6,7 +6,7 @@ name: Foes
 description: |-
   Whoever stands in the way: a template to make foes from.
 
-  **Shows:** the smallest bestiary: one template on the characters' sheet (`sheet: sheet.character`), its health rolled for each copy, and a thing that doesn't fight on a sheet of its own (_Locked chest_, `fights: false`); a copy whose health reaches 0 is down, and gone (the sheet's _Down_ `leaves`); foes that follow the party when it moves on (`follows`), unless it got away (_Run_ brings them along, _Get away_ costs a day's food); its token (`token:`), drawn on a map and as its face in a fight; an ally on the party's side (_Hound_, `side: party`), who goes along with it and plays its own turns (`actions:`).
+  **Shows:** the smallest bestiary: one template on the characters' sheet (`sheet: sheet.character`), its health rolled for each copy, and a thing that doesn't fight on a sheet of its own (_Locked chest_, `fights: false`); someone met who doesn't fight either, with things to sell (_Trader_, its `items:`); a copy whose health reaches 0 is down, and gone (the sheet's _Down_ `leaves`); foes that follow the party when it moves on (`follows`), unless it got away (_Run_ brings them along, _Get away_ costs a day's food); its token (`token:`), drawn on a map and as its face in a fight; an ally on the party's side (_Hound_, `side: party`), who goes along with it and plays its own turns (`actions:`).
 sheet: sheet.character
 templates:
   foe:
@@ -37,6 +37,14 @@ templates:
     copies: '{{acting.id}}'
     tags: [likeness]
     token: { icon: 'game:ghost', kind: npc }
+  # Someone met who is no foe (`fights: false`), with things to sell (`items:`): what the
+  # rules' Buy hands over (`….to: acting`), and Sell hands to.
+  trader:
+    name: Trader
+    description: A pedlar with a pack of odds and ends; sells for their price, buys for half.
+    fights: false
+    items: { rope: 1, torch: 2, draught: 1 }
+    token: { icon: 'game:hooded-figure', kind: npc }
   # A thing, not a foe (`fights: false`): here with its card, never a side of a fight.
   chest:
     sheet: sheet.chest

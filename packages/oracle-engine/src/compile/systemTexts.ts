@@ -14,13 +14,14 @@ import type { Diagnostic, LoadedPack } from '../loader/load'
 
 /**
  * The keys that hold texts a player reads (an action's step says or pauses with a text:
- * `say:`, `pause:`; a `pause: true` has none; how a fight tells an action, `told:`, and a
+ * `say:`, `pause:`; a `pause: true` has none; what a parameter shows beside each choice, `detail:`; how a fight tells an action, `told:`, and a
  * condition gained or lost, `told: { gains, loses }`).
  */
 const TEXT_KEYS = new Set([
   'name',
   'description',
   'nothing',
+  'detail',
   'say',
   'pause',
   'told',

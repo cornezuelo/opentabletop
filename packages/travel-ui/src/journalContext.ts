@@ -1,4 +1,11 @@
-import { calendarOf, localize, type SessionState, type TravelSystem } from '@open-tabletop/session'
+import {
+  calendarOf,
+  fromCatalogue,
+  localize,
+  type SessionState,
+  type TravelSystem,
+} from '@open-tabletop/session'
+import { itemName } from '@open-tabletop/character-ui'
 import {
   availableActions,
   checkInfo,
@@ -10,7 +17,7 @@ import {
 import { divisionName, partName } from './dayParts'
 import { idText, type Translate } from './i18n'
 import { actionNothingOf, type JournalContext } from './journal'
-import { conditionTeller, leftNamer, memberNamer, whoNamed } from './members'
+import { conditionTeller, heldNamed, leftNamer, listsHeld, memberNamer, whoNamed } from './members'
 import { connectionName } from './terrains'
 
 /**
@@ -111,9 +118,14 @@ export function journalContext(o: {
       return param ? (text(param.name) ?? key) : key
     },
     choiceName: (action: string, key: string, choice: string) => {
-      const c = actions.all[action]?.params?.[key]?.choices?.find(
-        (c) => String(choiceId(c)) === choice,
-      )
+      const param = actions.all[action]?.params?.[key]
+      const c = param?.choices?.find((c) => String(choiceId(c)) === choice)
+      // A catalogue's entry, or one of the things someone holds: the item's name.
+      if (c === undefined && (fromCatalogue(param?.from) || listsHeld(param?.from)))
+        return (
+          heldNamed(session, choice, system.items ?? [], locale) ??
+          itemName({ id: choice }, system.items ?? [], locale)
+        )
       // One the trip listed (`from: present.ids`): whoever it is, by name.
       return c === undefined
         ? (whoNamed(session, choice) ?? choice)

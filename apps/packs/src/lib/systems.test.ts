@@ -187,6 +187,8 @@ describe('systems in the Packs app', () => {
       'press-on',
       'force-chest',
       'open-chest',
+      'buy',
+      'sell',
       'drink',
       'mend',
       'new-round',
@@ -206,7 +208,7 @@ describe('systems in the Packs app', () => {
     expect(Object.keys(mine.weather ?? {})).toEqual(['core/default'])
     // The food its rules eat is a value of its own party sheet, a copy of Core's.
     expect(mine.partySheet?.id).toBe(`${id}/party`)
-    expect(Object.keys(mine.partySheet!.def.values)).toEqual(['morale', 'food'])
+    expect(Object.keys(mine.partySheet!.def.values)).toEqual(['morale', 'food', 'coins'])
     expect(library.diagnostics(id)).toEqual([])
   })
 

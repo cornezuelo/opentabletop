@@ -69,6 +69,8 @@ export const en = {
   // A move's targets, when a choice of a parameter has no name of its own.
   choices: { destination: 'to the destination', place: 'one place', hexes: '{n} cells' },
   continue: 'Continue',
+  /** A choice that may be left (`optional`): none of them, and the action ends. */
+  chooseNone: 'Nothing',
   chooseSeveral: {
     upTo: 'Choose up to {most}: {chosen} chosen',
     exactly: 'Choose {most}: {chosen} chosen',
@@ -420,6 +422,7 @@ export const en = {
     heldSays: '{action}: {text}',
     heldAsk: '{action}: {question} (choose to go on)',
     chosen: '{question} → {choice}',
+    chosenNone: '{question} → nothing',
     resumed: '{action}: going on',
     modeChanged: 'Now travelling: {mode}',
     entered: 'Entered {hex}',

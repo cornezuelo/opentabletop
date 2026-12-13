@@ -215,6 +215,19 @@
               onchange={(v) => setMost(p, v.trim())}
             />
           </label>
+          <!-- Always asked, with Nothing to back out of the action. -->
+          <label class="label">
+            <input
+              type="checkbox"
+              checked={params[p]?.optional === true}
+              {disabled}
+              onchange={(e) =>
+                doc.edit(kind, [...at, p, 'optional'], e.currentTarget.checked || undefined)}
+            />
+            <span
+              >{t('actions.paramOptional')}<InfoTip text={t('actions.paramOptionalHelp')} /></span
+            >
+          </label>
           {#if params[p]?.most !== undefined}
             <label class="label">
               <span>{t('actions.paramLeast')}</span>
@@ -233,6 +246,31 @@
               />
             </label>
           {/if}
+        </div>
+      {/if}
+      {#if defaults}
+        <!-- What each choice shows beside it as it's asked (what it costs), read for each. -->
+        <div class="where">
+          <span class="label"
+            >{t('actions.paramDetail')}<InfoTip text={t('actions.paramDetailHelp')} /></span
+          >
+          <input
+            type="text"
+            placeholder={doc.translating
+              ? doc.baseText(params[p]?.detail)
+              : '{{items.gear[candidate].price}} silver'}
+            value={doc.text(kind, params[p]?.detail, [...at, p, 'detail'])}
+            {disabled}
+            aria-label={t('actions.paramDetail')}
+            onchange={(e) =>
+              doc.setText(
+                kind,
+                [...at, p, 'detail'],
+                params[p]?.detail,
+                [...at, p, 'detail'],
+                e.currentTarget.value,
+              )}
+          />
         </div>
       {/if}
       {#if params[p] !== undefined}

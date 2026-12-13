@@ -11,6 +11,7 @@ import {
   countOf,
   itemsFacts,
   entryFacts,
+  handOver,
   lapseConditions,
   type CharacterEvent,
   type CharacterState,
@@ -77,6 +78,8 @@ export interface PartyRules extends PresentRules {
   bindings?: Bindings
   /** The system's item catalogues: what an effect gives when a character has none yet. */
   items?: ItemLookup
+  /** Those catalogues as conditions read them (`items.gear.sword.price`), by their ids. */
+  catalogues?: Record<string, Record<string, unknown>>
   /** The ids of the items in those catalogues. */
   itemIds?: string[]
   /** The system's catalogues of places: what `place.pois.<id>` makes. */
@@ -712,6 +715,43 @@ export function applyMemberEffects(
         })
     }
   }
+  /**
+   * One item handed by `giver` to whoever `change` names (`acting.items.rope.to: '{{params.who}}'`):
+   * a member, one of those present, `acting`, or the party's own sheet (`party`).
+   */
+  const handTo = (path: string, giver: CharacterState, ref: string, change: number | string) => {
+    const named = String(typeof change === 'string' ? evaluate(change, lookupIn(context)) : change)
+    const wanted = named === 'acting' ? actingOf(s) : named
+    const receiver =
+      wanted === PARTY_ID && s.party
+        ? s.party
+        : ((s.members ?? []).find((m) => m.id === wanted) ??
+          s.present?.find((p) => p.character.id === wanted)?.character ??
+          (wanted === s.party?.id ? s.party : undefined))
+    const from = sheetOf(rules)(giver)
+    const to = receiver && sheetOf(rules)(receiver)
+    if (!receiver || !from || !to?.items || receiver.id === giver.id) {
+      unknown.push(path)
+      return
+    }
+    const gave = structuredClone(giver)
+    const got = structuredClone(receiver)
+    const happened: CharacterEvent[] = []
+    if (
+      !handOver({ items: from.items, state: gave }, ref, { items: to.items, state: got }, happened)
+    )
+      return
+    keep(
+      giver,
+      gave,
+      happened.filter((e) => e.character === giver.id),
+    )
+    keep(
+      receiver,
+      got,
+      happened.filter((e) => e.character === receiver.id),
+    )
+  }
   /** Who was last given each item in these effects, for its `newest` one. */
   const receivedBy = new Map<string, string>()
   /** The party's items, its own and its members' together (`party.items.ration`). */
@@ -734,6 +774,12 @@ export function applyMemberEffects(
         holders.find((c) => c.id === receivedBy.get(item)) ??
         holders.filter((c) => countOf(c, item) > 0).at(-1)
       if (target) applyTo(target, `items.${id}`, change)
+      return
+    }
+    // Handed to someone: by the first who holds one, the party's own first.
+    if (field === 'to' && id === `${item}.to`) {
+      const first = holders.find((c) => countOf(c, item) > 0)
+      if (first) handTo(path, first, item, change)
       return
     }
     // A field: the first one's, the party's own first.
@@ -956,7 +1002,9 @@ export function applyMemberEffects(
             : ((s.members ?? []).find((m) => m.id === target.id) ??
               s.present?.find((p) => p.character.id === target.id)?.character ??
               target)
-      applyTo(now, rest, change)
+      const handed = part === 'items' ? /^([^.]+)\.to$/.exec(id)?.[1] : undefined
+      if (handed !== undefined && typeof change !== 'boolean') handTo(path, now, handed, change)
+      else applyTo(now, rest, change)
     }
   }
   // What hit a bound today, by full name (`trip.below: party.values.food`).

@@ -15,7 +15,7 @@ items/gear:
     hasta que se sabe qué es (el cordial, hallado como _Un frasco tapado_, `unknown:`), con un
     **Usar** que hace una de las acciones del sistema (`use: actions.drink`); y una capa que
     suma al Sigilo de quien la lleva puesta (su `stealth: 1`, el `plus` de la hoja); un mapa
-    cuya etiqueta nombra la habilidad a la que ayuda (`scouts-pathfinding`), que lee _Explorando el camino_; raciones de tres en tres por hueco (`bundle: 3`, el `bundle` de la hoja); y un arco que ocupa las dos manos pero un solo hueco (`hands: 2`: las manos de la hoja se miden por `hands`, `size: hands`, y lo demás por `slots`).
+    cuya etiqueta nombra la habilidad a la que ayuda (`scouts-pathfinding`), que lee _Explorando el camino_; raciones de tres en tres por hueco (`bundle: 3`, el `bundle` de la hoja); y un arco que ocupa las dos manos pero un solo hueco (`hands: 2`: las manos de la hoja se miden por `hands`, `size: hands`, y lo demás por `slots`); lo que cuesta cada uno en plata (`price`, el campo de la hoja), que leen el género del buhonero, los puestos del mercado y lo que cualquiera de los dos paga por lo vuestro, y una reliquia que el mercado no toca (`tags: [relic]`).
   items:
     ration:
       name: Ración

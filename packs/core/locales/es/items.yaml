@@ -8,7 +8,7 @@ items/gear:
     campos, un dado que baja por escalones (el `wear: 6` del escudo) y otro que suma a un valor mientras se lleva (su `guard: 1`); una capacidad también es
     un objeto (_Duro_, con la etiqueta `ability`, que solo cabe en el lugar de capacidades de
     la hoja); un objeto sin identificar hasta que se usa (_Una poción extraña_, `unknown:`), con
-    un **Usar** que hace una de las acciones de las reglas (`use:`); raciones de cinco en cinco como una cosa que se lleva (`bundle: 5`, el `bundle` de la hoja).
+    un **Usar** que hace una de las acciones de las reglas (`use:`); raciones de cinco en cinco como una cosa que se lleva (`bundle: 5`, el `bundle` de la hoja); lo que cuesta cada uno (`price`, el de la hoja), que leen Comprar y Vender de las reglas.
   items:
     rope: { name: Cuerda, description: Un buen trozo de cuerda. }
     torch: { name: Antorcha, description: Luz para unas horas. }

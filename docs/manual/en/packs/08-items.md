@@ -164,6 +164,16 @@ items:
 
 Over the capacity the soldier is _Encumbered_ (no sprinting) and the bar turns amber; at twice it, the bar is red and nothing more goes in: the card adds nothing more, and what a table gives waits on the card, the trip with it, till something is dropped. Tables read it as `acting.carried.used` and `acting.carried.room`. A vehicle or a pack animal is a container with a room of its own (`holds: { room: 40, tags: [cargo] }`), or `over: allow` where it may be crammed (what's inside still counts in all).
 
+## Buying and selling
+
+Prices are a field like any other: declare `price` on the sheet's items (**Fields**), give each entry of the catalogue its own, and write the money as a value of the party's (`coins`) or as an item (`coin`). Trading is then an action (in [Rules](05-rules.md)):
+
+- **From someone here** who carries wares (a template that doesn't fight, its **Items**): its parameter lists what they carry (`from: 'characters[params.trader].carried.keys'`), and paid for, the thing is **handed over** to whoever acts (`….to: acting`), the very one, worn or not. Selling to them hands yours to them (`….to: '{{params.trader}}'`).
+- **From a shop that sells anything of a catalogue**: its parameter lists the catalogue (`from: items.gear`), and the price is read from the entry chosen (`items.gear[params.ware].price`); bought, a new one is given (`acting.items[params.ware]: 1`).
+- With **Beside each choice** each option shows its price as it's asked (_Rope · price 2_), and with **Always asked, with Nothing** the player may walk away.
+
+Core's trader (found exploring) sells for the price and buys for half; the Grey Marches' pedlar haggles and their market sells from the catalogue on market day. The YAML, step by step: [Buying and selling](../technical/10-actions-and-steps.md#buying-and-selling).
+
 ## Common mistakes
 
 - **An item that doesn't go where you want.** Its **Fits** reads the place's tags: `place.tags: worn` needs a place tagged `worn`. A place named `body` with no tags fits only items with no **Fits**.

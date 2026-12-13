@@ -144,13 +144,13 @@ description: |-
   - A variant: the pack leader is a grey wolf (`like: grey-wolf`) with more health and a tag of its own; the bandit chief likewise
   - Copies named from a table (`names: table.npc-names`): a traveller is _Brenna_ or _Corin_, someone to talk to; without `names`, a copy is its template's name and a number (_Bandit 2_, _Rider of the Vale 3_)
   - What harms each the most or the least, as its tags (`fears-fire`, `fireproof`, `unhallowed`, `bone`), read by a blow's kind (_The blow lands_)
-  - What a copy carries from the Company's gear (`items:`), and a condition it starts with (`conditions: [enraged]`)
+  - What a copy carries from the Company's gear (`items:`), and a condition it starts with (`conditions: [enraged]`); a pedlar's wares rolled for each one met (`ration: '{{1d6}}'`, `hill-map: '{{max(1d6 - 5, 0)}}'`), sold and bought by handing them over (_Buy from the pedlar_, _Sell to the pedlar_)
   - How each is drawn on a map and as its face in a fight (`token:` its icon and kind)
   - What a copy does on its turn in a fight (`actions: table.wolf-turn`), taken by its variant through `like` (the pack's leader), and the restless dead's (`actions: table.dead-turn`); the rest do what the system says (`encounter.foes`)
   - Foes that follow the Company when it moves on (`follows`, a condition read with the copy acting): wolves while they mean harm and haven't been thrown meat (_Gorging_, Throw them meat), bandits while they mean harm and the Company isn't on horseback (`trip.mode`); falling back from a fight and marching away, they come along to the next place, and the Company is _Beset_ again
   - What becomes of those left behind: gone (`behind: leave`, the bestiary's), except the Wyrm, which stays in its wood, the restless dead, in their barrow, and a grave-goods chest, in its crypt (`behind: stay`)
   - An ally on the Company's side (`side: party`): an outrider of the Vale who rides with it (_Ask for an outrider_) while it's in the Vale's lands (`follows`, a condition read on reaching each place: `place.region`, `place.faction`), turning back as it leaves them; it fights beside the Company, on its own turns (`actions: table.outrider-turn`), at the foe in its own place (the system's `alliesAim: present.fighters.spread`), and the foes go for it too (`aim: party.fighters.spread`)
-  - Who doesn't fight (`fights: false`): travellers and the Vale's riders, met and not fought, and the grave-goods chest, a thing of a crypt on a sheet of its own (_Chest_), aimed at by actions (_Look it over_, _Pick it_, _Break it open_, _Open it_); none of them is a side of a fight, nor counted by `present.fighters`
+  - Who doesn't fight (`fights: false`): travellers, a pedlar and the Vale's riders, met and not fought, and the grave-goods chest, a thing of a crypt on a sheet of its own (_Chest_), aimed at by actions (_Look it over_, _Pick it_, _Break it open_, _Open it_); none of them is a side of a fight, nor counted by `present.fighters`
   - Who is a foe, as a tag (`foe`), and who means harm now, as a condition every foe starts with (`conditions: [hostile]`) and a reaction other than hostile takes off: while one that has it is here (`present.conditions: hostile`) the Company is _Beset_ (its sheet), and can't march on or busy itself with anything else until it deals with them or falls back
 sheet: sheet.foe
 behind: leave
@@ -231,6 +231,28 @@ templates:
     token: { icon: 'game:hiking', kind: npc }
     behind: leave
     # Met, not fought: never a side of the Company's fights.
+    fights: false
+  # Met on a quiet road (encounters.yaml), no foe either: what's in his packs is rolled for
+  # each one met (`items:`), sold for its price and bought for half (travel.yaml's _Buy from
+  # the pedlar_ and _Sell to the pedlar_, handing things over); he goes his way once the
+  # Company moves on.
+  pedlar:
+    sheet: sheet.companion
+    name: Pedlar
+    description: A pedlar leading a laden mule from village to village; haggles, but fairly. Sells what he carries, and buys for half.
+    names: table.npc-names
+    tags: [people, pedlar]
+    values: { survival: 1, charisma: 2, health: 3 }
+    items:
+      ration: '{{1d6}}'
+      rope: '{{1d2}}'
+      torch: '{{1d3}}'
+      cordial: '{{1d2 - 1}}'
+      fen-cloak: '{{max(1d6 - 4, 0)}}'
+      hill-map: '{{max(1d6 - 5, 0)}}'
+      hunting-bow: '{{max(1d6 - 4, 0)}}'
+    token: { icon: 'game:shop', kind: npc }
+    behind: leave
     fights: false
   vale-rider:
     # An NPC type on the companions' own sheet: a rider of the Vale's patrol.

@@ -225,6 +225,16 @@ Un valor que **sale de otros** (`from:` en la hoja) y un estado que **se cumple 
 
 Las características del grupo que un sistema saca de sus personajes (`from` en sus bindings) se leen como cualquier otra (`party.stats.navigation`), y los objetos que llevan como los del grupo juntos: `party.items.ration.count`.
 
+## Los catálogos del sistema, `items.*`
+
+Las entradas de los [catálogos de objetos](07-kinds.md#catálogos-de-objetos) del sistema, tal como están escritas, las lleve quien las lleve o nadie: cada catálogo por su id dentro de su pack (`items.gear`), cada entrada por la suya.
+
+| Nombre                                  | Tipo   | Valores                                                                                                                                                      |
+| --------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `items.<catálogo>.<entrada>.<campo>`    | número | Un número que escribe la entrada: `items.gear.rope.price`, lo que cuesta una cuerda. Uno que no escribe no está (no el valor por defecto de su hoja).        |
+| `items.<catálogo>.<entrada>.tags`       | lista  | Sus etiquetas: `items.gear.sword-of-keld.tags: relic`.                                                                                                       |
+| `items.<catálogo>[params.ware].<campo>` | número | La entrada que eligió un parámetro (`from: items.gear`): lo que cobra la tienda por ella. Mira [Comprar y vender](10-actions-and-steps.md#comprar-y-vender). |
+
 ## Los presentes, `present.*`
 
 Cuando el sistema tiene un [bestiario](07-kinds.md#bestiarios) y un resultado ha hecho copias de sus plantillas (`present.wolf: 3`): las copias que están donde el grupo y que el grupo encuentra, no sus aliados (el `side: party` de una plantilla: son `party.allies.*`). Cada copia es también un personaje, también los aliados, que se lee por su id como los del grupo (`characters.wolf-2.values.health`), con los valores y estados de su propia hoja.

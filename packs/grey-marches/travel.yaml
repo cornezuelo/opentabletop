@@ -498,6 +498,120 @@ actions:
     do:
       - { time: 120 }
       - { effects: { party.items.ration: 3, party.values.fodder: 2 } }
+  # The market's stalls, the same days: any of the Company's gear that has a price, from the
+  # catalogue itself (`from: items.gear`), those the Company can pay for and never a relic,
+  # each with its price beside it (`detail:`, the entry read as `items.gear[candidate]`) and
+  # Nothing to walk away (`optional`); half an hour's haggling, the silver
+  # (`items.gear[params.ware].price`) and a new one for whoever buys it.
+  market-buy:
+    group: groups.here
+    name: Buy at the market
+    description: 'In a market town on market day: half an hour at the stalls, and one thing of the Company’s gear for its price in silver. Relics aren’t sold there.'
+    when:
+      time.tags: { not: dark }
+      place.tags: market
+      any: [{ time.weekday: marketday }, { world.events: market-day }]
+    needs: { acting: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      ware:
+        name: What do you buy?
+        optional: true
+        from: items.gear
+        where:
+          item.price: { gte: 1, lte: '{{party.stats.silver}}' }
+          not: { item.tags: relic }
+        detail: '{{items.gear[candidate].price}} silver'
+    do:
+      - { ask: params.ware }
+      - { time: 30 }
+      - { effects: { party.stats.silver: '-{{items.gear[params.ware].price}}' } }
+      - { effects: { 'acting.items[params.ware]': 1 } }
+  # And the other way: one of the things whoever acts carries (`from: acting.carried.keys`),
+  # for half its price, gone to the stalls; a relic, nobody there will touch.
+  market-sell:
+    group: groups.here
+    name: Sell at the market
+    description: 'In a market town on market day: half an hour, and one of the things you carry sold for half its price in silver. Nobody at the stalls will touch a relic.'
+    when:
+      time.tags: { not: dark }
+      place.tags: market
+      any: [{ time.weekday: marketday }, { world.events: market-day }]
+    needs: { acting: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      ware:
+        name: What do you sell?
+        optional: true
+        from: acting.carried.keys
+        where:
+          'acting.items[candidate].price': { gte: 2 }
+          not: { 'acting.items[candidate].tags': relic }
+        detail: '{{floor(acting.items[candidate].price / 2)}} silver'
+    do:
+      - { ask: params.ware }
+      - { time: 30 }
+      - { effects: { party.stats.silver: '{{floor(acting.items[params.ware].price / 2)}}' } }
+      - { effects: { 'acting.items[params.ware]': -1 } }
+  # A pedlar met on the road (bestiary.yaml's Pedlar): what's in his packs, those he has
+  # (`from: 'characters[params.pedlar].carried.keys'`), at his price less the knack of whoever
+  # haggles (each point of Charisma past 1 takes a silver off, never under 1), handed over as
+  # it's paid for (`….to: acting`): the very thing he carried. With one pedlar here, nobody is
+  # asked from whom.
+  pedlar-buy:
+    group: groups.here
+    name: Buy from the pedlar
+    description: 'From a pedlar here: one of the things he carries, for his price, a silver less for each point of Charisma past 1 of whoever haggles (never under 1).'
+    when: { present.pedlar.count: { gte: 1 } }
+    needs: { acting: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      pedlar:
+        name: From whom?
+        from: present.ids
+        where: { 'characters[candidate].template': pedlar }
+      ware:
+        name: What do you buy?
+        optional: true
+        from: 'characters[params.pedlar].carried.keys'
+        where:
+          'characters[params.pedlar].items[candidate].price': { gte: 1 }
+          party.stats.silver:
+            {
+              gte: '{{max(characters[params.pedlar].items[candidate].price + 1 - acting.values.charisma, 1)}}',
+            }
+        detail: '{{max(characters[params.pedlar].items[candidate].price + 1 - acting.values.charisma, 1)}} silver'
+    do:
+      - { ask: params.pedlar }
+      - { ask: params.ware }
+      - effects:
+          party.stats.silver: '-{{max(characters[params.pedlar].items[params.ware].price + 1 - acting.values.charisma, 1)}}'
+      - { effects: { 'characters[params.pedlar].items[params.ware].to': acting } }
+  # Selling to him: half its price, the thing handed to him (`….to: '{{params.pedlar}}'`), so
+  # it's among his wares from then on. Unlike the market, he'll take a relic: he knows a man.
+  pedlar-sell:
+    group: groups.here
+    name: Sell to the pedlar
+    description: 'To a pedlar here: one of the things you carry, for half its price in silver; it’s among his wares from then on. He’ll take anything, relics too.'
+    when: { present.pedlar.count: { gte: 1 } }
+    needs: { acting: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      pedlar:
+        name: To whom?
+        from: present.ids
+        where: { 'characters[candidate].template': pedlar }
+      ware:
+        name: What do you sell?
+        optional: true
+        from: acting.carried.keys
+        where: { 'acting.items[candidate].price': { gte: 2 } }
+        detail: '{{floor(acting.items[candidate].price / 2)}} silver'
+    do:
+      - { ask: params.pedlar }
+      - { ask: params.ware }
+      - { effects: { party.stats.silver: '{{floor(acting.items[params.ware].price / 2)}}' } }
+      - { effects: { 'acting.items[params.ware].to': '{{params.pedlar}}' } }
   # Characters: only while a companion is wounded (a party stat counting them), by day.
   # Whoever acts tends the others: with Survival 2 or more (`acting.values.survival`, a
   # condition on the acting character), every wound and sprain is bound and some health comes

@@ -10,7 +10,7 @@ encounter:
     - Condiciones sobre `place.terrain`, `place.region`, `place.tags`, `place.danger`, `time.season` y las lunas (`time.moons.ember: full`)
     - El `unless` de una entrada: la patrulla del Valle, nunca de noche; recorre cualquier tierra que tenga el Valle (`place.faction`, el territorio de una facción)
     - `once`: la Sierpe, solo con `place.danger` 5, en el corazón del Bosque Gris
-    - `pause`: el viaje se detiene cuando sale alguien con quien tratar (la Sierpe, la Cacería, una patrulla, lobos, bandidos, un viajero), no por luces, una patrulla amiga, huellas o nada
+    - `pause`: el viaje se detiene cuando sale alguien con quien tratar (la Sierpe, la Cacería, una patrulla, lobos, bandidos, un viajero, un buhonero), no por luces, una patrulla amiga, huellas o nada
     - Una probabilidad de nada que baja con el peligro: una tirada en una condición, `place.danger: { lt: '{{1d6}}' }` (con peligro 2, dos veces de cada tres)
     - El reloj del mundo: cuando _The Greywood Wyrm wakes_ está lleno (`world.clocks.the-greywood-wyrm-wakes: { gte: 6 }`), la Sierpe recorre el bosque desde peligro 3
     - Cascadas a _Reacción_ y a un generador
@@ -18,7 +18,7 @@ encounter:
     - Un efecto sobre cada compañero: las luces embrujadas llenan el pavor de cada uno, y hacen avanzar el _The Greywood Wyrm wakes_ del reloj del mundo (`world.clocks…`); `notable: true`, para que se muestren delante como momento importante aunque el viaje no se detenga
     - Un modo de tirada que la tabla toma por sí sola (`modeWhen`): _Sobre aviso_ (dos veces, se queda la más baja) al entrar en un lugar mientras la Compañía tiene el _Camino explorado_ (un estado que _Explorando el camino_ da por dos lugares), así que lo que sale al paso en un camino explorado es menos a menudo hostil
     - El valor de una facción en una condición: la patrulla del Valle comparte su pan cuando el Valle os aprecia (`factions.the-vale.values.reputation`)
-    - Resultados que hacen copias de las plantillas del bestiario, que quedan como los presentes (`present.grey-wolf: '{{wolves - 1}}'`): tantas como tira un `set` y dice el texto (`{{wolves}} lobos grises`), con su jefe entre ellos; los bandidos y su cabecilla, los jinetes de la Cacería, la Sierpe, los jinetes del Valle
+    - Resultados que hacen copias de las plantillas del bestiario, que quedan como los presentes (`present.grey-wolf: '{{wolves - 1}}'`): tantas como tira un `set` y dice el texto (`{{wolves}} lobos grises`), con su jefe entre ellos; los bandidos y su cabecilla, los jinetes de la Cacería, la Sierpe, los jinetes del Valle, un buhonero con el género que lleva
   entries:
     hunt: 'Cuernos en la oscuridad: {{riders}} jinetes de la Cacería Ascua bajo la luna llena; están {{result}}'
     wyrm: La Sierpe del Bosque Gris se despliega sobre el sendero. No volverá.
@@ -28,6 +28,7 @@ encounter:
     patrol: 'Una patrulla del Valle: están {{result}}'
     wolves: '{{wolves}} lobos grises, con su jefe entre ellos: están {{result}}'
     traveller: 'Por el camino os cruzáis con alguien: {{role}}, que {{want}}'
+    pedlar: 'Un buhonero con su mula, con género que vender'
     bandits: '{{bandits}} bandidos de las Colinas Huecas: están {{result}}'
     tracks: Solo huellas, y la sensación de que os vigilan
 reaction:

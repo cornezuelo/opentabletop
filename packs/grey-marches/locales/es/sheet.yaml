@@ -21,7 +21,7 @@ sheet/companion:
     mundo, _Cargado_ mientras la carga pasa de la capacidad, _Entre muertos inquietos_ mientras los
     muertos del mapa se agitan, quitando tanto Sigilo como se agitan,
     `adds: { stealth: '{{0 - map.values.unrest}}' }`, leído de nuevo cuando cambia), tipos de relación (un vínculo con un
-    número, un hogar) y objetos (`items:`): campos que tiene todo objeto (huecos, usos que se
+    número, un hogar) y objetos (`items:`): campos que tiene todo objeto (un precio en plata que leen el buhonero y el mercado, huecos, usos que se
     gastan como puntos, armadura), lugares de un cuerpo (manos, cuerpo, cinturón, espalda) en los
     que caben los objetos por etiquetas, los huecos que los llenan, valores que salen de los
     objetos (la carga, `{ sum: items.slots }`, que se ve frente a la capacidad,
@@ -189,6 +189,7 @@ sheet/companion:
         name: Usos
         description: Lo que le queda (las horas de una antorcha); a 0 se gasta uno, y el siguiente empieza lleno.
       armour: { name: Armadura, description: Cuánto protege si se lleva puesto. }
+      price: { name: Precio, description: 'Lo que cuesta, en plata; vendido, saca la mitad.' }
       stealth: { name: Sigilo, description: Lo que suma al Sigilo de quien lo lleva puesto. }
       wear:
         name: Desgaste

@@ -1613,6 +1613,31 @@ export function startChoices(system: TravelSystem): StartChoice[] {
   })
 }
 
+/** Each system's catalogues as facts, worked out once (`items.<catalogue>.<entry>`). */
+const catalogueFactsOf = new WeakMap<object, Record<string, Record<string, unknown>>>()
+
+/**
+ * A system's catalogues as conditions and variables read them (`items.gear.sword.price`,
+ * `items.gear[params.ware].price`): each by its id within its pack, its entries' ids, tags
+ * and numbers (`item.*` of a parameter listed from it). The system's own pack's first, when
+ * two packs name a catalogue alike.
+ */
+export function catalogueFacts(system: TravelSystem): Record<string, Record<string, unknown>> {
+  const all = system.items ?? []
+  const kept = catalogueFactsOf.get(all)
+  if (kept) return kept
+  const own = (id: string) => id.split('/')[0] === system.pack
+  const out: Record<string, Record<string, unknown>> = {}
+  for (const c of [...all].sort((a, b) => Number(own(b.id)) - Number(own(a.id)))) {
+    const id = c.id.split('/').pop()!
+    out[id] ??= Object.fromEntries(
+      Object.entries(c.def.items).map(([entry, item]) => [entry, entryFacts(entry, item)]),
+    )
+  }
+  catalogueFactsOf.set(all, out)
+  return out
+}
+
 export const partyOf = (system: TravelSystem, locale?: string): PartyRules => ({
   ...(locale && { locale }),
   sheet: system.sheet,
@@ -1622,6 +1647,7 @@ export const partyOf = (system: TravelSystem, locale?: string): PartyRules => ({
   bindings: system.bindings,
   ...(system.items && {
     items: lookupItems(system.items),
+    catalogues: catalogueFacts(system),
     itemIds: [...new Set(system.items.flatMap((c) => Object.keys(c.def.items)))],
   }),
   ...(system.bestiary && {
@@ -1912,6 +1938,7 @@ function playStep(
     mapSheet: system.mapSheet,
     placeSheet: system.placeSheet,
     items: partyOf(system).items,
+    catalogues: system.items && catalogueFacts(system),
     itemIds: partyOf(system).itemIds,
     templates: partyOf(system, options.locale),
     places: partyOf(system).places,
@@ -2163,6 +2190,7 @@ function handSession(
     mapSheet: system.mapSheet,
     placeSheet: system.placeSheet,
     items: partyOf(system).items,
+    catalogues: system.items && catalogueFacts(system),
     itemIds: partyOf(system).itemIds,
     templates: partyOf(system, options.locale),
   })

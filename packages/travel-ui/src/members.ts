@@ -302,6 +302,36 @@ export function statSource(
 }
 
 /** Someone of the trip by id (the party, one of its characters, a copy present), by name. */
+/**
+ * Whether a parameter lists the things someone holds, by their keys (`from:
+ * acting.carried.keys`, `characters[params.who].places.pack.keys`).
+ */
+export const listsHeld = (from: string | undefined): boolean =>
+  /(?:\.carried|\.places\.[^.]+)\.keys$/.test(from ?? '')
+
+/**
+ * One of the things someone holds, by its key (a choice listed from `acting.carried.keys`):
+ * its name, looked for on whoever acts first, then the party and everyone here.
+ */
+export function heldNamed(
+  session: SessionState,
+  key: string,
+  catalogues: Parameters<typeof itemName>[1],
+  locale: string,
+): string | undefined {
+  const acting = session.acting ?? session.members?.[0]?.id
+  const all = [
+    session.party,
+    ...(session.members ?? []),
+    ...(session.present ?? []).map((p) => p.character),
+  ]
+  for (const c of [...all.filter((c) => c?.id === acting), ...all]) {
+    const item = c?.items?.find((i) => i.key === key)
+    if (item) return itemName(item, catalogues, locale)
+  }
+  return undefined
+}
+
 export function whoNamed(session: SessionState, id: string): string | undefined {
   return (
     [

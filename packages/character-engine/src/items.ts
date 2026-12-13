@@ -48,6 +48,8 @@ export const ITEM_KEYS = [
   'unknown',
   'known',
   'use',
+  'newest',
+  'to',
 ] as const
 
 /** A catalogue's item: its texts, tags, where it fits, what it holds, and its fields' numbers. */
@@ -876,6 +878,39 @@ function likeOf(item: ItemState): Omit<ItemState, 'key'> {
   delete like.place
   delete like.loose
   return like as Omit<ItemState, 'key'>
+}
+
+/**
+ * One item handed from one character to another (both in place): by its id (a known one
+ * first) or its key, one of a pile, with its fields, its being unknown and whatever is
+ * inside it; put where it fits on the other, as anything given (with no room, as the other's
+ * sheet's `full` says). Whether the first held it.
+ */
+export function handOver(
+  from: { items: SheetItems | undefined; state: Mutable },
+  ref: string,
+  to: { items: SheetItems | undefined; state: Mutable },
+  events: { push(e: ItemEvent): unknown },
+): boolean {
+  const all = from.state.items ?? []
+  const byId = all.filter((i) => i.id === ref)
+  const piece = byId.find((i) => !i.unknown) ?? byId[0] ?? all.find((i) => i.key === ref)
+  if (!piece) return false
+  const inside = contentsOf(piece.key, all).map((k) => all.find((i) => i.key === k)!)
+  const like = likeOf(piece)
+  if (piece.count > 1) changeItem(from.items, from.state, piece.key, 'count', -1, events)
+  else removeItem(from.state, piece.key, events)
+  const made = addItem(to.items, to.state, { ...like, count: 1 }, events)
+  // What was inside goes inside it again, under its new key.
+  const keys = new Map<string, string>(made ? [[piece.key, made.key]] : [])
+  for (const item of inside) {
+    const into = keys.get(item.place!)
+    const again =
+      into !== undefined &&
+      addItem(to.items, to.state, { ...likeOf(item), place: into }, events, true)
+    if (again) keys.set(item.key, again.key)
+  }
+  return true
 }
 
 /** Takes an item out (in place), with everything inside it. */

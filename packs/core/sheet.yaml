@@ -6,7 +6,7 @@ name: Character
 description: |-
   A character of the Generic rules: their health, the harm they've taken, whether they're wounded and whether they're down.
 
-  **Shows:** the smallest character sheet: a value with bounds, drawn as a bar (its main value, by default the first drawn against a max: beside each one's name on a fight's cards), one made of it (`from:`), one kept that what they carry adds to (`guard`, `plus: { sum: items.guard }`: a shield's), a condition set by effects, one given for a while in a fight (_Staggered_, `lasts: rounds`), one given until their next turn (_Steeled_, `lasts: turns`), one given for some minutes of the trip's time (_Steadied_, `lasts: minutes`, adding to guard while it lasts), one that holds by itself (`when:`), one that holds while the map says so and adds as much as it says (_Knows the ground_, `adds: { guard: '{{min(map.values.explored, 2)}}' }`), a room in all for what they carry (`items.room`, ten things, no more, rations five to a thing: `bundle`), one thing chosen as they're made, a rope or a torch (`items.choose`, a torch for one made on a trip), an item field that is a die stepping down (`wear: { steps: [4, 6] }`), a place of abilities (`takes: { item.tags: ability }`, not carried, shown as cards) whose _Tough_ raises the most health they can have (a value made of it, `tough`, read by the bound) and takes one off each loss of health, never below one (`loss: '{{max(1, change - self.values.tough)}}'`), and the smallest advancement: experience and a level (`xp`, `level`), raised by the rules.
+  **Shows:** the smallest character sheet: a value with bounds, drawn as a bar (its main value, by default the first drawn against a max: beside each one's name on a fight's cards), one made of it (`from:`), one kept that what they carry adds to (`guard`, `plus: { sum: items.guard }`: a shield's), a condition set by effects, one given for a while in a fight (_Staggered_, `lasts: rounds`), one given until their next turn (_Steeled_, `lasts: turns`), one given for some minutes of the trip's time (_Steadied_, `lasts: minutes`, adding to guard while it lasts), one that holds by itself (`when:`), one that holds while the map says so and adds as much as it says (_Knows the ground_, `adds: { guard: '{{min(map.values.explored, 2)}}' }`), a room in all for what they carry (`items.room`, ten things, no more, rations five to a thing: `bundle`), one thing chosen as they're made, a rope or a torch (`items.choose`, a torch for one made on a trip), an item field that is a die stepping down (`wear: { steps: [4, 6] }`), one that is what it costs (`price`, read by the rules' Buy and Sell), a place of abilities (`takes: { item.tags: ability }`, not carried, shown as cards) whose _Tough_ raises the most health they can have (a value made of it, `tough`, read by the bound) and takes one off each loss of health, never below one (`loss: '{{max(1, change - self.values.tough)}}'`), and the smallest advancement: experience and a level (`xp`, `level`), raised by the rules.
 values:
   health:
     name: Health
@@ -141,14 +141,20 @@ items:
       description: How many of it count as one thing carried.
       default: 1
       min: 1
+    # What it costs, in the party's coins (the rules' Buy and Sell, travel.yaml); none: not for sale.
+    price:
+      name: Price
+      description: What it costs, in coins; a trader pays half of it.
+      default: 0
+      min: 0
 ---
 kind: sheet
 id: party
 name: Party
 description: |-
-  The party of the Generic rules, as a whole: its morale and its food.
+  The party of the Generic rules, as a whole: its morale, its food and its coins.
 
-  **Shows:** the smallest party sheet: a value with bounds, drawn as boxes, and a supply as a plain value of the party (it starts rolled, `default: '{{2d3+2}}'`, and never goes below 0; the rules eat it); a condition that holds by itself while foes are here (`beset`, `when` reading those present), blocking moving on and exploring until they're beaten or the party gets away; and the smallest conditions given for a number of places (`got-away`, `ran`, `lasts: places`), gone as the next place is entered; the foes' `follows` reads one of them.
+  **Shows:** the smallest party sheet: a value with bounds, drawn as boxes, and a supply as a plain value of the party (it starts rolled, `default: '{{2d3+2}}'`, and never goes below 0; the rules eat it); money as a value too (`coins`, spent and earned trading); a condition that holds by itself while foes are here (`beset`, `when` reading those present), blocking moving on and exploring until they're beaten or the party gets away; and the smallest conditions given for a number of places (`got-away`, `ran`, `lasts: places`), gone as the next place is entered; the foes' `follows` reads one of them.
 values:
   morale:
     name: Morale
@@ -162,6 +168,12 @@ values:
     description: Days of food the party carries between them, rolled when it sets out (2d3+2); a day is eaten as each day ends, and it never goes below 0.
     # Rolled for each new party (dice as a default): 4 to 8.
     default: '{{2d3+2}}'
+    min: 0
+  # Spent and earned trading (travel.yaml's Buy and Sell).
+  coins:
+    name: Coins
+    description: What the party has to spend, between them; a trader takes and gives them.
+    default: 5
     min: 0
 conditions:
   # Holds by itself while anyone who fights is here (those present), unless the party just got away

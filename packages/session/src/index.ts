@@ -608,6 +608,7 @@ export function tripContext(
         ids: [...(s.members ?? []).map((m) => m.id), ...alliesHere(s).map((p) => p.character.id)],
       },
     },
+    ...(party.catalogues && { items: party.catalogues }),
     ...(s.map && { map: mapFacts(s.map, party.mapSheet?.def) }),
     ...(party.placeSheet && placeContext(s, facts, party)),
     // Who is at the other places, for a step that enters one (none is in a fight).
@@ -768,6 +769,8 @@ export function createSession(options: {
   >
   /** The system's catalogues of places, for effects that make one (`place.pois.<id>`). */
   places?: PartyRules['places']
+  /** The system's item catalogues as conditions read them (`items.gear.sword.price`). */
+  catalogues?: PartyRules['catalogues']
   /**
    * The actions a member takes on its turn in a fight (the system's `encounter.actions`): with
    * the player rolling their own rolls, what such an action rolls is theirs, what it sets off
@@ -790,6 +793,7 @@ export function createSession(options: {
     placeSheet: options.placeSheet,
     bindings: options.bindings,
     items: options.items,
+    ...(options.catalogues && { catalogues: options.catalogues }),
     ...(options.itemIds && { itemIds: options.itemIds }),
     ...(options.places && { places: options.places }),
     ...(options.locale && { locale: options.locale }),

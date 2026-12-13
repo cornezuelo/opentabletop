@@ -17,14 +17,14 @@ description: |-
   - Conditions on `place.terrain`, `place.region`, `place.tags`, `place.danger`, `time.season` and the moons (`time.moons.ember: full`)
   - An entry's `unless`: the Vale's patrol, never at night; it rides wherever the Vale holds the land (`place.faction`, a faction's territory)
   - `once`: the Wyrm, only at `place.danger` 5, in the Greywood's heart
-  - `pause`: the trip stops when someone to deal with comes up (the Wyrm, the Hunt, a patrol, wolves, bandits, a traveller), not for lights, a friendly patrol, tracks or nothing
+  - `pause`: the trip stops when someone to deal with comes up (the Wyrm, the Hunt, a patrol, wolves, bandits, a traveller, a pedlar), not for lights, a friendly patrol, tracks or nothing
   - A chance of nothing that shrinks with the danger: a roll in a condition, `place.danger: { lt: '{{1d6}}' }` (at danger 2, two times in three)
   - The world clock: once _The Greywood Wyrm wakes_ is full (`world.clocks.the-greywood-wyrm-wakes: { gte: 6 }`), the Wyrm roams the wood from danger 3
   - Cascades into _Reaction_ and into a generator
   - A roll mode the table takes by itself (`modeWhen`): _Warned_ (twice, the lower kept) on entering a place while the Company is _Scouted_ (a condition given for two places by _Scouting ahead_), so what's met on a way scouted is less often hostile
   - `set` of a value for the next table (`reactionModifier`) and of a party stat (`morale`)
   - An effect on every companion: the haunted lights fill each one's dread, and tick the world clock's _The Greywood Wyrm wakes_ (`world.clocks…`); `notable: true`, so they're shown up front as an important moment though the trip doesn't stop
-  - Results that make copies of the bestiary's templates, kept as those present (`present.grey-wolf: '{{wolves - 1}}'`): as many as a `set` rolled and the text says (`{{wolves}} grey wolves`), their leader among them; the bandits and their chief, the Hunt's riders, the Wyrm, the Vale's riders
+  - Results that make copies of the bestiary's templates, kept as those present (`present.grey-wolf: '{{wolves - 1}}'`): as many as a `set` rolled and the text says (`{{wolves}} grey wolves`), their leader among them; the bandits and their chief, the Hunt's riders, the Wyrm, the Vale's riders, a pedlar with the wares he carries
   - A faction's value in a condition: the Vale's patrol shares its bread when the Vale thinks well of you (`factions.the-vale.values.reputation`)
 roll: '1d6 + {{place.danger}}'
 # A way scouted (Scout ahead): entering the next place, rolled twice keeping the lower, the
@@ -113,13 +113,20 @@ entries:
     effects: { party.stats.morale: -1, present.grey-wolf: '{{wolves - 1}}', present.pack-leader: 1 }
   # Then roll a generator: {{result}} is its text.
   - id: traveller
-    range: 1-4
+    range: 1-3
     when: { place.danger: { lt: 3 } }
     result: 'On the way you meet a {{role}} who {{want}}'
     pause: true
     table: generator.npc
     # Who it is: a copy of the bestiary's Traveller, named when it comes, there to talk to.
     effects: { present.traveller: 1 }
+  # Someone to trade with (bestiary.yaml's Pedlar, his wares rolled as he comes).
+  - id: pedlar
+    range: 4
+    when: { place.danger: { lt: 3 } }
+    result: 'A pedlar and his mule, with wares to sell'
+    pause: true
+    effects: { present.pedlar: 1 }
   - id: bandits
     range: 5-20
     when: { place.terrain: { in: [hills, marsh, swamp] } }

@@ -342,6 +342,16 @@ const param = z
     from: z.string().min(1).optional(),
     where: condition.optional(),
     default: paramValue.optional(),
+    /**
+     * A text shown beside each of its choices as it's asked, read with that one as
+     * `candidate` (`'{{items.gear[candidate].price}} silver'`: what each costs).
+     */
+    detail: text.optional(),
+    /**
+     * Its `ask:` is always asked, even with only one to choose, and offers **Nothing** too,
+     * which ends the action there (what to buy: the player may want none of it).
+     */
+    optional: z.boolean().optional(),
     /** Its `ask:` chooses several: how many at most, worked out as it's asked (`'{{…}}'`). */
     most: howMany.optional(),
     /** With `most:`, how many at least (1 if missing; fewer when fewer can be chosen). */

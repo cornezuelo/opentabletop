@@ -164,6 +164,16 @@ items:
 
 Por encima de la capacidad el soldado va _Encumbered_ (no puede esprintar) y la barra se pone ámbar; al doble, la barra está en rojo y no entra nada más: la tarjeta no añade nada más, y lo que dé una tabla espera en la tarjeta, y el viaje con ello, hasta que se suelte algo. Las tablas lo leen como `acting.carried.used` y `acting.carried.room`. Un vehículo o un animal de carga es un contenedor con su propio sitio (`holds: { room: 40, tags: [cargo] }`), o `over: allow` donde se pueda atiborrar (lo de dentro sigue contando en el total).
 
+## Comprar y vender
+
+Los precios son un campo como otro cualquiera: declara `price` en los objetos de la hoja (**Campos**), dale a cada entrada del catálogo el suyo, y escribe el dinero como un valor del grupo (`coins`) o como un objeto (`coin`). Comerciar es entonces una acción (en [Reglas](05-rules.md)):
+
+- **A alguien que está aquí** y lleva género (una plantilla que no lucha, sus **Objetos**): su parámetro lista lo que lleva (`from: 'characters[params.trader].carried.keys'`), y pagado, la cosa **pasa de mano** a quien actúa (`….to: acting`), esa misma, gastada o no. Venderle pasa lo tuyo a él (`….to: '{{params.trader}}'`).
+- **A una tienda que vende cualquier cosa de un catálogo**: su parámetro lista el catálogo (`from: items.gear`), y el precio se lee de la entrada elegida (`items.gear[params.ware].price`); comprada, se da una nueva (`acting.items[params.ware]: 1`).
+- Con **Junto a cada opción**, cada una muestra su precio al preguntarla (_Cuerda · precio 2_), y con **Siempre se pregunta, con Nada** el jugador puede marcharse sin nada.
+
+El mercader de Core (que se encuentra al explorar) vende por el precio y compra por la mitad; el buhonero de las Marcas Grises regatea, y su mercado vende del catálogo el día de mercado. El YAML, paso a paso: [Comprar y vender](../technical/10-actions-and-steps.md#comprar-y-vender).
+
 ## Errores habituales
 
 - **Un objeto que no va donde quieres.** Su **Cabe en** lee las etiquetas del lugar: `place.tags: worn` necesita un lugar con la etiqueta `worn`. Un lugar llamado `body` sin etiquetas solo admite objetos sin **Cabe en**.

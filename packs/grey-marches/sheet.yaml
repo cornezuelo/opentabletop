@@ -25,7 +25,7 @@ description: |-
   while the load is over the capacity, _Among the restless dead_ while the map's dead stir, taking
   as much Stealth as they stir, `adds: { stealth: '{{0 - map.values.unrest}}' }`, read again as
   it changes), kinds of relation (a bond with a number, a home), and
-  items (`items:`): fields every item has (slots, uses that run out as pips, armour), places
+  items (`items:`): fields every item has (slots, uses that run out as pips, armour, a price in silver that the pedlar and the market read), places
   for a body (hands, body, belt, back) that items fit by tags, the slots filling them, values
   made of the items (the load, `{ sum: items.slots }`, shown against the capacity,
   `of: '{{self.values.capacity}}'`, amber at it and red over it; the armour worn,
@@ -368,6 +368,14 @@ items:
       display: pips
       spent: true
     armour: { name: Armour, description: How well it protects when worn., min: 0 }
+    # What it's worth in silver (travel.yaml's pedlar and market): none, nobody sells or buys it.
+    price:
+      {
+        name: Price,
+        description: 'What it costs, in silver; sold, it fetches half.',
+        default: 0,
+        min: 0,
+      }
     # What it adds to its wearer's Stealth while worn (the sheet's `stealth`, `plus`).
     stealth:
       { name: Stealth, description: What it adds to its wearer's Stealth while worn., min: 0 }

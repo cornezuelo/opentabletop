@@ -6431,6 +6431,51 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     expect(burnt.length).toBeGreaterThan(0)
   })
 
+  it('a Trader sells arms, Armor and gear at their price, and buys for half; magic by rarity, Relics for 1,000₵, Amulets never', () => {
+    const { session, apply, options } = inRoom('trader')
+    let s = apply(session, {
+      'present.trader': 1,
+      'party.items.coin': 100,
+      'party.items.magic-ring': 1,
+      'party.items.magic-ring.newest.magic': '=1',
+      'party.items.aegis': 1,
+      'party.items.amulet-brawler': 1,
+    })
+    const coins = () =>
+      s.members![0].items!.filter((i) => i.id === 'coin').reduce((n, i) => n + i.count, 0)
+    const keyOf = (id: string) => s.members![0].items!.find((i) => i.id === id)?.key
+    const start = coins()
+    const take = (id: string, choice: string) => {
+      let done = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id })
+      const asked = done.state.travel.waiting!
+      done = stepTrip(options, done.state, { type: 'resume', choice })
+      s = done.state
+      return asked
+    }
+    // Arms and Armor: what the coin pays for, at the book's price.
+    let asked = take('buy-arms', 'longsword')
+    expect(asked.choices).toEqual(expect.arrayContaining(['longsword', 'great-sword', 'shield']))
+    expect(asked.choices).not.toContain('plate')
+    expect(asked.choices).not.toContain('frost-sword')
+    expect(asked.details?.longsword).toBe('20₵')
+    expect(coins()).toBe(start - 20)
+    expect(keyOf('longsword')).toBeDefined()
+    asked = take('buy-gear', 'crystal')
+    expect(asked.choices).not.toContain('belt')
+    expect(coins()).toBe(start - 70)
+    // Sold: half a weapon's price, a ring not attuned as Uncommon, a Relic its 1,000₵.
+    asked = take('sell', keyOf('longsword')!)
+    expect(asked.choices).not.toContain(keyOf('amulet-brawler'))
+    expect(asked.choices).not.toContain(keyOf('coin'))
+    expect(asked.details?.[keyOf('aegis')!]).toBe('1000₵')
+    expect(coins()).toBe(start - 60)
+    take('sell', keyOf('magic-ring')!)
+    expect(coins()).toBe(start + 140)
+    take('sell', keyOf('aegis')!)
+    expect(coins()).toBe(start + 1140)
+    expect(keyOf('amulet-brawler')).toBeDefined()
+  })
+
   it('an Amulet worn opens a third Mastery to learn; in the bags it does not', () => {
     const { session, apply, options } = inRoom('amulet')
     let s = apply(session, {

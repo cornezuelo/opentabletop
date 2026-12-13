@@ -1265,6 +1265,12 @@ export const es: Messages<typeof en> = {
     paramMost: 'Como mucho',
     paramOne: 'solo uno',
     paramLeast: 'Al menos',
+    paramOptional: 'Siempre se pregunta, con Nada',
+    paramOptionalHelp:
+      '**Marcado**: su paso siempre pregunta, aunque solo haya uno en la lista (sin marcar, uno solo se toma sin preguntar), y ofrece además **Nada**, que deja la acción ahí: los pasos que siguen no se hacen. Para una elección en la que el jugador puede no querer ninguna.\n• qué comprar a un mercader: si solo hay una cosa que se pueda pagar, no se compra sin preguntar\n• qué vender: **Nada** y te vas',
+    paramDetail: 'Junto a cada opción',
+    paramDetailHelp:
+      'Un texto que se muestra junto a cada opción al preguntarla, leído para cada una como `candidate`: lo que cuesta, lo que da. Sus traducciones son las del pack, como su nombre.\n• `{{items.gear[candidate].price}} de plata` — una entrada de un catálogo, por su id: su precio\n• `{{characters[params.trader].items[candidate].price}} monedas` — lo que lleva alguien que está aquí\n• `{{floor(acting.items[candidate].price / 2)}} de plata` — la mitad del precio de lo que llevas\nVacío: solo el nombre.',
     paramMostHelp:
       "Cuántos puede elegir el jugador cuando un paso lo **pregunta**. Vacío: solo uno. Con un número, varios: cada uno se marca o se desmarca con un clic, y luego **Continuar**; un paso **Por cada** uno recorre los elegidos, y las condiciones los leen como una lista.\n• `2` — hasta dos\n• `'{{ceil(acting.values.level / 2)}}'` — hasta la mitad del nivel de quien actúa, redondeando hacia arriba\n**Al menos** es cuántos hay que elegir (vacío: uno; `0`: vale ninguno). Si no hay más que esos entre los que elegir, se toman todos sin preguntar.",
     paramWhere: 'Solo los que',

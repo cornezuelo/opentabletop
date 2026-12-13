@@ -778,7 +778,7 @@ describe('example maps', () => {
       drink: { condition: 'needs' }, // a flask's Use: nobody acting
       taste: { condition: 'when' }, // no flask held unknown
     })
-    expect(Object.keys(unavailable)).toHaveLength(57)
+    expect(Object.keys(unavailable)).toHaveLength(61)
   })
 
   it('the Grey Marches: delving a ruin rolls a generator from a step, no check around it', () => {

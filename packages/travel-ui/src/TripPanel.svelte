@@ -97,7 +97,7 @@
     type TooltipText,
   } from '@open-tabletop/ui-kit'
   import { translator } from './i18n'
-  import { memberLabel, statSource, whoNamed } from './members'
+  import { heldNamed, listsHeld, memberLabel, statSource, whoNamed } from './members'
   import Section from './Section.svelte'
   import TripStatus from './TripStatus.svelte'
   import { journalContext } from './journalContext'
@@ -1121,6 +1121,13 @@
     <WorldWaiting {locale} waiting={worldWaiting} onanswer={onworld} />
   {/if}
 
+  <!-- What the parameter's `detail:` says beside a choice (what it costs). -->
+  {#snippet detail(id: string)}
+    {@const said = waiting?.details?.[id]}
+    {#if said !== undefined}<span class="detail"
+        ><StyledText text={localize(said, locale, 'en') ?? ''} /></span
+      >{/if}
+  {/snippet}
   <!-- A step that stops the trip for the player: Continue, or the choices it asks among. -->
   {#if waiting && !targets.length}
     <div class="pending" class:asks={!!asked}>
@@ -1148,7 +1155,10 @@
             class:primary={waiting.chosen?.includes(id)}
             aria-pressed={several ? !!waiting.chosen?.includes(id) : undefined}
             onclick={() => onstep(chooseOne(waiting, id))}
-            >{listsItems ? itemName({ id }, system.items ?? [], locale) : whoName(id)}</button
+            >{listsItems
+              ? itemName({ id }, system.items ?? [], locale)
+              : (listsHeld(asked.from) && heldNamed(session, id, system.items ?? [], locale)) ||
+                whoName(id)}{@render detail(id)}</button
           >
         {/each}
       {:else if asked}
@@ -1158,11 +1168,16 @@
             class:primary={waiting.chosen?.includes(String(choiceId(c)))}
             aria-pressed={several ? !!waiting.chosen?.includes(String(choiceId(c))) : undefined}
             use:tooltip={choiceTip(c)}
-            onclick={() => onstep(chooseOne(waiting, choiceId(c)))}>{askedName(c)}</button
+            onclick={() => onstep(chooseOne(waiting, choiceId(c)))}
+            >{askedName(c)}{@render detail(String(choiceId(c)))}</button
           >
         {/each}
       {:else}
         <button onclick={() => onstep({ type: 'resume' })}>{t('continue')}</button>
+      {/if}
+      {#if asked?.optional && !several}
+        <!-- One that may be left: none of them, and the action ends there. -->
+        <button onclick={() => onstep({ type: 'resume', none: true })}>{t('chooseNone')}</button>
       {/if}
       {#if several}
         <!-- Several to choose: how many so far, and going on with them. -->
@@ -1830,6 +1845,18 @@
 
   .pending .who {
     flex: 1;
+  }
+
+  /* What a choice costs, beside its name: quieter. */
+  .pending button .detail {
+    margin-left: 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .pending button.primary .detail {
+    color: inherit;
+    opacity: 0.8;
   }
 
   .pending .several {

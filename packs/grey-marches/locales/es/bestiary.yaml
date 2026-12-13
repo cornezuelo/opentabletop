@@ -98,18 +98,21 @@ bestiary/marches:
     - Una variante: el jefe de la manada es un lobo gris (`like: grey-wolf`) con más salud y una etiqueta propia; el cabecilla de los bandidos, igual
     - Copias con nombre sacado de una tabla (`names: table.npc-names`): un viajero es _Brenna_ o _Corin_, alguien con quien hablar; sin `names`, una copia es el nombre de su plantilla y un número (_Bandido 2_, _Jinete del Valle 3_)
     - Lo que más o lo menos daña a cada una, como sus etiquetas (`fears-fire`, `fireproof`, `unhallowed`, `bone`), que lee el tipo de un golpe (_El golpe acierta_)
-    - Lo que lleva una copia, del equipo de la Compañía (`items:`), y un estado con el que empieza (`conditions: [enraged]`)
+    - Lo que lleva una copia, del equipo de la Compañía (`items:`), y un estado con el que empieza (`conditions: [enraged]`); el género de un buhonero, tirado para cada uno que se encuentra (`ration: '{{1d6}}'`, `hill-map: '{{max(1d6 - 5, 0)}}'`), que se compra y se vende pasándolo de mano (_Comprarle al buhonero_, _Venderle al buhonero_)
     - Cómo se dibuja cada una en un mapa y como su cara en un combate (`token:` su icono y su tipo)
     - Lo que hace una copia en su turno en un combate (`actions: table.wolf-turn`), que su variante toma por `like` (el jefe de la manada), y el de los muertos inquietos (`actions: table.dead-turn`); las demás hacen lo que dice el sistema (`encounter.foes`)
     - Enemigos que siguen a la Compañía cuando se marcha (`follows`, una condición leída con la copia actuando): los lobos mientras quieren hacer daño y no les han echado carne (_Atiborrándose_, Echarles carne), los bandidos mientras quieren hacer daño y la Compañía no va a caballo (`trip.mode`); si se repliega de un combate y sigue la marcha, llegan con ella al siguiente sitio, y la Compañía vuelve a estar _Acosada_
     - Qué pasa con las que se dejan atrás: desaparecen (`behind: leave`, la del bestiario), salvo la Sierpe, que se queda en su bosque, los muertos inquietos, en su túmulo, y un cofre de ajuar, en su cripta (`behind: stay`)
     - Un aliado en el bando de la Compañía (`side: party`): un batidor del Valle que cabalga con ella (_Pedir un batidor_) mientras está en tierras del Valle (`follows`, una condición leída al llegar a cada lugar: `place.region`, `place.faction`) y se vuelve al salir de ellas; lucha junto a la Compañía, en sus propios turnos (`actions: table.outrider-turn`), contra el enemigo que ocupa su mismo puesto (el `alliesAim: present.fighters.spread` del sistema), y los enemigos también van a por él (`aim: party.fighters.spread`)
-    - Quién no lucha (`fights: false`): los viajeros y los jinetes del Valle, con quienes uno se cruza y no se pelea, y el cofre de ajuar, una cosa de una cripta con una hoja propia (_Cofre_), a la que se dirigen acciones (_Examinarlo_, _Forzar la cerradura_, _Reventarlo_, _Abrirlo_); ninguno es un bando de un combate, ni lo cuenta `present.fighters`
+    - Quién no lucha (`fights: false`): los viajeros, un buhonero y los jinetes del Valle, con quienes uno se cruza y no se pelea, y el cofre de ajuar, una cosa de una cripta con una hoja propia (_Cofre_), a la que se dirigen acciones (_Examinarlo_, _Forzar la cerradura_, _Reventarlo_, _Abrirlo_); ninguno es un bando de un combate, ni lo cuenta `present.fighters`
     - Quién es un enemigo, como etiqueta (`foe`), y quién quiere hacer daño ahora, como un estado con el que empieza todo enemigo (`conditions: [hostile]`) y que quita una reacción que no sea hostil: mientras haya aquí uno que lo tenga (`present.conditions: hostile`), la Compañía está _Acosada_ (su hoja), y no puede seguir la marcha ni ocuparse de otra cosa hasta que se las vea con ellos o se repliegue
   templates:
     traveller:
       name: Viajero
       description: Alguien que os cruzáis en el camino, con sus propios asuntos.
+    pedlar:
+      name: Buhonero
+      description: Un buhonero que lleva de aldea en aldea una mula cargada; regatea, pero con honradez. Vende lo que lleva, y compra por la mitad.
     grey-wolf:
       name: Lobo gris
       description: Flaco y paciente; caza en manada, y se desbanda cuando cae su jefe.

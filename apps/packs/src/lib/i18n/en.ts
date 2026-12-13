@@ -1252,6 +1252,12 @@ export const en = {
     paramMost: 'At most',
     paramOne: 'just one',
     paramLeast: 'At least',
+    paramOptional: 'Always asked, with Nothing',
+    paramOptionalHelp:
+      "**Ticked**: its step always asks, even when only one is listed (with it unticked, one alone is taken without asking), and offers **Nothing** besides, which ends the action there: the steps after it aren't done. For a choice the player may want none of.\n• what to buy from a trader: with only one thing affordable, it isn't bought unasked\n• what to sell: **Nothing** walks away",
+    paramDetail: 'Beside each choice',
+    paramDetailHelp:
+      "A text shown beside each choice as it's asked, read for each one as `candidate`: what it costs, what it gives. Its translations are the pack's, like its name.\n• `{{items.gear[candidate].price}} silver` — a catalogue's entry, by its id: its price\n• `{{characters[params.trader].items[candidate].price}} coins` — what someone here carries\n• `{{floor(acting.items[candidate].price / 2)}} silver` — half the price of what you carry\nEmpty: just the name.",
     paramMostHelp:
       "How many the player may choose when a step **asks** for it. Empty: just one. With a number, several, each chosen or let go with a click, then **Continue**; a step **For each** of it goes over those chosen, and conditions read them as a list.\n• `2` — up to two\n• `'{{ceil(acting.values.level / 2)}}'` — up to half the level of whoever acts, rounded up\n**At least** is how many must be chosen (empty: one; `0`: none is fine). When there are no more to choose among than that, they're all taken without asking.",
     paramWhere: 'Only those',

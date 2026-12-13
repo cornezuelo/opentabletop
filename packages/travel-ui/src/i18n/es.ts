@@ -67,6 +67,7 @@ export const es: Messages<typeof en> = {
   waitOnward: 'Esperar para seguir',
   choices: { destination: 'hasta el destino', place: 'un sitio', hexes: '{n} casillas' },
   continue: 'Continuar',
+  chooseNone: 'Nada',
   chooseSeveral: {
     upTo: 'Elige hasta {most}: llevas {chosen}',
     exactly: 'Elige {most}: llevas {chosen}',
@@ -415,6 +416,7 @@ export const es: Messages<typeof en> = {
     heldSays: '{action}: {text}',
     heldAsk: '{action}: {question} (elige para seguir)',
     chosen: '{question} → {choice}',
+    chosenNone: '{question} → nada',
     resumed: '{action}: seguís',
     modeChanged: 'Ahora viajáis así: {mode}',
     entered: 'Entráis en {hex}',

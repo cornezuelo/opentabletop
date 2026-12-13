@@ -462,6 +462,8 @@ export function entryText(e: JournalEntry, context: JournalContext) {
     case 'RESUMED': {
       const action = String(d.action)
       const ask = d.ask
+      if (typeof ask === 'string' && d.none)
+        return t('journal.chosenNone', { question: context.paramName?.(action, ask) ?? ask })
       if (typeof ask === 'string')
         return t('journal.chosen', {
           question: context.paramName?.(action, ask) ?? ask,

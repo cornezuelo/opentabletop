@@ -307,6 +307,10 @@ describe('steps that speak and wait', () => {
       ),
     )
     expect(line('RESUMED', { action: 'ferry' })).toBe('Take the ferry: going on')
+    // Nothing chosen where it may be left (`optional`).
+    expect(line('RESUMED', { action: 'ferry', ask: 'fare', none: true })).toBe(
+      'How do you pay? → nothing',
+    )
     expect(line('MODE_CHANGED', { action: 'ferry', from: 'foot', mode: 'boat' })).toBe(
       'Now travelling: By boat',
     )

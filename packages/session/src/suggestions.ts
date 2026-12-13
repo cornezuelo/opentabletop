@@ -226,6 +226,15 @@ export function contextSuggestions(
           if (sheet.def.items.room !== undefined) add(`${who}.carried.room`)
         }
       }
+      // A catalogue's entries, by id: their numbers and tags (`items.gear.sword.price`).
+      for (const c of items ?? []) {
+        const cat = c.id.split('/').pop()!
+        for (const [id, entry] of Object.entries(c.def.items)) {
+          for (const [field, n] of Object.entries(entry))
+            if (typeof n === 'number') add(`items.${cat}.${id}.${field}`)
+          if (entry.tags?.length) add(`items.${cat}.${id}.tags`, ...entry.tags)
+        }
+      }
       // Where the characters are tied to the hex (it, its region, a place in it).
       add('place.related')
       for (const kind of Object.keys(sheet.def.relations)) add(`place.relations.${kind}`)
@@ -582,6 +591,8 @@ export function effectSuggestions(registry: Registry): Record<string, string[]> 
     for (const c of items ?? [])
       for (const [id, item] of Object.entries(c.def.items)) {
         out[`party.items.${id}`] = ['1', '-1']
+        // Handed to someone: whoever holds one gives it.
+        out[`party.items.${id}.to`] = ['acting', '{{params.who}}']
         // Given held unknown, or identified.
         if (item.unknown) {
           out[`party.items.${id}.unknown`] = ['1', '-1']
@@ -602,6 +613,8 @@ export function effectSuggestions(registry: Registry): Record<string, string[]> 
         for (const [id, item] of Object.entries(c.def.items)) {
           out[`${who}.items.${id}`] = ['1', '-1']
           if (places.length) out[`${who}.items.${id}.place`] = places
+          // Handed to another: one here, the one acting, a parameter's choice.
+          out[`${who}.items.${id}.to`] = ['acting', '{{params.who}}']
           if (item.unknown) {
             out[`${who}.items.${id}.unknown`] = ['1', '-1']
             out[`${who}.items.${id}.known`] = ['1']

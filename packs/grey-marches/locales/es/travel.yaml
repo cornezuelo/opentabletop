@@ -97,6 +97,38 @@ travel-rules/default:
     market:
       name: Día de mercado
       description: 'En un pueblo con mercado, el día de Mercado (o el día de mercado del reloj del mundo): dos horas de trueque. Comida +3 y forraje +2, una vez al día.'
+    market-buy:
+      name: Comprar en el mercado
+      description: 'En un pueblo con mercado, el día de mercado: media hora entre los puestos, y una cosa del equipo de la Compañía por su precio en plata. Allí no se venden reliquias.'
+      params:
+        ware:
+          name: ¿Qué compras?
+          detail: '{{items.gear[candidate].price}} de plata'
+    market-sell:
+      name: Vender en el mercado
+      description: 'En un pueblo con mercado, el día de mercado: media hora, y una de las cosas que llevas vendida por la mitad de su precio en plata. Nadie en los puestos toca una reliquia.'
+      params:
+        ware:
+          name: ¿Qué vendes?
+          detail: '{{floor(acting.items[candidate].price / 2)}} de plata'
+    pedlar-buy:
+      name: Comprarle al buhonero
+      description: 'A un buhonero que esté aquí: una de las cosas que lleva, por su precio, una moneda de plata menos por cada punto de Carisma por encima de 1 de quien regatea (nunca menos de 1).'
+      params:
+        pedlar:
+          name: ¿A quién?
+        ware:
+          name: ¿Qué compras?
+          detail: '{{max(characters[params.pedlar].items[candidate].price + 1 - acting.values.charisma, 1)}} de plata'
+    pedlar-sell:
+      name: Venderle al buhonero
+      description: 'A un buhonero que esté aquí: una de las cosas que llevas, por la mitad de su precio en plata; desde entonces está entre su género. Se queda con cualquier cosa, también con las reliquias.'
+      params:
+        pedlar:
+          name: ¿A quién?
+        ware:
+          name: ¿Qué vendes?
+          detail: '{{floor(acting.items[candidate].price / 2)}} de plata'
     tend:
       name: Curar a los heridos
       description: 'Una hora vendando heridas y tobillos, de día, mientras algún compañero esté herido o con un tobillo torcido. Quien actúa necesita Supervivencia 2 o más: entonces se curan las heridas y los tobillos de todos los compañeros, y cada uno recupera 1d2 de salud (una tirada para todos).'

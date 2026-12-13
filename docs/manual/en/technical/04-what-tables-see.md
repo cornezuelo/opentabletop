@@ -225,6 +225,16 @@ A value **made of others** (`from:` on the sheet) and a condition that **holds b
 
 The party's stats a system makes of its characters (`from` in its bindings) are read as any other stat (`party.stats.navigation`), and the items they carry as the party's together: `party.items.ration.count`.
 
+## The system's catalogues, `items.*`
+
+The entries of the system's [item catalogues](07-kinds.md#item-catalogues), as they're written, whoever carries them or nobody: each catalogue by its id within its pack (`items.gear`), each entry by its own.
+
+| Name                                     | Kind   | Values                                                                                                                                                |
+| ---------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items.<catalogue>.<entry>.<field>`      | number | A number the entry writes: `items.gear.rope.price`, what a rope costs. One it doesn't write isn't there (not its sheet's default).                    |
+| `items.<catalogue>.<entry>.tags`         | list   | Its tags: `items.gear.sword-of-keld.tags: relic`.                                                                                                     |
+| `items.<catalogue>[params.ware].<field>` | number | The entry a parameter chose (`from: items.gear`): what the shop charges for it. See [Buying and selling](10-actions-and-steps.md#buying-and-selling). |
+
 ## Those present, `present.*`
 
 When the system has a [bestiary](07-kinds.md#bestiaries) and a result made copies of its templates (`present.wolf: 3`): the copies at the party's place that the party meets, not its allies (a template's `side: party`: they're `party.allies.*`). Each copy is a character too, allies as well, read by its id as the party's are (`characters.wolf-2.values.health`), with its own sheet's values and conditions.
