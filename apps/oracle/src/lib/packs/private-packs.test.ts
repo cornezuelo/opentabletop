@@ -2261,6 +2261,48 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       expect(now(s)['max-aether']).toBe(whole)
     })
 
+    it('the Rot (p. 87): caught from the bats; each stage what it does; a stage further at a rest, unless Endurance holds', () => {
+      const { session, rolled, apply, settle, now, erthos, options, rules } = events('ev-rot', {
+        endurance: 0,
+      })
+      let s = rolled(session, 'infected', 'ev-bats-rot')
+      expect(erthos(s).values.rot).toBe(1)
+      const whole = now(settle(session))
+      expect(now(s)['taken-necrotic']).toBe(0)
+      expect(now(s)['taken-holy']).toBe(2)
+      s = settle(apply(s, { 'characters.erthos.values.rot': '=3' }))
+      expect(now(s)['max-toughness']).toBe(Math.ceil(whole['max-toughness'] / 2))
+      expect(now(settle(s))['max-toughness']).toBe(Math.ceil(whole['max-toughness'] / 2))
+      expect(now(s)['night-eyes']).toBe(1)
+      // The fourth: two Rations at Camp.
+      s = settle(apply(s, { 'characters.erthos.values.rot': '=4' }))
+      expect(tripFacts(options, s).party).toMatchObject({ stats: { mouths: 2 } })
+      // The sixth: Disadvantage on Athletics, not on Reason.
+      s = settle(apply(s, { 'characters.erthos.values.rot': '=6' }))
+      const mine = tripContext({ ...s, acting: 'erthos' }, {}, {}, rules)
+      const engine = createOracleEngine({ registry: read.registry, random: seeded('rot') })
+      expect(engine.resolve('ker-nethalas/table.ev-mud', mine).resolution.mode).toBe(
+        'ker-nethalas/disadvantage',
+      )
+      expect(engine.resolve('ker-nethalas/table.ev-puzzle', mine).resolution.mode).toBeUndefined()
+      // The seventh: Exhaustion no longer weighs on you, nor kills.
+      s = settle(
+        apply(s, {
+          'characters.erthos.values.rot': '=7',
+          'characters.erthos.values.exhaustion': '=22',
+        }),
+      )
+      expect(erthos(s).values.health).toBeGreaterThan(0)
+      expect(erthos(s).conditions?.['spent-out']).toBeUndefined()
+      // At Camp, with no Endurance to hold it: the eighth, and the end of you.
+      const camp = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id: 'camp' })
+      let c = camp.state
+      for (let i = 0; i < 6 && c.travel.waiting; i++)
+        c = stepTrip(options, c, { type: 'resume' } as never).state
+      expect(erthos(c).values.rot).toBe(8)
+      expect(erthos(c).values.health).toBe(0)
+    })
+
     it('what stays: the next blow that would kill you ignored; mud to cross before moving on', () => {
       const { session, rolled, apply, erthos, options, hurt } = events('ev-stays')
       let s = rolled(session, 'anguish', 'ev-reverie')
