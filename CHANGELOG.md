@@ -4,6 +4,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+## [0.95.0] - 2026-12-13
+
 ### Apps
 
 - **Buying and selling**: a catalogue's entries read by their id anywhere a value is read (`items.gear.rope.price`, `items.gear[params.ware].price`); one thing handed to another character, its fields and what's inside it kept (`'characters[params.trader].items[params.ware].to': acting`); a parameter listing what someone else carries (`from: 'characters[params.trader].carried.keys'`); a text beside each choice as it's asked (`detail:`, what it costs; **Beside each choice** in Packs' parameters) and choices always asked with **Nothing** to end the action (`optional: true`; **Always asked, with Nothing**); choices of things held named as the things in the trip and the journal. In **Core**, a _Trader_ found exploring, the party's coins and the gear's prices: _Buy_ and _Sell_ (half). In the **Grey Marches**, prices in silver, a pedlar met on quiet roads with wares of his own (a silver off for each point of Charisma past 1, relics bought) and the market's stalls on market day (from the catalogue, no relics).
