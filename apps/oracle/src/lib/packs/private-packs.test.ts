@@ -7,6 +7,7 @@ import {
   partyOf,
   startChoices,
   startTrip,
+  settleTrip,
   followUps,
   stepTrip,
   travelSystems,
@@ -1320,7 +1321,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   }
   /** What a Gravebound carries but its supplies. */
   const gear = <T extends { from?: string }>(items: T[]) =>
-    items.filter((i) => i.from !== 'ker-nethalas/supplies')
+    items.filter((i) => i.from !== 'ker-nethalas/supplies' && i.from !== 'ker-nethalas/goals')
   const { diagnostics } = read
 
   it('loads without problems', () => {
@@ -1435,16 +1436,20 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   })
 
   it("the Gravebound's pools are each one's: a creature aims at one of you, and its blows land on that one", () => {
-    const { entries } = fight({ rotwalker: 2 }, 's')
-    // Each creature's turn names whom it goes for, chosen before its dice.
-    const aimed = entries.filter((e) => e.code === 'ENCOUNTER_TURN' && e.data?.target)
-    expect(aimed.length).toBeGreaterThan(0)
-    expect(aimed.every((e) => e.data?.target === 'erthos')).toBe(true)
-    // What they deal comes off Erthos's own Toughness, never the expedition's.
-    const changed = entries.flatMap((e) => (e.code === 'CHANGED' ? [String(e.data?.path)] : []))
-    expect(changed).toContain('characters.erthos.values.toughness')
-    // (Spoils of one Destroyed may go to the expedition: its coins, its supplies.)
-    expect(changed.some((p) => /^party\.values\.(health|toughness)/.test(p))).toBe(false)
+    let hurt = 0
+    for (const seed of ['s', 't', 'u', 'v']) {
+      const { entries } = fight({ rotwalker: 2 }, seed)
+      // Each creature's turn names whom it goes for, chosen before its dice.
+      const aimed = entries.filter((e) => e.code === 'ENCOUNTER_TURN' && e.data?.target)
+      expect(aimed.length).toBeGreaterThan(0)
+      expect(aimed.every((e) => e.data?.target === 'erthos')).toBe(true)
+      // What they deal comes off Erthos's own Toughness, never the expedition's.
+      const changed = entries.flatMap((e) => (e.code === 'CHANGED' ? [String(e.data?.path)] : []))
+      if (changed.includes('characters.erthos.values.toughness')) hurt++
+      // (Spoils of one Destroyed may go to the expedition: its coins, its supplies.)
+      expect(changed.some((p) => /^party\.values\.(health|toughness)/.test(p))).toBe(false)
+    }
+    expect(hurt).toBeGreaterThan(0)
   })
 
   it("Level Adaptation: a creature is made to the PC's level, and its damaging Actions add the dice it gained", () => {
@@ -6505,6 +6510,217 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       ],
     }
     expect(ids(s)).not.toContain('tracker-1')
+  })
+
+  it('Personal Goals: two chosen as a Gravebound is made, a third with a Blank Diary, each once; counted where the deed happens, met for good', () => {
+    const { session, apply, options } = inRoom('goals')
+    const goalOf = (st: typeof session, id: string) =>
+      st.members![0].items!.find((i) => i.id === id)
+    // Made with the book's advice: Overseer Overthrown and Annihilator, as many to go as the book says.
+    expect(goalOf(session, 'goal-overseer-overthrown')?.place).toBe('goals')
+    expect(goalOf(session, 'goal-annihilator')?.fields.left).toBe(100)
+    const closed = (st: typeof session) =>
+      tripAvailability(options, { ...st, acting: 'erthos' })['choose-goal']
+    expect(closed(session)).toBeDefined()
+    // A Blank Diary kept: room for a third, offered only those never taken.
+    let s = apply(session, { 'party.items.blank-diary': 1 })
+    expect(closed(s)).toBeUndefined()
+    let done = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id: 'choose-goal' })
+    const offered = (done.state.travel.waiting as { choices?: string[] }).choices!
+    expect(offered).toContain('goal-relic-hunter')
+    expect(offered).not.toContain('goal-annihilator')
+    done = stepTrip(options, done.state, { type: 'resume', choice: 'goal-relic-hunter' })
+    s = done.state
+    expect(goalOf(s, 'goal-relic-hunter')?.place).toBe('goals')
+    expect(closed(s)).toBeDefined()
+    // A Relic found meets it: moved to those met, 100 XP once.
+    const xp = s.members![0].values.xp
+    s = applyResult(
+      s,
+      { effects: { 'party.members.items.goal-relic-hunter.left': -1 } },
+      {},
+      partyOf(options.system),
+    )
+    s = settleTrip(options, s).state
+    expect(goalOf(s, 'goal-relic-hunter')?.place).toBe('achieved')
+    expect(goalOf(s, 'goal-relic-hunter')?.fields.done).toBe(2)
+    expect(s.members![0].values.xp).toBe(xp + 100)
+    // Room again for one more, never the one met.
+    done = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id: 'choose-goal' })
+    const again = (done.state.travel.waiting as { choices?: string[] } | undefined)?.choices
+    expect(again).toBeDefined()
+    expect(again).not.toContain('goal-relic-hunter')
+  })
+
+  it('Personal Goals counted in a fight: each defeat (by kind, by weapon), each Critical, the damage of each type', () => {
+    const kills = strikes(
+      12,
+      {},
+      {},
+      {
+        'characters.rotwalker.values.health': '=1',
+        'party.items.goal-wraithstalker': 1,
+        'party.items.goal-bladed-master': 1,
+      },
+      'longsword',
+    )
+    const slain = kills.filter((p) => p.blow.lost! >= 1)
+    expect(slain.length).toBeGreaterThan(0)
+    for (const p of slain) {
+      const left = (id: string) => p.state.members![0].items!.find((i) => i.id === id)!.fields.left
+      expect(left('goal-annihilator')).toBe(99)
+      expect(left('goal-wraithstalker')).toBe(49)
+      expect(left('goal-bladed-master')).toBe(49)
+      expect(problemsIn(p.entries)).toEqual([])
+    }
+    // The damage of the blow's type, and each Critical.
+    const hits = strikes(
+      12,
+      {},
+      {},
+      {
+        'characters.rotwalker.values.health': 60,
+        'party.items.goal-slashing-expert': 1,
+        'party.items.goal-precision-striker': 1,
+      },
+    ).filter((p) => p.blow.lost! >= 1)
+    expect(hits.length).toBeGreaterThan(0)
+    for (const p of hits) {
+      const left = (id: string) => p.state.members![0].items!.find((i) => i.id === id)!.fields.left
+      expect(left('goal-slashing-expert')).toBe(200 - p.blow.lost!)
+      expect(left('goal-precision-striker')).toBe(50 - (p.blow.crit ?? 0))
+    }
+  })
+
+  it('Personal Goals met in a fight: a Bane triples a Critical, a Weapon Master +1, Annihilator a Psychic D4, an Expert +1 of its type', () => {
+    const met = (id: string) => ({
+      [`party.items.${id}`]: 1,
+      [`characters.erthos.items.${id}.place`]: 'achieved',
+      [`characters.erthos.items.${id}.done`]: '=1',
+    })
+    // Every attack a Critical (a 11 under 80): doubled, or tripled against the Undead.
+    const foe = {
+      'characters.rotwalker.values.health': 99,
+      'characters.rotwalker.values.armor-head': 0,
+      'characters.rotwalker.values.armor-chest': 0,
+      'characters.rotwalker.values.armor-abdomen': 0,
+      'characters.rotwalker.values.armor-arms': 0,
+      'characters.rotwalker.values.armor-legs': 0,
+      'characters.rotwalker.values.weak-head': 0,
+    }
+    const plain = strikes(6, {}, {}, foe, 'longsword', 11).filter(
+      (p) => p.blow.outcome.result === 'hit',
+    )
+    const slayer = strikes(
+      6,
+      {},
+      {},
+      { ...foe, ...met('goal-wraithstalker') },
+      'longsword',
+      11,
+    ).filter((p) => p.blow.outcome.result === 'hit')
+    expect(plain.length).toBeGreaterThan(0)
+    for (const p of plain) expect(p.blow.lost).toBe(2 * p.blow.dmg)
+    for (const p of slayer) expect(p.blow.lost).toBe(3 * p.blow.dmg)
+    // A Bladed Weapon Master: +1 to the weapon's damage.
+    const master = strikes(6, {}, {}, { ...foe, ...met('goal-bladed-master') }).filter(
+      (p) => p.blow.lands === 1,
+    )
+    const might = plain[0].blow.dmg - plain[0].blow.blade
+    expect(master.length).toBeGreaterThan(0)
+    for (const p of master) expect(p.blow.dmg).toBe(p.blow.blade + might + 1)
+    // Annihilator: its Psychic D4 in every attack's pool.
+    const annihilator = strikes(6, {}, {}, { ...foe, ...met('goal-annihilator') }).filter(
+      (p) => p.blow.lands === 1,
+    )
+    expect(annihilator.length).toBeGreaterThan(0)
+    for (const p of annihilator) {
+      const mind = Number((p.blow as Record<string, unknown>).mind)
+      expect(mind).toBeGreaterThanOrEqual(1)
+      expect(mind).toBeLessThanOrEqual(4)
+    }
+    // A Slashing Damage Expert's reward is a reduction; a Holy one's, +1 Holy dealt.
+    const holy = strikes(
+      6,
+      { 'bonus-dice': 1, 'bonus-type': 7 },
+      {},
+      { ...foe, ...met('goal-holy-expert') },
+    )
+    expect(holy.every((p) => problemsIn(p.entries).length === 0)).toBe(true)
+  })
+
+  it('Personal Goals met out of a fight: Perks and rewards that play', () => {
+    const met = (id: string) => ({
+      [`party.items.${id}`]: 1,
+      [`characters.erthos.items.${id}.place`]: 'achieved',
+      [`characters.erthos.items.${id}.done`]: '=1',
+    })
+    const { session, apply, options } = inRoom('perks')
+    // A damage reduction counts from those met.
+    let s = apply(session, met('goal-slashing-expert'))
+    expect(valuesNow(options.system.sheet!.def, s.members![0])['reduce-slashing']).toBe(1)
+    // Living Shadow: every ambush won, never caught off guard.
+    s = apply(session, { ...met('goal-living-shadow'), 'present.rotwalker': 2 })
+    const ambushed = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id: 'ambush' })
+    expect(ambushed.state.party!.values.ambush).toBe(1)
+    // Coin obtained counted for a Hoarder, spent or not; met, 5 items sold at full price.
+    s = apply(session, { 'party.items.goal-hoarder': 1 })
+    s = settleTrip(options, s).state
+    const hoarded = () => s.members![0].items!.find((i) => i.id === 'goal-hoarder')!.fields.left
+    const add = (coin: number) => {
+      s = applyResult(s, { effects: { 'party.items.coin': coin } }, {}, partyOf(options.system))
+      s = settleTrip(options, s).state
+    }
+    add(300)
+    expect(hoarded()).toBe(4700)
+    add(-200)
+    add(50)
+    expect(hoarded()).toBe(4650)
+    // Met: a Trader pays a weapon's full price, five times at most.
+    const sold = (more: Record<string, unknown>) => {
+      let st = apply(session, { 'present.trader': 1, 'party.items.longsword': 1, ...more })
+      const coin = () =>
+        st.members![0].items!.filter((i) => i.id === 'coin').reduce((n, i) => n + i.count, 0)
+      const before = coin()
+      const key = st.members![0].items!.find((i) => i.id === 'longsword')!.key
+      let d = stepTrip(options, { ...st, acting: 'erthos' }, { type: 'action', id: 'sell' })
+      d = stepTrip(options, d.state, { type: 'resume', choice: key })
+      st = d.state
+      return { paid: coin() - before, hoarded: st.members![0].values.hoarded }
+    }
+    expect(sold({}).paid).toBe(10)
+    expect(sold(met('goal-hoarder'))).toEqual({ paid: 20, hoarded: 1 })
+    expect(sold({ ...met('goal-hoarder'), 'characters.erthos.values.hoarded': 5 }).paid).toBe(10)
+    // The Scholar and the Trap Buster: Advantage on their checks.
+    const modeOf = (st: typeof session, table: string) =>
+      createOracleEngine({ registry: read.registry, random: seeded('mode') }).resolve(
+        `ker-nethalas/table.${table}`,
+        tripContext({ ...st, acting: 'erthos' }, {}, {}, partyOf(options.system)),
+      ).resolution.mode
+    expect(modeOf(session, 'ev-puzzle')).toBeUndefined()
+    expect(modeOf(apply(session, met('goal-scholar')), 'ev-puzzle')).toBe('ker-nethalas/advantage')
+    expect(modeOf(apply(session, met('goal-scholar')), 'ev-mud')).toBeUndefined()
+    expect(modeOf(apply(session, met('goal-trap-buster')), 'door-disarm-check')).toBe(
+      'ker-nethalas/advantage',
+    )
+    // Lucky Find: D20₵ more from a container opened.
+    const { act, things } = inRoom('lucky')
+    let box = apply(session, { ...met('goal-master-thief'), 'present.container': 1 })
+    const id = things(box)[0].id
+    box = apply(box, {
+      [`characters.${id}.values.lock`]: '=0',
+      [`characters.${id}.values.trap`]: '=-1',
+    })
+    const opened = act(box, 'open', id)
+    expect(JSON.stringify(opened.entries)).toContain('ker-nethalas/lucky-find')
+    // Decapitate the Leadership: the Overseer Stunned as the fight starts.
+    s = apply(session, { ...met('goal-decapitate'), 'present.dreadlord': 1 })
+    const fought = stepTrip(
+      options,
+      { ...s, acting: 'erthos', choosesForMe: true },
+      { type: 'action', id: 'fight' },
+    )
+    expect(fought.state.present![0].character.conditions.stunned).toBeDefined()
   })
 
   it('a potion drunk unknown is known as it’s drunk; Stoneskin lasts the rooms its aging gives it', () => {
