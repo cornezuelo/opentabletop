@@ -46,6 +46,11 @@ describe.skipIf(!here)('Ker Nethalas', () => {
     play.editSession((s) => ({ ...s, members: [pc], acting: 'erthos' }))
   }
   const session = () => play.sessionOf(editor.map.play!)!
+  /** Goes on where the trip waits: an Event that asks what you do is left be, where it may. */
+  function resume() {
+    const choices = session().travel.waiting?.choices
+    play.step({ type: 'resume', choice: choices?.includes('leave') ? 'leave' : undefined })
+  }
   /** A fight called off, and those of it gone: they'd be waiting on the way back. */
   function callOff() {
     play.step({ type: 'encounter', what: 'end' })
@@ -86,7 +91,7 @@ describe.skipIf(!here)('Ker Nethalas', () => {
       const [check] = session().travel.pendingChecks
       if (check) play.resolvePending(check.id)
       else if (session().encounter) callOff()
-      else if (session().travel.waiting) play.step({ type: 'resume' })
+      else if (session().travel.waiting) resume()
       else break
     }
     play.walkTo(way.between.find((cell) => !editor.map.hexes[cell as HexKey]?.terrain)!)
@@ -108,7 +113,7 @@ describe.skipIf(!here)('Ker Nethalas', () => {
         // A fight met on the way is called off: this walks the Domain.
         if (session().encounter) callOff()
         if (!walkOn(i)) break
-        if (session().travel.waiting) play.step({ type: 'resume' })
+        if (session().travel.waiting) resume()
       }
       const log = session().journal.map((e) => e.code)
       const count = (c: string) => log.filter((x) => x === c).length
@@ -152,13 +157,13 @@ describe.skipIf(!here)('Ker Nethalas', () => {
     const hex = String(told[0]!.data!.hex)
     const way = editor.map.connections.find((c) => c.between.includes(hex as HexKey))!
     openDoor(way)
-    for (let j = 0; j < 8 && session().travel.waiting; j++) play.step({ type: 'resume' })
+    for (let j = 0; j < 8 && session().travel.waiting; j++) resume()
     const from = session().journal.length
     play.walkTo(hex as HexKey)
     for (let j = 0; j < 12 && session().foreseen?.[hex]; j++) {
       const [check] = session().travel.pendingChecks
       if (check) play.resolvePending(check.id)
-      else if (session().travel.waiting) play.step({ type: 'resume' })
+      else if (session().travel.waiting) resume()
       else break
     }
     expect(session().foreseen?.[hex]).toBeUndefined()
@@ -174,13 +179,13 @@ describe.skipIf(!here)('Ker Nethalas', () => {
     for (let i = 0; i < 20 && editor.map.pieces!.length < 2; i++) {
       if (session().encounter) callOff()
       if (!walkOn(i)) break
-      if (session().travel.waiting) play.step({ type: 'resume' })
+      if (session().travel.waiting) resume()
     }
     for (let j = 0; j < 8; j++) {
       const [check] = session().travel.pendingChecks
       if (check) play.resolvePending(check.id)
       else if (session().encounter) callOff()
-      else if (session().travel.waiting) play.step({ type: 'resume' })
+      else if (session().travel.waiting) resume()
       else break
     }
     const there = session().travel.location
@@ -198,12 +203,15 @@ describe.skipIf(!here)('Ker Nethalas', () => {
     for (let j = 0; j < 8 && session().travel.pendingChecks[0]; j++)
       play.resolvePending(session().travel.pendingChecks[0]!.id)
     expect(session().encounter).toBeUndefined()
-    play.walkTo(there as HexKey)
-    for (let j = 0; j < 8; j++) {
-      const [check] = session().travel.pendingChecks
-      if (check) play.resolvePending(check.id)
-      else if (session().travel.waiting) play.step({ type: 'resume' })
-      else break
+    // On to it again, as often as something on the way (an Event's question) stops the walk.
+    for (let k = 0; k < 4 && session().travel.location !== there; k++) {
+      play.walkTo(there as HexKey)
+      for (let j = 0; j < 8; j++) {
+        const [check] = session().travel.pendingChecks
+        if (check) play.resolvePending(check.id)
+        else if (session().travel.waiting) resume()
+        else break
+      }
     }
     expect(session().travel.location).toBe(there)
     expect(session().encounter).toBeDefined()
@@ -215,12 +223,12 @@ describe.skipIf(!here)('Ker Nethalas', () => {
     // Walked on until an encounter pauses the trip (the room laid as the party enters it).
     for (let i = 0; i < 80 && !session().present?.length; i++) {
       if (!walkOn(i)) break
-      if (session().travel.waiting && !session().present?.length) play.step({ type: 'resume' })
+      if (session().travel.waiting && !session().present?.length) resume()
     }
     expect(session().present?.length).toBeGreaterThan(0)
     expect(presentHere(session()).length).toBeGreaterThan(0)
     // Continue: the fight starts with the creature here, and doesn't end as it starts.
-    play.step({ type: 'resume' })
+    resume()
     expect(session().encounter).toBeDefined()
     expect(session().journal.some((e) => e.code === 'ENCOUNTER_ROUND')).toBe(true)
     // Erthos attacks the first one here on each of his turns, until the fight is over.

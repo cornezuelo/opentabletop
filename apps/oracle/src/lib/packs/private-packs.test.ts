@@ -2121,6 +2121,171 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     })
   })
 
+  describe('Events (pp. 108-111): their checks, your choices, what stays in a room', () => {
+    /** Erthos in a room, an Events row (or one of its tables' entries) as if rolled. */
+    function events(seed: string, values: Record<string, number> = {}) {
+      const env = inRoom(seed, values)
+      const { rules, options } = env
+      const roll = (s: SessionState, table: string, entry: string) => {
+        const context = tripContext({ ...s, acting: 'erthos' }, tripFacts(options, s), {}, rules)
+        for (let n = 1; n < 400; n++) {
+          const out = createOracleEngine({ registry: read.registry, random: seeded(n) }).resolve(
+            `ker-nethalas/${table}`,
+            context,
+          )
+          if (out.resolution.entry === entry) return out.resolution
+        }
+        throw new Error(`no ${entry}`)
+      }
+      const settle = (s: SessionState) =>
+        stepTrip(options, { ...s, acting: 'erthos' }, { type: 'moment', at: '' }).state
+      const rolled = (s: SessionState, entry: string, table = 'events') =>
+        settle(applyResult({ ...s, acting: 'erthos' }, roll(s, table, entry).value, {}, rules))
+      /** What the trip asks, answered in turn; the journal of it all. */
+      const answer = (s: SessionState, ...choices: string[]) => {
+        let state = s
+        const entries: JournalEntry[] = []
+        for (const choice of choices) {
+          const done = stepTrip(options, state, { type: 'resume', choice } as never)
+          state = done.state
+          entries.push(...done.entries)
+        }
+        return { state, entries }
+      }
+      const erthos = (s: SessionState) => s.members!.find((m) => m.id === 'erthos')!
+      const now = (s: SessionState) =>
+        characterFacts(erthos(s), rules.sheets!['ker-nethalas/gravebound']) as Record<
+          string,
+          number
+        >
+      /** A blow of `harm` taken by Erthos, through what he takes (combat.yaml's _The PC takes damage_). */
+      const hurt = (s: SessionState, harm: number) => {
+        const context = {
+          ...tripContext({ ...s, acting: 'erthos' }, tripFacts(options, s), {}, rules),
+          harm,
+          taken: 'taken-bludgeoning',
+          who: 'erthos',
+        }
+        const out = createOracleEngine({ registry: read.registry, random: seeded(1) }).resolve(
+          'ker-nethalas/pc-harmed',
+          context,
+        )
+        const value = { ...out.resolution.value, who: 'erthos' }
+        return settle(applyResult({ ...s, acting: 'erthos' }, value, {}, rules))
+      }
+      /** How many of an item Erthos carries. */
+      const held = (s: SessionState, id: string) =>
+        (erthos(s).items ?? []).filter((i) => i.id === id).reduce((n, i) => n + i.count, 0)
+      return { ...env, roll, settle, rolled, answer, erthos, now, hurt, held }
+    }
+
+    it('a check rolled at once: failed, its cost; a row that rolls two checks rolls both', () => {
+      const { session, rolled, roll } = events('ev-checks')
+      expect(rolled(session, 'worn', 'ev-tremor').members![0].values.exhaustion).toBe(2)
+      expect(rolled(session, 'held', 'ev-tremor').members![0].values.exhaustion).toBe(0)
+      // The wall of bones: Resolve, then Dodge.
+      const bones = JSON.stringify(roll(session, 'events', 'r38'))
+      expect(bones).toContain('ker-nethalas/ev-bones"')
+      expect(bones).toContain('ker-nethalas/ev-bones-fall')
+      // The old man, failed: a Necropede bursts out of him, and the fight is on.
+      const burst = rolled(session, 'burst', 'ev-old-man')
+      expect(burst.present!.map((p) => p.character.template?.id)).toContain('necropede')
+      expect(burst.encounter).toBeTruthy()
+    })
+
+    it('a choice asked: only what the row allows; leaving it can cost something', () => {
+      const { session, rolled, answer, erthos, now, apply, held } = events('ev-choice')
+      // The wounded man, with no Bandage: only leaving him (nothing to ask), and 1 Sanity.
+      const bandages = held(session, 'bandage')
+      const none = apply(session, { 'party.items.bandage': -bandages })
+      const s = rolled(none, 'r46')
+      expect(s.travel.waiting).toBeUndefined()
+      expect(erthos(s).values.sanity).toBe(erthos(none).values.sanity - 1)
+      expect(s.placeSheets?.sheets.a.values.event).toBe(0)
+      // With one, he can be helped: the Bandage spent, a Medicine check.
+      let t = rolled(session, 'r46')
+      expect(bandages).toBeGreaterThanOrEqual(1)
+      expect(t.travel.waiting?.choices).toEqual(['help', 'leave'])
+      const helped = answer(t, 'help')
+      expect(held(helped.state, 'bandage')).toBe(bandages - 1)
+      expect(rolledTable(helped.entries, 'ev-wounded-man')).toBe(1)
+      // Voteus' altar: 1 Health, +10 to every weapon Skill for D10+2 rooms.
+      t = rolled(session, 'r32')
+      const before = now(t)
+      t = answer(t, 'sacrifice').state
+      expect(erthos(t).values.health).toBe(before.health - 1)
+      expect(now(t).bladed).toBe(before.bladed + 10)
+      const { left } = erthos(t).conditions!['altar-voteus'] as unknown as { left: number }
+      expect(left).toBeGreaterThanOrEqual(3)
+      expect(left).toBeLessThanOrEqual(12)
+      // The bell, failed: no leaving it, Growing Darkness or Madness.
+      const bell = rolled(session, 'broken', 'ev-bell')
+      expect(bell.travel.waiting?.choices).toEqual(['darkness', 'madness'])
+    })
+
+    it('Growing Darkness from an Event: ignored once warded, or the artifact blows up instead', () => {
+      const { session, rolled, answer, erthos } = events('ev-dark')
+      // The artifact left alone: the next Growing Darkness is its blast.
+      let s = answer(rolled(session, 'r91'), 'leave').state
+      expect(s.party!.values.blast).toBe(1)
+      const toughness = erthos(s).values.toughness
+      s = rolled(s, 'blast', 'darkness-falls')
+      expect(s.party!.values.blast).toBe(0)
+      expect(erthos(s).values.toughness).toBeLessThan(toughness)
+      expect(rolledTable(s.journal, 'growing-darkness')).toBe(0)
+      // The journal understood: the next one ignored.
+      s = rolled(session, 'understood', 'ev-journal')
+      expect(s.party!.values['dark-ward']).toBe(1)
+      s = rolled(s, 'warded', 'darkness-falls')
+      expect(s.party!.values['dark-ward']).toBe(0)
+      expect(s.map!.values.darkness ?? 0).toBe(0)
+    })
+
+    it('a Growing Darkness lifted: the one you choose among those in play, its drained Aether back', () => {
+      const { session, rolled, answer, now, apply, settle } = events('ev-lift')
+      const whole = now(settle(session))['max-aether']
+      let s = apply(session, {
+        'map.values.dark-animal': 1,
+        'map.values.dark-aether': 1,
+        'map.values.drained-aether': 3,
+      })
+      expect(now(settle(s))['max-aether']).toBe(whole - 3)
+      s = rolled(s, 'r58')
+      s = answer(s, 'bash').state
+      expect(s.travel.waiting?.ask).toBe('which')
+      expect(s.travel.waiting?.choices).toEqual(['dark-animal', 'dark-aether'])
+      s = answer(s, 'dark-aether').state
+      expect(s.map!.values['dark-aether']).toBe(0)
+      expect(s.map!.values['drained-aether']).toBe(0)
+      expect(s.map!.values['dark-animal']).toBe(1)
+      expect(now(s)['max-aether']).toBe(whole)
+    })
+
+    it('what stays: the next blow that would kill you ignored; mud to cross before moving on', () => {
+      const { session, rolled, apply, erthos, options, hurt } = events('ev-stays')
+      let s = rolled(session, 'anguish', 'ev-reverie')
+      expect(erthos(s).values['death-ward']).toBe(1)
+      s = apply(s, {
+        'characters.erthos.values.health': '=3',
+        'characters.erthos.values.toughness': '=0',
+      })
+      s = hurt(s, 20)
+      expect(erthos(s).values.health).toBe(3)
+      expect(erthos(s).values['death-ward']).toBe(0)
+      // Only once.
+      expect(erthos(hurt(s, 20)).values.health).toBe(0)
+      // The mud: no moving on till you're across, an Athletics check at a time.
+      let m = rolled(session, 'r80')
+      expect(tripAvailability(options, { ...m, acting: 'erthos' }).march).toMatchObject({
+        condition: 'unless',
+      })
+      for (let i = 0; i < 40 && m.placeSheets?.sheets.a.values.mud === 1; i++)
+        m = stepTrip(options, { ...m, acting: 'erthos' }, { type: 'action', id: 'wade' }).state
+      expect(m.placeSheets?.sheets.a.values.mud).toBe(2)
+      expect(tripAvailability(options, { ...m, acting: 'erthos' }).march).toBeUndefined()
+    })
+  })
+
   it('Skill Improvement at Camp: each Skill marked is rolled, raised and unmarked; the others not', () => {
     const { registry } = read
     const system = kerSystem()
