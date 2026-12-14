@@ -829,6 +829,22 @@
           choices: catalogueIds,
         },
         {
+          field: 'buy.with',
+          label: t('sheet.buyWith'),
+          help: t('sheet.buyWithHelp'),
+          type: 'select',
+          choices: Object.keys((data?.values as Record<string, unknown>) ?? {}).map(
+            (id) => `self.values.${id}`,
+          ),
+        },
+        {
+          field: 'buy.price',
+          label: t('sheet.buyPrice'),
+          help: t('sheet.buyPriceHelp'),
+          type: 'select',
+          choices: itemFields.map((f) => `item.${f}`),
+        },
+        {
           field: 'when',
           label: t('sheet.stepWhen'),
           help: t('sheet.stepWhenHelp'),

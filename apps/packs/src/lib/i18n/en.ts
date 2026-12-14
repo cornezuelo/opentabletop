@@ -683,6 +683,12 @@ export const en = {
     tableRolled: 'Table',
     tableRolledHelp:
       'The table (or oracle, or generator) rolled: one of this pack, or of a pack it depends on. Its results’ effects on `self.*` are written on the character being made.',
+    buyWith: 'Bought with',
+    buyWithHelp:
+      "Bought, not given: the value of the character each entry is paid with, as the steps before left it (one rolled as it's made, a purse). Each entry costs its **Price**, may be bought several times, and what's spent comes off the value; **How many** is then the most things in all (empty: as many as it pays for). Empty: given, not bought.\n`self.values.silver` — paid in their own silver",
+    buyPrice: 'Price',
+    buyPriceHelp:
+      "The field of the entries that says what each costs (one of the sheet's item fields): `item.price`. An entry without it costs nothing.",
     stepWhen: 'Asked when',
     stepWhenHelp:
       "Asked only if this holds, read on the character as the steps before made it (`self.*`) and what they chose (`chosen.<choice>`); otherwise the step is left out, and what it had decided with it. Empty: always.\n`self.values.survival: { gte: 2 }` — one with Survival 2 or more\n`self.items.shield.count: { gte: 1 }` — one who already has a shield\n`chosen.calling: mystic` — one who chose the mystic\nA step reads only those before it: tables come before choices, each in the sheet's order.",

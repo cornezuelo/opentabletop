@@ -83,6 +83,32 @@ export const buildDone = (
   built: { values: Record<string, number>; arranged: BuildArranged },
 ): boolean => buildProblems(sheet, built.values, built.arranged).length === 0
 
+/**
+ * What a choice that buys (`buy`) takes at random: an entry it can still pay for, again and
+ * again, until nothing more is paid for, its `count` is reached, or a dozen things are bought.
+ */
+export function randomPurchase(
+  choice: ItemChoice,
+  entries: readonly string[],
+  budget: number,
+  price: (entry: string) => number,
+  random: RandomSource,
+): string[] {
+  const out: string[] = []
+  let left = budget
+  const most = choice.count ?? 12
+  while (out.length < most) {
+    const can = entries.filter((e) => price(e) <= left)
+    if (!can.length) break
+    const entry = can[randomInt(random, 0, can.length - 1)]!
+    out.push(entry)
+    left -= price(entry)
+    // Free ones end it, or it would go on to its most.
+    if (price(entry) <= 0 && can.every((e) => price(e) <= 0)) break
+  }
+  return out
+}
+
 /** What a choice among a catalogue takes at random: as many as it takes of those it offers. */
 export function randomChoice(
   choice: ItemChoice,

@@ -52,7 +52,10 @@ description: |-
   one made with Create now; where they came from, rolled as they're made (`tables: { before:
   { table: table.before-the-company } }`: gear, a skill raised, dread), and a knack asked only
   of one whose skills and past made their Survival 2 or more (`knack: { from: items.knacks,
-  when: { self.values.survival: { gte: 2 } } }`).
+  when: { self.values.survival: { gte: 2 } } }`); what they buy from the market with their
+  own purse, rolled as they're made (`market: { from: items.gear, buy: { with:
+  self.values.purse, price: item.price } }`: each thing at its price, as many as it pays for,
+  what's left kept in the purse).
 # A new companion arranges 1, 1, 0, 0 among their skills (the two they were trained in),
 # then spreads two points among them as they're made (Characters' New character asks for
 # them): none above 2, none below the number it was given (`lower: 0`).
@@ -165,6 +168,14 @@ values:
     name: Armour
     description: The best armour this companion wears; your own tables may read it as `acting.values.armour`.
     from: { max: items.armour, where: { place.tags: worn } }
+    group: gear
+  # Their own silver, rolled for each new companion and spent at the market as they're made
+  # (`items.choose.market`): what's left stays theirs, apart from the Company's silver.
+  purse:
+    name: Purse
+    description: A companion's own silver, apart from the Company's; what they had left after the market, as they set out.
+    default: '{{2d6}}'
+    min: 0
     group: gear
   # A track of boxes, filled by haunted nights and emptied by the Ember Moon's rite;
   # amber from 4 up and red when full. With their nerve down to a d4, each time it fills one
@@ -453,6 +464,14 @@ items:
       where: { item.id: woodwise }
       default: woodwise
       when: { self.values.survival: { gte: 2 } }
+    # Bought with their own purse (rolled as they're made), at the price of each thing, as
+    # many as it pays for: a rope at 2, a torch at 1, three rations at 3.
+    market:
+      name: From the market
+      description: What a companion buys with their own purse before setting out, at Ashford's prices; what's left stays in the purse.
+      from: items.gear
+      where: { item.price: { lte: 15 } }
+      buy: { with: self.values.purse, price: item.price }
 # Where a new companion comes from (oracles.yaml's _Before the Company_), rolled as they're
 # made, after their skills: gear, a skill raised or dread, written on them.
 tables:

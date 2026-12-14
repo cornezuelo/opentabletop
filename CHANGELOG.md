@@ -6,6 +6,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **Buying as a character is made**: a choice may be bought, not given (`buy: { with: self.values.silver, price: item.price }`; **Bought with** and **Price** in Packs' sheet form): **New character** lists each thing with its price and **−** / **+**, what's left of what pays for it above them, and takes what's spent off that value. In **Core**, **Supplies** bought with a character's own **Coins** (rolled as they're made); in the **Grey Marches**, **From the market**, with a companion's own **Purse** (2d6 silver).
 - **Tables rolled as a character is made, and steps that depend on others**: a sheet may roll tables as a new character is made (`tables:`; **Tables rolled as it's made** in Packs' sheet form), each a step of **New character** (wherever one is made) showing what came up, its results written on the character (`self.items.shield: 1`, `self.values.dread: '{{1d3}}'`); a table or a choice may be asked only of some, by what the steps before decided (`when` / `unless` on `self.*` and `chosen.*`; **Asked when** / **Not asked when**), shown **Not asked** meanwhile. In **Core**, a character's **Past** (a soldier keeps a shield and chooses no kit); in the **Grey Marches**, **Before the Company** (a fen-walker's cloak, a Keld veteran's mail, a hunter's bow, dread…) and **A knack from the wild**, asked only of one whose Survival came to 2.
 
 ## [0.97.0] - 2026-12-14

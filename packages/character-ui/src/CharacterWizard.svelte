@@ -6,14 +6,18 @@
     choiceDefault,
     creationSteps,
     defaultBuild,
+    entryPrice,
+    paidWith,
     randomBuild,
     randomChoice,
-    startRolls,
+    randomPurchase,
+    rolledAsMade,
     type BuildArranged,
     type Catalogue,
     type CharacterState,
     type CreationStep,
     type ItemChoice,
+    type ItemLookup,
     type MadeStep,
     type Sheet,
   } from '@open-tabletop/character-engine'
@@ -22,6 +26,7 @@
   import BuildPoints from './BuildPoints.svelte'
   import CharacterCard from './CharacterCard.svelte'
   import StartChoices from './StartChoices.svelte'
+  import StartPurchase from './StartPurchase.svelte'
   import { translator } from './i18n'
   import { sheetText } from './texts'
   import type { Made, WizardState } from './wizard'
@@ -133,6 +138,18 @@
       (m) =>
         m.step.kind === s.kind && ('id' in m.step ? m.step.id : '') === ('id' in s ? s.id : ''),
     )
+  /** An entry of the catalogues by id, for what it costs. */
+  const lookup: ItemLookup = (id) => {
+    const c = catalogues.find((k) => id in k.def.items)
+    return c ? { catalogue: c.id, item: c.def.items[id]! } : undefined
+  }
+  const priceOf = (choice: ItemChoice, entry: string) => entryPrice(choice, entry, lookup)
+  /** What a choice that buys pays with, by name. */
+  const paidName = (choice: ItemChoice) => {
+    const id = paidWith(choice) ?? ''
+    return sheetText(sheet.values[id]?.name, locale) ?? id
+  }
+
   /** Whether a step is asked: a table's or a choice's `when` on the steps before. */
   const asked = (s: CreationStep): boolean => makingOf(s)?.open ?? true
 
@@ -144,6 +161,8 @@
     if (s.kind === 'choose') {
       const c = choiceOf(s.id)
       if (!c) return true
+      // Bought: right while what's chosen is paid for (nothing bought is fine too).
+      if (c.choice.buy) return !makingOf(s)?.buy?.over
       const now = chosen[s.id] ?? []
       return now.length === Math.min(choiceCount(c.choice), c.entries.length)
     }
@@ -161,7 +180,8 @@
   const previewed = $derived(preview({ ...made, name: made.name || t('wizard.unnamed') }))
   const shown = $derived(previewed?.character)
   const making = $derived(previewed?.steps)
-  const rolls = $derived(shown ? startRolls(sheet, shown) : [])
+  // As rolled, even once a step after spends it (a purse at the market).
+  const rolls = $derived(shown ? rolledAsMade(sheet, shown) : [])
   const allDone = $derived(steps.every(done))
 
   function go(to: number) {
@@ -179,7 +199,18 @@
     else if (s.kind === 'table') seeds = { ...seeds, [s.id]: newSeed() }
     else if (s.kind === 'choose') {
       const c = choiceOf(s.id)
-      if (c) chosen = { ...chosen, [s.id]: randomChoice(c.choice, c.entries, random) }
+      if (c?.choice.buy)
+        chosen = {
+          ...chosen,
+          [s.id]: randomPurchase(
+            c.choice,
+            c.entries,
+            makingOf(s)?.buy?.budget ?? 0,
+            (e) => priceOf(c.choice, e),
+            random,
+          ),
+        }
+      else if (c) chosen = { ...chosen, [s.id]: randomChoice(c.choice, c.entries, random) }
     }
   }
 
@@ -232,10 +263,16 @@
         .join(', ')
     if (s.kind === 'table') return makingOf(s)?.rolled?.text ?? ''
     const c = choiceOf(s.id)
-    return (chosen[s.id] ?? [])
-      .map(
-        (e) => sheetText(catalogues.find((k) => e in k.def.items)?.def.items[e]?.name, locale) ?? e,
-      )
+    const now = chosen[s.id] ?? []
+    // Bought: each once with how many (rope ×2).
+    const shownOnce = c?.choice.buy ? [...new Set(now)] : now
+    return shownOnce
+      .map((e) => {
+        const name =
+          sheetText(catalogues.find((k) => e in k.def.items)?.def.items[e]?.name, locale) ?? e
+        const n = now.filter((x) => x === e).length
+        return c?.choice.buy && n > 1 ? `${name} ×${n}` : name
+      })
       .join(', ')
       .concat(c && !c.entries.length ? '—' : '')
   }
@@ -335,6 +372,19 @@
       {:else}
         <p class="hint">{t('wizard.tableNotRolled')}</p>
       {/if}
+    {:else if step.kind === 'choose' && choiceOf(step.id)?.choice.buy}
+      {@const c = choiceOf(step.id)!}
+      <StartPurchase
+        id={c.id}
+        choice={c.choice}
+        entries={c.entries}
+        {catalogues}
+        {locale}
+        budget={makingOf(step)?.buy?.budget ?? 0}
+        paid={paidName(c.choice)}
+        price={(e) => priceOf(c.choice, e)}
+        bind:chosen
+      />
     {:else if step.kind === 'choose' && choiceOf(step.id)}
       <StartChoices choices={[choiceOf(step.id)!]} {catalogues} {locale} bind:chosen />
     {/if}

@@ -190,6 +190,13 @@ export const en = {
     done: 'Chosen',
     none: 'Nothing of the system’s catalogues to choose here.',
   },
+  buy: {
+    help: 'The sheet has a new character buy these as it’s made, each at its price, paid with one of its values: **+** buys one more (as long as there’s enough left), **−** gives one back. What’s bought is in its items once it’s made, and what’s spent comes off the value. Buying nothing is fine.',
+    left: '{left} of {budget} {name} left',
+    most: '{n} of {most} things at most',
+    less: 'One less: {name}',
+    more: 'One more: {name}',
+  },
   wizard: {
     steps: 'Steps',
     name: 'Name',

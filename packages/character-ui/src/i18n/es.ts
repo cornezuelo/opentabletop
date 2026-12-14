@@ -192,6 +192,13 @@ export const es: Messages<typeof en> = {
     done: 'Elegido',
     none: 'Nada de los catálogos del sistema que elegir aquí.',
   },
+  buy: {
+    help: 'La hoja hace que un personaje nuevo compre esto al crearlo, cada cosa a su precio, pagado con uno de sus valores: **+** compra una más (mientras quede bastante), **−** devuelve una. Lo comprado está en sus objetos una vez creado, y lo gastado se resta del valor. No comprar nada también vale.',
+    left: 'Quedan {left} de {budget} ({name})',
+    most: '{n} de {most} cosas como mucho',
+    less: 'Uno menos: {name}',
+    more: 'Uno más: {name}',
+  },
   wizard: {
     steps: 'Pasos',
     name: 'Nombre',

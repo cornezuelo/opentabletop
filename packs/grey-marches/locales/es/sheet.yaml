@@ -49,7 +49,10 @@ sheet/companion:
     viene, tirado al crearlo (`tables: { before: { table: table.before-the-company } }`: equipo,
     una habilidad subida, pavor), y una maña que solo se pregunta a quien su habilidad y su
     pasado dejaron con Supervivencia 2 o más (`knack: { from: items.knacks, when: {
-    self.values.survival: { gte: 2 } } }`).
+    self.values.survival: { gte: 2 } } }`); lo que compra en el mercado con su propia bolsa,
+    tirada al crearlo (`market: { from: items.gear, buy: { with: self.values.purse, price:
+    item.price } }`: cada cosa a su precio, tantas como pague, lo que sobra se queda en la
+    bolsa).
   build:
     description: Lo que un compañero aprendió antes de unirse a la Compañía.
   values:
@@ -83,6 +86,9 @@ sheet/companion:
     load:
       name: Carga
       description: Los huecos de todo lo que lleva este compañero, contenedores y lo que hay en ellos; por encima de la capacidad, va cargado.
+    purse:
+      name: Bolsa
+      description: La plata propia de un compañero, aparte de la de la Compañía; lo que le quedó tras el mercado, al salir.
     capacity:
       name: Capacidad
       description: Cuántos huecos lleva un compañero antes de ir cargado, el doble de su salud máxima más 2.
@@ -209,6 +215,9 @@ sheet/companion:
       knack:
         name: Una maña de lo salvaje
         description: Quien está en su casa en lo salvaje (Supervivencia 2 o más) sale como Conocedor del bosque.
+      market:
+        name: Del mercado
+        description: Lo que un compañero compra con su propia bolsa antes de salir, a los precios de Ashford; lo que sobra se queda en la bolsa.
     places:
       hands: Manos
       body: { name: Cuerpo, description: Lo que se lleva puesto. }

@@ -695,6 +695,12 @@ export const es: Messages<typeof en> = {
     tableRolled: 'Tabla',
     tableRolledHelp:
       'La tabla (o el oráculo, o el generador) que se tira: una de este pack o de un pack del que depende. Los efectos de sus resultados sobre `self.*` se escriben en el personaje que se crea.',
+    buyWith: 'Se compra con',
+    buyWithHelp:
+      'Se compra, no se da: el valor del personaje con que se paga cada entrada, tal como lo dejaron los pasos anteriores (uno tirado al crearlo, una bolsa). Cada entrada cuesta su **Precio**, puede comprarse varias veces, y lo gastado se resta del valor; **Cuántas** pasa a ser lo más que se compra en total (vacío: tantas como pague). Vacío: se da, no se compra.\n`self.values.silver` — se paga con su propia plata',
+    buyPrice: 'Precio',
+    buyPriceHelp:
+      'El campo de las entradas que dice lo que cuesta cada una (uno de los campos de objeto de la hoja): `item.price`. Una entrada sin él no cuesta nada.',
     stepWhen: 'Se pregunta si',
     stepWhenHelp:
       'Solo se pregunta si esto se cumple, leído en el personaje tal como lo dejaron los pasos anteriores (`self.*`) y lo que eligieron (`chosen.<elección>`); si no, el paso se deja fuera, y lo que había decidido con él. Vacío: siempre.\n`self.values.survival: { gte: 2 }` — quien tenga Supervivencia 2 o más\n`self.items.shield.count: { gte: 1 }` — quien ya tenga un escudo\n`chosen.calling: mystic` — quien eligió el místico\nUn paso solo lee los anteriores: las tablas van antes que las elecciones, cada una en el orden de la hoja.',

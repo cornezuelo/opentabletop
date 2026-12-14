@@ -47,7 +47,11 @@ describe("a sheet's tables rolled as a character is made", () => {
     const once = make()
     expect(once.steps.find((s) => s.step.kind === 'table')?.rolled?.text).toBeTruthy()
     const others = new Set(
-      Array.from({ length: 12 }, (_, n) => make({ past: `again${n}` }).steps[1]!.rolled!.text),
+      Array.from(
+        { length: 12 },
+        (_, n) =>
+          make({ past: `again${n}` }).steps.find((s) => s.step.kind === 'table')!.rolled!.text,
+      ),
     )
     expect(others.size).toBeGreaterThan(1)
   })

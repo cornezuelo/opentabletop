@@ -181,7 +181,7 @@ describe('a character made step by step (CharacterWizard)', () => {
       creationSteps(systems.list.find((s) => s.id === id)!.sheet.def).map((s) =>
         s.kind === 'choose' || s.kind === 'table' ? `${s.kind}:${s.id}` : s.kind,
       )
-    expect(steps('core')).toEqual(['name', 'table:past', 'choose:kit'])
+    expect(steps('core')).toEqual(['name', 'rolls', 'table:past', 'choose:kit', 'choose:supplies'])
     expect(steps('grey-marches')).toEqual([
       'name',
       'build',
@@ -189,6 +189,7 @@ describe('a character made step by step (CharacterWizard)', () => {
       'table:before',
       'choose:kit',
       'choose:knack',
+      'choose:market',
     ])
     expect(steps('ironsworn')).toEqual(['name', 'build', 'choose:bazas'])
     for (const system of systems.list) {
@@ -322,5 +323,39 @@ describe('a character made step by step (CharacterWizard)', () => {
       expect(ids).toContain('rope')
     }
     throw new Error('no soldier in 30 rolls')
+  })
+
+  it('a companion buys from the market with their own purse, and keeps what is left', () => {
+    const start = { oracle: library.engine }
+    const made = makeMemberMade(
+      marches(),
+      { id: 'p', name: 'Mara' },
+      { kit: ['rope', 'torch'], market: ['ration', 'ration', 'torch'] },
+      'market1',
+      start,
+    )
+    const market = made.steps.find((s) => s.step.kind === 'choose' && s.step.id === 'market')!
+    const purse = market.buy!.budget
+    expect(purse).toBeGreaterThanOrEqual(2)
+    // Two rations at 1 and a torch at 1, while the purse pays for them.
+    const bought = Math.min(3, purse)
+    expect(market.buy!.spent).toBe(bought)
+    expect(made.character.values.purse).toBe(purse - bought)
+    expect(
+      (made.character.items ?? [])
+        .filter((i) => i.id === 'ration')
+        .reduce((n, i) => n + i.count, 0),
+    ).toBe(2 + Math.min(2, purse))
+    // A purchase it can't pay for is marked, and not bought.
+    const dear = makeMemberMade(
+      marches(),
+      { id: 'p' },
+      { market: ['fen-cloak', 'fen-cloak'] },
+      'market1',
+      start,
+    )
+    const step = dear.steps.find((s) => s.step.kind === 'choose' && s.step.id === 'market')!
+    expect(step.buy!.over).toBe(true)
+    expect(dear.character.values.purse).toBe(step.buy!.budget - step.buy!.spent)
   })
 })

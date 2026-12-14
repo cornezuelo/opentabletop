@@ -354,8 +354,20 @@ const sheetItems = z
             from: z.string().min(1),
             /** Which of its entries, a condition on each (`item.tags`, `item.id`, its numbers). */
             where: conditionOf.optional(),
-            /** How many different ones are chosen (one by default). */
+            /**
+             * How many different ones are chosen (one by default); with `buy`, how many
+             * things in all at most (absent: as many as it pays for).
+             */
             count: z.number().int().positive().optional(),
+            /**
+             * Bought, not given: each entry's price (`price: item.price`, a field of the
+             * entries) paid with a value of the character as made so far (`with:
+             * self.values.silver`), taken from it; an entry may be bought several times.
+             */
+            buy: z
+              .object({ with: z.string().min(1), price: z.string().min(1) })
+              .strict()
+              .optional(),
             /** What one made where nobody chooses is given: an entry's id, or several. */
             default: z.union([z.string().min(1), z.array(z.string().min(1))]).optional(),
             /**
@@ -608,10 +620,24 @@ export function parseSheet(raw: unknown): { sheet?: Sheet; errors: string[] } {
         errors.push(...addsErrors(amount, `conditions.${id}.adds.${value}`))
     }
   }
-  for (const [id, c] of Object.entries(sheet.items?.choose ?? {}))
+  for (const [id, c] of Object.entries(sheet.items?.choose ?? {})) {
     for (const key of ['when', 'unless'] as const)
       if (c[key] !== undefined)
         errors.push(...validateCondition(c[key], `items.choose.${id}.${key}`))
+    if (c.buy) {
+      const paid = /^self\.values\.(.+)$/.exec(c.buy.with)?.[1]
+      if (paid === undefined || !(paid in sheet.values))
+        errors.push(
+          `items.choose.${id}.buy.with: a value of this sheet, 'self.values.<id>'${paid ? ` (no value "${paid}")` : ''}`,
+        )
+      else if (isMadeOf(sheet, paid))
+        errors.push(
+          `items.choose.${id}.buy.with: "${paid}" is made of others, nothing is taken from it`,
+        )
+      if (!/^item\.[^.]+$/.test(c.buy.price))
+        errors.push(`items.choose.${id}.buy.price: a field of the entries, 'item.<field>'`)
+    }
+  }
   for (const [id, t] of Object.entries(sheet.tables ?? {}))
     for (const key of ['when', 'unless'] as const)
       if (t[key] !== undefined) errors.push(...validateCondition(t[key], `tables.${id}.${key}`))
@@ -1157,7 +1183,23 @@ export interface MadeStep {
   /** Whether it was asked (its `when` / `unless` on the steps before). */
   open: boolean
   rolled?: StartRolled
+  /**
+   * A choice that buys (`buy`): what the value paid with had (`budget`), what was spent, and
+   * whether more was chosen than it pays for (`over`: those past it aren't bought).
+   */
+  buy?: { budget: number; spent: number; over: boolean }
 }
+
+/** What an entry costs to a choice that buys (its `buy.price` field; 0 without one). */
+export function entryPrice(choice: ItemChoice, entry: string, items?: ItemLookup): number {
+  const field = choice.buy?.price.replace(/^item\./, '')
+  const n = field === undefined ? undefined : items?.(entry)?.item[field]
+  return typeof n === 'number' && Number.isFinite(n) ? n : 0
+}
+
+/** The value a choice that buys pays with (`buy.with: self.values.<id>`). */
+export const paidWith = (choice: ItemChoice): string | undefined =>
+  /^self\.values\.(.+)$/.exec(choice.buy?.with ?? '')?.[1]
 
 /** Whether a step's `when` / `unless` let it be asked, read on what was made before it. */
 function stepOpen(
@@ -1239,6 +1281,13 @@ export function makeCharacter(
   if (fresh && items)
     for (const [id, count] of Object.entries(sheet.items?.start ?? {}))
       itemEffect(sheet.items, made, id, count, items, [])
+  settle(sheet, made, [], {})
+  // What it rolled, as it reads once settled (within its bounds), before the steps after it
+  // change it (a purse spent at the market).
+  if (made.rolled) {
+    const values = made.values
+    made.rolled = Object.fromEntries(Object.keys(made.rolled).map((id) => [id, values[id]!]))
+  }
   const steps: MadeStep[] = []
   const so: Record<string, string[]> = {}
   for (const step of creationSteps(sheet)) {
@@ -1251,9 +1300,32 @@ export function makeCharacter(
     if (step.kind === 'choose') {
       const choice = sheet.items?.choose?.[step.id]
       const open = !!choice && stepOpen(choice, context)
-      steps.push({ step, open })
-      if (!open || !choice) continue
-      const entries = chosen?.[step.id] ?? choiceDefault(choice)
+      if (!open || !choice) {
+        steps.push({ step, open })
+        continue
+      }
+      let entries = chosen?.[step.id] ?? choiceDefault(choice)
+      const paid = paidWith(choice)
+      if (paid !== undefined) {
+        // Bought in order while what it pays with lasts; what's past it isn't.
+        const budget = valuesNow(sheet, made)[paid] ?? 0
+        let spent = 0
+        const bought: string[] = []
+        for (const entry of entries.slice(0, choice.count ?? entries.length)) {
+          const price = entryPrice(choice, entry, items)
+          if (spent + price > budget) continue
+          spent += price
+          bought.push(entry)
+        }
+        const over = bought.length < entries.length
+        steps.push({ step, open, buy: { budget, spent, over } })
+        entries = bought
+        if (spent)
+          made = applyCharacter(sheet, made, {
+            type: 'change',
+            effects: { [`values.${paid}`]: -spent },
+          }).state
+      } else steps.push({ step, open })
       so[step.id] = entries
       if (fresh && items)
         for (const entry of entries) itemEffect(sheet.items, made, entry, 1, items, [])
@@ -1281,9 +1353,6 @@ export function makeCharacter(
       ).state
   }
   settle(sheet, made, [], {})
-  // What it rolled, as it reads once settled (within its bounds).
-  if (made.rolled)
-    made.rolled = Object.fromEntries(Object.keys(made.rolled).map((id) => [id, made.values[id]!]))
   return { character: made, steps }
 }
 
@@ -1300,7 +1369,13 @@ export interface StartRoll {
  */
 export function startRolls(sheet: Sheet, state: CharacterState): StartRoll[] {
   const rolled = Object.entries(state.rolled ?? {})
-  if (!rolled.length || rolled.some(([id, n]) => state.values[id] !== n)) return []
+  if (rolled.some(([id, n]) => state.values[id] !== n)) return []
+  return rolledAsMade(sheet, state)
+}
+
+/** What a character rolled as it was made, whatever has changed its values since. */
+export function rolledAsMade(sheet: Sheet, state: CharacterState): StartRoll[] {
+  const rolled = Object.entries(state.rolled ?? {})
   return rolled.flatMap(([id, value]) => {
     const start = sheet.values[id]?.default
     return typeof start === 'string' ? [{ id, dice: start.replace(/^\{\{|\}\}$/g, ''), value }] : []

@@ -8,6 +8,8 @@ import {
   randomChoice,
   rolledAtStart,
   makeCharacter,
+  entryPrice,
+  randomPurchase,
   type CatalogueItem,
   type ItemChoice,
   type ItemLookup,
@@ -205,5 +207,89 @@ describe('steps that depend on the steps before, and tables rolled as it is made
     const a = makeCharacter(sheet.sheet!, 's', { id: 'a' }, { seed: 'x' }).character
     const b = makeCharacter(sheet.sheet!, 's', { id: 'b' }, { seed: 'x' }).character
     expect(a.values.health).toBe(b.values.health)
+  })
+})
+
+describe('buying as it is made', () => {
+  const gear: Record<string, CatalogueItem> = {
+    rope: { name: 'Rope', price: 2 } as unknown as CatalogueItem,
+    torch: { name: 'Torch', price: 1 } as unknown as CatalogueItem,
+    mail: { name: 'Mail', price: 9 } as unknown as CatalogueItem,
+  }
+  const lookup: ItemLookup = (id) =>
+    id in gear ? { catalogue: 'gear', item: gear[id]! } : undefined
+  const sheet = parseSheet({
+    kind: 'sheet',
+    id: 'h',
+    values: { silver: { default: 5, min: 0 }, wits: { default: 1 } },
+    items: {
+      fields: { price: { min: 0 } },
+      choose: {
+        market: { from: 'items.gear', buy: { with: 'self.values.silver', price: 'item.price' } },
+      },
+    },
+  })
+
+  it('reads what it pays with and what an entry costs', () => {
+    expect(sheet.errors).toEqual([])
+    const bad = (buy: object) =>
+      parseSheet({
+        kind: 'sheet',
+        id: 'h',
+        values: { silver: { default: 5 }, load: { from: '{{self.values.silver}}' } },
+        items: { choose: { m: { from: 'items.gear', buy } } },
+      }).errors
+    expect(bad({ with: 'self.values.gold', price: 'item.price' })[0]).toMatch(/no value "gold"/)
+    expect(bad({ with: 'silver', price: 'item.price' })[0]).toMatch(/self\.values/)
+    expect(bad({ with: 'self.values.load', price: 'item.price' })[0]).toMatch(/made of others/)
+    expect(bad({ with: 'self.values.silver', price: 'price' })[0]).toMatch(/item\.<field>/)
+    const choice = sheet.sheet!.items!.choose!.market!
+    expect(entryPrice(choice, 'rope', lookup)).toBe(2)
+    expect(entryPrice(choice, 'nothing', lookup)).toBe(0)
+  })
+
+  it('buys in order while what it pays with lasts, the same one again, and takes the cost off', () => {
+    const made = makeCharacter(
+      sheet.sheet!,
+      'h',
+      { id: 'a' },
+      {
+        items: lookup,
+        chosen: { market: ['rope', 'torch', 'rope', 'torch'] },
+      },
+    )
+    expect(made.character.values.silver).toBe(0)
+    expect(made.character.items?.find((i) => i.id === 'rope')?.count).toBe(2)
+    expect(made.steps.at(-1)!.buy).toEqual({ budget: 5, spent: 5, over: true })
+    const fits = makeCharacter(
+      sheet.sheet!,
+      'h',
+      { id: 'a' },
+      {
+        items: lookup,
+        chosen: { market: ['mail'] },
+      },
+    )
+    expect(fits.character.items ?? []).toEqual([])
+    expect(fits.steps.at(-1)!.buy).toEqual({ budget: 5, spent: 0, over: true })
+  })
+
+  it('buys at random only what it pays for', () => {
+    const choice = sheet.sheet!.items!.choose!.market!
+    for (let n = 0; n < 20; n++) {
+      const bought = randomPurchase(
+        choice,
+        ['rope', 'torch', 'mail'],
+        5,
+        (e) => entryPrice(choice, e, lookup),
+        seeded(n),
+      )
+      expect(bought.reduce((sum, e) => sum + entryPrice(choice, e, lookup), 0)).toBeLessThanOrEqual(
+        5,
+      )
+      expect(bought).not.toContain('mail')
+      // Nothing more it could pay for is left.
+      expect(5 - bought.reduce((sum, e) => sum + entryPrice(choice, e, lookup), 0)).toBeLessThan(1)
+    }
   })
 })
