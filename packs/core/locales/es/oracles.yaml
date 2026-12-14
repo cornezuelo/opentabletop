@@ -78,3 +78,14 @@ against-the-odds:
     yes: '{{roll}} contra {{chance}}: pasa'
     worse: '{{roll}} contra {{chance}}: falla, y va a peor'
     no: '{{roll}} contra {{chance}}: no pasa'
+past:
+  name: Pasado
+  description: |-
+    Lo que hacía un personaje nuevo antes de la aventura, y lo que le dejó.
+
+    **Enseña:** una tabla que se tira al crear un personaje (las `tables` de una hoja), los efectos de sus resultados escritos en el personaje que se crea (`self.items.shield: 1`, `self.values.xp: 1`); el _Soldado_ llega con un escudo, así que no se le pregunta el _Equipo_ de la hoja.
+  entries:
+    soldier: 'Soldado: conservó su escudo'
+    wanderer: 'Vagabundo: cinco raciones en el morral'
+    survivor: 'Superviviente: duro como una piedra'
+    scholar: 'Erudito: empieza con 1 de experiencia'

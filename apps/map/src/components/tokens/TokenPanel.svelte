@@ -23,7 +23,7 @@
     takeFromRoster,
   } from '@open-tabletop/session'
   import { tokenPlace } from '../../lib/play/roster'
-  import { activeSystem } from '../../lib/play/systems'
+  import { activeSystem, oracle } from '../../lib/play/systems'
   import { ImageSlot, InfoTip, confirmAction, tooltip } from '@open-tabletop/ui-kit'
   import { formatCoord, parseKey } from '@open-tabletop/hex'
   import { RemoveTokenCommand } from '../../lib/commands/tokens'
@@ -113,6 +113,7 @@
       { id: selected.id, ...(name && { name }), ...(made.values && { values: made.values }) },
       made.chosen,
       made.seed,
+      { oracle: oracle(), ...(made.seeds && { seeds: made.seeds }) },
     )
     const character: Partial<typeof built> = { ...built }
     delete character.id
@@ -413,6 +414,7 @@
               title={t('tokens.giveSheet', { sheet: sheetName })}
               create={t('tokens.giveSheetCreate')}
               locale={getLocale()}
+              oracle={oracle()}
               initial={{ name: selected.name ?? '' }}
               oncancel={() => (making = false)}
               oncreate={giveSheet}

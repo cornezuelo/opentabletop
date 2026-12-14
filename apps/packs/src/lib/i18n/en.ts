@@ -677,6 +677,18 @@ export const en = {
     chooseDefault: 'By default',
     chooseDefaultHelp:
       "Entries given to one made where nobody chooses (on a trip, a token), and chosen to begin with when it's made in Characters; no more than **How many**. Empty: nothing.",
+    tables: 'Tables rolled as it’s made',
+    tablesHelp:
+      "Tables rolled as a new character is made, each a step of Characters' **New character** (after its values and rolls, before its choices): where they come from, what befell them. What the result says is written on the character with its effects, read as `self.*`:\n• `effects: { self.items.shield: 1 }` — a shield in their kit\n• `effects: { self.values.might: 1 }` — a point more of a value\n• `effects: { self.values.dread: '{{1d3}}' }` — dice, rolled as it's made\n• `effects: { self.conditions.scarred: true }` — a condition\n**Roll this step** rolls it again; the steps after it read what it gave.",
+    tableRolled: 'Table',
+    tableRolledHelp:
+      'The table (or oracle, or generator) rolled: one of this pack, or of a pack it depends on. Its results’ effects on `self.*` are written on the character being made.',
+    stepWhen: 'Asked when',
+    stepWhenHelp:
+      "Asked only if this holds, read on the character as the steps before made it (`self.*`) and what they chose (`chosen.<choice>`); otherwise the step is left out, and what it had decided with it. Empty: always.\n`self.values.survival: { gte: 2 }` — one with Survival 2 or more\n`self.items.shield.count: { gte: 1 }` — one who already has a shield\n`chosen.calling: mystic` — one who chose the mystic\nA step reads only those before it: tables come before choices, each in the sheet's order.",
+    stepUnless: 'Not asked when',
+    stepUnlessHelp:
+      'Left out while this holds, read as **Asked when**: `self.items.shield.count: { gte: 1 }` — not of one who already has a shield. Empty: never left out.',
     relationName: 'Name',
     relationMin: 'Number from',
     relationMax: 'to',

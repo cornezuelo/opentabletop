@@ -108,6 +108,7 @@
   import PresentHere from './PresentHere.svelte'
   import FightPanel from './FightPanel.svelte'
   import { lookupTemplates, mainValue } from '@open-tabletop/character-engine'
+  import type { OracleEngine } from '@open-tabletop/oracle-engine'
   import { ladderOf, tellFight, type CardAction, type TableRow } from './turns'
   import YourRoll from './YourRoll.svelte'
   import YourDraw from './YourDraw.svelte'
@@ -142,6 +143,7 @@
     terrainName = (id) => id.replaceAll('-', ' '),
     nameOf = (id) => id,
     rowsOf,
+    oracle,
     destinationHint = '',
     arrivedHint = '',
     title = '',
@@ -177,6 +179,8 @@
     nameOf?: (id: string) => string
     /** A table's rows (full id), for what a roll can give (oracle-ui's `packTexts`). */
     rowsOf?: (id: string) => readonly TableRow[] | undefined
+    /** The Oracle the trip plays with: a new character's sheet rolls its tables on it. */
+    oracle?: OracleEngine
     /** Shown when there is no destination yet, e.g. "Click a hex to set the destination." */
     destinationHint?: string
     arrivedHint?: string
@@ -1561,6 +1565,7 @@
 
       {#if system.sheet}
         <PartyMembers
+          {oracle}
           rolls={choosesWho ? rollsChoice : undefined}
           system={{ ...system, sheet: system.sheet }}
           {session}

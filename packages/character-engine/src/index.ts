@@ -53,6 +53,7 @@ import {
   type SheetItems,
 } from './items'
 import type { Template } from './bestiary'
+import { creationSteps, type CreationStep } from './creation'
 
 export * from './items'
 export * from './bestiary'
@@ -60,6 +61,12 @@ export * from './creation'
 
 /** A text a player reads, or the same in several languages (translations fold in as these). */
 const text = z.union([z.string(), z.record(z.string(), z.string())])
+
+/** A condition written in a definition (checked by `validateCondition` as the sheet is read). */
+const conditionOf = z.custom<Condition>(
+  (v) => typeof v === 'object' && v !== null && !Array.isArray(v),
+  { message: 'a condition' },
+)
 /** Text in one or several languages: "Wits" or { en: Wits, es: Ingenio }. */
 export type SheetText = z.infer<typeof text>
 /**
@@ -346,15 +353,18 @@ const sheetItems = z
             /** The catalogue listed (`items.<catalogue>`). */
             from: z.string().min(1),
             /** Which of its entries, a condition on each (`item.tags`, `item.id`, its numbers). */
-            where: z
-              .custom<Condition>((v) => typeof v === 'object' && v !== null && !Array.isArray(v), {
-                message: 'a condition',
-              })
-              .optional(),
+            where: conditionOf.optional(),
             /** How many different ones are chosen (one by default). */
             count: z.number().int().positive().optional(),
             /** What one made where nobody chooses is given: an entry's id, or several. */
             default: z.union([z.string().min(1), z.array(z.string().min(1))]).optional(),
+            /**
+             * Whether it's asked, read on the character as the steps before made it
+             * (`self.*`) and what they chose (`chosen.<choice>`): absent, always.
+             */
+            when: conditionOf.optional(),
+            /** Not asked while this holds (read as `when`). */
+            unless: conditionOf.optional(),
           })
           .strict(),
       )
@@ -416,6 +426,25 @@ const build = z
 
 export type SheetBuild = z.infer<typeof build>
 
+/**
+ * A table rolled as a new character is made (`tables.<id>`: where they come from, what befell
+ * them), its result's `effects` written on the character (`self.values.might: 1`,
+ * `self.items.rope: 1`, `self.conditions.scarred: true`); asked as `items.choose` is, by
+ * `when` / `unless` on the steps before.
+ */
+const startTable = z
+  .object({
+    name: text.optional(),
+    description: text.optional(),
+    /** The table (or oracle, generator) rolled: `pack/id`, or `table.<id>` in the sheet's pack. */
+    table: z.string().min(1),
+    when: conditionOf.optional(),
+    unless: conditionOf.optional(),
+  })
+  .strict()
+
+export type StartTable = z.infer<typeof startTable>
+
 export const sheetSchema = z
   .object({
     kind: z.literal('sheet'),
@@ -428,6 +457,8 @@ export const sheetSchema = z
     items: sheetItems.optional(),
     /** Points a new character spreads among some values as it's made (`build`). */
     build: build.optional(),
+    /** Tables rolled as a new character is made, whose results give it things (`tables`). */
+    tables: z.record(z.string().min(1), startTable).optional(),
     /**
      * The value that says at a glance how a character is (health, stress): drawn beside its
      * name where there's no room for the whole sheet (a fight's cards). Absent: the first
@@ -577,6 +608,13 @@ export function parseSheet(raw: unknown): { sheet?: Sheet; errors: string[] } {
         errors.push(...addsErrors(amount, `conditions.${id}.adds.${value}`))
     }
   }
+  for (const [id, c] of Object.entries(sheet.items?.choose ?? {}))
+    for (const key of ['when', 'unless'] as const)
+      if (c[key] !== undefined)
+        errors.push(...validateCondition(c[key], `items.choose.${id}.${key}`))
+  for (const [id, t] of Object.entries(sheet.tables ?? {}))
+    for (const key of ['when', 'unless'] as const)
+      if (t[key] !== undefined) errors.push(...validateCondition(t[key], `tables.${id}.${key}`))
   for (const [id, p] of Object.entries(sheet.items?.places ?? {}))
     if (p.takes !== undefined)
       errors.push(...validateCondition(p.takes, `items.places.${id}.takes`))
@@ -1092,6 +1130,44 @@ function startOf(
   return typeof n === 'number' ? n : 0
 }
 
+/**
+ * What a table rolled as a character is made came up with (`RollStartTable`): its text, and
+ * its effects on the character (`self.values.might: 1`, `self.items.rope: 1`); `error` when it
+ * couldn't be rolled.
+ */
+export interface StartRolled {
+  text?: string
+  effects: Record<string, number | string>
+  error?: string
+}
+
+/**
+ * Rolls one of a sheet's `tables` for a character being made (the host's: engines don't roll
+ * each other's tables), seeing it as the steps before made it (`self`, `chosen`).
+ */
+export type RollStartTable = (
+  id: string,
+  table: StartTable,
+  context: { self: Record<string, unknown>; chosen: Record<string, string[]> },
+) => StartRolled | undefined
+
+/** One step of making a character as it went: whether it was asked, and what a table rolled. */
+export interface MadeStep {
+  step: CreationStep
+  /** Whether it was asked (its `when` / `unless` on the steps before). */
+  open: boolean
+  rolled?: StartRolled
+}
+
+/** Whether a step's `when` / `unless` let it be asked, read on what was made before it. */
+function stepOpen(
+  def: { when?: Condition; unless?: Condition },
+  context: Record<string, unknown>,
+): boolean {
+  if (def.when !== undefined && !matches(def.when, context)) return false
+  return !(def.unless !== undefined && matches(def.unless, context))
+}
+
 /** A new character with the sheet's defaults (a value without one starts at 0), then `init`. */
 export function createCharacter(
   sheet: Sheet,
@@ -1104,17 +1180,50 @@ export function createCharacter(
    * choice not here gives its `default`.
    */
   chosen?: Record<string, string[]>,
+  /** Rolls the sheet's `tables` (absent: none is rolled). */
+  roll?: RollStartTable,
 ): CharacterState {
+  return makeCharacter(sheet, sheetId, init, { items, chosen, roll }).character
+}
+
+/** How a character is made step by step (`makeCharacter`). */
+export interface MakeOptions {
+  /** The system's catalogues: a new character without items gets the sheet's `items.start`. */
+  items?: ItemLookup
+  /** What was chosen for each of the sheet's `items.choose`; a choice not here gives its `default`. */
+  chosen?: Record<string, string[]>
+  /** Rolls the sheet's `tables` (absent: none is rolled). */
+  roll?: RollStartTable
+  /**
+   * What its starting rolls are rolled with (as `rollAgain` rolls them); absent, the sheet's
+   * and the character's ids: the same for the same character.
+   */
+  seed?: string
+}
+
+/**
+ * A new character made step by step (`creationSteps`): its values (the build's and the rolls'
+ * given in `init`), what it starts with, then each table and choice in order, each asked only
+ * if its `when` / `unless` holds on the character as the steps before made it (`self.*`) and
+ * what they chose (`chosen.<choice>`); with each step, whether it was asked and what it rolled.
+ */
+export function makeCharacter(
+  sheet: Sheet,
+  sheetId: string,
+  init: Partial<CharacterState> & { id: string },
+  { items, chosen, roll, seed }: MakeOptions = {},
+): { character: CharacterState; steps: MadeStep[] } {
   // In the sheet's order, each default reading the values given and those before it
   // (`default: '{{self.values.toughness}}'`: health starting at a maximum rolled).
   const values: Record<string, number> = { ...init.values }
   const rolled: Record<string, number> = {}
   for (const [id, v] of Object.entries(sheet.values)) {
     // Dice are rolled once for each character, the same for the same one (its id).
-    values[id] = init.values?.[id] ?? startOf(v.default, `${sheetId}|${init.id}|${id}`, values)
+    const key = seed !== undefined ? `${seed}|${id}` : `${sheetId}|${init.id}|${id}`
+    values[id] = init.values?.[id] ?? startOf(v.default, key, values)
     if (init.values?.[id] === undefined && rollsAtStart(v.default)) rolled[id] = values[id]
   }
-  const made: CharacterState = {
+  let made: CharacterState = {
     sheet: sheetId,
     conditions: {},
     tags: [],
@@ -1126,18 +1235,56 @@ export function createCharacter(
   // What it starts with: the sheet's, from the catalogues (one nobody has is left out), in
   // the room its values give it (made of others, worked out first).
   settle(sheet, made, [], {})
-  if (init.items === undefined && items)
+  const fresh = init.items === undefined
+  if (fresh && items)
     for (const [id, count] of Object.entries(sheet.items?.start ?? {}))
       itemEffect(sheet.items, made, id, count, items, [])
-  if (init.items === undefined && items)
-    for (const [id, choice] of Object.entries(sheet.items?.choose ?? {}))
-      for (const entry of chosen?.[id] ?? choiceDefault(choice))
-        itemEffect(sheet.items, made, entry, 1, items, [])
+  const steps: MadeStep[] = []
+  const so: Record<string, string[]> = {}
+  for (const step of creationSteps(sheet)) {
+    if (step.kind !== 'choose' && step.kind !== 'table') {
+      steps.push({ step, open: true })
+      continue
+    }
+    settle(sheet, made, [], {})
+    const context = { self: characterFacts(made, sheet), chosen: { ...so } }
+    if (step.kind === 'choose') {
+      const choice = sheet.items?.choose?.[step.id]
+      const open = !!choice && stepOpen(choice, context)
+      steps.push({ step, open })
+      if (!open || !choice) continue
+      const entries = chosen?.[step.id] ?? choiceDefault(choice)
+      so[step.id] = entries
+      if (fresh && items)
+        for (const entry of entries) itemEffect(sheet.items, made, entry, 1, items, [])
+      continue
+    }
+    const table = sheet.tables?.[step.id]
+    const open = !!table && stepOpen(table, context)
+    if (!open || !table || !roll) {
+      steps.push({ step, open })
+      continue
+    }
+    const out = roll(step.id, table, context)
+    steps.push({ step, open, ...(out && { rolled: out }) })
+    const effects = Object.fromEntries(
+      Object.entries(out?.effects ?? {}).flatMap(([path, change]) =>
+        path.startsWith('self.') ? [[path.slice('self.'.length), change]] : [],
+      ),
+    )
+    if (Object.keys(effects).length)
+      made = applyCharacter(
+        sheet,
+        made,
+        { type: 'change', effects },
+        { roller: momentRoller(`${sheetId}|${init.id}|tables.${step.id}`), items },
+      ).state
+  }
   settle(sheet, made, [], {})
   // What it rolled, as it reads once settled (within its bounds).
   if (made.rolled)
     made.rolled = Object.fromEntries(Object.keys(made.rolled).map((id) => [id, made.values[id]!]))
-  return made
+  return { character: made, steps }
 }
 
 /** One value a character rolled as it was made: its dice as the sheet writes them, and what came up. */

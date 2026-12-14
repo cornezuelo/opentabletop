@@ -644,6 +644,21 @@ function systemsOf(registry: Registry): { systems: TravelSystem[]; problems: Dia
         ...parsed.errors.map((e) => problem(owner, parts.sheet!.file, 'sheet', e, parts.sheet!.id)),
       )
       if (parsed.sheet) sheet = { id: `${owner}/${parts.sheet.id ?? 'default'}`, def: parsed.sheet }
+      // The tables it rolls as a character is made: ones that can be rolled.
+      for (const [id, t] of Object.entries(parsed.sheet?.tables ?? {})) {
+        if (isDynamicRef(t.table)) continue
+        const rolls = refScope(registry, owner)
+        if (!findRef(rolls, t.table))
+          problems.push(
+            problem(
+              owner,
+              parts.sheet.file,
+              'sheet',
+              `tables.${id}.table: ${refProblem(rolls, t.table, 'table', ROLLABLE_KINDS)}`,
+              parts.sheet.id,
+            ),
+          )
+      }
     }
     let partySheet: TravelSystem['partySheet']
     if (parts.partySheet) {
@@ -1312,6 +1327,8 @@ function undeclaredEffects(
       // brackets inside brackets (`items[acting.places.belt.slots[1]]`) from the innermost out.
       let path = written
       while (/\[[^[\]]*\]/.test(path)) path = path.replace(/\[[^[\]]*\]/g, '.named')
+      // The character being made (a sheet's `tables`, `self.values.might`): the members' sheet's.
+      if (path.startsWith('self.')) path = `acting.${path.slice('self.'.length)}`
       const statId = /^party\.stats\.(.+)$/.exec(path)?.[1]
       // A member's value or condition: its sheet's.
       const [, who, part, partId] = MEMBER_PATH.exec(path) ?? []

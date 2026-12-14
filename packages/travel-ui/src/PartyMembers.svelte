@@ -29,6 +29,7 @@
   } from '@open-tabletop/character-ui'
   import { confirmAction, InfoTip, tooltip } from '@open-tabletop/ui-kit'
   import type { Snippet } from 'svelte'
+  import type { OracleEngine } from '@open-tabletop/oracle-engine'
   import Section from './Section.svelte'
   import { translator } from './i18n'
   import { freshMember, memberId, memberLabel } from './members'
@@ -43,6 +44,7 @@
     system,
     session,
     locale,
+    oracle,
     names = (id) => id,
     targets = [],
     place,
@@ -57,6 +59,8 @@
     system: TravelSystem & { sheet: NonNullable<TravelSystem['sheet']> }
     session: SessionState
     locale: string
+    /** The Oracle the trip plays with: a new character's sheet rolls its tables on it. */
+    oracle?: OracleEngine
     /** What a condition blocks, in words (an action, travel, a way of travelling). */
     names?: (id: string) => string
     /** Places relations may point at, from the host (the map's places, regions…). */
@@ -176,6 +180,7 @@
       { ...init, ...(made.values && { values: made.values }) },
       made.chosen,
       made.seed,
+      oracle && { oracle, ...(made.seeds && { seeds: made.seeds }) },
     )
     edit((s) => (s.members = [...(s.members ?? []), member]))
   }
@@ -227,6 +232,7 @@
     title={t('members.add')}
     create={t('members.create')}
     {locale}
+    {oracle}
     oncancel={() => (making = false)}
     oncreate={add}
   />

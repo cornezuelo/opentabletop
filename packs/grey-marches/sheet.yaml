@@ -49,7 +49,10 @@ description: |-
   character; two things of their kit chosen
   as they're made among the catalogue's (`choose: { kit: { from: items.gear, where: { item.id:
   [rope, torch, backpack] }, count: 2, default: [rope, torch] } }`), a rope and a torch for
-  one made with Create now.
+  one made with Create now; where they came from, rolled as they're made (`tables: { before:
+  { table: table.before-the-company } }`: gear, a skill raised, dread), and a knack asked only
+  of one whose skills and past made their Survival 2 or more (`knack: { from: items.knacks,
+  when: { self.values.survival: { gte: 2 } } }`).
 # A new companion arranges 1, 1, 0, 0 among their skills (the two they were trained in),
 # then spreads two points among them as they're made (Characters' New character asks for
 # them): none above 2, none below the number it was given (`lower: 0`).
@@ -441,6 +444,22 @@ items:
       where: { item.id: [rope, torch, backpack, hunting-bow] }
       count: 2
       default: [rope, torch]
+    # Asked only of one who knows the wild: a Survival of 2 or more, from the skills they
+    # spread or from where they came from (`tables.before`, rolled before it).
+    knack:
+      name: A knack from the wild
+      description: One at home in the wild (Survival 2 or more) sets out Woodwise.
+      from: items.knacks
+      where: { item.id: woodwise }
+      default: woodwise
+      when: { self.values.survival: { gte: 2 } }
+# Where a new companion comes from (oracles.yaml's _Before the Company_), rolled as they're
+# made, after their skills: gear, a skill raised or dread, written on them.
+tables:
+  before:
+    name: Before the Company
+    description: Where a companion comes from, and what they bring from it.
+    table: table.before-the-company
 relations:
   bond:
     name: Bond

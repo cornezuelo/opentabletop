@@ -14,12 +14,13 @@ import {
 /**
  * One step of making a character, in the order it's made (docs/BACKLOG.md, _A character made
  * step by step_): its name, its sheet's `build` (the array arranged, the points spread), the
- * values it rolls as it starts, and each of its sheet's `items.choose`.
+ * values it rolls as it starts, each of its sheet's `tables` and each of its `items.choose`.
  */
 export type CreationStep =
   | { kind: 'name' }
   | { kind: 'build' }
   | { kind: 'rolls'; values: string[] }
+  | { kind: 'table'; id: string }
   | { kind: 'choose'; id: string }
 
 /** The values of a sheet whose start is dice, in the sheet's order. */
@@ -29,8 +30,9 @@ export function rolledAtStart(sheet: Sheet): string[] {
 
 /**
  * The steps of making a character of a sheet, from what the sheet asks: a name, its build,
- * its rolls, then each choice among the catalogues, in the sheet's order. A sheet that asks
- * nothing but a name has that step alone.
+ * its rolls, each table it rolls, then each choice among the catalogues, in the sheet's order
+ * (a table or a choice may be asked only after what the steps before decided: its `when`).
+ * A sheet that asks nothing but a name has that step alone.
  */
 export function creationSteps(sheet: Sheet): CreationStep[] {
   const rolls = rolledAtStart(sheet)
@@ -38,6 +40,7 @@ export function creationSteps(sheet: Sheet): CreationStep[] {
     { kind: 'name' },
     ...(sheet.build ? [{ kind: 'build' as const }] : []),
     ...(rolls.length ? [{ kind: 'rolls' as const, values: rolls }] : []),
+    ...Object.keys(sheet.tables ?? {}).map((id) => ({ kind: 'table' as const, id })),
     ...Object.keys(sheet.items?.choose ?? {}).map((id) => ({ kind: 'choose' as const, id })),
   ]
 }

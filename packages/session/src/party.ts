@@ -18,6 +18,10 @@ import {
   type ItemLookup,
   type LapseUnit,
   type Sheet,
+  type RollStartTable,
+  makeCharacter,
+  type MakeOptions,
+  type MadeStep,
 } from '@open-tabletop/character-engine'
 import {
   placeIdOf,
@@ -280,9 +284,24 @@ export function newMember(
   rules: PartyRules,
   init: Partial<CharacterState> & { id: string },
   chosen?: Record<string, string[]>,
+  /** Rolls the sheet's `tables` as it's made (`startTableRoller`; absent: none is rolled). */
+  roll?: RollStartTable,
 ): CharacterState {
   if (!rules.sheet) throw new Error('This system has no sheet for its members')
-  return createCharacter(rules.sheet.def, rules.sheet.id, init, rules.items, chosen)
+  return createCharacter(rules.sheet.def, rules.sheet.id, init, rules.items, chosen, roll)
+}
+
+/**
+ * A new member made step by step (character-engine's `makeCharacter`, with the system's
+ * catalogues): the character, and each step with whether it was asked and what it rolled.
+ */
+export function makeMemberSteps(
+  rules: PartyRules,
+  init: Partial<CharacterState> & { id: string },
+  options: Omit<MakeOptions, 'items'> = {},
+): { character: CharacterState; steps: MadeStep[] } {
+  if (!rules.sheet) throw new Error('This system has no sheet for its members')
+  return makeCharacter(rules.sheet.def, rules.sheet.id, init, { ...options, items: rules.items })
 }
 
 /**

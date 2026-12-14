@@ -286,6 +286,7 @@
         <!-- A march told a place at a time is shown as it's told. -->
         <TripPanel
           {system}
+          oracle={trip.oracle}
           session={pacing.view(session)}
           startDay={trip.saved.startDay}
           {locale}

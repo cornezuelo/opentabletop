@@ -27,6 +27,7 @@
     activeSystem,
     getSystem,
     mapSystemId,
+    oracle,
     playSystems,
     systemUsesOf,
   } from '../lib/play/systems'
@@ -246,6 +247,7 @@
 {#if play?.mode === 'rules' && session && play.rules && travels(system)}
   <TripPanel
     {system}
+    oracle={oracle()}
     {session}
     startDay={play.rules.startDay}
     locale={getLocale()}

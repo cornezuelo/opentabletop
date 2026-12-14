@@ -119,6 +119,7 @@
   {#if playing && scenes.saved.session}
     <TripPanel
       {system}
+      oracle={scenes.oracle}
       session={scenes.saved.session}
       startDay={scenes.saved.startDay}
       {locale}

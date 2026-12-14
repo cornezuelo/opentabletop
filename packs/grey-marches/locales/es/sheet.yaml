@@ -45,7 +45,11 @@ sheet/companion:
     pathfinding, stealth], max: 2 }`: los números colocados, uno a cada habilidad, y los
     puntos encima), que pide Nuevo personaje en Personajes; dos cosas de su equipo que elige al crearlo entre las del catálogo
     (`choose: { kit: { from: items.gear, where: { item.id: [rope, torch, backpack] }, count: 2,
-    default: [rope, torch] } }`), una cuerda y una antorcha si se crea con Crear ya.
+    default: [rope, torch] } }`), una cuerda y una antorcha si se crea con Crear ya; de dónde
+    viene, tirado al crearlo (`tables: { before: { table: table.before-the-company } }`: equipo,
+    una habilidad subida, pavor), y una maña que solo se pregunta a quien su habilidad y su
+    pasado dejaron con Supervivencia 2 o más (`knack: { from: items.knacks, when: {
+    self.values.survival: { gte: 2 } } }`).
   build:
     description: Lo que un compañero aprendió antes de unirse a la Compañía.
   values:
@@ -202,6 +206,9 @@ sheet/companion:
       kit:
         name: Equipo
         description: Dos cosas con las que sale un compañero, además de sus raciones.
+      knack:
+        name: Una maña de lo salvaje
+        description: Quien está en su casa en lo salvaje (Supervivencia 2 o más) sale como Conocedor del bosque.
     places:
       hands: Manos
       body: { name: Cuerpo, description: Lo que se lleva puesto. }
@@ -210,6 +217,10 @@ sheet/companion:
       knacks:
         name: Mañas
         description: Lo que un compañero ha aprendido en el camino, cada una una carta.
+  tables:
+    before:
+      name: Antes de la Compañía
+      description: De dónde viene un compañero, y lo que trae de allí.
   relations:
     bond:
       name: Vínculo

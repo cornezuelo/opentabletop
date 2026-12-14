@@ -82,7 +82,7 @@ Qué tienen los objetos en este sistema y dónde van, todo opcional (una hoja si
 - **Si no cabe**: qué pasa con lo que da un efecto sin sitio libre, cuando ya entró todo lo que cabía. **leave** (por defecto): se queda atrás, y el diario dice _no queda sitio para 2, se queda atrás_. **ask**: espera en la tarjeta del personaje, marcado, en ningún lugar, y el viaje espera hasta que el jugador suelte algo o lo mueva a un lugar. A mano, la tarjeta no añade nada que no tenga sitio.
 - **Reparto**: cómo se reparte entre los personajes de esta hoja lo que el grupo gasta o gana de un objeto: **even** (por defecto: se quita a quien más lleva y se da a quien menos, de uno en uno) u **order** (el primer personaje da, o recibe, todo lo que pueda, luego el siguiente). En un viaje, **Preguntar quién da** deja que el jugador lo cambie cada vez ([Jugar](../travel/02-playing.md)).
 - **Empieza con**: lo que lleva un personaje nuevo de esta hoja, de los catálogos del sistema (`ration` · `2`): un compañero que sale con dos raciones. En la hoja del propio grupo, con lo que empieza cada viaje nuevo (las reservas de un grupo sin personajes).
-- **Elegido al crearlo**: lo que un personaje nuevo elige entre las entradas de un catálogo, cada elección una fila: su **Nombre**, **De** (el catálogo), **Cuáles** (una condición sobre cada entrada, leída como `item.*`: `item.tags: weapon` para sus armas, `item.id: [rope, torch]` para esas dos), **Cuántas** (entradas distintas, 1 si está vacío) y **Por defecto** (lo que da **Crear ya** a un personaje hecho paso a paso, o a uno creado donde nadie elige, y lo elegido de entrada). **Nuevo personaje** en Personajes pide cada elección en un paso propio, con el nombre de la elección, que lista las entradas; **Tirar este paso** elige al azar, y **Crear ya** toma lo de por defecto ([Un personaje nuevo](../characters/01-getting-started.md#un-personaje-nuevo)); lo elegido va donde quepa, como **Empieza con**. Un héroe que elige un arma: **De** `items.gear`, **Cuáles** `item.tags: weapon`, **Por defecto** `sword`.
+- **Elegido al crearlo**: lo que un personaje nuevo elige entre las entradas de un catálogo, cada elección una fila: su **Nombre**, **De** (el catálogo), **Cuáles** (una condición sobre cada entrada, leída como `item.*`: `item.tags: weapon` para sus armas, `item.id: [rope, torch]` para esas dos), **Cuántas** (entradas distintas, 1 si está vacío) y **Por defecto** (lo que da **Crear ya** a un personaje hecho paso a paso, o a uno creado donde nadie elige, y lo elegido de entrada). **Nuevo personaje** en Personajes pide cada elección en un paso propio, con el nombre de la elección, que lista las entradas; **Tirar este paso** elige al azar, y **Crear ya** toma lo de por defecto ([Un personaje nuevo](../characters/01-getting-started.md#un-personaje-nuevo)); lo elegido va donde quepa, como **Empieza con**. Un héroe que elige un arma: **De** `items.gear`, **Cuáles** `item.tags: weapon`, **Por defecto** `sword`. **Se pregunta si** y **No se pregunta si** la preguntan solo a algunos personajes, según lo que decidieron los pasos anteriores ([abajo](#tablas-que-se-tiran-al-crearlo-y-pasos-que-dependen-de-otros)).
 - **Valores que salen de los objetos**: el **Sale de** de un valor admite un mapa en vez de una fórmula: `{ sum: items.slots }` (la carga), `{ max: items.armour, where: { place.tags: worn } }` (la mejor armadura puesta), `{ count: items, where: { item.tags: light } }` (cuántas luces). `where` es una condición sobre cada objeto (`item.tags`, `item.place`, `item.inside`, sus campos) y el lugar donde está (`place.tags`).
 - **Valores a los que suman los objetos**: un valor que se guarda como cualquier otro (los efectos lo cambian, un nivel lo sube) también puede llevar lo que le suman los objetos mientras cuentan, su **Suman los objetos**, escrito igual: `{ sum: items.stealth, where: { place.tags: worn } }` hace que un Sigilo de 2 se lea 3 mientras se lleva puesta una capa con `stealth: 1`, y 2 otra vez en cuanto va a la mochila. Las tablas, las condiciones y la tarjeta leen las dos cosas; el valor de la tarjeta guarda lo que guarda, con lo que se lee ahora al lado, y un clic dice por qué (_Base 2, Una capa de caminante del pantano +1, Ahora 3_). Dentro del mín. y el máx. del propio valor. La capa de caminante del pantano de las Marcas Grises, el escudo de Core y su guardia.
 
@@ -202,6 +202,34 @@ build:
 ```
 
 Los compañeros de las Marcas Grises colocan 1, 1, 0, 0 entre sus habilidades (las dos en que se entrenaron) y luego reparten 2 puntos, ninguna por encima de 2 ni por debajo del número que se le dio.
+
+## Tablas que se tiran al crearlo, y pasos que dependen de otros
+
+**Tablas que se tiran al crearlo** son tablas que un personaje nuevo tira como un paso propio (tras sus valores y tiradas, antes de sus elecciones), cada una una fila: **Nombre**, **Tabla** (una del pack, o de un pack del que depende) y sus propios **Se pregunta si** / **No se pregunta si**. Lo que sale se escribe en el personaje con los efectos del resultado sobre `self.*`: `self.items.shield: 1` (se da donde quepa), `self.values.might: 1` (o dados, `'{{1d3}}'`, tirados al crearlo), `self.conditions.scarred: true`. **Nuevo personaje** en Personajes muestra lo que salió, **Tirar este paso** la vuelve a tirar, y los pasos siguientes leen lo que dio.
+
+**Se pregunta si** y **No se pregunta si**, en una tabla o una elección, la preguntan solo a algunos personajes: una [condición](../technical/08-conditions.md) leída en el personaje tal como lo dejaron los pasos anteriores (`self.values.survival: { gte: 2 }`, `self.items.shield.count: { gte: 1 }`) y lo que eligieron (`chosen.calling: mystic`). Un paso que no se pregunta muestra **No se pregunta** en Nuevo personaje, y no da nada, ni lo de por defecto; se vuelve a preguntar en cuanto se cumple. Las tablas van antes que las elecciones, cada una en el orden de la hoja, así que una elección puede leer una tabla, y una elección posterior una anterior.
+
+```yaml
+kind: sheet
+id: wanderer
+values:
+  survival: { name: Supervivencia, default: 1, max: 5 }
+tables:
+  past: { name: Pasado, table: table.past } # sus filas: efectos sobre self.*
+items:
+  choose:
+    kit:
+      name: Equipo
+      from: items.gear
+      where: { item.tags: [climbing, light] }
+      unless: { self.items.shield.count: { gte: 1 } } # no a quien su pasado dio un escudo
+    knack:
+      name: Una maña
+      from: items.knacks
+      when: { self.values.survival: { gte: 2 } } # solo a quien está en su casa en lo salvaje
+```
+
+Los personajes de Core tiran su **Pasado** (un soldado conserva un escudo, y no elige equipo); los compañeros de las Grey Marches tiran **Antes de la Compañía** tras sus habilidades, y se les pregunta _Una maña de lo salvaje_ solo cuando su Supervivencia llega a 2.
 
 ## Errores habituales
 

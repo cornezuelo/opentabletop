@@ -22,7 +22,7 @@
   import { campaigns, newCampaign } from '../lib/campaign.svelte'
   import { getLocale, t } from '../lib/i18n'
   import { go } from '../lib/nav.svelte'
-  import { systems } from '../lib/packs.svelte'
+  import { library, systems } from '../lib/packs.svelte'
   import { bringPlayers, freeCharacters, playUrl, type Player, type Where } from '../lib/start'
 
   /**
@@ -125,6 +125,7 @@
     title={t('start.makeStepByStep')}
     create={t('start.madeCreate')}
     locale={getLocale()}
+    oracle={library.engine}
     initial={{
       name: p.name,
       ...(p.made && {
@@ -132,6 +133,7 @@
         arranged: p.made.arranged ?? {},
         chosen: p.made.chosen,
         seed: p.made.seed,
+        ...(p.made.seeds && { seeds: p.made.seeds }),
       }),
     }}
     oncancel={() => (making = undefined)}

@@ -157,3 +157,42 @@ entries:
     when: { dice.doubles: true }
     result: '{{roll}} against {{chance}}: it fails, and it gets worse'
   - { id: no, result: "{{roll}} against {{chance}}: it doesn't happen" }
+---
+# Rolled as a character of the Generic rules is made (sheet.yaml: `tables: { past: … }`): what
+# they did before gives them something, written on them (`self.*`).
+kind: table
+id: past
+tags: [characters]
+name: Past
+description: |-
+  What a new character did before the adventure, and what it left them.
+
+  **Shows:** a table rolled as a character is made (a sheet's `tables`), its results'
+  effects written on the character being made (`self.items.shield: 1`, `self.values.xp: 1`);
+  the _Soldier_ comes with a shield, so the sheet's _Kit_ isn't asked of them.
+roll: 1d6
+entries:
+  - {
+      id: soldier,
+      range: 1-2,
+      result: 'A soldier: they kept their shield',
+      effects: { self.items.shield: 1 },
+    }
+  - {
+      id: wanderer,
+      range: 3-4,
+      result: 'A wanderer: five rations in the pack',
+      effects: { self.items.ration: 5 },
+    }
+  - {
+      id: survivor,
+      range: 5,
+      result: 'A survivor: tough as old boots',
+      effects: { self.items.tough: 1 },
+    }
+  - {
+      id: scholar,
+      range: 6,
+      result: 'A scholar: they start with 1 experience',
+      effects: { self.values.xp: 1 },
+    }

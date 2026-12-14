@@ -82,7 +82,7 @@ What items have in this system and where they go, all optional (a sheet without 
 - **When it doesn't fit**: what becomes of what an effect gives with no room left for it, once as many as fit went in. **leave** (the default): left behind, and the journal says _no room left for 2, left behind_. **ask**: it waits on the character's card, marked, in no place, and a trip waits until the player drops something or moves it to a place. By hand, the card adds nothing that has no room.
 - **Shared out**: how what the party spends or gains of an item is shared out among the characters of this sheet: **even** (the default: taken from whoever carries most, given to whoever carries least, one at a time) or **order** (the first character gives, or takes, all it can, then the next). On a trip, **Ask who gives** lets the player change it each time ([Playing](../travel/02-playing.md)).
 - **Starts with**: what a new character of this sheet carries, from the system's catalogues (`ration` · `2`): a companion setting out with two rations. On the party's own sheet, what every new trip starts with (the stores of a party without characters).
-- **Chosen as it's made**: what a new character chooses among a catalogue's entries, each choice a row: its **Name**, **From** (the catalogue), **Which** (a condition on each entry, read as `item.*`: `item.tags: weapon` for its weapons, `item.id: [rope, torch]` for those two), **How many** (different entries, 1 if empty) and **By default** (given by **Create now** to a character made step by step, or to one made where nobody chooses, and chosen to begin with). Characters' **New character** asks each choice in a step of its own, named as the choice, listing the entries; **Roll this step** chooses at random, and **Create now** takes the default ([A new character](../characters/01-getting-started.md#a-new-character)); what's chosen goes where it fits, as **Starts with**. A hero choosing a weapon: **From** `items.gear`, **Which** `item.tags: weapon`, **By default** `sword`.
+- **Chosen as it's made**: what a new character chooses among a catalogue's entries, each choice a row: its **Name**, **From** (the catalogue), **Which** (a condition on each entry, read as `item.*`: `item.tags: weapon` for its weapons, `item.id: [rope, torch]` for those two), **How many** (different entries, 1 if empty) and **By default** (given by **Create now** to a character made step by step, or to one made where nobody chooses, and chosen to begin with). Characters' **New character** asks each choice in a step of its own, named as the choice, listing the entries; **Roll this step** chooses at random, and **Create now** takes the default ([A new character](../characters/01-getting-started.md#a-new-character)); what's chosen goes where it fits, as **Starts with**. A hero choosing a weapon: **From** `items.gear`, **Which** `item.tags: weapon`, **By default** `sword`. **Asked when** and **Not asked when** ask it only of some characters, by what the steps before decided ([below](#tables-rolled-as-a-character-is-made-and-steps-that-depend-on-others)).
 - **Values made of the items**: a value's **Made of** takes a map instead of a formula: `{ sum: items.slots }` (the load), `{ max: items.armour, where: { place.tags: worn } }` (the best armour worn), `{ count: items, where: { item.tags: light } }` (how many lights). `where` is a condition on each item (`item.tags`, `item.place`, `item.inside`, its fields) and the place it's in (`place.tags`).
 - **Values the items add to**: a value kept like any other (effects change it, a level raises it) may also take what the items add while they count, its **Items add**, written the same way: `{ sum: items.stealth, where: { place.tags: worn } }` makes a Stealth of 2 read 3 while a cloak with `stealth: 1` is worn, and 2 again once it's in the bags. Tables, conditions and the card read both; the card's value keeps what it keeps, with what it reads now beside it, and a click says why (_Base 2, A fen-walker's cloak +1, Now 3_). Within the value's own min and max. The Grey Marches' fen-walker's cloak, Core's shield and its guard.
 
@@ -209,6 +209,34 @@ build:
 ```
 
 The Grey Marches' companions arrange 1, 1, 0, 0 among their skills (the two they were trained in), then spread 2 points, none above 2 nor below the number they were given.
+
+## Tables rolled as a character is made, and steps that depend on others
+
+**Tables rolled as it's made** are tables a new character rolls as a step of its own (after its values and rolls, before its choices), each a row: **Name**, **Table** (one of the pack's, or of a pack it depends on) and its own **Asked when** / **Not asked when**. What comes up is written on the character by the result's effects on `self.*`: `self.items.shield: 1` (given where it fits), `self.values.might: 1` (or dice, `'{{1d3}}'`, rolled as it's made), `self.conditions.scarred: true`. Characters' **New character** shows what came up, **Roll this step** rolls it again, and the steps after it read what it gave.
+
+**Asked when** and **Not asked when**, on a table or a choice, ask it only of some characters: a [condition](../technical/08-conditions.md) read on the character as the steps before made it (`self.values.survival: { gte: 2 }`, `self.items.shield.count: { gte: 1 }`) and what they chose (`chosen.calling: mystic`). A step not asked shows **Not asked** in New character, and gives nothing, not even its default; it's asked again as soon as it holds. Tables come before choices, each in the sheet's order, so a choice may read a table, and a later choice an earlier one.
+
+```yaml
+kind: sheet
+id: wanderer
+values:
+  survival: { name: Survival, default: 1, max: 5 }
+tables:
+  past: { name: Past, table: table.past } # its rows: effects on self.*
+items:
+  choose:
+    kit:
+      name: Kit
+      from: items.gear
+      where: { item.tags: [climbing, light] }
+      unless: { self.items.shield.count: { gte: 1 } } # not of one whose past gave a shield
+    knack:
+      name: A knack
+      from: items.knacks
+      when: { self.values.survival: { gte: 2 } } # only of one at home in the wild
+```
+
+Core's characters roll their **Past** (a soldier keeps a shield, and chooses no kit); the Grey Marches' companions roll **Before the Company** after their skills, and are asked _A knack from the wild_ only once their Survival comes to 2.
 
 ## Common mistakes
 

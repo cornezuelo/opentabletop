@@ -12,6 +12,8 @@ export interface Made {
   arranged?: BuildArranged
   chosen: Record<string, string[]>
   seed: string
+  /** Each table's own seed, once rolled again (absent: `seed`'s). */
+  seeds?: Record<string, string>
 }
 
 /**
@@ -26,4 +28,5 @@ export interface WizardState {
   arranged: BuildArranged
   chosen: Record<string, string[]>
   seed: string
+  seeds?: Record<string, string>
 }

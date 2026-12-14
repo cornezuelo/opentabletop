@@ -14,6 +14,7 @@
     type CharacterState,
     type CreationStep,
     type ItemChoice,
+    type MadeStep,
     type Sheet,
   } from '@open-tabletop/character-engine'
   import { mathRandom } from '@open-tabletop/random'
@@ -70,8 +71,11 @@
     onstate?: (state: WizardState) => void
     /** Offers **Cancel** (a dialog). */
     oncancel?: () => void
-    /** The character as it would be made now, for the sheet beside the steps. */
-    preview: (made: Made) => CharacterState | undefined
+    /**
+     * The character as it would be made now, for the sheet beside the steps, with each step's
+     * making (whether it's asked, what its table rolled).
+     */
+    preview: (made: Made) => { character: CharacterState; steps?: MadeStep[] } | undefined
     oncreate: (made: Made) => void
   } = $props()
 
@@ -87,6 +91,7 @@
   let arranged = $state<BuildArranged>(from.arranged ?? {})
   let chosen = $state<Record<string, string[]>>(from.chosen ?? {})
   let seed = $state(from.seed ?? newSeed())
+  let seeds = $state<Record<string, string>>(from.seeds ?? {})
   /** Steps rolled or looked at, so a step not reached yet isn't marked as wrong. */
   let seen = $state<Set<number>>(new Set(Array.from({ length: (from.at ?? 0) + 1 }, (_, i) => i)))
 
@@ -100,6 +105,7 @@
     values = {}
     arranged = {}
     chosen = {}
+    seeds = {}
     seen = new Set([0])
   })
 
@@ -112,6 +118,7 @@
       arranged: $state.snapshot(arranged) as BuildArranged,
       chosen: $state.snapshot(chosen),
       seed,
+      ...(Object.keys(seeds).length && { seeds: { ...seeds } }),
     }
     onstate?.(state)
   })
@@ -120,8 +127,18 @@
   const choiceOf = (id: string) => choices.find((c) => c.id === id)
   const buildRight = $derived(!!sheet.build && buildProblems(sheet, values, arranged).length === 0)
 
+  /** How a step went as the character is made now (whether it's asked, what it rolled). */
+  const makingOf = (s: CreationStep): MadeStep | undefined =>
+    making?.find(
+      (m) =>
+        m.step.kind === s.kind && ('id' in m.step ? m.step.id : '') === ('id' in s ? s.id : ''),
+    )
+  /** Whether a step is asked: a table's or a choice's `when` on the steps before. */
+  const asked = (s: CreationStep): boolean => makingOf(s)?.open ?? true
+
   /** Whether a step is decided as it must be to make the character. */
   function done(s: CreationStep): boolean {
+    if (!asked(s)) return true
     if (s.kind === 'name') return !!name.trim()
     if (s.kind === 'build') return buildRight
     if (s.kind === 'choose') {
@@ -139,8 +156,11 @@
     ...(buildRight && { values, arranged }),
     chosen,
     seed,
+    ...(Object.keys(seeds).length && { seeds }),
   })
-  const shown = $derived(preview({ ...made, name: made.name || t('wizard.unnamed') }))
+  const previewed = $derived(preview({ ...made, name: made.name || t('wizard.unnamed') }))
+  const shown = $derived(previewed?.character)
+  const making = $derived(previewed?.steps)
   const rolls = $derived(shown ? startRolls(sheet, shown) : [])
   const allDone = $derived(steps.every(done))
 
@@ -156,6 +176,7 @@
       const built = randomBuild(sheet, random)
       if (built) ({ values, arranged } = built)
     } else if (s.kind === 'rolls') seed = newSeed()
+    else if (s.kind === 'table') seeds = { ...seeds, [s.id]: newSeed() }
     else if (s.kind === 'choose') {
       const c = choiceOf(s.id)
       if (c) chosen = { ...chosen, [s.id]: randomChoice(c.choice, c.entries, random) }
@@ -190,12 +211,14 @@
     if (s.kind === 'name') return t('wizard.name')
     if (s.kind === 'build') return t('wizard.build')
     if (s.kind === 'rolls') return t('wizard.rolls')
+    if (s.kind === 'table') return sheetText(sheet.tables?.[s.id]?.name, locale) ?? s.id
     const c = choiceOf(s.id)
     return sheetText(c?.choice.name, locale) ?? s.id
   }
 
   /** What a step decided, said under it in the list. */
   function decided(s: CreationStep): string {
+    if (!asked(s)) return t('wizard.notAsked')
     if (s.kind === 'name') return name.trim()
     if (s.kind === 'build') {
       if (!buildRight) return ''
@@ -207,6 +230,7 @@
       return rolls
         .map((r) => `${sheetText(sheet.values[r.id]?.name, locale) ?? r.id} ${r.value}`)
         .join(', ')
+    if (s.kind === 'table') return makingOf(s)?.rolled?.text ?? ''
     const c = choiceOf(s.id)
     return (chosen[s.id] ?? [])
       .map(
@@ -222,7 +246,9 @@
       ? sheetText(sheet.build?.description, locale)
       : s.kind === 'choose'
         ? sheetText(choiceOf(s.id)?.choice.description, locale)
-        : undefined
+        : s.kind === 'table'
+          ? sheetText(sheet.tables?.[s.id]?.description, locale)
+          : undefined
 
   const last = $derived(at >= steps.length - 1)
 </script>
@@ -241,7 +267,7 @@
     <ol>
       {#each steps as s, i (i)}
         {@const ok = done(s)}
-        <li>
+        <li class:closed={!asked(s)}>
           <button
             type="button"
             class:current={i === at}
@@ -249,7 +275,7 @@
             onclick={() => go(i)}
           >
             <span class="mark" class:ok class:wrong={!ok && seen.has(i) && i !== at}
-              >{ok ? '✓' : i + 1}</span
+              >{!asked(s) ? '–' : ok ? '✓' : i + 1}</span
             >
             <span class="what">
               <span class="label">{label(s)}</span>
@@ -276,7 +302,9 @@
     {#if words(step)}
       <div class="words"><Markdown text={words(step)!} /></div>
     {/if}
-    {#if step.kind === 'name'}
+    {#if !asked(step)}
+      <p class="hint">{t('wizard.notAskedHelp')}</p>
+    {:else if step.kind === 'name'}
       <label class="field">
         <span>{t('name')}</span>
         <!-- svelte-ignore a11y_autofocus -->
@@ -298,6 +326,15 @@
           </li>
         {/each}
       </ul>
+    {:else if step.kind === 'table'}
+      {@const rolled = makingOf(step)?.rolled}
+      {#if rolled?.error}
+        <p class="error">{rolled.error}</p>
+      {:else if rolled}
+        <div class="came"><Markdown text={rolled.text ?? ''} /></div>
+      {:else}
+        <p class="hint">{t('wizard.tableNotRolled')}</p>
+      {/if}
     {:else if step.kind === 'choose' && choiceOf(step.id)}
       <StartChoices choices={[choiceOf(step.id)!]} {catalogues} {locale} bind:chosen />
     {/if}
@@ -305,7 +342,7 @@
       {#if oncancel}
         <button type="button" onclick={oncancel}>{t('wizard.cancel')}</button>
       {/if}
-      {#if step.kind !== 'name'}
+      {#if step.kind !== 'name' && asked(step)}
         <button type="button" onclick={() => roll(step)}>{t('wizard.rollStep')}</button>
       {/if}
       <span class="push"></span>
@@ -444,6 +481,20 @@
     flex-direction: column;
     gap: 4px;
     max-width: 420px;
+  }
+
+  .came {
+    padding: 8px 12px;
+    border-left: 3px solid var(--accent);
+    background: var(--panel);
+  }
+
+  .error {
+    color: var(--danger-text);
+  }
+
+  .closed .label {
+    color: var(--text-muted);
   }
 
   .rolled {

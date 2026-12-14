@@ -6,6 +6,7 @@
   import { CharacterCard } from '@open-tabletop/character-ui'
   import { InfoTip, TagInput } from '@open-tabletop/ui-kit'
   import { PairEditor } from '@open-tabletop/pack-ui'
+  import { writeRef } from '@open-tabletop/oracle-engine'
   import { getLocale, t } from '../../lib/i18n'
   import { library } from '../../lib/packs.svelte'
   import type { PartDoc } from '../../lib/partDoc.svelte'
@@ -99,6 +100,32 @@
       ),
     ],
     ...Object.fromEntries(itemFields.map((f) => [`item.${f}`, []])),
+  })
+  /** What a table rolled as a character is made may be: this pack's and its dependencies' rollables. */
+  const rollable = $derived(
+    [...library.registry.definitions.values()]
+      .filter((d) => d.pack === system.pack || system.packs.includes(d.pack))
+      .filter((d) => d.kind !== 'deck')
+      .map((d) => writeRef(d.kind, d.localId, d.pack === system.pack ? undefined : d.pack)),
+  )
+  /**
+   * What a step of making a character reads of the steps before it (`when` / `unless` of a
+   * table or a choice): the character as made so far (`self.*`) and what was chosen.
+   */
+  const stepHints = $derived({
+    ...Object.fromEntries(
+      Object.keys((data?.values as Record<string, unknown>) ?? {}).map((id) => [
+        `self.values.${id}`,
+        [],
+      ]),
+    ),
+    ...Object.fromEntries(catalogueIds.map((id) => [`self.items.${id}.count`, []])),
+    'self.conditions': Object.keys((data?.conditions as Record<string, unknown>) ?? {}),
+    ...Object.fromEntries(
+      Object.keys(
+        ((data?.items as Record<string, unknown> | undefined)?.choose as object) ?? {},
+      ).map((id) => [`chosen.${id}`, catalogueIds]),
+    ),
   })
   /**
    * How a new character's values are made (`build`): numbers it arranges, points it spreads,
@@ -378,6 +405,46 @@
           doc.edit('', ['build', 'description'], e.currentTarget.value.trim() || undefined)}
       />
     </label>
+  </section>
+
+  <section>
+    <h3>{t('sheet.tables')}<InfoTip markdown={t('sheet.tablesHelp')} /></h3>
+    <RecordRows
+      {doc}
+      at={['tables']}
+      idLabel={t('forms.id')}
+      suggestions={['past', 'origin', 'background', 'omen']}
+      columns={[
+        { field: 'name', label: t('sheet.chooseName'), type: 'text' },
+        {
+          field: 'description',
+          label: t('forms.description'),
+          help: t('forms.descriptionHelp'),
+          type: 'text',
+        },
+        {
+          field: 'table',
+          label: t('sheet.tableRolled'),
+          help: t('sheet.tableRolledHelp'),
+          type: 'select',
+          choices: rollable,
+        },
+        {
+          field: 'when',
+          label: t('sheet.stepWhen'),
+          help: t('sheet.stepWhenHelp'),
+          type: 'condition',
+          hints: stepHints,
+        },
+        {
+          field: 'unless',
+          label: t('sheet.stepUnless'),
+          help: t('sheet.stepUnlessHelp'),
+          type: 'condition',
+          hints: stepHints,
+        },
+      ]}
+    />
   </section>
 
   <section>
@@ -760,6 +827,20 @@
           help: t('sheet.chooseDefaultHelp'),
           type: 'list',
           choices: catalogueIds,
+        },
+        {
+          field: 'when',
+          label: t('sheet.stepWhen'),
+          help: t('sheet.stepWhenHelp'),
+          type: 'condition',
+          hints: stepHints,
+        },
+        {
+          field: 'unless',
+          label: t('sheet.stepUnless'),
+          help: t('sheet.stepUnlessHelp'),
+          type: 'condition',
+          hints: stepHints,
         },
       ]}
     />

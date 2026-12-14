@@ -73,3 +73,16 @@ inn:
     hireling: '{{result}} bebe con vosotros y se une a la compañía'
     feast: 'Un banquete para recordar: todos duermen bien'
     short: No hay bastante en la despensa para un banquete esta noche
+before-the-company:
+  name: Antes de la Compañía
+  description: |-
+    De dónde viene un compañero nuevo, y lo que trae de allí.
+
+    **Enseña:** una tabla que se tira al crear un personaje (las `tables` de la hoja, un paso de Nuevo personaje en Personajes, tras repartir las habilidades), sus resultados escritos en el compañero que se crea (`self.items.fen-cloak: 1`, `self.values.survival: 1`, dados tirados al crearlo: `self.values.dread: '{{1d3}}'`, cada ganancia de pavor subida según diga su temple), y lo que da leído por los pasos siguientes (una Supervivencia de 2 pregunta _Una maña de lo salvaje_; la cota del veterano de Keld ya la lleva puesta).
+  entries:
+    fen-born: 'Nacido en los pantanos: cruza la ciénaga sin ruido, con una capa de caminante del pantano'
+    keld-veteran: 'Veterano de Fort Keld: conservó su cota de malla'
+    hunter: 'Cazador del Greywood: un arco, y lo salvaje en los huesos'
+    pedlar: 'Hijo de buhonero: convencería a un portazguero'
+    hill-guide: 'Guía de las Colinas Huecas: lleva el viejo mapa'
+    haunted: 'Atormentado: vio las luces sobre el Greywood, y no duerme bien desde entonces'

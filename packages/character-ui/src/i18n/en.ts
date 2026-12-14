@@ -202,7 +202,7 @@ export const en = {
     whole: 'All at once',
     rollRest: 'Roll the rest',
     rollRestHelp:
-      'Decides this step and every one after it at random: numbers arranged and points spread as the sheet allows, its rolls rolled again, each choice made among what it offers. The steps before stay as they are; any can be changed afterwards.',
+      'Decides this step and every one after it at random: numbers arranged and points spread as the sheet allows, its rolls and its tables rolled again, each choice made among what it offers. The steps before stay as they are; any can be changed afterwards.',
     createNow: 'Create now',
     createNowHelp:
       'Makes the character with what’s decided so far, and the sheet’s defaults for the rest (its numbers in order, what each choice gives by default). Only the name is needed.',
@@ -211,6 +211,10 @@ export const en = {
     back: '◀ Back',
     next: 'Next ▶',
     sheet: 'The sheet so far',
+    notAsked: 'Not asked',
+    notAskedHelp:
+      'Not asked for this character: the sheet asks it only after some steps before (what was chosen, what a table gave, a value). Change those and it may be asked; what it had decided is left out meanwhile.',
+    tableNotRolled: 'Nothing rolled: the table isn’t loaded.',
     cancel: 'Cancel',
   },
   startRolls: {

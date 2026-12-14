@@ -20,7 +20,7 @@
   import { drafts } from '../lib/drafts.svelte'
   import { getLocale, t } from '../lib/i18n'
   import { go } from '../lib/nav.svelte'
-  import { systems } from '../lib/packs.svelte'
+  import { library, systems } from '../lib/packs.svelte'
 
   /**
    * Makes a character step by step with a system's characters' sheet (the last system
@@ -80,6 +80,7 @@
       asParty ? undefined : made.chosen,
       place,
       made.seed,
+      asParty ? undefined : { oracle: library.engine, ...(made.seeds && { seeds: made.seeds }) },
     )
     if (id) drafts.drop(id)
     go({ name: 'character', id: madeId })
@@ -92,6 +93,7 @@
     party={asParty}
     title={t('new.title')}
     locale={getLocale()}
+    oracle={library.engine}
     create={t('new.create')}
     initial={kept?.state}
     onstate={(s) => (wizard = s)}

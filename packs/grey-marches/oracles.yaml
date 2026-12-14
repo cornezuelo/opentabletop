@@ -175,3 +175,47 @@ variants:
       - id: short
         when: { any: [{ party.stats.silver: { lt: 5 } }, { party: { exists: false } }] }
         result: 'Not enough in the larder for a feast tonight'
+---
+# Rolled as a companion is made (sheet.yaml: `tables: { before: … }`), after the skills they
+# spread: where they come from gives them gear, a skill raised or dread, written on them
+# (`self.*`). A companion's Survival may come to 2 from it, and _A knack from the wild_ asks
+# them then.
+kind: table
+id: before-the-company
+tags: [companions]
+name: Before the Company
+description: |-
+  Where a new companion comes from, and what they bring from it.
+
+  **Shows:** a table rolled as a character is made (the sheet's `tables`, a step of
+  Characters' New character, after the skills are spread), its results written on the
+  companion being made (`self.items.fen-cloak: 1`, `self.values.survival: 1`, dice rolled as
+  it's made: `self.values.dread: '{{1d3}}'`, each gain of dread raised as their nerve says),
+  and what it gives read by the steps after it (a Survival of 2 asks _A knack from the wild_;
+  the Keld veteran's mail is already worn).
+roll: 1d6
+entries:
+  - id: fen-born
+    range: 1
+    result: 'Fen-born: they walk the marsh unheard, in a fen-walker’s cloak'
+    effects: { self.items.fen-cloak: 1, self.values.stealth: 1 }
+  - id: keld-veteran
+    range: 2
+    result: 'A veteran of Fort Keld: they kept their mail'
+    effects: { self.items.mail: 1 }
+  - id: hunter
+    range: 3
+    result: 'A hunter of the Greywood: a bow, and the wild in their bones'
+    effects: { self.items.hunting-bow: 1, self.values.survival: 1 }
+  - id: pedlar
+    range: 4
+    result: 'A pedlar’s child: they could talk a toll-keeper round'
+    effects: { self.values.charisma: 1 }
+  - id: hill-guide
+    range: 5
+    result: 'A guide of the Hollow Hills: they carry the old map'
+    effects: { self.items.hill-map: 1 }
+  - id: haunted
+    range: 6
+    result: 'Haunted: they saw the lights over the Greywood, and haven’t slept well since'
+    effects: { self.values.dread: '{{1d3}}', self.values.survival: 1 }

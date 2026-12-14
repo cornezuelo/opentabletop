@@ -7,7 +7,11 @@ import {
   randomBuild,
   randomChoice,
   rolledAtStart,
+  makeCharacter,
+  type CatalogueItem,
   type ItemChoice,
+  type ItemLookup,
+  type RollStartTable,
 } from './index'
 
 const raw = {
@@ -99,5 +103,107 @@ describe('a character made at random', () => {
     expect(randomChoice({ from: 'items.gear', count: 3 }, ['rope'], seeded('few'))).toEqual([
       'rope',
     ])
+  })
+})
+
+describe('steps that depend on the steps before, and tables rolled as it is made', () => {
+  const gear = {
+    kind: 'items',
+    id: 'gear',
+    items: { rope: { name: 'Rope' }, torch: { name: 'Torch' }, staff: { name: 'Staff' } },
+  }
+  const lookup: ItemLookup = (id) =>
+    id in gear.items
+      ? { catalogue: 'gear', item: (gear.items as unknown as Record<string, CatalogueItem>)[id]! }
+      : undefined
+  const sheet = parseSheet({
+    ...raw,
+    tables: { past: { table: 'table.past', name: 'Past' } },
+    items: {
+      choose: {
+        // Only someone the past made a mystic chooses a staff.
+        staff: {
+          from: 'items.gear',
+          where: { 'item.id': 'staff' },
+          when: { 'self.values.wits': { gte: 2 } },
+        },
+        // Only someone who didn't take the staff chooses a rope or a torch.
+        kit: {
+          from: 'items.gear',
+          where: { 'item.id': ['rope', 'torch'] },
+          unless: { 'chosen.staff': 'staff' },
+          default: 'torch',
+        },
+      },
+    },
+  })
+
+  it('reads its tables and the conditions of its steps', () => {
+    expect(sheet.errors).toEqual([])
+    expect(creationSteps(sheet.sheet!)).toEqual([
+      { kind: 'name' },
+      { kind: 'rolls', values: ['health'] },
+      { kind: 'table', id: 'past' },
+      { kind: 'choose', id: 'staff' },
+      { kind: 'choose', id: 'kit' },
+    ])
+    expect(
+      parseSheet({
+        ...raw,
+        items: { choose: { kit: { from: 'items.gear', when: { x: { nope: 1 } } } } },
+      }).errors.length,
+    ).toBeGreaterThan(0)
+  })
+
+  it('writes a table’s effects on the character, and asks the choices that then hold', () => {
+    const seen: Record<string, unknown>[] = []
+    const roll: RollStartTable = (id, table, context) => {
+      seen.push(context)
+      expect([id, table.table]).toEqual(['past', 'table.past'])
+      return { text: 'A mystic', effects: { 'self.values.wits': 2, 'party.stats.x': 1 } }
+    }
+    const made = makeCharacter(
+      sheet.sheet!,
+      's',
+      { id: 'a' },
+      {
+        items: lookup,
+        chosen: { staff: ['staff'], kit: ['rope'] },
+        roll,
+      },
+    )
+    expect(made.character.values.wits).toBe(2)
+    expect(made.steps.map((s) => s.open)).toEqual([true, true, true, true, false])
+    expect(made.steps[2]!.rolled?.text).toBe('A mystic')
+    // Only the staff: the kit isn't asked once the staff is chosen.
+    expect(made.character.items?.map((i) => i.id)).toEqual(['staff'])
+    expect((seen[0]!.self as { values: Record<string, number> }).values.wits).toBe(0)
+  })
+
+  it('leaves out what the steps before don’t call for, and gives the defaults of the rest', () => {
+    const roll: RollStartTable = () => ({ text: 'A farmer', effects: { 'self.values.might': 1 } })
+    const made = makeCharacter(
+      sheet.sheet!,
+      's',
+      { id: 'a' },
+      {
+        items: lookup,
+        chosen: { staff: ['staff'] },
+        roll,
+      },
+    )
+    expect(made.character.values.might).toBe(1)
+    expect(made.steps.map((s) => s.open)).toEqual([true, true, true, false, true])
+    expect(made.character.items?.map((i) => i.id)).toEqual(['torch'])
+    // Without a roller, no table: nothing it gives.
+    expect(
+      makeCharacter(sheet.sheet!, 's', { id: 'a' }, { items: lookup }).character.values.might,
+    ).toBe(0)
+  })
+
+  it('rolls its starting values with the seed given, as Roll again does', () => {
+    const a = makeCharacter(sheet.sheet!, 's', { id: 'a' }, { seed: 'x' }).character
+    const b = makeCharacter(sheet.sheet!, 's', { id: 'b' }, { seed: 'x' }).character
+    expect(a.values.health).toBe(b.values.health)
   })
 })

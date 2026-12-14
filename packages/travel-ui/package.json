@@ -18,6 +18,7 @@
     "@open-tabletop/character-ui": "*",
     "@open-tabletop/dice": "*",
     "@open-tabletop/map": "*",
+    "@open-tabletop/oracle-engine": "*",
     "@open-tabletop/random": "*",
     "@open-tabletop/session": "*",
     "@open-tabletop/storage": "*",

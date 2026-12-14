@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { makeMember, roster } from '@open-tabletop/character-ui'
+import { makeMember, makeMemberMade, roster } from '@open-tabletop/character-ui'
 import { seeded } from '@open-tabletop/random'
 import { emptyRoster, newMember, partyOf, rosterToOtd, startChoices } from '@open-tabletop/session'
 import { validateBundle } from '@open-tabletop/schema'
@@ -29,7 +29,7 @@ import {
   entryOf,
   importCharacters,
 } from './actions'
-import { systems } from './packs.svelte'
+import { library, systems } from './packs.svelte'
 
 const marches = () => systems.list.find((s) => s.id === 'grey-marches')!
 
@@ -179,10 +179,17 @@ describe('a character made step by step (CharacterWizard)', () => {
   it('takes the steps each bundled sheet asks, and every one at random makes a right character', () => {
     const steps = (id: string) =>
       creationSteps(systems.list.find((s) => s.id === id)!.sheet.def).map((s) =>
-        s.kind === 'choose' ? `choose:${s.id}` : s.kind,
+        s.kind === 'choose' || s.kind === 'table' ? `${s.kind}:${s.id}` : s.kind,
       )
-    expect(steps('core')).toEqual(['name', 'choose:kit'])
-    expect(steps('grey-marches')).toEqual(['name', 'build', 'rolls', 'choose:kit'])
+    expect(steps('core')).toEqual(['name', 'table:past', 'choose:kit'])
+    expect(steps('grey-marches')).toEqual([
+      'name',
+      'build',
+      'rolls',
+      'table:before',
+      'choose:kit',
+      'choose:knack',
+    ])
     expect(steps('ironsworn')).toEqual(['name', 'build', 'choose:bazas'])
     for (const system of systems.list) {
       const sheet = system.sheet.def
@@ -197,14 +204,25 @@ describe('a character made step by step (CharacterWizard)', () => {
         expect(choicesDone(choices, chosen)).toBe(true)
         // As the sheet beside the steps shows it, so it's made.
         const seed = `seed${n}`
+        const start = { oracle: library.engine }
         const shown = makeMember(
           system,
           { id: 'preview', name: 'Kael', ...(built && { values: built.values }) },
           chosen,
           seed,
+          start,
         )
         const made = entryOf(
-          createCharacter(system, `Kael ${n}`, false, built?.values, chosen, undefined, seed),
+          createCharacter(
+            system,
+            `Kael ${n}`,
+            false,
+            built?.values,
+            chosen,
+            undefined,
+            seed,
+            start,
+          ),
         )!.character
         expect(made.values).toEqual(shown.values)
         expect(made.items?.map((i) => i.id).sort()).toEqual(shown.items?.map((i) => i.id).sort())
@@ -221,5 +239,88 @@ describe('a character made step by step (CharacterWizard)', () => {
       Array.from({ length: 12 }, (_, n) => make(`roll${n}`).values[rolledAtStart(sheet)[0]!]),
     )
     expect(seen.size).toBeGreaterThan(1)
+  })
+
+  it('rolls where a companion comes from as they are made, and asks a knack only of one who knows the wild', () => {
+    const start = { oracle: library.engine }
+    const built = { survival: 1, charisma: 1, pathfinding: 0, stealth: 0 }
+    const outcomes = new Map<string, ReturnType<typeof makeMemberMade>>()
+    for (let n = 0; n < 40 && outcomes.size < 6; n++) {
+      const made = makeMemberMade(
+        marches(),
+        { id: 'preview', name: 'Kael', values: built },
+        { kit: ['rope', 'torch'], knack: ['woodwise'] },
+        `before${n}`,
+        start,
+      )
+      const text = made.steps.find((s) => s.step.kind === 'table')?.rolled?.text ?? ''
+      outcomes.set(text.split(':')[0]!, made)
+    }
+    expect([...outcomes.keys()].sort()).toEqual(
+      [
+        'A guide of the Hollow Hills',
+        'A hunter of the Greywood',
+        'A pedlar’s child',
+        'A veteran of Fort Keld',
+        'Fen-born',
+        'Haunted',
+      ].sort(),
+    )
+    const knack = (m: ReturnType<typeof makeMemberMade>) =>
+      m.steps.find((s) => s.step.kind === 'choose' && s.step.id === 'knack')!
+    // The hunter: a bow, Survival 2, so Woodwise is asked and given.
+    const hunter = outcomes.get('A hunter of the Greywood')!
+    expect(hunter.character.values.survival).toBe(2)
+    expect(knack(hunter).open).toBe(true)
+    expect(hunter.character.items?.map((i) => i.id)).toEqual(
+      expect.arrayContaining(['hunting-bow', 'woodwise']),
+    )
+    // The pedlar's child: Charisma raised, Survival 1, no knack.
+    const pedlar = outcomes.get('A pedlar’s child')!
+    expect(pedlar.character.values.charisma).toBe(2)
+    expect(knack(pedlar).open).toBe(false)
+    expect(pedlar.character.items?.map((i) => i.id)).not.toContain('woodwise')
+    // Haunted: dread rolled as they're made (1d3, more with a low nerve).
+    expect(outcomes.get('Haunted')!.character.values.dread).toBeGreaterThan(0)
+    // The same seed, the same past: the sheet beside the steps is the character made.
+    const id = createCharacter(
+      marches(),
+      'Brenna',
+      false,
+      built,
+      undefined,
+      undefined,
+      'before0',
+      start,
+    )
+    expect(entryOf(id)!.character.values).toEqual(
+      makeMember(marches(), { id: 'x', values: built }, undefined, 'before0', start).values,
+    )
+  })
+
+  it('a Core character’s past: a soldier keeps their shield and chooses no kit', () => {
+    const core = systems.list.find((s) => s.id === 'core')!
+    const start = { oracle: library.engine }
+    for (let n = 0; n < 30; n++) {
+      const made = makeMemberMade(
+        core,
+        { id: 'p', name: 'Ash' },
+        { kit: ['rope'] },
+        `past${n}`,
+        start,
+      )
+      const past = made.steps.find((s) => s.step.kind === 'table')!.rolled!.text!
+      const kit = made.steps.find((s) => s.step.kind === 'choose')!
+      const ids = made.character.items?.map((i) => i.id) ?? []
+      if (past.startsWith('A soldier')) {
+        expect(kit.open).toBe(false)
+        expect(ids).toContain('shield')
+        expect(ids).not.toContain('rope')
+        return
+      }
+      expect(kit.open).toBe(true)
+      expect(ids).toContain('rope')
+    }
+    throw new Error('no soldier in 30 rolls')
   })
 })

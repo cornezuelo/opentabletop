@@ -204,7 +204,7 @@ export const es: Messages<typeof en> = {
     whole: 'Todo de una vez',
     rollRest: 'Tirar el resto',
     rollRestHelp:
-      'Decide al azar este paso y todos los siguientes: los números colocados y los puntos repartidos como permita la hoja, sus tiradas tiradas de nuevo, cada elección hecha entre lo que ofrece. Los pasos anteriores se quedan como están; cualquiera se puede cambiar después.',
+      'Decide al azar este paso y todos los siguientes: los números colocados y los puntos repartidos como permita la hoja, sus tiradas y sus tablas tiradas de nuevo, cada elección hecha entre lo que ofrece. Los pasos anteriores se quedan como están; cualquiera se puede cambiar después.',
     createNow: 'Crear ya',
     createNowHelp:
       'Crea el personaje con lo decidido hasta ahora y lo que la hoja da por defecto para el resto (sus números en orden, lo que cada elección da por defecto). Solo hace falta el nombre.',
@@ -213,6 +213,10 @@ export const es: Messages<typeof en> = {
     back: '◀ Atrás',
     next: 'Siguiente ▶',
     sheet: 'La hoja hasta ahora',
+    notAsked: 'No se pregunta',
+    notAskedHelp:
+      'No se pregunta para este personaje: la hoja solo lo pregunta tras ciertos pasos anteriores (lo elegido, lo que dio una tabla, un valor). Cámbialos y puede que se pregunte; lo que había decidido queda fuera mientras tanto.',
+    tableNotRolled: 'No se ha tirado nada: la tabla no está cargada.',
     cancel: 'Cancelar',
   },
   startRolls: {

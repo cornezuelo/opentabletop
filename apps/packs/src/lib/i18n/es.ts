@@ -689,6 +689,18 @@ export const es: Messages<typeof en> = {
     chooseDefault: 'Por defecto',
     chooseDefaultHelp:
       'Entradas que recibe uno creado donde nadie elige (en un viaje, una ficha), y elegidas de entrada al crearlo en Personajes; no más de **Cuántas**. Vacío: nada.',
+    tables: 'Tablas que se tiran al crearlo',
+    tablesHelp:
+      "Tablas que se tiran al crear un personaje, cada una un paso de **Nuevo personaje** en Personajes (tras sus valores y tiradas, antes de sus elecciones): de dónde viene, qué le pasó. Lo que dice el resultado se escribe en el personaje con sus efectos, leídos como `self.*`:\n• `effects: { self.items.shield: 1 }` — un escudo en su equipo\n• `effects: { self.values.might: 1 }` — un punto más de un valor\n• `effects: { self.values.dread: '{{1d3}}' }` — dados, tirados al crearlo\n• `effects: { self.conditions.scarred: true }` — un estado\n**Tirar este paso** la tira de nuevo; los pasos siguientes leen lo que dio.",
+    tableRolled: 'Tabla',
+    tableRolledHelp:
+      'La tabla (o el oráculo, o el generador) que se tira: una de este pack o de un pack del que depende. Los efectos de sus resultados sobre `self.*` se escriben en el personaje que se crea.',
+    stepWhen: 'Se pregunta si',
+    stepWhenHelp:
+      'Solo se pregunta si esto se cumple, leído en el personaje tal como lo dejaron los pasos anteriores (`self.*`) y lo que eligieron (`chosen.<elección>`); si no, el paso se deja fuera, y lo que había decidido con él. Vacío: siempre.\n`self.values.survival: { gte: 2 }` — quien tenga Supervivencia 2 o más\n`self.items.shield.count: { gte: 1 }` — quien ya tenga un escudo\n`chosen.calling: mystic` — quien eligió el místico\nUn paso solo lee los anteriores: las tablas van antes que las elecciones, cada una en el orden de la hoja.',
+    stepUnless: 'No se pregunta si',
+    stepUnlessHelp:
+      'Se deja fuera mientras esto se cumpla, leído como **Se pregunta si**: `self.items.shield.count: { gte: 1 }` — no a quien ya tenga un escudo. Vacío: nunca se deja fuera.',
     relationName: 'Nombre',
     relationMin: 'Número desde',
     relationMax: 'hasta',

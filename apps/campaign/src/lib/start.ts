@@ -78,6 +78,7 @@ export function bringPlayers(
         p.made?.chosen,
         place,
         p.made?.seed,
+        { oracle: library.engine, ...(p.made?.seeds && { seeds: p.made.seeds }) },
       )
 }
 

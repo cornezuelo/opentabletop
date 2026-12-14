@@ -257,7 +257,15 @@ export class TripStore {
   /** The open trip's campaign, kept where campaigns are (none when trips play without). */
   private readonly keeper?: CampaignKeeper
 
+  private readonly oracleOf: TripStoreOptions['oracle']
+
+  /** The Oracle its trips play with (a new character's sheet rolls its tables on it). */
+  get oracle(): ReturnType<TripStoreOptions['oracle']> {
+    return this.oracleOf()
+  }
+
   constructor(private readonly options: TripStoreOptions) {
+    this.oracleOf = options.oracle
     this.stored = readTrips(options.key, options.oldKey)
     if (options.campaignApp) this.keeper = options.keeper ?? new CampaignKeeper()
     this.pullRoster()
