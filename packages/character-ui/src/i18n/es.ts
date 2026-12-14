@@ -187,7 +187,7 @@ export const es: Messages<typeof en> = {
   },
   choose: {
     several: '{name} ({count})',
-    help: 'La hoja hace que un personaje nuevo elija entre estos al crearlo; lo elegido queda entre sus objetos al crearlo. **Crear** espera a que se haga cada elección. Creado en otro sitio (en un viaje, una ficha), recibe lo que la hoja da por defecto.',
+    help: 'La hoja hace que un personaje nuevo elija entre estos al crearlo; lo elegido queda entre sus objetos al crearlo. **Crear** espera a que se haga cada elección. **Crear ya** da lo que la hoja da por defecto a las que aún no se han hecho.',
     left: 'Elige {left}',
     done: 'Elegido',
     none: 'Nada de los catálogos del sistema que elegir aquí.',
@@ -213,6 +213,7 @@ export const es: Messages<typeof en> = {
     back: '◀ Atrás',
     next: 'Siguiente ▶',
     sheet: 'La hoja hasta ahora',
+    cancel: 'Cancelar',
   },
   startRolls: {
     title: 'Tirado al crearlo',

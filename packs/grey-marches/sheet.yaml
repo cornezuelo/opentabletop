@@ -49,7 +49,7 @@ description: |-
   character; two things of their kit chosen
   as they're made among the catalogue's (`choose: { kit: { from: items.gear, where: { item.id:
   [rope, torch, backpack] }, count: 2, default: [rope, torch] } }`), a rope and a torch for
-  one made on a trip.
+  one made with Create now.
 # A new companion arranges 1, 1, 0, 0 among their skills (the two they were trained in),
 # then spreads two points among them as they're made (Characters' New character asks for
 # them): none above 2, none below the number it was given (`lower: 0`).

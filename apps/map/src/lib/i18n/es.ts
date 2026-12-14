@@ -560,9 +560,10 @@ export const es: Messages = {
     openParty: 'Abrir Jugar → Grupo',
     sheet: 'Hoja',
     sheetHelp:
-      'El token como personaje del sistema del mapa: los valores, estados, etiquetas y relaciones de su hoja, como el bloque de estadísticas de un PNJ o una criatura. Las tablas que se tiran con el token seleccionado los leen: `{{token.health}}`, `token.values.might: { gte: 3 }`, `token.conditions: wounded`. Sus campos de abajo siguen como están.',
+      'El token como personaje del sistema del mapa: los valores, estados, etiquetas y relaciones de su hoja, como el bloque de estadísticas de un PNJ o una criatura. Las tablas que se tiran con el token seleccionado los leen: `{{token.health}}`, `token.values.might: { gte: 3 }`, `token.conditions: wounded`. Sus campos de abajo siguen como están.\n**Darle una hoja** la crea paso a paso, como se crea un personaje nuevo (su nombre, los valores que da su hoja, sus tiradas, cada elección; **Crear ya** para el resto por defecto).',
     sheetDefault: 'la del sistema',
     giveSheet: 'Darle una hoja ({sheet})',
+    giveSheetCreate: 'Darle esta hoja',
     fromRoster: vocabulary.es.roster.from,
     fromRosterHelp:
       'Da a este token un personaje del plantel (la aplicación Personajes) hecho con la hoja de los personajes del sistema del mapa o de sus plantillas: un PNJ que vuelve en varios mapas, una criatura hecha del bestiario. El token guarda su copia, enlazada: lo que cambies aquí se vuelca al plantel, y lo que cambie allí llega al mapa. Un personaje está en un sitio a la vez: tomar uno de un viaje o de otro token pregunta antes, y ese sitio conserva su copia, ya sin enlazar.',

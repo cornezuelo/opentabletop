@@ -1,8 +1,10 @@
 <script lang="ts">
   import FieldEditor from '../FieldEditor.svelte'
-  import { createCharacter } from '@open-tabletop/character-engine'
   import {
     CharacterCard,
+    CharacterWizardDialog,
+    makeMember,
+    type Made,
     characterPicture,
     characterUrl,
     roster,
@@ -100,17 +102,26 @@
   const sheetName = $derived(
     (sheet && sheetText(sheet.def.name, getLocale())) || t('tokens.sheetDefault'),
   )
-  function giveSheet() {
+  /** The token's sheet being made step by step (`CharacterWizardDialog`). */
+  let making = $state(false)
+  function giveSheet(made: Made) {
+    making = false
     if (!sheet || !selected) return
-    const made = createCharacter(
-      sheet.def,
-      sheet.id,
-      { id: selected.id },
-      partyOf(activeSystem()).items,
+    const name = made.name || selected.name
+    const built = makeMember(
+      activeSystem(),
+      { id: selected.id, ...(name && { name }), ...(made.values && { values: made.values }) },
+      made.chosen,
+      made.seed,
     )
-    const character: Partial<typeof made> = { ...made }
+    const character: Partial<typeof built> = { ...built }
     delete character.id
-    update((tk) => ({ ...tk, character: character as MapToken['character'] }))
+    delete character.name
+    update((tk) => ({
+      ...tk,
+      ...(name && { name }),
+      character: character as MapToken['character'],
+    }))
   }
 
   /**
@@ -393,7 +404,20 @@
               update((tk) => ({ ...tk, character: undefined }))}>{t('tokens.removeSheet')}</button
           >
         {:else}
-          <button onclick={giveSheet}>{t('tokens.giveSheet', { sheet: sheetName })}</button>
+          <button onclick={() => (making = true)}
+            >{t('tokens.giveSheet', { sheet: sheetName })}</button
+          >
+          {#if making}
+            <CharacterWizardDialog
+              system={activeSystem()}
+              title={t('tokens.giveSheet', { sheet: sheetName })}
+              create={t('tokens.giveSheetCreate')}
+              locale={getLocale()}
+              initial={{ name: selected.name ?? '' }}
+              oncancel={() => (making = false)}
+              oncreate={giveSheet}
+            />
+          {/if}
           {#if available.length}
             <label class="from">
               <span>{t('tokens.fromRoster')}<InfoTip markdown={t('tokens.fromRosterHelp')} /></span>

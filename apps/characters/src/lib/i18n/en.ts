@@ -17,6 +17,10 @@ export const en = {
     characters: 'Characters',
     search: 'Search…',
     newCharacter: 'New character',
+    drafts: 'Drafts',
+    draftsHelp:
+      'Characters half made in **New character**, kept as they go (in this browser and its backups) until they’re made or thrown away. Click one to go on where it was left.',
+    unnamedDraft: 'Unnamed',
     import: 'Import…',
     importTip: 'Adds the characters of an .otd.json file: one exported here, or a map’s party.',
     otherSheets: 'Other sheets',
@@ -71,6 +75,9 @@ export const en = {
     noSheet: 'Its sheet isn’t found, so it can’t be shown.',
   },
   new: {
+    draftKept: 'Kept as a draft as you go: you can leave and come back to it from the list.',
+    throwAway: 'Throw the draft away',
+    throwAwayConfirm: 'Throw this draft away? What was decided is lost.',
     title: 'New character',
     system: 'System',
     campaign: 'Campaign',

@@ -1,6 +1,11 @@
 <script lang="ts">
   import { DateInput } from '@open-tabletop/campaign-ui'
-  import { characterPicture, Face } from '@open-tabletop/character-ui'
+  import {
+    characterPicture,
+    CharacterWizardDialog,
+    Face,
+    type Made,
+  } from '@open-tabletop/character-ui'
   import { calendarOf, systemName } from '@open-tabletop/session'
   import {
     appUrl,
@@ -58,9 +63,13 @@
   function chooseSystem(id: string) {
     system = id
     // Those of the roster are of the other game: the names written stay.
-    players = players.filter((p) => 'name' in p)
+    // Those made step by step were made with the other game's sheet: their names stay.
+    players = players.flatMap((p) => ('name' in p ? [{ name: p.name }] : []))
     if (!players.length) players = [{ name: '' }]
   }
+
+  /** The new player being made step by step (`CharacterWizardDialog`), by its place. */
+  let making = $state<number>()
 
   let where = $state<Where>()
   const whereName = $derived(
@@ -98,7 +107,7 @@
       bringPlayers(
         chosen,
         { id, name: kept },
-        players.map((p, i) => ('id' in p ? p : { name: nameOf(p, i) })),
+        players.map((p, i) => ('id' in p ? p : { ...p, name: nameOf(p, i) })),
       )
       playIn(id)
       if (play && where) location.href = playUrl(id, where)
@@ -108,6 +117,30 @@
     }
   }
 </script>
+
+{#if making !== undefined && players[making] && 'name' in players[making]}
+  {@const p = players[making] as { name: string; made?: Made }}
+  <CharacterWizardDialog
+    system={chosen}
+    title={t('start.makeStepByStep')}
+    create={t('start.madeCreate')}
+    locale={getLocale()}
+    initial={{
+      name: p.name,
+      ...(p.made && {
+        values: p.made.values ?? {},
+        arranged: p.made.arranged ?? {},
+        chosen: p.made.chosen,
+        seed: p.made.seed,
+      }),
+    }}
+    oncancel={() => (making = undefined)}
+    oncreate={(made) => {
+      players[making!] = { name: made.name, made }
+      making = undefined
+    }}
+  />
+{/if}
 
 <form
   onsubmit={(e) => {
@@ -159,7 +192,12 @@
                 aria-label={t('new.name')}
                 placeholder={nameOf({ name: '' }, i)}
                 bind:value={p.name}
-              /><small>{t('start.newPlayer')}</small>
+              /><small
+                >{p.made ? t('start.madeStepByStep') : t('start.newPlayer')}
+                <button type="button" class="link" onclick={() => (making = i)}
+                  >{p.made ? t('start.makeAgain') : t('start.makeStepByStep')}</button
+                ></small
+              >
             {/if}
           </span>
           <button
@@ -362,6 +400,16 @@
 
   .x:hover {
     color: var(--text);
+  }
+
+  .link {
+    padding: 0;
+    margin-left: 6px;
+    border: none;
+    background: none;
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
   }
 
   .row {

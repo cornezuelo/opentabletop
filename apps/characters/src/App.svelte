@@ -34,7 +34,9 @@
       <BestiaryView bestiary={nav.view.bestiary} template={nav.view.template} />
     {/key}
   {:else if nav.view.name === 'new'}
-    <NewCharacter />
+    {#key nav.opened}
+      <NewCharacter draft={nav.view.draft} />
+    {/key}
   {:else}
     <Welcome title={t('welcome.title')} tagline={t('app.tagline')} body={t('welcome.body')} />
   {/if}

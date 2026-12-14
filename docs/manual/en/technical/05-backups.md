@@ -13,7 +13,7 @@ It holds everything the apps keep in this browser:
 - **Images**: the pictures you've added (portraits and the like), each once, whatever uses it, and the pictures you chose for items and templates of packs (kept apart from the packs).
 - **Notes**: every page of the [Notes](../notes/01-getting-started.md) app, by campaign and General.
 - **Your packs**: the packs you made or edited, and edited copies of bundled packs.
-- **The Characters app's roster**: every character and party it keeps, with its notes, where it plays and a party's members.
+- **The Characters app's roster**: every character and party it keeps, with its notes, where it plays and a party's members; and its drafts, the characters half made in **New character**.
 - **The Travel app's trips**, the **Oracle app's** history, decks and seed, and **favorites**.
 - **Preferences**: language, notes app, the packs hidden in the Oracle, the last system chosen, the campaign you're playing, layouts and the like.
 

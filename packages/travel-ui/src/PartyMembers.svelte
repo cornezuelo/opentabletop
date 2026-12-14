@@ -3,7 +3,6 @@
   import { usesHelp } from './uses'
   import {
     localize,
-    newMember,
     partyOf,
     isLinked,
     keepInRoster,
@@ -19,6 +18,9 @@
   import {
     CharacterCard,
     CharacterGlance,
+    CharacterWizardDialog,
+    makeMember,
+    type Made,
     characterPicture,
     characterUrl,
     Face,
@@ -164,8 +166,17 @@
     if (kept.id !== member.id) edit((s) => renameMember(s, member.id, kept.id))
   }
 
-  function add() {
-    const member = newMember(partyOf(system), freshMember(t('members.newName'), members))
+  /** A new character being made step by step (`CharacterWizardDialog`). */
+  let making = $state(false)
+  function add(made: Made) {
+    making = false
+    const init = freshMember(made.name || t('members.newName'), members)
+    const member = makeMember(
+      system,
+      { ...init, ...(made.values && { values: made.values }) },
+      made.chosen,
+      made.seed,
+    )
     edit((s) => (s.members = [...(s.members ?? []), member]))
   }
 
@@ -209,6 +220,17 @@
     })
   }
 </script>
+
+{#if making}
+  <CharacterWizardDialog
+    {system}
+    title={t('members.add')}
+    create={t('members.create')}
+    {locale}
+    oncancel={() => (making = false)}
+    oncreate={add}
+  />
+{/if}
 
 <Section title={t('members.title')} help={t('members.help')}>
   <!-- Who acts and who rolls, first in the section. -->
@@ -337,7 +359,7 @@
     {/each}
   </div>
   <div class="adding">
-    <button class="add add-member" onclick={add}>{t('members.add')}</button>
+    <button class="add add-member" onclick={() => (making = true)}>{t('members.add')}</button>
     {#if available.length}
       <label class="from">
         <span>{t('members.fromRoster')}<InfoTip markdown={t('members.fromRosterHelp')} /></span>

@@ -1,5 +1,5 @@
 import { packFileReader, packMaps, type PackMap } from '@open-tabletop/pack-ui'
-import { createCharacter, roster } from '@open-tabletop/character-ui'
+import { createCharacter, roster, type Made } from '@open-tabletop/character-ui'
 import { defaultBuild } from '@open-tabletop/character-engine'
 import {
   campaignPlace,
@@ -52,8 +52,11 @@ export const playUrl = (campaign: string, where: Where): string =>
       ? inCampaignUrl('travel', campaign)
       : startMapUrl(where.map.pack, where.map.path, campaign, true)
 
-/** One of those who play a new campaign: a character of the roster, or a new one by name. */
-export type Player = { id: string } | { name: string }
+/**
+ * One of those who play a new campaign: a character of the roster, or a new one by name
+ * (`made`: made step by step, else with its sheet's defaults).
+ */
+export type Player = { id: string } | { name: string; made?: Made }
 
 /** Puts a campaign's players in it, waiting for its trip, the new ones made first. */
 export function bringPlayers(
@@ -66,7 +69,16 @@ export function bringPlayers(
   const place = campaignPlace(campaign.id, campaign.name)
   for (const p of players)
     if ('id' in p) roster.set(putInCampaign(roster.roster, p.id, place, new Date().toISOString()))
-    else createCharacter(system, p.name, false, defaultBuild(sheet), undefined, place)
+    else
+      createCharacter(
+        system,
+        p.name,
+        false,
+        p.made?.values ?? defaultBuild(sheet),
+        p.made?.chosen,
+        place,
+        p.made?.seed,
+      )
 }
 
 /** The roster's characters of a system that play nowhere, to bring. */

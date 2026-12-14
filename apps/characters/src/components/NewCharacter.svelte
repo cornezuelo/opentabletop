@@ -1,74 +1,100 @@
 <script lang="ts">
+  import { systemName, type RosterPlace } from '@open-tabletop/session'
   import {
-    newParty,
-    partyOf,
-    startChoices,
-    systemName,
-    type RosterPlace,
-  } from '@open-tabletop/session'
-  import { CharacterWizard, makeMember, sheetText, type Made } from '@open-tabletop/character-ui'
-  import { appUrl, InfoTip, Markdown, readLastSystem, rememberSystem } from '@open-tabletop/ui-kit'
+    NewCharacterWizard,
+    sheetText,
+    type Made,
+    type WizardState,
+  } from '@open-tabletop/character-ui'
+  import {
+    appUrl,
+    confirmAction,
+    InfoTip,
+    Markdown,
+    readLastSystem,
+    rememberSystem,
+  } from '@open-tabletop/ui-kit'
   import CampaignChoice from './CampaignChoice.svelte'
   import { createCharacter } from '../lib/actions'
+  import { draftId, worthKeeping } from '../lib/drafts'
+  import { drafts } from '../lib/drafts.svelte'
   import { getLocale, t } from '../lib/i18n'
   import { go } from '../lib/nav.svelte'
   import { systems } from '../lib/packs.svelte'
 
   /**
    * Makes a character step by step with a system's characters' sheet (the last system
-   * chosen, if it has one), or a party with its party sheet (its name alone).
+   * chosen, if it has one), or a party with its party sheet (its name alone). What's decided
+   * is kept as a draft as it goes (`draft`: one taken up again), until it's made.
    */
+  let { draft: opened }: { draft?: string } = $props()
+  // svelte-ignore state_referenced_locally
+  const kept = opened ? drafts.get(opened) : undefined
+  let id = $state(kept?.id)
+
   const last = readLastSystem()
-  let system = $state(systems.list.find((s) => s.id === last)?.id ?? systems.list[0]?.id ?? '')
+  let system = $state(
+    systems.list.find((s) => s.id === (kept?.system ?? last))?.id ?? systems.list[0]?.id ?? '',
+  )
   /** Its characters' sheet, or its party sheet (a party, its members chosen afterwards). */
-  let party = $state(false)
+  let party = $state(kept?.party ?? false)
   const chosen = $derived(systems.list.find((s) => s.id === system))
   const asParty = $derived(party && !!chosen?.partySheet)
-  const sheet = $derived(asParty ? chosen?.partySheet : chosen?.sheet)
-  const choices = $derived(!asParty && chosen ? startChoices(chosen) : [])
 
   /** The campaign it goes into: the one being played, unless another is chosen. */
   let place = $state<RosterPlace>()
+  let wizard = $state<WizardState>()
 
-  function preview(made: Made) {
-    if (!chosen) return undefined
-    if (asParty) return newParty(partyOf(chosen), { id: 'preview', name: made.name })
-    return makeMember(
-      chosen,
-      { id: 'preview', name: made.name, ...(made.values && { values: made.values }) },
-      made.chosen,
-      made.seed,
-    )
+  // Kept as a draft once something's decided, its address following it.
+  $effect(() => {
+    if (!wizard || !chosen || !worthKeeping(wizard)) return
+    const now = new Date().toISOString()
+    const fresh = !id
+    id ??= draftId()
+    drafts.keep({
+      id,
+      system: chosen.id,
+      ...(asParty && { party: true }),
+      campaign: place?.id ?? '',
+      state: wizard,
+      updated: now,
+    })
+    if (fresh) go({ name: 'new', draft: id }, true)
+  })
+
+  /** Throws the draft away, and starts afresh. */
+  async function throwAway() {
+    if (!id || !(await confirmAction(t('new.throwAwayConfirm')))) return
+    drafts.drop(id)
+    go({ name: 'new' })
   }
 
   function create(made: Made) {
     if (!chosen || !made.name) return
     rememberSystem(chosen.id)
-    go({
-      name: 'character',
-      id: createCharacter(
-        chosen,
-        made.name,
-        asParty,
-        asParty ? undefined : made.values,
-        choices.length ? made.chosen : undefined,
-        place,
-        made.seed,
-      ),
-    })
+    const madeId = createCharacter(
+      chosen,
+      made.name,
+      asParty,
+      asParty ? undefined : made.values,
+      asParty ? undefined : made.chosen,
+      place,
+      made.seed,
+    )
+    if (id) drafts.drop(id)
+    go({ name: 'character', id: madeId })
   }
 </script>
 
-{#if systems.list.length && chosen && sheet}
-  <CharacterWizard
+{#if systems.list.length && chosen}
+  <NewCharacterWizard
+    system={chosen}
+    party={asParty}
     title={t('new.title')}
-    sheet={sheet.def}
-    steps={asParty ? [{ kind: 'name' }] : undefined}
-    {choices}
-    catalogues={chosen.items ?? []}
     locale={getLocale()}
     create={t('new.create')}
-    {preview}
+    initial={kept?.state}
+    onstate={(s) => (wizard = s)}
     oncreate={create}
   >
     {#snippet start()}
@@ -98,9 +124,17 @@
           </select>
         </label>
       {/if}
-      <CampaignChoice bind:place />
+      <CampaignChoice bind:place initial={kept?.campaign} />
     {/snippet}
-  </CharacterWizard>
+    {#snippet more()}
+      {#if id}
+        <p class="hint draft">
+          {t('new.draftKept')}
+          <button type="button" class="link" onclick={throwAway}>{t('new.throwAway')}</button>
+        </p>
+      {/if}
+    {/snippet}
+  </NewCharacterWizard>
 {:else}
   <h1>{t('new.title')}</h1>
   <div class="help"><Markdown text={t('new.noSystems')} /></div>
@@ -118,5 +152,18 @@
 
   a {
     color: var(--accent);
+  }
+
+  .draft {
+    margin: 4px 0 0;
+  }
+
+  .link {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
   }
 </style>

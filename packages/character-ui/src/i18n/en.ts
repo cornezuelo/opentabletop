@@ -185,7 +185,7 @@ export const en = {
   },
   choose: {
     several: '{name} ({count})',
-    help: 'The sheet has a new character choose among these as it’s made; what’s chosen is in its items once it’s made. **Create** waits until each choice is made. Made elsewhere (on a trip, a token), it gets what the sheet gives by default.',
+    help: 'The sheet has a new character choose among these as it’s made; what’s chosen is in its items once it’s made. **Create** waits until each choice is made. **Create now** gives what the sheet gives by default to those not made yet.',
     left: 'Choose {left}',
     done: 'Chosen',
     none: 'Nothing of the system’s catalogues to choose here.',
@@ -211,6 +211,7 @@ export const en = {
     back: '◀ Back',
     next: 'Next ▶',
     sheet: 'The sheet so far',
+    cancel: 'Cancel',
   },
   startRolls: {
     title: 'Rolled as it was made',

@@ -56,4 +56,20 @@ describe('starting a campaign', () => {
     bringPlayers(marches, { id: 'two', name: 'Two' }, [{ id: ash.character.id }])
     expect(freeCharacters(marches)).toEqual([])
   })
+  it('makes a new player as it was made step by step: its values, its choices, its rolls', () => {
+    const marches = systems.get('grey-marches')
+    const made = {
+      name: 'Wren',
+      values: { survival: 1, charisma: 0, pathfinding: 3, stealth: 0 },
+      chosen: { kit: ['torch', 'backpack'] },
+      seed: 'wren',
+    }
+    bringPlayers(marches, { id: 'three', name: 'Three' }, [{ name: 'Wren', made }])
+    const wren = roster.roster.characters.find((e) => e.playing?.id === 'three')!.character
+    expect(wren.name).toBe('Wren')
+    expect(wren.values.pathfinding).toBe(3)
+    const kit = JSON.stringify(wren.items ?? [])
+    expect(kit).toContain('backpack')
+    expect(kit).not.toContain('rope')
+  })
 })

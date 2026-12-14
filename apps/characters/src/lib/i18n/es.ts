@@ -17,6 +17,10 @@ export const es: Messages<typeof en> = {
     characters: 'Personajes',
     search: 'Buscar…',
     newCharacter: 'Nuevo personaje',
+    drafts: 'Borradores',
+    draftsHelp:
+      'Personajes a medio hacer en **Nuevo personaje**, guardados sobre la marcha (en este navegador y sus copias de seguridad) hasta que se crean o se tiran. Haz clic en uno para seguir donde lo dejaste.',
+    unnamedDraft: 'Sin nombre',
     import: 'Importar…',
     importTip:
       'Añade los personajes de un fichero .otd.json: uno exportado aquí, o el grupo de un mapa.',
@@ -73,6 +77,9 @@ export const es: Messages<typeof en> = {
     noSheet: 'No se encuentra su hoja, así que no se puede mostrar.',
   },
   new: {
+    draftKept: 'Se guarda como borrador sobre la marcha: puedes irte y volver a él desde la lista.',
+    throwAway: 'Tirar el borrador',
+    throwAwayConfirm: '¿Tirar este borrador? Se pierde lo decidido.',
     title: 'Nuevo personaje',
     system: 'Sistema',
     campaign: 'Campaña',

@@ -13,3 +13,17 @@ export interface Made {
   chosen: Record<string, string[]>
   seed: string
 }
+
+/**
+ * Where a character being made stands (`CharacterWizard`'s `initial` and `onstate`): the
+ * step at hand and what each decided, even what isn't right yet, so it can be kept as a draft
+ * and taken up again where it was left.
+ */
+export interface WizardState {
+  at: number
+  name: string
+  values: Record<string, number>
+  arranged: BuildArranged
+  chosen: Record<string, string[]>
+  seed: string
+}

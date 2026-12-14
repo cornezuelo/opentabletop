@@ -13,7 +13,7 @@ Contiene todo lo que las aplicaciones guardan en este navegador:
 - **Imágenes**: las que has añadido (retratos y similares), cada una una vez, la use lo que la use, y las que elegiste para objetos y plantillas de los packs (aparte de los packs).
 - **Notas**: todas las páginas de la aplicación [Notas](../notes/01-getting-started.md), por campaña y General.
 - **Tus packs**: los que has creado o editado, y las copias editadas de packs incluidos.
-- **El plantel de la aplicación Personajes**: cada personaje y grupo que guarda, con sus notas, dónde juega y los miembros de un grupo.
+- **El plantel de la aplicación Personajes**: cada personaje y grupo que guarda, con sus notas, dónde juega y los miembros de un grupo; y sus borradores, los personajes a medio hacer en **Nuevo personaje**.
 - **Los viajes de la aplicación Viajes**, el historial, los mazos y la semilla de la **aplicación Oráculo**, y los **favoritos**.
 - **Preferencias**: idioma, aplicación de notas, los packs ocultos en el Oráculo, el último sistema elegido, la campaña en la que juegas, disposición de paneles y similares.
 

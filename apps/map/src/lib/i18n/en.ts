@@ -553,9 +553,10 @@ export const en = {
     openParty: 'Open Play → Party',
     sheet: 'Sheet',
     sheetHelp:
-      "The token as a character of the map's system: its sheet's values, conditions, tags and relations, like a statblock for an NPC or a creature. Tables rolled with the token selected read them: `{{token.health}}`, `token.values.might: { gte: 3 }`, `token.conditions: wounded`. Its fields below stay as they are.",
+      "The token as a character of the map's system: its sheet's values, conditions, tags and relations, like a statblock for an NPC or a creature. Tables rolled with the token selected read them: `{{token.health}}`, `token.values.might: { gte: 3 }`, `token.conditions: wounded`. Its fields below stay as they are.\n**Give it a sheet** makes it step by step, as a new character is made (its name, the values its sheet gives, its rolls, each choice; **Create now** for the rest by default).",
     sheetDefault: 'the system’s',
     giveSheet: 'Give it a sheet ({sheet})',
+    giveSheetCreate: 'Give it this sheet',
     fromRoster: vocabulary.en.roster.from,
     fromRosterHelp:
       "Gives this token a character of the roster (the Characters app) made with the sheet of the map's system's characters or of its templates: a recurring NPC on several maps, a creature made from the bestiary. The token keeps its copy, linked: what you change here is written back to the roster, and what changes there reaches the map. A character is in one place at a time: taking one from a trip or another token asks first, and that place keeps its copy, no longer linked.",

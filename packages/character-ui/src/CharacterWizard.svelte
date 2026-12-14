@@ -23,7 +23,7 @@
   import StartChoices from './StartChoices.svelte'
   import { translator } from './i18n'
   import { sheetText } from './texts'
-  import type { Made } from './wizard'
+  import type { Made, WizardState } from './wizard'
 
   /**
    * A character made step by step (docs/BACKLOG.md, _A character made step by step_): the
@@ -42,6 +42,10 @@
     locale,
     create,
     start,
+    more,
+    initial,
+    onstate,
+    oncancel,
     preview,
     oncreate,
   }: {
@@ -58,6 +62,14 @@
     create: string
     /** What the host asks with the name (its system, the campaign it goes into…). */
     start?: Snippet
+    /** What the host offers under **Roll the rest** and **Create now** (its draft's own). */
+    more?: Snippet
+    /** Where it starts (a draft taken up again): the step and what was decided. */
+    initial?: Partial<WizardState>
+    /** Told each time something is decided, with where it stands (to keep it as a draft). */
+    onstate?: (state: WizardState) => void
+    /** Offers **Cancel** (a dialog). */
+    oncancel?: () => void
     /** The character as it would be made now, for the sheet beside the steps. */
     preview: (made: Made) => CharacterState | undefined
     oncreate: (made: Made) => void
@@ -67,23 +79,41 @@
   const steps = $derived(given ?? creationSteps(sheet))
   const newSeed = () => Math.random().toString(36).slice(2)
 
-  let at = $state(0)
-  let name = $state('')
-  let values = $state<Record<string, number>>({})
-  let arranged = $state<BuildArranged>({})
-  let chosen = $state<Record<string, string[]>>({})
-  let seed = $state(newSeed())
+  // svelte-ignore state_referenced_locally
+  const from = initial ?? {}
+  let at = $state(from.at ?? 0)
+  let name = $state(from.name ?? '')
+  let values = $state<Record<string, number>>(from.values ?? {})
+  let arranged = $state<BuildArranged>(from.arranged ?? {})
+  let chosen = $state<Record<string, string[]>>(from.chosen ?? {})
+  let seed = $state(from.seed ?? newSeed())
   /** Steps rolled or looked at, so a step not reached yet isn't marked as wrong. */
-  let seen = $state<Set<number>>(new Set([0]))
+  let seen = $state<Set<number>>(new Set(Array.from({ length: (from.at ?? 0) + 1 }, (_, i) => i)))
 
   // Another sheet (another system) starts afresh.
-  $effect(() => {
-    void sheet
+  // svelte-ignore state_referenced_locally
+  let was = sheet
+  $effect.pre(() => {
+    if (sheet === was) return
+    was = sheet
     at = 0
     values = {}
     arranged = {}
     chosen = {}
     seen = new Set([0])
+  })
+
+  // Where it stands, told to the host as it changes.
+  $effect(() => {
+    const state: WizardState = {
+      at,
+      name,
+      values: { ...values },
+      arranged: $state.snapshot(arranged) as BuildArranged,
+      chosen: $state.snapshot(chosen),
+      seed,
+    }
+    onstate?.(state)
   })
 
   const step = $derived(steps[Math.min(at, steps.length - 1)]!)
@@ -237,6 +267,7 @@
       </p>
       <button type="button" onclick={rollRest}>{t('wizard.rollRest')}</button>
       <button type="button" onclick={createNow}>{t('wizard.createNow')}</button>
+      {@render more?.()}
     </div>
   </nav>
 
@@ -271,6 +302,9 @@
       <StartChoices choices={[choiceOf(step.id)!]} {catalogues} {locale} bind:chosen />
     {/if}
     <div class="buttons">
+      {#if oncancel}
+        <button type="button" onclick={oncancel}>{t('wizard.cancel')}</button>
+      {/if}
       {#if step.kind !== 'name'}
         <button type="button" onclick={() => roll(step)}>{t('wizard.rollStep')}</button>
       {/if}

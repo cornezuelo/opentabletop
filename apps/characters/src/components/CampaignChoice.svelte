@@ -4,13 +4,17 @@
   import { InfoTip, playing } from '@open-tabletop/ui-kit'
   import { t } from '../lib/i18n'
 
-  /** The campaign a character made here goes into: the one being played, another, or none. */
+  /**
+   * The campaign a character made here goes into: the one being played, another, or none
+   * (`initial`: one chosen before, by id, `''` for none).
+   */
   // Only said to whoever mounts it, by its binding.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-useless-assignment
-  let { place = $bindable() }: { place?: RosterPlace } = $props()
+  let { place = $bindable(), initial }: { place?: RosterPlace; initial?: string } = $props()
 
   let campaigns = $state<{ id: string; name: string }[]>([])
-  let chosen = $state<string>()
+  // svelte-ignore state_referenced_locally
+  let chosen = $state<string | undefined>(initial)
   $effect(() => {
     void listCampaigns()
       .then((list) => (campaigns = list.map((c) => ({ id: c.id, name: c.name }))))

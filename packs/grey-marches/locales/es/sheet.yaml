@@ -45,7 +45,7 @@ sheet/companion:
     pathfinding, stealth], max: 2 }`: los números colocados, uno a cada habilidad, y los
     puntos encima), que pide Nuevo personaje en Personajes; dos cosas de su equipo que elige al crearlo entre las del catálogo
     (`choose: { kit: { from: items.gear, where: { item.id: [rope, torch, backpack] }, count: 2,
-    default: [rope, torch] } }`), una cuerda y una antorcha si se crea en un viaje.
+    default: [rope, torch] } }`), una cuerda y una antorcha si se crea con Crear ya.
   build:
     description: Lo que un compañero aprendió antes de unirse a la Compañía.
   values:

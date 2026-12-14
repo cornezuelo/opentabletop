@@ -34,6 +34,7 @@
     type ListEntry,
   } from '../lib/groups'
   import { getLocale, t } from '../lib/i18n'
+  import { drafts } from '../lib/drafts.svelte'
   import { go, nav } from '../lib/nav.svelte'
   import { systems } from '../lib/packs.svelte'
 
@@ -244,6 +245,25 @@
     />
   {/if}
   <div id="side-panel" role="tabpanel" aria-labelledby="side-tab-{tab}" class="lists">
+    {#if tab === 'characters' && drafts.list.length}
+      <section>
+        <h3 class="overline">
+          {t('nav.drafts')}<InfoTip markdown={t('nav.draftsHelp')} />
+        </h3>
+        <SideList>
+          {#each drafts.list as d (d.id)}
+            {@const of = systems.list.find((s) => s.id === d.system)}
+            <SideItem
+              name={d.state.name.trim() || t('nav.unnamedDraft')}
+              untitled={!d.state.name.trim()}
+              detail={of ? systemName(of, getLocale()) : d.system}
+              selected={nav.view.name === 'new' && nav.view.draft === d.id}
+              onclick={() => go({ name: 'new', draft: d.id })}
+            />
+          {/each}
+        </SideList>
+      </section>
+    {/if}
     {#each groups as group (group.system)}
       <section>
         <h3 class="overline">{group.title}</h3>
