@@ -4,6 +4,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+## [0.97.0] - 2026-12-14
+
 ### Apps
 
 - **The same steps wherever a character is made**: a trip's **Add a character** (Travel, Map's Play), a token's **Give it a sheet** and **Make step by step** beside a new player when starting a campaign open the step-by-step wizard over the page. A character half made in Characters is kept as a **draft** as it goes, listed at the top of the list, to go on where it was left (or **Throw the draft away**).
