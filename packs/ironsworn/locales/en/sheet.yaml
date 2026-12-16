@@ -4,6 +4,13 @@ sheet/ironsworn:
   description: 'An Ironsworn character: their five stats, health, spirit and momentum, their debilities, experience and bonds.'
   build:
     description: To start, arrange 3, 2, 2, 1, 1 across your five stats in any order.
+  texts:
+    juramento:
+      name: Your background vow
+      description: 'A quest you swore long ago that still binds you, extreme or epic: what keeps you going.'
+    lazos:
+      name: Your background bonds
+      description: 'Up to three people or communities you already share a bond with, one a line. Mark a tick in Bonds for each.'
   groups:
     stats: { name: Stats }
     estado: { name: Status }

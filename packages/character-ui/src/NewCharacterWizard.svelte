@@ -1,10 +1,20 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { newParty, partyOf, startChoices, type TravelSystem } from '@open-tabletop/session'
-  import type { CharacterState, MadeStep } from '@open-tabletop/character-engine'
+  import {
+    characterFacts,
+    type CharacterState,
+    type MadeStep,
+  } from '@open-tabletop/character-engine'
+  import {
+    newParty,
+    partyOf,
+    startChoices,
+    suggestText,
+    type TravelSystem,
+  } from '@open-tabletop/session'
   import type { OracleEngine } from '@open-tabletop/oracle-engine'
   import CharacterWizard from './CharacterWizard.svelte'
-  import { makeMemberMade } from './make'
+  import { makeMemberMade, tablesOf } from './make'
   import type { Made, WizardState } from './wizard'
 
   /**
@@ -57,12 +67,31 @@
     if (asParty) return { character: newParty(partyOf(system), { id: 'preview', name: made.name }) }
     return makeMemberMade(
       system,
-      { id: 'preview', name: made.name, ...(made.values && { values: made.values }) },
+      {
+        id: 'preview',
+        name: made.name,
+        ...(made.values && { values: made.values }),
+        ...(made.texts && { texts: made.texts }),
+      },
       made.chosen,
       made.seed,
-      oracle && { oracle, locale, ...(made.seeds && { seeds: made.seeds }) },
+      oracle && tablesOf(made, oracle, locale),
     )
   }
+
+  /** What the sheet's table suggests for something it writes, on the Oracle. */
+  const suggest = $derived(
+    oracle && system.sheet
+      ? (ref: string, self: CharacterState | undefined) =>
+          suggestText({
+            oracle,
+            sheet: system.sheet!.id,
+            ref,
+            ...(self && { self: characterFacts(self, system.sheet!.def) }),
+            locale,
+          })
+      : undefined,
+  )
 </script>
 
 {#if sheet}
@@ -80,6 +109,7 @@
     {onstate}
     {oncancel}
     {preview}
+    {suggest}
     {oncreate}
   />
 {/if}

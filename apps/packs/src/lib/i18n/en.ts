@@ -634,7 +634,18 @@ export const en = {
     shareEven: 'even (default)',
     build: 'Numbers and points to give',
     buildHelp:
-      "How a new character's values are made: numbers it arranges among some values, one each (an array), points it spreads among them (a point-buy), or both, the points raising the numbers arranged. Each point raises a value a step above where it starts, and one taken below its start gives a point back. Characters' **New character** asks for them, and won't make it until every number is placed and every point spent; what the sheet rolls from them (a health from a stat) is rolled after.\n• **Numbers** `2, 1, 1, 0` — one for each of the values, each given once\n• **Points** `4` — how many to spread\n• **Among** `might`, `wits`, `grace` — the values they go to, each starting from a number\n• **At most** `2` — none higher as it's made (empty: each value's own max)\n• **At least** `-1` — none lower as it's made (empty: each value's own min)\n• **Below start** `1` — how many may end below where they start (empty: any; `0`: none)\nEmpty **Numbers** and **Points**: nothing to give.",
+      "How a new character's values are made: numbers it arranges among some values, one each (an array), points it spreads among them (a point-buy), or both, the points raising the numbers arranged. Each point raises a value a step above where it starts, and one taken below its start gives a point back. Characters' **New character** asks for them, and won't make it until every number is placed and every point spent; what the sheet rolls from them (a health from a stat) is rolled after.\n• **Numbers** `2, 1, 1, 0` — each given once, to one value; fewer numbers than values leave the rest as they start\n• **Points** `4` — how many to spread\n• **Among** `might`, `wits`, `grace` — the values they go to, each starting from a number\n• **At most** `2` — none higher as it's made (empty: each value's own max)\n• **At least** `-1` — none lower as it's made (empty: each value's own min)\n• **Below start** `1` — how many may end below where they start (empty: any; `0`: none)\nEmpty **Numbers** and **Points**: nothing to give.",
+    buildName: 'Step’s name',
+    buildOne: 'Values {n}',
+    buildAdd: '+ Another, in a step of its own',
+    buildRemove: 'Remove',
+    buildAdds: 'Added to what each starts with',
+    buildAddsHelp:
+      'Each number is added to what the value **Starts at**, instead of taking its place.\n`60` on a skill that starts at `10` — 70 (without it, 60)',
+    buildOnly: 'Numbers only some may take',
+    buildOnlyHelp:
+      'For each number, the values that may take it; with none, any of them.\n`60` — `swords`, `axes`: the 60 goes to a weapon',
+    buildOnlyOf: 'Values that may take {n}',
     buildArray: 'Numbers',
     buildPoints: 'Points',
     buildValues: 'Among',
@@ -677,9 +688,19 @@ export const en = {
     chooseDefault: 'By default',
     chooseDefaultHelp:
       "Entries given to one made where nobody chooses (on a trip, a token), and chosen to begin with when it's made in Characters; no more than **How many**. Empty: nothing.",
+    texts: 'Written as it’s made',
+    textsHelp:
+      "What a new character writes in its own words as it's made (a vow, a bond, a look), each a step of its own after the choices, and on its card afterwards, where it can be changed.\n`vow` — **Your vow**, suggested by a table of goals\n`bonds` — **Your bonds**, 3 lines\nConditions read it as `self.texts.vow`.",
+    textSuggest: 'Suggested by',
+    textSuggestHelp:
+      'A table, oracle or generator of the system: **Suggest**, in the step, rolls it and writes what comes up, to keep or change. It reads the character as made so far (`self.*`). Empty: nothing is suggested.',
+    textLines: 'Lines',
     tables: 'Tables rolled as it’s made',
     tablesHelp:
       "Tables rolled as a new character is made, each a step of Characters' **New character** (after its values and rolls, before its choices): where they come from, what befell them. What the result says is written on the character with its effects, read as `self.*`:\n• `effects: { self.items.shield: 1 }` — a shield in their kit\n• `effects: { self.values.might: 1 }` — a point more of a value\n• `effects: { self.values.dread: '{{1d3}}' }` — dice, rolled as it's made\n• `effects: { self.conditions.scarred: true }` — a condition\n**Roll this step** rolls it again; the steps after it read what it gave.",
+    tableRolledOnly: 'Only rolled',
+    tableRolledOnlyHelp:
+      'The player may take one of the table’s rows instead of rolling it, its step listing them. Ticked, it’s only rolled.',
     tableRolled: 'Table',
     tableRolledHelp:
       'The table (or oracle, or generator) rolled: one of this pack, or of a pack it depends on. Its results’ effects on `self.*` are written on the character being made.',

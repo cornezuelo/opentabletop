@@ -3,6 +3,8 @@ import { seeded, type RandomSource } from '@open-tabletop/random'
 import {
   applyResult,
   encounterView,
+  makeMemberSteps,
+  startTableRoller,
   newMember,
   partyOf,
   startChoices,
@@ -21,7 +23,10 @@ import {
 import {
   applyCharacter,
   buildProblems,
+  buildsOf,
   characterFacts,
+  creationSteps,
+  defaultBuild,
   mainValue,
   shownAgainst,
   valuesNow,
@@ -1298,6 +1303,9 @@ function kerSystem(): TravelSystem {
   return (kerRead = { ...system, encounter: rules })
 }
 
+/** A Gravebound's rolls as they're made (p. 18), each at the middle of its dice, for tests that count. */
+const MADE = { 'max-health': 13, 'max-toughness': 30, 'max-aether': 11, 'max-sanity': 13 }
+
 describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
   /** The expedition's sheet, with its supplies counted as they were (items carried by any of you). */
   const stock = (s: SessionState): Record<string, number | undefined> => {
@@ -1542,6 +1550,79 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     const done = stepTrip(options, s, { type: 'action', id: 'fight' })
     expect(done.entries.map((e) => e.code)).toContain('ENCOUNTER_ENDED')
     expect(done.state.encounter).toBeUndefined()
+  })
+
+  it('is made as the book makes it (pp. 16-21, 67): crime, rolls, Skills, a Resistance, two Masteries, two Goals and a later run’s gear', () => {
+    const system = kerSystem()
+    const sheet = system.sheet!.def
+    expect(creationSteps(sheet).map((s) => ('id' in s ? s.id : s.kind))).toEqual([
+      'name',
+      'build',
+      'build',
+      'rolls',
+      'crime',
+      'run',
+      'armor',
+      'masteries',
+      'weapon',
+      'goals',
+    ])
+    const oracle = createOracleEngine({ registry: read.registry, random: seeded('k') })
+    const make = (
+      rows: Record<string, string>,
+      masteries = ['umbra-phantom-1', 'bulwark-1'],
+      seed = 'made',
+    ) =>
+      makeMemberSteps(
+        partyOf(system),
+        { id: 'galea', values: defaultBuild(sheet) },
+        {
+          seed,
+          chosen: { masteries, weapon: ['dagger'], goals: ['goal-annihilator', 'goal-hoarder'] },
+          roll: startTableRoller({ oracle, sheet: system.sheet!.id, seed, rows }),
+        },
+      )
+    const { character, steps } = make({ crime: 'piracy', run: 'later' })
+    expect(steps.every((s) => s.open)).toBe(true)
+    const crime = steps.find((s) => s.step.kind === 'table' && s.step.id === 'crime')!.rolled!
+    expect(crime).toMatchObject({ row: 'piracy', text: 'Piracy: plundering ships at sea.' })
+    expect(crime.rows).toHaveLength(20)
+    // Its allotments on the starting scores, each once; 40 in one Resistance.
+    const v = character.values
+    const skills = buildsOf(sheet)[0]!.values
+    const start = { dodge: 10, perception: 20, athletics: 10, acrobatics: 10 } as Record<
+      string,
+      number
+    >
+    expect(skills.map((id) => v[id]! - (start[id] ?? 0)).sort((a, b) => b - a)).toEqual([
+      60, 40, 30, 30, 30, 20, 20, 10, 10, 10, 0, 0, 0,
+    ])
+    expect([v.endurance, v.resolve, v.spellward].sort()).toEqual([20, 20, 40])
+    // Rolled within the book's dice, each pool at its most: Sanity too, 5 more with Umbra Phantom.
+    const most = valuesNow(sheet, character)
+    expect(most['max-health']).toBeGreaterThanOrEqual(11)
+    expect(most['max-health']).toBeLessThanOrEqual(16)
+    expect(most['max-toughness']).toBeGreaterThanOrEqual(23)
+    for (const pool of ['health', 'toughness', 'aether', 'sanity'])
+      expect(v[pool]).toBe(most[`max-${pool}`])
+    expect(most['max-sanity']).toBe(v['max-sanity']! + 5)
+    // Both points spent on the two Masteries.
+    expect(v).toMatchObject({ points: 0, masteries: 2 })
+    const held = character.items!.map((i) => i.id)
+    expect(held).toEqual(expect.arrayContaining(['dagger', 'torch', 'cooking', 'crafting', 'coin']))
+    // A piece of Armor, whatever came up: something with a price that's neither weapon nor supply.
+    const armor = character.items!.filter(
+      (i) => i.from === 'ker-nethalas/gear' && i.id !== 'dagger',
+    )
+    expect(armor).toHaveLength(1)
+    // A first run: none of it, nor is its weapon or its Armor asked.
+    const first = make({ run: 'first' })
+    expect(
+      first.steps.filter((s) => !s.open).map((s) => ('id' in s.step ? s.step.id : '')),
+    ).toEqual(['armor', 'weapon'])
+    expect(first.character.items!.map((i) => i.id)).not.toContain('torch')
+    // Masteries left for later: the points wait.
+    expect(make({}, []).character.values).toMatchObject({ points: 2, masteries: 0 })
   })
 
   it('progression: two Masteries started with the Ability Points, a level at 1,000 XP, no third Mastery', () => {
@@ -2229,7 +2310,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     })
 
     it('Growing Darkness from an Event: ignored once warded, or the artifact blows up instead', () => {
-      const { session, rolled, answer, erthos } = events('ev-dark')
+      const { session, rolled, answer, erthos } = events('ev-dark', { reason: 10 })
       // The artifact left alone: the next Growing Darkness is its blast.
       let s = answer(rolled(session, 'r91'), 'leave').state
       expect(s.party!.values.blast).toBe(1)
@@ -2393,7 +2474,11 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     /** Sets Camp with so many Rations; whatever the night brings is seen to. */
     const camp = (seed: string, rations: number) => {
       const members = ['erthos', 'vala'].map((id) =>
-        newMember(rules, { id, name: id, values: { health: 5, exhaustion: 12, toughness: 10 } }),
+        newMember(rules, {
+          id,
+          name: id,
+          values: { ...MADE, health: 5, exhaustion: 12, toughness: 10 },
+        }),
       )
       const options = {
         system,
@@ -4803,7 +4888,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     const { registry } = read
     const system = kerSystem()
     const rules = partyOf(system)
-    const pc = newMember(rules, { id: 'erthos', name: 'Erthos', values })
+    const pc = newMember(rules, { id: 'erthos', name: 'Erthos', values: { ...MADE, ...values } })
     const room: TravelWorld = {
       km: () => 0.01,
       place: () => ({ terrain: 'stone-floor', tags: ['room'] }),

@@ -1,10 +1,11 @@
 import { randomInt, shuffled, type RandomSource } from '@open-tabletop/random'
 import {
-  arrangeBuild,
   buildProblems,
   buildRange,
   buildSpent,
+  buildsOf,
   choiceCount,
+  placeArray,
   rollsAtStart,
   type BuildArranged,
   type ItemChoice,
@@ -13,15 +14,16 @@ import {
 
 /**
  * One step of making a character, in the order it's made (docs/BACKLOG.md, _A character made
- * step by step_): its name, its sheet's `build` (the array arranged, the points spread), the
+ * step by step_): its name, each of its sheet's builds (`build`: the array arranged, the points spread), the
  * values it rolls as it starts, each of its sheet's `tables` and each of its `items.choose`.
  */
 export type CreationStep =
   | { kind: 'name' }
-  | { kind: 'build' }
+  | { kind: 'build'; at: number }
   | { kind: 'rolls'; values: string[] }
   | { kind: 'table'; id: string }
   | { kind: 'choose'; id: string }
+  | { kind: 'write'; id: string }
 
 /** The values of a sheet whose start is dice, in the sheet's order. */
 export function rolledAtStart(sheet: Sheet): string[] {
@@ -29,8 +31,9 @@ export function rolledAtStart(sheet: Sheet): string[] {
 }
 
 /**
- * The steps of making a character of a sheet, from what the sheet asks: a name, its build,
- * its rolls, each table it rolls, then each choice among the catalogues, in the sheet's order
+ * The steps of making a character of a sheet, from what the sheet asks: a name, its builds,
+ * its rolls, each table it rolls, each choice among the catalogues, then what it writes
+ * (`texts`), in the sheet's order
  * (a table or a choice may be asked only after what the steps before decided: its `when`).
  * A sheet that asks nothing but a name has that step alone.
  */
@@ -38,34 +41,32 @@ export function creationSteps(sheet: Sheet): CreationStep[] {
   const rolls = rolledAtStart(sheet)
   return [
     { kind: 'name' },
-    ...(sheet.build ? [{ kind: 'build' as const }] : []),
+    ...buildsOf(sheet).map((_, at) => ({ kind: 'build' as const, at })),
     ...(rolls.length ? [{ kind: 'rolls' as const, values: rolls }] : []),
     ...Object.keys(sheet.tables ?? {}).map((id) => ({ kind: 'table' as const, id })),
     ...Object.keys(sheet.items?.choose ?? {}).map((id) => ({ kind: 'choose' as const, id })),
+    ...Object.keys(sheet.texts ?? {}).map((id) => ({ kind: 'write' as const, id })),
   ]
 }
 
 /**
- * A build at random that's right for the sheet: the array's numbers dealt among its values
- * in a random order, then its points given one at a time to a value that may still take one,
- * none past its most. Undefined for a sheet without `build`.
+ * One of a sheet's builds at random (`at`; the first by default), right for the sheet: the
+ * array's numbers dealt among its values in a random order, then its points given one at a
+ * time to a value that may still take one, none past its most. Undefined for a sheet without it.
  */
 export function randomBuild(
   sheet: Sheet,
   random: RandomSource,
+  at = 0,
 ): { values: Record<string, number>; arranged: BuildArranged } | undefined {
-  const b = sheet.build
+  const b = buildsOf(sheet)[at]
   if (!b) return undefined
-  let arranged: BuildArranged = {}
-  let values: Record<string, number> = {}
-  const order = shuffled(random, b.values)
-  ;(b.array ?? []).forEach((n, i) => {
-    const id = order[i]
-    if (id !== undefined) ({ arranged, values } = arrangeBuild(sheet, arranged, values, id, n))
-  })
-  for (const id of b.values) values[id] ??= buildRange(sheet, id, arranged).start
+  const arranged = placeArray(b, shuffled(random, b.values)) ?? {}
+  let values = Object.fromEntries(
+    b.values.map((id) => [id, buildRange(sheet, id, arranged).start] as const),
+  )
   const points = b.points ?? 0
-  while (buildSpent(sheet, values, arranged) < points) {
+  while (buildSpent(sheet, b, values, arranged) < points) {
     const open = b.values.filter((id) => {
       const { max } = buildRange(sheet, id, arranged)
       return max === undefined || values[id]! < max

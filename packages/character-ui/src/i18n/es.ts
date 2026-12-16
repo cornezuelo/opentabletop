@@ -164,6 +164,9 @@ export const es: Messages<typeof en> = {
     titleBoth: 'Coloca {numbers} y reparte {points} puntos',
     helpArray:
       'La hoja da a un personaje nuevo estos números para colocar entre sus valores, uno a cada uno: pulsa un número junto a un valor para dárselo. Un número que ya tiene otro valor los intercambia.',
+    helpFewer: 'Hay menos números que valores: los que no reciben ninguno se quedan como empiezan.',
+    helpAdds: 'Cada número se suma a lo que el valor tiene al empezar.',
+    takeBack: 'Quitarle {number}',
     helpAfter:
       '**Crear** espera a que esté todo hecho. Lo que la hoja tira a partir de ellos (una salud a partir de un atributo) se tira después, con ellos.',
     toPlace: 'Por colocar: {numbers}',
@@ -190,6 +193,7 @@ export const es: Messages<typeof en> = {
     help: 'La hoja hace que un personaje nuevo elija entre estos al crearlo; lo elegido queda entre sus objetos al crearlo. **Crear** espera a que se haga cada elección. **Crear ya** da lo que la hoja da por defecto a las que aún no se han hecho.',
     left: 'Elige {left}',
     done: 'Elegido',
+    more: 'Qué hace',
     none: 'Nada de los catálogos del sistema que elegir aquí.',
   },
   buy: {
@@ -220,6 +224,11 @@ export const es: Messages<typeof en> = {
     back: '◀ Atrás',
     next: 'Siguiente ▶',
     sheet: 'La hoja hasta ahora',
+    orChoose: 'O elige tú una',
+    suggest: 'Sugerir',
+    writeHelp: 'Con tus propias palabras; puede quedarse vacío y escribirse en la ficha después.',
+    writeSuggest:
+      'Con tus propias palabras, o **Sugerir** tira la tabla de la hoja para darte una idea (otra vez para otra); puede quedarse vacío y escribirse en la ficha después.',
     notAsked: 'No se pregunta',
     notAskedHelp:
       'No se pregunta para este personaje: la hoja solo lo pregunta tras ciertos pasos anteriores (lo elegido, lo que dio una tabla, un valor). Cámbialos y puede que se pregunte; lo que había decidido queda fuera mientras tanto.',

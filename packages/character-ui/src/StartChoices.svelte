@@ -1,6 +1,6 @@
 <script lang="ts">
   import { choiceCount, choiceDefault, type ItemChoice } from '@open-tabletop/character-engine'
-  import { InfoTip } from '@open-tabletop/ui-kit'
+  import { InfoTip, Markdown } from '@open-tabletop/ui-kit'
   import { translator } from './i18n'
   import { itemName, sheetText } from './texts'
   import type { SheetText } from '@open-tabletop/character-engine'
@@ -8,7 +8,7 @@
   /**
    * What a new character chooses among a catalogue's entries as it's made (its sheet's
    * `items.choose`): each choice's entries, one (a radio) or several (boxes), its `default`
-   * chosen to begin with. `chosen` holds what's chosen by choice.
+   * chosen to begin with; what each is, its first paragraph, the rest folded. `chosen` holds what's chosen by choice.
    */
   let {
     choices,
@@ -72,7 +72,7 @@
     {#if c.entries.length}
       <ul>
         {#each c.entries as entry (entry)}
-          {@const description = descriptionOf(entry)}
+          {@const [first, ...rest] = (descriptionOf(entry) ?? '').split(/\n{2,}/)}
           <li>
             <label>
               <input
@@ -83,9 +83,15 @@
               />
               <span>
                 <span class="name">{itemName({ id: entry }, catalogues, locale)}</span>
-                {#if description}<span class="hint">{description}</span>{/if}
+                {#if first}<span class="hint">{first}</span>{/if}
               </span>
             </label>
+            {#if rest.length}
+              <details>
+                <summary class="hint">{t('choose.more')}</summary>
+                <div class="hint"><Markdown text={rest.join('\n\n')} /></div>
+              </details>
+            {/if}
           </li>
         {/each}
       </ul>
@@ -139,6 +145,14 @@
   label > span {
     display: flex;
     flex-direction: column;
+  }
+
+  details {
+    margin-left: 24px;
+  }
+
+  summary {
+    cursor: pointer;
   }
 
   input {

@@ -1131,6 +1131,7 @@ export function characterToOtd(
         ...(Object.keys(member.conditions).length && { conditions: member.conditions }),
         ...(member.relations.length && { relations: member.relations }),
         ...(member.items?.length && { items: member.items }),
+        ...(member.texts && { texts: member.texts }),
         ...(member.places && { places: member.places }),
         ...(member.template && { template: member.template }),
         ...(member.token && { token: member.token }),
@@ -1168,6 +1169,13 @@ export function characterFromOtd(raw: {
     tags: Array.isArray(raw.tags) ? raw.tags.filter((t) => typeof t === 'string') : [],
     relations: Array.isArray(own.relations) ? (own.relations as CharacterState['relations']) : [],
     ...(Array.isArray(own.items) && { items: own.items as CharacterState['items'] }),
+    ...(typeof own.texts === 'object' &&
+      own.texts !== null &&
+      !Array.isArray(own.texts) && {
+        texts: Object.fromEntries(
+          Object.entries(own.texts).filter((e): e is [string, string] => typeof e[1] === 'string'),
+        ),
+      }),
     ...(typeof own.places === 'object' &&
       own.places !== null &&
       !Array.isArray(own.places) && { places: own.places as CharacterState['places'] }),

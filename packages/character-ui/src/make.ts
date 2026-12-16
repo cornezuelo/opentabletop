@@ -13,6 +13,7 @@ import {
 } from '@open-tabletop/session'
 import type { CharacterState, MadeStep } from '@open-tabletop/character-engine'
 import { roster } from './roster.svelte'
+import type { Made } from './wizard'
 
 /**
  * What rolls a sheet's `tables` as a character is made (absent: none is rolled): the Oracle
@@ -21,8 +22,22 @@ import { roster } from './roster.svelte'
 export interface StartTables {
   oracle: OracleEngine
   seeds?: Record<string, string>
+  /** The row the player took of each table, instead of rolling it. */
+  rows?: Record<string, string>
   locale?: string
 }
+
+/** What rolls the tables of a character made step by step, as they came out there. */
+export const tablesOf = (
+  made: Pick<Made, 'seeds' | 'rows'> | undefined,
+  oracle: OracleEngine,
+  locale?: string,
+): StartTables => ({
+  oracle,
+  ...(made?.seeds && { seeds: made.seeds }),
+  ...(made?.rows && { rows: made.rows }),
+  ...(locale && { locale }),
+})
 
 /**
  * A new member of a system as it's being made (or made), step by step: its sheet's defaults,
@@ -33,7 +48,12 @@ export interface StartTables {
  */
 export function makeMemberMade(
   system: TravelSystem,
-  init: { id: string; name?: string; values?: Record<string, number> },
+  init: {
+    id: string
+    name?: string
+    values?: Record<string, number>
+    texts?: Record<string, string>
+  },
   chosen?: Record<string, string[]>,
   seed?: string,
   start?: StartTables,
@@ -45,6 +65,7 @@ export function makeMemberMade(
           sheet: system.sheet.id,
           seed: seed ?? init.id,
           ...(start.seeds && { seeds: start.seeds }),
+          ...(start.rows && { rows: start.rows }),
           ...(start.locale && { locale: start.locale }),
         })
       : undefined
@@ -58,12 +79,35 @@ export function makeMemberMade(
 /** A new member of a system as it's made (`makeMemberMade`'s character). */
 export function makeMember(
   system: TravelSystem,
-  init: { id: string; name?: string; values?: Record<string, number> },
+  init: {
+    id: string
+    name?: string
+    values?: Record<string, number>
+    texts?: Record<string, string>
+  },
   chosen?: Record<string, string[]>,
   seed?: string,
   start?: StartTables,
 ): CharacterState {
   return makeMemberMade(system, init, chosen, seed, start).character
+}
+
+/** How a new character of the roster is made (`createCharacter`). */
+export interface CreateOptions {
+  /** A party of the system's party sheet, without members, instead. */
+  party?: boolean
+  /** The points spread among its values as it's made (the sheet's `build`). */
+  values?: Record<string, number>
+  /** What it chose among the catalogues as it's made (the sheet's `items.choose`), by choice. */
+  chosen?: Record<string, string[]>
+  /** What it wrote as it was made (the sheet's `texts`). */
+  texts?: Record<string, string>
+  /** The campaign it goes into, without a trip yet (absent: none). */
+  place?: RosterPlace
+  /** What its starting rolls were rolled with as it was made (absent: its id). */
+  seed?: string
+  /** What rolls its sheet's tables (absent: none is rolled). */
+  start?: StartTables
 }
 
 /**
@@ -73,17 +117,7 @@ export function makeMember(
 export function createCharacter(
   system: TravelSystem,
   name: string,
-  party = false,
-  /** The points spread among its values as it's made (the sheet's `build`). */
-  values?: Record<string, number>,
-  /** What it chose among the catalogues as it's made (the sheet's `items.choose`), by choice. */
-  chosen?: Record<string, string[]>,
-  /** The campaign it goes into, without a trip yet (absent: none). */
-  place?: RosterPlace,
-  /** What its starting rolls were rolled with as it was made (absent: its id). */
-  seed?: string,
-  /** What rolls its sheet's tables (absent: none is rolled). */
-  start?: StartTables,
+  { party = false, values, chosen, texts, place, seed, start }: CreateOptions = {},
 ): string {
   const now = new Date().toISOString()
   const id = characterId(
@@ -98,7 +132,7 @@ export function createCharacter(
   }
   const character = makeMember(
     system,
-    { id, ...(name && { name }), ...(values && { values }) },
+    { id, ...(name && { name }), ...(values && { values }), ...(texts && { texts }) },
     chosen,
     seed,
     start,

@@ -14,6 +14,10 @@ export interface Made {
   seed: string
   /** Each table's own seed, once rolled again (absent: `seed`'s). */
   seeds?: Record<string, string>
+  /** The row taken of each table by the player (absent: the one rolled). */
+  rows?: Record<string, string>
+  /** What it wrote, by the sheet's `texts` (absent: nothing). */
+  texts?: Record<string, string>
 }
 
 /**
@@ -29,4 +33,6 @@ export interface WizardState {
   chosen: Record<string, string[]>
   seed: string
   seeds?: Record<string, string>
+  rows?: Record<string, string>
+  texts?: Record<string, string>
 }

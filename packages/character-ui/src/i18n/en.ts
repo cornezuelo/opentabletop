@@ -162,6 +162,9 @@ export const en = {
     titleBoth: 'Arrange {numbers}, then spread {points} points',
     helpArray:
       'The sheet gives a new character these numbers to arrange among its values, one each: click a number by a value to give it that one. A number already given to another value swaps them.',
+    helpFewer: 'There are fewer numbers than values: those given none stay as they start.',
+    helpAdds: 'Each number is added to what the value starts with.',
+    takeBack: 'Take back {number}',
     helpAfter:
       "**Create** waits until it's all done. What the sheet rolls from them (a health from a stat) is rolled after, with them.",
     toPlace: 'To place: {numbers}',
@@ -188,6 +191,7 @@ export const en = {
     help: 'The sheet has a new character choose among these as it’s made; what’s chosen is in its items once it’s made. **Create** waits until each choice is made. **Create now** gives what the sheet gives by default to those not made yet.',
     left: 'Choose {left}',
     done: 'Chosen',
+    more: 'What it does',
     none: 'Nothing of the system’s catalogues to choose here.',
   },
   buy: {
@@ -218,6 +222,11 @@ export const en = {
     back: '◀ Back',
     next: 'Next ▶',
     sheet: 'The sheet so far',
+    orChoose: 'Or choose one yourself',
+    suggest: 'Suggest',
+    writeHelp: 'Written in your own words; it can be left empty and written on the card later.',
+    writeSuggest:
+      'Written in your own words, or **Suggest** rolls the sheet’s table for an idea (again for another); it can be left empty and written on the card later.',
     notAsked: 'Not asked',
     notAskedHelp:
       'Not asked for this character: the sheet asks it only after some steps before (what was chosen, what a table gave, a value). Change those and it may be asked; what it had decided is left out meanwhile.',

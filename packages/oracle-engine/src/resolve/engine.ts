@@ -10,7 +10,7 @@ import {
   type DiceMode,
   type DiceResult,
 } from '@open-tabletop/dice'
-import { shuffled, weightedIndex, type RandomSource } from '@open-tabletop/random'
+import { seeded, shuffled, weightedIndex, type RandomSource } from '@open-tabletop/random'
 import {
   evaluate,
   isRoll,
@@ -126,6 +126,12 @@ export interface ResolveOptions {
    * chooses, the row with the highest score (else the first). It may throw, as `yours`.
    */
   yoursChoice?: (choice: WantedChoice) => string | undefined
+  /**
+   * The row the player takes of the table (or the oracle's list) resolved, by its id, instead
+   * of rolling it; one that isn't there, or doesn't hold now, is rolled as ever. What's
+   * rolled inside the row (its dice, the table it leads to) still is.
+   */
+  row?: string
   /** The randomness of this resolution alone (the engine's by default): the same gives the same. */
   random?: RandomSource
   /**
@@ -233,6 +239,16 @@ export interface OracleEngine {
     context?: Record<string, unknown>,
     options?: ResolveOptions,
   ): ResolveOutcome
+  /**
+   * The rows of a table (or of an oracle's list, for its input in the context) that hold now,
+   * in order, with their texts, what's only known once resolved shown as `…`: those
+   * `ResolveOptions.row` may take. Empty for anything else.
+   */
+  rows(
+    id: string,
+    context?: Record<string, unknown>,
+    options?: { locale?: string },
+  ): { id: string; text: string }[]
   shuffle(id: string, state: OracleState): OracleState
   reset(id: string, state: OracleState): OracleState
   get(id: string): Compiled | undefined
@@ -284,6 +300,7 @@ export function createOracleEngine(options: EngineOptions): OracleEngine {
     session.yoursCard = opts.yoursCard
     session.yoursChoice = opts.yoursChoice
     session.hostReads = new Set(opts.hostReads)
+    session.row = opts.row
     const resolution = session.resolve(def, context, 0, opts.mode)
     return {
       resolution,
@@ -345,6 +362,17 @@ export function createOracleEngine(options: EngineOptions): OracleEngine {
       run(id, context, state, opts, false),
     draw: (id, state = emptyState(), context = {}, opts = {}) =>
       run(id, context, state, opts, true),
+    rows(id, context = {}, opts = {}) {
+      const def = lookup(id)
+      // Conditions may roll (`{{1d6}}`): not with the engine's own randomness.
+      return new Run(
+        registry,
+        seeded(0),
+        emptyState(),
+        opts.locale ?? options.locale,
+        maxDepth,
+      ).rows(def, context)
+    },
     shuffle(id, state) {
       const deck = lookup(id)
       if (deck.kind !== 'deck') throw new OracleError(`"${id}" is not a deck`)
@@ -456,6 +484,8 @@ class Run {
   yoursCard: ResolveOptions['yoursCard']
   /** The player's choices (`ResolveOptions.yoursChoice`). */
   yoursChoice: ResolveOptions['yoursChoice']
+  /** The row taken by hand of what's resolved first (`ResolveOptions.row`). */
+  row: ResolveOptions['row']
 
   /** Names the host reads after the roll (`ResolveOptions.hostReads`). */
   hostReads = new Set<string>()
@@ -500,16 +530,7 @@ class Run {
         return res
       }
       case 'oracle': {
-        const first = Object.entries(def.inputs)[0]
-        if (!first) throw new OracleError(`"${def.id}" has no input`)
-        const [input, spec] = first
-        const requested = context[input]
-        const option =
-          typeof requested === 'string' && def.variants[requested]
-            ? requested
-            : (spec.default ?? spec.options[0])
-        const variant = def.variants[option]
-        if (!variant) throw new OracleError(`"${def.id}" has no variant "${option}"`)
+        const { input, option, variant } = this.variantOf(def, context)
         const res = this.resolveList(
           def,
           variant,
@@ -677,6 +698,39 @@ class Run {
     return active.find((m) => !active.some((other) => other !== m && cancel(m, other)))
   }
 
+  /** Which of an oracle's lists its input in the context says (its default, else its first). */
+  private variantOf(def: Compiled & { kind: 'oracle' }, context: Record<string, unknown>) {
+    const first = Object.entries(def.inputs)[0]
+    if (!first) throw new OracleError(`"${def.id}" has no input`)
+    const [input, spec] = first
+    const requested = context[input]
+    const option =
+      typeof requested === 'string' && def.variants[requested]
+        ? requested
+        : (spec.default ?? spec.options[0])
+    const variant = def.variants[option]
+    if (!variant) throw new OracleError(`"${def.id}" has no variant "${option}"`)
+    return { input, option, variant }
+  }
+
+  /** The rows that hold now, with their texts (`OracleEngine.rows`). */
+  rows(def: Compiled, context: Record<string, unknown>): { id: string; text: string }[] {
+    const list =
+      def.kind === 'table'
+        ? def
+        : def.kind === 'oracle'
+          ? this.variantOf(def, context).variant
+          : undefined
+    if (!list) return []
+    const node = this.node(def, context)
+    return list.entries
+      .filter((e) => !e.when || this.holds(e.when, context, node))
+      .map((e) => {
+        const template = this.text(def.id, 'entries', e.key) ?? e.result ?? ''
+        return { id: e.key, text: template.replace(/\{\{[^}]*\}\}/g, '…').trim() || e.key }
+      })
+  }
+
   private resolveList(
     def: Compiled & { clamp?: boolean; onExhausted?: 'reroll' | 'next' | 'none' },
     list: EntryList,
@@ -693,6 +747,17 @@ class Run {
     const whose = written && this.evalValue(written, context, node)
     const by = String((Array.isArray(whose) ? whose[0] : whose) ?? '')
     const mode = this.modeFor(def, context, chosen, node, by || undefined)
+    // A row taken by hand: nothing rolled to reach it.
+    if (depth === 0 && this.row !== undefined) {
+      const taken = list.entries.find(
+        (e) => e.key === this.row && (!e.when || this.holds(e.when, context, node)),
+      )
+      if (taken) {
+        const text = this.text(def.id, 'entries', taken.key) ?? taken.result
+        this.applyEntry(def, taken, text, context, depth, node)
+        return node
+      }
+    }
     if (mode) node.mode = mode.id
     // The list's own roll comes first, so its entries read its total as `roll` and what its
     // dice show as `dice.*` (`dice.doubles`): in their conditions (a roll-under:

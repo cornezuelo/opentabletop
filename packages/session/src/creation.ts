@@ -1,7 +1,7 @@
 import type { RollStartTable, StartRolled } from '@open-tabletop/character-engine'
 import { OracleError, type OracleEngine } from '@open-tabletop/oracle-engine'
 import { seeded } from '@open-tabletop/random'
-import { onceRoller, resolveChange } from '@open-tabletop/variables'
+import { namedPath, onceRoller, resolveChange } from '@open-tabletop/variables'
 import { effectsOf } from './effects'
 import { definitionId } from './refs'
 
@@ -19,30 +19,72 @@ export function startTableRoller(options: {
   sheet: string
   /** The seed of each table's roll, by the table's id (absent: `seed`). */
   seeds?: Record<string, string>
+  /** The row the player took of each table instead of rolling it, by the table's id. */
+  rows?: Record<string, string>
   seed: string
   locale?: string
 }): RollStartTable {
   const pack = options.sheet.includes('/') ? options.sheet.split('/')[0] : undefined
   return (id, table, context) => {
+    const ref = definitionId(table.table, pack)
+    const locale = { ...(options.locale && { locale: options.locale }) }
+    const may = !table.rolledOnly
     const random = seeded(`${options.seeds?.[id] ?? options.seed}|tables.${id}`)
     try {
-      const out = options.oracle.resolve(definitionId(table.table, pack), context, undefined, {
-        ...(options.locale && { locale: options.locale }),
+      const out = options.oracle.resolve(ref, context, undefined, {
+        ...locale,
         random,
+        ...(may && options.rows?.[id] !== undefined && { row: options.rows[id] }),
       })
       const value = out.resolution.value
       const roller = onceRoller(random)
       const seen = { ...context, ...value }
       const effects: StartRolled['effects'] = {}
-      for (const [path, written] of Object.entries(effectsOf(value))) {
-        if (!path.startsWith('self.')) continue
+      for (const [named, written] of Object.entries(effectsOf(value))) {
+        if (!named.startsWith('self.')) continue
+        // One named by what came up (`self.items[found]`).
+        const path = (named.includes('[') && namedPath(seen, named)) || named
         const change = resolveChange(written, seen, roller)
         effects[path] = typeof change === 'number' ? change : String(change)
       }
-      return { text: out.resolution.text, effects }
+      const rows = may ? options.oracle.rows(ref, context, locale) : []
+      return {
+        text: out.resolution.text,
+        effects,
+        ...(out.resolution.entry !== undefined && { row: out.resolution.entry }),
+        ...(rows.length > 1 && { rows }),
+      }
     } catch (error) {
       if (!(error instanceof OracleError)) throw error
       return { effects: {}, error: error.message }
     }
+  }
+}
+
+/**
+ * What a table suggests for something a character writes (a sheet's `texts.<id>.suggest`):
+ * its result's text, rolled on the Oracle with the character as `self.*`; undefined when it
+ * can't be rolled.
+ */
+export function suggestText(options: {
+  oracle: OracleEngine
+  /** The sheet's id (`pack/id`): its pack is the one a short reference names. */
+  sheet: string
+  ref: string
+  self?: Record<string, unknown>
+  locale?: string
+}): string | undefined {
+  const pack = options.sheet.includes('/') ? options.sheet.split('/')[0] : undefined
+  try {
+    const out = options.oracle.resolve(
+      definitionId(options.ref, pack),
+      { self: options.self ?? {} },
+      undefined,
+      { ...(options.locale && { locale: options.locale }) },
+    )
+    return out.resolution.text || undefined
+  } catch (error) {
+    if (!(error instanceof OracleError)) throw error
+    return undefined
   }
 }

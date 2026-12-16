@@ -191,8 +191,8 @@ describe('the maps a system is played on', () => {
       kept.set(id, { id, name: id, modified: '', json: serializeCampaign(campaign) })
     }
     const place = campaignPlace('one', 'one')
-    const brenna = createCharacter(system, 'Brenna', false, undefined, undefined, place)
-    const hild = createCharacter(system, 'Hild', false, undefined, undefined, place)
+    const brenna = createCharacter(system, 'Brenna', { place })
+    const hild = createCharacter(system, 'Hild', { place })
     expect(
       await actions.startOnMap('grey-marches', 'maps/deep-barrows.otd.json', 'one', true),
     ).toBe(true)

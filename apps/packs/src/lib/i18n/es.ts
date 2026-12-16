@@ -646,7 +646,18 @@ export const es: Messages<typeof en> = {
     shareEven: 'even (por defecto)',
     build: 'Números y puntos que dar',
     buildHelp:
-      'Cómo se hacen los valores de un personaje nuevo: números que coloca entre algunos valores, uno a cada uno (una serie fija), puntos que reparte entre ellos (una compra por puntos), o ambas cosas, y entonces los puntos suben los números colocados. Cada punto sube un valor un paso por encima de donde empieza, y bajar uno por debajo de su inicio devuelve un punto. **Nuevo personaje**, en Personajes, los pide y no lo crea hasta que todos los números están colocados y todos los puntos gastados; lo que la hoja tira a partir de ellos (una salud a partir de un atributo) se tira después.\n• **Números** `2, 1, 1, 0` — uno para cada valor, cada uno una vez\n• **Puntos** `4` — cuántos se reparten\n• **Entre** `might`, `wits`, `grace` — los valores a los que van, cada uno empezando en un número\n• **Como mucho** `2` — ninguno más alto al crearlo (vacío: el máximo de cada valor)\n• **Como poco** `-1` — ninguno más bajo al crearlo (vacío: el mínimo de cada valor)\n• **Bajo su inicio** `1` — cuántos pueden quedar por debajo de donde empiezan (vacío: cualquiera; `0`: ninguno)\nCon **Números** y **Puntos** vacíos, no hay nada que dar.',
+      'Cómo se hacen los valores de un personaje nuevo: números que coloca entre algunos valores, uno a cada uno (una serie fija), puntos que reparte entre ellos (una compra por puntos), o ambas cosas, y entonces los puntos suben los números colocados. Cada punto sube un valor un paso por encima de donde empieza, y bajar uno por debajo de su inicio devuelve un punto. **Nuevo personaje**, en Personajes, los pide y no lo crea hasta que todos los números están colocados y todos los puntos gastados; lo que la hoja tira a partir de ellos (una salud a partir de un atributo) se tira después.\n• **Números** `2, 1, 1, 0` — cada uno una vez, a un valor; si hay menos números que valores, los demás se quedan como empiezan\n• **Puntos** `4` — cuántos se reparten\n• **Entre** `might`, `wits`, `grace` — los valores a los que van, cada uno empezando en un número\n• **Como mucho** `2` — ninguno más alto al crearlo (vacío: el máximo de cada valor)\n• **Como poco** `-1` — ninguno más bajo al crearlo (vacío: el mínimo de cada valor)\n• **Bajo su inicio** `1` — cuántos pueden quedar por debajo de donde empiezan (vacío: cualquiera; `0`: ninguno)\nCon **Números** y **Puntos** vacíos, no hay nada que dar.',
+    buildName: 'Nombre del paso',
+    buildOne: 'Valores {n}',
+    buildAdd: '+ Otro, en un paso propio',
+    buildRemove: 'Quitar',
+    buildAdds: 'Se suman a lo que cada uno tiene al empezar',
+    buildAddsHelp:
+      'Cada número se suma a lo que el valor tiene en **Empieza en**, en vez de ocupar su lugar.\n`60` en una habilidad que empieza en `10` — 70 (sin esto, 60)',
+    buildOnly: 'Números que solo pueden recibir algunos',
+    buildOnlyHelp:
+      'Para cada número, los valores que pueden recibirlo; si no hay ninguno, cualquiera.\n`60` — `swords`, `axes`: el 60 va a un arma',
+    buildOnlyOf: 'Valores que pueden recibir {n}',
     buildArray: 'Números',
     buildPoints: 'Puntos',
     buildValues: 'Entre',
@@ -689,9 +700,19 @@ export const es: Messages<typeof en> = {
     chooseDefault: 'Por defecto',
     chooseDefaultHelp:
       'Entradas que recibe uno creado donde nadie elige (en un viaje, una ficha), y elegidas de entrada al crearlo en Personajes; no más de **Cuántas**. Vacío: nada.',
+    texts: 'Lo que escribe al crearlo',
+    textsHelp:
+      'Lo que un personaje nuevo escribe con sus palabras al crearlo (un juramento, un vínculo, su aspecto), cada cosa en un paso propio tras las elecciones, y después en su tarjeta, donde se puede cambiar.\n`vow` — **Tu juramento**, sugerido por una tabla de metas\n`bonds` — **Tus vínculos**, 3 líneas\nLas condiciones lo leen como `self.texts.vow`.',
+    textSuggest: 'Lo sugiere',
+    textSuggestHelp:
+      'Una tabla, un oráculo o un generador del sistema: **Sugerir**, en el paso, lo tira y escribe lo que salga, para dejarlo o cambiarlo. Lee al personaje tal como va (`self.*`). Vacío: no se sugiere nada.',
+    textLines: 'Líneas',
     tables: 'Tablas que se tiran al crearlo',
     tablesHelp:
       "Tablas que se tiran al crear un personaje, cada una un paso de **Nuevo personaje** en Personajes (tras sus valores y tiradas, antes de sus elecciones): de dónde viene, qué le pasó. Lo que dice el resultado se escribe en el personaje con sus efectos, leídos como `self.*`:\n• `effects: { self.items.shield: 1 }` — un escudo en su equipo\n• `effects: { self.values.might: 1 }` — un punto más de un valor\n• `effects: { self.values.dread: '{{1d3}}' }` — dados, tirados al crearlo\n• `effects: { self.conditions.scarred: true }` — un estado\n**Tirar este paso** la tira de nuevo; los pasos siguientes leen lo que dio.",
+    tableRolledOnly: 'Solo se tira',
+    tableRolledOnlyHelp:
+      'El jugador puede quedarse con una de las filas de la tabla en vez de tirarla: su paso las lista. Marcado, solo se tira.',
     tableRolled: 'Tabla',
     tableRolledHelp:
       'La tabla (o el oráculo, o el generador) que se tira: una de este pack o de un pack del que depende. Los efectos de sus resultados sobre `self.*` se escriben en el personaje que se crea.',

@@ -644,17 +644,27 @@ function systemsOf(registry: Registry): { systems: TravelSystem[]; problems: Dia
         ...parsed.errors.map((e) => problem(owner, parts.sheet!.file, 'sheet', e, parts.sheet!.id)),
       )
       if (parsed.sheet) sheet = { id: `${owner}/${parts.sheet.id ?? 'default'}`, def: parsed.sheet }
-      // The tables it rolls as a character is made: ones that can be rolled.
-      for (const [id, t] of Object.entries(parsed.sheet?.tables ?? {})) {
-        if (isDynamicRef(t.table)) continue
+      // The tables it rolls as a character is made, and those suggesting what it writes:
+      // ones that can be rolled.
+      const rolledRefs: [string, string][] = [
+        ...Object.entries(parsed.sheet?.tables ?? {}).map(([id, t]): [string, string] => [
+          `tables.${id}.table`,
+          t.table,
+        ]),
+        ...Object.entries(parsed.sheet?.texts ?? {}).flatMap(([id, t]): [string, string][] =>
+          t.suggest ? [[`texts.${id}.suggest`, t.suggest]] : [],
+        ),
+      ]
+      for (const [at, ref] of rolledRefs) {
+        if (isDynamicRef(ref)) continue
         const rolls = refScope(registry, owner)
-        if (!findRef(rolls, t.table))
+        if (!findRef(rolls, ref))
           problems.push(
             problem(
               owner,
               parts.sheet.file,
               'sheet',
-              `tables.${id}.table: ${refProblem(rolls, t.table, 'table', ROLLABLE_KINDS)}`,
+              `${at}: ${refProblem(rolls, ref, 'table', ROLLABLE_KINDS)}`,
               parts.sheet.id,
             ),
           )

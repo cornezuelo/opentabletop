@@ -219,3 +219,57 @@ entries:
     range: 6
     result: 'Haunted: they saw the lights over the Greywood, and haven’t slept well since'
     effects: { self.values.dread: '{{1d3}}', self.values.survival: 1 }
+---
+kind: table
+id: company-omen
+tags: [companions]
+name: The reading at the Wet Ferret
+description: |-
+  What the cards say of a new companion, the night they sign.
+
+  **Shows:** a table only rolled as a character is made (the sheet's `rolledOnly: true`): its
+  step lists no rows to choose from, as _Before the Company_'s does.
+roll: 1d6
+entries:
+  - id: raven
+    range: 1-2
+    result: 'The Raven, flying ahead: their name gets there first'
+    effects: { self.values.renown: 1 }
+  - id: river
+    range: 3-4
+    result: 'The River, giving: the innkeeper pays a forgotten debt'
+    effects: { self.values.purse: '{{1d3}}' }
+  - id: candle
+    range: 5-6
+    result: 'The Candle, guttering: nobody at the table says a word'
+    effects: { self.values.dread: 1 }
+---
+kind: table
+id: why-they-joined
+tags: [companions]
+name: Why they joined
+description: |-
+  What made a new companion sign the Company's book.
+
+  **Shows:** a table that suggests something written as a character is made (the sheet's
+  `texts`, `suggest: table.why-they-joined`), rolled on the Oracle as often as asked and
+  reading the companion made so far (`self.*`): only one with much dread says the lights call them,
+  only one who can talk got out of a noose.
+entries:
+  - { id: debt, weight: 1, result: 'A debt in Ashford, and the Company pays in silver' }
+  - { id: brother, weight: 1, result: 'A brother who went up the Old Road and never wrote' }
+  - {
+      id: land,
+      weight: 1,
+      result: 'The promise of a field of their own, once the Marches are quiet',
+    }
+  - { id: road, weight: 1, result: 'The road; they’ve never been good at anything else' }
+  # Only one who carries dread, only one who can talk: read on the companion being made.
+  - id: lights
+    weight: 3
+    when: { self.values.dread: { gte: 2 } }
+    result: 'The lights over the Greywood call their name'
+  - id: noose
+    weight: 2
+    when: { self.values.charisma: { gte: 2 } }
+    result: 'They talked their way out of a noose, and the Company was passing'

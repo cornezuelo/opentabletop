@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { roster } from '@open-tabletop/character-ui'
-import { buildProblems } from '@open-tabletop/character-engine'
+import { buildsOf, defaultBuild } from '@open-tabletop/character-engine'
 import { emptyRoster } from '@open-tabletop/session'
 import { parseStartMap } from '@open-tabletop/ui-kit'
 import { systems } from './packs.svelte'
@@ -38,11 +38,12 @@ describe('starting a campaign', () => {
       expect(made.character.name).toBe('Ash')
       // Its points spread as its sheet asks.
       const values = Object.fromEntries(
-        system.sheet!.def.build!.values.map((v) => [v, made.character.values[v]]),
+        buildsOf(system.sheet!.def).flatMap((b) =>
+          b.values.map((v) => [v, made.character.values[v]!]),
+        ),
       )
-      const left = buildProblems(system.sheet!.def, values).filter((p) => p.code !== 'ARRAY_LEFT')
+      expect(values).toEqual(defaultBuild(system.sheet!.def))
       expect(Object.values(values).some((n) => n > 0)).toBe(true)
-      if (!system.sheet!.def.build!.array) expect(left).toEqual([])
     }
     const marches = systems.get('grey-marches')
     expect(freeCharacters(marches)).toEqual([])

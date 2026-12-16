@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { seeded } from '@open-tabletop/random'
 import {
+  arrangeBuild,
   buildProblems,
+  buildsOf,
+  characterFacts,
+  defaultBuild,
   creationSteps,
   parseSheet,
   randomBuild,
@@ -52,7 +56,7 @@ describe('the steps of making a character', () => {
     expect(rolledAtStart(sheet.sheet!)).toEqual(['health'])
     expect(creationSteps(sheet.sheet!)).toEqual([
       { kind: 'name' },
-      { kind: 'build' },
+      { kind: 'build', at: 0 },
       { kind: 'rolls', values: ['health'] },
       { kind: 'choose', id: 'kit' },
       { kind: 'choose', id: 'charm' },
@@ -291,5 +295,175 @@ describe('buying as it is made', () => {
       // Nothing more it could pay for is left.
       expect(5 - bought.reduce((sum, e) => sum + entryPrice(choice, e, lookup), 0)).toBeLessThan(1)
     }
+  })
+})
+
+describe('what it writes as it is made', () => {
+  const sheet = parseSheet({
+    kind: 'sheet',
+    id: 'w',
+    values: { dread: { default: 0 } },
+    texts: {
+      vow: { name: 'Vow', suggest: 'table.vows' },
+      seen: { when: { 'self.values.dread': { gte: 1 } }, lines: 3 },
+    },
+  })
+
+  it('comes last, each a step, kept on the character and read as self.texts', () => {
+    expect(sheet.errors).toEqual([])
+    expect(creationSteps(sheet.sheet!).map((s) => s.kind)).toEqual(['name', 'write', 'write'])
+    const { character, steps } = makeCharacter(sheet.sheet!, 'w', {
+      id: 'a',
+      values: { dread: 1 },
+      texts: { vow: 'Find the bell', seen: 'Lights' },
+    })
+    expect(steps.map((s) => s.open)).toEqual([true, true, true])
+    expect(character.texts).toEqual({ vow: 'Find the bell', seen: 'Lights' })
+    expect(characterFacts(character, sheet.sheet).texts).toEqual(character.texts)
+  })
+
+  it('leaves out what is not asked of it', () => {
+    const { character, steps } = makeCharacter(sheet.sheet!, 'w', {
+      id: 'a',
+      texts: { vow: 'Find the bell', seen: 'Lights' },
+    })
+    expect(steps.at(-1)!.open).toBe(false)
+    expect(character.texts).toEqual({ vow: 'Find the bell' })
+    const none = makeCharacter(sheet.sheet!, 'w', { id: 'a', texts: { seen: 'Lights' } })
+    expect(none.character.texts).toBeUndefined()
+  })
+
+  it('refuses a condition that is not one', () => {
+    const bad = parseSheet({
+      kind: 'sheet',
+      id: 'w',
+      values: { a: {} },
+      texts: { vow: { when: { 'self.values.a': { nope: 1 } } } },
+    })
+    expect(bad.errors.join()).toMatch(/texts\.vow\.when/)
+  })
+})
+
+describe('several builds, and numbers added to what each starts with', () => {
+  const values = Object.fromEntries(
+    ['swords', 'axes', 'stealth', 'lore', 'climb'].map((id) => [id, { default: 10, max: 80 }]),
+  )
+  const skills = {
+    name: 'Skills',
+    array: [60, 40, 30],
+    adds: true,
+    only: { 60: ['swords', 'axes'], 40: ['swords', 'axes'] },
+    values: ['stealth', 'lore', 'climb', 'swords', 'axes'],
+  }
+  const saves = { name: 'Saves', array: [40], values: ['body', 'mind'] }
+  const raw = {
+    kind: 'sheet',
+    id: 's',
+    values: { ...values, body: { default: 20 }, mind: { default: 20 } },
+    build: [skills, saves],
+  }
+  const read = parseSheet(raw)
+  const sheet = read.sheet!
+
+  it('asks each in a step, and is right once all are', () => {
+    expect(read.errors).toEqual([])
+    expect(creationSteps(sheet)).toEqual([
+      { kind: 'name' },
+      { kind: 'build', at: 0 },
+      { kind: 'build', at: 1 },
+    ])
+    let at = { arranged: {}, values: {} } as ReturnType<typeof arrangeBuild>
+    const give = (id: string, n: number | undefined) =>
+      (at = arrangeBuild(sheet, at.arranged, at.values, id, n))
+    // Stealth may not take the 60: nothing changes.
+    give('stealth', 60)
+    expect(at.arranged).toEqual({})
+    give('swords', 60)
+    expect(at.values).toEqual({ swords: 70 })
+    give('axes', 40)
+    give('stealth', 30)
+    expect(at.values).toEqual({ swords: 70, axes: 50, stealth: 40 })
+    const [first, second] = buildsOf(sheet)
+    expect(buildProblems(sheet, at.values, at.arranged, [first!])).toEqual([])
+    expect(buildProblems(sheet, at.values, at.arranged, [second!])).toEqual([
+      { code: 'ARRAY_LEFT', left: [40] },
+    ])
+    // The other build's 40 replaces, its own start doesn't count.
+    give('mind', 40)
+    expect(at.values.mind).toBe(40)
+    expect(buildProblems(sheet, at.values, at.arranged)).toEqual([])
+    // Swapped with one that can't take what it had: that number goes back to place.
+    give('axes', 30)
+    expect(at.arranged).toEqual({ swords: 60, axes: 30, mind: 40 })
+    expect(at.values.stealth).toBeUndefined()
+    // Taken back.
+    give('axes', undefined)
+    expect(at.arranged).toEqual({ swords: 60, mind: 40 })
+  })
+
+  it('is right made by itself or at random, each number where it may go', () => {
+    expect(defaultBuild(sheet)).toEqual({
+      stealth: 40,
+      lore: 10,
+      climb: 10,
+      swords: 70,
+      axes: 50,
+      body: 40,
+      mind: 20,
+    })
+    const best = new Set<string>()
+    for (let n = 0; n < 30; n++) {
+      const some = randomBuild(sheet, seeded(n), 0)!
+      expect(buildProblems(sheet, some.values, some.arranged, [buildsOf(sheet)[0]!])).toEqual([])
+      best.add(Object.keys(some.arranged).find((id) => some.arranged[id] === 60)!)
+    }
+    expect([...best].sort()).toEqual(['axes', 'swords'])
+    expect(Object.keys(randomBuild(sheet, seeded(1), 1)!.values)).toEqual(['body', 'mind'])
+  })
+
+  it('says what is wrong in which of them', () => {
+    const errors = (build: object[]) => parseSheet({ ...raw, build }).errors.join('; ')
+    expect(errors([skills, { ...saves, values: ['body', 'lore'] }])).toMatch(
+      /build\.1\.values: "lore" is in another build/,
+    )
+    expect(errors([{ ...skills, only: { 60: ['swords'], 40: ['swords'] } }])).toMatch(
+      /build\.0\.only: its numbers can't all be placed/,
+    )
+    expect(errors([{ ...skills, only: { 50: ['swords'] } }])).toMatch(/only\.50: not in its array/)
+    expect(errors([{ ...saves, array: [1, 2, 3] }])).toMatch(/3 numbers for 2 values/)
+  })
+})
+
+describe('a value that starts from another', () => {
+  it('follows it up as the steps after raise it, unless a step changed it', () => {
+    const amulet = { name: 'Amulet', ward: 5 } as unknown as CatalogueItem
+    const lookup: ItemLookup = (id) =>
+      id === 'amulet' ? { catalogue: 'gear', item: amulet } : undefined
+    const { sheet, errors } = parseSheet({
+      kind: 'sheet',
+      id: 's',
+      values: {
+        most: { default: '{{1d6+10}}', plus: { sum: 'items.ward' } },
+        sanity: { default: '{{self.values.most}}' },
+        points: { default: '{{1 - self.values.held}}' },
+        held: { from: { count: 'items' } },
+      },
+      tables: { past: { table: 'table.past' } },
+      items: { fields: { ward: {} }, choose: { charm: { from: 'items.gear' } } },
+    })
+    expect(errors).toEqual([])
+    const make = (effects: Record<string, number>, charm: string[]) =>
+      makeCharacter(
+        sheet!,
+        's',
+        { id: 'a' },
+        { items: lookup, chosen: { charm }, roll: () => ({ effects }) },
+      ).character.values
+    const bare = make({}, [])
+    expect(bare).toMatchObject({ sanity: bare.most, points: 1 })
+    const warded = make({}, ['amulet'])
+    expect(warded).toMatchObject({ most: bare.most, sanity: bare.most! + 5, points: 0 })
+    // Shaken by its past: it stays as that left it.
+    expect(make({ 'self.values.sanity': -2 }, ['amulet']).sanity).toBe(bare.most! - 2)
   })
 })

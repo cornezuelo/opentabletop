@@ -134,6 +134,8 @@
         chosen: p.made.chosen,
         seed: p.made.seed,
         ...(p.made.seeds && { seeds: p.made.seeds }),
+        ...(p.made.rows && { rows: p.made.rows }),
+        ...(p.made.texts && { texts: p.made.texts }),
       }),
     }}
     oncancel={() => (making = undefined)}

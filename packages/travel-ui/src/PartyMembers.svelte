@@ -16,6 +16,7 @@
   } from '@open-tabletop/session'
   import type { CharacterState, ItemState } from '@open-tabletop/character-engine'
   import {
+    tablesOf,
     CharacterCard,
     CharacterGlance,
     CharacterWizardDialog,
@@ -177,10 +178,14 @@
     const init = freshMember(made.name || t('members.newName'), members)
     const member = makeMember(
       system,
-      { ...init, ...(made.values && { values: made.values }) },
+      {
+        ...init,
+        ...(made.values && { values: made.values }),
+        ...(made.texts && { texts: made.texts }),
+      },
       made.chosen,
       made.seed,
-      oracle && { oracle, ...(made.seeds && { seeds: made.seeds }) },
+      oracle && tablesOf(made, oracle),
     )
     edit((s) => (s.members = [...(s.members ?? []), member]))
   }

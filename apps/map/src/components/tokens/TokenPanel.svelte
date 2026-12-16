@@ -1,6 +1,7 @@
 <script lang="ts">
   import FieldEditor from '../FieldEditor.svelte'
   import {
+    tablesOf,
     CharacterCard,
     CharacterWizardDialog,
     makeMember,
@@ -110,10 +111,15 @@
     const name = made.name || selected.name
     const built = makeMember(
       activeSystem(),
-      { id: selected.id, ...(name && { name }), ...(made.values && { values: made.values }) },
+      {
+        id: selected.id,
+        ...(name && { name }),
+        ...(made.values && { values: made.values }),
+        ...(made.texts && { texts: made.texts }),
+      },
       made.chosen,
       made.seed,
-      { oracle: oracle(), ...(made.seeds && { seeds: made.seeds }) },
+      tablesOf(made, oracle()),
     )
     const character: Partial<typeof built> = { ...built }
     delete character.id

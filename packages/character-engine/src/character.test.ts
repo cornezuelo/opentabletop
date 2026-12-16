@@ -31,6 +31,7 @@ import {
   arrayLeft,
   buildProblems,
   buildSpent,
+  buildsOf,
 } from './index'
 
 // A sheet with made-up values: an Ironsworn-like momentum under a max that falls, a stress
@@ -1065,8 +1066,8 @@ describe('points spread as a character is made (build)', () => {
   const sheet = parseSheet(raw).sheet!
 
   it('counts the points spent, one under its start giving one back', () => {
-    expect(buildSpent(sheet, { might: 2, wits: 1 })).toBe(3)
-    expect(buildSpent(sheet, { might: 2, wits: 2, grace: -1 })).toBe(3)
+    expect(buildSpent(sheet, buildsOf(sheet)[0]!, { might: 2, wits: 1 })).toBe(3)
+    expect(buildSpent(sheet, buildsOf(sheet)[0]!, { might: 2, wits: 2, grace: -1 })).toBe(3)
   })
 
   it('says what is still wrong, and nothing once it is right', () => {
@@ -1121,11 +1122,11 @@ describe('points spread as a character is made (build)', () => {
       ...raw,
       build: { array: [2, 1, 0], values: ['might', 'wits', 'grace'] },
     }).sheet!
-    expect(arrayLeft(arr, {})).toEqual([2, 1, 0])
+    expect(arrayLeft(buildsOf(arr)[0]!, {})).toEqual([2, 1, 0])
     expect(buildProblems(arr, {}, {})).toEqual([{ code: 'ARRAY_LEFT', left: [2, 1, 0] }])
     let at = arrangeBuild(arr, {}, {}, 'might', 2)
     at = arrangeBuild(arr, at.arranged, at.values, 'wits', 1)
-    expect(arrayLeft(arr, at.arranged)).toEqual([0])
+    expect(arrayLeft(buildsOf(arr)[0]!, at.arranged)).toEqual([0])
     // Giving Grace the 2 already placed swaps it: Might takes what Grace had (nothing yet).
     const swapped = arrangeBuild(arr, at.arranged, at.values, 'grace', 2)
     expect(swapped.arranged).toEqual({ wits: 1, grace: 2 })
@@ -1145,7 +1146,7 @@ describe('points spread as a character is made (build)', () => {
       build: { array: [2, 1, 0], points: 1, values: ['might', 'wits', 'grace'], max: 3 },
     }).sheet!
     const raised = { ...at.values, grace: 1 }
-    expect(buildSpent(both, raised, at.arranged)).toBe(1)
+    expect(buildSpent(both, buildsOf(both)[0]!, raised, at.arranged)).toBe(1)
     expect(buildProblems(both, raised, at.arranged)).toEqual([])
     // Might takes Grace's 0, Grace Might's 2 with the point it had: 3.
     expect(arrangeBuild(both, at.arranged, raised, 'might', 0).values).toEqual({
@@ -1155,10 +1156,11 @@ describe('points spread as a character is made (build)', () => {
     })
   })
 
-  it('refuses an array that is not one number for each value, or no build at all', () => {
+  it('refuses an array of more numbers than values, or no build at all', () => {
     expect(
-      parseSheet({ ...raw, build: { array: [2, 1], values: ['might', 'wits', 'grace'] } }).errors,
-    ).toEqual(['build.array: 2 numbers for 3 values (one for each)'])
+      parseSheet({ ...raw, build: { array: [2, 1, 1, 0], values: ['might', 'wits', 'grace'] } })
+        .errors,
+    ).toEqual(['build.array: 4 numbers for 3 values'])
     expect(parseSheet({ ...raw, build: { values: ['might'] } }).errors).toEqual([
       'build: points to spread, an array to arrange, or both',
     ])

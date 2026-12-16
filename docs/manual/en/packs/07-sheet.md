@@ -174,7 +174,9 @@ The Grey Marches play with all of this and more (a Company sheet with morale, fa
 
 ## Numbers and points to give
 
-A sheet may give a new character numbers to arrange among some of its values as it's made, points to spread among them, or both, as many games make characters. **Numbers** (`2, 1, 1, 0`) are arranged one to each value, each number given once (an array: as many numbers as values); **Points** (a point-buy) is how many to spread, each raising a value a step above where it starts: its number, with **Numbers**, else its **Starts at**. With both, the numbers are arranged first and the points raise them. **Among**, the values they go to (each starting from a number: not dice, not made of others); **At most** and **At least**, what any of them may be as it's made (empty: each value's own **Max** and **Min**, which still hold afterwards); **Below start**, how many may end below where they start (empty: any; `0`: none). Taking a value below its start gives a point back. Characters' **New character** asks for them in a step of their own (**Values**), right only once every number is placed and every point spent; **Roll this step** arranges and spreads them at random, and **Create now** takes the numbers in order with the points spread one by one ([A new character](../characters/01-getting-started.md#a-new-character)); values that start from them (`'{{1d6 + self.values.res}}'`: a health of a die plus a stat) are rolled afterwards, with them. Empty **Numbers** and **Points**: nothing to give.
+A sheet may give a new character numbers to arrange among some of its values as it's made, points to spread among them, or both, as many games make characters. **Numbers** (`2, 1, 1, 0`) are arranged one to each value, each number given once (an array; with fewer numbers than values, those given none stay as they start); **Points** (a point-buy) is how many to spread, each raising a value a step above where it starts: its number, with **Numbers**, else its **Starts at**. With both, the numbers are arranged first and the points raise them. **Among**, the values they go to (each starting from a number: not dice, not made of others); **At most** and **At least**, what any of them may be as it's made (empty: each value's own **Max** and **Min**, which still hold afterwards); **Below start**, how many may end below where they start (empty: any; `0`: none). Taking a value below its start gives a point back. Characters' **New character** asks for them in a step of their own (**Values**), right only once every number is placed and every point spent; **Roll this step** arranges and spreads them at random, and **Create now** takes the numbers in order with the points spread one by one ([A new character](../characters/01-getting-started.md#a-new-character)); values that start from them (`'{{1d6 + self.values.res}}'`: a health of a die plus a stat) are rolled afterwards, with them. Empty **Numbers** and **Points**: nothing to give.
+
+**Added to what each starts with** adds a number to the value's **Starts at** instead of taking its place (+60 on a skill that starts at 10 is 70). **Numbers only some may take** names, for a number, the values that may take it (the +60 goes to a weapon); a number without any goes anywhere. **+ Another, in a step of its own** gives a second set, with its own **Step's name**, numbers and values: skills in one step, resistances in the next. A value is in one of them only.
 
 ```yaml
 kind: sheet
@@ -208,11 +210,41 @@ build:
   values: [edge, grit, lore, guile, heart]
 ```
 
+Two steps, as percentile games do: allotments added to the skills' starting scores, the two highest only for weapons, and then one resistance higher than the other:
+
+```yaml
+kind: sheet
+id: delver
+values:
+  blades: { name: Blades, default: 0, max: 80 }
+  hammers: { name: Hammers, default: 0, max: 80 }
+  dodge: { name: Dodge, default: 10, max: 80 }
+  lore: { name: Lore, default: 0, max: 80 }
+  stealth: { name: Stealth, default: 0, max: 80 }
+  body: { name: Body, default: 20 }
+  mind: { name: Mind, default: 20 }
+build:
+  - id: skills # what its translation is found by
+    name: Skills
+    array: [60, 40, 20, 10] # four numbers for five skills: one gets none
+    adds: true # on top of what each starts with: dodge 10 + 20 = 30
+    only: { 60: [blades, hammers], 40: [blades, hammers] }
+    values: [blades, hammers, dodge, lore, stealth]
+  - id: resistances
+    name: Resistances
+    array: [40] # one at 40, the other as it starts
+    values: [body, mind]
+```
+
 The Grey Marches' companions arrange 1, 1, 0, 0 among their skills (the two they were trained in), then spread 2 points, none above 2 nor below the number they were given.
+
+Their second step is _What the years left_: 2, 1 and 1 added to their renown, dread and health, the 2 never to their health.
+
+A value that starts from another (`default: '{{self.values.max-health}}'`) follows it to the end: what a later step adds to the maximum is there too, unless a step changed the value itself.
 
 ## Tables rolled as a character is made, and steps that depend on others
 
-**Tables rolled as it's made** are tables a new character rolls as a step of its own (after its values and rolls, before its choices), each a row: **Name**, **Table** (one of the pack's, or of a pack it depends on) and its own **Asked when** / **Not asked when**. What comes up is written on the character by the result's effects on `self.*`: `self.items.shield: 1` (given where it fits), `self.values.might: 1` (or dice, `'{{1d3}}'`, rolled as it's made), `self.conditions.scarred: true`. Characters' **New character** shows what came up, **Roll this step** rolls it again, and the steps after it read what it gave.
+**Tables rolled as it's made** are tables a new character rolls as a step of its own (after its values and rolls, before its choices), each a row: **Name**, **Table** (one of the pack's, or of a pack it depends on) and its own **Asked when** / **Not asked when**. What comes up is written on the character by the result's effects on `self.*`: `self.items.shield: 1` (given where it fits), `self.values.might: 1` (or dice, `'{{1d3}}'`, rolled as it's made), `self.conditions.scarred: true`. Characters' **New character** shows what came up, **Roll this step** rolls it again, and the steps after it read what it gave. The player may also **choose a row** instead of rolling: the step lists those that hold now. **Only rolled** (`rolledOnly: true`) lists none.
 
 **Asked when** and **Not asked when**, on a table or a choice, ask it only of some characters: a [condition](../technical/08-conditions.md) read on the character as the steps before made it (`self.values.survival: { gte: 2 }`, `self.items.shield.count: { gte: 1 }`) and what they chose (`chosen.calling: mystic`). A step not asked shows **Not asked** in New character, and gives nothing, not even its default; it's asked again as soon as it holds. Tables come before choices, each in the sheet's order, so a choice may read a table, and a later choice an earlier one.
 
@@ -241,6 +273,25 @@ items:
 ```
 
 Core's characters roll their **Past** (a soldier keeps a shield, and chooses no kit); the Grey Marches' companions roll **Before the Company** after their skills, and are asked _A knack from the wild_ only once their Survival comes to 2.
+
+## Written as it's made
+
+**Written as it's made** (`texts`) is what a character writes in its own words, each a row and a step of its own after the choices: **Name**, **Description** (what to write), **Suggested by** (a table, oracle or generator: **Suggest** in the step rolls it and writes what comes up, as often as asked, and the table reads the character made so far, `self.*`), **Lines** (1 if empty) and its own **Asked when** / **Not asked when**. What's written stays on the character's card, to be changed there; conditions read it as `self.texts.<id>`.
+
+```yaml
+kind: sheet
+id: sworn
+values:
+  dread: { name: Dread, default: 0, max: 6 }
+texts:
+  vow: { name: Your vow, description: What you swore and still owe., suggest: table.vows }
+  bonds: { name: Your bonds, description: 'Those who wait for you, one a line.', lines: 3 }
+  seen:
+    name: What you saw
+    when: { self.values.dread: { gte: 1 } } # only of one who carries dread
+```
+
+Core's characters write _What moves them_; the Grey Marches' companions, _Why they joined_ (its table reads their dread and their Charisma) and, only with much dread, _What they saw_.
 
 ## Common mistakes
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { systemName, type RosterPlace } from '@open-tabletop/session'
   import {
+    tablesOf,
     NewCharacterWizard,
     sheetText,
     type Made,
@@ -75,12 +76,16 @@
     const madeId = createCharacter(
       chosen,
       made.name,
-      asParty,
-      asParty ? undefined : made.values,
-      asParty ? undefined : made.chosen,
-      place,
-      made.seed,
-      asParty ? undefined : { oracle: library.engine, ...(made.seeds && { seeds: made.seeds }) },
+      asParty
+        ? { party: true, ...(place && { place }) }
+        : {
+            ...(made.values && { values: made.values }),
+            chosen: made.chosen,
+            ...(made.texts && { texts: made.texts }),
+            ...(place && { place }),
+            seed: made.seed,
+            start: tablesOf(made, library.engine),
+          },
     )
     if (id) drafts.drop(id)
     go({ name: 'character', id: madeId })

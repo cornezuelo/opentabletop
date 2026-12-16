@@ -1,5 +1,5 @@
 import { packFileReader, packMaps, type PackMap } from '@open-tabletop/pack-ui'
-import { createCharacter, roster, type Made } from '@open-tabletop/character-ui'
+import { tablesOf, createCharacter, roster, type Made } from '@open-tabletop/character-ui'
 import { defaultBuild } from '@open-tabletop/character-engine'
 import {
   campaignPlace,
@@ -70,16 +70,14 @@ export function bringPlayers(
   for (const p of players)
     if ('id' in p) roster.set(putInCampaign(roster.roster, p.id, place, new Date().toISOString()))
     else
-      createCharacter(
-        system,
-        p.name,
-        false,
-        p.made?.values ?? defaultBuild(sheet),
-        p.made?.chosen,
+      createCharacter(system, p.name, {
+        values: p.made?.values ?? defaultBuild(sheet),
+        ...(p.made?.chosen && { chosen: p.made.chosen }),
+        ...(p.made?.texts && { texts: p.made.texts }),
         place,
-        p.made?.seed,
-        { oracle: library.engine, ...(p.made?.seeds && { seeds: p.made.seeds }) },
-      )
+        ...(p.made?.seed && { seed: p.made.seed }),
+        start: tablesOf(p.made, library.engine),
+      })
 }
 
 /** The roster's characters of a system that play nowhere, to bring. */

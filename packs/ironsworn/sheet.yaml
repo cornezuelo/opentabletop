@@ -11,6 +11,18 @@ build:
   array: [3, 2, 2, 1, 1]
   values: [filo, corazon, hierro, sombra, ingenio]
   description: Para empezar, reparte 3, 2, 2, 1, 1 entre tus cinco estadísticas, en el orden que quieras.
+# The background vow and the bonds from your background (p. 37), in your own words; the
+# vow itself is a card (vows.yaml), the bonds a tick each (_Vínculos_).
+texts:
+  juramento:
+    name: Tu juramento de trasfondo
+    description: 'Una misión que juraste hace tiempo y aún te ata, extrema o épica: lo que te empuja a seguir.'
+    suggest: table.goal
+  lazos:
+    name: Tus vínculos de trasfondo
+    description: 'Hasta tres personas o comunidades con las que ya tienes un vínculo, una por línea. Marca una raya en Vínculos por cada una.'
+    suggest: generator.character
+    lines: 3
 main: salud
 groups:
   stats: { name: Estadísticas }

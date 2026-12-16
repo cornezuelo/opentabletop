@@ -201,11 +201,41 @@ build:
   values: [edge, grit, lore, guile, heart]
 ```
 
-Los compañeros de las Marcas Grises colocan 1, 1, 0, 0 entre sus habilidades (las dos en que se entrenaron) y luego reparten 2 puntos, ninguna por encima de 2 ni por debajo del número que se le dio.
+Dos pasos, como en los juegos de porcentajes: unas sumas sobre lo que cada habilidad tiene al empezar, las dos más altas solo para armas, y luego una resistencia más alta que la otra:
+
+```yaml
+kind: sheet
+id: delver
+values:
+  blades: { name: Filos, default: 0, max: 80 }
+  hammers: { name: Martillos, default: 0, max: 80 }
+  dodge: { name: Esquivar, default: 10, max: 80 }
+  lore: { name: Saber, default: 0, max: 80 }
+  stealth: { name: Sigilo, default: 0, max: 80 }
+  body: { name: Cuerpo, default: 20 }
+  mind: { name: Mente, default: 20 }
+build:
+  - id: skills # por el que se encuentra su traducción
+    name: Habilidades
+    array: [60, 40, 20, 10] # cuatro números para cinco habilidades: una se queda sin ninguno
+    adds: true # sobre lo que cada una tiene al empezar: esquivar 10 + 20 = 30
+    only: { 60: [blades, hammers], 40: [blades, hammers] }
+    values: [blades, hammers, dodge, lore, stealth]
+  - id: resistances
+    name: Resistencias
+    array: [40] # una a 40, la otra como empieza
+    values: [body, mind]
+```
+
+**Se suman a lo que cada uno tiene al empezar** suma el número a lo que el valor tiene en **Empieza en**, en vez de ocupar su lugar. **Números que solo pueden recibir algunos** nombra, para un número, los valores que pueden recibirlo; un número sin ninguno va a cualquiera. Con menos números que valores, los que no reciben ninguno se quedan como empiezan. **+ Otro, en un paso propio** da un segundo juego, con su **Nombre del paso**, sus números y sus valores; un valor está solo en uno.
+
+Los compañeros de las Marcas Grises colocan 1, 1, 0, 0 entre sus habilidades (las dos en que se entrenaron) y luego reparten 2 puntos, ninguna por encima de 2 ni por debajo del número que se le dio; después, en un segundo paso, _Lo que dejaron los años_: 2, 1 y 1 que se suman a su renombre, su pavor y su salud, el 2 nunca a la salud.
+
+Un valor que empieza en otro (`default: '{{self.values.max-health}}'`) lo sigue hasta el final: lo que un paso posterior sume al máximo también está en él, salvo que un paso haya cambiado el propio valor.
 
 ## Tablas que se tiran al crearlo, y pasos que dependen de otros
 
-**Tablas que se tiran al crearlo** son tablas que un personaje nuevo tira como un paso propio (tras sus valores y tiradas, antes de sus elecciones), cada una una fila: **Nombre**, **Tabla** (una del pack, o de un pack del que depende) y sus propios **Se pregunta si** / **No se pregunta si**. Lo que sale se escribe en el personaje con los efectos del resultado sobre `self.*`: `self.items.shield: 1` (se da donde quepa), `self.values.might: 1` (o dados, `'{{1d3}}'`, tirados al crearlo), `self.conditions.scarred: true`. **Nuevo personaje** en Personajes muestra lo que salió, **Tirar este paso** la vuelve a tirar, y los pasos siguientes leen lo que dio.
+**Tablas que se tiran al crearlo** son tablas que un personaje nuevo tira como un paso propio (tras sus valores y tiradas, antes de sus elecciones), cada una una fila: **Nombre**, **Tabla** (una del pack, o de un pack del que depende) y sus propios **Se pregunta si** / **No se pregunta si**. Lo que sale se escribe en el personaje con los efectos del resultado sobre `self.*`: `self.items.shield: 1` (se da donde quepa), `self.values.might: 1` (o dados, `'{{1d3}}'`, tirados al crearlo), `self.conditions.scarred: true`. **Nuevo personaje** en Personajes muestra lo que salió, **Tirar este paso** la vuelve a tirar, y los pasos siguientes leen lo que dio. El jugador también puede **elegir una fila** en vez de tirar: el paso lista las que se cumplen en ese momento. **Solo se tira** (`rolledOnly: true`) no lista ninguna.
 
 **Se pregunta si** y **No se pregunta si**, en una tabla o una elección, la preguntan solo a algunos personajes: una [condición](../technical/08-conditions.md) leída en el personaje tal como lo dejaron los pasos anteriores (`self.values.survival: { gte: 2 }`, `self.items.shield.count: { gte: 1 }`) y lo que eligieron (`chosen.calling: mystic`). Un paso que no se pregunta muestra **No se pregunta** en Nuevo personaje, y no da nada, ni lo de por defecto; se vuelve a preguntar en cuanto se cumple. Las tablas van antes que las elecciones, cada una en el orden de la hoja, así que una elección puede leer una tabla, y una elección posterior una anterior.
 
@@ -234,6 +264,25 @@ items:
 ```
 
 Los personajes de Core tiran su **Pasado** (un soldado conserva un escudo, y no elige equipo); los compañeros de las Grey Marches tiran **Antes de la Compañía** tras sus habilidades, y se les pregunta _Una maña de lo salvaje_ solo cuando su Supervivencia llega a 2.
+
+## Lo que escribe al crearlo
+
+**Lo que escribe al crearlo** (`texts`) es lo que un personaje escribe con sus palabras, cada cosa una fila y un paso propio tras las elecciones: **Nombre**, **Descripción** (qué escribir), **Lo sugiere** (una tabla, un oráculo o un generador: **Sugerir**, en el paso, lo tira y escribe lo que salga, tantas veces como se pida, y la tabla lee al personaje tal como va, `self.*`), **Líneas** (1 si está vacío) y sus propios **Se pregunta si** / **No se pregunta si**. Lo escrito se queda en la tarjeta del personaje, donde se puede cambiar; las condiciones lo leen como `self.texts.<id>`.
+
+```yaml
+kind: sheet
+id: sworn
+values:
+  dread: { name: Pavor, default: 0, max: 6 }
+texts:
+  vow: { name: Tu juramento, description: Lo que juraste y aún debes., suggest: table.vows }
+  bonds: { name: Tus vínculos, description: 'Quienes te esperan, uno por línea.', lines: 3 }
+  seen:
+    name: Lo que viste
+    when: { self.values.dread: { gte: 1 } } # solo a quien carga con pavor
+```
+
+Los personajes de Core escriben _Lo que le mueve_; los compañeros de las Marcas Grises, _Por qué se unió_ (su tabla lee su pavor y su Carisma) y, solo con mucho pavor, _Lo que vio_.
 
 ## Errores habituales
 

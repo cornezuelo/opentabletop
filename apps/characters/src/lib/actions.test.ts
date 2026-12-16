@@ -15,12 +15,14 @@ import {
 import {
   applyCharacter,
   arrangeBuild,
-  buildProblems,
+  buildProblems as problemsOf,
+  buildsOf,
   choicesDone,
   creationSteps,
   randomBuild,
   randomChoice,
   rolledAtStart,
+  type Sheet,
 } from '@open-tabletop/character-engine'
 import {
   createCharacter,
@@ -58,7 +60,10 @@ describe('the roster in the Characters app', () => {
 
   it('a Grey Marches companion arranges 1, 1, 0, 0 among their skills, then spreads two points', () => {
     const sheet = marches().sheet.def
-    expect(sheet.build).toMatchObject({ array: [1, 1, 0, 0], points: 2 })
+    const [skills] = buildsOf(sheet)
+    const buildProblems = (_: Sheet, values: Record<string, number>, arranged = {}) =>
+      problemsOf(sheet, values, arranged, [skills!])
+    expect(skills).toMatchObject({ array: [1, 1, 0, 0], points: 2 })
     expect(buildProblems(sheet, {}, {})).toContainEqual({ code: 'ARRAY_LEFT', left: [1, 1, 0, 0] })
     // Trained in Charisma and Pathfinding: Survival and Stealth start at 0.
     let at = { arranged: {} as Record<string, number>, values: {} as Record<string, number> }
@@ -81,10 +86,10 @@ describe('the roster in the Characters app', () => {
     ).toContainEqual({ code: 'TOO_MANY_LOWER', lower: 0 })
     const built = { ...at.values, charisma: 2, survival: 1 }
     expect(buildProblems(sheet, built, at.arranged)).toEqual([])
-    const made = entryOf(createCharacter(marches(), 'Brenna', false, built))!.character
+    const made = entryOf(createCharacter(marches(), 'Brenna', { values: built }))!.character
     expect(made.values).toMatchObject({ survival: 1, pathfinding: 1, charisma: 2, stealth: 0 })
     // Its description in Spanish from the pack's overlay.
-    expect(sheet.build?.description).toMatchObject({ es: expect.stringContaining('Compañía') })
+    expect(skills!.description).toMatchObject({ es: expect.stringContaining('Compañía') })
   })
 
   it('a companion chooses two of their kit as made; one made elsewhere takes the defaults', () => {
@@ -93,7 +98,7 @@ describe('the roster in the Characters app', () => {
     expect(kit!.choice.name).toMatchObject({ es: 'Equipo' })
     expect(choicesDone([kit!], { kit: ['rope'] })).toBe(false)
     const made = entryOf(
-      createCharacter(marches(), 'Kael', false, undefined, { kit: ['torch', 'backpack'] }),
+      createCharacter(marches(), 'Kael', { chosen: { kit: ['torch', 'backpack'] } }),
     )!.character
     expect(made.items?.map((i) => i.id).sort()).toEqual(['backpack', 'ration', 'torch'])
     expect(made.items?.find((i) => i.id === 'backpack')?.place).toBe('back')
@@ -179,25 +184,48 @@ describe('a character made step by step (CharacterWizard)', () => {
   it('takes the steps each bundled sheet asks, and every one at random makes a right character', () => {
     const steps = (id: string) =>
       creationSteps(systems.list.find((s) => s.id === id)!.sheet.def).map((s) =>
-        s.kind === 'choose' || s.kind === 'table' ? `${s.kind}:${s.id}` : s.kind,
+        'id' in s ? `${s.kind}:${s.id}` : s.kind,
       )
-    expect(steps('core')).toEqual(['name', 'rolls', 'table:past', 'choose:kit', 'choose:supplies'])
+    expect(steps('core')).toEqual([
+      'name',
+      'rolls',
+      'table:past',
+      'choose:kit',
+      'choose:supplies',
+      'write:goal',
+    ])
     expect(steps('grey-marches')).toEqual([
       'name',
       'build',
+      'build',
       'rolls',
       'table:before',
+      'table:omen',
       'choose:kit',
       'choose:knack',
       'choose:market',
+      'write:why',
+      'write:seen',
     ])
-    expect(steps('ironsworn')).toEqual(['name', 'build', 'choose:bazas'])
+    expect(steps('ironsworn')).toEqual([
+      'name',
+      'build',
+      'choose:bazas',
+      'write:juramento',
+      'write:lazos',
+    ])
     for (const system of systems.list) {
       const sheet = system.sheet.def
       for (let n = 0; n < 5; n++) {
         const random = seeded(`${system.id}${n}`)
-        const built = randomBuild(sheet, random)
-        if (built) expect(buildProblems(sheet, built.values, built.arranged)).toEqual([])
+        const each = buildsOf(sheet).map((_, at) => randomBuild(sheet, random, at)!)
+        const built = each.length
+          ? {
+              values: Object.assign({}, ...each.map((b) => b.values)) as Record<string, number>,
+              arranged: Object.assign({}, ...each.map((b) => b.arranged)) as Record<string, number>,
+            }
+          : undefined
+        if (built) expect(problemsOf(sheet, built.values, built.arranged)).toEqual([])
         const choices = startChoices(system)
         const chosen = Object.fromEntries(
           choices.map((c) => [c.id, randomChoice(c.choice, c.entries, random)]),
@@ -214,16 +242,12 @@ describe('a character made step by step (CharacterWizard)', () => {
           start,
         )
         const made = entryOf(
-          createCharacter(
-            system,
-            `Kael ${n}`,
-            false,
-            built?.values,
+          createCharacter(system, `Kael ${n}`, {
+            ...(built && { values: built.values }),
             chosen,
-            undefined,
             seed,
             start,
-          ),
+          }),
         )!.character
         expect(made.values).toEqual(shown.values)
         expect(made.items?.map((i) => i.id).sort()).toEqual(shown.items?.map((i) => i.id).sort())
@@ -284,16 +308,7 @@ describe('a character made step by step (CharacterWizard)', () => {
     // Haunted: dread rolled as they're made (1d3, more with a low nerve).
     expect(outcomes.get('Haunted')!.character.values.dread).toBeGreaterThan(0)
     // The same seed, the same past: the sheet beside the steps is the character made.
-    const id = createCharacter(
-      marches(),
-      'Brenna',
-      false,
-      built,
-      undefined,
-      undefined,
-      'before0',
-      start,
-    )
+    const id = createCharacter(marches(), 'Brenna', { values: built, seed: 'before0', start })
     expect(entryOf(id)!.character.values).toEqual(
       makeMember(marches(), { id: 'x', values: built }, undefined, 'before0', start).values,
     )
@@ -357,5 +372,47 @@ describe('a character made step by step (CharacterWizard)', () => {
     const step = dear.steps.find((s) => s.step.kind === 'choose' && s.step.id === 'market')!
     expect(step.buy!.over).toBe(true)
     expect(dear.character.values.purse).toBe(step.buy!.budget - step.buy!.spent)
+  })
+
+  it('a companion’s years: 2 to their name or their dread, never their health, added to what they start with', () => {
+    const sheet = marches().sheet.def
+    const [, years] = buildsOf(sheet)
+    const start = { arranged: {}, values: {} }
+    expect(arrangeBuild(sheet, start.arranged, start.values, 'health', 2)).toEqual(start)
+    let at = arrangeBuild(sheet, {}, {}, 'renown', 2)
+    at = arrangeBuild(sheet, at.arranged, at.values, 'dread', 1)
+    at = arrangeBuild(sheet, at.arranged, at.values, 'health', 1)
+    expect(at.values).toEqual({ renown: 2, dread: 1, health: 4 })
+    expect(problemsOf(sheet, at.values, at.arranged, [years!])).toEqual([])
+  })
+
+  it('a companion may choose where they come from, not what the cards say', () => {
+    const make = (rows: Record<string, string>, seed = 'a') =>
+      makeMemberMade(marches(), { id: 'p' }, {}, seed, { oracle: library.engine, rows })
+    const table = (m: ReturnType<typeof make>, id: string) =>
+      m.steps.find((s) => s.step.kind === 'table' && s.step.id === id)!.rolled!
+    for (const seed of ['a', 'b', 'c']) {
+      const made = make({ before: 'hunter', omen: 'raven' }, seed)
+      expect(table(made, 'before')).toMatchObject({ row: 'hunter' })
+      expect(table(made, 'before').rows).toHaveLength(6)
+      expect(made.character.items?.map((i) => i.id)).toContain('hunting-bow')
+      expect(table(made, 'omen').rows).toBeUndefined()
+      expect(table(made, 'omen').row).toBe(table(make({}, seed), 'omen').row)
+    }
+  })
+
+  it('keeps what they wrote, and asks what they saw only of one with much dread', () => {
+    const write = { why: 'The road', seen: 'Lights' }
+    const texts = (dread: number) =>
+      entryOf(
+        createCharacter(marches(), 'Mara', {
+          values: { dread },
+          texts: write,
+          start: { oracle: library.engine, rows: { before: 'pedlar' } },
+          seed: 'calm',
+        }),
+      )!.character.texts
+    expect(texts(3)).toEqual(write)
+    expect(texts(0)).toEqual({ why: 'The road' })
   })
 })

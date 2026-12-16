@@ -4,7 +4,7 @@
   import { availableActions, BLOCKABLE, doneOf, ref } from '@open-tabletop/travel-engine'
   import { createCharacter, DISPLAYS, parseSheet, TONES } from '@open-tabletop/character-engine'
   import { CharacterCard } from '@open-tabletop/character-ui'
-  import { InfoTip, TagInput } from '@open-tabletop/ui-kit'
+  import { InfoTip } from '@open-tabletop/ui-kit'
   import { PairEditor } from '@open-tabletop/pack-ui'
   import { writeRef } from '@open-tabletop/oracle-engine'
   import { getLocale, t } from '../../lib/i18n'
@@ -12,6 +12,7 @@
   import type { PartDoc } from '../../lib/partDoc.svelte'
   import { usesFor } from '../../lib/usage'
   import RecordRows from '../forms/RecordRows.svelte'
+  import SheetBuilds from './SheetBuilds.svelte'
 
   /**
    * A sheet (`kind: sheet`) as forms: what each of the party's characters has. Its values
@@ -127,36 +128,12 @@
       ).map((id) => [`chosen.${id}`, catalogueIds]),
     ),
   })
-  /**
-   * How a new character's values are made (`build`): numbers it arranges, points it spreads,
-   * and a number of it written or cleared.
-   */
-  const build = $derived((data?.build as Record<string, unknown> | undefined) ?? {})
-  const building = $derived(build.points !== undefined || build.array !== undefined)
-  const numberOf = (v: unknown) => (typeof v === 'number' ? String(v) : '')
   /** Values the points may go to: those starting from a number, not made of others. */
   const spreadable = $derived(
     Object.entries((data?.values as Record<string, Record<string, unknown>>) ?? {})
       .filter(([, v]) => v.from === undefined && typeof (v.default ?? 0) === 'number')
       .map(([id]) => id),
   )
-  function setBuild(field: string, written: string) {
-    const n = written.trim() === '' ? undefined : Number(written)
-    if (n !== undefined && Number.isNaN(n)) return
-    // Neither points nor numbers: no build at all.
-    if (field === 'points' && n === undefined && build.array === undefined)
-      return doc.edit('', ['build'], undefined)
-    doc.edit('', ['build', field], n)
-  }
-  /** The numbers to arrange, written `3, 2, 2, 1, 1`; none, and no points, no build. */
-  const arrayText = $derived(Array.isArray(build.array) ? (build.array as number[]).join(', ') : '')
-  function setArray(written: string) {
-    const parts = written.split(/[,\s]+/).filter(Boolean)
-    const numbers = parts.map(Number)
-    if (numbers.some(Number.isNaN)) return
-    if (!numbers.length && build.points === undefined) return doc.edit('', ['build'], undefined)
-    doc.edit('', ['build', 'array'], numbers.length ? numbers : undefined)
-  }
 
   /** Tones suggested after a threshold (`0: danger`). */
   const toneHints = Object.fromEntries(['0', '1', '2', '3'].map((at) => [at, TONES]))
@@ -350,61 +327,7 @@
 
   <section>
     <h3>{t('sheet.build')}<InfoTip markdown={t('sheet.buildHelp')} /></h3>
-    <div class="build">
-      <label class="name">
-        <span>{t('sheet.buildArray')}</span>
-        <input
-          type="text"
-          inputmode="numeric"
-          placeholder="2, 1, 1, 0"
-          value={arrayText}
-          {disabled}
-          onchange={(e) => setArray(e.currentTarget.value)}
-        />
-      </label>
-      <label class="name">
-        <span>{t('sheet.buildPoints')}</span>
-        <input
-          type="number"
-          min="1"
-          value={numberOf(build.points)}
-          {disabled}
-          onchange={(e) => setBuild('points', e.currentTarget.value)}
-        />
-      </label>
-      {#each [['max', 'buildMax'], ['min', 'buildMin'], ['lower', 'buildLower']] as const as [field, label] (field)}
-        <label class="name">
-          <span>{t(`sheet.${label}`)}</span>
-          <input
-            type="number"
-            value={numberOf(build[field])}
-            disabled={disabled || !building}
-            onchange={(e) => setBuild(field, e.currentTarget.value)}
-          />
-        </label>
-      {/each}
-    </div>
-    <div class="name wide">
-      <span>{t('sheet.buildValues')}</span>
-      <TagInput
-        label={t('sheet.buildValues')}
-        value={Array.isArray(build.values) ? (build.values as string[]) : []}
-        choices={spreadable}
-        removeLabel={t('forms.removeItem')}
-        disabled={disabled || !building}
-        onchange={(items) => doc.edit('', ['build', 'values'], items.length ? items : undefined)}
-      />
-    </div>
-    <label class="name description">
-      <span>{t('sheet.buildDescription')}</span>
-      <input
-        type="text"
-        value={typeof build.description === 'string' ? build.description : ''}
-        disabled={disabled || !building}
-        onchange={(e) =>
-          doc.edit('', ['build', 'description'], e.currentTarget.value.trim() || undefined)}
-      />
-    </label>
+    <SheetBuilds {doc} {disabled} choices={spreadable} />
   </section>
 
   <section>
@@ -429,6 +352,53 @@
           type: 'select',
           choices: rollable,
         },
+        {
+          field: 'rolledOnly',
+          label: t('sheet.tableRolledOnly'),
+          help: t('sheet.tableRolledOnlyHelp'),
+          type: 'check',
+        },
+        {
+          field: 'when',
+          label: t('sheet.stepWhen'),
+          help: t('sheet.stepWhenHelp'),
+          type: 'condition',
+          hints: stepHints,
+        },
+        {
+          field: 'unless',
+          label: t('sheet.stepUnless'),
+          help: t('sheet.stepUnlessHelp'),
+          type: 'condition',
+          hints: stepHints,
+        },
+      ]}
+    />
+  </section>
+
+  <section>
+    <h3>{t('sheet.texts')}<InfoTip markdown={t('sheet.textsHelp')} /></h3>
+    <RecordRows
+      {doc}
+      at={['texts']}
+      idLabel={t('forms.id')}
+      suggestions={['vow', 'goal', 'looks', 'bonds', 'home']}
+      columns={[
+        { field: 'name', label: t('sheet.chooseName'), type: 'text' },
+        {
+          field: 'description',
+          label: t('forms.description'),
+          help: t('forms.descriptionHelp'),
+          type: 'text',
+        },
+        {
+          field: 'suggest',
+          label: t('sheet.textSuggest'),
+          help: t('sheet.textSuggestHelp'),
+          type: 'select',
+          choices: rollable,
+        },
+        { field: 'lines', label: t('sheet.textLines'), type: 'number' },
         {
           field: 'when',
           label: t('sheet.stepWhen'),
@@ -929,16 +899,6 @@
     margin: 0;
     color: var(--danger);
     font-size: 12px;
-  }
-
-  .build {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-  }
-
-  .build .name {
-    width: 110px;
   }
 
   .name.wide {

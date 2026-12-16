@@ -55,17 +55,34 @@ description: |-
   when: { self.values.survival: { gte: 2 } } }`); what they buy from the market with their
   own purse, rolled as they're made (`market: { from: items.gear, buy: { with:
   self.values.purse, price: item.price } }`: each thing at its price, as many as it pays for,
-  what's left kept in the purse).
+  what's left kept in the purse); and what they have written as they're made (`texts`): why
+  they joined, suggested by a table that reads them (`suggest: table.why-they-joined`), and
+  what they saw, asked only of one with dread (`when: { self.values.dread: { gte: 2 } }`).
+  Their values are made in two steps (`build`, a list): the skills, and what the years left
+  them, numbers added to what each starts with (`adds`), one only some may take (`only: { 2:
+  [renown, dread] }`); where they came from may be chosen among the table's rows, while the
+  reading at the inn is only rolled (`rolledOnly: true`).
 # A new companion arranges 1, 1, 0, 0 among their skills (the two they were trained in),
 # then spreads two points among them as they're made (Characters' New character asks for
-# them): none above 2, none below the number it was given (`lower: 0`).
+# them): none above 2, none below the number it was given (`lower: 0`). Then, in a step of its
+# own, what the years before left them: 2, 1 and 1 added to what each starts with (`adds`),
+# the 2 to their name or to their dread (`only`), never to their health.
 build:
-  array: [1, 1, 0, 0]
-  points: 2
-  values: [survival, charisma, pathfinding, stealth]
-  max: 2
-  lower: 0
-  description: What a companion learned before joining the Company.
+  - id: skills
+    name: Skills
+    array: [1, 1, 0, 0]
+    points: 2
+    values: [survival, charisma, pathfinding, stealth]
+    max: 2
+    lower: 0
+    description: What a companion learned before joining the Company.
+  - id: years
+    name: What the years left
+    array: [2, 1, 1]
+    adds: true
+    only: { 2: [renown, dread] }
+    values: [renown, dread, health]
+    description: 'A name the Marches know, or lights they can’t forget: 2 to one of them, 1 to the other and 1 to their health.'
 main: health
 values:
   # Skills: the party takes the best (or the worst) of them (bindings' `from`).
@@ -479,6 +496,25 @@ tables:
     name: Before the Company
     description: Where a companion comes from, and what they bring from it.
     table: table.before-the-company
+  # Only rolled: nobody chooses what the cards say.
+  omen:
+    name: The reading at the Wet Ferret
+    description: Everyone who signs has their cards read at the inn. Nobody chooses what they say.
+    table: table.company-omen
+    rolledOnly: true
+# What a companion has written, the last steps: why they joined (Suggest rolls oracles.yaml's
+# _Why they joined_, which reads their past and their dread) and, only of one with dread,
+# what they saw.
+texts:
+  why:
+    name: Why they joined
+    description: What made them sign the Company's book, in their own words.
+    suggest: table.why-they-joined
+    lines: 3
+  seen:
+    name: What they saw
+    description: Only those who carry much dread have something they'd rather not tell.
+    when: { self.values.dread: { gte: 2 } }
 relations:
   bond:
     name: Bond

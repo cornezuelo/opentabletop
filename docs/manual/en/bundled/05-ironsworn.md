@@ -15,6 +15,7 @@ A new character is made on its sheet ([Characters](../characters/01-getting-star
 - The eight debilities as conditions: _Wounded_, _Shaken_, _Unprepared_, _Encumbered_, _Maimed_, _Corrupted_, _Cursed_ and _Tormented_.
 - **Experience**, **Bonds** (a progress track of ten boxes, a tick for each bond) and **Your harm** (1, or 2 with a deadly weapon).
 - **Three assets** chosen as it's made (_Assets_, below).
+- **Your background vow** and **Your background bonds**, written as it's made, each with an oracle to suggest it; the vow itself is sworn on the trip as a card, and each bond marks a tick in **Bonds**.
 - **Supply** lives on the party's sheet: everyone travelling together shares it.
 
 ## Moves

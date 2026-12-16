@@ -86,3 +86,26 @@ before-the-company:
     pedlar: 'Hijo de buhonero: convencería a un portazguero'
     hill-guide: 'Guía de las Colinas Huecas: lleva el viejo mapa'
     haunted: 'Atormentado: vio las luces sobre el Greywood, y no duerme bien desde entonces'
+company-omen:
+  name: La lectura en el Hurón Mojado
+  description: |-
+    Lo que dicen las cartas de un compañero nuevo, la noche en que firma.
+
+    **Enseña:** una tabla que solo se tira al crear un personaje (`rolledOnly: true` en la hoja): su paso no lista filas entre las que elegir, como sí hace el de _Antes de la Compañía_.
+  entries:
+    raven: 'El Cuervo, que vuela delante: su nombre llega antes que él'
+    river: 'El Río, que da: el posadero salda una deuda olvidada'
+    candle: 'La Vela, que tiembla: nadie en la mesa dice una palabra'
+why-they-joined:
+  name: Por qué se unió
+  description: |-
+    Lo que llevó a un compañero nuevo a firmar en el libro de la Compañía.
+
+    **Enseña:** una tabla que sugiere algo que se escribe al crear un personaje (los `texts` de la hoja, `suggest: table.why-they-joined`), tirada en el Oráculo tantas veces como se pida y que lee al compañero tal como va (`self.*`): solo a quien tiene mucho pavor le llaman las luces, solo quien sabe hablar se libró de una soga.
+  entries:
+    debt: 'Una deuda en Ashford, y la Compañía paga en plata'
+    brother: 'Un hermano que subió por el Camino Viejo y nunca escribió'
+    land: 'La promesa de un campo propio, cuando las Marcas estén en calma'
+    road: 'El camino; nunca se le ha dado bien otra cosa'
+    lights: 'Las luces sobre el Greywood le llaman por su nombre'
+    noose: 'Se libró de una soga a base de labia, y la Compañía pasaba por allí'

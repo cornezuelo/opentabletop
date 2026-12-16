@@ -2,6 +2,8 @@
   import type { Snippet } from 'svelte'
   import {
     buildProblems,
+    buildRange,
+    buildsOf,
     choiceCount,
     choiceDefault,
     creationSteps,
@@ -27,6 +29,7 @@
   import CharacterCard from './CharacterCard.svelte'
   import StartChoices from './StartChoices.svelte'
   import StartPurchase from './StartPurchase.svelte'
+  import StartRows from './StartRows.svelte'
   import { translator } from './i18n'
   import { sheetText } from './texts'
   import type { Made, WizardState } from './wizard'
@@ -53,6 +56,7 @@
     onstate,
     oncancel,
     preview,
+    suggest,
     oncreate,
   }: {
     title: string
@@ -77,6 +81,11 @@
     /** Offers **Cancel** (a dialog). */
     oncancel?: () => void
     /**
+     * What a table suggests for something it writes (a sheet's `texts.<id>.suggest`), seeing
+     * the character as made so far; absent, nothing is suggested.
+     */
+    suggest?: (ref: string, self: CharacterState | undefined) => string | undefined
+    /**
      * The character as it would be made now, for the sheet beside the steps, with each step's
      * making (whether it's asked, what its table rolled).
      */
@@ -97,6 +106,9 @@
   let chosen = $state<Record<string, string[]>>(from.chosen ?? {})
   let seed = $state(from.seed ?? newSeed())
   let seeds = $state<Record<string, string>>(from.seeds ?? {})
+  /** The row taken of each table, instead of the one rolled. */
+  let rows = $state<Record<string, string>>(from.rows ?? {})
+  let texts = $state<Record<string, string>>(from.texts ?? {})
   /** Steps rolled or looked at, so a step not reached yet isn't marked as wrong. */
   let seen = $state<Set<number>>(new Set(Array.from({ length: (from.at ?? 0) + 1 }, (_, i) => i)))
 
@@ -111,6 +123,8 @@
     arranged = {}
     chosen = {}
     seeds = {}
+    rows = {}
+    texts = {}
     seen = new Set([0])
   })
 
@@ -124,13 +138,31 @@
       chosen: $state.snapshot(chosen),
       seed,
       ...(Object.keys(seeds).length && { seeds: { ...seeds } }),
+      ...(Object.keys(rows).length && { rows: { ...rows } }),
+      ...(Object.keys(written).length && { texts: written }),
     }
     onstate?.(state)
   })
 
   const step = $derived(steps[Math.min(at, steps.length - 1)]!)
   const choiceOf = (id: string) => choices.find((c) => c.id === id)
-  const buildRight = $derived(!!sheet.build && buildProblems(sheet, values, arranged).length === 0)
+  const builds = $derived(buildsOf(sheet))
+  const buildRight = (at: number) =>
+    !!builds[at] && buildProblems(sheet, values, arranged, [builds[at]]).length === 0
+  /** The values of the builds that are right, with what each was given. */
+  const built = $derived.by(() => {
+    const ids = builds.flatMap((b, at) => (buildRight(at) ? b.values : []))
+    const of = (all: Record<string, number>) =>
+      Object.fromEntries(Object.entries(all).filter(([id]) => ids.includes(id)))
+    return { any: ids.length > 0, values: of(values), arranged: of(arranged) }
+  })
+
+  /** What it wrote, without what's left blank. */
+  const written = $derived(
+    Object.fromEntries(
+      Object.entries(texts).flatMap(([id, v]) => (v.trim() ? [[id, v.trim()]] : [])),
+    ),
+  )
 
   /** How a step went as the character is made now (whether it's asked, what it rolled). */
   const makingOf = (s: CreationStep): MadeStep | undefined =>
@@ -157,7 +189,7 @@
   function done(s: CreationStep): boolean {
     if (!asked(s)) return true
     if (s.kind === 'name') return !!name.trim()
-    if (s.kind === 'build') return buildRight
+    if (s.kind === 'build') return buildRight(s.at)
     if (s.kind === 'choose') {
       const c = choiceOf(s.id)
       if (!c) return true
@@ -169,13 +201,15 @@
     return true
   }
 
-  /** What's made now: the build's values only once they're right. */
+  /** What's made now: each build's values only once they're right. */
   const made = $derived<Made>({
     name: name.trim(),
-    ...(buildRight && { values, arranged }),
+    ...(built.any && { values: built.values, arranged: built.arranged }),
     chosen,
     seed,
     ...(Object.keys(seeds).length && { seeds }),
+    ...(Object.keys(rows).length && { rows }),
+    ...(Object.keys(written).length && { texts: written }),
   })
   const previewed = $derived(preview({ ...made, name: made.name || t('wizard.unnamed') }))
   const shown = $derived(previewed?.character)
@@ -193,11 +227,22 @@
   function roll(s: CreationStep) {
     const random = mathRandom()
     if (s.kind === 'build') {
-      const built = randomBuild(sheet, random)
-      if (built) ({ values, arranged } = built)
+      const some = randomBuild(sheet, random, s.at)
+      if (!some) return
+      const others = Object.fromEntries(
+        Object.entries(arranged).filter(([id]) => !builds[s.at]!.values.includes(id)),
+      )
+      values = { ...values, ...some.values }
+      arranged = { ...others, ...some.arranged }
     } else if (s.kind === 'rolls') seed = newSeed()
-    else if (s.kind === 'table') seeds = { ...seeds, [s.id]: newSeed() }
-    else if (s.kind === 'choose') {
+    else if (s.kind === 'table') {
+      seeds = { ...seeds, [s.id]: newSeed() }
+      rows = Object.fromEntries(Object.entries(rows).filter(([id]) => id !== s.id))
+    } else if (s.kind === 'write') {
+      const ref = sheet.texts?.[s.id]?.suggest
+      const said = ref && suggest?.(ref, shown)
+      if (said) texts = { ...texts, [s.id]: said }
+    } else if (s.kind === 'choose') {
       const c = choiceOf(s.id)
       if (c?.choice.buy)
         chosen = {
@@ -233,16 +278,17 @@
     )
     oncreate({
       ...made,
-      ...(!buildRight && sheet.build && { values: defaultBuild(sheet), arranged: {} }),
+      ...(builds.length && { values: { ...defaultBuild(sheet), ...built.values } }),
       chosen: { ...chosen, ...rest },
     })
   }
 
   const label = (s: CreationStep): string => {
     if (s.kind === 'name') return t('wizard.name')
-    if (s.kind === 'build') return t('wizard.build')
+    if (s.kind === 'build') return sheetText(builds[s.at]?.name, locale) ?? t('wizard.build')
     if (s.kind === 'rolls') return t('wizard.rolls')
     if (s.kind === 'table') return sheetText(sheet.tables?.[s.id]?.name, locale) ?? s.id
+    if (s.kind === 'write') return sheetText(sheet.texts?.[s.id]?.name, locale) ?? s.id
     const c = choiceOf(s.id)
     return sheetText(c?.choice.name, locale) ?? s.id
   }
@@ -252,9 +298,19 @@
     if (!asked(s)) return t('wizard.notAsked')
     if (s.kind === 'name') return name.trim()
     if (s.kind === 'build') {
-      if (!buildRight) return ''
-      return (sheet.build?.values ?? [])
-        .map((id) => `${sheetText(sheet.values[id]?.name, locale) ?? id} ${values[id]}`)
+      const b = builds[s.at]
+      if (!b || !buildRight(s.at)) return ''
+      // Those it decided: all of them, or (fewer numbers than values) those given one, the
+      // highest first.
+      const some = !!b.array && b.array.length < b.values.length
+      const now = (id: string) => values[id] ?? buildRange(sheet, id, arranged).start
+      const ids = some
+        ? b.values
+            .filter((id) => now(id) !== buildRange(sheet, id).start)
+            .sort((x, y) => now(y) - now(x))
+        : b.values
+      return ids
+        .map((id) => `${sheetText(sheet.values[id]?.name, locale) ?? id} ${now(id)}`)
         .join(', ')
     }
     if (s.kind === 'rolls')
@@ -262,6 +318,7 @@
         .map((r) => `${sheetText(sheet.values[r.id]?.name, locale) ?? r.id} ${r.value}`)
         .join(', ')
     if (s.kind === 'table') return makingOf(s)?.rolled?.text ?? ''
+    if (s.kind === 'write') return written[s.id] ?? ''
     const c = choiceOf(s.id)
     const now = chosen[s.id] ?? []
     // Bought: each once with how many (rope ×2).
@@ -280,12 +337,14 @@
   /** The sheet's own words for a step. */
   const words = (s: CreationStep): string | undefined =>
     s.kind === 'build'
-      ? sheetText(sheet.build?.description, locale)
+      ? sheetText(builds[s.at]?.description, locale)
       : s.kind === 'choose'
         ? sheetText(choiceOf(s.id)?.choice.description, locale)
         : s.kind === 'table'
           ? sheetText(sheet.tables?.[s.id]?.description, locale)
-          : undefined
+          : s.kind === 'write'
+            ? sheetText(sheet.texts?.[s.id]?.description, locale)
+            : undefined
 
   const last = $derived(at >= steps.length - 1)
 </script>
@@ -349,7 +408,7 @@
       </label>
       {@render start?.()}
     {:else if step.kind === 'build'}
-      <BuildPoints {sheet} {locale} bind:values bind:arranged />
+      <BuildPoints {sheet} build={builds[step.at]!} {locale} bind:values bind:arranged />
     {:else if step.kind === 'rolls'}
       <p class="hint">{t('wizard.rollsHelp')}</p>
       <ul class="rolled">
@@ -372,6 +431,35 @@
       {:else}
         <p class="hint">{t('wizard.tableNotRolled')}</p>
       {/if}
+      {#if rolled?.rows}
+        <StartRows
+          id={step.id}
+          rows={rolled.rows}
+          row={rolled.row}
+          {locale}
+          onpick={(row) => (rows = { ...rows, [step.id]: row })}
+        />
+      {/if}
+    {:else if step.kind === 'write'}
+      {@const def = sheet.texts?.[step.id]}
+      <label class="field written">
+        <span>{label(step)}</span>
+        {#if (def?.lines ?? 1) > 1}
+          <textarea
+            rows={def?.lines}
+            value={texts[step.id] ?? ''}
+            oninput={(e) => (texts = { ...texts, [step.id]: e.currentTarget.value })}></textarea>
+        {:else}
+          <input
+            type="text"
+            value={texts[step.id] ?? ''}
+            oninput={(e) => (texts = { ...texts, [step.id]: e.currentTarget.value })}
+          />
+        {/if}
+      </label>
+      <div class="hint">
+        <Markdown text={t(def?.suggest && suggest ? 'wizard.writeSuggest' : 'wizard.writeHelp')} />
+      </div>
     {:else if step.kind === 'choose' && choiceOf(step.id)?.choice.buy}
       {@const c = choiceOf(step.id)!}
       <StartPurchase
@@ -392,7 +480,11 @@
       {#if oncancel}
         <button type="button" onclick={oncancel}>{t('wizard.cancel')}</button>
       {/if}
-      {#if step.kind !== 'name' && asked(step)}
+      {#if step.kind === 'write'}
+        {#if sheet.texts?.[step.id]?.suggest && suggest && asked(step)}
+          <button type="button" onclick={() => roll(step)}>{t('wizard.suggest')}</button>
+        {/if}
+      {:else if step.kind !== 'name' && asked(step)}
         <button type="button" onclick={() => roll(step)}>{t('wizard.rollStep')}</button>
       {/if}
       <span class="push"></span>
@@ -531,6 +623,10 @@
     flex-direction: column;
     gap: 4px;
     max-width: 420px;
+  }
+
+  .step :global(.field.written) {
+    max-width: none;
   }
 
   .came {

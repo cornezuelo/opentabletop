@@ -52,8 +52,8 @@ describe('the bestiary in Characters', () => {
     const place = { app: 'campaign', id: 'winter', name: 'Winter' }
     const [one] = makeCopies(marches, wolf, 1, 'en', place)
     const { createCharacter } = await import('./actions')
-    const pc = createCharacter(marches, 'Kael', false, undefined, undefined, place)
-    const party = createCharacter(marches, 'The Band', true, undefined, undefined, place)
+    const pc = createCharacter(marches, 'Kael', { place })
+    const party = createCharacter(marches, 'The Band', { party: true, place })
     for (const id of [one, pc, party])
       expect(roster.roster.characters.find((e) => e.character.id === id)?.playing).toEqual(place)
   })

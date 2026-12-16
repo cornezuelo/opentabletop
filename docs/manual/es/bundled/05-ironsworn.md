@@ -15,6 +15,7 @@ Un personaje nuevo se hace en su hoja ([Personajes](../characters/01-getting-sta
 - Las ocho debilidades como condiciones: _Herido_, _Estado de choque_, _Desprovisto_, _Sobrecargado_, _Mutilado_, _Corrompido_, _Maldito_ y _Atormentado_.
 - **Experiencia**, **Vínculos** (un marcador de progreso de diez casillas, una raya por vínculo) y **Tu daño** (1, o 2 con un arma mortal).
 - **Tres bazas** elegidas al crearlo (_Bazas_, más abajo).
+- **Tu juramento de trasfondo** y **Tus vínculos de trasfondo**, escritos al crearlo, cada uno con un oráculo que lo sugiere; el juramento en sí se jura en el viaje como una carta, y cada vínculo marca una raya en **Vínculos**.
 - Los **suministros** están en la hoja del grupo: los comparten todos los que viajan juntos.
 
 ## Movimientos

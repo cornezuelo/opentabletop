@@ -100,6 +100,16 @@
   const text = (value: Parameters<typeof sheetText>[0], fallback = '') =>
     sheetText(value, locale) ?? (fallback ? idName(fallback) : '')
 
+  /** What it has written (`texts.<id>`), set or, emptied, taken away. */
+  function setText(id: string, value: string) {
+    const texts = { ...character.texts }
+    if (value.trim()) texts[id] = value.trim()
+    else delete texts[id]
+    const next: CharacterState = { ...character, texts }
+    if (!Object.keys(texts).length) delete next.texts
+    onchange(next)
+  }
+
   /** The values by group, those without one first, in the sheet's order. */
   const groups = $derived.by(() => {
     const out: { group: string; ids: string[] }[] = []
@@ -312,6 +322,35 @@
               {/if}
             </details>
           </div>
+        </div>
+      {/if}
+
+      <!-- What it has written (a vow, a bond): the sheet's texts. -->
+      {#if sheet.texts && Object.keys(sheet.texts).length}
+        <div class="texts">
+          {#each Object.entries(sheet.texts) as [id, def] (id)}
+            <label class="field">
+              <span
+                >{text(def.name, id)}{#if text(def.description)}<InfoTip
+                    markdown={text(def.description)}
+                  />{/if}</span
+              >
+              {#if (def.lines ?? 1) > 1}
+                <textarea
+                  rows={def.lines}
+                  value={character.texts?.[id] ?? ''}
+                  {disabled}
+                  onchange={(e) => setText(id, e.currentTarget.value)}></textarea>
+              {:else}
+                <input
+                  type="text"
+                  value={character.texts?.[id] ?? ''}
+                  {disabled}
+                  onchange={(e) => setText(id, e.currentTarget.value)}
+                />
+              {/if}
+            </label>
+          {/each}
         </div>
       {/if}
 
@@ -583,9 +622,22 @@
     flex: 0 1 auto;
   }
 
-  .field input[type='text'] {
+  .field input[type='text'],
+  .field textarea {
     width: 100%;
     min-width: 0;
+  }
+
+  .texts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .texts textarea {
+    resize: vertical;
+    font: inherit;
+    color: var(--text);
   }
 
   /* Each group of the sheet a card, as many side by side as fit. */

@@ -14,7 +14,14 @@ export { default as TemplateEditor } from './TemplateEditor.svelte'
 export { default as ItemList } from './ItemList.svelte'
 export { roster, ROSTER_KEY } from './roster.svelte'
 export { characterUrl, placeApp, placeUrl } from './links'
-export { createCharacter, makeMember, makeMemberMade, type StartTables } from './make'
+export {
+  createCharacter,
+  makeMember,
+  makeMemberMade,
+  tablesOf,
+  type CreateOptions,
+  type StartTables,
+} from './make'
 export { default as CharacterWizard } from './CharacterWizard.svelte'
 export { default as NewCharacterWizard } from './NewCharacterWizard.svelte'
 export { default as CharacterWizardDialog } from './CharacterWizardDialog.svelte'

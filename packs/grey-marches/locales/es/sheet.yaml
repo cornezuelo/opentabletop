@@ -52,9 +52,20 @@ sheet/companion:
     self.values.survival: { gte: 2 } } }`); lo que compra en el mercado con su propia bolsa,
     tirada al crearlo (`market: { from: items.gear, buy: { with: self.values.purse, price:
     item.price } }`: cada cosa a su precio, tantas como pague, lo que sobra se queda en la
-    bolsa).
+    bolsa); y lo que escribe al crearlo (`texts`): por qué se unió, sugerido por una tabla que
+    le lee (`suggest: table.why-they-joined`), y lo que vio, que solo se pregunta a quien
+    tiene mucho pavor (`when: { self.values.dread: { gte: 2 } }`). Sus
+    valores se hacen en dos pasos (`build`, una lista): las habilidades, y lo que le dejaron los
+    años, números que se suman a lo que cada uno tiene al empezar (`adds`), uno que solo pueden
+    recibir algunos (`only: { 2: [renown, dread] }`); de dónde viene se puede elegir entre las
+    filas de la tabla, mientras que la lectura en la posada solo se tira (`rolledOnly: true`).
   build:
-    description: Lo que un compañero aprendió antes de unirse a la Compañía.
+    skills:
+      name: Habilidades
+      description: Lo que un compañero aprendió antes de unirse a la Compañía.
+    years:
+      name: Lo que dejaron los años
+      description: 'Un nombre que las Marcas conocen, o luces que no puede olvidar: 2 a uno de los dos, 1 al otro y 1 a su salud.'
   values:
     survival:
       name: Supervivencia
@@ -230,6 +241,16 @@ sheet/companion:
     before:
       name: Antes de la Compañía
       description: De dónde viene un compañero, y lo que trae de allí.
+    omen:
+      name: La lectura en el Hurón Mojado
+      description: A todo el que firma le leen las cartas en la posada. Nadie elige lo que dicen.
+  texts:
+    why:
+      name: Por qué se unió
+      description: Lo que le llevó a firmar en el libro de la Compañía, con sus propias palabras.
+    seen:
+      name: Lo que vio
+      description: Solo quien carga con mucho pavor tiene algo que preferiría no contar.
   relations:
     bond:
       name: Vínculo

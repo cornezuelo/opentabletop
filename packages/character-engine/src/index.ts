@@ -416,14 +416,28 @@ const relation = z
  * How a new character's values are made (a point-buy, an array, or both): with `array`, each
  * of the values takes one of its numbers, each number once (a standard array); with `points`,
  * each point raises one of them a step above its start (the number arranged, or its default),
- * and one taken below its start gives a point back.
+ * and one taken below its start gives a point back. A sheet may have several, a list (skills
+ * and resistances), each a step of its own.
  */
 const build = z
   .object({
+    /** What tells it from the others of a list, for its translation (`locales/`). */
+    id: z.string().min(1).optional(),
+    /** What the step is called (absent: the app's own word). */
+    name: text.optional(),
     /** How many points a new character spreads. */
     points: z.number().int().positive().optional(),
-    /** Numbers a new character arranges among the values, each once (one for each value). */
+    /**
+     * Numbers a new character arranges among the values, each once: as many as values, or
+     * fewer (those given none stay at their start).
+     */
     array: z.array(z.number()).min(1).optional(),
+    /** Whether a number is added to the value's start (+60 to one skill); absent, it replaces it. */
+    adds: z.boolean().optional(),
+    /** Numbers of the array that only some of the values may take (`60: [swords, axes]`). */
+    only: z
+      .record(z.string().regex(/^-?\d+(\.\d+)?$/), z.array(z.string().min(1)).min(1))
+      .optional(),
     /** The values they go to (each with a number to start from). */
     values: z.array(z.string().min(1)).min(1),
     /** The most any of them may be as it's made; absent, each value's own max. */
@@ -450,12 +464,34 @@ const startTable = z
     description: text.optional(),
     /** The table (or oracle, generator) rolled: `pack/id`, or `table.<id>` in the sheet's pack. */
     table: z.string().min(1),
+    /** Only rolled: the player may not take one of its rows instead (they may, by default). */
+    rolledOnly: z.boolean().optional(),
     when: conditionOf.optional(),
     unless: conditionOf.optional(),
   })
   .strict()
 
 export type StartTable = z.infer<typeof startTable>
+
+/**
+ * Something a character has written (`texts.<id>`: a vow, a bond, where they come from, a
+ * look): asked as it's made, after its choices (`when` / `unless` as theirs), with a table to
+ * suggest it (`suggest`), and written on its card afterwards.
+ */
+const sheetText = z
+  .object({
+    name: text.optional(),
+    description: text.optional(),
+    /** A table, oracle or generator whose result suggests it (`table.<id>`, `<pack>/<id>`). */
+    suggest: z.string().min(1).optional(),
+    /** Lines to write it in (1, a line, by default). */
+    lines: z.number().int().positive().optional(),
+    when: conditionOf.optional(),
+    unless: conditionOf.optional(),
+  })
+  .strict()
+
+export type SheetWritten = z.infer<typeof sheetText>
 
 export const sheetSchema = z
   .object({
@@ -467,10 +503,12 @@ export const sheetSchema = z
     conditions: z.record(z.string().min(1), condition).default({}),
     relations: z.record(z.string().min(1), relation).default({}),
     items: sheetItems.optional(),
-    /** Points a new character spreads among some values as it's made (`build`). */
-    build: build.optional(),
+    /** Points a new character spreads among some values as it's made (`build`), or a list of them. */
+    build: z.union([build, z.array(build).min(1)]).optional(),
     /** Tables rolled as a new character is made, whose results give it things (`tables`). */
     tables: z.record(z.string().min(1), startTable).optional(),
+    /** What a character has written (a vow, a bond), asked as it's made (`texts`). */
+    texts: z.record(z.string().min(1), sheetText).optional(),
     /**
      * The value that says at a glance how a character is (health, stress): drawn beside its
      * name where there's no room for the whole sheet (a fight's cards). Absent: the first
@@ -586,7 +624,13 @@ export function parseSheet(raw: unknown): { sheet?: Sheet; errors: string[] } {
       if (key.startsWith('{{'))
         errors.push(...ownErrors(sheet, key, `values.${id}.tones`, "'{{self.values.<id>}}'"))
   }
-  if (sheet.build) errors.push(...buildErrors(sheet, sheet.build))
+  const builds = buildsOf(sheet)
+  builds.forEach((b, i) => {
+    errors.push(...buildErrors(sheet, b, Array.isArray(sheet.build) ? `build.${i}` : 'build'))
+    for (const id of b.values)
+      if (builds.findIndex((other) => other.values.includes(id)) < i)
+        errors.push(`build.${i}.values: "${id}" is in another build`)
+  })
   const loop = fromCycle(sheet)
   if (loop) errors.push(`values.${loop[0]}.from: made of itself (${loop.join(' → ')})`)
   for (const [id, r] of Object.entries(sheet.relations))
@@ -641,6 +685,9 @@ export function parseSheet(raw: unknown): { sheet?: Sheet; errors: string[] } {
   for (const [id, t] of Object.entries(sheet.tables ?? {}))
     for (const key of ['when', 'unless'] as const)
       if (t[key] !== undefined) errors.push(...validateCondition(t[key], `tables.${id}.${key}`))
+  for (const [id, t] of Object.entries(sheet.texts ?? {}))
+    for (const key of ['when', 'unless'] as const)
+      if (t[key] !== undefined) errors.push(...validateCondition(t[key], `texts.${id}.${key}`))
   for (const [id, p] of Object.entries(sheet.items?.places ?? {}))
     if (p.takes !== undefined)
       errors.push(...validateCondition(p.takes, `items.places.${id}.takes`))
@@ -871,12 +918,58 @@ export const levelId = (level: string | { id: string }): string =>
   typeof level === 'string' ? level : level.id
 
 /** What's wrong with how a value says it's shown. */
-/** What's wrong with a sheet's `build`: values it hasn't, or that can't be spread. */
-function buildErrors(sheet: Sheet, b: SheetBuild): string[] {
+/** A sheet's builds, one or a list of them, in order (none: an empty list). */
+export function buildsOf(sheet: Sheet): SheetBuild[] {
+  if (!sheet.build) return []
+  return Array.isArray(sheet.build) ? sheet.build : [sheet.build]
+}
+
+/** The build a value is made with, if any: a value is in one at most. */
+const buildOf = (sheet: Sheet, id: string): SheetBuild | undefined =>
+  buildsOf(sheet).find((b) => b.values.includes(id))
+
+/** Whether a value may take a number of its build's array (`only`). */
+export const mayTake = (b: SheetBuild, id: string, n: number): boolean =>
+  b.only?.[String(n)]?.includes(id) ?? true
+
+/**
+ * The numbers of a build's array placed among its values, in the order given, each where it
+ * may go (`only`): a number finding its values taken moves another along. Undefined when they
+ * can't all be placed.
+ */
+export function placeArray(
+  b: SheetBuild,
+  order: readonly string[] = b.values,
+): BuildArranged | undefined {
+  const array = b.array ?? []
+  const holds = new Map<string, number>()
+  const place = (at: number, tried: Set<string>): boolean => {
+    const may = order.filter((id) => mayTake(b, id, array[at]!))
+    const free = may.find((id) => !holds.has(id))
+    if (free !== undefined) {
+      holds.set(free, at)
+      return true
+    }
+    for (const id of may) {
+      if (tried.has(id)) continue
+      tried.add(id)
+      if (place(holds.get(id)!, tried)) {
+        holds.set(id, at)
+        return true
+      }
+    }
+    return false
+  }
+  if (!array.every((_, at) => place(at, new Set()))) return undefined
+  return Object.fromEntries([...holds].map(([id, at]) => [id, array[at]!]))
+}
+
+/** What's wrong with one of a sheet's builds: values it hasn't, or that can't be spread. */
+function buildErrors(sheet: Sheet, b: SheetBuild, path: string): string[] {
   const errors: string[] = []
   b.values.forEach((id, i) => {
     const v = sheet.values[id]
-    const at = `build.values.${i}`
+    const at = `${path}.values.${i}`
     if (!v) return errors.push(`${at}: the sheet has no value "${id}"`)
     if (b.values.indexOf(id) !== i) errors.push(`${at}: "${id}" twice`)
     if (v.from !== undefined) errors.push(`${at}: "${id}" is made of others (from), never set`)
@@ -885,13 +978,19 @@ function buildErrors(sheet: Sheet, b: SheetBuild): string[] {
     if (v.steps) errors.push(`${at}: "${id}" has steps; spread points on plain numbers`)
   })
   if (b.min !== undefined && b.max !== undefined && b.min > b.max)
-    errors.push('build.min: more than its max')
+    errors.push(`${path}.min: more than its max`)
   if (b.points === undefined && b.array === undefined)
-    errors.push('build: points to spread, an array to arrange, or both')
-  if (b.array && b.array.length !== b.values.length)
-    errors.push(
-      `build.array: ${b.array.length} numbers for ${b.values.length} values (one for each)`,
-    )
+    errors.push(`${path}: points to spread, an array to arrange, or both`)
+  if (b.adds !== undefined && !b.array) errors.push(`${path}.adds: no array to add`)
+  for (const [n, ids] of Object.entries(b.only ?? {})) {
+    if (!b.array?.includes(Number(n))) errors.push(`${path}.only.${n}: not in its array`)
+    for (const id of ids)
+      if (!b.values.includes(id)) errors.push(`${path}.only.${n}: "${id}" isn't one of its values`)
+  }
+  if (b.array && b.array.length > b.values.length)
+    errors.push(`${path}.array: ${b.array.length} numbers for ${b.values.length} values`)
+  else if (b.array && !placeArray(b))
+    errors.push(`${path}.only: its numbers can't all be placed among the values that may take them`)
   return errors
 }
 
@@ -905,14 +1004,14 @@ export type BuildProblem =
   | { code: 'TOO_MANY_LOWER'; lower: number }
 
 /**
- * The numbers of a build's `array` given to its values so far (`arranged`, by value), read
+ * The numbers of the builds' arrays given to their values so far (`arranged`, by value), read
  * where they are: each value's start, the numbers not placed yet. Without an array, nothing.
  */
 export type BuildArranged = Record<string, number>
 
 /**
- * Where a value of the build starts (the number of the array it was given, else its
- * default), and the least and most it may be as it's made.
+ * Where a value of a build starts (the number of the array it was given, in place of its
+ * default or, with `adds`, on top of it), and the least and most it may be as it's made.
  */
 export function buildRange(
   sheet: Sheet,
@@ -920,65 +1019,73 @@ export function buildRange(
   arranged: BuildArranged = {},
 ): { start: number; min?: number; max?: number } {
   const v = sheet.values[id]
-  const start = arranged[id] ?? (typeof v?.default === 'number' ? v.default : 0)
-  const own = (b: unknown) => (typeof b === 'number' ? b : undefined)
-  const min = sheet.build?.min ?? own(v?.min)
-  const max = sheet.build?.max ?? own(v?.max)
+  const b = buildOf(sheet, id)
+  const own = typeof v?.default === 'number' ? v.default : 0
+  const given = arranged[id]
+  const start = given === undefined ? own : b?.adds ? own + given : given
+  const bounds = (bound: unknown) => (typeof bound === 'number' ? bound : undefined)
+  const min = b?.min ?? bounds(v?.min)
+  const max = b?.max ?? bounds(v?.max)
   return { start, ...(min !== undefined && { min }), ...(max !== undefined && { max }) }
 }
 
 /** The numbers of a build's `array` not given to any value yet, in the array's order. */
-export function arrayLeft(sheet: Sheet, arranged: BuildArranged = {}): number[] {
-  const left = [...(sheet.build?.array ?? [])]
-  for (const id of sheet.build?.values ?? []) {
-    if (arranged[id] === undefined) continue
-    const at = left.indexOf(arranged[id])
+export function arrayLeft(b: SheetBuild, arranged: BuildArranged = {}): number[] {
+  const left = [...(b.array ?? [])]
+  for (const id of b.values) {
+    const n = arranged[id]
+    if (n === undefined || !mayTake(b, id, n)) continue
+    const at = left.indexOf(n)
     if (at >= 0) left.splice(at, 1)
   }
   return left
 }
 
 /**
- * Gives a value of the build one of its array's numbers: when none of that number is left,
- * the value that holds one takes this value's number instead (they swap). The points raised
- * on each stay raised on its new start.
+ * Gives a value one of its build's array's numbers (`undefined`: takes back the one it has):
+ * when none of that number is left, the value that holds one takes this value's number instead
+ * (they swap; one it may not take goes back to those to place). The points raised on each stay
+ * raised on its new start. A number the value may not take changes nothing.
  */
 export function arrangeBuild(
   sheet: Sheet,
   arranged: BuildArranged,
   values: Record<string, number>,
   id: string,
-  n: number,
+  n: number | undefined,
 ): { arranged: BuildArranged; values: Record<string, number> } {
+  const b = buildOf(sheet, id)
+  if (!b || (n !== undefined && !mayTake(b, id, n))) return { arranged, values }
   const next = { ...arranged }
   const out = { ...values }
-  const raise = (key: string) =>
-    (values[key] ?? buildRange(sheet, key, arranged).start) - buildRange(sheet, key, arranged).start
   const give = (key: string, number: number | undefined) => {
-    const raised = raise(key)
+    const was = buildRange(sheet, key, arranged).start
+    const raised = (values[key] ?? was) - was
     if (number === undefined) {
       delete next[key]
       delete out[key]
     } else {
       next[key] = number
-      out[key] = number + raised
+      out[key] = buildRange(sheet, key, next).start + raised
     }
   }
-  if (!arrayLeft(sheet, arranged).includes(n) && arranged[id] !== n) {
-    const holder = (sheet.build?.values ?? []).find((k) => k !== id && arranged[k] === n)
-    if (holder) give(holder, arranged[id])
+  if (n !== undefined && arranged[id] !== n && !arrayLeft(b, arranged).includes(n)) {
+    const holder = b.values.find((k) => k !== id && arranged[k] === n)
+    const mine = arranged[id]
+    if (holder) give(holder, mine !== undefined && mayTake(b, holder, mine) ? mine : undefined)
   }
   give(id, n)
   return { arranged: next, values: out }
 }
 
-/** How many points of a sheet's `build` the values given spend (a value under its start gives one back). */
+/** How many points of a build the values given spend (a value under its start gives one back). */
 export function buildSpent(
   sheet: Sheet,
+  b: SheetBuild,
   values: Record<string, number>,
   arranged: BuildArranged = {},
 ): number {
-  return (sheet.build?.values ?? []).reduce((n, id) => {
+  return b.values.reduce((n, id) => {
     const { start } = buildRange(sheet, id, arranged)
     return n + (values[id] ?? start) - start
   }, 0)
@@ -987,66 +1094,66 @@ export function buildSpent(
 /**
  * Why the values given aren't a new character's build yet (numbers of its array not placed,
  * points left or too many spent, a value past what it may be as made, too many below their
- * start); empty when they're right. `arranged` is what each value was given of the array.
+ * start); empty when they're right. `arranged` is what each value was given of the array;
+ * `builds`, which of the sheet's (all of them by default).
  */
 export function buildProblems(
   sheet: Sheet,
   values: Record<string, number>,
   arranged: BuildArranged = {},
+  builds: readonly SheetBuild[] = buildsOf(sheet),
 ): BuildProblem[] {
-  const b = sheet.build
-  if (!b) return []
-  const problems: BuildProblem[] = []
-  if (b.array) {
-    const left = arrayLeft(sheet, arranged)
-    const placed = b.values.filter((id) => arranged[id] !== undefined).length
-    // A number placed that the array hasn't (or too many of one) leaves more than are missing.
-    if (left.length > 0 || placed < b.values.length) problems.push({ code: 'ARRAY_LEFT', left })
-  }
-  let lower = 0
-  for (const id of b.values) {
-    const { start, min, max } = buildRange(sheet, id, arranged)
-    const n = values[id] ?? start
-    if (max !== undefined && n > max) problems.push({ code: 'ABOVE_MAX', value: id, max })
-    if (min !== undefined && n < min) problems.push({ code: 'BELOW_MIN', value: id, min })
-    if (n < start) lower++
-  }
-  if (b.lower !== undefined && lower > b.lower)
-    problems.push({ code: 'TOO_MANY_LOWER', lower: b.lower })
-  const points = b.points ?? 0
-  const spent = buildSpent(sheet, values, arranged)
-  if (spent < points) problems.push({ code: 'POINTS_LEFT', left: points - spent })
-  if (spent > points) problems.push({ code: 'POINTS_OVER', over: spent - points })
-  return problems
+  return builds.flatMap((b) => {
+    const problems: BuildProblem[] = []
+    if (b.array) {
+      const left = arrayLeft(b, arranged)
+      const placed = b.values.filter((id) => arranged[id] !== undefined).length
+      // A number placed that the array hasn't (or too many of one) is one too many.
+      if (left.length > 0 || placed !== b.array.length) problems.push({ code: 'ARRAY_LEFT', left })
+    }
+    let lower = 0
+    for (const id of b.values) {
+      const { start, min, max } = buildRange(sheet, id, arranged)
+      const n = values[id] ?? start
+      if (max !== undefined && n > max) problems.push({ code: 'ABOVE_MAX', value: id, max })
+      if (min !== undefined && n < min) problems.push({ code: 'BELOW_MIN', value: id, min })
+      if (n < start) lower++
+    }
+    if (b.lower !== undefined && lower > b.lower)
+      problems.push({ code: 'TOO_MANY_LOWER', lower: b.lower })
+    const points = b.points ?? 0
+    const spent = buildSpent(sheet, b, values, arranged)
+    if (spent < points) problems.push({ code: 'POINTS_LEFT', left: points - spent })
+    if (spent > points) problems.push({ code: 'POINTS_OVER', over: spent - points })
+    return problems
+  })
 }
 
 /**
- * A build that's right for a new character nobody spread by hand: the array's numbers in the
- * order of its values, then its points one by one among those that take them. Undefined for a
- * sheet without `build`.
+ * The values of builds that are right for a new character nobody spread by hand: each array's
+ * numbers in the order of its values, then its points one by one among those that take them.
+ * Undefined for a sheet without `build`.
  */
 export function defaultBuild(sheet: Sheet): Record<string, number> | undefined {
-  const b = sheet.build
-  if (!b) return undefined
-  let arranged: BuildArranged = {}
+  const builds = buildsOf(sheet)
+  if (!builds.length) return undefined
   let values: Record<string, number> = {}
-  b.values.forEach((id, i) => {
-    const n = b.array?.[i]
-    if (n !== undefined) ({ arranged, values } = arrangeBuild(sheet, arranged, values, id, n))
-  })
-  const points = b.points ?? 0
-  for (let moved = true; moved && buildSpent(sheet, values, arranged) < points;) {
-    moved = false
-    for (const id of b.values) {
-      const { start, max } = buildRange(sheet, id, arranged)
-      const next = { ...values, [id]: (values[id] ?? start) + 1 }
-      if (max !== undefined && next[id] > max) continue
-      if (buildSpent(sheet, next, arranged) > points) continue
-      values = next
-      moved = true
+  for (const b of builds) {
+    const arranged = placeArray(b) ?? {}
+    for (const id of b.values) values[id] = buildRange(sheet, id, arranged).start
+    const points = b.points ?? 0
+    for (let moved = true; moved && buildSpent(sheet, b, values, arranged) < points;) {
+      moved = false
+      for (const id of b.values) {
+        const { max } = buildRange(sheet, id, arranged)
+        const next = { ...values, [id]: values[id]! + 1 }
+        if (max !== undefined && next[id]! > max) continue
+        if (buildSpent(sheet, b, next, arranged) > points) continue
+        values = next
+        moved = true
+      }
     }
   }
-  for (const id of b.values) values[id] ??= buildRange(sheet, id, arranged).start
   return values
 }
 
@@ -1119,6 +1226,8 @@ export interface CharacterState {
   relations: Relation[]
   /** What it has (absent: nothing), in the order shown. */
   items?: ItemState[]
+  /** What it has written, by its sheet's `texts` (a vow, a bond); absent: nothing. */
+  texts?: Record<string, string>
   /** Places of its own, besides its sheet's (an odd creature's), by id. */
   places?: Record<string, OwnPlace>
   /** The template it's a copy of: its id and the bestiary's full id (`pack/id`). */
@@ -1163,6 +1272,10 @@ function startOf(
  */
 export interface StartRolled {
   text?: string
+  /** The row that came up, or that the player took (its id). */
+  row?: string
+  /** The rows there were, for the player to take one instead (absent: it's only rolled). */
+  rows?: { id: string; text: string }[]
   effects: Record<string, number | string>
   error?: string
 }
@@ -1288,15 +1401,34 @@ export function makeCharacter(
     const values = made.values
     made.rolled = Object.fromEntries(Object.keys(made.rolled).map((id) => [id, values[id]!]))
   }
+  // Those that start from others, not rolled (a health starting at its maximum), as they start.
+  const full = Object.entries(sheet.values).flatMap(([id, v]) =>
+    typeof v.default === 'string' && !rollsAtStart(v.default) && init.values?.[id] === undefined
+      ? [{ id, start: v.default, was: made.values[id] }]
+      : [],
+  )
   const steps: MadeStep[] = []
   const so: Record<string, string[]> = {}
   for (const step of creationSteps(sheet)) {
-    if (step.kind !== 'choose' && step.kind !== 'table') {
+    if (step.kind !== 'choose' && step.kind !== 'table' && step.kind !== 'write') {
       steps.push({ step, open: true })
       continue
     }
     settle(sheet, made, [], {})
     const context = { self: characterFacts(made, sheet), chosen: { ...so } }
+    if (step.kind === 'write') {
+      // What it wrote comes with it (`init.texts`); one not asked is left out.
+      const def = sheet.texts?.[step.id]
+      const open = !!def && stepOpen(def, context)
+      steps.push({ step, open })
+      if (!open && made.texts && step.id in made.texts) {
+        const texts = { ...made.texts }
+        delete texts[step.id]
+        made = { ...made, texts }
+        if (!Object.keys(texts).length) delete made.texts
+      }
+      continue
+    }
     if (step.kind === 'choose') {
       const choice = sheet.items?.choose?.[step.id]
       const open = !!choice && stepOpen(choice, context)
@@ -1353,6 +1485,15 @@ export function makeCharacter(
       ).state
   }
   settle(sheet, made, [], {})
+  // What the steps after raised them from (a maximum an ability raises) raises them too, unless
+  // a step changed them itself.
+  const raised = full.filter(({ id, was }) => made.values[id] === was)
+  if (raised.length) {
+    const now = { ...valuesNow(sheet, made) }
+    for (const { id, start } of raised)
+      made.values[id] = now[id] = startOf(start, `${sheetId}|${init.id}|${id}`, now)
+    settle(sheet, made, [], {})
+  }
   return { character: made, steps }
 }
 
@@ -2117,6 +2258,8 @@ export function characterFacts(state: CharacterState, sheet?: Sheet): Record<str
       Object.entries(state.conditions).flatMap(([id, c]) => (c.by ? [[id, [...c.by]]] : [])),
     ),
     tags: [...state.tags],
+    // What it wrote (`self.texts.vow`), as conditions may ask whether it's there.
+    texts: { ...state.texts },
     relations: byKind,
     bonds: numbers,
     ...itemsFacts(sheet?.items, state),
