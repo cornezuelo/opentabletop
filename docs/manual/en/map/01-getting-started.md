@@ -39,7 +39,7 @@ An example you open becomes **your map**: your changes and your trip are kept in
 
 ## Undo and settings
 
-<kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redoes every edit (a whole brush stroke is one step). Playing a trip is not part of undo: it has its own journal.
+<kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redoes every edit (a whole brush stroke is one step). In **Play**, with a trip going on, undo takes back [the trip's last step](08-play.md#undoing-a-step) instead.
 
 **Map settings** (the folded map) holds the map name, the grid (its [cells](#hexes-or-squares), coordinates), its size (by number of cells or by paper), the world scale (km per cell, used for travel; empty, the map is played at its system's scale, and you only write one for a map drawn at another) its [campaign](#campaigns), with the system it's played with, and its [style](#styles). Your own preferences (language, the notes app you link to) are under the gear, in **Preferences**: they belong to this browser, not to the map.
 

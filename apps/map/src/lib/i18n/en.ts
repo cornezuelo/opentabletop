@@ -625,7 +625,7 @@ export const en = {
       'Take the party off the map? This ends the trip: its time, party sheet and journal are lost. This can’t be undone.',
     discover: 'Discover the map as you travel',
     discoverHelp:
-      "Empty cells are decided by the system's tables as the party travels: their terrain, and what is in them (a point of interest, tags, a name) the first time you enter.\n• **The cells around the party** — revealed as it moves, as far as it sees\n• **Only the cell the party enters**\nPainted cells are never changed. Discoveries are part of the game: Ctrl+Z doesn't undo them.",
+      "Empty cells are decided by the system's tables as the party travels: their terrain, and what is in them (a point of interest, tags, a name) the first time you enter.\n• **The cells around the party** — revealed as it moves, as far as it sees\n• **Only the cell the party enters**\nPainted cells are never changed. Discoveries are part of the game: they go with the trip's step that made them (**Undo step**), not with Edit's undo.",
     reveal: 'What is discovered',
     revealNeighbors: 'The cells around the party (what it sees)',
     revealPieces: 'Through exits, piece by piece',

@@ -1,6 +1,6 @@
 # Rolling again: a value spent to roll one of your rolls again
 
-**Status: decided with the user 2026-11-28, not built yet; §6 replaces §2–§5 where they differ** (written 2026-11-28, on autopilot, for Kal-Arath's Fate Point; backlog: _Systems to finish_ → Kal-Arath (1)).
+**Status: decided with the user 2026-11-28; Undo step built 2026-12-17, `reroll:` not yet (§8 says how); §6 replaces §2–§5 where they differ** (written 2026-11-28, on autopilot, for Kal-Arath's Fate Point; backlog: _Systems to finish_ → Kal-Arath (1)).
 
 ## 1. What the games ask for
 
@@ -88,3 +88,15 @@ Built in this order: the stack and **Undo step**, then `reroll:`.
 ## 7. Added (2026-12-17)
 
 Next in the backlog, before Starforged. §6 rolls the whole roll again, and Ironsworn's assets let the player choose which dice, so `reroll:` also takes **which dice** are rolled again: all of them (as `reroll: last`), or those the player picks, the others kept as they came. Its syntax is to be settled when building it, so that Year Zero's pushing (`dice: failed`) is one more choice of the same key. Some ways hold only for some rolls (a failed one, a given check), so the action's `when` must be able to read the last roll: to check when building.
+
+## 8. How `reroll:` is to be built (Claude's, 2026-12-17, to review)
+
+Found while building **Undo step**, whose stack it goes on:
+
+- **Syntax**: `reroll: last` (one roll of the last step, whole; asked which, if several) and `reroll: { dice: chosen }` (any dice of one check, picked by the player, the others kept). Year Zero's pushing is later one more value, `dice: failed`.
+- **Which rolls it's good for**: the step's own `when` / `unless`, read with each roll of the last step as `roll.*` (its table, what it's for, its total, what its result set, whose it was). With none it holds for, the action isn't offered. So _a failed Thievery check at a lock_ needs no new key.
+- **Who pays**: the member the roll was for, if the action's `when` holds for them; for a roll of nobody's, whoever acts. It takes no turn in a fight, and is offered after a foe's turn too.
+- **It must be the action's first step.** What comes after it (its cost) is applied once the new roll is known, so a cost may depend on it; those steps can't stop the trip (no `ask`, `pause`, `time` or moving).
+- **Rolled a second time**: the step is played from the same start with every cost spent on it so far, not from the first reroll.
+- **The computer's rolls as they came**: a step's randomness is recorded roll by roll (the Oracle's, the weather's, discovery's and the world's), and given back for all but those rolled again. Where the new roll leads to another result, what's rolled from there is new.
+- **The player's own rolls** (**Who rolls the dice**): those of the check rolled again are asked for anew; the totals given for the others stay. A total given by hand has no dice to pick from, so it's rolled again whole.

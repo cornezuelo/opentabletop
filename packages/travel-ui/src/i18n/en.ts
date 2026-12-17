@@ -46,6 +46,14 @@ export const en = {
     stopHelp:
       'An important moment (a pause, a fight starting or ending, someone gaining a condition, a place found, a clock filled, something coming due in the world, a result its system marks as important) is shown up front: over the map, or at the top of the trip.\n• Unticked, only pauses wait for **Continue**: the rest can be put away with ×, or the trip goes on and the next step replaces it\n• Ticked, each waits for **Continue** before you can do anything else\nA preference of this browser, for every trip.',
   },
+  /** The trip's last step taken back by the player. */
+  undoStep: {
+    label: 'Undo step',
+    tip: 'Takes back the last thing done on the trip: what it rolled, what it changed and what it wrote in the journal.',
+    world:
+      'This step changed the campaign’s world (its clocks, its events or its factions), which other maps and trips may share. Undo it there too?',
+    changed: 'The trip changed elsewhere since its last step: it can’t be undone.',
+  },
   dayUnit: 'day',
   onTheWay: 'On the way to {hex}: {time} so far',
   stepSpeed: '{minutes} min a step',

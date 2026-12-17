@@ -39,7 +39,7 @@ In Play, only <kbd>V</kbd> picks a tool: the tools that edit the map have no key
 
 | Key                                                                           | Does                                                               |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| <kbd>Ctrl</kbd>+<kbd>Z</kbd>                                                  | Undo                                                               |
+| <kbd>Ctrl</kbd>+<kbd>Z</kbd>                                                  | Undo (in Play, the trip's last step)                               |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> or <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Redo                                                               |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd>                                                  | Save                                                               |
 | <kbd>Ctrl</kbd>+<kbd>O</kbd>                                                  | Open a map file                                                    |

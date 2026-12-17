@@ -6,6 +6,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **Undo step**: a trip's last step taken back, up to 20, on Map, in Travel and in Campaign's scenes (**↶ Undo step**, or Ctrl+Z while playing): the time it took, its rolls, what it changed on the party, the map it discovered, the campaign's clock, factions and decks, and its lines in the journals. It asks first when the step changed the campaign's world.
 - **Levels and ranks gained step by step**: a sheet says how its characters get better (`advances`; **Getting better** in Packs): when it's ready, what it spends and the steps it asks, the ones a new character has. The character's card offers it (**↑ Level up**) in Characters, on a trip and on a map token, taken when you like: trips no longer stop to ask. Core's _Level up_ and the Grey Marches' rank work this way.
 - **A step that's a choice among written options** (a class, an origin, a level's benefit): a sheet's table only chosen (`chosenOnly: true`), read by the steps after it (`chosen.<table>`); choices offer only what the character may take (an entry's `needs`), and may better something it has (`from: self.places.<place>` with `effects`).
 - **Choosing instead of rolling as a character is made**: a table's step of **New character** lists its rows under what came up, to take one instead (_Or choose one yourself_); a sheet may say a table is only rolled (`rolledOnly: true`; **Only rolled** in Packs).

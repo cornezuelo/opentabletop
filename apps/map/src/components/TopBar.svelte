@@ -25,6 +25,8 @@
   import { library, newMap, openLibraryMap, saveMap } from '../lib/io/actions.svelte'
   import { editor, type PanelView } from '../lib/store/editor.svelte'
   import { ACTION_KEYS, mapShortcuts } from '../lib/shortcutList'
+  import { undoHere } from '../lib/shortcuts'
+  import { canUndoStep } from '../lib/play/steps.svelte'
 
   /**
    * The bar across the top, like in every app: the app and the app switcher on the left;
@@ -81,9 +83,9 @@
       {
         label: 'actions.undo',
         glyph: 'undo',
-        run: () => editor.undo(),
+        run: undoHere,
         keys: ACTION_KEYS.undo,
-        enabled: () => editor.canUndo,
+        enabled: () => (editor.mode === 'play' && canUndoStep()) || editor.canUndo,
       },
       {
         label: 'actions.redo',

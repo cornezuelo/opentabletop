@@ -138,6 +138,9 @@
       onshare={(moved) => scenes.share(moved)}
       worldWaiting={scenes.worldWaiting()}
       onworld={(choice) => scenes.answerWorld(choice)}
+      canUndo={scenes.canUndo}
+      onundo={() => void scenes.undoStep()}
+      undoKeys
     />
   {/if}
 </div>

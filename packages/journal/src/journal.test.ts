@@ -4,6 +4,7 @@ import {
   addMoments,
   addNote,
   campaignLog,
+  dropMoments,
   editNote,
   emptyJournal,
   endSession,
@@ -53,6 +54,20 @@ describe('the campaign journal', () => {
     expect(linesToCopy(journal, lines)).toEqual([])
     const more = [...lines, line(3, 200, '2026-11-20T10:05')]
     expect(linesToCopy(journal, more).map((e) => e.id)).toEqual(['j3'])
+  })
+
+  it('drops the moments of a step undone, and no other trip’s with the same numbers', () => {
+    const kept = [line(1, 100, '2026-11-20T10:00')]
+    const undone = [line(2, 160, '2026-11-20T10:01'), line(3, 160, '2026-11-20T10:01')]
+    const other = [line(2, 90, '2026-11-19T09:00')]
+    const all = [kept, undone, other].map((entries) => ({ entries, told: told('March') }))
+    const journal = addMoments(emptyJournal('c1'), trip, [...kept, ...undone], all)
+    const left = dropMoments(journal, undone)
+    expect(left.items.map((i) => i.id)).toEqual(['m1', 'm3'])
+    expect(dropMoments(left, undone)).toBe(left)
+    // What's written next, numbered on, is copied.
+    const next = [...kept, line(4, 120, '2026-11-20T10:02')]
+    expect(linesToCopy(left, next).map((e) => e.id)).toEqual(['j4'])
   })
 
   it('copies a new trip from its first line, and a trip gone on in another map from where it was', () => {

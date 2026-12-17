@@ -39,7 +39,7 @@ Un ejemplo que abres pasa a ser **tu mapa**: tus cambios y tu viaje se guardan e
 
 ## Deshacer y ajustes
 
-<kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace y <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>Z</kbd> rehace cada cambio (una pincelada entera es un paso). Jugar un viaje no forma parte de deshacer: tiene su propio diario.
+<kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace y <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>Z</kbd> rehace cada cambio (una pincelada entera es un paso). En **Jugar**, con un viaje en marcha, deshacer quita en su lugar [el último paso del viaje](08-play.md#deshacer-un-paso).
 
 **Ajustes del mapa** (el mapa plegado) tiene el nombre del mapa, la rejilla (sus [casillas](#hexagonales-o-cuadradas), coordenadas), su tamaño (por número de casillas o por papel), la escala del mundo (km por casilla, que usa el viaje; vacía, el mapa se juega a la escala de su sistema, y solo escribes una para un mapa dibujado a otra) su [campaña](#campañas), con el sistema con el que se juega, y su [estilo](#estilos). Tus preferencias (idioma, la aplicación de notas que enlazas) están en el engranaje, en **Preferencias**: son de este navegador, no del mapa.
 

@@ -24,7 +24,7 @@ A **scene** is the party **staying where it is**: no route, no march, no destina
 
 ## What they share
 
-- **The panel**: the same actions, **Party** tab, journal, fights, rolls of yours, Options.
+- **The panel**: the same actions, **Party** tab, journal, fights, rolls of yours, Options, and [**↶ Undo step**](../travel/02-playing.md#undoing-a-step).
 - **The world**: the campaign's world clock, its factions and its Oracle; the time either one takes moves the clock.
 - **The characters**: the roster's characters play in one or the other, and what happens to them goes back to the roster as it happens.
 - **One at a time**: in a campaign, one trip or scene is going on at a time (**Playing** says which).

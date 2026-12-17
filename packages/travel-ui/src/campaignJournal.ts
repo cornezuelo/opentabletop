@@ -1,5 +1,6 @@
 import {
   addMoments,
+  dropMoments,
   emptyJournal,
   linesToCopy,
   readJournal,
@@ -115,4 +116,23 @@ export function keepInJournal(
     seen.delete(key)
     console.error(error)
   })
+}
+
+/**
+ * Takes out of the campaign's journal what a step just undone wrote in it: `was`, the trip's
+ * journal with it; `now`, without. Its turn comes after any copy still going on.
+ */
+export function takeFromJournal(
+  campaign: { id: string; name: string },
+  was: readonly JournalEntry[],
+  now: readonly JournalEntry[],
+): Promise<void> {
+  const left = new Set(now.map((e) => e.id))
+  const undone = was.filter((e) => !left.has(e.id))
+  if (!undone.length) return Promise.resolve()
+  return changeJournalEntry(campaign.id, campaign.name, (json) => {
+    const read = json === undefined ? undefined : readJournal(json)
+    const kept = read && dropMoments(read, undone)
+    return kept && kept !== read ? JSON.stringify(kept) : undefined
+  }).catch(console.error)
 }

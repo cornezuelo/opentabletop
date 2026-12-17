@@ -7,7 +7,13 @@ export { default as TripSetup } from './TripSetup.svelte'
 export { default as WayEditor } from './WayEditor.svelte'
 export { idText, translator, TRAVEL_LOCALES, type Translate, type TravelUiKey } from './i18n'
 export { journalContext } from './journalContext'
-export { keepInJournal, tellMoments, type JournalWords, type TripTelling } from './campaignJournal'
+export {
+  keepInJournal,
+  takeFromJournal,
+  tellMoments,
+  type JournalWords,
+  type TripTelling,
+} from './campaignJournal'
 export { entryText, journalByDay, journalMarkdown, whyText, type JournalContext } from './journal'
 export {
   connectionChoices,

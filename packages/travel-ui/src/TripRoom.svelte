@@ -41,6 +41,7 @@
     rowsOf,
     uses = [],
     startMaps = [],
+    undoKeys = true,
     onsystem,
   }: {
     trip: TripStore
@@ -57,6 +58,8 @@
     uses?: Use[]
     /** The maps the system is played on, to start on one in Map instead: its name and place. */
     startMaps?: { name: string; pack: string; path: string }[]
+    /** Whether Ctrl+Z undoes the trip's last step (not where the host undoes its own). */
+    undoKeys?: boolean
     /** The open trip is another system's: the host shows that system. */
     onsystem: (id: string) => void
   } = $props()
@@ -310,6 +313,9 @@
           onshare={(moved) => trip.share(moved)}
           worldWaiting={trip.worldWaiting()}
           onworld={(choice) => trip.answerWorld(choice)}
+          canUndo={trip.canUndo}
+          onundo={() => void trip.undoStep()}
+          {undoKeys}
         />
       {/if}
     </section>

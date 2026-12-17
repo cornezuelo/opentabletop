@@ -1,4 +1,5 @@
-import { walkByKey } from './play/play'
+import { onTrip, undoLastStep, walkByKey } from './play/play'
+import { canUndoStep } from './play/steps.svelte'
 import { TOOL_KEYS } from './shortcutList'
 import { drawByKey } from './tools/keyboardDraw'
 import { openMapFile, saveMap } from './io/actions.svelte'
@@ -14,6 +15,12 @@ import {
   popPathPoint,
 } from './tools/tools'
 import { view } from './store/view'
+
+/** Ctrl+Z: the trip's last step while playing one that has any, else the map's last edit. */
+export function undoHere(): void {
+  if (editor.mode === 'play' && onTrip() && canUndoStep()) void undoLastStep()
+  else editor.undo()
+}
 
 /** Global keyboard shortcuts (listed in `shortcutList`; **?** is ui-kit's). Returns a cleanup function. */
 export function bindShortcuts(): () => void {
@@ -32,7 +39,7 @@ export function bindShortcuts(): () => void {
 
     if (ctrl) {
       if (key === 'z' && e.shiftKey) editor.redo()
-      else if (key === 'z') editor.undo()
+      else if (key === 'z') undoHere()
       else if (key === 'y') editor.redo()
       else if (key === 's') void saveMap()
       else if (key === 'o') openMapFile()

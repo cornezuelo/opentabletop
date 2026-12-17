@@ -21,6 +21,7 @@
   <div class="intro"><Markdown text={t('try.intro')} /></div>
   <TripRoom
     trip={trial}
+    undoKeys={false}
     {system}
     systems={systems.list}
     locale={getLocale()}

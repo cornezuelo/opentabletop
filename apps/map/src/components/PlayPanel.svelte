@@ -15,11 +15,13 @@
     setDiscover,
     setMode,
     step,
+    undoLastStep,
     updatePlay,
     type Season,
     playWorld,
     destinationHelp,
   } from '../lib/play/play'
+  import { canUndoStep } from '../lib/play/steps.svelte'
   import { oracleUi } from '../lib/play/oracle'
   import { mapPlace } from '../lib/play/roster'
   import { answerWorld, worldFactsNow, worldWaiting as waitingNow } from '../lib/play/world.svelte'
@@ -269,6 +271,8 @@
     onshare={shareSession}
     {worldWaiting}
     onworld={answerWorld}
+    canUndo={canUndoStep()}
+    onundo={() => void undoLastStep()}
     status={false}
     here={ways}
     options={mapOptions}

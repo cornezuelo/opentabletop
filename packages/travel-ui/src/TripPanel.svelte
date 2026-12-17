@@ -115,6 +115,7 @@
   import YourChoice from './YourChoice.svelte'
   import { setChoosesForMe, setRollWay } from './rollWay'
   import BeatView from './BeatView.svelte'
+  import UndoStep from './UndoStep.svelte'
   import NotableBeat from './NotableBeat.svelte'
   import { journalBeats, lastStepBeats, tellBeat, type BeatTold } from './beats'
   import { beatsSeen } from './beatsSeen.svelte'
@@ -158,6 +159,9 @@
     onshare,
     worldWaiting,
     onworld,
+    canUndo = false,
+    onundo,
+    undoKeys = false,
     status = true,
     scene = false,
     here,
@@ -211,6 +215,10 @@
      */
     worldWaiting?: WaitingSaid
     onworld?: (choice?: string) => void
+    /** Takes the trip's last step back, while there's one kept (`canUndo`); Ctrl+Z with `undoKeys`. */
+    canUndo?: boolean
+    onundo?: () => void
+    undoKeys?: boolean
     /** Whether it shows where the trip stands; false when the host draws `TripStatus` itself. */
     status?: boolean
     /**
@@ -869,6 +877,9 @@
   }
 </script>
 
+{#snippet undo()}
+  {#if onundo}<UndoStep {locale} can={canUndo} keys={undoKeys} {onundo} />{/if}
+{/snippet}
 {#snippet rollsChoice()}
   <div class="rolls">
     <span>{t('rolls.label')}<InfoTip text={t('rolls.help')} /></span>
@@ -1330,7 +1341,10 @@
               </div>
             {/if}
           {/snippet}
-          {#snippet tools()}<span class="fight-rolls">{@render rollWayChoice()}</span>{/snippet}
+          {#snippet tools()}
+            <span class="fight-rolls">{@render rollWayChoice()}</span>
+            {@render undo()}
+          {/snippet}
         </FightPanel>
       </div>
     {/if}
@@ -1407,8 +1421,8 @@
     </div>
     {#if stuck && !held}<p class="stuck">{stuck}</p>{/if}
 
-    <div class="mode" hidden={scene}>
-      <label class="field">
+    <div class="mode">
+      <label class="field" hidden={scene}>
         <span
           >{t(
             'travelMode',
@@ -1433,6 +1447,7 @@
           {/each}
         </select>
       </label>
+      {#if !fight}{@render undo()}{/if}
     </div>
   </div>
 
@@ -1947,8 +1962,22 @@
   }
 
   /* The way of travelling: its name and its choice, on one line. */
+  .mode {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mode .field[hidden] {
+    display: none;
+  }
+
   .mode .field {
     display: grid;
+    flex: 1 1 200px;
+    min-width: 0;
     grid-template-columns: auto 1fr;
     gap: 8px;
     align-items: center;

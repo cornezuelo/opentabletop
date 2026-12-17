@@ -47,6 +47,14 @@ export const es: Messages<typeof en> = {
     stopHelp:
       'Un momento importante (una pausa, un combate que empieza o acaba, alguien que gana un estado, un sitio encontrado, un reloj lleno, algo que le toca al mundo, un resultado que su sistema marca como importante) se muestra delante: sobre el mapa, o arriba del viaje.\n• Sin marcar, solo las pausas esperan a **Continuar**: lo demás se quita con ×, o el viaje sigue y el siguiente paso lo sustituye\n• Marcado, cada uno espera a **Continuar** antes de que puedas hacer nada más\nUna preferencia de este navegador, para todos los viajes.',
   },
+  /** The trip's last step taken back by the player. */
+  undoStep: {
+    label: 'Deshacer paso',
+    tip: 'Deshace lo último que se hizo en el viaje: lo que tiró, lo que cambió y lo que escribió en el diario.',
+    world:
+      'Este paso cambió el mundo de la campaña (sus relojes, sus eventos o sus facciones), que otros mapas y viajes pueden compartir. ¿Deshacerlo también ahí?',
+    changed: 'El viaje cambió en otro sitio desde su último paso: no se puede deshacer.',
+  },
   dayUnit: 'día',
   onTheWay: 'De camino a {hex}: {time} hasta ahora',
   stepSpeed: '{minutes} min por paso',

@@ -39,7 +39,7 @@ Al jugar, solo <kbd>V</kbd> cambia de herramienta: las herramientas que editan e
 
 | Tecla                                                                        | Qué hace                                                             |
 | ---------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| <kbd>Ctrl</kbd>+<kbd>Z</kbd>                                                 | Deshacer                                                             |
+| <kbd>Ctrl</kbd>+<kbd>Z</kbd>                                                 | Deshacer (en Jugar, el último paso del viaje)                        |
 | <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>Z</kbd> o <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Rehacer                                                              |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd>                                                 | Guardar                                                              |
 | <kbd>Ctrl</kbd>+<kbd>O</kbd>                                                 | Abrir un fichero de mapa                                             |

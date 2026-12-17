@@ -70,6 +70,7 @@ import { mapWorld, parsePlaceOn, withPieces } from '@open-tabletop/map'
 import { tripStepped, worldBlocked, worldFactsNow } from './world.svelte'
 import { packTexts } from '@open-tabletop/oracle-ui'
 import { library } from './packs'
+import { forgetSteps, recordStep, undoStep } from './steps.svelte'
 
 export { SEASON_START_DAYS, type Season }
 
@@ -168,6 +169,7 @@ function placeParty(hex: HexKey | undefined): void {
  * put the party there (a jump, not travel: no time passes and the route is dropped).
  */
 export function partyMoved(hex: HexKey | undefined): void {
+  forgetSteps()
   const play = current()
   if (!hex) return save({ ...play, trail: [], rules: undefined })
   if (play.trail.at(-1) !== hex) play.trail = [...play.trail, hex]
@@ -190,6 +192,7 @@ function jump(play: PlayState, hex: HexKey): PlayState {
  * with it, from where it stands; its trail starts there.
  */
 export function partyChanged(): void {
+  forgetSteps()
   const hex = partyLocation()
   const play = current()
   play.trail = hex ? [hex] : []
@@ -214,6 +217,7 @@ function newSession(
   system: string,
   season: Season = 'spring',
 ): PlayState {
+  forgetSteps()
   // A system without travel rules plays no trips (Play says so).
   if (!travels(getSystem(system)))
     return {
@@ -586,9 +590,11 @@ async function claimThen(other: CampaignTrip, then: () => void): Promise<void> {
 
 /** Plays `action`, hearing the world's moments before and after it. */
 function stepHearing(action: TripAction, heard = 0): void {
-  if (heard === 0) hearWorld()
-  stepOnly(action)
-  hearWorld(heard)
+  recordStep(() => {
+    if (heard === 0) hearWorld()
+    stepOnly(action)
+    hearWorld(heard)
+  })
 }
 
 /** The campaign's clock went on without the trip: the party lives that time or skips it. */
@@ -603,7 +609,7 @@ async function catchUpThen(until: number, action: TripAction): Promise<void> {
   else {
     // What the world had waiting for the party passed it by.
     editor.takeWorld({ campaign: takeMoments(editor.campaign, system.rules).campaign })
-    stepOnly({ type: 'skip', until })
+    recordStep(() => stepOnly({ type: 'skip', until }))
   }
   stepHearing(action)
 }
@@ -635,6 +641,10 @@ export function step(action: TripAction, heard = 0): void {
  * campaign: each told in its journal and played (an action's `on:`, a check's `at:`).
  */
 export function hearWorld(heard = 0): void {
+  recordStep(() => hearNow(heard))
+}
+
+function hearNow(heard: number): void {
   const play = editor.map.play
   if (heard >= MAX_HEARD || !play?.rules || !sessionOf(play)) return
   if (!editor.campaign.playing || otherTrip(editor.campaign, mapTrip())) return
@@ -726,6 +736,8 @@ function stepOnly(action: TripAction): void {
       return at ? [{ at, kind: String(e.data?.kind) }] : []
     }),
   ]
+  // A step that made a map can't be undone: the map stays.
+  if (ways.length) forgetSteps()
   void makeLaidWays(ways).catch((error) =>
     showToast(error instanceof Error ? error.message : String(error), 'error', 8000),
   )
@@ -765,8 +777,14 @@ function stepOnly(action: TripAction): void {
     rules: { ...play.rules, session: journaled },
   })
   // The party went through a way into another map: the trip goes on there.
-  if (into) void goOnIn(into.map)
+  if (into) {
+    forgetSteps()
+    void goOnIn(into.map)
+  }
 }
+
+/** Takes the trip's last step back (**Undo step**, Ctrl+Z while playing). */
+export const undoLastStep = (): Promise<void> => undoStep(placeParty)
 
 /**
  * The trip reached a place of another map of its tree (into a sub-map, or out of it): it
@@ -854,6 +872,8 @@ export async function goOnIn(map: string): Promise<boolean> {
         }),
       },
     })
+  // What was played before is behind: the step that led here can't be undone.
+  forgetSteps()
   return true
 }
 
@@ -886,6 +906,10 @@ export function chooseOnMap(id: string): boolean {
 
 /** Edits the session directly (stats, mode, the party) without a travel step. */
 export function editSession(update: (session: SessionState) => SessionState): void {
+  recordStep(() => editNow(update))
+}
+
+function editNow(update: (session: SessionState) => SessionState): void {
   const play = current()
   const session = sessionOf(play)
   if (!session || !play.rules) return
@@ -911,6 +935,10 @@ export function editSession(update: (session: SessionState) => SessionState): vo
  * nothing to keep the system's rule's share.
  */
 export function shareSession(moved?: Record<string, number>): void {
+  recordStep(() => shareNow(moved))
+}
+
+function shareNow(moved?: Record<string, number>): void {
   const play = current()
   const session = sessionOf(play)
   if (!session || !play.rules) return
@@ -939,6 +967,7 @@ export function clearTrail(): void {
 
 /** Takes the party off the map (its token keeps its look) and ends the trip. */
 export function resetParty(): void {
+  forgetSteps()
   placeParty(undefined)
   updatePlay((play) => ({ ...play, trail: [], rules: undefined }))
 }

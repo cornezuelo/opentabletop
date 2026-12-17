@@ -632,7 +632,7 @@ export const es: Messages = {
       '¿Quitar el grupo del mapa? Se termina el viaje: se pierden su tiempo, la hoja del grupo y el diario. No se puede deshacer.',
     discover: 'Descubrir el mapa al viajar',
     discoverHelp:
-      'Las tablas del sistema deciden las casillas vacías según viaja el grupo: su terreno, y lo que hay en ellas (un punto de interés, etiquetas, un nombre) la primera vez que entras.\n• **Las casillas alrededor del grupo** — se revelan al moverse, hasta donde ve\n• **Solo la casilla a la que entra el grupo**\nLos casillas pintadas nunca cambian. Los descubrimientos son parte del juego: Ctrl+Z no los deshace.',
+      'Las tablas del sistema deciden las casillas vacías según viaja el grupo: su terreno, y lo que hay en ellas (un punto de interés, etiquetas, un nombre) la primera vez que entras.\n• **Las casillas alrededor del grupo** — se revelan al moverse, hasta donde ve\n• **Solo la casilla a la que entra el grupo**\nLas casillas pintadas nunca cambian. Los descubrimientos son parte del juego: se van con el paso del viaje que los hizo (**Deshacer paso**), no con el deshacer de Editar.',
     reveal: 'Qué se descubre',
     revealNeighbors: 'Las casillas alrededor del grupo (lo que ve)',
     revealPieces: 'Por las salidas, pieza a pieza',

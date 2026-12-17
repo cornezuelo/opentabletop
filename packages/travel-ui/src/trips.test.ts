@@ -169,6 +169,73 @@ describe('a trip store', () => {
     expect(store.location).toBeLessThanOrEqual(1)
   })
 
+  it('undoes its last steps: the trip, its way and what each did in the campaign', async () => {
+    const oracle = createOracleEngine({
+      registry: loadPacks(corePack()).registry,
+      random: seeded(3),
+    })
+    let campaign: Campaign = { ...createCampaign('vale', 'The Vale'), system: 'core' }
+    const keeper = {
+      get campaign() {
+        return campaign
+      },
+      open: async () => campaign,
+      read: async () => campaign,
+      set: (next: Campaign) => (campaign = next),
+      write: (next: Campaign) => (campaign = next),
+      remove: () => {},
+    } as unknown as CampaignKeeper
+    const system = coreSystem()
+    const store = new TripStore({
+      key: 'opentabletop.test.undo',
+      systems: () => [system],
+      oracle: () => oracle,
+      locale: () => 'en',
+      campaignApp: 'travel',
+      keeper,
+    })
+    await store.create('core', 'spring', 'vale')
+    expect(store.canUndo).toBe(false)
+    // A change that shows nothing leaves nothing to undo.
+    store.edit((s) => ({ ...s }))
+    expect(store.canUndo).toBe(false)
+    for (let i = 1; i <= 3; i++) {
+      store.addHex()
+      await vi.waitFor(() => expect(store.saved.session!.travel.destination).toBe(String(i)))
+    }
+    const bare = (s = store.saved.session!) => ({ ...s, nextEntry: 0 })
+    const before = bare()
+    await store.step({ type: 'wait', until: before.travel.time + 2 * 24 * 60 })
+    const waited = store.saved.session!
+    expect(waited.travel.day).toBe(before.travel.day + 2)
+    // Nor is what the rules note as anything settles: nothing to undo in it.
+    store.edit((s) => ({ ...s, reactions: ['seen'], watched: { nerve: 1 } }))
+    // Choosing who rolls is no step: the wait is still the last one, and the choice stays.
+    store.edit((s) => ({ ...s, skipPauses: true }))
+    // A table rolled by hand meanwhile is the campaign's: it stays.
+    const byHand = { ...campaign.oracle!, history: [{ id: 'h1' }] } as never
+    campaign = { ...campaign, oracle: byHand }
+    await store.undoStep()
+    expect(bare()).toEqual({ ...before, skipPauses: true })
+    expect(campaign.oracle).toBe(byHand)
+    // No line written from now on repeats the number of one undone.
+    expect(store.saved.session!.nextEntry).toBe(waited.nextEntry)
+    // The steps before it too: the hex added last goes with the route that counted it.
+    await store.undoStep()
+    expect(store.saved.way).toHaveLength(3)
+    expect(store.saved.session!.travel.destination).toBe('2')
+    // Changed by something else since, it says so and changes nothing.
+    await store.step({ type: 'wait', until: before.travel.time + 60 })
+    const last = store.saved.session!
+    store.saved = {
+      ...store.saved,
+      session: { ...last, travel: { ...last.travel, day: 9 } },
+    }
+    await store.undoStep()
+    expect(store.saved.session!.travel.day).toBe(9)
+    expect(store.canUndo).toBe(false)
+  })
+
   it('scenes: one in a campaign kept already, with those a result brings; ending it keeps the campaign', async () => {
     let campaign: Campaign = { ...createCampaign('vale', 'The Vale'), system: 'core' }
     const removed: string[] = []

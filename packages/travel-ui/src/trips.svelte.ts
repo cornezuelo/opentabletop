@@ -35,6 +35,8 @@ import {
   withAddedPacks,
 } from '@open-tabletop/session'
 import {
+  campaignBefore,
+  changedWorld,
   createCampaign,
   hasWorld,
   joinCampaign,
@@ -42,13 +44,19 @@ import {
   otherTrip,
   playTrip,
   MAX_HEARD,
+  standing,
+  stillStands,
   takeMoments,
+  tripBefore,
   tripStepped,
   waitingSaid,
+  withStep,
   worldAnswer,
   worldFactsOf,
   type Campaign,
   type CampaignTrip,
+  type Standing,
+  type StepPlayed,
   type WaitingSaid,
   type WorldHost,
 } from '@open-tabletop/campaign'
@@ -61,7 +69,7 @@ import { CampaignKeeper } from '@open-tabletop/ui-kit'
 import { translator } from './i18n'
 import { askTimePassed, timeBehind } from './timePassed'
 import { wayWorld, type WayHex } from './way'
-import { keepInJournal } from './campaignJournal'
+import { keepInJournal, takeFromJournal } from './campaignJournal'
 import { followRollWay } from './rollWay'
 import { terrainName } from './terrains'
 import { pacing } from './pacing.svelte'
@@ -146,6 +154,11 @@ export interface TripStoreOptions {
    * the tables a step rolled (absent: by id).
    */
   nameOf?: (id: string, locale: string) => string
+}
+
+/** What a step changes of a trip without a map, besides its session: its way, when edited. */
+interface TripOwn {
+  way: WayHex[]
 }
 
 /** The loaded packs, as session reads them. */
@@ -253,6 +266,11 @@ export function sceneSystem(campaign: Pick<Campaign, 'system'>, systems: TravelS
 /** Every trip a host keeps in this browser, and which one is open. */
 export class TripStore {
   private stored: Stored = $state.raw({ version: VERSION, current: '', trips: [] })
+
+  /** Each trip's last steps, to undo them, while the page is open (`campaign`'s steps). */
+  private steps: Record<string, StepPlayed<TripOwn>[]> = $state.raw({})
+  /** A step is being played: what it plays inside is part of it. */
+  private recording = false
 
   /** The open trip's campaign, kept where campaigns are (none when trips play without). */
   private readonly keeper?: CampaignKeeper
@@ -433,6 +451,7 @@ export class TripStore {
     if (!place || !session) return
     const next = pullMembers(session, roster.roster, place, partyOf(this.system))
     if (next === session) return
+    this.forgetSteps()
     this.saved = { ...this.saved, session: next }
     this.save()
   }
@@ -683,6 +702,7 @@ export class TripStore {
       // With its campaign's world clock running, the trip starts at the world's time.
       ...(this.campaign?.world && { time: this.campaign.world.time }),
     })
+    this.forgetSteps()
     // Who rolls its dice: as the player prefers.
     this.saved = {
       ...this.saved,
@@ -696,28 +716,32 @@ export class TripStore {
   }
 
   /** Heads for the last hex of the way (a no-op if already there or no trip). */
-  private aim(): void {
+  private aim(way?: WayHex[]): void {
     const session = this.saved.session
     const last = String(this.saved.way.length - 1)
     if (!session || session.travel.location === last || session.travel.destination === last) {
       this.save()
       return
     }
-    this.step({ type: 'setDestination', place: last })
+    this.step({ type: 'setDestination', place: last }, way)
   }
 
   /**
    * Plays an action. In a campaign, the trip first takes its place as the one going on
    * (asking, if another trip played there last) and catches up with the campaign's clock.
    */
-  step(action: TripAction): void | Promise<void> {
+  step(
+    action: TripAction,
+    /** The way before a change of it that the step plans the route for: undone with it. */
+    way?: WayHex[],
+  ): void | Promise<void> {
     // The player acts: what's left of a march being told is told at once.
     pacing.finish()
-    if (!this.keeper) return this.stepNow(action)
-    return this.stepInCampaign(action)
+    if (!this.keeper) return this.stepNow(action, 0, way)
+    return this.stepInCampaign(action, way)
   }
 
-  private async stepInCampaign(action: TripAction): Promise<void> {
+  private async stepInCampaign(action: TripAction, way?: WayHex[]): Promise<void> {
     const trip = this.saved.id
     await this.openCampaign()
     // The campaign's world waits for the player: the trip doesn't move until it's answered.
@@ -727,7 +751,7 @@ export class TripStore {
       return void showToast(texts.world.waiting.blocked, 'info')
     }
     if (trip !== this.saved.id || !(await this.claim())) return
-    this.stepNow(action)
+    this.stepNow(action, 0, way)
   }
 
   /** What the campaign's world waits for the player to answer, in words, if anything. */
@@ -743,6 +767,10 @@ export class TripStore {
    * world following the trip's time; the trip hears what came on the way.
    */
   answerWorld(choice?: string): void {
+    this.record(() => this.answerNow(choice))
+  }
+
+  private answerNow(choice?: string): void {
     const campaign = this.campaign
     const session = this.saved.session
     const host = campaign && session && this.worldHost(session)
@@ -784,7 +812,7 @@ export class TripStore {
     else {
       // What the world had waiting for the party passed it by.
       this.keeper!.set(takeMoments(campaign, this.system.rules).campaign)
-      this.stepOnly({ type: 'skip', until })
+      this.record(() => this.stepOnly({ type: 'skip', until }))
     }
     return true
   }
@@ -818,11 +846,77 @@ export class TripStore {
    * wasn't stepping (a clock filled by hand, in another app), and then those its step made
    * happen (a clock filling).
    */
-  private stepNow(action: TripAction, heard = 0): void {
+  private stepNow(action: TripAction, heard = 0, way?: WayHex[]): void {
     if (!this.saved.session) return
-    if (heard === 0) this.hearWorld()
-    this.stepOnly(action)
-    this.hearWorld(heard)
+    this.record(() => {
+      if (heard === 0) this.hearWorld()
+      this.stepOnly(action)
+      this.hearWorld(heard)
+    }, way)
+  }
+
+  /** How the open trip and its campaign stand now, for a step to keep. */
+  private standing(session: SessionState, way = this.saved.way): Standing<TripOwn> {
+    return standing(session, this.campaign, { way })
+  }
+
+  /** Plays something that changes the open trip, keeping what it was to undo it. */
+  private record(play: () => void, way?: WayHex[]): void {
+    const { id, session } = this.saved
+    if (this.recording || !session) return play()
+    const before = this.standing(session, way)
+    this.recording = true
+    try {
+      play()
+    } finally {
+      this.recording = false
+    }
+    const after = this.saved.id === id && this.saved.session
+    if (after)
+      this.steps = {
+        ...this.steps,
+        [id]: withStep(this.steps[id] ?? [], before, this.standing(after)),
+      }
+  }
+
+  /** Forgets the open trip's steps: it started again, or its way changed under them. */
+  private forgetSteps(): void {
+    const { [this.saved.id]: gone, ...rest } = this.steps
+    if (gone) this.steps = rest
+  }
+
+  /** Whether the open trip has a step to undo. */
+  get canUndo(): boolean {
+    return !!this.steps[this.saved.id]?.length
+  }
+
+  /**
+   * Takes the open trip's last step back: the trip, its way and what it did in the campaign
+   * (its clock, its factions, the decks drawn, its journal). Asks first when the step changed
+   * the world others play in; says so when the trip changed elsewhere since.
+   */
+  async undoStep(): Promise<void> {
+    const { id, session } = this.saved
+    const step = this.steps[id]?.at(-1)
+    if (!step || !session) return
+    const t = translator(this.options.locale)
+    if (!stillStands(step, session)) {
+      this.forgetSteps()
+      return void showToast(t('undoStep.changed'), 'info')
+    }
+    if (changedWorld(step) && !(await confirmAction(t('undoStep.world')))) return
+    if (this.saved.id !== id || this.steps[id]?.at(-1) !== step) return
+    pacing.finish()
+    const now = this.saved.session!
+    const before = tripBefore(step, now)
+    const campaign = this.campaign
+    if (campaign) {
+      void takeFromJournal({ id: campaign.id, name: campaign.name }, now.journal, before.journal)
+      this.keeper!.set(campaignBefore(step, campaign))
+    }
+    this.steps = { ...this.steps, [id]: this.steps[id]!.slice(0, -1) }
+    this.saved = { ...this.saved, way: step.before.host.way, session: before }
+    this.save()
   }
 
   /** The moments the campaign's world has waiting for the trip: each journaled and played. */
@@ -938,6 +1032,10 @@ export class TripStore {
   }
 
   edit(update: (session: SessionState) => SessionState): void {
+    this.record(() => this.editNow(update))
+  }
+
+  private editNow(update: (session: SessionState) => SessionState): void {
     const session = this.saved.session
     if (!session) return
     const campaign = this.campaign
@@ -961,6 +1059,10 @@ export class TripStore {
    * or nothing to keep the system's rule's share.
    */
   share(moved?: Record<string, number>): void {
+    this.record(() => this.shareNow(moved))
+  }
+
+  private shareNow(moved?: Record<string, number>): void {
     const session = this.saved.session
     if (!session) return
     const campaign = this.campaign
@@ -998,27 +1100,30 @@ export class TripStore {
       connections: [],
     },
   ): void {
-    this.saved = { ...this.saved, way: [...this.saved.way, hex] }
-    this.aim()
+    const { way } = this.saved
+    this.saved = { ...this.saved, way: [...way, hex] }
+    this.aim(way)
   }
 
   updateHex(index: number, change: (hex: WayHex) => WayHex): void {
+    const { way } = this.saved
     this.saved = {
       ...this.saved,
       way: this.saved.way.map((h, i) => (i === index ? change({ ...h }) : h)),
     }
     // The route is re-planned so new terrain or roads count.
     if (this.saved.session)
-      this.step({ type: 'setDestination', place: String(this.saved.way.length - 1) })
+      this.step({ type: 'setDestination', place: String(this.saved.way.length - 1) }, way)
     else this.save()
   }
 
   /** Removes a hex the party hasn't reached yet. */
   removeHex(index: number): void {
     if (index <= this.location || this.saved.way.length <= 1) return
+    const { way } = this.saved
     this.saved = { ...this.saved, way: this.saved.way.filter((_, i) => i !== index) }
     if (this.saved.session)
-      this.step({ type: 'setDestination', place: String(this.saved.way.length - 1) })
+      this.step({ type: 'setDestination', place: String(this.saved.way.length - 1) }, way)
     else this.save()
   }
 

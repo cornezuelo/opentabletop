@@ -182,6 +182,22 @@ export function addMoments(
   }
 }
 
+/**
+ * The journal without the moments of a step undone: those with any of its lines (`undone`,
+ * told from another trip's by when they were written). What was copied still counts as copied.
+ */
+export function dropMoments(
+  journal: CampaignJournal,
+  undone: readonly Pick<JournalEntry, 'id' | 'at'>[],
+): CampaignJournal {
+  const key = (e: Pick<JournalEntry, 'id' | 'at'>) => `${e.id}|${e.at}`
+  const gone = new Set(undone.map(key))
+  const items = journal.items.filter(
+    (i) => i.kind !== 'moment' || !i.entries.some((e) => gone.has(key(e))),
+  )
+  return items.length === journal.items.length ? journal : { ...journal, items }
+}
+
 /** The session going on (started and not ended), if any. */
 export const openSession = (journal: CampaignJournal): JournalSession | undefined =>
   journal.items.findLast((i): i is JournalSession => i.kind === 'session' && !i.end)
