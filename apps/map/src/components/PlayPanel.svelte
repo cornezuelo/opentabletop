@@ -16,12 +16,13 @@
     setMode,
     step,
     undoLastStep,
+    rollLastAgain,
     updatePlay,
     type Season,
     playWorld,
     destinationHelp,
   } from '../lib/play/play'
-  import { canUndoStep } from '../lib/play/steps.svelte'
+  import { canUndoStep, lastStepRolls } from '../lib/play/steps.svelte'
   import { oracleUi } from '../lib/play/oracle'
   import { mapPlace } from '../lib/play/roster'
   import { answerWorld, worldFactsNow, worldWaiting as waitingNow } from '../lib/play/world.svelte'
@@ -273,6 +274,8 @@
     onworld={answerWorld}
     canUndo={canUndoStep()}
     onundo={() => void undoLastStep()}
+    rolls={lastStepRolls()}
+    onreroll={(offer, dice) => void rollLastAgain(offer, dice)}
     status={false}
     here={ways}
     options={mapOptions}

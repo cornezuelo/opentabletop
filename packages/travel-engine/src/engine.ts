@@ -2756,6 +2756,9 @@ export function createTravelEngine(options: {
           ? render(text, lookup)
           : Object.fromEntries(Object.entries(text).map(([k, v]) => [k, render(v, lookup)]))
       }
+      // Rolling again is the host's (it keeps the steps), done before the action is taken;
+      // its `when` / `unless` read the roll.
+      if (step.reroll !== undefined) continue
       if (step.when && !test(state, step.when, context, id)) continue
       if (step.unless && test(state, step.unless, context, id)) continue
       if (step.time !== undefined) {

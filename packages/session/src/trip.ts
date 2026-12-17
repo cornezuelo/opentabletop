@@ -37,6 +37,7 @@ import {
   findPartRef,
   initialTravelState,
   parseTravelRules,
+  rerollOf,
   type TravelAction,
   type TravelRules,
   type TravelWorld,
@@ -89,6 +90,7 @@ import {
 } from './encounter'
 import { definitionId } from './refs'
 import { handOf, Wanted, type Given } from './hand'
+import { rollFacts, type StepRoll, type StepRolls } from './again'
 import { markBeats } from './journal'
 import {
   MEMBER_PATH,
@@ -1729,6 +1731,11 @@ export function stepTrip(
     discover?: RevealMode
     /** For the weather (tables roll with the Oracle's own); seeded in tests and replays. */
     random?: RandomSource
+    /**
+     * The step's own randomness, from a host that keeps its steps (to roll one of their rolls
+     * again): the same step played again with it comes out the same.
+     */
+    rolls?: StepRolls
     /** The host's facts for conditions and tables (the world clock's `clocks`, `events`). */
     facts?: Record<string, unknown>
     /**
@@ -1807,6 +1814,7 @@ export function stepTrip(
     return stepTrip(options, s, { type: 'resolveCheck', id: action.id })
   }
   if (action.type === 'use') return useItem(options, session, action.who, action.item)
+  if (action.type === 'rolledAgain') return payRollAgain(options, session, action)
   return playStep(options, session, action as TravelAction)
 }
 
@@ -1963,6 +1971,7 @@ function playStep(
     discovery,
     weather: system.weather,
     random: options.random,
+    rolls: options.rolls,
     facts: options.facts,
     sheet: system.sheet,
     partySheet: system.partySheet,
@@ -1980,7 +1989,9 @@ function playStep(
   // An action that follows the one just taken (`follows`): as whoever took it, with its
   // parameters, taking no turn.
   const following = action.type === 'action' && followsNow(system.rules, session, action.id)
-  if (!following && encounterCloses(system, session, action, () => reads(session)))
+  // What rolling again costs (`rolledAgain`): no fight closes it, and it takes no turn.
+  const paying = action.type === 'action' && !!rerollOf(system.rules.actions?.[action.id])
+  if (!following && !paying && encounterCloses(system, session, action, () => reads(session)))
     return { state: session, entries: [], discovered: {}, laid: [] }
   const input =
     (system.encounter && session.encounter) || session.followed ? copySession(session) : session
@@ -1990,13 +2001,13 @@ function playStep(
     const { who, with: given } = session.followed!
     if (who !== undefined) input.acting = who
     action = withFollowed(system.rules, action, given)
-  } else takingTurn(input, system.encounter, action)
+  } else if (!paying) takingTurn(input, system.encounter, action)
   let first: ReturnType<typeof played.step>
   let result: ReturnType<typeof driveEncounter>
   try {
     first = played.step(input, action)
     // What the player took is what actions that follow it follow, until something else goes on.
-    if (action.type === 'action' && action.on === undefined) {
+    if (action.type === 'action' && action.on === undefined && !paying) {
       const who = actingOf(input)
       first = {
         ...first,
@@ -2056,6 +2067,129 @@ export type TripAction =
   /** A draw of the player's waiting, the card they drew (and which way up). */
   | { type: 'drawn'; id: string; card: string; reversed?: boolean }
   | { type: 'chosen'; id: string; choice: string }
+  /**
+   * A roll of the last step rolled again (`reroll:`), the step played again by the host: what
+   * the action that did it costs (its steps after `reroll:`), paid by `who`, taking no turn; the
+   * journal says what the roll was (`was`) and is now (`now`).
+   */
+  | { type: 'rolledAgain'; id: string; who?: string; was?: number; now?: number; what?: string }
+
+/**
+ * What rolling again costs (`rolledAgain`): the action's steps after its `reroll:`, as `who`,
+ * after a line that says so. It's part of the step it rolled again (its beat): nobody's turn
+ * goes, nobody else acts, and what follows the action played before still does.
+ */
+function payRollAgain(
+  options: Parameters<typeof stepTrip>[0],
+  session: SessionState,
+  action: Extract<TripAction, { type: 'rolledAgain' }>,
+): ReturnType<typeof stepTrip> {
+  if (!rerollOf(options.system.rules.actions?.[action.id]))
+    return { state: session, entries: [], discovered: {}, laid: [] }
+  const s = copySession(session)
+  if (action.who !== undefined) s.acting = action.who
+  const out = playStep(options, s, { type: 'action', id: action.id })
+  // Told inside the action's moment: what was rolled again, and what it came to.
+  const line: JournalEntry = {
+    id: `j${out.state.nextEntry}`,
+    at: new Date().toISOString(),
+    time: out.state.travel.time,
+    source: 'travel',
+    code: 'ROLLED_AGAIN',
+    // The action's moment (its lines were marked from the first on).
+    beat: session.nextEntry,
+    data: {
+      action: action.id,
+      ...(action.who !== undefined && { who: action.who, name: participantName(s, action.who) }),
+      ...(action.was !== undefined && { was: action.was }),
+      ...(action.now !== undefined && { now: action.now }),
+      ...(action.what !== undefined && { what: action.what }),
+    },
+  }
+  const state: SessionState = {
+    ...out.state,
+    journal: [...out.state.journal, line],
+    nextEntry: out.state.nextEntry + 1,
+    lastStep: session.lastStep,
+  }
+  if (session.acting === undefined) delete state.acting
+  else state.acting = session.acting
+  if (session.followed) state.followed = session.followed
+  else delete state.followed
+  if (state.lastStep === undefined) delete state.lastStep
+  return { ...out, state, entries: [...out.entries, line] }
+}
+
+/** A roll of the last step an action rolls again now (`reroll:`), and who pays for it. */
+export interface RollOffer {
+  /** The action, by id. */
+  action: string
+  /** Who pays (the member it was rolled for, if it holds for them; else whoever acts). */
+  who?: string
+  /** Whether the player picks which of its dice are rolled again (`reroll: { dice: chosen }`). */
+  chooses: boolean
+  roll: StepRoll
+}
+
+/**
+ * What the player may roll again of the last step (`rolls`, session's `stepRolls`): for each
+ * roll, each action whose `reroll:` step holds for it (its `when` / `unless` reading `roll.*`)
+ * and that whoever pays can take (its own `when`, `unless`, `needs`, once a day…). A fight
+ * doesn't close them: rolling again takes no turn.
+ */
+export function rollsAgain(
+  options: { system: TravelSystem; world?: TravelWorld; facts?: Record<string, unknown> },
+  session: SessionState,
+  rolls: readonly StepRoll[],
+): RollOffer[] {
+  const { system } = options
+  const ways = Object.entries(system.rules.actions ?? {}).flatMap(([id, def]) => {
+    const how = rerollOf(def)
+    return how ? [{ id, how }] : []
+  })
+  if (!ways.length || !rolls.length) return []
+  const engine = createTravelEngine({
+    world: relatedWorld(options.world ?? NO_WORLD, session.members),
+    rules: system.rules,
+    calendar: calendarOf(system),
+    stats: system.bindings?.stats,
+    kept: keptNumbers(session, partyOf(system)),
+    listChoices: catalogueChoices(system),
+  })
+  const current = copyOf(session)
+  refreshParty(current, partyOf(system))
+  const out: RollOffer[] = []
+  for (const roll of rolls) {
+    const facts = { ...options.facts, roll: rollFacts(roll) }
+    // Whom it was rolled for, else whoever acts: one of the party's, never a foe (whose sheet
+    // may have the same value); a party without characters pays as a whole.
+    const members = new Set((current.members ?? []).map((m) => m.id))
+    const found = [...new Set([roll.who, actingOf(current)])].filter(
+      (w): w is string => w !== undefined && members.has(w),
+    )
+    const payers: (string | undefined)[] = found.length ? found : members.size ? [] : [undefined]
+    for (const { id, how } of ways) {
+      const holds = (one: string | undefined) => {
+        const s = one === undefined ? current : { ...current, acting: one }
+        const seen = tripContext(s, withBlocks(system, s, facts), {}, partyOf(system))
+        if (how.when !== undefined && !matches(how.when, seen)) return false
+        if (how.unless !== undefined && matches(how.unless, seen)) return false
+        return !engine.availability(s.travel, seen)[id]
+      }
+      const at = payers.findIndex(holds)
+      if (at < 0) continue
+      const who = payers[at]
+      out.push({
+        action: id,
+        ...(who !== undefined && { who }),
+        // A roll the player gave has no dice to pick: rolled again whole.
+        chooses: how.dice === 'chosen' && !roll.byHand,
+        roll,
+      })
+    }
+  }
+  return out
+}
 
 /** The trip waiting for the player's roll of a die in an action's own steps, with its line. */
 function waitForStepRoll(

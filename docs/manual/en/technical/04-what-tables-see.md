@@ -269,6 +269,23 @@ Whoever's turn it is is also `acting.*`, a member or a copy: `acting.values.mora
 
 As one of those present leaves (the moment `present.leave`), the one leaving is `acting.*`, as it was when it left (`acting.conditions: down`, `acting.tags: outlaw`, `acting.template`, `acting.items.ration.count`), and `characters.<id>.*` until its moment is done; it's no longer in `present.*`.
 
+## The roll rolled again, `roll.*`
+
+Only in a [`reroll` step](10-actions-and-steps.md#rolling-again-reroll)'s `when` / `unless`: the roll of the last step it would roll again, one at a time.
+
+| Name           | Kind       | Values                                                                                      |
+| -------------- | ---------- | ------------------------------------------------------------------------------------------- |
+| `roll.who`     | id         | Whom it was rolled for: a character's id (a member's, a foe's); absent for the whole party. |
+| `roll.table`   | id         | What was rolled, with its pack: `grey-marches/ruins`, `core/strike`.                        |
+| `roll.check`   | id         | The check (or the action's roll) it was rolled for, absent outside one.                     |
+| `roll.total`   | number     | Its total.                                                                                  |
+| `roll.dice`    | text       | Its dice: `2d6`, `1d20`.                                                                    |
+| `roll.label`   | text       | What it was rolled for, when its table said (_Your attack_).                                |
+| `roll.byHand`  | true/false | Given by the player with dice of their own.                                                 |
+| `roll.success` | true/false | A roll against a number: whether it made it.                                                |
+| `roll.margin`  | number     | A roll against a number: by how much it made it or missed.                                  |
+| `roll.result`  | values     | What its result gave (an entry's own values).                                               |
+
 ## The world, `world.*`, and factions
 
 When the campaign has its world clock (Map's World panel, the Campaign app), on its maps and in Travel's trips played in it; also in hand rolls.

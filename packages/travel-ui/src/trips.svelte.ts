@@ -28,6 +28,8 @@ import {
   type SessionState,
   type TravelSystem,
   type TripAction,
+  type RollOffer,
+  type StepRoll,
   addEntry,
   addHandEntries,
   calendarOf,
@@ -37,6 +39,10 @@ import {
 import {
   campaignBefore,
   changedWorld,
+  lastRolls,
+  oracleOf,
+  playAgain,
+  playingWith,
   createCampaign,
   hasWorld,
   joinCampaign,
@@ -55,6 +61,8 @@ import {
   worldFactsOf,
   type Campaign,
   type CampaignTrip,
+  type Paid,
+  type Playing,
   type Standing,
   type StepPlayed,
   type WaitingSaid,
@@ -271,6 +279,8 @@ export class TripStore {
   private steps: Record<string, StepPlayed<TripOwn>[]> = $state.raw({})
   /** A step is being played: what it plays inside is part of it. */
   private recording = false
+  /** The randomness of the step being played (`campaign`'s `Playing`). */
+  private playing: Playing | undefined
 
   /** The open trip's campaign, kept where campaigns are (none when trips play without). */
   private readonly keeper?: CampaignKeeper
@@ -832,8 +842,8 @@ export class TripStore {
       world: system.world,
       fallback: system.locale,
       factions: factionsSystem,
-      oracle,
-      random: mathRandom(),
+      oracle: oracleOf(oracle, this.playing),
+      random: this.playing?.world ?? mathRandom(),
       locale: this.options.locale(),
       trip: { weather: session.travel.weather },
       ...(session.skipPauses && { skipPauses: true }),
@@ -860,23 +870,103 @@ export class TripStore {
     return standing(session, this.campaign, { way })
   }
 
-  /** Plays something that changes the open trip, keeping what it was to undo it. */
+  /**
+   * Plays something that changes the open trip, keeping what it was to undo it, and how to
+   * play it again (with randomness of its own) to roll one of its rolls again.
+   */
   private record(play: () => void, way?: WayHex[]): void {
     const { id, session } = this.saved
     if (this.recording || !session) return play()
     const before = this.standing(session, way)
-    this.recording = true
-    try {
-      play()
-    } finally {
-      this.recording = false
-    }
+    const playing = playingWith()
+    this.replaying(playing, play)
     const after = this.saved.id === id && this.saved.session
     if (after)
       this.steps = {
         ...this.steps,
-        [id]: withStep(this.steps[id] ?? [], before, this.standing(after)),
+        [id]: withStep(this.steps[id] ?? [], before, this.standing(after), {
+          tape: playing.tape,
+          play,
+          again: [],
+        }),
       }
+  }
+
+  /** Plays a step with its randomness (what's played inside is part of it). */
+  private replaying(playing: Playing, play: () => void): void {
+    const was = this.playing
+    this.recording = true
+    this.playing = playing
+    try {
+      play()
+    } finally {
+      this.recording = false
+      this.playing = was
+    }
+  }
+
+  /** The rolls of the open trip's last step the player may roll again (`reroll:` actions). */
+  get lastRolls(): StepRoll[] {
+    const session = this.saved.session
+    return session ? lastRolls(this.steps[this.saved.id]?.at(-1), session) : []
+  }
+
+  /**
+   * Rolls one of the last step's rolls again (`offer`; with `dice`, those of it alone): the
+   * step played again from where it began, every other roll as it came, and what the action
+   * that does it costs paid after it. One the player gave by hand: the step taken back to
+   * where it asked for it, to roll it again, and the cost paid.
+   */
+  async rollAgain(offer: RollOffer, dice?: number[]): Promise<void> {
+    const { id, session } = this.saved
+    const step = this.steps[id]?.at(-1)
+    if (!step?.replay || !session || !stillStands(step, session)) return
+    pacing.finish()
+    const paid: Paid = {
+      type: 'rolledAgain',
+      id: offer.action,
+      ...(offer.who !== undefined && { who: offer.who }),
+      was: offer.roll.result.total,
+      what: offer.roll.result.label ?? offer.roll.source,
+    }
+    if (offer.roll.byHand) {
+      this.takeBack(step, session)
+      return void this.step(paid)
+    }
+    const again = {
+      roll: {
+        check: offer.roll.check,
+        roll: offer.roll.roll,
+        ...(dice && { dice }),
+      },
+      paid,
+    }
+    const replay = await playAgain(step, again, {
+      putBack: async () => {
+        const campaign = this.campaign
+        const now = this.saved.session!
+        if (campaign) {
+          await takeFromJournal(
+            { id: campaign.id, name: campaign.name },
+            now.journal,
+            step.before.session.journal,
+          )
+          this.keeper!.set(campaignBefore(step, this.campaign!))
+        }
+        this.saved = { ...this.saved, way: step.before.host.way, session: step.before.session }
+      },
+      playing: (playing, play) => this.replaying(playing, play),
+      step: (action) => this.stepOnly(action),
+      now: () => this.saved.session ?? undefined,
+    })
+    const after = this.saved.id === id && this.saved.session
+    if (!replay || !after) return
+    // It stands as played again: undone, all of it goes back.
+    this.steps = {
+      ...this.steps,
+      [id]: [...this.steps[id]!.slice(0, -1), { ...step, after: this.standing(after), replay }],
+    }
+    this.save()
   }
 
   /** Forgets the open trip's steps: it started again, or its way changed under them. */
@@ -907,7 +997,12 @@ export class TripStore {
     if (changedWorld(step) && !(await confirmAction(t('undoStep.world')))) return
     if (this.saved.id !== id || this.steps[id]?.at(-1) !== step) return
     pacing.finish()
-    const now = this.saved.session!
+    this.takeBack(step, this.saved.session!)
+  }
+
+  /** The open trip as it was before its last step, with its way and its campaign. */
+  private takeBack(step: StepPlayed<TripOwn>, now: SessionState): void {
+    const id = this.saved.id
     const before = tripBefore(step, now)
     const campaign = this.campaign
     if (campaign) {
@@ -988,12 +1083,16 @@ export class TripStore {
     const campaign = this.campaign
     const host = campaign && this.worldHost(session)
     try {
+      const oracle = this.options.oracle()
+      const playing = this.playing
       const options = {
         system: this.system,
         world: wayWorld(this.saved.way, this.cellKm),
-        oracle: this.options.oracle(),
+        oracle: oracle && oracleOf(oracle, playing),
         locale: this.options.locale(),
         ...(campaign && host && { facts: worldFactsOf({ campaign }, host) }),
+        // Played with the step's own randomness, so it can be played again.
+        ...(playing && { random: playing.random, rolls: playing.rolls }),
       }
       // Checks roll with the campaign's Oracle state, shared with its maps and hand rolls;
       // who rolls the dice, as the player prefers now.

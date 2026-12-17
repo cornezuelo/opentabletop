@@ -266,11 +266,21 @@ const step = z
     wait: condition.optional(),
     /** With `wait:`, the most it waits: minutes, a clock or a part of the day (as `time:`). */
     limit: until.optional(),
+    /**
+     * Rolls one of the last step's rolls again, the rest of that step played again as it came
+     * (the host's, which keeps the steps): `last`, the whole roll; `{ dice: chosen }`, the dice
+     * of it the player picks, the others kept. Its `when` / `unless` read each roll as `roll.*`
+     * (only those it holds for are offered). The action's first step: the steps after it (what
+     * it costs) are done once the new roll is known.
+     */
+    reroll: z
+      .union([z.literal('last'), z.object({ dice: z.enum(['all', 'chosen']) }).strict()])
+      .optional(),
   })
   .strict()
   .refine(
     (s) => STEP_KINDS.filter((kind) => s[kind] !== undefined).length === 1,
-    'a step does one thing: time, travel.move, travel.speed, travel.advance, travel.mode, effects, do, roll, set, say, pause, ask or wait',
+    'a step does one thing: time, travel.move, travel.speed, travel.advance, travel.mode, effects, do, roll, set, say, pause, ask, wait or reroll',
   )
   .refine((s) => s.with === undefined || s.do !== undefined, {
     message: 'with: gives the parameters of the action a do: step takes',
@@ -303,7 +313,27 @@ export const STEP_KINDS = [
   'pause',
   'ask',
   'wait',
+  'reroll',
 ] as const
+
+/** What an action that rolls again (`reroll:`) may do after it: what it costs, never a stop. */
+const AFTER_REROLL: readonly string[] = ['effects', 'set', 'say']
+
+/**
+ * The step that rolls again (`reroll:`) an action starts with, if it does: how much of a roll
+ * it rolls again (`chosen`: the dice the player picks), and which rolls it's for.
+ */
+export function rerollOf(
+  def: ActionDefinition | undefined,
+): { dice: 'all' | 'chosen'; when?: Condition; unless?: Condition } | undefined {
+  const first = def?.do?.[0]
+  if (first?.reroll === undefined) return undefined
+  return {
+    dice: first.reroll === 'last' ? 'all' : first.reroll.dice,
+    ...(first.when !== undefined && { when: first.when as Condition }),
+    ...(first.unless !== undefined && { unless: first.unless as Condition }),
+  }
+}
 
 /** One choice of a parameter: its value, or its value with a name (`{ id: hex, name: One hex }`). */
 const choice = z.union([
@@ -778,6 +808,28 @@ export const travelRulesSchema = z
             path: ['actions', id, 'params', key, 'default'],
             message: `expected ${choiceIds(p).join(', ')}`,
           })
+      // Rolling again: the first step, the player's to take, and what comes after it can't
+      // stop the trip (it's done once the new roll is known).
+      if (a.do?.some((st) => st.reroll !== undefined)) {
+        const said = (path: (string | number)[], message: string) =>
+          ctx.addIssue({ code: 'custom', path: ['actions', id, ...path], message })
+        a.do.forEach((st, i) => {
+          if (st.reroll !== undefined && i > 0)
+            said(['do', i, 'reroll'], 'reroll: is the first step of its action')
+          const kind = STEP_KINDS.find((k) => st[k] !== undefined)
+          if (i > 0 && kind && !AFTER_REROLL.includes(kind))
+            said(
+              ['do', i, kind],
+              `after reroll:, an action only does ${AFTER_REROLL.join(', ')} (what it costs)`,
+            )
+        })
+        for (const key of ['on', 'for', 'follows'] as const)
+          if (a[key] !== undefined)
+            said(
+              [key],
+              `${key}: is not for an action that rolls again (reroll:): the player takes it`,
+            )
+      }
       a.do?.forEach((st, i) => {
         if (st.do !== undefined && isHostMoment(st.do)) {
           // The world does one thing when asked: a turn (`world.turn`).

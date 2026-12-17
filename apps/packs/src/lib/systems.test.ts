@@ -185,6 +185,7 @@ describe('systems in the Packs app', () => {
       'win-over',
       'dig-deep',
       'press-on',
+      'luck',
       'force-chest',
       'open-chest',
       'buy',

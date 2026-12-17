@@ -61,6 +61,8 @@ const STORY = new Set([
   'ENCOUNTER_TURN',
   'ENCOUNTER_ROLLS',
   'CHECK_YOURS',
+  // A roll rolled again, and what it cost (an action's `reroll:`).
+  'ROLLED_AGAIN',
   'ENCOUNTER_SKIPPED',
   'ENCOUNTER_ENDED',
   'WORLD_EVENT',

@@ -24,7 +24,7 @@ Una **escena** es el grupo **quedándose donde está**: sin ruta, sin marcha, si
 
 ## Lo que comparten
 
-- **El panel**: las mismas acciones, la pestaña **Grupo**, el diario, los combates, tus tiradas, las Opciones y [**↶ Deshacer paso**](../travel/02-playing.md#deshacer-un-paso).
+- **El panel**: las mismas acciones, la pestaña **Grupo**, el diario, los combates, tus tiradas, las Opciones y [**↶ Deshacer paso**](../travel/02-playing.md#deshacer-un-paso) y [repetir una tirada](../travel/02-playing.md#repetir-una-tirada).
 - **El mundo**: el reloj del mundo de la campaña, sus facciones y su Oráculo; el tiempo que lleva cualquiera de los dos hace avanzar el reloj.
 - **Los personajes**: los personajes del plantel juegan en uno o en otra, y lo que les pasa vuelve al plantel en cuanto pasa.
 - **De uno en uno**: en una campaña hay un viaje o una escena en marcha cada vez (**Jugando** dice cuál).

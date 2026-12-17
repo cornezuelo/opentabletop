@@ -98,6 +98,19 @@ Lo que cuenta el diario, para que nada pase en silencio:
 
 Por ejemplo: pulsas **Acampar** y querías seguir la marcha antes. **↶ Deshacer paso**, y vuelve a ser la misma tarde, con la comida otra vez en las mochilas.
 
+## Repetir una tirada
+
+Algunos sistemas dejan **repetir** una de tus tiradas, pagando algo: un Punto de Destino, un punto de Suerte, forzar la suerte. No es deshacer (el juego lo sabe, y cuesta): es una acción del sistema que **repite una tirada** (un [paso `reroll`](../technical/10-actions-and-steps.md#repetir-una-tirada-reroll)), y nunca es un botón propio. Justo tras un paso cuyas tiradas puede repetir, aparece un botón **↻ Suerte** (el nombre de la acción) bajo lo que acaba de pasar (en un combate, bajo las acciones del turno).
+
+- **Qué tirada**: si solo hay una que pueda repetir, un clic la repite; si hay varias (una comprobación y el daño que hizo, los golpes de dos enemigos), pregunta cuál, cada una con su total y, si el sistema se lo cobra a alguien en concreto, quién paga (**Lo paga Kael**).
+- **Qué dados**: cuando el sistema deja elegir (`dice: chosen`), se dibujan los dados de la tirada y pulsas los que se repiten (los demás se quedan como salieron) y luego **↻ Repetir**.
+- **Qué pasa**: el paso entero se juega otra vez desde donde empezó, cada una de las demás tiradas cae como cayó, y solo esa se tira de nuevo; lo que salió de la tirada vieja (una herida, una cerradura que aguantó, las líneas del diario) deja paso a lo que sale de la nueva. Luego se paga el precio de la acción, quien hizo la tirada (si no, quien actúa), y el diario lo dice (_Kael: Suerte, repetida: 2 → 5_). En un combate no gasta turno.
+- **Vale la nueva tirada**: si sigue saliendo mal, repítela solo si el sistema te deja pagar otra vez.
+- **Una tirada que diste a mano** (con tus dados) se repite a mano: el paso vuelve a donde la pidió, y das el nuevo total.
+- **Solo el último paso**: en cuanto haces otra cosa, sus tiradas quedan atrás. Igual que con **↶ Deshacer paso**: un paso jugado otra vez es un paso, y deshacerlo lo quita entero, el precio también; tras recargar la página no hay nada que repetir.
+
+Qué se puede repetir, quién y a qué precio lo decide el sistema: uno solo deja repetir las tiradas propias, otro solo las que fallaron, otro solo algunas tablas. En los packs incluidos: la **Suerte** de Core (un punto de cada personaje, para una tirada suya), y la **Fortuna** de las Marcas Grises (la de la Compañía, para una tirada contra un número que falló, eligiendo los dados). Mira [Core](../bundled/01-core.md) y [Las Marcas Grises](../bundled/02-grey-marches.md).
+
 ## El diario: todo, o la historia
 
 El diario guarda **todo** lo que pasa, también lo que pasa por detrás, y lo alto de la pestaña **Diario** elige lo que ves. Es una lista de **momentos**, uno por paso (una marcha, una acción, una pausa respondida, un turno de un combate), cada uno bajo su **título**: la acción y lo que ha durado (_Marchar · 8 h_), o el turno (_Ronda 2 · Turno de Lobo gris_), con su hora. Bajo el título, las líneas que muestra el filtro, las importantes en negrita, el resultado de cada tabla con los dados con que se tiró, dibujados como en el Oráculo ([Tirar](../oracle/02-rolling.md); los viajes jugados antes los guardaban solo como texto, en **Todo**), y lo que ha cambiado como etiquetas pequeñas (_Ración −1_, _Reputación +1_, _The Greywood Wyrm wakes +1_). El momento más reciente y los de tu último paso están desplegados; los más antiguos se pliegan a su título, y pulsar un título lo pliega o lo despliega. Una nota tuya, una tabla tirada a mano y las líneas de viajes jugados antes de que hubiera momentos son cada una un momento propio. Elegir no pierde nada: es solo lo que se muestra, y lo que escribe **Exportar**. Este navegador recuerda lo que eliges, en todas las aplicaciones que muestran un viaje.

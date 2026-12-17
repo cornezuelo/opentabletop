@@ -269,6 +269,23 @@ Quien tiene el turno es también `acting.*`, un miembro o una copia: `acting.val
 
 Cuando se va uno de los presentes (el momento `present.leave`), el que se va es `acting.*`, tal como estaba al irse (`acting.conditions: down`, `acting.tags: outlaw`, `acting.template`, `acting.items.ration.count`), y `characters.<id>.*` hasta que acaba su momento; ya no está en `present.*`.
 
+## La tirada que se repite, `roll.*`
+
+Solo en el `when` / `unless` de un [paso `reroll`](10-actions-and-steps.md#repetir-una-tirada-reroll): la tirada del último paso que repetiría, una cada vez.
+
+| Nombre         | Tipo       | Valores                                                                                          |
+| -------------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| `roll.who`     | id         | Para quién se tiró: el id de un personaje (de un miembro, de un enemigo); ausente para el grupo. |
+| `roll.table`   | id         | Lo que se tiró, con su pack: `grey-marches/ruins`, `core/strike`.                                |
+| `roll.check`   | id         | La comprobación (o la tirada de la acción) para la que se tiró, ausente fuera de una.            |
+| `roll.total`   | número     | Su total.                                                                                        |
+| `roll.dice`    | texto      | Sus dados: `2d6`, `1d20`.                                                                        |
+| `roll.label`   | texto      | Para qué se tiró, cuando su tabla lo dijo (_Tu ataque_).                                         |
+| `roll.byHand`  | true/false | La dio el jugador con sus dados.                                                                 |
+| `roll.success` | true/false | Una tirada contra un número: si lo consiguió.                                                    |
+| `roll.margin`  | número     | Una tirada contra un número: por cuánto lo consiguió o falló.                                    |
+| `roll.result`  | valores    | Lo que dio su resultado (los valores propios de una entrada).                                    |
+
 ## El mundo, `world.*`, y las facciones
 
 Cuando la campaña tiene su reloj del mundo (el panel Mundo de Mapa, la aplicación Campaña), en sus mapas y en los viajes de la aplicación Viajes que se juegan en ella; también en las tiradas a mano.

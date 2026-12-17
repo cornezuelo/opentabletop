@@ -193,6 +193,12 @@ travel-rules/default:
       do:
         forced:
           say: 'La tranca se astilla y la puerta cede.'
+    fortune:
+      name: Fortuna
+      description: 'Justo cuando falla una tirada contra un número (una cerradura, una habilidad, un miedo): 1 de Fortuna de la Compañía para repetir los dados que elijas de ella, y los demás se quedan; vale la nueva tirada, y lo que salió de ella sigue a la nueva. No gasta turno.'
+      do:
+        spent:
+          say: 'La fortuna sonríe a la Compañía, por ahora (le quedan {{party.values.fortune}}).'
     pick-door:
       name: Abrir la cerradura
       description: 'Ante una puerta cerrada con llave: diez minutos. 2d6 y el Sigilo de quien actúa, 7 más su Cerradura o más: se abre.'

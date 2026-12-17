@@ -563,7 +563,7 @@ name: The Company
 description: |-
   The Company as a whole: its morale, its fatigue, its silver, the sell-swords it has hired, how much it can take, the horses' fodder, its legend and its stores of rations. It stays the same as companions join and fall: every trip has it.
 
-  **Shows:** a party sheet (`partySheet`) beside the characters' sheet: values the party's stats are made of (`from: { party: morale }`, so effects on `party.stats.fatigue` change it within its bounds), a supply as a plain value (fodder, `party.values.fodder`, shown as `6 / 12`), a progress track (legend, ten boxes of four ticks, `display: ticks`), items of the party's own that it starts with (six rations, `items: { start: { ration: 6 } }`), spent before its companions' (`party.items.ration`), and a condition of the party that blocks an action (shaken, no forced march), set by a table and gone as the Company has rested (`until: [actions.rest.done, actions.inn.done]`); one that holds by itself while someone hostile is here (beset, `when` reading a condition of those present, `present.conditions: hostile`), blocking moving on and what's done in the place unless the Company gave ground (another condition, given by Fall back for one place, `lasts: places`); conditions given for a number of places (forewarned by fresh tracks for this one, scouted for this and the next); its main value, morale (`main: morale`), drawn with the party at a glance.
+  **Shows:** a party sheet (`partySheet`) beside the characters' sheet: values the party's stats are made of (`from: { party: morale }`, so effects on `party.stats.fatigue` change it within its bounds), a supply as a plain value (fodder, `party.values.fodder`, shown as `6 / 12`), a progress track (legend, ten boxes of four ticks, `display: ticks`), items of the party's own that it starts with (six rations, `items: { start: { ration: 6 } }`), spent before its companions' (`party.items.ration`), and a condition of the party that blocks an action (shaken, no forced march), set by a table and gone as the Company has rested (`until: [actions.rest.done, actions.inn.done]`); one that holds by itself while someone hostile is here (beset, `when` reading a condition of those present, `present.conditions: hostile`), blocking moving on and what's done in the place unless the Company gave ground (another condition, given by Fall back for one place, `lasts: places`); conditions given for a number of places (forewarned by fresh tracks for this one, scouted for this and the next); its main value, morale (`main: morale`), drawn with the party at a glance; a value of the whole Company spent to roll again (`fortune`, the rules' _Fortune_), won and lost by tables (_At the shrine_, the haunted lights).
 # What the party at a glance draws of it: its morale, not the first value with a max (fodder).
 main: morale
 values:
@@ -576,6 +576,14 @@ values:
     description: How worn out the Company is. Marching long, forced marches and restless nights add to it; a fed night in camp and resting take it off. At 2 or more there's no forced march, and at your Endurance you can't camp or rest.
     default: 0
     min: 0
+  # Spent by anyone to roll again the dice they pick of a roll that failed (travel.yaml's
+  # _Fortune_, a `reroll:`): won at a shrine's blessing, lost to the haunted lights.
+  fortune:
+    name: Fortune
+    description: The Company's luck. Spent to roll again the dice you pick of a roll against a number that just failed; won at a shrine's blessing, lost to the haunted lights.
+    default: 1
+    min: 0
+    max: 3
   # Money, a value like any other: nothing in the engines knows what it is.
   silver:
     name: Silver

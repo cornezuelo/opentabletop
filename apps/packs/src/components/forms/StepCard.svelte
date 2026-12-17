@@ -20,6 +20,7 @@
   import type { en } from '../../lib/i18n/en'
   import {
     kindValue,
+    rerollChosen,
     stepKind,
     stepSummary,
     withKind,
@@ -265,6 +266,19 @@
                     >{value || t('steps.noChoice')}</option
                   >{/if}
                 {#each options as o (o.id)}<option value={o.id}>{o.name}</option>{/each}
+              </select>
+            </label>
+          {:else if kind === 'reroll'}
+            <label class="grow">
+              <span>{t('steps.fields.reroll')}<InfoTip text={t('steps.help.reroll')} /></span>
+              <select
+                value={rerollChosen(value) ? 'chosen' : 'all'}
+                {disabled}
+                onchange={(e) =>
+                  put('reroll', e.currentTarget.value === 'chosen' ? { dice: 'chosen' } : 'last')}
+              >
+                <option value="all">{t('steps.rerollDice.all')}</option>
+                <option value="chosen">{t('steps.rerollDice.chosen')}</option>
               </select>
             </label>
           {:else if kind === 'say' || kind === 'pause'}

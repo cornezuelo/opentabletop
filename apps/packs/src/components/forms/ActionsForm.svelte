@@ -168,6 +168,12 @@
   }
   /** What the Oracle rolls, as the rules name it (`table.ruins`): the same as checks roll on. */
   const rollables = $derived(doc.targets.map((x) => ({ ref: x.ref, name: x.name })))
+  /** Whether an action rolls again one of the last rolls (its first step a `reroll:`). */
+  const rollsAgain = (id: string): boolean => {
+    const action = ((doc.rules.actions ?? {}) as Record<string, { do?: unknown }>)[id]
+    const first = Array.isArray(action?.do) ? (action.do[0] as Raw | undefined) : undefined
+    return first?.reroll !== undefined
+  }
   /** What a step of this action's card offers. */
   const stepContext = (id: string): StepContext => ({
     actions: ids
@@ -185,6 +191,17 @@
       'trip.doing': ids,
       'trip.below': [],
       'trip.above': [],
+      // The roll a `reroll:` step would roll again.
+      ...(rollsAgain(id) && {
+        'roll.who': ["'{{acting.id}}'"],
+        'roll.success': ['true', 'false'],
+        'roll.byHand': ['true', 'false'],
+        'roll.total': [],
+        'roll.margin': [],
+        'roll.table': [],
+        'roll.check': events,
+        'roll.dice': [],
+      }),
       ...Object.fromEntries(paramsOf(id).map((p) => [`params.${p.id}`, p.choices])),
     },
     names: {

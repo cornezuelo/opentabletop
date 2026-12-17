@@ -33,9 +33,11 @@ import {
   type SessionState,
   type TravelSystem,
   type TripAction,
+  type RollOffer,
   travels,
   tripAvailability,
 } from '@open-tabletop/session'
+import { oracleOf } from '@open-tabletop/campaign'
 import { chooseOne, movingActions } from '@open-tabletop/travel-engine'
 import { getLocale, t } from '../i18n/index.svelte'
 import {
@@ -70,7 +72,7 @@ import { mapWorld, parsePlaceOn, withPieces } from '@open-tabletop/map'
 import { tripStepped, worldBlocked, worldFactsNow } from './world.svelte'
 import { packTexts } from '@open-tabletop/oracle-ui'
 import { library } from './packs'
-import { forgetSteps, recordStep, undoStep } from './steps.svelte'
+import { forgetSteps, recordStep, rollAgain, stepPlaying, undoStep } from './steps.svelte'
 
 export { SEASON_START_DAYS, type Season }
 
@@ -697,10 +699,14 @@ function stepOnly(action: TripAction): void {
   const session = sessionOf(play)
   if (!session || !play.rules) return
   const system = getSystem(play.rules.system)
+  const playing = stepPlaying()
+  const tables = oracle()
   const options = {
     system,
     world: playWorld(system),
-    oracle: oracle(),
+    oracle: tables && oracleOf(tables, playing),
+    // Played with the step's own randomness, so it can be played again.
+    ...(playing && { random: playing.random, rolls: playing.rolls }),
     locale: getLocale(),
     discover: discoverMode(play, system),
     facts: worldFactsNow(),
@@ -785,6 +791,10 @@ function stepOnly(action: TripAction): void {
 
 /** Takes the trip's last step back (**Undo step**, Ctrl+Z while playing). */
 export const undoLastStep = (): Promise<void> => undoStep(placeParty)
+
+/** Rolls one of the last step's rolls again (an action's `reroll:`), the dice picked, if any. */
+export const rollLastAgain = (offer: RollOffer, dice?: number[]): Promise<void> =>
+  rollAgain(offer, dice, { place: placeParty, step, stepOnly })
 
 /**
  * The trip reached a place of another map of its tree (into a sub-map, or out of it): it

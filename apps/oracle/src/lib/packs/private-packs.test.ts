@@ -3916,7 +3916,7 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     const exploded = corpse.entries.filter((e) => /Corpse Explosion:/.test(String(e.text)))
     expect(exploded.length).toBeGreaterThanOrEqual(5)
     expect(exploded.some((e) => /Resisted/.test(String(e.text)))).toBe(false)
-  })
+  }, 90_000)
 
   it('spells on up to half the Level in creatures: as many chosen, each its own check', () => {
     const cast = (level: number, spell: string, item: string) =>

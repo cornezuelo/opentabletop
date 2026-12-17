@@ -1362,6 +1362,7 @@ export const en = {
       pause: 'Pause',
       ask: 'Ask the player',
       wait: 'Wait for something',
+      reroll: 'Roll again',
     },
     fields: {
       time: 'How long, or until when',
@@ -1378,6 +1379,7 @@ export const en = {
       pause: 'Why (optional)',
       ask: 'Parameter',
       wait: 'Until',
+      reroll: 'Which dice',
       limit: 'At most until',
       each: 'For each',
     },
@@ -1402,6 +1404,8 @@ export const en = {
       ask: "The trip waits for the player to choose one of this action's **Parameters**, with a button per choice; later steps read the answer, e.g. **Only when** `params.how` is `swim`.",
       wait: 'Time passes until this condition holds, minute by minute, living the moments on the way. If it already holds, no time passes.\n• `today.ferry` is `true` — set by an action at noon\n• `time.part` is one of `afternoon, evening`',
       each: "Does it (a roll, or a change) once for every choice a parameter has now: those the player chose, when it chooses several (**At most**), those **listed by the trip**, or its own choices (those its **Only those** keeps), that parameter being each one in turn (read as `params.<id>`); with none, nothing is done. Empty: once.\n• **skill**, its choices the skills and **Only those** `acting.conditions` `'{{candidate}}'` — once for each skill marked (a condition named as the skill)\n• **piece** listed by `acting.places.body.keys`, rolling `table.wear` — once for every item worn on the body, its effects naming that one as `acting.items[params.piece].wear: -1`\n• **foe** listed by `present.ids` — once for each of those here",
+      reroll:
+        "Rolls again one of the rolls of the trip's last step, the rest of the step played again as it came, then the steps after it (what it costs) paid by whoever's roll it was. It goes first, and only **Change**, **Set a value of the day** and **Say** may follow it; the action is offered under the rolls, never as a button, and takes no turn. Its **Only when** reads the roll: `roll.who`, `roll.success`, `roll.total`, `roll.table`, `roll.check`, `roll.byHand`.\n• **The whole roll** — every die again\n• **Dice the player picks** — the others stay as they came\n• **Only when** `roll.who` is `'{{acting.id}}'` — only one's own rolls\n• **Only when** `roll.success` is `false` — only a roll that failed\nA roll given by hand is rolled again by hand: the step goes back to where it asked for it.",
       limit:
         "The most it waits, written like **Pass time**:\n• `60` — minutes from now\n• `'18:00'`\n• `time.part.night`",
     },
@@ -1416,6 +1420,7 @@ export const en = {
       key: 'What changes',
     },
     noChoice: '— choose —',
+    rerollDice: { all: 'The whole roll', chosen: 'Dice the player picks' },
     noParams: 'This action has no parameters to ask: declare one in **Parameters** first.',
     open: 'Show this step',
     close: 'Fold this step',
@@ -1450,6 +1455,8 @@ export const en = {
       pauseText: 'Pause: “{text}”',
       ask: 'Ask: {param}',
       wait: 'Wait until {condition} (at most {limit})',
+      reroll: 'Roll again one of the last rolls',
+      rerollChosen: 'Roll again dice the player picks',
       unknown: 'Unknown step: {step}',
     },
   },

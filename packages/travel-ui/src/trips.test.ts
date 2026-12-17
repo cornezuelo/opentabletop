@@ -1,4 +1,11 @@
-import { fightWaits, type TravelSystem } from '@open-tabletop/session'
+import {
+  applyResult,
+  fightWaits,
+  newMember,
+  partyOf,
+  rollsAgain,
+  type TravelSystem,
+} from '@open-tabletop/session'
 import { createOracleEngine, loadPacks } from '@open-tabletop/oracle-engine'
 import { seeded } from '@open-tabletop/random'
 import { corePack, coreSystem } from '../../session/src/core.testing'
@@ -234,6 +241,62 @@ describe('a trip store', () => {
     await store.undoStep()
     expect(store.saved.session!.travel.day).toBe(9)
     expect(store.canUndo).toBe(false)
+  })
+
+  it('rolls again one of the last step’s rolls, paying with Luck; undoing takes it all back', async () => {
+    const oracle = createOracleEngine({
+      registry: loadPacks(corePack()).registry,
+      random: seeded(5),
+    })
+    const system = coreSystem()
+    const store = new TripStore({
+      key: 'opentabletop.test.again',
+      systems: () => [system],
+      oracle: () => oracle,
+      locale: () => 'en',
+    })
+    store.start('core', 'spring')
+    const rules = partyOf(system)
+    const kael = newMember(rules, { id: 'kael', name: 'Kael' }, { kit: [] })
+    store.edit((s) =>
+      applyResult({ ...s, members: [kael] }, { effects: { 'present.chest': 1 } }, {}, rules),
+    )
+    const nowhere = {
+      km: () => 1,
+      place: () => ({}),
+      neighbors: () => [],
+      distance: () => 1,
+      connections: () => [],
+    }
+    const before = store.saved.session!
+    await store.step({ type: 'action', id: 'force-chest', with: { chest: 'chest' } })
+    const played = store.saved.session!
+    const rolls = store.lastRolls
+    const offers = rollsAgain({ system, world: nowhere }, played, rolls)
+    const luck = offers.find((o) => o.action === 'luck')!
+    expect(luck.who).toBe('kael')
+    await store.rollAgain(luck)
+    const again = store.saved.session!
+    // Paid: Luck spent, the line that says so; the same step otherwise, from where it began.
+    expect(again.members![0]!.values.luck).toBe(0)
+    const told = again.journal.find((e) => e.code === 'ROLLED_AGAIN')!
+    expect(told.data).toMatchObject({ action: 'luck', was: luck.roll.result.total })
+    expect(again.journal.slice(0, before.journal.length)).toEqual(before.journal)
+    // Nothing left to pay with: no more offers.
+    expect(
+      rollsAgain(
+        {
+          system,
+          world: nowhere,
+        },
+        again,
+        store.lastRolls,
+      ),
+    ).toEqual([])
+    // Undone, the step goes back whole: the Luck too.
+    await store.undoStep()
+    expect(store.saved.session!.members![0]!.values.luck).toBe(1)
+    expect(store.saved.session!.journal).toEqual(before.journal)
   })
 
   it('scenes: one in a campaign kept already, with those a result brings; ending it keeps the campaign', async () => {

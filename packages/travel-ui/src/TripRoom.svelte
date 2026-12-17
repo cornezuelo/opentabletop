@@ -315,6 +315,8 @@
           onworld={(choice) => trip.answerWorld(choice)}
           canUndo={trip.canUndo}
           onundo={() => void trip.undoStep()}
+          rolls={trip.lastRolls}
+          onreroll={(offer, dice) => void trip.rollAgain(offer, dice)}
           {undoKeys}
         />
       {/if}

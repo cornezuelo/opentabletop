@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { seeded } from '@open-tabletop/random'
 import { createMap, serializeMap } from '@open-tabletop/map'
 import { readJournal } from '@open-tabletop/journal'
 import { getJournalEntry } from '@open-tabletop/storage'
@@ -40,7 +41,11 @@ async function undo(): Promise<boolean> {
 }
 
 describe('undoing a trip’s steps on the map', () => {
+  afterEach(() => void vi.restoreAllMocks())
   it('a Grey Marches trip discovering its map goes back step by step, world and all', async () => {
+    // The same dice each run: four days that go by and move the world.
+    const dice = seeded('a')
+    vi.spyOn(Math, 'random').mockImplementation(() => dice.next())
     editor.open(parseMapFile(exampleMaps().find((m) => m.id === 'greymarches1')!.json))
     // Nothing known beyond where the party stands.
     const here = play.partyLocation()!

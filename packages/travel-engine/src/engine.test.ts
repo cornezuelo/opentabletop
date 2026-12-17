@@ -829,7 +829,7 @@ describe('actions as steps, and declared values', () => {
       actions: { ...rules!.actions, nap: { do: [{ time: 30, 'travel.speed': 0.5 }] } },
     })
     expect(bad.errors).toEqual([
-      'actions.nap.do.0: a step does one thing: time, travel.move, travel.speed, travel.advance, travel.mode, effects, do, roll, set, say, pause, ask or wait',
+      'actions.nap.do.0: a step does one thing: time, travel.move, travel.speed, travel.advance, travel.mode, effects, do, roll, set, say, pause, ask, wait or reroll',
       'values.stuck.blocks.0: expected travel.move, actions.camp, actions.rest, actions.march, actions.eat, actions.nap, modes.foot, modes.horse',
     ])
   })
@@ -2892,7 +2892,7 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
       'actions.c.do.1.each: each: does a roll: or effects: step once for every choice of a parameter',
       'actions.d.params.n.least: least: goes with most: (how many may be chosen)',
       'actions.b.do.0.limit: wait: needs a limit: (the most it waits), and limit: goes with wait:',
-      'actions.b.do.1: a step does one thing: time, travel.move, travel.speed, travel.advance, travel.mode, effects, do, roll, set, say, pause, ask or wait',
+      'actions.b.do.1: a step does one thing: time, travel.move, travel.speed, travel.advance, travel.mode, effects, do, roll, set, say, pause, ask, wait or reroll',
       'actions.a.do.0.ask: a has no parameters to ask',
       'actions.a.do.1.travel.mode: expected modes.fast, modes.boat or a variable',
     ])

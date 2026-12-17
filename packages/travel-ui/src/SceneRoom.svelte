@@ -140,6 +140,8 @@
       onworld={(choice) => scenes.answerWorld(choice)}
       canUndo={scenes.canUndo}
       onundo={() => void scenes.undoStep()}
+      rolls={scenes.lastRolls}
+      onreroll={(offer, dice) => void scenes.rollAgain(offer, dice)}
       undoKeys
     />
   {/if}

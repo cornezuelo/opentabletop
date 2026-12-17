@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { fromState, randomInt, seeded, sequence, shuffled, weightedIndex } from './index'
+import {
+  drawnAgain,
+  recorded,
+  replayed,
+  fromState,
+  randomInt,
+  seeded,
+  sequence,
+  shuffled,
+  weightedIndex,
+} from './index'
 
 describe('seeded', () => {
   it('is deterministic per seed and differs between seeds', () => {
@@ -53,6 +63,25 @@ describe('helpers', () => {
     expect(weightedIndex(sequence([0.6]), [1, 1])).toBe(1)
     expect(weightedIndex(sequence([0.99]), [5, 0, 1])).toBe(2)
     expect(weightedIndex(sequence([0.5]), [0, 0])).toBe(-1)
+  })
+
+  it('recorded keeps what it gives, and replayed gives it back before anything new', () => {
+    const kept: number[] = []
+    const first = recorded(sequence([0.1, 0.2]), kept)
+    expect([first.next(), first.next()]).toEqual([0.1, 0.2])
+    expect(kept).toEqual([0.1, 0.2])
+    const again = replayed(kept, sequence([0.7]))
+    expect([again.next(), again.next(), again.next()]).toEqual([0.1, 0.2, 0.7])
+  })
+
+  it('drawnAgain keeps the draws as they came but those rolled again', () => {
+    const main = sequence([0.1, 0.2, 0.3, 0.4])
+    const again = drawnAgain(main, sequence([0.9]), [1])
+    expect([again.next(), again.next(), again.next()]).toEqual([0.1, 0.9, 0.3])
+    // Every draw of it consumed the main one: what's drawn after goes on as it came.
+    expect(main.next()).toBe(0.4)
+    const all = drawnAgain(sequence([0.1, 0.2]), sequence([0.7, 0.8]))
+    expect([all.next(), all.next()]).toEqual([0.7, 0.8])
   })
 
   it('sequence throws when exhausted', () => {

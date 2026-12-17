@@ -331,6 +331,17 @@ actions:
     told: '{{acting.name}} presses on'
     do:
       - { effects: { party.values.morale: -2, encounter.next: acting } }
+  # Rolling again (`reroll:`): one of the rolls just made for a character, the rest of that
+  # step as it came, the new roll standing; what it costs after it. Never a button: offered
+  # under the newest roll while it holds (in a fight too, taking no turn).
+  luck:
+    name: Luck
+    description: 'Right after a roll made for a character: their Luck to roll it again; the new roll stands, and what came of it follows the new one. It takes no turn.'
+    when: { acting.values.luck: { gte: 1 } }
+    do:
+      # Only a roll made for whoever pays (`roll.who`): a foe's blow is the foe's.
+      - { reroll: last, when: { roll.who: '{{acting.id}}' } }
+      - { effects: { acting.values.luck: -1 } }
   # A thing present that doesn't fight (bestiary.yaml's Locked chest): actions aimed at the
   # one chosen among those here they hold for (`from: present.ids`, `where:`), changing it
   # (`characters[params.chest].…`).

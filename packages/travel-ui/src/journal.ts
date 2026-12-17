@@ -441,6 +441,17 @@ export function entryText(e: JournalEntry, context: JournalContext) {
         t('journal.yours', { event: actionText(String(d.action)), dice: String(d.dice ?? '') })
       )
     }
+    // A roll of the last step rolled again (an action's `reroll:`): by whom, with what, and
+    // how it came out then and now (given by hand, the player rolls it again).
+    case 'ROLLED_AGAIN': {
+      const who = d.name ? `${String(d.name)}: ` : ''
+      const action = actionText(String(d.action))
+      if (d.now === undefined)
+        return who + t('journal.rolledAgainHand', { action, was: String(d.was ?? '') })
+      return (
+        who + t('journal.rolledAgain', { action, was: String(d.was ?? ''), now: String(d.now) })
+      )
+    }
     // A step's line of the system's own.
     // What a step says, and how the system tells an action taken (its `told:`, in a fight).
     case 'SAID':

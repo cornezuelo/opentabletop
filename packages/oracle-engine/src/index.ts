@@ -43,6 +43,7 @@ export * from './images'
 export type { Diagnostic, LoadedPack, LoadResult, PackFile } from './loader/load'
 export {
   createOracleEngine,
+  withRandom,
   emptyState,
   mergeEffects,
   OracleError,

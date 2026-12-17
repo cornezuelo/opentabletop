@@ -135,6 +135,12 @@ export interface ResolveOptions {
   /** The randomness of this resolution alone (the engine's by default): the same gives the same. */
   random?: RandomSource
   /**
+   * The randomness of one of its rolls, by its number (`DiceResult.n`: in the order they're
+   * made, from 0), instead of the resolution's: a host rolling that one again, the others as
+   * they came. Undefined, the resolution's. Not asked for a roll the player gives (`yours`).
+   */
+  rolling?: (n: number) => RandomSource | undefined
+  /**
    * Names the host fills in itself after the roll (a trip's `target`, the one a result aims
    * at): an entry that sets one leaves its effects as written (`'-{{1d4}}'`), for the host to
    * read once it knows them, its dice rolled then (for each one aimed at).
@@ -266,6 +272,21 @@ export interface OracleEngine {
   chooses(id: string): boolean
 }
 
+/**
+ * The engine with every resolution and draw rolled by `random`, unless one gives its own: a
+ * host makes a whole step of play come out the same when it's played again from where it
+ * began (to roll one of its rolls again).
+ */
+export function withRandom(engine: OracleEngine, random: RandomSource): OracleEngine {
+  return {
+    ...engine,
+    resolve: (id, context, state, options) =>
+      engine.resolve(id, context, state, { ...options, random: options?.random ?? random }),
+    draw: (id, state, context, options) =>
+      engine.draw(id, state, context, { ...options, random: options?.random ?? random }),
+  }
+}
+
 export function createOracleEngine(options: EngineOptions): OracleEngine {
   const { registry, random } = options
   const maxDepth = options.maxDepth ?? 16
@@ -301,6 +322,7 @@ export function createOracleEngine(options: EngineOptions): OracleEngine {
     session.yoursChoice = opts.yoursChoice
     session.hostReads = new Set(opts.hostReads)
     session.row = opts.row
+    session.rolling = opts.rolling
     const resolution = session.resolve(def, context, 0, opts.mode)
     return {
       resolution,
@@ -486,6 +508,10 @@ class Run {
   yoursChoice: ResolveOptions['yoursChoice']
   /** The row taken by hand of what's resolved first (`ResolveOptions.row`). */
   row: ResolveOptions['row']
+  /** One roll's own randomness (`ResolveOptions.rolling`). */
+  rolling: ResolveOptions['rolling']
+  /** How many rolls were made so far: the next one's number (`DiceResult.n`). */
+  private rolls = 0
 
   /** Names the host reads after the roll (`ResolveOptions.hostReads`). */
   hostReads = new Set<string>()
@@ -1110,6 +1136,7 @@ class Run {
     about?: { label?: string; by?: string },
   ): DiceResult {
     const filled = typeof expression === 'string' ? expression : written
+    const n = this.rolls++
     if (this.yours && filled !== undefined) {
       // Without what adds or takes nothing (`1d6 + 0`, a modifier missing today).
       const dice = filledRoll(filled, context).replace(/\s*[+-]\s*0(?![\d.])/g, '')
@@ -1130,6 +1157,7 @@ class Run {
           total,
           byHand: true,
           ...(about?.label && { label: about.label }),
+          n,
         }
         node?.rolls.push(result)
         return result
@@ -1137,8 +1165,9 @@ class Run {
     }
     const parsed =
       typeof expression === 'string' ? parseDice(filledRoll(expression, context)) : expression
-    const rolled = rollWith(parsed, this.random, mode && howOf(mode))
-    const result: DiceResult = about?.label ? { ...rolled, label: about.label } : rolled
+    const random = this.rolling?.(n) ?? this.random
+    const rolled = rollWith(parsed, random, mode && howOf(mode))
+    const result: DiceResult = { ...rolled, ...(about?.label && { label: about.label }), n }
     node?.rolls.push(result)
     return result
   }

@@ -1,5 +1,6 @@
 import {
   addMoments,
+  copiedUpTo,
   dropMoments,
   emptyJournal,
   linesToCopy,
@@ -120,7 +121,9 @@ export function keepInJournal(
 
 /**
  * Takes out of the campaign's journal what a step just undone wrote in it: `was`, the trip's
- * journal with it; `now`, without. Its turn comes after any copy still going on.
+ * journal with it; `now`, without. Its turn comes after any copy still going on. The trip's
+ * lines after `now` count as not copied, so a step played again (lines of the same numbers)
+ * is copied in again.
  */
 export function takeFromJournal(
   campaign: { id: string; name: string },
@@ -129,10 +132,12 @@ export function takeFromJournal(
 ): Promise<void> {
   const left = new Set(now.map((e) => e.id))
   const undone = was.filter((e) => !left.has(e.id))
-  if (!undone.length) return Promise.resolve()
+  const first = was[0]
+  if (!undone.length || !first) return Promise.resolve()
+  seen.delete(`${campaign.id}|${first.at}`)
   return changeJournalEntry(campaign.id, campaign.name, (json) => {
     const read = json === undefined ? undefined : readJournal(json)
-    const kept = read && dropMoments(read, undone)
+    const kept = read && copiedUpTo(dropMoments(read, undone), first, now.at(-1))
     return kept && kept !== read ? JSON.stringify(kept) : undefined
   }).catch(console.error)
 }

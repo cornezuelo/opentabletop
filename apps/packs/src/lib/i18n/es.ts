@@ -1375,6 +1375,7 @@ export const es: Messages<typeof en> = {
       pause: 'Pausar',
       ask: 'Preguntar al jugador',
       wait: 'Esperar algo',
+      reroll: 'Repetir una tirada',
     },
     fields: {
       time: 'Cuánto, o hasta cuándo',
@@ -1391,6 +1392,7 @@ export const es: Messages<typeof en> = {
       pause: 'Por qué (opcional)',
       ask: 'Parámetro',
       wait: 'Hasta que',
+      reroll: 'Qué dados',
       limit: 'Como mucho hasta',
       each: 'Por cada',
     },
@@ -1415,6 +1417,8 @@ export const es: Messages<typeof en> = {
       ask: 'El viaje espera a que el jugador elija uno de los **Parámetros** de esta acción, con un botón por opción; los pasos siguientes leen la respuesta, p. ej. **Solo si** `params.how` es `swim`.',
       wait: 'Pasa el tiempo hasta que se cumple esta condición, minuto a minuto, viviendo los momentos del camino. Si ya se cumple, no pasa el tiempo.\n• `today.ferry` es `true` — lo da una acción a mediodía\n• `time.part` es uno de `afternoon, evening`',
       each: "Lo hace (una tirada o un cambio) una vez por cada opción que tenga ahora un parámetro: las que eligió el jugador, si elige varias (**Como mucho**), las que **lista el viaje**, o sus propias opciones (las que deja su **Solo los que**), con ese parámetro valiendo cada una por turno (se lee como `params.<id>`); si no queda ninguna, no se hace nada. Vacío: una vez.\n• **skill**, sus opciones las habilidades y **Solo los que** `acting.conditions` `'{{candidate}}'` — una vez por cada habilidad marcada (un estado que se llama como la habilidad)\n• **piece** listado por `acting.places.body.keys`, tirando `table.wear` — una vez por cada objeto llevado en el cuerpo, y sus efectos nombran ese como `acting.items[params.piece].wear: -1`\n• **foe** listado por `present.ids` — una vez por cada uno de los que están aquí",
+      reroll:
+        "Repite una de las tiradas del último paso del viaje, el resto del paso jugado otra vez tal como salió, y luego los pasos que lo siguen (lo que cuesta) los paga aquel de quien era la tirada. Va primero, y solo pueden seguirle **Cambiar**, **Fijar un valor del día** y **Decir**; la acción se ofrece bajo las tiradas, nunca como botón, y no gasta turno. Su **Solo si** lee la tirada: `roll.who`, `roll.success`, `roll.total`, `roll.table`, `roll.check`, `roll.byHand`.\n• **Toda la tirada** — todos los dados otra vez\n• **Los dados que elija el jugador** — los demás se quedan como salieron\n• **Solo si** `roll.who` es `'{{acting.id}}'` — solo las tiradas propias\n• **Solo si** `roll.success` es `false` — solo una tirada fallida\nUna tirada dada a mano se repite a mano: el paso vuelve a donde la pidió.",
       limit:
         "Lo máximo que espera, escrito como en **Pasar el tiempo**:\n• `60` — minutos desde ahora\n• `'18:00'`\n• `time.part.night`",
     },
@@ -1429,6 +1433,7 @@ export const es: Messages<typeof en> = {
       key: 'Qué cambia',
     },
     noChoice: '— elige —',
+    rerollDice: { all: 'Toda la tirada', chosen: 'Los dados que elija el jugador' },
     noParams: 'Esta acción no tiene parámetros que preguntar: declara uno antes en **Parámetros**.',
     open: 'Mostrar este paso',
     close: 'Plegar este paso',
@@ -1463,6 +1468,8 @@ export const es: Messages<typeof en> = {
       pauseText: 'Pausar: «{text}»',
       ask: 'Preguntar: {param}',
       wait: 'Esperar a que {condition} (como mucho {limit})',
+      reroll: 'Repetir una de las últimas tiradas',
+      rerollChosen: 'Repetir los dados que elija el jugador',
       unknown: 'Paso desconocido: {step}',
     },
   },

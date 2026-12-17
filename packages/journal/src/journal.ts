@@ -183,6 +183,21 @@ export function addMoments(
 }
 
 /**
+ * The journal with a trip's journal (by its first line, `first`) copied only up to `last`
+ * (none: nothing of it): a step played again writes lines of the same numbers again, to copy.
+ */
+export function copiedUpTo(
+  journal: CampaignJournal,
+  first: Pick<JournalEntry, 'at'>,
+  last: Pick<JournalEntry, 'id'> | undefined,
+): CampaignJournal {
+  const upTo = last ? lineNumber(last) : 0
+  const was = journal.copied[first.at]
+  if (was === undefined || was <= upTo) return journal
+  return { ...journal, copied: { ...journal.copied, [first.at]: upTo } }
+}
+
+/**
  * The journal without the moments of a step undone: those with any of its lines (`undone`,
  * told from another trip's by when they were written). What was copied still counts as copied.
  */

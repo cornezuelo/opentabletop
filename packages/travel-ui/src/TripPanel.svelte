@@ -65,6 +65,7 @@
     refId,
     movingActions,
     noTotals,
+    rerollOf,
     paramDefault,
     checkInfo,
     type ActionParam,
@@ -76,6 +77,9 @@
     calendarOf,
     placeIdOf,
     pendingLine,
+    rollsAgain,
+    type RollOffer,
+    type StepRoll,
     sharingRoom,
     waitingForRoom,
   } from '@open-tabletop/session'
@@ -116,6 +120,7 @@
   import { setChoosesForMe, setRollWay } from './rollWay'
   import BeatView from './BeatView.svelte'
   import UndoStep from './UndoStep.svelte'
+  import RollAgain from './RollAgain.svelte'
   import NotableBeat from './NotableBeat.svelte'
   import { journalBeats, lastStepBeats, tellBeat, type BeatTold } from './beats'
   import { beatsSeen } from './beatsSeen.svelte'
@@ -161,6 +166,8 @@
     onworld,
     canUndo = false,
     onundo,
+    rolls = [],
+    onreroll,
     undoKeys = false,
     status = true,
     scene = false,
@@ -218,6 +225,12 @@
     /** Takes the trip's last step back, while there's one kept (`canUndo`); Ctrl+Z with `undoKeys`. */
     canUndo?: boolean
     onundo?: () => void
+    /**
+     * The last step's rolls the host can roll again (it keeps its steps: `campaign`'s
+     * `lastRolls`), offered by the system's `reroll:` actions; `onreroll` plays one.
+     */
+    rolls?: StepRoll[]
+    onreroll?: (offer: RollOffer, dice?: number[]) => void
     undoKeys?: boolean
     /** Whether it shows where the trip stands; false when the host draws `TripStatus` itself. */
     status?: boolean
@@ -344,7 +357,8 @@
             (fightless || !system.encounter?.actions.includes(id) || followers.includes(id))) ||
           // A scene goes nowhere.
           (scene && movers.has(id))
-        return !actions.all[id].on && !usedByItems.has(id) && !hidden
+        // Rolling again is offered under the roll (`RollAgain`), never as a button.
+        return !actions.all[id].on && !usedByItems.has(id) && !rerollOf(actions.all[id]) && !hidden
       })
       .sort((a, b) => Number(movers.has(b)) - Number(movers.has(a))),
   )
@@ -709,6 +723,8 @@
     localize(text, locale, 'en') ?? key
 
   const actionName = (id: string) => context.actionName(id)
+  /** What the player may roll again of the last step, and who'd pay (`reroll:` actions). */
+  const offers = $derived(onreroll ? rollsAgain({ system, world, facts }, session, rolls) : [])
   const checkName = (event: string) => context.checkName(event)
   /** A check's description from its pack (basic Markdown). */
   const checkTip = (event: string) =>
@@ -877,6 +893,18 @@
   }
 </script>
 
+{#snippet rollAgain()}
+  {#if onreroll && offers.length}
+    <RollAgain
+      {offers}
+      {locale}
+      {actionName}
+      rollName={(o) => o.roll.result.label ?? nameOf(o.roll.source)}
+      whoName={(id) => participantName(session, id)}
+      {onreroll}
+    />
+  {/if}
+{/snippet}
 {#snippet undo()}
   {#if onundo}<UndoStep {locale} can={canUndo} keys={undoKeys} {onundo} />{/if}
 {/snippet}
@@ -1243,6 +1271,8 @@
     <!-- The important moment the last step ended on, up front (over a map, the strip has it). -->
     <!-- In a fight, its panel tells the turn just played instead. -->
     {#if status && !fight}<NotableBeat {session} {context} {locale} />{/if}
+    <!-- Rolling again one of the rolls just made (a system's `reroll:`), under them. -->
+    {#if !fight}{@render rollAgain()}{/if}
     <!-- A march told a place at a time: what's left of it can be told at once. -->
     {#if pacing.tells(session) && !pacing.holds(session)}
       <div class="telling">
@@ -1340,6 +1370,7 @@
                 {#each followers as id (id)}{@render actionButton(id)}{/each}
               </div>
             {/if}
+            {@render rollAgain()}
           {/snippet}
           {#snippet tools()}
             <span class="fight-rolls">{@render rollWayChoice()}</span>

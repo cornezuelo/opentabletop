@@ -25,6 +25,7 @@ El mundo tiene reacciones propias, escritas igual pero sin grupo: sus pasos son 
 | `pause: El transbordador está en la otra orilla` | el viaje espera, diciéndolo, hasta **Continuar**                                                          | no              | **sí**                                     |
 | `ask: params.how`                                | el viaje espera a que el jugador elija el valor de un parámetro                                           | no              | **sí**                                     |
 | `wait: { today.ferry: true }`                    | pasa el tiempo hasta que se cumpla una condición, como mucho hasta su `limit`                             | sí              | no                                         |
+| `reroll: last`                                   | repite una de las tiradas del último paso (primero, antes de lo que cuesta)                               | como el paso    | como el paso                               |
 
 Cada paso puede tener su propio `when` / `unless` (solo ocurre cuando se cumplen) y un `id` (para traducir lo que dice). Nada más va en un paso: cada uno hace exactamente una de las cosas de arriba, y si no, el pack muestra un problema en esa línea.
 
@@ -125,6 +126,30 @@ Con un solo mercader aquí, no se pregunta a quién; lo que lleva, cada cosa con
 `wait: { today.ferry: true }` deja pasar el tiempo hasta que se cumpla su condición, minuto a minuto, viviendo todo lo del camino como `time:` (las comprobaciones y acciones de cada momento, el final del día). `limit:` es obligatorio: lo más que espera, escrito como `time:` (minutos desde ahora, `'18:00'`, `time.part.night`). Si la condición ya se cumple, no pasa el tiempo; si no llega a cumplirse, la espera acaba en el límite. Los pasos de después pueden saber cuál de las dos fue preguntando la misma condición otra vez.
 
 Qué puede hacer que se cumpla: el propio tiempo (`time.hour: { gte: 14 }`, `time.part: [afternoon, evening]`) y cualquier cosa que cambien los momentos del camino: una acción `on: '12:00'` que da un valor del día (`set: { ferry: true }`), una comprobación cuyo resultado lo da. Qué no cambia mientras se espera: los valores de la aplicación que solo cambian entre tus clics.
+
+## Repetir una tirada: `reroll`
+
+Una acción cuyo primer paso es `reroll` repite una de las tiradas del último paso del viaje, a un precio: los pasos que la siguen. Así escribe un sistema un Punto de Destino, un punto de Suerte, forzar una tirada.
+
+```yaml
+# En las acciones de las reglas de viaje (un fragmento: la hoja declara luck)
+luck:
+  name: Luck
+  when: { acting.values.luck: { gte: 1 } } # quién puede pagar: alguien con Suerte
+  do:
+    - { reroll: last, when: { roll.who: '{{acting.id}}' } } # solo las tiradas propias
+    - { effects: { acting.values.luck: -1 } }
+```
+
+- **Nunca un botón**: el viaje la ofrece bajo las tiradas del último paso que puede repetir (**↻ Suerte**), y el jugador elige cuál; mira [Repetir una tirada](../travel/02-playing.md#repetir-una-tirada).
+- `reroll: last`: la tirada entera otra vez. `reroll: { dice: chosen }`: el jugador elige cuáles de sus dados (los demás se quedan como salieron); una tirada que no son dados sin más (un d66, las dos tiradas de un modo de tirada, dados que explotaron) se repite entera.
+- **Qué ve**: su `when` / `unless` leen la tirada como `roll.*`: `roll.who` (para quién se tiró: el id de un personaje, ausente para el grupo entero), `roll.table` (lo que se tiró, con su pack: `grey-marches/ruins`), `roll.check` (la comprobación para la que se tiró, si la hay), `roll.total`, `roll.dice` (sus dados, `2d6`), `roll.label`, `roll.result` (lo que dio su resultado), `roll.byHand` y, en una tirada contra un número, `roll.success` y `roll.margin`. Con lo demás que ve una acción: el `when` de la propia acción dice quién puede pagar (`acting.*`), y `roll.who` si la tirada es suya. Mira [Lo que ven las tablas](04-what-tables-see.md#la-tirada-que-se-repite-roll).
+- **Quién paga**: aquel para quien se tiró, si es uno del grupo; si no, quien actúa. Nunca un enemigo, aunque su hoja tenga el mismo valor: en el turno de un enemigo, la tirada del grupo (una defensa) es suya, y la del enemigo no es de nadie.
+- **Qué pasa**: el paso se juega otra vez desde donde empezó, cada una de las demás tiradas cae como antes y esta de nuevo; luego los pasos que siguen a `reroll` (solo `effects`, `set` y `say`), como quien paga, escritos en el diario con lo que salió y lo que sale (`ROLLED_AGAIN`). En un combate no gasta turno ni cierra nada.
+- **Una tirada dada a mano** se repite a mano: el paso vuelve a donde la pidió, y el jugador la da otra vez.
+- Va primero, sola; sin `on:`, `for:` ni `follows:` (nada la hace por sí sola). Varias acciones así pueden ofrecer la misma tirada: el jugador elige cuál paga.
+
+La **Fortuna** de las Marcas Grises es de la Compañía, la gasta quien actúa en una tirada contra un número que falló, eligiendo los dados: `{ reroll: { dice: chosen }, when: { roll.success: false } }`, luego `party.values.fortune: -1` y una línea que lo dice.
 
 ## La condición de un paso, y su `id`
 
@@ -237,6 +262,7 @@ _Victoria_ y _Subir de nivel_ de Core son este ciclo en lo más pequeño.
 
 - **Dos cosas en un paso**: `{ time: 60, effects: { … } }` son dos pasos; escríbelos uno tras otro.
 - **`wait` sin `limit`** (o `limit` sin `wait`): el pack muestra un problema; una espera siempre dice lo más que espera.
+- **`reroll` tras otros pasos**, o seguido de uno que no es `effects`, `set` ni `say`: el pack muestra un problema; va primero, y solo le sigue su precio.
 - **`ask` de algo que no es un parámetro de la acción**: decláralo antes, con sus opciones, en los `params` de la acción.
 - **Un `wait` de algo que nada cambia**: un valor que solo cambia el jugador a mano, o una característica, no cambia mientras se espera; la espera llega hasta su límite.
 - **`travel.mode` a una forma que no se puede elegir ahí** (una barca tierra adentro): no cambia nada. Pon en el `when` de esa forma el sitio donde se puede tomar, o da antes el valor que necesita (como la balsa de arriba).

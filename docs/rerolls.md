@@ -1,6 +1,6 @@
 # Rolling again: a value spent to roll one of your rolls again
 
-**Status: decided with the user 2026-11-28; Undo step built 2026-12-17, `reroll:` not yet (§8 says how); §6 replaces §2–§5 where they differ** (written 2026-11-28, on autopilot, for Kal-Arath's Fate Point; backlog: _Systems to finish_ → Kal-Arath (1)).
+**Status: decided with the user 2026-11-28; Undo step and `reroll:` (with Core's Luck and the Grey Marches' Fortune) built 2026-12-17, as §8 says; the other systems' (Kal-Arath, Ker Nethalas, Ironsworn) next; §6 replaces §2–§5 where they differ** (written 2026-11-28, on autopilot, for Kal-Arath's Fate Point; backlog: _Systems to finish_ → Kal-Arath (1)).
 
 ## 1. What the games ask for
 
@@ -89,7 +89,7 @@ Built in this order: the stack and **Undo step**, then `reroll:`.
 
 Next in the backlog, before Starforged. §6 rolls the whole roll again, and Ironsworn's assets let the player choose which dice, so `reroll:` also takes **which dice** are rolled again: all of them (as `reroll: last`), or those the player picks, the others kept as they came. Its syntax is to be settled when building it, so that Year Zero's pushing (`dice: failed`) is one more choice of the same key. Some ways hold only for some rolls (a failed one, a given check), so the action's `when` must be able to read the last roll: to check when building.
 
-## 8. How `reroll:` is to be built (Claude's, 2026-12-17, to review)
+## 8. How `reroll:` is built (Claude's, 2026-12-17, built so)
 
 Found while building **Undo step**, whose stack it goes on:
 

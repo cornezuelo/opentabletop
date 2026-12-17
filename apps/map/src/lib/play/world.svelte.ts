@@ -41,6 +41,8 @@ import { hearWorld, sessionOf, step } from './play'
 import { activeSystem, getSystem, mapSystem, mapSystemId, oracle } from './systems'
 import type { WeatherModel } from '@open-tabletop/weather-engine'
 import { mathRandom } from '@open-tabletop/random'
+import { oracleOf } from '@open-tabletop/campaign'
+import { stepPlaying } from './steps.svelte'
 
 /**
  * The map's world clock: its campaign's time, events scheduled on it and progress clocks
@@ -74,8 +76,8 @@ function host(): WorldHost {
     fallback: system.locale,
     weather: worldWeatherModel(),
     factions: factionsSystem(),
-    oracle: oracle(),
-    random: mathRandom(),
+    oracle: oracleOf(oracle(), stepPlaying()),
+    random: stepPlaying()?.world ?? mathRandom(),
     locale: getLocale(),
     ...(trip && { trip: { weather: trip.travel.weather } }),
     ...(trip?.skipPauses && { skipPauses: true }),

@@ -244,7 +244,7 @@ description: |-
 
   - Fatigue going down: `fatigue: -2`
   - A party stat going up: `morale`
-  - `once`: the blessing comes a single time
+  - `once`: the blessing comes a single time, and with it a Fortune (`party.values.fortune: 1`), to roll again
   - `notable: false`: a quiet hour isn't an important moment, though the shrine's check pauses the trip (it waits in the trip's panel, not up front)
 entries:
   - {
@@ -252,7 +252,7 @@ entries:
       weight: 1,
       once: true,
       result: 'A voice answers your prayer: the road will be kind',
-      effects: { party.stats.morale: 2, party.stats.fatigue: -2 },
+      effects: { party.stats.morale: 2, party.stats.fatigue: -2, party.values.fortune: 1 },
     }
   - {
       id: rest,

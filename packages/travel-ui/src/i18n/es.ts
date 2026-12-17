@@ -48,6 +48,13 @@ export const es: Messages<typeof en> = {
       'Un momento importante (una pausa, un combate que empieza o acaba, alguien que gana un estado, un sitio encontrado, un reloj lleno, algo que le toca al mundo, un resultado que su sistema marca como importante) se muestra delante: sobre el mapa, o arriba del viaje.\n• Sin marcar, solo las pausas esperan a **Continuar**: lo demás se quita con ×, o el viaje sigue y el siguiente paso lo sustituye\n• Marcado, cada uno espera a **Continuar** antes de que puedas hacer nada más\nUna preferencia de este navegador, para todos los viajes.',
   },
   /** The trip's last step taken back by the player. */
+  rollAgain: {
+    choose: '¿Qué tirada?',
+    pays: 'Lo paga {name}',
+    dice: 'Elige los dados que se repiten: los demás se quedan como salieron.',
+    go: 'Repetir',
+    byHand: 'a mano',
+  },
   undoStep: {
     label: 'Deshacer paso',
     tip: 'Deshace lo último que se hizo en el viaje: lo que tiró, lo que cambió y lo que escribió en el diario.',
@@ -421,6 +428,8 @@ export const es: Messages<typeof en> = {
     pauseSkipped: '{event}: detendría el viaje; pausas saltadas, el viaje sigue',
     asks: '{event}: ¿quién tira? Elige y pulsa Continuar',
     yours: '{event}: te toca tirar ({dice})',
+    rolledAgain: '{action}, repetida: {was} → {now}',
+    rolledAgainHand: '{action}, el {was} se repite a mano',
     yoursChoice: '{event}: te toca elegir',
     held: '{action}: el viaje espera, sigue cuando quieras',
     heldSays: '{action}: {text}',

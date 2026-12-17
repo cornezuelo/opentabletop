@@ -131,6 +131,9 @@ travel-rules/default:
     hard-lessons:
       name: Lecciones duras
       description: 'Cada vez que un miembro Herido pierde salud: aprende de ello, 1 de experiencia.'
+    luck:
+      name: Suerte
+      description: 'Justo tras una tirada hecha por un personaje: su Suerte para repetirla; vale la nueva, y lo que salió de ella sigue a la nueva. No gasta turno.'
     force-chest:
       name: Forzarlo
       description: 'Ante un cofre cerrado: diez minutos, y 1d6: con 4–6 la cerradura cede.'

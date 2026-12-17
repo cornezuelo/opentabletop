@@ -831,6 +831,21 @@ actions:
       - { effects: { 'place.connections[params.door].state': forced, map.values.unrest: 1 } }
       - { id: forced, say: 'The bar splinters and the door gives way.' }
       - { roll: table.door-noise }
+  # Rolling again (`reroll:`), the dice the player picks (`dice: chosen`): of a roll against a
+  # number that just failed (the step's `when` reads the roll, `roll.success`), paid from the
+  # whole Company's Fortune by whoever acts. Offered under the newest roll, never a button;
+  # in a fight it takes no turn.
+  fortune:
+    name: Fortune
+    description: 'Right after a roll against a number fails (a lock, a skill, a fear): 1 of the Company’s Fortune to roll again the dice you pick of it, the others kept; the new roll stands, and what came of it follows. It takes no turn.'
+    when: { party.values.fortune: { gte: 1 } }
+    do:
+      - { reroll: { dice: chosen }, when: { roll.success: false } }
+      - { effects: { party.values.fortune: -1 } }
+      - {
+          id: spent,
+          say: 'Fortune smiles on the Company, for now ({{party.values.fortune}} left).',
+        }
   # A locked door at hand (the Wet Ferret's cellar door, its Lock on the map: `lock: 2`), only
   # from the cell beside it, inside the inn as anywhere: ten minutes, and a roll against its
   # Lock (_Picking the door_) that opens that door alone, for the rest of the trip.

@@ -75,6 +75,43 @@ function hashString(text: string): number {
   return (h1 ^ h2) >>> 0
 }
 
+/**
+ * Rolling again: `main` drawn as ever, so what's drawn after it comes out as it did, but the
+ * numbers at the draws listed (from 0; absent, every one) given by `fresh` instead. A die is a
+ * draw (most dice are one each), so the dice of a roll the player picks are rolled again and
+ * the others stay.
+ */
+export function drawnAgain(
+  main: RandomSource,
+  fresh: RandomSource,
+  which?: readonly number[],
+): RandomSource {
+  let i = 0
+  return {
+    next() {
+      const kept = main.next()
+      return !which || which.includes(i++) ? fresh.next() : kept
+    },
+  }
+}
+
+/** A source that keeps each value it gives (`into`), as it gives it. */
+export function recorded(source: RandomSource, into: number[]): RandomSource {
+  return {
+    next() {
+      const value = source.next()
+      into.push(value)
+      return value
+    },
+  }
+}
+
+/** A source that gives the values `kept` first, in order, then `then`'s. */
+export function replayed(kept: readonly number[] | undefined, then: RandomSource): RandomSource {
+  let i = 0
+  return { next: () => (kept && i < kept.length ? kept[i++]! : then.next()) }
+}
+
 /** Replays a fixed list of values in [0, 1), then throws. For tests and scripted examples. */
 export function sequence(values: readonly number[]): RandomSource {
   let i = 0

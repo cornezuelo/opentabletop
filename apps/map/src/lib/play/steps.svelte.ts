@@ -3,15 +3,20 @@ import type { HexMap } from '@open-tabletop/map'
 import {
   campaignBefore,
   changedWorld,
+  lastRolls,
+  playAgain,
+  playingWith,
   sameData,
   standing,
   stillStands,
   tripBefore,
   withStep,
+  type Paid,
+  type Playing,
   type Standing,
   type StepPlayed,
 } from '@open-tabletop/campaign'
-import type { SessionState } from '@open-tabletop/session'
+import type { RollOffer, SessionState, StepRoll, TripAction } from '@open-tabletop/session'
 import { pacing, takeFromJournal, translator } from '@open-tabletop/travel-ui'
 import { confirmAction, showToast } from '@open-tabletop/ui-kit'
 import { getLocale } from '../i18n/index.svelte'
@@ -44,6 +49,11 @@ let state = $state.raw<{ map: string; steps: StepPlayed<OfMap>[] }>({ map: '', s
 let recording = false
 /** What's being played can't be undone (it went into another map, or made one). */
 let lasting = false
+/** The randomness of the step being played (campaign's `Playing`), if one is. */
+let playing: Playing | undefined
+
+/** The randomness of the step being played, for its trip, its tables and the world. */
+export const stepPlaying = (): Playing | undefined => playing
 
 const stepsHere = () => (state.map === editor.map.meta.id ? state.steps : [])
 
@@ -64,23 +74,113 @@ function standingNow(session: SessionState): Standing<OfMap> {
 
 const sessionNow = () => (editor.map.play?.rules?.session as SessionState | undefined) ?? null
 
-/** Plays something that changes the map's trip, keeping what it was to undo it. */
+/**
+ * Plays something that changes the map's trip, keeping what it was to undo it, and how to
+ * play it again (with randomness of its own) to roll one of its rolls again.
+ */
 export function recordStep(play: () => void): void {
   const session = sessionNow()
   if (recording || !session) return play()
   const map = editor.map.meta.id
   const before = standingNow(session)
-  recording = true
+  const now = playingWith()
   lasting = false
+  replaying(now, play)
+  const after = sessionNow()
+  if (lasting) forgetSteps()
+  else if (after && editor.map.meta.id === map)
+    state = {
+      map,
+      steps: withStep(stepsHere(), before, standingNow(after), { tape: now.tape, play, again: [] }),
+    }
+}
+
+/** Plays a step with its randomness (what's played inside is part of it). */
+function replaying(now: Playing, play: () => void): void {
+  const was = playing
+  recording = true
+  playing = now
   try {
     play()
   } finally {
     recording = false
+    playing = was
   }
+}
+
+/** The rolls of the trip's last step the player may roll again (`reroll:` actions). */
+export function lastStepRolls(): StepRoll[] {
+  void editor.meta
+  const session = sessionNow()
+  return session ? lastRolls(stepsHere().at(-1), session) : []
+}
+
+/** What playing on the map does, for rolling again (play.ts's, which imports this). */
+export interface PlayHost {
+  /** Puts the party (its token) on a hex. */
+  place: (hex: HexKey | undefined) => void
+  /** Plays a step of the trip, as the player would. */
+  step: (action: TripAction) => void
+  /** Plays an action inside a step being played. */
+  stepOnly: (action: TripAction) => void
+}
+
+/**
+ * Rolls one of the last step's rolls again (`offer`; with `dice`, those of it alone): the
+ * step played again from where it began (the map's cells and the party too), every other
+ * roll as it came, and what the action that does it costs paid after it. One the player
+ * gave by hand: the step taken back to where it asked for it, to roll it again, and paid.
+ */
+export async function rollAgain(offer: RollOffer, dice: number[] | undefined, host: PlayHost) {
+  const step = stepsHere().at(-1)
+  const session = sessionNow()
+  if (!step?.replay || !session || !stillStands(step, session)) return
+  pacing.finish()
+  const paid: Paid = {
+    type: 'rolledAgain',
+    id: offer.action,
+    ...(offer.who !== undefined && { who: offer.who }),
+    was: offer.roll.result.total,
+    what: offer.roll.result.label ?? offer.roll.source,
+  }
+  if (offer.roll.byHand) {
+    takeBack(step, session, host.place)
+    return host.step(paid)
+  }
+  const map = state.map
+  const replay = await playAgain(
+    step,
+    {
+      roll: {
+        check: offer.roll.check,
+        roll: offer.roll.roll,
+        ...(dice && { dice }),
+      },
+      paid,
+    },
+    {
+      putBack: async () => {
+        const now = sessionNow()!
+        const { campaign } = editor
+        await takeFromJournal(
+          { id: campaign.id, name: campaign.name },
+          now.journal,
+          step.before.session.journal,
+        )
+        putBack(step, step.before.session, host.place)
+      },
+      playing: replaying,
+      step: host.stepOnly,
+      now: () => sessionNow() ?? undefined,
+    },
+  )
   const after = sessionNow()
-  if (lasting) forgetSteps()
-  else if (after && editor.map.meta.id === map)
-    state = { map, steps: withStep(stepsHere(), before, standingNow(after)) }
+  if (!replay || !after || state.map !== map) return
+  // It stands as played again: undone, all of it goes back.
+  state = {
+    map,
+    steps: [...state.steps.slice(0, -1), { ...step, after: standingNow(after), replay }],
+  }
 }
 
 /** The trip started again, was moved by hand or went into another map: nothing to undo. */
@@ -107,20 +207,39 @@ export async function undoStep(place: (hex: HexKey | undefined) => void): Promis
   }
   if (changedWorld(step) && !(await confirmAction(t('undoStep.world')))) return
   const now = sessionNow()
-  const play = editor.map.play
-  if (stepsHere().at(-1) !== step || !now || !play?.rules) return
+  if (stepsHere().at(-1) !== step || !now) return
   pacing.finish()
+  takeBack(step, now, place)
+}
+
+/** The trip as it was before its last step, with the map and the campaign; the step forgotten. */
+function takeBack(
+  step: StepPlayed<OfMap>,
+  now: SessionState,
+  place: (hex: HexKey | undefined) => void,
+): void {
   const before = tripBefore(step, now)
   const { campaign } = editor
   void takeFromJournal({ id: campaign.id, name: campaign.name }, now.journal, before.journal)
-  editor.takeWorld({ campaign: campaignBefore(step, campaign) })
-  putMapBack(step.before.host, step.after.host)
   state = { map: state.map, steps: state.steps.slice(0, -1) }
+  putBack(step, before, place)
+}
+
+/** The map, the campaign and the trip (`session`) as they were before a step. */
+function putBack(
+  step: StepPlayed<OfMap>,
+  session: SessionState,
+  place: (hex: HexKey | undefined) => void,
+): void {
+  const play = editor.map.play
+  if (!play?.rules) return
+  editor.takeWorld({ campaign: campaignBefore(step, editor.campaign) })
+  putMapBack(step.before.host, step.after.host)
   place(step.before.host.party)
   editor.setPlay({
     ...play,
     trail: step.before.host.trail,
-    rules: { ...play.rules, session: before },
+    rules: { ...play.rules, session },
   })
 }
 

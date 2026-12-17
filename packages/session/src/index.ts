@@ -46,6 +46,7 @@ import { encounterFacts, participantName, type Encounter } from './encounter'
 import { definitionId } from './refs'
 import { aimed, isTargetForm, targetsOf } from './target'
 import { handOf, handRoller, Wanted, type Given, type Hand } from './hand'
+import type { StepRolls } from './again'
 import {
   pullFromRoster,
   rosterEntry,
@@ -61,6 +62,7 @@ import {
   type RosterPlace,
 } from './roster'
 import {
+  actingOf,
   applyMemberEffects,
   isMemberPath,
   lapseStates,
@@ -743,6 +745,11 @@ export function createSession(options: {
   weather?: Record<string, WeatherModel>
   /** For the weather (tables use the Oracle's own). */
   random?: RandomSource
+  /**
+   * The step's own randomness, from a host that keeps its steps to roll one of their rolls
+   * again: each check rolls from it, so the step played again comes out the same.
+   */
+  rolls?: StepRolls
   /** The system's travel rules: the values it declares (lost…), set by results. */
   rules?: TravelRules
   /**
@@ -1716,10 +1723,23 @@ export function createSession(options: {
                     : undefined,
                 )
               : undefined
+          const who = s.encounter ? s.encounter.order[s.encounter.turn] : undefined
           const seed = prior?.seed ?? `${s.travel.seed ?? ''}|${event.check.id}|${s.nextEntry}`
+          /**
+           * What it rolls with: its own seed with the player's rolls (rolled again with the
+           * totals so far); played by a host that keeps its steps, what the host gives it, so
+           * the step played again comes out the same but for the roll rolled again.
+           */
+          const rolledBy = hand || options.rolls ? seed : undefined
+          const own = hand ? { random: seeded(seed) } : (options.rolls?.check(seed) ?? {})
+          /**
+           * The member it's rolled for: whose turn it is, else who it waited for, else, rolled
+           * by an action (`doing`), whoever acts; a moment's (the morning's weather), nobody's.
+           */
+          const rolledFor =
+            who ?? prior?.who ?? (event.check.context.doing !== undefined ? actingOf(s) : undefined)
           /** The journal's number whom a result aims at is chosen by: the first ask's, if asked. */
           const key = prior?.key ?? s.nextEntry
-          const who = s.encounter ? s.encounter.order[s.encounter.turn] : undefined
           /** The check waits for the player's next roll. */
           const waitFor = (wanted: Wanted, said?: string) => {
             const { dice, mode, how, source, target, against, label } = wanted.roll
@@ -1793,7 +1813,10 @@ export function createSession(options: {
               text = localize(day.name, options.locale ?? 'en', 'en') ?? day.weather
             } else {
               // Whom a row aims at is chosen after the roll: its effects are read then.
-              const foreseen = foreseenHere(event.check.event)
+              // Rolled again, what was foreseen of it is rolled anew.
+              const foreseen = options.rolls?.again(seed)
+                ? undefined
+                : foreseenHere(event.check.event)
               const out: ResolveOutcome = foreseen
                 ? { ...foreseen, state: s.oracle }
                 : options.oracle.resolve(binding.resolve!, context, s.oracle, {
@@ -1803,8 +1826,8 @@ export function createSession(options: {
                       yours: (roll) => hand.next(roll),
                       yoursCard: (draw) => hand.card(draw),
                       yoursChoice: (choice) => hand.choice(choice),
-                      random: seeded(seed),
                     }),
+                    ...own,
                   })
               rolled = out
               value = out.resolution.value
@@ -1892,6 +1915,9 @@ export function createSession(options: {
                 check: event.check.event,
                 ...(named && { named }),
                 rolls: rolledNodes(rolled.resolution),
+                // To roll one of them again: its check's seed, and whom it was rolled for.
+                ...(rolledBy !== undefined && { seed: rolledBy }),
+                ...(rolledFor !== undefined && { who: rolledFor }),
               },
             })
           }
@@ -1913,6 +1939,7 @@ export function createSession(options: {
                 ...about,
                 ...(binding.weather ? { weather: binding.weather } : { table: binding.resolve }),
                 value: withVariables ? { ...value, effects } : value,
+                ...(rolled && rolledBy !== undefined && { seed: rolledBy }),
               },
             })
             s.dayVars = { ...s.dayVars, ...dayVariables(value, declared) }
@@ -2452,6 +2479,7 @@ export * from './advance'
 export * from './effects'
 export * from './journal'
 export * from './trip'
+export * from './again'
 export * from './submaps'
 export * from './discovery'
 export * from './pieces'

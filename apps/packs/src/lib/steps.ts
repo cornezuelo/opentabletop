@@ -37,6 +37,10 @@ export function withKind(step: ActionStep, kind: StepKind, value: unknown): Acti
   return out as ActionStep
 }
 
+/** Whether a `reroll:` lets the player pick the dice (`{ dice: chosen }`). */
+export const rerollChosen = (v: unknown): boolean =>
+  typeof v === 'object' && v !== null && (v as { dice?: unknown }).dice === 'chosen'
+
 /** Minutes as players read them: 180 → "3 h", 90 → "1 h 30 min", 45 → "45 min". */
 export function minutesText(minutes: number): string {
   const h = Math.floor(minutes / 60)
@@ -158,6 +162,8 @@ export function stepSummary(step: ActionStep, names: StepNames): string {
         condition: names.condition(v),
         limit: timeText(s.limit, names).text,
       })
+    case 'reroll':
+      return rerollChosen(v) ? t('steps.say.rerollChosen') : t('steps.say.reroll')
     default:
       return t('steps.say.unknown', { step: bare(step) })
   }
@@ -216,6 +222,8 @@ export function kindValue(kind: StepKind, ctx: StepContext): unknown {
       return ctx.params[0] ? `params.${ctx.params[0].id}` : ''
     case 'wait':
       return {}
+    case 'reroll':
+      return 'last'
   }
 }
 

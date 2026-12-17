@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { mathRandom, seeded, sequence } from '@open-tabletop/random'
+import { drawnAgain, mathRandom, seeded, sequence } from '@open-tabletop/random'
 import {
   createOracleEngine,
+  withRandom,
   emptyState,
   formatDiagnostic,
   loadPackFiles,
@@ -459,6 +460,33 @@ describe('tables', () => {
     expect(splitRolls(ruins).asked).toHaveLength(1)
   })
 
+  it('numbers its rolls, and rolls one of them again with randomness of its own', () => {
+    // d6 → 1 (wolves), then 2d6 → 3 + 4: the 1d6 is roll 0, the row's 2d6 roll 1.
+    const first = createOracleEngine({ registry, random: faces(6, 1, 3, 4) })
+    const { resolution } = first.resolve('test/encounters')
+    expect(splitRolls(resolution).asked[0].n).toBe(0)
+    expect(splitRolls(resolution).inside[0].n).toBe(1)
+    // Roll 1 again, its second die alone: the 3 stays, a 6 comes in place of the 4, and the
+    // wolves (roll 0) stay as they came.
+    const again = createOracleEngine({ registry, random: faces(6, 1, 3, 4) })
+    const main = faces(6, 1, 3, 4)
+    const out = again.resolve('test/encounters', {}, undefined, {
+      random: main,
+      rolling: (n) => (n === 1 ? drawnAgain(main, faces(6, 6), [1]) : undefined),
+    }).resolution
+    expect(out.entry).toBe('wolves')
+    expect(out.value).toEqual({ count: 9, kind: 'beast' })
+    // Every resolution of an engine with a step's randomness rolls with it, unless it gives its own.
+    const engine = withRandom(
+      createOracleEngine({ registry, random: faces(6, 3) }),
+      faces(6, 1, 2, 2),
+    )
+    expect(engine.resolve('test/encounters').resolution.text).toBe('4 lobos')
+    expect(
+      engine.resolve('test/encounters', {}, undefined, { random: faces(6, 3) }).resolution.text,
+    ).toBe('Mercaderes')
+  })
+
   it("the player's rolls: each roll in order asks for its total, the dice within the entry too", () => {
     const wanted: WantedRoll[] = []
     const totals = [2, 9]
@@ -475,7 +503,7 @@ describe('tables', () => {
       { dice: '2d6', source: 'test/encounters', within: '… lobos' },
     ])
     expect(resolution.text).toBe('9 lobos')
-    expect(record.rolls[0]).toEqual({ expression: '1d6', terms: [], total: 2, byHand: true })
+    expect(record.rolls[0]).toEqual({ expression: '1d6', terms: [], total: 2, byHand: true, n: 0 })
     // A roll left to the engine (undefined) is rolled: a 5 follows the ruins, whose 1d2 is the engine's.
     const nested = createOracleEngine({ registry, random: sequence([0.75]) })
     const given = [5]

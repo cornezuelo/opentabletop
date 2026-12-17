@@ -47,6 +47,13 @@ export const en = {
       'An important moment (a pause, a fight starting or ending, someone gaining a condition, a place found, a clock filled, something coming due in the world, a result its system marks as important) is shown up front: over the map, or at the top of the trip.\n• Unticked, only pauses wait for **Continue**: the rest can be put away with ×, or the trip goes on and the next step replaces it\n• Ticked, each waits for **Continue** before you can do anything else\nA preference of this browser, for every trip.',
   },
   /** The trip's last step taken back by the player. */
+  rollAgain: {
+    choose: 'Which roll?',
+    pays: 'Paid by {name}',
+    dice: 'Pick the dice to roll again: the others stay as they came.',
+    go: 'Roll again',
+    byHand: 'by hand',
+  },
   undoStep: {
     label: 'Undo step',
     tip: 'Takes back the last thing done on the trip: what it rolled, what it changed and what it wrote in the journal.',
@@ -427,6 +434,8 @@ export const en = {
     pauseSkipped: '{event}: it would stop the trip; pauses skipped, the trip goes on',
     asks: '{event}: who rolls? Choose, then Continue',
     yours: '{event}: your roll ({dice})',
+    rolledAgain: '{action}, rolled again: {was} → {now}',
+    rolledAgainHand: '{action}, the {was} rolled again by hand',
     yoursChoice: '{event}: your choice',
     held: '{action}: the trip waits, go on when you are ready',
     heldSays: '{action}: {text}',
