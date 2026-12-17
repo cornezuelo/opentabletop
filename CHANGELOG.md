@@ -4,6 +4,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+## [0.98.0] - 2026-12-17
+
 ### Apps
 
 - **Rolling again, read closer**: a way of rolling again may ask how many times the roll was rolled again already (`roll.again: 0`, once each), its table's tags (`roll.tags: check`), the row it came out on (`roll.entry`) and the generator's field that rolled it (`roll.field`); a defence rolled against a foe's attack counts as the defender's roll. Picking dice, the dice of all the rolls of one check are shown together and may be picked at once (an action die and a challenge die). In **Ironsworn**, the assets that _reroll any dice_ (by their moves; once per fight; one time only; after a miss) and Forge a Bond's are offered under the move's roll, each die named (action die, challenge die 1 and 2).
