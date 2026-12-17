@@ -1,6 +1,6 @@
 # Rolling again: a value spent to roll one of your rolls again
 
-**Status: decided with the user 2026-11-28; Undo step and `reroll:` (with Core's Luck and the Grey Marches' Fortune) built 2026-12-17, as §8 says; the other systems' (Kal-Arath, Ker Nethalas, Ironsworn) next; §6 replaces §2–§5 where they differ** (written 2026-11-28, on autopilot, for Kal-Arath's Fate Point; backlog: _Systems to finish_ → Kal-Arath (1)).
+**Status: decided with the user 2026-11-28; Undo step and `reroll:` (with Core's Luck and the Grey Marches' Fortune) built 2026-12-17, as §8 says; the other systems' (Kal-Arath, Ker Nethalas, Ironsworn) built the same day, as §9 says; §6 replaces §2–§5 where they differ** (written 2026-11-28, on autopilot, for Kal-Arath's Fate Point; backlog: _Systems to finish_ → Kal-Arath (1)).
 
 ## 1. What the games ask for
 
@@ -100,3 +100,15 @@ Found while building **Undo step**, whose stack it goes on:
 - **Rolled a second time**: the step is played from the same start with every cost spent on it so far, not from the first reroll.
 - **The computer's rolls as they came**: a step's randomness is recorded roll by roll (the Oracle's, the weather's, discovery's and the world's), and given back for all but those rolled again. Where the new roll leads to another result, what's rolled from there is new.
 - **The player's own rolls** (**Who rolls the dice**): those of the check rolled again are asked for anew; the totals given for the others stay. A total given by hand has no dice to pick from, so it's rolled again whole.
+
+## 9. The other systems (built 2026-12-17)
+
+What their ways asked of `reroll:` (all generic, in `roll.*` and the step):
+
+- **Each roll once**: `roll.again`, how many times a roll was rolled again already in its step, by any way (Kal-Arath's Golden Enlightenment, Ker Nethalas' magic, Ironsworn's assets).
+- **What the roll was**: `roll.tags` (its table's: Ker Nethalas' _any check_ is `roll.tags: check`), `roll.entry` (the row it came out on: a lock that `broke`), `roll.field` (a generator's field: an attack's `def`, its defence), and what a generator's tables set in `roll.result` (Ker Nethalas' `dodged`, Ironsworn's move, `mov`).
+- **Whose**: a generator's roll whose field says whose it is (`by:`) is that one's (`roll.who`): the defence rolled against a creature's attack is the PC's, not the creature's.
+- **Several rolls of one check at once**: `dice: chosen` picks dice of any of a check's rolls (Ironsworn's action die and challenge dice, each a roll of its own), shown together under the roll; `RollAgain.with`, the `ROLLED_AGAIN` line's `also`.
+- **Kal-Arath**: the Fate Point (one's own rolls, never Cursed) and Golden Enlightenment (any roll, once each).
+- **Ker Nethalas**: magic worn (any check once per Camp Rest; a lock, a trap; a Dodge once per room; the Growing Darkness, once each), Divine Guidance (an Event, once per Rest), Precision Striker (a Critical's damage). Thrill Seeker's second roll, the result chosen, isn't rolling again (the first may be kept): by hand. Magic that says _once per door_ is played as once each roll (to review).
+- **Ironsworn**: the assets' `repite-*` tags (by move; once per fight; one time only, spending a value given by hand; after a miss; as you Turn the Tide) and Forge a Bond's; whether the fiction fits is the player's.

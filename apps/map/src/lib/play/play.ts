@@ -34,6 +34,7 @@ import {
   type TravelSystem,
   type TripAction,
   type RollOffer,
+  type DicePicked,
   travels,
   tripAvailability,
 } from '@open-tabletop/session'
@@ -793,8 +794,8 @@ function stepOnly(action: TripAction): void {
 export const undoLastStep = (): Promise<void> => undoStep(placeParty)
 
 /** Rolls one of the last step's rolls again (an action's `reroll:`), the dice picked, if any. */
-export const rollLastAgain = (offer: RollOffer, dice?: number[]): Promise<void> =>
-  rollAgain(offer, dice, { place: placeParty, step, stepOnly })
+export const rollLastAgain = (offer: RollOffer, picked?: DicePicked[]): Promise<void> =>
+  rollAgain(offer, picked, { place: placeParty, step, stepOnly })
 
 /**
  * The trip reached a place of another map of its tree (into a sub-map, or out of it): it

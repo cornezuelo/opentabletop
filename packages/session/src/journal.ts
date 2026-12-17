@@ -139,6 +139,8 @@ export interface RolledNode {
   /** The definition (`pack/id`). */
   source: string
   entry?: string
+  /** Its definition's tags, kept where it rolled: what rolling again reads (`roll.tags`). */
+  tags?: string[]
   /** The roll mode it was rolled with (full id). */
   mode?: string
   /** Each roll as one line (`2d6 → 7  [3, 4]`). */
@@ -165,6 +167,7 @@ export function rolledNodes(r: Resolution, depth = 0): RolledNode[] {
           {
             source: r.source,
             ...(r.entry !== undefined && { entry: r.entry }),
+            ...(r.rolls.length && r.tags?.length && { tags: [...r.tags] }),
             ...(r.mode && { mode: r.mode }),
             dice: r.rolls.map(diceText),
             ...(r.rolls.length && { results: structuredClone(r.rolls) }),

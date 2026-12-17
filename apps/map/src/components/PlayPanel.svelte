@@ -275,7 +275,7 @@
     canUndo={canUndoStep()}
     onundo={() => void undoLastStep()}
     rolls={lastStepRolls()}
-    onreroll={(offer, dice) => void rollLastAgain(offer, dice)}
+    onreroll={(offer, picked) => void rollLastAgain(offer, picked)}
     status={false}
     here={ways}
     options={mapOptions}

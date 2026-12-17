@@ -45,6 +45,8 @@ Los **movimientos de progreso** (Cumplir tu Juramento, Alcanzar tu Destino, Term
 
 Las 78 bazas (acompañantes, sendas, talentos de combate y rituales) son cartas en _Bazas_ de la hoja, y cada capacidad, una carta propia. **Mejorar** compra una baza nueva (3 de experiencia) u otra capacidad (2), con los descuentos del libro. Al tirar, un movimiento pregunta si aprovechas una baza que le ayuda: su bonificación, el impulso que da con un acierto, la estadística que tiras en su lugar, el daño que suma. Los rituales y algunas sendas tienen movimiento propio (**Movimiento de una baza**); los acompañantes tienen su salud, **El Acompañante Resiste Daño** y **Curar a tu Acompañante**.
 
+Una baza que dice _vuelve a tirar los dados que quieras_ se ofrece bajo la tirada del movimiento mientras vale ([Repetir una tirada](../travel/02-playing.md#repetir-una-tirada)): **↻ Volver a tirar con una baza** en los movimientos que nombra su carta, y eliges cuáles del dado de acción y los dos de desafío se repiten; los demás se quedan. Si lo que haces encaja con la carta (un juramento de matar una bestia, un momento crucial) lo juzgas tú. Las que dicen _una vez por pelea_ (**↻ Volver a tirar, una vez por pelea**) esperan a la siguiente pelea; las que dicen _una sola vez_ gastan una **Repetición de una sola vez** de tu hoja, que sumas a mano cuando la carta te la da (un trofeo, una flecha, un regalo); las de _tras un fallo_ solo salen con un fallo (lo que cuesta un segundo fallo lo dice la carta). **Forjar un Vínculo** ofrece la suya: **↻ Vínculo por un juramento cumplido**, si cumpliste un juramento por ellos. Cada tirada se repite una vez.
+
 ## Oráculos
 
 En el Oráculo, bajo Ironsworn: **Preguntar al Oráculo** con sus probabilidades, **Acción y tema**, acciones de combate, giros en la trama principal, rango de desafío, la tirada de acción a mano, y los demás oráculos del libro: regiones, lugares y sus descriptores, problemas de un asentamiento, el rol, el propósito y el descriptor de un personaje, nombres de cada pueblo y nombres rápidos de asentamiento, el contragolpe místico.
@@ -57,4 +59,4 @@ En Mapa, **Mapas de ejemplo** → **Las Tierras del Hierro**: 26 × 30 casillas 
 
 ## Lo que queda a mano
 
-Algunas cosas que el libro deja a la ficción se quedan en tu mesa: repetir tiradas (la de Forjar un Vínculo, la de algunas bazas), las elecciones de la historia (lo que elige un aliado al Acampar o en una Estancia, el _tira dos veces_ de Pagar el Precio), las capacidades que cambian estadísticas o límites, y el rango de un viaje, elegido con la guía del libro.
+Algunas cosas que el libro deja a la ficción se quedan en tu mesa: las elecciones de la historia (lo que elige un aliado al Acampar o en una Estancia, el _tira dos veces_ de Pagar el Precio), las capacidades que cambian estadísticas o límites, y el rango de un viaje, elegido con la guía del libro.

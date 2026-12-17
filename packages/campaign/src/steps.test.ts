@@ -121,7 +121,14 @@ describe('rolling again', () => {
         { ...steps[0], replay: steps[0].replay },
         {
           roll: { check: rolls[0].check, roll: rolls[0].roll },
-          paid: { type: 'rolledAgain', id: 'luck', who: 'kael', was: rolls[0].result.total },
+          paid: {
+            type: 'rolledAgain',
+            id: 'luck',
+            who: 'kael',
+            was: rolls[0].result.total,
+            check: rolls[0].check,
+            roll: rolls[0].roll,
+          },
         },
         {
           putBack: async () => void (trip = start),
@@ -144,6 +151,9 @@ describe('rolling again', () => {
     expect(trip.journal[0]!.id).toBe(once.journal[0]!.id)
     const now = stepRolls(trip, start.nextEntry)
     expect(now[0]!.result.total).toBe(told.data!.now)
+    // Counted as rolled again once (`roll.again`), where it was never before.
+    expect(rollFacts(rolls[0]).again).toBe(0)
+    expect(rollFacts(now[0]!).again).toBe(1)
     expect(rollsAgain({ system: core, world: road }, trip, now)).toEqual([])
   })
 

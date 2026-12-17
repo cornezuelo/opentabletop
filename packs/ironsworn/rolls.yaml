@@ -26,6 +26,8 @@ tags: [rules]
 description: |-
   La tirada de acción de un movimiento: **1d6 + la estadística que pide + tus bonificaciones**, como mucho 10, contra dos d10. Con el impulso negativo, si el dado de acción es igual a él, se anula.
 fields:
+  # The move it's rolled for (`trip.doing`), for what reads the roll: an asset's reroll.
+  mov: { value: '{{trip.doing}}' }
   dado: { roll: 1d6 }
   anulado: { value: '{{dado}}', when: { dado: '{{0 - acting.values.impulso}}' } }
   accion:
@@ -151,6 +153,7 @@ tags: [rules]
 description: |-
   **Las casillas llenas** de un marcador de progreso contra **dos d10**; el impulso no cuenta.
 fields:
+  mov: { value: '{{trip.doing}}' }
   accion: { value: '{{floor(acting.items[params.voto].progreso / 4)}}' }
   desafio1: { roll: 1d10 }
   desafio2: { roll: 1d10 }

@@ -19,6 +19,18 @@ export interface RollAgain {
   roll: number
   /** Which of its dice (from 0, in the order they're drawn); absent, all of them. */
   dice?: number[]
+  /**
+   * Other rolls of the same check rolled again with it (`reroll: { dice: chosen }`: any dice
+   * of one check, an action die and a challenge die), each by its number and its dice.
+   */
+  with?: DicePicked[]
+}
+
+/** The dice picked of one of a check's rolls, by its number (`DiceResult.n`). */
+export interface DicePicked {
+  roll: number
+  /** From 0, in the order they're drawn; absent, all of them. */
+  dice?: number[]
 }
 
 /** The randomness of the checks of a step played by a host that keeps its steps. */
@@ -37,8 +49,10 @@ export interface StepRoll {
   /** Its number in the check's roll (`DiceResult.n`), and the roll itself. */
   roll: number
   result: DiceResult
-  /** The definition it was rolled on (`pack/id`), and the check's event. */
+  /** The definition it was rolled on (`pack/id`), its tags and the entry it came out on, and the check's event. */
   source: string
+  tags?: string[]
+  entry?: string
   event?: string
   /** The member it was rolled for (whose turn, or who acted), if anybody's. */
   who?: string
@@ -48,6 +62,8 @@ export interface StepRoll {
   against?: RolledNode['against']
   /** What the check's result set (its row's values). */
   value?: Record<string, unknown>
+  /** How many times it was rolled again already in this step (`roll.again`). */
+  again: number
 }
 
 /** The number of a journal line (`j12` → 12). */
@@ -66,6 +82,16 @@ export function stepRolls(
 ): StepRoll[] {
   const lines = session.journal.filter((e) => lineNumber(e) >= since)
   const out: StepRoll[] = []
+  // Each roll rolled again so far (its `ROLLED_AGAIN` lines name it), by check and number.
+  const again = new Map<string, number>()
+  for (const e of lines) {
+    if (e.code !== 'ROLLED_AGAIN' || typeof e.data?.check !== 'string') continue
+    const rolled = [e.data.roll, ...((e.data.also as unknown[] | undefined) ?? [])]
+    for (const n of rolled) {
+      const key = `${e.data.check}#${String(n)}`
+      again.set(key, (again.get(key) ?? 0) + 1)
+    }
+  }
   for (const line of lines) {
     if (line.code !== 'ROLLED' || typeof line.data?.seed !== 'string') continue
     const check = line.data.seed
@@ -75,7 +101,7 @@ export function stepRolls(
         e.code === 'ORACLE_RESULT' && e.data?.seed === check && lineNumber(e) > lineNumber(line),
     )
     const value = result?.data?.value as Record<string, unknown> | undefined
-    const who = typeof line.data.who === 'string' ? line.data.who : undefined
+    const whose = typeof line.data.who === 'string' ? line.data.who : undefined
     const event = typeof line.data.check === 'string' ? line.data.check : undefined
     const all = nodes.flatMap((node) =>
       (node.results ?? []).map((r) => ({ node, r })).filter(({ r }) => r.n !== undefined),
@@ -90,11 +116,15 @@ export function stepRolls(
         roll: r.n!,
         result: r,
         source: node.source,
+        ...(node.tags && { tags: node.tags }),
+        ...(node.entry !== undefined && { entry: node.entry }),
         ...(event !== undefined && { event }),
-        ...(who !== undefined && { who }),
+        // Whose its own field says (a defence rolled by the one attacked), else the check's.
+        ...((r.by || whose) && { who: r.by || whose }),
         byHand: !!r.byHand,
         ...(node.against && node.depth === 0 && { against: node.against }),
         ...(value && { value }),
+        again: again.get(`${check}#${String(r.n)}`) ?? 0,
       })
     }
   }
@@ -102,23 +132,30 @@ export function stepRolls(
 }
 
 /**
- * A roll as a `reroll:` step's `when` / `unless` read it: `roll.table` (what was rolled),
- * `roll.check` (the check's event), `roll.total`, `roll.dice`, `roll.label`, `roll.who`,
+ * A roll as a `reroll:` step's `when` / `unless` read it: `roll.table` (what was rolled), its
+ * `roll.tags` and `roll.entry` (the row it came out on),
+ * `roll.check` (the check's event), `roll.total`, `roll.dice`, `roll.label`, `roll.field` (the
+ * generator's field that rolled it), `roll.who` (whose its field says, else the check's),
  * `roll.success` and `roll.margin` (when the table says what it's rolled against), and
- * `roll.result.*` (what the check's result set).
+ * `roll.result.*` (what the check's result set) and `roll.again` (how many times it was
+ * rolled again already).
  */
 export function rollFacts(roll: StepRoll): Record<string, unknown> {
   const against = roll.against
   return {
     table: roll.source,
+    tags: roll.tags ?? [],
+    ...(roll.entry !== undefined && { entry: roll.entry }),
     ...(roll.event !== undefined && { check: roll.event }),
     total: roll.result.total,
     dice: roll.result.expression,
     ...(roll.result.label !== undefined && { label: roll.result.label }),
+    ...(roll.result.field !== undefined && { field: roll.result.field }),
     ...(roll.who !== undefined && { who: roll.who }),
     byHand: roll.byHand,
     ...(against && { success: against.success, margin: against.margin }),
     result: roll.value ?? {},
+    again: roll.again,
   }
 }
 

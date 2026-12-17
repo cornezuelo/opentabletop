@@ -8,6 +8,8 @@ import {
 } from '@open-tabletop/random'
 import {
   stepRolls,
+  type DicePicked,
+  type RollOffer,
   type RollAgain,
   type StepRoll,
   type StepRolls,
@@ -88,13 +90,19 @@ export function playingWith(
     rolls: {
       check: (seed) => ({
         random: stream(`check:${seed}`),
-        rolling: (n) =>
-          stream(
+        rolling: (n) => {
+          // The roll rolled again, or another of the same check's picked with it.
+          const picked =
+            again?.check !== seed
+              ? undefined
+              : again.roll === n
+                ? { dice: again.dice }
+                : again.with?.find((w) => w.roll === n)
+          return stream(
             `check:${seed}#${n}`,
-            again?.check === seed && again.roll === n
-              ? (before) => drawnAgain(before, base, again.dice)
-              : undefined,
-          ),
+            picked ? (before) => drawnAgain(before, base, picked.dice) : undefined,
+          )
+        },
       }),
       again: (seed) => again?.check === seed,
     },
@@ -258,6 +266,41 @@ export function totalOf(
 ): number | undefined {
   return stepRolls(session, since).find((r) => r.check === roll.check && r.roll === roll.roll)
     ?.result.total
+}
+
+/**
+ * What rolling one of the last step's rolls again is (`offer`, the player's pick): the roll
+ * rolled again, with the dice picked (`picked`, of its check's rolls: its own and any others
+ * of the same check), and what the action that does it costs (`paid`), naming every roll.
+ */
+export function againOf(
+  offer: RollOffer,
+  picked?: readonly DicePicked[],
+): {
+  roll: RollAgain
+  paid: Paid
+} {
+  const { check, roll: n } = offer.roll
+  const own = picked?.find((p) => p.roll === n)
+  const others = (picked ?? []).filter((p) => p.roll !== n)
+  return {
+    roll: {
+      check,
+      roll: n,
+      ...(picked && { dice: own?.dice ?? [] }),
+      ...(others.length && { with: others.map((o) => ({ ...o })) }),
+    },
+    paid: {
+      type: 'rolledAgain',
+      id: offer.action,
+      ...(offer.who !== undefined && { who: offer.who }),
+      was: offer.roll.result.total,
+      what: offer.roll.result.label ?? offer.roll.source,
+      check,
+      roll: n,
+      ...(others.length && { also: others.map((o) => o.roll) }),
+    },
+  }
 }
 
 /** What a host does to play a step again (`playAgain`). */

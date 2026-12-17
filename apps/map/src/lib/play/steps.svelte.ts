@@ -11,12 +11,18 @@ import {
   stillStands,
   tripBefore,
   withStep,
-  type Paid,
+  againOf,
   type Playing,
   type Standing,
   type StepPlayed,
 } from '@open-tabletop/campaign'
-import type { RollOffer, SessionState, StepRoll, TripAction } from '@open-tabletop/session'
+import type {
+  DicePicked,
+  RollOffer,
+  SessionState,
+  StepRoll,
+  TripAction,
+} from '@open-tabletop/session'
 import { pacing, takeFromJournal, translator } from '@open-tabletop/travel-ui'
 import { confirmAction, showToast } from '@open-tabletop/ui-kit'
 import { getLocale } from '../i18n/index.svelte'
@@ -126,54 +132,42 @@ export interface PlayHost {
 }
 
 /**
- * Rolls one of the last step's rolls again (`offer`; with `dice`, those of it alone): the
- * step played again from where it began (the map's cells and the party too), every other
- * roll as it came, and what the action that does it costs paid after it. One the player
- * gave by hand: the step taken back to where it asked for it, to roll it again, and paid.
+ * Rolls one of the last step's rolls again (`offer`; with `picked`, the dice picked of its
+ * check's rolls alone): the step played again from where it began (the map's cells and the
+ * party too), every other roll as it came, and what the action that does it costs paid
+ * after it. One the player gave by hand: the step taken back to where it asked for it, to
+ * roll it again, and paid.
  */
-export async function rollAgain(offer: RollOffer, dice: number[] | undefined, host: PlayHost) {
+export async function rollAgain(
+  offer: RollOffer,
+  picked: DicePicked[] | undefined,
+  host: PlayHost,
+) {
   const step = stepsHere().at(-1)
   const session = sessionNow()
   if (!step?.replay || !session || !stillStands(step, session)) return
   pacing.finish()
-  const paid: Paid = {
-    type: 'rolledAgain',
-    id: offer.action,
-    ...(offer.who !== undefined && { who: offer.who }),
-    was: offer.roll.result.total,
-    what: offer.roll.result.label ?? offer.roll.source,
-  }
+  const again = againOf(offer, picked)
   if (offer.roll.byHand) {
     takeBack(step, session, host.place)
-    return host.step(paid)
+    return host.step(again.paid)
   }
   const map = state.map
-  const replay = await playAgain(
-    step,
-    {
-      roll: {
-        check: offer.roll.check,
-        roll: offer.roll.roll,
-        ...(dice && { dice }),
-      },
-      paid,
+  const replay = await playAgain(step, again, {
+    putBack: async () => {
+      const now = sessionNow()!
+      const { campaign } = editor
+      await takeFromJournal(
+        { id: campaign.id, name: campaign.name },
+        now.journal,
+        step.before.session.journal,
+      )
+      putBack(step, step.before.session, host.place)
     },
-    {
-      putBack: async () => {
-        const now = sessionNow()!
-        const { campaign } = editor
-        await takeFromJournal(
-          { id: campaign.id, name: campaign.name },
-          now.journal,
-          step.before.session.journal,
-        )
-        putBack(step, step.before.session, host.place)
-      },
-      playing: replaying,
-      step: host.stepOnly,
-      now: () => sessionNow() ?? undefined,
-    },
-  )
+    playing: replaying,
+    step: host.stepOnly,
+    now: () => sessionNow() ?? undefined,
+  })
   const after = sessionNow()
   if (!replay || !after || state.map !== map) return
   // It stands as played again: undone, all of it goes back.

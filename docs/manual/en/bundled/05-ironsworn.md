@@ -45,6 +45,8 @@ A move asks what it needs (an approach, how much harm, which vow), then makes th
 
 The 78 assets (companions, paths, combat talents and rituals) are cards under the sheet's _Assets_, each ability a card of its own. **Advance** buys a new asset (3 experience) or another ability (2), with the book's discounts. As a move rolls, it asks whether an asset that helps it is leveraged: its add, the momentum it gives on a hit, the stat it rolls instead, the harm it adds. Rituals and some paths have a move of their own (**An asset's move**); companions have their health, **Companion Endure Harm** and **Heal Your Companion**.
 
+An asset that says _reroll any dice_ is offered under the move's roll while it holds ([Rolling again](../travel/02-playing.md#rolling-again)): **↻ Reroll with an asset** for the moves its card names, and you pick which of the action die and the two challenge dice to roll again, the others kept. Whether what you do fits the card (a vow to slay a beast, a crucial moment) is yours to judge. Those that say _once per fight_ (**↻ Reroll, once per fight**) wait for the next fight; those that say _one time only_ spend a **One-time reroll** on your sheet, which you add by hand as the card gives it (a trophy, an arrow, a gift); those _after a miss_ show only on a miss (what a second miss costs, the card says). **Forge a Bond** offers its own: **↻ A bond for a vow fulfilled**, when you fulfilled a vow to them. Each roll is rolled again once.
+
 ## Oracles
 
 In the Oracle, under Ironsworn: **Ask the Oracle** with its odds, **Action and theme**, combat actions, plot twists, challenge rank, the action roll by hand, and the rulebook's other oracles: regions, locations and their descriptors, settlement trouble, a character's role, goal and descriptor, names of every folk and quick settlement names, the mystic backlash.
@@ -57,4 +59,4 @@ In Map, **Example maps** → **Las Tierras del Hierro** (the Ironlands, named as
 
 ## Left by hand
 
-Some things the book leaves to the fiction stay on your table: rerolls (Forge a Bond's, some assets'), choices made in the story (an ally's own Make Camp or Sojourn choices, Pay the Price's _roll twice_), abilities that change stats or bounds, and a journey's rank, chosen from the book's guidance.
+Some things the book leaves to the fiction stay on your table: choices made in the story (an ally's own Make Camp or Sojourn choices, Pay the Price's _roll twice_), abilities that change stats or bounds, and a journey's rank, chosen from the book's guidance.

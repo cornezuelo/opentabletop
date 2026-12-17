@@ -63,6 +63,16 @@ sheet/ironsworn:
         name: Ready for the journey,
         description: '+1 to Undertake a Journey as you break camp (Make Camp: prepare).',
       }
+    repetida-pelea:
+      {
+        name: This fight's reroll used,
+        description: 'An asset that lets you reroll once per fight already did in this one; back to 0 when it ends.',
+      }
+    repeticiones:
+      {
+        name: One-time rerolls,
+        description: 'Those an asset gave you "one time only" (a trophy, an arrow, a rune, a gift…) not yet spent. Add them by hand as you earn them.',
+      }
     experiencia:
       {
         name: Experience,

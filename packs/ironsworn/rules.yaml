@@ -1406,6 +1406,7 @@ actions:
             {
               party.members.conditions.iniciativa: false,
               party.members.conditions.revertido: false,
+              party.members.values.repetida-pelea: '=0',
             },
         }
 
@@ -2884,6 +2885,73 @@ actions:
           with: { cuanto: '1' },
         }
       - { when: { today.r-curar-acompanante: fallo }, do: actions.pay-the-price }
+
+  # ROLLING AGAIN (`reroll:`): an asset's "reroll any dice" (assets.yaml's `repite-*` tags) and
+  # Forge a Bond's, the dice the player picks of the move's roll (`dice: chosen`: the action die
+  # and either challenge die, at once), the others kept. Offered under the roll while they hold,
+  # never a button; each roll once (`roll.again`). The move is the roll's `mov` (rolls.yaml).
+  repetir-baza:
+    name: Volver a tirar con una baza
+    description: 'Una baza tuya que deja volver a tirar en este movimiento (si lo que haces encaja con lo que dice): vuelve a tirar los dados que elijas; vale la nueva tirada.'
+    do:
+      - reroll: { dice: chosen }
+        when:
+          roll.who: '{{acting.id}}'
+          roll.again: 0
+          roll.table: [ironsworn/move-roll, ironsworn/progress-roll]
+          any:
+            - { acting.items.tags: [repite, 'repite-{{roll.result.mov}}'] }
+            - {
+                acting.items.tags: 'repite-revertido-{{roll.result.mov}}',
+                acting.conditions: revertido,
+              }
+  repetir-pelea:
+    name: Volver a tirar, una vez por pelea
+    description: 'Una baza tuya que deja volver a tirar una vez por pelea en este movimiento: vuelve a tirar los dados que elijas; vale la nueva tirada. No otra vez hasta la próxima pelea.'
+    when: { acting.values.repetida-pelea: 0 }
+    do:
+      - reroll: { dice: chosen }
+        when:
+          roll.who: '{{acting.id}}'
+          roll.again: 0
+          roll.table: ironsworn/move-roll
+          acting.items.tags: [repite-pelea, 'repite-pelea-{{roll.result.mov}}']
+      - { effects: { acting.values.repetida-pelea: '=1' } }
+  repetir-unica:
+    name: Volver a tirar, una sola vez
+    description: 'Una repetición que una baza te dio «una sola vez» (un trofeo, una flecha, una runa, un regalo…), en el movimiento que dice: vuelve a tirar los dados que elijas; vale la nueva tirada, y se gasta.'
+    when: { acting.values.repeticiones: { gte: 1 } }
+    do:
+      - reroll: { dice: chosen }
+        when:
+          roll.who: '{{acting.id}}'
+          roll.again: 0
+          roll.table: ironsworn/move-roll
+          acting.items.tags: [repite-unica, 'repite-unica-{{roll.result.mov}}']
+      - { effects: { acting.values.repeticiones: -1 } }
+  # After a miss (Sworn: Bound to Honor, Bonded); what a second miss costs is said by the card.
+  repetir-fallo:
+    name: Volver a tirar tras un fallo
+    description: 'Una baza tuya que deja volver a tirar tras un fallo en este movimiento: vuelve a tirar los dados que elijas (los que diga la baza); si vuelves a fallar, lo que diga la baza.'
+    do:
+      - reroll: { dice: chosen }
+        when:
+          roll.who: '{{acting.id}}'
+          roll.again: 0
+          roll.table: [ironsworn/move-roll, ironsworn/progress-roll]
+          roll.result.resultado: fallo
+          acting.items.tags: [repite-fallo, 'repite-fallo-{{roll.result.mov}}']
+  # Forge a Bond: "if you make this move after you swear a vow to them and fulfill it".
+  vinculo-juramento:
+    name: Vínculo por un juramento cumplido
+    description: 'Si Forjas este Vínculo después de jurar un juramento por esa persona o comunidad y cumplirlo: vuelve a tirar los dados que elijas; vale la nueva tirada.'
+    do:
+      - reroll: { dice: chosen }
+        when:
+          roll.who: '{{acting.id}}'
+          roll.again: 0
+          roll.table: ironsworn/move-roll
+          roll.result.mov: forge-bond
 
   # FATE MOVES
   # Pay the Price: the most obvious, two outcomes and the Oracle, or the table; then its cost.

@@ -8,8 +8,19 @@ import {
   stepTrip,
   travelSystems,
   tripAvailability,
+  rollsAgain,
+  stepRolls,
   type SessionState,
 } from '@open-tabletop/session'
+import {
+  againOf,
+  oracleOf,
+  playAgain,
+  playingWith,
+  standing,
+  withStep,
+  type Playing,
+} from '@open-tabletop/campaign'
 import { applyCharacter, buildProblems, valuesNow } from '@open-tabletop/character-engine'
 import { type TravelWorld } from '@open-tabletop/travel-engine'
 import { describe, expect, it } from 'vitest'
@@ -74,8 +85,13 @@ describe('Ironsworn', () => {
     state: SessionState,
     id: string,
     answers: Record<string, string> = {},
+    /** Played as a host that keeps its steps plays it: each roll recorded. */
+    playing?: Playing,
   ) => {
-    const opts = options(seed)
+    const plain = options(seed)
+    const opts = playing
+      ? { ...plain, oracle: oracleOf(plain.oracle, playing), rolls: playing.rolls }
+      : plain
     let done = stepTrip(opts, state, { type: 'action', id })
     const asked: string[] = []
     const entries = [...done.entries]
@@ -480,6 +496,116 @@ describe('Ironsworn', () => {
       'pay-the-price.coste': 'nada',
     })
     expect(asked).not.toContain('compel.vinculo')
+  })
+
+  it('rerolls the dice picked of a move with an asset that says so, each roll once; Forge a Bond too', async () => {
+    const vow = {
+      'swear-vow.rango': '3',
+      'swear-vow.vinculo': 'no',
+      'swear-vow.fallo': 'seguir',
+      'tirada-dados.quemar': 'no',
+    }
+    const rules = partyOf(system())
+    const slayer = applyResult(
+      withKira(),
+      { effects: { 'characters.kira.items.matador-2': 1 } },
+      {},
+      rules,
+    )
+    expect(kira(slayer).items!.some((i) => i.id === 'matador-2')).toBe(true)
+    const offered = (s: SessionState, since: number) =>
+      rollsAgain({ system: system(), world: flat }, s, stepRolls(s, since))
+    // Swearing a vow: the action die and both challenge dice, any of them picked.
+    let playing = playingWith(undefined, undefined, seeded('reroll'))
+    const sworn = play('reroll', slayer, 'swear-vow', vow, playing).state
+    const offers = offered(sworn, slayer.nextEntry)
+    expect(offers.map((o) => [o.action, o.who, o.chooses, o.roll.result.field])).toEqual([
+      ['repetir-baza', 'kira', true, 'dado'],
+      ['repetir-baza', 'kira', true, 'desafio1'],
+      ['repetir-baza', 'kira', true, 'desafio2'],
+    ])
+    // Not another move, nor without the asset; Forge a Bond, for a vow fulfilled.
+    const faced = play(
+      'reroll',
+      slayer,
+      'face-danger',
+      {
+        'face-danger.stat': 'filo',
+        'tirada-dados.quemar': 'no',
+        'face-danger.coste': 'impulso',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+      },
+      playingWith(undefined, undefined, seeded('f')),
+    ).state
+    expect(offered(faced, slayer.nextEntry)).toEqual([])
+    const plain = withKira()
+    expect(
+      offered(
+        play('reroll', plain, 'swear-vow', vow, playingWith(undefined, undefined, seeded('p')))
+          .state,
+        plain.nextEntry,
+      ),
+    ).toEqual([])
+    const bond = play(
+      'reroll',
+      plain,
+      'forge-bond',
+      {
+        'forge-bond.premio': 'impulso',
+        'forge-bond.piden': 'hacerlo',
+        'tirada-dados.quemar': 'no',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+      },
+      playingWith(undefined, undefined, seeded('b')),
+    ).state
+    expect(offered(bond, plain.nextEntry).map((o) => o.action)).toContain('vinculo-juramento')
+
+    // Played again with the action die and the first challenge die picked: the second kept.
+    playing = playingWith(undefined, undefined, seeded('again'))
+    let trip = play('again', slayer, 'swear-vow', vow, playing).state
+    const once = trip
+    const steps = withStep([], standing(slayer, undefined, 0), standing(once, undefined, 0), {
+      tape: playing.tape,
+      play: () => void (trip = play('again', slayer, 'swear-vow', vow, current).state),
+      again: [],
+    })
+    let current: Playing | undefined
+    const [dado, d1, d2] = offered(once, slayer.nextEntry)
+    const faces = (s: SessionState) => stepRolls(s, slayer.nextEntry).map((r) => r.result.total)
+    const before = faces(once)
+    let after = before
+    for (let n = 0; n < 20 && after[0] === before[0] && after[1] === before[1]; n++) {
+      const again = againOf(dado!, [
+        { roll: dado!.roll.roll, dice: [0] },
+        { roll: d1!.roll.roll, dice: [0] },
+      ])
+      expect(again.roll.with).toEqual([{ roll: d1!.roll.roll, dice: [0] }])
+      await playAgain(steps[0]!, again, {
+        putBack: async () => void (trip = slayer),
+        playing: (p, go) => {
+          current = p
+          try {
+            go()
+          } finally {
+            current = undefined
+          }
+        },
+        step: (action) => void (trip = stepTrip(options('again'), trip, action).state),
+        now: () => trip,
+        base: seeded(`new${n}`),
+      })
+      after = faces(trip)
+    }
+    expect([after[0], after[1]]).not.toEqual([before[0], before[1]])
+    expect(after[2]).toBe(before[2])
+    // Each picked roll counts as rolled again: no asset offers them a second time.
+    const told = trip.journal.findLast((e) => e.code === 'ROLLED_AGAIN')!
+    expect(told.data).toMatchObject({ action: 'repetir-baza', also: [d1!.roll.roll] })
+    const left = offered(trip, slayer.nextEntry).map((o) => o.roll.result.field)
+    expect(left).toEqual(['desafio2'])
+    void d2
   })
 
   it('forges a bond: a tick of bonds on a strong hit, or doing what they ask', () => {

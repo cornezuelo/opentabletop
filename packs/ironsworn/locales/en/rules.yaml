@@ -862,6 +862,21 @@ travel-rules/default:
           choices:
             suministros: -1 supply
             impulso: -1 momentum
+    repetir-baza:
+      name: Reroll with an asset
+      description: 'An asset of yours that lets you reroll in this move (if what you do fits what it says): reroll the dice you pick; the new roll stands.'
+    repetir-pelea:
+      name: Reroll, once per fight
+      description: 'An asset of yours that lets you reroll once per fight in this move: reroll the dice you pick; the new roll stands. Not again until the next fight.'
+    repetir-unica:
+      name: Reroll, one time only
+      description: 'A reroll an asset gave you "one time only" (a trophy, an arrow, a rune, a gift…), in the move it says: reroll the dice you pick; the new roll stands, and it''s spent.'
+    repetir-fallo:
+      name: Reroll after a miss
+      description: 'An asset of yours that lets you reroll after a miss in this move: reroll the dice you pick (those the asset says); miss again, and what the asset says.'
+    vinculo-juramento:
+      name: A bond for a vow fulfilled
+      description: 'If you Forge this Bond after you swear a vow to them and fulfill it: reroll the dice you pick; the new roll stands.'
     pay-the-price:
       name: Pay the Price
       description: 'When you suffer the outcome of a move: the most obvious, the Oracle between two, or the table; then its cost (-health, -spirit, -supply or -momentum; if in doubt, -2).'

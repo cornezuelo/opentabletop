@@ -21,7 +21,14 @@
 #   estres-debil-1                on a weak hit, Endure Stress (1)
 #   debil-es-fallo                a weak hit counts as a miss
 # An effect followed by `-<move>` (`impulso-2-resupply`) holds only in that move.
-# The rest (rerolls, benefits in the fiction, choices) is played by hand, from its text.
+#   repite-<move>                 reroll any dice in that move (rules.yaml, _Reroll with an asset_)
+#   repite                        reroll any dice in any move
+#   repite-pelea[-<move>]         once per fight
+#   repite-unica[-<move>]         one time only, once earned (`repeticiones` on the sheet)
+#   repite-fallo[-<move>]         after a miss
+#   repite-revertido-<move>       as you Turn the Tide
+# Whether what you do fits what the card says is the player's to judge.
+# The rest (benefits in the fiction, choices) is played by hand, from its text.
 #
 # Other tags: baza (the card), capacidad (an upgrade), acompanante, senda, talento, ritual;
 # animal (animal or beast companions), de-animal, de-ritual, de-talento (upgrades of those:
@@ -268,7 +275,7 @@ items:
   arana-2:
     name: 'Araña gigante: Atravesar el alma'
     description: 'Puedes Enfrentar el Peligro +sombra mandando a tu araña a estudiar a alguien en secreto. Con un acierto, vuelve y te revela los miedos más hondos de su objetivo en el reflejo de sus ojos vidriosos: úsalo para Reunir Información y vuelve a tirar los dados que quieras.'
-    tags: [capacidad, de-animal]
+    tags: [capacidad, de-animal, repite-gather-information]
     needs: { self.items.arana.count: { gte: 1 }, not: { self.items.arana-2.count: { gte: 1 } } }
   arana-3:
     name: 'Araña gigante: Tejedora de trampas'
@@ -356,7 +363,7 @@ items:
   afin-animales-3:
     name: Afín a los animales III
     description: 'Una vez por pelea, cuando aprovechas a tu acompañante animal o bestia para hacer un movimiento, vuelve a tirar los dados que quieras. Con un acierto, toma +1 impulso.'
-    tags: [capacidad]
+    tags: [capacidad, repite-pelea]
     needs:
       {
         self.items.afin-animales.count: { gte: 1 },
@@ -370,7 +377,7 @@ items:
       Cuando Haces un Juramento de Hierro para servir a tu líder o facción en una misión, puedes volver a tirar los dados que quieras. Cuando Cumples tu Juramento y marcas experiencia, toma +1 de experiencia.
 
       Mejoras: _II_ (estancia y campamento con los tuyos), _III_ (con tu estandarte en la refriega).
-    tags: [baza, senda]
+    tags: [baza, senda, repite-swear-vow]
     needs: { not: { self.items.bandera-jurada.count: { gte: 1 } } }
   bandera-jurada-2:
     name: Bandera jurada II
@@ -463,7 +470,7 @@ items:
   vinculado-3:
     name: Vinculado III
     description: 'Cuando haces un movimiento en un momento crucial y fallas, puedes aferrarte al recuerdo de los tuyos para tener valor o ánimo. Si lo haces, vuelve a tirar los dados que quieras. Si vuelves a fallar, además de lo que diga el movimiento, marca estado de choque o corrompido; si ya tienes las dos, Enfrenta la Desolación.'
-    tags: [capacidad]
+    tags: [capacidad, repite-fallo]
     needs:
       { self.items.vinculado.count: { gte: 1 }, not: { self.items.vinculado-3.count: { gte: 1 } } }
   comandante:
@@ -555,7 +562,7 @@ items:
   predestinado-3:
     name: Predestinado III
     description: 'Por cada dos casillas llenas del progreso de tu juramento de trasfondo, toma 1 de experiencia. Cuando lo Cumples, tu destino ha llegado: imagina tu sacrificio final y vuelve a tirar los dados que quieras.'
-    tags: [capacidad]
+    tags: [capacidad, repite-fulfill-vow]
     needs:
       {
         self.items.predestinado.count: { gte: 1 },
@@ -634,7 +641,7 @@ items:
   atado-honor-3:
     name: Atado al honor III
     description: 'Cuando Cumples tu Juramento y fallas, puedes volver a tirar un dado de desafío. Si vuelves a fallar, baja tu espíritu máximo en 1; lo recuperas la próxima vez que Cumplas tu Juramento con un acierto fuerte.'
-    tags: [capacidad]
+    tags: [capacidad, repite-fallo-fulfill-vow]
     needs:
       {
         self.items.atado-honor.count: { gte: 1 },
@@ -717,7 +724,7 @@ items:
   guardian-saber-2:
     name: Guardián del saber II
     description: 'Cuando sabes de un lugar u objeto que guarda un saber perdido y Haces un Juramento de Hierro para recuperarlo para el archivo, vuelve a tirar los dados que quieras. Cuando Cumples tu Juramento y marcas experiencia, toma +1 de experiencia.'
-    tags: [capacidad]
+    tags: [capacidad, repite-swear-vow]
     needs:
       {
         self.items.guardian-saber.count: { gte: 1 },
@@ -745,7 +752,7 @@ items:
   devoto-2:
     name: Devoto II
     description: 'Cuando Haces un Juramento de Hierro para servir a tu dios en una misión divina, puedes tirar +la estadística de tu dios y volver a tirar los dados que quieras. Cuando Cumples tu Juramento y marcas experiencia, toma +1 de experiencia.'
-    tags: [capacidad]
+    tags: [capacidad, repite-swear-vow]
     needs: { self.items.devoto.count: { gte: 1 }, not: { self.items.devoto-2.count: { gte: 1 } } }
   devoto-3:
     name: Devoto III
@@ -811,7 +818,7 @@ items:
   paria-2:
     name: Paria II
     description: 'Cuando Realizas una Estancia, puedes volver a tirar los dados que quieras. Si lo haces (decídelo antes de tu primera tirada), necesitas poco, pero tu aislamiento te aparta de los demás: un acierto fuerte cuenta como débil.'
-    tags: [capacidad]
+    tags: [capacidad, repite-sojourn]
     needs: { self.items.paria.count: { gte: 1 }, not: { self.items.paria-2.count: { gte: 1 } } }
   paria-3:
     name: Paria III
@@ -835,7 +842,7 @@ items:
   impostor-3:
     name: Impostor III
     description: 'Cuando Aseguras una Ventaja revelando quién eres en realidad en un momento dramático, vuelve a tirar los dados que quieras.'
-    tags: [capacidad]
+    tags: [capacidad, repite-secure-advantage]
     needs:
       { self.items.impostor.count: { gte: 1 }, not: { self.items.impostor-3.count: { gte: 1 } } }
   aparecido:
@@ -942,7 +949,7 @@ items:
   hijo-sombra-3:
     name: Hijo de la sombra III
     description: '**Conoces los caminos taimados de la muerte:** cuando Enfrentas la Muerte, puedes tirar +sombra (en vez de +corazón). Con un acierto débil, si eliges emprender una misión ligada a la muerte, puedes tirar +sombra (en vez de +corazón) y volver a tirar los dados que quieras al Hacer el Juramento de Hierro. Cuando Cumplas tu Juramento en esa misión y marques experiencia, toma +2 de experiencia.'
-    tags: [capacidad, ayuda-face-death, tira-sombra]
+    tags: [capacidad, ayuda-face-death, tira-sombra, repite-swear-vow]
     needs:
       {
         self.items.hijo-sombra.count: { gte: 1 },
@@ -977,12 +984,12 @@ items:
   matador-2:
     name: Matador II
     description: 'Cuando Haces un Juramento de Hierro para matar a una bestia o un horror, puedes volver a tirar los dados que quieras. Cuando Cumples tu Juramento y marcas experiencia, toma +1 de experiencia.'
-    tags: [capacidad]
+    tags: [capacidad, repite-swear-vow]
     needs: { self.items.matador.count: { gte: 1 }, not: { self.items.matador-2.count: { gte: 1 } } }
   matador-3:
     name: Matador III
     description: 'Cuando matas a una bestia o un horror (formidable o más), puedes tomar un trofeo y elegir uno. **Alimentar un ritual:** cuando tú o un aliado hacéis un movimiento de ritual, volved a tirar los dados que queráis (una sola vez). **Demostrar tu valía:** cuando Realizas una Estancia, vuelve a tirar los dados que quieras (una sola vez).'
-    tags: [capacidad]
+    tags: [capacidad, repite-unica-asset-move, repite-unica-sojourn]
     needs: { self.items.matador.count: { gte: 1 }, not: { self.items.matador-3.count: { gte: 1 } } }
   vidente:
     name: Vidente
@@ -1000,7 +1007,7 @@ items:
   vidente-3:
     name: Vidente III
     description: 'Cuando Aseguras una Ventaja estudiando a alguien o algo en una situación tensa, suma +1 y toma +1 impulso con un acierto. Si además atraviesas el velo para explorar verdades más hondas (decídelo antes de tirar), puedes volver a tirar los dados que quieras; si lo haces, un acierto débil cuenta como fallo.'
-    tags: [capacidad, ayuda-secure-advantage, mas-1, impulso-1]
+    tags: [capacidad, ayuda-secure-advantage, mas-1, impulso-1, repite-secure-advantage]
     needs: { self.items.vidente.count: { gte: 1 }, not: { self.items.vidente-3.count: { gte: 1 } } }
   atado-espiritu:
     name: Atado a un espíritu
@@ -1121,7 +1128,7 @@ items:
   nacido-agua-2:
     name: Nacido del agua II
     description: 'Cuando Emprendes un Viaje en barco o en nave, suma +1. Con un acierto fuerte, elige además uno. **Viento a favor:** marca dos veces el progreso. **Fondeadero seguro:** Acampa ahora y vuelve a tirar los dados que quieras. **La generosidad del agua:** Reabastece ahora y vuelve a tirar los dados que quieras.'
-    tags: [capacidad, ayuda-undertake-journey, mas-1]
+    tags: [capacidad, ayuda-undertake-journey, mas-1, repite-make-camp, repite-resupply]
     needs:
       {
         self.items.nacido-agua.count: { gte: 1 },
@@ -1130,7 +1137,7 @@ items:
   nacido-agua-3:
     name: Nacido del agua III
     description: 'Cuando Entras a la Refriega a bordo de un barco o una nave, vuelve a tirar los dados que quieras.'
-    tags: [capacidad]
+    tags: [capacidad, repite-enter-fray]
     needs:
       {
         self.items.nacido-agua.count: { gte: 1 },
@@ -1152,7 +1159,7 @@ items:
   guia-3:
     name: Guía III
     description: 'Cuando Haces un Juramento de Hierro para guiar a alguien a salvo en un viaje peligroso, puedes volver a tirar los dados que quieras. Cuando Cumples tu Juramento y marcas experiencia, toma +1 de experiencia.'
-    tags: [capacidad]
+    tags: [capacidad, repite-swear-vow]
     needs: { self.items.guia.count: { gte: 1 }, not: { self.items.guia-3.count: { gte: 1 } } }
   maestro-armas:
     name: Maestro de armas
@@ -1201,7 +1208,7 @@ items:
   artesano-3:
     name: Artesano III
     description: 'Cuando regalas algo que has creado para celebrar un acontecimiento o una relación importante, puedes (una sola vez) volver a tirar los dados que quieras cuando Fuerzas, Forjas un Vínculo o Pones a Prueba tu Vínculo.'
-    tags: [capacidad]
+    tags: [capacidad, repite-unica-compel, repite-unica-forge-bond, repite-unica-test-bond]
     needs:
       { self.items.artesano.count: { gte: 1 }, not: { self.items.artesano-3.count: { gte: 1 } } }
   sangre-salvaje:
@@ -1245,7 +1252,18 @@ items:
   arquero-2:
     name: Arquero II
     description: 'Una vez por pelea, cuando Atacas o Contraatacas, puedes hacer más disparos y sufrir -1 suministros (decídelo antes de tirar). Si lo haces, vuelve a tirar los dados que quieras. Con un acierto, inflige +2 daño y toma +1 impulso.'
-    tags: [capacidad, de-talento, ayuda-strike, ayuda-clash, suministros-1, dano-2, impulso-1]
+    tags:
+      [
+        capacidad,
+        de-talento,
+        ayuda-strike,
+        ayuda-clash,
+        suministros-1,
+        dano-2,
+        impulso-1,
+        repite-pelea-strike,
+        repite-pelea-clash,
+      ]
     needs: { self.items.arquero.count: { gte: 1 }, not: { self.items.arquero-2.count: { gte: 1 } } }
   arquero-3:
     name: Arquero III
@@ -1265,7 +1283,7 @@ items:
   duelista-2:
     name: Duelista II
     description: 'Una vez por pelea, cuando Aseguras una Ventaja +filo con una exhibición audaz de tu destreza en combate, puedes volver a tirar los dados que quieras.'
-    tags: [capacidad, de-talento]
+    tags: [capacidad, de-talento, repite-pelea-secure-advantage]
     needs:
       { self.items.duelista.count: { gte: 1 }, not: { self.items.duelista-2.count: { gte: 1 } } }
   duelista-3:
@@ -1296,7 +1314,14 @@ items:
   degollador-3:
     name: Degollador III
     description: 'Una vez por pelea, cuando Aseguras una Ventaja +sombra con una finta o un engaño, vuelve a tirar los dados que quieras y toma +1 impulso con un acierto.'
-    tags: [capacidad, de-talento, ayuda-secure-advantage-sombra, impulso-1]
+    tags:
+      [
+        capacidad,
+        de-talento,
+        ayuda-secure-advantage-sombra,
+        impulso-1,
+        repite-pelea-secure-advantage,
+      ]
     needs:
       {
         self.items.degollador.count: { gte: 1 },
@@ -1369,7 +1394,7 @@ items:
   flechero-3:
     name: Flechero III
     description: 'Cuando fabricas una sola flecha destinada a un enemigo concreto, imagina el proceso y los materiales, y tira +ingenio (**Movimiento de una baza**). Con un acierto fuerte, las dos; con uno débil, elige una. **Buscadora:** cuando un tirador la usa para Atacar o Contraatacar contra ese enemigo, vuelve a tirar los dados que quiera (una sola vez). **Devastadora:** cuando un tirador la usa para infligir daño a ese enemigo, inflige +1d6 daño (una sola vez).'
-    tags: [capacidad, de-talento, movimiento]
+    tags: [capacidad, de-talento, movimiento, repite-unica-strike, repite-unica-clash]
     needs:
       { self.items.flechero.count: { gte: 1 }, not: { self.items.flechero-3.count: { gte: 1 } } }
   acorazado:
@@ -1578,7 +1603,7 @@ items:
   portador-trueno-3:
     name: Portador del trueno III
     description: 'Cuando Reviertes la Situación, puedes Atacar con toda la furia y la fuerza que puedas reunir. Si lo haces (decídelo antes de tirar), puedes volver a tirar los dados que quieras e infligir +2 daño con un acierto fuerte, pero un acierto débil cuenta como fallo.'
-    tags: [capacidad, de-talento]
+    tags: [capacidad, de-talento, repite-revertido-strike]
     needs:
       {
         self.items.portador-trueno.count: { gte: 1 },
@@ -1732,7 +1757,7 @@ items:
       Cuando te marcas las manos o el arma con una intrincada runa de sangre, tira +hierro. Con un acierto fuerte, la runa tiene sed de sangre fresca: una sola vez, cuando hagas un movimiento para infligir daño, vuelve a tirar los dados que quieras e inflige +2 daño con un acierto. Luego, por cada punto de daño infligido, toma +1 y repártelo entre +salud y +impulso. Con un acierto débil, igual, pero esta baza cuenta como una debilidad hasta que se sacie la sed de la runa.
 
       Mejoras: _II_ (compartirlo), _III_ (+1 al realizarlo).
-    tags: [baza, ritual, movimiento]
+    tags: [baza, ritual, movimiento, repite-unica-strike, repite-unica-clash]
     needs: { not: { self.items.sanguijuela.count: { gte: 1 } } }
   sanguijuela-2:
     name: Sanguijuela II
@@ -1785,7 +1810,7 @@ items:
       Cuando te envuelves en el velo vaporoso de los reinos de la sombra, tira +sombra. Con un acierto fuerte, toma +1 impulso. Luego, vuelve a tirar los dados que quieras (una sola vez) cuando hagas un movimiento tendiendo una emboscada, ocultándote o moviéndote a escondidas. Con un acierto débil, igual, pero las sombras intentan extraviarte: primero debes Enfrentar el Peligro para encontrar el camino.
 
       Mejoras: _II_ (los caminos ocultos), _III_ (+1 al realizarlo).
-    tags: [baza, ritual, movimiento]
+    tags: [baza, ritual, movimiento, repite-unica]
     needs: { not: { self.items.paso-sombra.count: { gte: 1 } } }
   paso-sombra-2:
     name: Paso de sombra II
@@ -1856,7 +1881,7 @@ items:
   atadura-2:
     name: Atadura II
     description: 'Como arriba, y puedes además volver a tirar los dados que quieras cuando Realizas una Estancia en el lugar al que estás atado.'
-    tags: [capacidad, de-ritual]
+    tags: [capacidad, de-ritual, repite-sojourn]
     needs: { self.items.atadura.count: { gte: 1 }, not: { self.items.atadura-2.count: { gte: 1 } } }
   atadura-3:
     name: Atadura III
@@ -1869,12 +1894,12 @@ items:
       Cuando dices al viento tres veces el nombre de una persona, tira +ingenio. Con un acierto fuerte, el viento te susurra lo que necesita esa persona: imagina lo que oyes (Pregunta al Oráculo si no lo sabes). Si usas esa información o cubres esa necesidad cuando la Fuerzas, puedes volver a tirar los dados que quieras (una sola vez). Con un acierto débil, igual, pero lo que necesita crea un dilema o una complicación inquietante: Resiste el Estrés (1).
 
       Mejoras: _II_ (lo que sabe), _III_ (+1 al realizarlo).
-    tags: [baza, ritual, movimiento]
+    tags: [baza, ritual, movimiento, repite-unica-compel]
     needs: { not: { self.items.influjo.count: { gte: 1 } } }
   influjo-2:
     name: Influjo II
     description: 'Como arriba, y si sacas un acierto fuerte al Forzarla, puedes además volver a tirar los dados que quieras (una sola vez) cuando Reúnas Información de esa persona.'
-    tags: [capacidad, de-ritual]
+    tags: [capacidad, de-ritual, repite-unica-gather-information]
     needs: { self.items.influjo.count: { gte: 1 }, not: { self.items.influjo-2.count: { gte: 1 } } }
   influjo-3:
     name: Influjo III

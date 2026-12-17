@@ -141,7 +141,7 @@
       canUndo={scenes.canUndo}
       onundo={() => void scenes.undoStep()}
       rolls={scenes.lastRolls}
-      onreroll={(offer, dice) => void scenes.rollAgain(offer, dice)}
+      onreroll={(offer, picked) => void scenes.rollAgain(offer, picked)}
       undoKeys
     />
   {/if}

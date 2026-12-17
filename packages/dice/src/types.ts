@@ -58,6 +58,10 @@ export interface DiceResult {
   byHand?: true
   /** What it was rolled for, when its roller says (a generator's field: _Your attack_). */
   label?: string
+  /** Whose roll it was, when its roller says (a generator's field's `by`: a character's id). */
+  by?: string
+  /** The generator's field that rolled it, by its id (`def`), when one did. */
+  field?: string
   /**
    * Its number among the rolls of one resolution, in the order they were made (from 0), when
    * its roller counts them (the Oracle's): how a host names one of them to roll it again.

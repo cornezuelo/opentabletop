@@ -1,13 +1,14 @@
 <script lang="ts">
   import { DieFace, drawRoll } from '@open-tabletop/ui-kit'
-  import { rollDice, type RollOffer } from '@open-tabletop/session'
+  import { rollDice, type DicePicked, type RollOffer } from '@open-tabletop/session'
   import { translator } from './i18n'
 
   /**
    * Rolling again (an action's `reroll:`): a **↻ <action>** button for each way the system
    * offers to roll again one of the last step's rolls. One roll and no dice to pick, a click
    * rolls it again; else it opens what to choose: the roll, and with `dice: chosen` the dice of
-   * it (the others stay as they came). The host plays it (`onreroll`).
+   * it, or of any of its check's rolls shown together (an action die and a challenge die), the
+   * others staying as they came. The host plays it (`onreroll`).
    */
   let {
     offers,
@@ -25,17 +26,28 @@
     rollName: (offer: RollOffer) => string
     /** A member's name. */
     whoName: (id: string) => string
-    onreroll: (offer: RollOffer, dice?: number[]) => void
+    onreroll: (offer: RollOffer, picked?: DicePicked[]) => void
   } = $props()
 
   const t = translator(() => locale)
 
-  /** The ways offered, each with its rolls, in the order the rules list them. */
+  /**
+   * The ways offered, each with its rolls in the order the rules list them: those whose dice
+   * are picked grouped by their check (`checks`), the dice of any of them picked at once.
+   */
   const ways = $derived(
-    [...new Set(offers.map((o) => o.action))].map((action) => ({
-      action,
-      offers: offers.filter((o) => o.action === action),
-    })),
+    [...new Set(offers.map((o) => o.action))].map((action) => {
+      const mine = offers.filter((o) => o.action === action)
+      const picking = mine.filter((o) => diceOf(o))
+      return {
+        action,
+        offers: mine,
+        whole: mine.filter((o) => !diceOf(o)),
+        checks: [...new Set(picking.map((o) => o.roll.check))].map((check) =>
+          picking.filter((o) => o.roll.check === check),
+        ),
+      }
+    }),
   )
   /** The way whose choices are open, if any, and the dice picked of each roll. */
   let open = $state<string | undefined>()
@@ -47,6 +59,15 @@
     open = undefined
     picked = {}
   })
+
+  /** The dice picked of a check's rolls, and the roll first picked (whose way pays). */
+  function pickedOf(check: RollOffer[]): { first?: RollOffer; picked: DicePicked[] } {
+    const with_ = check.filter((o) => picked[keyOf(o)]?.length)
+    return {
+      first: with_[0],
+      picked: with_.map((o) => ({ roll: o.roll.roll, dice: picked[keyOf(o)]! })),
+    }
+  }
 
   function take(way: { action: string; offers: RollOffer[] }) {
     const [only] = way.offers
@@ -82,19 +103,12 @@
     {#each ways.filter((w) => w.action === open) as way (way.action)}
       <div class="choices" role="group" aria-label={actionName(way.action)}>
         {#if way.offers.length > 1}<p class="overline">{t('rollAgain.choose')}</p>{/if}
-        {#each way.offers as o (keyOf(o))}
-          {@const dice = diceOf(o)}
+        {#each way.checks as check (check[0]!.roll.check)}
+          {@const chosen = pickedOf(check)}
           <div class="roll">
-            <span class="what">
-              {rollName(o)}
-              <strong>{o.roll.result.total}</strong>
-              {#if o.roll.byHand}<small>({t('rollAgain.byHand')})</small>{/if}
-            </span>
-            {#if o.who !== undefined}<span class="hint"
-                >{t('rollAgain.pays', { name: whoName(o.who) })}</span
-              >{/if}
-            {#if dice}
-              <p class="hint">{t('rollAgain.dice')}</p>
+            {#each check as o (keyOf(o))}
+              {@const dice = diceOf(o)!}
+              <span class="what">{rollName(o)} <strong>{o.roll.result.total}</strong></span>
               <div class="dice">
                 {#each dice as die, i (i)}
                   <button
@@ -114,17 +128,33 @@
                   </button>
                 {/each}
               </div>
-              <button
-                type="button"
-                class="button primary"
-                disabled={!picked[keyOf(o)]?.length}
-                onclick={() => onreroll(o, picked[keyOf(o)])}>↻ {t('rollAgain.go')}</button
-              >
-            {:else}
-              <button type="button" class="button primary" onclick={() => onreroll(o)}
-                >↻ {t('rollAgain.go')}</button
-              >
-            {/if}
+            {/each}
+            <p class="hint">
+              {t('rollAgain.dice')}{#if (chosen.first ?? check[0])!.who !== undefined}
+                · {t('rollAgain.pays', { name: whoName((chosen.first ?? check[0])!.who!) })}{/if}
+            </p>
+            <button
+              type="button"
+              class="button primary"
+              disabled={!chosen.first}
+              onclick={() => chosen.first && onreroll(chosen.first, chosen.picked)}
+              >↻ {t('rollAgain.go')}</button
+            >
+          </div>
+        {/each}
+        {#each way.whole as o (keyOf(o))}
+          <div class="roll">
+            <span class="what">
+              {rollName(o)}
+              <strong>{o.roll.result.total}</strong>
+              {#if o.roll.byHand}<small>({t('rollAgain.byHand')})</small>{/if}
+            </span>
+            {#if o.who !== undefined}<span class="hint"
+                >{t('rollAgain.pays', { name: whoName(o.who) })}</span
+              >{/if}
+            <button type="button" class="button primary" onclick={() => onreroll(o)}
+              >↻ {t('rollAgain.go')}</button
+            >
           </div>
         {/each}
       </div>

@@ -273,18 +273,22 @@ Cuando se va uno de los presentes (el momento `present.leave`), el que se va es 
 
 Solo en el `when` / `unless` de un [paso `reroll`](10-actions-and-steps.md#repetir-una-tirada-reroll): la tirada del último paso que repetiría, una cada vez.
 
-| Nombre         | Tipo       | Valores                                                                                          |
-| -------------- | ---------- | ------------------------------------------------------------------------------------------------ |
-| `roll.who`     | id         | Para quién se tiró: el id de un personaje (de un miembro, de un enemigo); ausente para el grupo. |
-| `roll.table`   | id         | Lo que se tiró, con su pack: `grey-marches/ruins`, `core/strike`.                                |
-| `roll.check`   | id         | La comprobación (o la tirada de la acción) para la que se tiró, ausente fuera de una.            |
-| `roll.total`   | número     | Su total.                                                                                        |
-| `roll.dice`    | texto      | Sus dados: `2d6`, `1d20`.                                                                        |
-| `roll.label`   | texto      | Para qué se tiró, cuando su tabla lo dijo (_Tu ataque_).                                         |
-| `roll.byHand`  | true/false | La dio el jugador con sus dados.                                                                 |
-| `roll.success` | true/false | Una tirada contra un número: si lo consiguió.                                                    |
-| `roll.margin`  | número     | Una tirada contra un número: por cuánto lo consiguió o falló.                                    |
-| `roll.result`  | valores    | Lo que dio su resultado (los valores propios de una entrada).                                    |
+| Nombre         | Tipo       | Valores                                                                                                                                                                         |
+| -------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `roll.who`     | id         | Para quién se tiró: el id de un personaje (de un miembro, de un enemigo); ausente para el grupo. La de un generador cuyo campo dice de quién es (`by:`, una defensa) es de ese. |
+| `roll.table`   | id         | Lo que se tiró, con su pack: `grey-marches/ruins`, `core/strike`.                                                                                                               |
+| `roll.tags`    | lista      | Las etiquetas de su tabla: `roll.tags: check`.                                                                                                                                  |
+| `roll.entry`   | id         | La entrada en que cayó: `roll.entry: broke`.                                                                                                                                    |
+| `roll.field`   | id         | El campo del generador que la tiró, si lo hubo: `roll.field: def`.                                                                                                              |
+| `roll.again`   | número     | Cuántas veces se ha repetido ya, de cualquier forma: `roll.again: 0`, cada tirada una vez.                                                                                      |
+| `roll.check`   | id         | La comprobación (o la tirada de la acción) para la que se tiró, ausente fuera de una.                                                                                           |
+| `roll.total`   | número     | Su total.                                                                                                                                                                       |
+| `roll.dice`    | texto      | Sus dados: `2d6`, `1d20`.                                                                                                                                                       |
+| `roll.label`   | texto      | Para qué se tiró, cuando su tabla lo dijo (_Tu ataque_).                                                                                                                        |
+| `roll.byHand`  | true/false | La dio el jugador con sus dados.                                                                                                                                                |
+| `roll.success` | true/false | Una tirada contra un número: si lo consiguió.                                                                                                                                   |
+| `roll.margin`  | número     | Una tirada contra un número: por cuánto lo consiguió o falló.                                                                                                                   |
+| `roll.result`  | valores    | Lo que dio su resultado (los valores propios de una entrada; los campos de un generador y lo que fijaron sus tablas).                                                           |
 
 ## El mundo, `world.*`, y las facciones
 

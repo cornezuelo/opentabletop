@@ -273,18 +273,22 @@ As one of those present leaves (the moment `present.leave`), the one leaving is 
 
 Only in a [`reroll` step](10-actions-and-steps.md#rolling-again-reroll)'s `when` / `unless`: the roll of the last step it would roll again, one at a time.
 
-| Name           | Kind       | Values                                                                                      |
-| -------------- | ---------- | ------------------------------------------------------------------------------------------- |
-| `roll.who`     | id         | Whom it was rolled for: a character's id (a member's, a foe's); absent for the whole party. |
-| `roll.table`   | id         | What was rolled, with its pack: `grey-marches/ruins`, `core/strike`.                        |
-| `roll.check`   | id         | The check (or the action's roll) it was rolled for, absent outside one.                     |
-| `roll.total`   | number     | Its total.                                                                                  |
-| `roll.dice`    | text       | Its dice: `2d6`, `1d20`.                                                                    |
-| `roll.label`   | text       | What it was rolled for, when its table said (_Your attack_).                                |
-| `roll.byHand`  | true/false | Given by the player with dice of their own.                                                 |
-| `roll.success` | true/false | A roll against a number: whether it made it.                                                |
-| `roll.margin`  | number     | A roll against a number: by how much it made it or missed.                                  |
-| `roll.result`  | values     | What its result gave (an entry's own values).                                               |
+| Name           | Kind       | Values                                                                                                                                                                        |
+| -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `roll.who`     | id         | Whom it was rolled for: a character's id (a member's, a foe's); absent for the whole party. A generator's roll whose field says whose it is (`by:`, a defence) is that one's. |
+| `roll.table`   | id         | What was rolled, with its pack: `grey-marches/ruins`, `core/strike`.                                                                                                          |
+| `roll.tags`    | list       | Its table's tags: `roll.tags: check`.                                                                                                                                         |
+| `roll.entry`   | id         | The entry it came out on: `roll.entry: broke`.                                                                                                                                |
+| `roll.field`   | id         | The generator's field that rolled it, when one did: `roll.field: def`.                                                                                                        |
+| `roll.again`   | number     | How many times it was rolled again already, by any way: `roll.again: 0`, each roll once.                                                                                      |
+| `roll.check`   | id         | The check (or the action's roll) it was rolled for, absent outside one.                                                                                                       |
+| `roll.total`   | number     | Its total.                                                                                                                                                                    |
+| `roll.dice`    | text       | Its dice: `2d6`, `1d20`.                                                                                                                                                      |
+| `roll.label`   | text       | What it was rolled for, when its table said (_Your attack_).                                                                                                                  |
+| `roll.byHand`  | true/false | Given by the player with dice of their own.                                                                                                                                   |
+| `roll.success` | true/false | A roll against a number: whether it made it.                                                                                                                                  |
+| `roll.margin`  | number     | A roll against a number: by how much it made it or missed.                                                                                                                    |
+| `roll.result`  | values     | What its result gave (an entry's own values; a generator's fields, and what its tables set).                                                                                  |
 
 ## The world, `world.*`, and factions
 

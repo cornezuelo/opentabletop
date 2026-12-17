@@ -58,6 +58,8 @@ export interface HistoryItem {
 export interface Resolution {
   source: string
   kind: Compiled['kind']
+  /** Its definition's tags, when it has any (what a roll is: `check`, `disarm`…). */
+  tags?: string[]
   /** Structured data: `set` values, delegated results, generator fields… */
   value: Record<string, unknown>
   /** Rendered text in the requested locale, when there is one. */
@@ -641,7 +643,7 @@ class Run {
               mode,
               field.roll,
               undefined,
-              { ...(label && { label }), ...(by && { by }) },
+              { ...(label && { label }), ...(by && { by }), field: field.name },
             ).total
           } else {
             value =
@@ -1132,9 +1134,15 @@ class Run {
     written?: string,
     /** The number it's rolled against, for the player rolling it. */
     against?: AgainstTarget,
-    /** What it's for and whose roll it is (a generator's field: `label`, `by`). */
-    about?: { label?: string; by?: string },
+    /** What it's for and whose roll it is (a generator's field: `label`, `by`, its `field`). */
+    about?: { label?: string; by?: string; field?: string },
   ): DiceResult {
+    // Kept with its dice: what it was for, whose it was and the field that rolled it.
+    const kept = {
+      ...(about?.label && { label: about.label }),
+      ...(about?.by && { by: about.by }),
+      ...(about?.field && { field: about.field }),
+    }
     const filled = typeof expression === 'string' ? expression : written
     const n = this.rolls++
     if (this.yours && filled !== undefined) {
@@ -1147,7 +1155,8 @@ class Run {
         source: node?.source ?? '',
         ...(within && { within }),
         ...(against && { against }),
-        ...about,
+        ...(about?.label && { label: about.label }),
+        ...(about?.by && { by: about.by }),
       })
       if (total !== undefined) {
         // The total the player rolled, kept as the roll (no dice of the engine's).
@@ -1156,7 +1165,7 @@ class Run {
           terms: [],
           total,
           byHand: true,
-          ...(about?.label && { label: about.label }),
+          ...kept,
           n,
         }
         node?.rolls.push(result)
@@ -1167,7 +1176,7 @@ class Run {
       typeof expression === 'string' ? parseDice(filledRoll(expression, context)) : expression
     const random = this.rolling?.(n) ?? this.random
     const rolled = rollWith(parsed, random, mode && howOf(mode))
-    const result: DiceResult = { ...rolled, ...(about?.label && { label: about.label }), n }
+    const result: DiceResult = { ...rolled, ...kept, n }
     node?.rolls.push(result)
     return result
   }
@@ -1244,7 +1253,15 @@ class Run {
   }
 
   private node(def: Compiled, context: Record<string, unknown>): Resolution {
-    return { source: def.id, kind: def.kind, value: {}, rolls: [], children: [], context }
+    return {
+      source: def.id,
+      kind: def.kind,
+      ...(def.tags.length && { tags: [...def.tags] }),
+      value: {},
+      rolls: [],
+      children: [],
+      context,
+    }
   }
 }
 

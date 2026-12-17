@@ -2072,7 +2072,19 @@ export type TripAction =
    * the action that did it costs (its steps after `reroll:`), paid by `who`, taking no turn; the
    * journal says what the roll was (`was`) and is now (`now`).
    */
-  | { type: 'rolledAgain'; id: string; who?: string; was?: number; now?: number; what?: string }
+  | {
+      type: 'rolledAgain'
+      id: string
+      who?: string
+      was?: number
+      now?: number
+      what?: string
+      /** Which roll it was (session's `StepRoll`: its check's seed and its number), counted as `roll.again`. */
+      check?: string
+      roll?: number
+      /** The check's other rolls rolled again with it, by their numbers (`dice: chosen`). */
+      also?: number[]
+    }
 
 /**
  * What rolling again costs (`rolledAgain`): the action's steps after its `reroll:`, as `who`,
@@ -2104,6 +2116,9 @@ function payRollAgain(
       ...(action.was !== undefined && { was: action.was }),
       ...(action.now !== undefined && { now: action.now }),
       ...(action.what !== undefined && { what: action.what }),
+      ...(action.check !== undefined && { check: action.check }),
+      ...(action.roll !== undefined && { roll: action.roll }),
+      ...(action.also?.length && { also: action.also }),
     },
   }
   const state: SessionState = {

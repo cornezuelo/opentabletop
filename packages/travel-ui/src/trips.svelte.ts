@@ -29,6 +29,7 @@ import {
   type TravelSystem,
   type TripAction,
   type RollOffer,
+  type DicePicked,
   type StepRoll,
   addEntry,
   addHandEntries,
@@ -61,7 +62,7 @@ import {
   worldFactsOf,
   type Campaign,
   type CampaignTrip,
-  type Paid,
+  againOf,
   type Playing,
   type Standing,
   type StepPlayed,
@@ -912,34 +913,20 @@ export class TripStore {
   }
 
   /**
-   * Rolls one of the last step's rolls again (`offer`; with `dice`, those of it alone): the
-   * step played again from where it began, every other roll as it came, and what the action
-   * that does it costs paid after it. One the player gave by hand: the step taken back to
-   * where it asked for it, to roll it again, and the cost paid.
+   * Rolls one of the last step's rolls again (`offer`; with `picked`, the dice picked of its
+   * check's rolls alone): the step played again from where it began, every other roll as it
+   * came, and what the action that does it costs paid after it. One the player gave by hand:
+   * the step taken back to where it asked for it, to roll it again, and the cost paid.
    */
-  async rollAgain(offer: RollOffer, dice?: number[]): Promise<void> {
+  async rollAgain(offer: RollOffer, picked?: DicePicked[]): Promise<void> {
     const { id, session } = this.saved
     const step = this.steps[id]?.at(-1)
     if (!step?.replay || !session || !stillStands(step, session)) return
     pacing.finish()
-    const paid: Paid = {
-      type: 'rolledAgain',
-      id: offer.action,
-      ...(offer.who !== undefined && { who: offer.who }),
-      was: offer.roll.result.total,
-      what: offer.roll.result.label ?? offer.roll.source,
-    }
+    const again = againOf(offer, picked)
     if (offer.roll.byHand) {
       this.takeBack(step, session)
-      return void this.step(paid)
-    }
-    const again = {
-      roll: {
-        check: offer.roll.check,
-        roll: offer.roll.roll,
-        ...(dice && { dice }),
-      },
-      paid,
+      return void this.step(again.paid)
     }
     const replay = await playAgain(step, again, {
       putBack: async () => {

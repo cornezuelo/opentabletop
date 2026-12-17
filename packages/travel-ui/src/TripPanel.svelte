@@ -79,6 +79,7 @@
     pendingLine,
     rollsAgain,
     type RollOffer,
+    type DicePicked,
     type StepRoll,
     sharingRoom,
     waitingForRoom,
@@ -230,7 +231,7 @@
      * `lastRolls`), offered by the system's `reroll:` actions; `onreroll` plays one.
      */
     rolls?: StepRoll[]
-    onreroll?: (offer: RollOffer, dice?: number[]) => void
+    onreroll?: (offer: RollOffer, picked?: DicePicked[]) => void
     undoKeys?: boolean
     /** Whether it shows where the trip stands; false when the host draws `TripStatus` itself. */
     status?: boolean

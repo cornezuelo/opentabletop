@@ -150,6 +150,21 @@ values:
     min: 0
     max: 1
     group: impulso
+  # Rolling again with an asset (rules.yaml, _Volver a tirar con una baza_): one that says
+  # once per fight, used in this one; those that say one time only, earned and not yet spent.
+  repetida-pelea:
+    name: Repetición de esta pelea usada
+    description: 'Una baza que deja volver a tirar una vez por pelea ya lo hizo en esta; vuelve a 0 cuando acaba.'
+    default: 0
+    min: 0
+    max: 1
+    group: impulso
+  repeticiones:
+    name: Repeticiones de una sola vez
+    description: 'Las que una baza te ha dado «una sola vez» (un trofeo, una flecha, una runa, un regalo…) y aún no has gastado. Súmalas a mano al ganarlas.'
+    default: 0
+    min: 0
+    group: impulso
   experiencia:
     name: Experiencia
     description: 'La que se gana al Cumplir un Juramento y se gasta al Mejorar en bazas nuevas o mejoras. Treinta como mucho.'

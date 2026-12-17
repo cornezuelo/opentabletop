@@ -20,7 +20,11 @@ import {
   type SessionState,
   type TravelSystem,
   advanceMember,
+  rollsAgain,
+  rollFacts,
+  stepRolls,
 } from '@open-tabletop/session'
+import { oracleOf, playingWith } from '@open-tabletop/campaign'
 import {
   applyCharacter,
   buildProblems,
@@ -717,6 +721,62 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
       done = stepTrip(opts, done.state, { type: 'resume', choice: 'int' })
     }
     expect(rolled(done.entries, 'kal-arath/test')).toBeDefined()
+  })
+
+  it('rolls again with a Fate Point (one’s own rolls, never Cursed) and Golden Enlightenment (once each)', () => {
+    // A test of Urth's, played as a host that keeps its steps plays it (each roll recorded).
+    const playing = playingWith(undefined, undefined, seeded('fate'))
+    const opts = {
+      ...options('fate'),
+      oracle: oracleOf(createOracleEngine({ registry, random: seeded('fate') }), playing),
+      rolls: playing.rolls,
+    }
+    const start = { ...withUrth(), acting: 'urth' }
+    let done = stepTrip(opts, start, { type: 'action', id: 'test' })
+    done = stepTrip(opts, done.state, { type: 'resume', choice: 'otra' })
+    done = stepTrip(opts, done.state, { type: 'resume', choice: 'fue' })
+    const rolls = stepRolls(done.state, start.nextEntry)
+    const test = rolls.find((r) => r.source === 'kal-arath/test')!
+    expect(test.who).toBe('urth')
+    const offered = (s: SessionState, r = rolls) =>
+      rollsAgain({ system: system(), world: plains }, s, r).map((o) => [o.action, o.who])
+    expect(offered(done.state)).toEqual([['destino', 'urth']])
+    // Cursed, no Fate Point; none left, neither.
+    const curse = (s: SessionState, c: Record<string, boolean>) =>
+      applyResult(
+        s,
+        {
+          effects: Object.fromEntries(
+            Object.entries(c).map(([k, v]) => [`characters.urth.conditions.${k}`, v]),
+          ),
+        },
+        {},
+        partyOf(system()),
+      )
+    expect(offered(curse(done.state, { maldito: true }))).toEqual([])
+    // Golden Enlightenment: any roll, once; a Fate Point still after it.
+    const lit = curse(done.state, { iluminado: true })
+    expect(offered(lit)).toEqual([
+      ['destino', 'urth'],
+      ['iluminacion', 'urth'],
+    ])
+    expect(offered(lit, [{ ...test, again: 1 }])).toEqual([['destino', 'urth']])
+    // Spent: one Fate Point less, said in the journal, and no more to spend.
+    const paid = stepTrip(opts, done.state, {
+      type: 'rolledAgain',
+      id: 'destino',
+      who: 'urth',
+      was: 6,
+      now: 9,
+      check: test.check,
+      roll: test.roll,
+    }).state
+    expect(paid.members![0]!.values.destino).toBe(0)
+    expect(paid.journal.at(-1)).toMatchObject({
+      code: 'ROLLED_AGAIN',
+      data: { action: 'destino', who: 'urth', was: 6, now: 9 },
+    })
+    expect(offered(paid, stepRolls(paid, start.nextEntry))).toEqual([])
   })
 
   it('levels up with EXP: an advance at each level, an ability instead at 3, 5 and 9', () => {
@@ -6315,6 +6375,165 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
       }
     }
     expect(hidden).toBeGreaterThan(0)
+  })
+
+  it('rolls again as its magic, Divine Guidance and Precision Striker say: what each holds for, once each', () => {
+    const made = inRoom('again', { thievery: 5, dodge: 5, bladed: 80, health: 80, perception: 80 })
+    const { system, world } = made.options
+    /** Erthos with these fields on a ring worn, and more besides. */
+    const worn = (fields: Record<string, number>, more: Record<string, unknown> = {}) =>
+      made.apply(made.session, {
+        'party.items.magic-ring': 1,
+        ...Object.fromEntries(
+          Object.entries(fields).map(([k, v]) => [`characters.erthos.items.magic-ring.${k}`, v]),
+        ),
+        ...more,
+      })
+    /** An action of Erthos's as a host that keeps its steps plays it, each roll recorded. */
+    const act = (s: SessionState, id: string, seed: string, given: Record<string, string> = {}) => {
+      const playing = playingWith(undefined, undefined, seeded(seed))
+      const options = {
+        ...made.options,
+        oracle: oracleOf(
+          createOracleEngine({ registry: read.registry, random: seeded(seed) }),
+          playing,
+        ),
+        rolls: playing.rolls,
+      }
+      let done = stepTrip(options, { ...s, acting: 'erthos' }, { type: 'action', id, with: given })
+      for (let i = 0; i < 12 && done.state.travel.waiting; i++)
+        done = stepTrip(options, done.state, { type: 'resume', choice: given.thing } as never)
+      return done.state
+    }
+    const offered = (s: SessionState, since: number) =>
+      rollsAgain({ system, world }, s, stepRolls(s, since)).map((o) => o.action)
+
+    // A lock that held: picked again with the magic, once each roll; without it, not.
+    const locked = (fields: Record<string, number>) =>
+      worn(fields, { 'present.container': 1, 'party.items.lockpick': 9 })
+    let broke: SessionState | undefined
+    let since = 0
+    for (let n = 0; n < 30 && !broke; n++) {
+      const s = locked({ 'reroll-lock': 1 })
+      const box = s.present![0]!.character.id
+      const after = act(s, 'pick-lock', `lock${n}`, { thing: box })
+      const rolls = stepRolls(after, s.nextEntry)
+      if (rolls.some((r) => r.source === 'ker-nethalas/pick-lock' && r.entry === 'broke')) {
+        broke = after
+        since = s.nextEntry
+      }
+    }
+    expect(broke).toBeDefined()
+    expect(offered(broke!, since)).toContain('reroll-lock')
+    const lockRoll = stepRolls(broke!, since).find((r) => r.source === 'ker-nethalas/pick-lock')!
+    expect(
+      rollsAgain({ system, world }, broke!, [{ ...lockRoll, again: 1 }]).map((o) => o.action),
+    ).not.toContain('reroll-lock')
+    // Any check of his, once per Camp Rest: this lock too; used, no more till the Camp.
+    const anyCheck = locked({ reroll: 1, 'reroll-lock': 1 })
+    expect(offered({ ...broke!, members: anyCheck.members }, since)).toEqual(
+      expect.arrayContaining(['magic-reroll', 'reroll-lock']),
+    )
+    const used = made.apply(
+      { ...broke!, members: anyCheck.members },
+      {
+        'characters.erthos.values.reroll-used': 1,
+      },
+    )
+    expect(offered(used, since)).not.toContain('magic-reroll')
+
+    // A Dodge that failed against a blow, once per room; a foe's own rolls are never his.
+    let hit: SessionState | undefined
+    for (let n = 0; n < 40 && !hit; n++) {
+      const s = worn(
+        { 'reroll-dodge': 1, reroll: 1 },
+        { 'present.rotwalker': 1, 'party.items.longsword': 1 },
+      )
+      const s2 = { ...s, foesAtOnce: true, choosesForMe: true as const }
+      const fought = act(s2, 'fight', `dodge${n}`)
+      const failed = stepRolls(fought, s2.nextEntry).find(
+        (r) => r.source === 'ker-nethalas/foe-attack' && r.result.field === 'def',
+      )
+      if (failed && rollFacts(failed).result) {
+        const f = rollFacts(failed) as {
+          who?: string
+          result: { dodged?: number; result?: string }
+        }
+        if (f.result.dodged === 1 && f.result.result === 'hit') {
+          expect(f.who).toBe('erthos')
+          hit = fought
+          since = s2.nextEntry
+        }
+      }
+    }
+    expect(hit).toBeDefined()
+    const rolls = stepRolls(hit!, since)
+    const def = rolls.find(
+      (r) => r.source === 'ker-nethalas/foe-attack' && r.result.field === 'def',
+    )!
+    const atk = rolls.find(
+      (r) => r.source === 'ker-nethalas/foe-attack' && r.result.field === 'atk',
+    )!
+    const on = (r: (typeof rolls)[number], s = hit!) =>
+      rollsAgain({ system, world }, s, [r]).map((o) => [o.action, o.who])
+    expect(on(def)).toEqual([
+      ['magic-reroll', 'erthos'],
+      ['reroll-dodge', 'erthos'],
+    ])
+    // Its attack is the creature's: no check of his to roll again (only the room's Dodge isn't it).
+    expect(on(atk)).toEqual([])
+    const paid = stepTrip(made.options, hit!, {
+      type: 'rolledAgain',
+      id: 'reroll-dodge',
+      who: 'erthos',
+      check: def.check,
+      roll: def.roll,
+    }).state
+    expect(paid.placeSheets?.sheets.a?.values['dodge-rerolled']).toBe(1)
+    expect(on(def, paid).map(([a]) => a)).not.toContain('reroll-dodge')
+    // Fleeing, blocked: a Dodge check too (rolled inside its rows' conditions).
+    let blocked: SessionState | undefined
+    for (let n = 0; n < 30 && !blocked; n++) {
+      const fled = act(hit!, 'flee', `flee${n}`)
+      const rolled = stepRolls(fled, hit!.nextEntry)
+      if (rolled.some((r) => r.source === 'ker-nethalas/flee' && r.entry === 'blocked'))
+        blocked = fled
+    }
+    expect(blocked).toBeDefined()
+    expect(offered(blocked!, hit!.nextEntry)).toContain('reroll-dodge')
+
+    // The Growing Darkness once each roll; an Event once per Rest as a Zealot; a Critical's
+    // damage with Precision Striker. Read from the roll alone (what it was, how it came out).
+    const roll = (over: Partial<(typeof rolls)[number]>) => ({ ...def, who: undefined, ...over })
+    const dark = roll({ source: 'ker-nethalas/growing-darkness', tags: ['rules'], value: {} })
+    const event = roll({ source: 'ker-nethalas/events', tags: ['rules'], value: {} })
+    const crit = {
+      ...def,
+      source: 'ker-nethalas/attack',
+      who: 'erthos',
+      value: { crit: 1 },
+      result: { ...def.result, field: 'blade' },
+    }
+    const ways = (s: SessionState, r: (typeof rolls)[number]) =>
+      rollsAgain({ system, world }, s, [r]).map((o) => o.action)
+    const gifted = worn(
+      { darkness: 1 },
+      {
+        'party.items.zealot-1': 1,
+        'party.items.goal-precision-striker': 1,
+        'characters.erthos.items.goal-precision-striker.done': 1,
+      },
+    )
+    expect(ways(gifted, dark)).toEqual(['reroll-darkness'])
+    expect(ways(gifted, { ...dark, again: 1 })).toEqual([])
+    expect(ways(gifted, event)).toEqual(['divine-guidance'])
+    expect(
+      ways(made.apply(gifted, { 'characters.erthos.values.event-rerolled': 1 }), event),
+    ).toEqual([])
+    expect(ways(gifted, crit)).toEqual(['precision-striker'])
+    expect(ways(gifted, { ...crit, value: { crit: 0 } })).toEqual([])
+    expect(ways(gifted, { ...crit, result: { ...crit.result, field: 'atk' } })).toEqual([])
+    expect(ways(made.session, dark)).toEqual([])
   })
 
   it('magic worn acts: Wounds, vines, a kick, an Ability free of Aether, your own shadow; each till its rest', () => {
