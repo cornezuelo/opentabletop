@@ -47,8 +47,22 @@ const entry = z
     notable: z.boolean().optional(),
     once: z.boolean().optional(),
     maxOccurrences: z.number().int().positive().optional(),
+    /**
+     * Roll its own list that many more times ("roll twice"): `again: 2`, or
+     * `{ times: 2, repeats: true }` to let a row come up more than once. Rows that roll again
+     * are rolled anew, and so are repeats unless `repeats`.
+     */
+    again: z
+      .union([
+        z.number().int().positive(),
+        z.object({ times: z.number().int().positive(), repeats: z.boolean().optional() }).strict(),
+      ])
+      .optional(),
   })
   .strict()
+  .refine((e) => !(e.again && (e.table || e.generator)), {
+    message: 'an entry rolls its own list again or delegates to another, not both',
+  })
   .refine((e) => !(e.range !== undefined && e.weight !== undefined), {
     message: 'an entry has either a range or a weight, not both',
   })

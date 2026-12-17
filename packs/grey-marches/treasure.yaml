@@ -15,6 +15,7 @@ description: |-
   - Dice rolled once by `set`, read by the text and the `effects`: the silver found is what the Company gets; dice that explode (`3d6!`: a six is rolled again and added)
   - Cascades into _Rumours_ and _A rare prize_
   - An item held unknown (`party.items.cordial.unknown: 1`): the hedge-witches' cordial, found as _A stoppered flask_
+  - A row that rolls its own table again (`again: { times: 2, repeats: true }`): two finds in one, the same one maybe twice, what each gives put together
 roll: d100
 modes: [roll-modes.lucky]
 entries:
@@ -48,10 +49,17 @@ entries:
     }
   - {
       id: potion,
-      range: 91-98,
+      range: 91-96,
       result: A stoppered flask of green glass,
       # Held unknown (items.yaml's cordial): what it is hidden till it's known.
       effects: { party.items.cordial.unknown: 1 },
+    }
+  # The hoard rolled twice more, the same find maybe twice (two purses): their silver added up.
+  - {
+      id: two-finds,
+      range: 97-98,
+      result: 'Two finds in one: {{result}}',
+      again: { times: 2, repeats: true },
     }
   - { id: prize, range: 99-100, table: table.prize }
 ---

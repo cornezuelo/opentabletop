@@ -272,7 +272,7 @@ plot-twist:
     r81: The truth of a relationship is revealed.
     r86: Two seemingly unrelated situations are shown to be connected.
     r91: Unexpected powers or abilities are revealed.
-    r96: Roll twice more on this table. Both results occur. If they are the same result, make it more dramatic.
+    r96: Roll twice more on this table. Both results occur. If they are the same result, make it more dramatic. {{result}}
 challenge-rank:
   name: Challenge rank
   description: The rank of a quest, a journey or a fight, at random.

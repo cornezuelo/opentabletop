@@ -48,6 +48,8 @@ export interface CompiledEntry {
   notable?: boolean
   /** Max times it may come up per session (once = 1). */
   limit?: number
+  /** Its own list rolled that many more times, repeats rolled anew unless `repeats`. */
+  again?: { times: number; repeats: boolean }
 }
 
 /** What a list is rolled against (`against:`): a number, or a template read when rolled. */
@@ -503,6 +505,12 @@ class CompileContext {
         ...(e.pause && { pause: true }),
         ...(e.notable !== undefined && { notable: e.notable }),
         limit: e.once ? 1 : e.maxOccurrences,
+        ...(e.again !== undefined && {
+          again:
+            typeof e.again === 'number'
+              ? { times: e.again, repeats: false }
+              : { times: e.again.times, repeats: e.again.repeats ?? false },
+        }),
       }
     })
     const ids = compiled.filter((e) => e.explicitId).map((e) => e.key)

@@ -22,7 +22,14 @@
     notable?: boolean
     effects?: unknown
     maxOccurrences?: number
+    again?: number | { times: number; repeats?: boolean }
   }
+
+  /** How many more times a row rolls its own list (`again:`), and whether rows may repeat. */
+  const againTimes = (e: RawEntry) => (typeof e.again === 'object' ? e.again.times : e.again)
+  const againRepeats = (e: RawEntry) => typeof e.again === 'object' && e.again.repeats === true
+  const writeAgain = (times: number | undefined, repeats: boolean) =>
+    times === undefined ? undefined : repeats ? { times, repeats: true } : times
 
   /**
    * A list of entries (a table's, or one oracle variant's). With dice they have ranges;
@@ -112,7 +119,8 @@
     e.once ||
     e.pause ||
     e.notable !== undefined ||
-    e.maxOccurrences !== undefined
+    e.maxOccurrences !== undefined ||
+    e.again !== undefined
 
   /** What conditions can read and entries can set, from every loaded pack. */
   const conditionHints = $derived(contextSuggestions(doc.ui.library.registry))
@@ -350,6 +358,31 @@
                     edit(i, 'maxOccurrences', n >= 1 ? n : undefined)
                   }}
                 />
+              </label>
+              <label class="inline">
+                {t('edit.again')}<InfoTip text={t('edit.againHelp')} />
+                <input
+                  class="max"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={againTimes(entry) ?? ''}
+                  disabled={!!(entry.table || entry.generator)}
+                  onchange={(e) => {
+                    const n = Math.floor(Number(e.currentTarget.value))
+                    edit(i, 'again', writeAgain(n >= 1 ? n : undefined, againRepeats(entry)))
+                  }}
+                />
+              </label>
+              <label class="inline">
+                <input
+                  type="checkbox"
+                  checked={againRepeats(entry)}
+                  disabled={againTimes(entry) === undefined}
+                  onchange={(e) =>
+                    edit(i, 'again', writeAgain(againTimes(entry), e.currentTarget.checked))}
+                />
+                {t('edit.againRepeats')}<InfoTip text={t('edit.againRepeatsHelp')} />
               </label>
             </div>
           </td>

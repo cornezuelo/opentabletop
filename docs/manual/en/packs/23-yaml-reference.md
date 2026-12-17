@@ -24,6 +24,7 @@ entries:
 - `table` / `generator`: rolled after the entry; `'weather-{{time.season}}'` picks one by context.
 - `set`: values the entry adds (other tables and the travel rules read them).
 - `once: true` or `maxOccurrences: 3`, with `onExhausted: reroll | next | none`.
+- `again: 2`: the table rolled twice more ("roll twice"), their texts as `{{result}}` (`result: 'Roll twice: {{result}}'`); `again: { times: 2, repeats: true }` lets a row come up twice.
 
 ## Dice
 

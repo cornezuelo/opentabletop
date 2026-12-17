@@ -3073,7 +3073,8 @@ entries:
   - {
       id: twice,
       range: 99-100,
-      result: 'Tira dos veces más en esta tabla: pasan los dos. Si salen iguales, empeóralo.',
+      result: 'Tira dos veces más en esta tabla: pasan los dos. Si salen iguales, empeóralo. {{result}}',
+      again: { times: 2, repeats: true },
     }
 ---
 # Endure Harm (p. 99): the table, on a miss at 0 health.

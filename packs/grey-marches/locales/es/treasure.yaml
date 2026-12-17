@@ -10,12 +10,14 @@ treasure:
     - Dados tirados una vez con `set`, leídos por el texto y los `effects`: la plata hallada es la que recibe la Compañía; dados que explotan (`3d6!`: un seis se vuelve a tirar y se suma)
     - Cascadas a _Rumores_ y _Un premio raro_
     - Un objeto sin identificar (`party.items.cordial.unknown: 1`): el cordial de las brujas, hallado como _Un frasco tapado_
+    - Una fila que vuelve a tirar su propia tabla (`again: { times: 2, repeats: true }`): dos hallazgos en uno, quizá el mismo dos veces, y lo que da cada uno sumado
   entries:
     cache: 'Un escondrijo bajo el suelo: {{coins}} monedas de plata, y un premio raro'
     coins: '{{coins}} monedas de plata'
     gems: '{{gems}} gemas de {{worth}} monedas de plata cada una'
     map: 'Un mapa de las Colinas Huecas; una nota dice que {{result}}'
     potion: Un frasco tapado de vidrio verde
+    two-finds: 'Dos hallazgos en uno: {{result}}'
 fallen:
   name: Lo que dejan los caídos
   description: |-

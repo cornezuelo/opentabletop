@@ -40,13 +40,14 @@ npc-attitude:
 npc-motive:
   name: Motivo
   description: |-
-    **Por qué** alguien hace lo que hace. La codicia y el miedo son lo más común.
+    **Por qué** alguien hace lo que hace. La codicia y el miedo son lo más común; de vez en cuando, dos a la vez (una fila que vuelve a tirar la tabla dos veces más: `again: 2`).
   entries:
     greed: codicia
     fear: miedo
     loyalty: lealtad
     curiosity: curiosidad
     duty: deber
+    two: 'dos a la vez: {{result}}'
 contest:
   name: Un pulso
   description: |-

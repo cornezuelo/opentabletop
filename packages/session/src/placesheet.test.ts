@@ -271,7 +271,16 @@ describe('the bundled packs: what each place remembers', () => {
     s = { ...s, travel: { ...s.travel, actionsToday: [] } }
     expect(tripAvailability({ system: marches, world: ruins }, s).delve).toBeDefined()
     // (What it held told, whatever guarded it gone, and in the ruin next door.)
-    s = { ...s, present: [], travel: { ...s.travel, pendingChecks: [], location: 'b' } }
+    // Beset holds by itself while someone hostile is here: gone with them, as settling would.
+    const calm = Object.fromEntries(
+      Object.entries(s.party?.conditions ?? {}).filter(([id]) => id !== 'beset'),
+    )
+    s = {
+      ...s,
+      present: [],
+      ...(s.party && { party: { ...s.party, conditions: calm } }),
+      travel: { ...s.travel, pendingChecks: [], location: 'b' },
+    }
     expect(tripAvailability({ system: marches, world: ruins }, s).delve).toBeUndefined()
   })
 

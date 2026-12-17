@@ -4,6 +4,18 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **Roll twice**: a table's row may roll the same table again that many times (`again: 2`; **Roll the table again** in its form), telling what each roll gives after its own text and putting together what they change; a row that rolls again, or one that came up already, is rolled anew unless the row lets it repeat (`again: { times: 2, repeats: true }`; **May repeat**).
+
+### Packs
+
+- **Ironsworn**'s rows that say _roll twice_ (Pay the Price, a settlement's trouble, a character's goal, the mystic backlash, plot twists) roll their table twice more by themselves. **Core**'s _Motive_ is now and then two at once; a **Grey Marches** hoard now and then holds two finds in one, their silver added up.
+
+### Fixes
+
+- Two of **Ironsworn**'s Spanish oracle rows (a combat action, a plot twist) no longer end with the page footer of the book they were taken from.
+
 ## [0.98.0] - 2026-12-17
 
 ### Apps

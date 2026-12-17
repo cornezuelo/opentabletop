@@ -49,7 +49,7 @@ An asset that says _reroll any dice_ is offered under the move's roll while it h
 
 ## Oracles
 
-In the Oracle, under Ironsworn: **Ask the Oracle** with its odds, **Action and theme**, combat actions, plot twists, challenge rank, the action roll by hand, and the rulebook's other oracles: regions, locations and their descriptors, settlement trouble, a character's role, goal and descriptor, names of every folk and quick settlement names, the mystic backlash.
+In the Oracle, under Ironsworn: **Ask the Oracle** with its odds, **Action and theme**, combat actions, plot twists, challenge rank, the action roll by hand, and the rulebook's other oracles: regions, locations and their descriptors, settlement trouble, a character's role, goal and descriptor, names of every folk and quick settlement names, the mystic backlash. A row that says _roll twice_ rolls its table twice more by itself and tells both (Pay the Price's, a settlement's trouble, a character's goal…).
 
 From **Ironsworn — Your world**: each of the eleven **truths** (The Old World, Iron, Legacies… Horrors) as three options to roll or choose, **Your truths** rolling all eleven for a new campaign (write what you keep in your notes), each region's **impressions**, and **What you see here**, which rolls the table of the region the party is in on the map.
 
@@ -59,4 +59,4 @@ In Map, **Example maps** → **Las Tierras del Hierro** (the Ironlands, named as
 
 ## Left by hand
 
-Some things the book leaves to the fiction stay on your table: choices made in the story (an ally's own Make Camp or Sojourn choices, Pay the Price's _roll twice_), abilities that change stats or bounds, and a journey's rank, chosen from the book's guidance.
+Some things the book leaves to the fiction stay on your table: choices made in the story (an ally's own Make Camp or Sojourn choices), abilities that change stats or bounds, and a journey's rank, chosen from the book's guidance.

@@ -49,7 +49,7 @@ Una baza que dice _vuelve a tirar los dados que quieras_ se ofrece bajo la tirad
 
 ## Oráculos
 
-En el Oráculo, bajo Ironsworn: **Preguntar al Oráculo** con sus probabilidades, **Acción y tema**, acciones de combate, giros en la trama principal, rango de desafío, la tirada de acción a mano, y los demás oráculos del libro: regiones, lugares y sus descriptores, problemas de un asentamiento, el rol, el propósito y el descriptor de un personaje, nombres de cada pueblo y nombres rápidos de asentamiento, el contragolpe místico.
+En el Oráculo, bajo Ironsworn: **Preguntar al Oráculo** con sus probabilidades, **Acción y tema**, acciones de combate, giros en la trama principal, rango de desafío, la tirada de acción a mano, y los demás oráculos del libro: regiones, lugares y sus descriptores, problemas de un asentamiento, el rol, el propósito y el descriptor de un personaje, nombres de cada pueblo y nombres rápidos de asentamiento, el contragolpe místico. Una fila que dice _tira dos veces_ vuelve a tirar su tabla dos veces más por sí sola y dice las dos (la de Pagar el Precio, los problemas de un asentamiento, el propósito de un personaje…).
 
 De **Ironsworn — Tu mundo**: cada una de las once **verdades** (El Viejo Mundo, Hierro, Legados… Abominaciones) como tres opciones que tirar o elegir, **Tus verdades**, que tira las once para una campaña nueva (escribe lo que te quedes en tus notas), las **impresiones** de cada región, y **Lo que ves aquí**, que tira la tabla de la región en la que está el grupo en el mapa.
 
@@ -59,4 +59,4 @@ En Mapa, **Mapas de ejemplo** → **Las Tierras del Hierro**: 26 × 30 casillas 
 
 ## Lo que queda a mano
 
-Algunas cosas que el libro deja a la ficción se quedan en tu mesa: las elecciones de la historia (lo que elige un aliado al Acampar o en una Estancia, el _tira dos veces_ de Pagar el Precio), las capacidades que cambian estadísticas o límites, y el rango de un viaje, elegido con la guía del libro.
+Algunas cosas que el libro deja a la ficción se quedan en tu mesa: las elecciones de la historia (lo que elige un aliado al Acampar o en una Estancia), las capacidades que cambian estadísticas o límites, y el rango de un viaje, elegido con la guía del libro.

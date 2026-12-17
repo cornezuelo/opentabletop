@@ -219,7 +219,7 @@ entries:
   - { id: r85, range: 85-86, result: 'Un forastero siembra la discordia' }
   - { id: r87, range: 87-88, result: 'Peligra un acontecimiento importante' }
   - { id: r89, range: 89-90, result: 'Una tradición peligrosa' }
-  - { id: r91, range: 91-100, result: 'Tira dos veces' }
+  - { id: r91, range: 91-100, result: 'Tira dos veces: {{result}}', again: 2 }
 ---
 kind: table
 id: role
@@ -300,7 +300,7 @@ entries:
   - { id: r88, range: 88-90, result: 'Encontrar la redención' }
   - { id: r91, range: 91-92, result: 'Escapar de algo' }
   - { id: r93, range: 93-95, result: 'Resolver una disputa' }
-  - { id: r96, range: 96-100, result: 'Tira dos veces' }
+  - { id: r96, range: 96-100, result: 'Tira dos veces: {{result}}', again: 2 }
 ---
 kind: table
 id: descriptor
@@ -474,7 +474,8 @@ entries:
   - {
       id: r97,
       range: 97-100,
-      result: 'Tira dos veces más en esta tabla. Se dan ambos resultados. Si son el mismo resultado, empeóralo.',
+      result: 'Tira dos veces más en esta tabla. Se dan ambos resultados. Si son el mismo resultado, empeóralo. {{result}}',
+      again: { times: 2, repeats: true },
     }
 ---
 kind: table

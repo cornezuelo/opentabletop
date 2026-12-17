@@ -95,13 +95,15 @@ id: npc-motive
 tags: [people]
 name: Motive
 description: |-
-  **Why** someone does what they do. Greed and fear are the most common.
+  **Why** someone does what they do. Greed and fear are the most common; now and then, two at once (a row that rolls the table twice more: `again: 2`).
 entries:
   - { id: greed, weight: 2, result: greed }
   - { id: fear, weight: 2, result: fear }
   - { id: loyalty, weight: 1, result: loyalty }
   - { id: curiosity, weight: 1, result: curiosity }
   - { id: duty, weight: 1, result: duty }
+  # Rolls the table twice more, a row that came up already rolled anew: two motives at once.
+  - { id: two, weight: 1, result: 'two at once: {{result}}', again: 2 }
 ---
 # Two rolls compared, one with an edge: a roll mode on one field alone (`modeWhen`).
 kind: generator

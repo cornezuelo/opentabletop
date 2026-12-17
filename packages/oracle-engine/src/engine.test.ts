@@ -1053,6 +1053,58 @@ entries:
   })
 })
 
+describe('a row that rolls its own table again', () => {
+  const { registry, diagnostics } = loadPacks([
+    { path: 'a/pack.yaml', content: 'id: a\nversion: 0.1.0\nlocale: en\nformat: 15\n' },
+    {
+      path: 'a/t.yaml',
+      content: `
+kind: table
+id: peril
+roll: 1d6
+entries:
+  - { id: fire, range: 1, result: Fire, effects: { hull: -1 } }
+  - { id: ice, range: 2, result: Ice, effects: { hull: -2 } }
+  - { id: void, range: 3-4, result: Void, set: { lost: true } }
+  - { id: twice, range: 5, result: 'Roll twice: {{result}}', again: 2 }
+  - { id: same, range: 6, result: 'Twice more, alike or not: {{result}}', again: { times: 2, repeats: true } }
+`,
+    },
+  ])
+
+  it('loads without problems', () => expect(diagnostics).toEqual([]))
+
+  it('rolls it twice more, rolling anew a row that rolls again or came up already', () => {
+    // 5: roll twice. Then 6 (rolls again: anew), 1 (Fire); then 1 (Fire again: anew), 2 (Ice).
+    const engine = createOracleEngine({ registry, random: faces(6, 5, 6, 1, 1, 2) })
+    const out = engine.resolve('a/peril', {}).resolution
+    expect(out.entry).toBe('twice')
+    expect(out.text).toBe('Roll twice: Fire; Ice')
+    expect(out.children.map((c) => c.entry)).toEqual(['fire', 'ice'])
+    // What each brings, put together.
+    expect(out.value.effects).toEqual({ hull: -3 })
+  })
+
+  it('lets a row come up again when it says so', () => {
+    // 6: twice more, repeats allowed. Then 3 and 4, both Void.
+    const engine = createOracleEngine({ registry, random: faces(6, 6, 3, 4) })
+    const out = engine.resolve('a/peril', {}).resolution
+    expect(out.text).toBe('Twice more, alike or not: Void; Void')
+    expect(out.value.lost).toBe(true)
+  })
+
+  it('refuses a row that both rolls again and rolls another table', () => {
+    const bad = loadPacks([
+      { path: 'b/pack.yaml', content: 'id: b\nversion: 0.1.0\nlocale: en\nformat: 15\n' },
+      {
+        path: 'b/t.yaml',
+        content: 'kind: table\nid: x\nentries:\n  - { result: X, again: 2, table: table.x }\n',
+      },
+    ])
+    expect(bad.ok).toBe(false)
+  })
+})
+
 describe('variables and rolls in conditions', () => {
   const { registry, diagnostics } = loadPacks([
     { path: 'v/pack.yaml', content: 'id: v\nversion: 0.1.0\nlocale: en\nformat: 15\n' },

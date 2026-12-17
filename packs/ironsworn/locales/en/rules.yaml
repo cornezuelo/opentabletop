@@ -933,7 +933,7 @@ pay-the-price:
     wasteful: It wastes resources.
     against: It forces you to act against your best intentions.
     ally: A friend, companion, or ally is put in harm's way (or you are, if alone).
-    twice: 'Roll twice more on this table: both results occur. If they are the same result, make it worse.'
+    twice: 'Roll twice more on this table: both results occur. If they are the same result, make it worse. {{result}}'
 endure-harm:
   name: Endure Harm
   entries:

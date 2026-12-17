@@ -199,6 +199,55 @@ describe('bundled open packs', () => {
     expect(food(state)).toBe(5)
   })
 
+  it('a row that rolls its table again: two motives in Core, two finds in a Grey Marches hoard', () => {
+    const engine = createOracleEngine({ registry, random: seeded('again') })
+    let twice = 0
+    for (let i = 0; i < 200 && twice < 5; i++) {
+      const out = engine.resolve('core/npc-motive', {}).resolution
+      if (out.entry !== 'two') continue
+      twice++
+      // Two other motives, never the same nor this row again.
+      expect(out.children).toHaveLength(2)
+      const [a, b] = out.children.map((c) => c.entry)
+      expect(a).not.toBe(b)
+      expect([a, b]).not.toContain('two')
+      expect(out.text).toMatch(/^two at once: \w+; \w+$/)
+    }
+    expect(twice).toBe(5)
+    // In Spanish, its own words.
+    const es = createOracleEngine({ registry, random: seeded('again'), locale: 'es' })
+    let spoken = ''
+    for (let i = 0; i < 200 && !spoken; i++) {
+      const out = es.resolve('core/npc-motive', {}).resolution
+      if (out.entry === 'two') spoken = out.text ?? ''
+    }
+    expect(spoken).toMatch(/^dos a la vez: /)
+    // The hoard: rolled twice more, each find's silver added up.
+    let found = 0
+    for (let i = 0; i < 2000 && found < 3; i++) {
+      const out = engine.resolve('grey-marches/treasure', {}).resolution
+      if (out.entry !== 'two-finds') continue
+      found++
+      expect(out.children).toHaveLength(2)
+      expect(out.children.map((c) => c.entry)).not.toContain('two-finds')
+      const silver = out.children.reduce(
+        (sum, c) =>
+          sum +
+          Number(
+            (c.value.effects as Record<string, number> | undefined)?.['party.stats.silver'] ?? 0,
+          ),
+        0,
+      )
+      expect(
+        Number(
+          (out.value.effects as Record<string, number> | undefined)?.['party.stats.silver'] ?? 0,
+        ),
+      ).toBe(silver)
+      expect(out.text).toMatch(/^Two finds in one: .+; .+/)
+    }
+    expect(found).toBe(3)
+  })
+
   it('the Grey Marches: the toll is a d6 under Charisma, one d6 for both entries', () => {
     const engine = createOracleEngine({ registry, random: seeded('toll') })
     const toll = (charisma: number) =>

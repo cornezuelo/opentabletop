@@ -262,6 +262,12 @@ export const en = {
     maxOccurrences: 'At most',
     maxOccurrencesHelp:
       'Times it can come up per session:\n• `2` — twice, then **When exhausted**\nEmpty: no limit. Needs an **Id**.',
+    again: 'Roll the table again',
+    againHelp:
+      'Rolls this same table that many more times when this entry comes up, and gives what each roll gives, one after another ("roll twice"): write `{{result}}` in its text where they go.\n• `2` — with **Result** `Roll twice: {{result}}`, two other entries\nAn entry that rolls again is rolled anew if it comes up, and so is one that came up already, unless **May repeat**. Not with **Then roll**: an entry either rolls another table or this one.',
+    againRepeats: 'May repeat',
+    againRepeatsHelp:
+      'The same entry may come up again in the rolls of **Roll the table again** (a system that says “if they’re the same, make it worse”). Unticked, a repeat is rolled anew.',
     language: 'Language',
     baseLanguage: '{locale} (base)',
     translationHelp:

@@ -525,6 +525,11 @@ class Run {
   private conditionRolls = new Map<string, number>()
   /** The rows being applied, outermost first, as `WantedRoll.within` says them. */
   private within: string[] = []
+  /**
+   * While a row rolls its own list again (`again:`), the rows that list mustn't give: those
+   * that roll again, and what came up already unless repeats are allowed.
+   */
+  private refusing: { id: string; keys: Set<string> }[] = []
 
   /** Whether a condition holds, its dice rolled once in this resolution. */
   private holds(
@@ -775,6 +780,27 @@ class Run {
     const whose = written && this.evalValue(written, context, node)
     const by = String((Array.isArray(whose) ? whose[0] : whose) ?? '')
     const mode = this.modeFor(def, context, chosen, node, by || undefined)
+    // A row that rolls its own list again ("roll twice"): each time a row of its own, never
+    // one that rolls again, nor one that came up already unless it allows repeats.
+    const againOf = (entry: CompiledEntry) => {
+      const again = entry.again
+      if (!again) return undefined
+      return () => {
+        const refused = new Set(list.entries.filter((e) => e.again).map((e) => e.key))
+        const rolled: Resolution[] = []
+        for (let i = 0; i < again.times; i++) {
+          this.refusing.push({ id: def.id, keys: refused })
+          try {
+            rolled.push(this.resolveList(def, list, context, depth + 1, undefined, variant))
+          } finally {
+            this.refusing.pop()
+          }
+          const got = rolled.at(-1)!.entry
+          if (!again.repeats && got !== undefined) refused.add(got)
+        }
+        return rolled
+      }
+    }
     // A row taken by hand: nothing rolled to reach it.
     if (depth === 0 && this.row !== undefined) {
       const taken = list.entries.find(
@@ -782,7 +808,7 @@ class Run {
       )
       if (taken) {
         const text = this.text(def.id, 'entries', taken.key) ?? taken.result
-        this.applyEntry(def, taken, text, context, depth, node)
+        this.applyEntry(def, taken, text, context, depth, node, againOf(taken))
         return node
       }
     }
@@ -823,6 +849,7 @@ class Run {
         scope,
         depth,
         node,
+        againOf(entry),
       )
       return node
     }
@@ -859,6 +886,15 @@ class Run {
         if (entry && exhausted(entry)) entry = available[0]
       }
     }
+    // Rolled again for a row of its own: the rows it mustn't give are rolled anew.
+    const refusing = this.refusing.at(-1)
+    if (entry && refusing?.id === def.id) {
+      const { keys } = refusing
+      let tries = 0
+      while (entry && keys.has(entry.key) && tries++ < MAX_REROLLS) entry = pick(candidates, true)
+      if (entry && keys.has(entry.key))
+        entry = candidates.find((e) => !keys.has(e.key) && !exhausted(e))
+    }
     if (!entry) return node
     if (entry.limit) {
       const key = occurrenceKey(def.id, variant, entry)
@@ -871,6 +907,7 @@ class Run {
       withRoll(),
       depth,
       node,
+      againOf(entry),
     )
     return node
   }
@@ -963,13 +1000,15 @@ class Run {
     context: Record<string, unknown>,
     depth: number,
     node: Resolution,
+    /** Its own list rolled again (`again:`), what each time gave. */
+    rollAgain?: () => Resolution[],
   ): void {
     node.entry = entry.key
     // What's rolled from here on (its values, the table it leads to, its text) is inside it.
     this.within.push(template ? template.replace(/\{\{[^}]*\}\}/g, '…').trim() : '')
     const before = node.rolls.length
     try {
-      this.enter(def, entry, template, context, depth, node)
+      this.enter(def, entry, template, context, depth, node, rollAgain)
     } finally {
       this.within.pop()
       if (node.rolls.length > before) node.inside = node.rolls.length - before
@@ -983,19 +1022,28 @@ class Run {
     context: Record<string, unknown>,
     depth: number,
     node: Resolution,
+    rollAgain?: () => Resolution[],
   ): void {
     const set = this.evalValues(entry.set, context, node)
-    let child: Resolution | undefined
-    if (entry.ref) {
-      child = this.follow(def, entry.ref, { ...context, ...set }, depth)
-      node.children.push(child)
-    }
-    node.value = { ...child?.value, ...set }
+    // What it rolled: another table, or its own list again, each time a row.
+    const rolled = entry.ref
+      ? [this.follow(def, entry.ref, { ...context, ...set }, depth)]
+      : (rollAgain?.() ?? [])
+    node.children.push(...rolled)
+    const values: Record<string, unknown> = Object.assign({}, ...rolled.map((r) => r.value))
+    delete values.effects
+    const childEffects = rolled.reduce<Record<string, number | string> | undefined>(
+      (sum, r) => mergeEffects(sum, r.value.effects as Record<string, number | string> | undefined),
+      undefined,
+    )
+    const texts = rolled.map((r) => r.text).filter((t): t is string => !!t)
+    const result = texts.length ? texts.join('; ') : undefined
+    node.value = { ...values, ...set }
     // Effects add up with the ones of the table it rolled ('=value' sets: the last wins).
     // An entry setting a name the host fills in later leaves its effects for the host.
     const later = Object.keys(entry.set ?? {}).some((name) => this.hostReads.has(name))
     const effects = mergeEffects(
-      child?.value.effects as Record<string, number | string> | undefined,
+      childEffects,
       (later
         ? entry.effects
         : this.evalValues(entry.effects, { ...context, ...set }, node)) as Record<
@@ -1010,8 +1058,8 @@ class Run {
     // Whether it's an important moment: its own word over what it rolled.
     if (entry.notable !== undefined) node.value.notable = entry.notable
     node.text = template
-      ? this.render(template, { ...context, ...node.value, result: child?.text }, node)
-      : child?.text
+      ? this.render(template, { ...context, ...node.value, result }, node)
+      : result
   }
 
   /** What a draw of the player's may give: the draw pile's cards, each once, as they read. */

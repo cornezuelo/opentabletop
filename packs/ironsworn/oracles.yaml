@@ -345,11 +345,7 @@ entries:
   - { id: r69, range: 69-78, result: 'Crea una oportunidad.' }
   - { id: r79, range: 79-89, result: 'Ataca con precisión.' }
   - { id: r90, range: 90-99, result: 'Atacar con poder' }
-  - {
-      id: r100,
-      range: 100,
-      result: 'Toma una acción completamente inesperada. Ironsworn SRD en Español | 136',
-    }
+  - { id: r100, range: 100, result: 'Toma una acción completamente inesperada.' }
 ---
 kind: table
 id: plot-twist
@@ -375,11 +371,7 @@ entries:
   - { id: r66, range: 66-70, result: 'El enemigo gana nuevos aliados.' }
   - { id: r71, range: 71-75, result: 'Aparece un nuevo peligro.' }
   - { id: r76, range: 76-80, result: 'Alguien o algo se desaparece.' }
-  - {
-      id: r81,
-      range: 81-85,
-      result: 'La verdad de una relación se revela.. Ironsworn SRD en Español | 137',
-    }
+  - { id: r81, range: 81-85, result: 'La verdad de una relación se revela.' }
   - {
       id: r86,
       range: 86-90,
@@ -389,7 +381,8 @@ entries:
   - {
       id: r96,
       range: 96-100,
-      result: 'Tira dos veces más en esta tabla. Se producen ambos resultados. Si son el mismo resultado, hazlo más dramático.',
+      result: 'Tira dos veces más en esta tabla. Se producen ambos resultados. Si son el mismo resultado, hazlo más dramático. {{result}}',
+      again: { times: 2, repeats: true },
     }
 ---
 kind: table

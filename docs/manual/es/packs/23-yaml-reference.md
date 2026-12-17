@@ -24,6 +24,7 @@ entries:
 - `table` / `generator`: se tira después de la entrada; `'weather-{{time.season}}'` elige una según el contexto.
 - `set`: valores que añade la entrada (los leen otras tablas y las reglas de viaje).
 - `once: true` o `maxOccurrences: 3`, con `onExhausted: reroll | next | none`.
+- `again: 2`: la tabla tirada dos veces más («tira dos veces»), sus textos como `{{result}}` (`result: 'Tira dos veces: {{result}}'`); `again: { times: 2, repeats: true }` deja que una fila salga dos veces.
 
 ## Dados
 

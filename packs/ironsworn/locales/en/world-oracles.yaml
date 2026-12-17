@@ -192,7 +192,7 @@ settlement-trouble:
     r85: Stranger causes discord
     r87: Important event threatened
     r89: Dangerous tradition
-    r91: Roll twice
+    r91: 'Roll twice: {{result}}'
 role:
   name: Character role
   description: What someone does.
@@ -263,7 +263,7 @@ goal:
     r88: Find redemption
     r91: Escape from something
     r93: Resolve a dispute
-    r96: Roll twice
+    r96: 'Roll twice: {{result}}'
 descriptor:
   name: Character descriptor
   description: What someone is like.
@@ -396,7 +396,7 @@ mystic-backlash:
     r85: Your ritual causes creatures to exhibit strange or aggressive behavior.
     r89: You are tormented by an apparition from your past.
     r93: You are wracked with sudden sickness.
-    r97: Roll twice more on this table. Both results occur. If they are the same result, make it worse.
+    r97: Roll twice more on this table. Both results occur. If they are the same result, make it worse. {{result}}
 ironlander-names-1:
   name: Ironlander names (1)
   description: Names of the people of the Ironlands; there are two tables.

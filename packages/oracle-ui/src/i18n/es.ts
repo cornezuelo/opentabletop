@@ -265,6 +265,12 @@ export const es: Messages<typeof en> = {
     maxOccurrences: 'Como mucho',
     maxOccurrencesHelp:
       'Veces que puede salir por sesión:\n• `2` — dos veces, luego **Al agotarse**\nVacío: sin límite. Necesita **Id**.',
+    again: 'Vuelve a tirar la tabla',
+    againHelp:
+      'Tira esta misma tabla esas veces más cuando sale esta fila, y da lo que da cada tirada, una tras otra («tira dos veces»): escribe `{{result}}` en su texto donde van.\n• `2` — con **Resultado** `Tira dos veces: {{result}}`, otras dos filas\nUna fila que vuelve a tirar se tira de nuevo si sale, y también una que ya salió, salvo con **Puede repetirse**. No junto con **Luego tira**: una fila tira otra tabla o esta.',
+    againRepeats: 'Puede repetirse',
+    againRepeatsHelp:
+      'La misma fila puede volver a salir en las tiradas de **Vuelve a tirar la tabla** (un sistema que dice «si salen iguales, empeóralo»). Sin marcar, una repetida se tira de nuevo.',
     language: 'Idioma',
     baseLanguage: '{locale} (base)',
     translationHelp:
