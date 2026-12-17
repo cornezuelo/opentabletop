@@ -1,4 +1,5 @@
-import { formatDiagnostic, loadPacks } from '@open-tabletop/oracle-engine'
+import { createOracleEngine, formatDiagnostic, loadPacks } from '@open-tabletop/oracle-engine'
+import { seeded } from '@open-tabletop/random'
 import {
   applyResult,
   newMember,
@@ -159,5 +160,106 @@ describe.skipIf(!here)('Starforged', () => {
       [],
     )
     expect(missing).toEqual([])
+  })
+
+  describe("the Reference Guide's oracles", () => {
+    const engine = createOracleEngine({ registry, random: seeded('starforged-oracles') })
+    const own = engine.list().filter((d) => d.id.startsWith('starforged/') && d.kind !== 'deck')
+    const text = (id: string, context: Record<string, unknown> = {}, locale = 'es') =>
+      engine.resolve(id, context, undefined, { locale }).resolution.text ?? ''
+
+    it('roll every one, in Spanish and in English, nothing left unread', () => {
+      expect(own.length).toBeGreaterThan(200)
+      for (const def of own)
+        for (const locale of ['es', 'en'])
+          for (let i = 0; i < 20; i++) {
+            const out = text(def.id, {}, locale)
+            expect(out, `${def.id} ${locale}`).toBeTruthy()
+            expect(out, `${def.id} ${locale}`).not.toMatch(/\{\{|undefined|NaN/)
+          }
+    })
+
+    it('say every row in English: no Spanish of ours left in the overlay', () => {
+      for (const def of own)
+        for (let i = 0; i < 20; i++)
+          expect(text(def.id, {}, 'en'), def.id).not.toMatch(
+            /Tira dos veces|Acción \+|Descriptor \+ Enfoque|Primera zona|Población:|Quiere:/,
+          )
+    })
+
+    it('roll a table again on its own rows that say so, two other rows', () => {
+      let twice = 0
+      for (let i = 0; i < 400 && twice < 5; i++) {
+        const out = engine.resolve('starforged/creatures-encountered-behavior', {}).resolution
+        if (out.entry !== 'r96') continue
+        twice++
+        expect(out.children).toHaveLength(2)
+        expect(out.children[0]!.entry).not.toBe(out.children[1]!.entry)
+        expect(out.text).toMatch(/^Tira dos veces: [^;]+; [^;]+$/)
+      }
+      expect(twice).toBe(5)
+    })
+
+    it("read the region where it matters: a settlement's population, a starship's mission", () => {
+      const of = (region: string) =>
+        engine.resolve('starforged/settlements-population', { region }).resolution.value.region
+      expect(of('expanse')).toBe('expanse')
+      // Rolled within a settlement, the region it was rolled for reaches its population.
+      const many = Array.from({ length: 60 }, () =>
+        text('starforged/settlement', { region: 'expanse' }),
+      )
+      // In the Expanse, few live anywhere: never tens of thousands (the book's 96-100 there).
+      expect(many.filter((t) => t.includes('Decenas de miles')).length).toBeLessThan(10)
+      expect(
+        many.every((t) => /Población: (Pocos|Decenas|Cientos|Miles|Decenas de miles)\./.test(t)),
+      ).toBe(true)
+    })
+
+    it("make a derelict whose first zone is one of what it was: a starship's or a settlement's", () => {
+      const starship = [
+        'Acceso',
+        'Comunidad',
+        'Ingeniería',
+        'Vivienda',
+        'Medicina',
+        'Operaciones',
+        'Producción',
+        'Investigación',
+      ]
+      for (let i = 0; i < 30; i++) {
+        const out = engine.resolve('starforged/derelict', {}).resolution
+        const kind = out.value.kind
+        expect(['starship', 'settlement']).toContain(kind)
+        const zone = out.children.find((c) => c.source === 'starforged/derelicts-zones')!
+        expect(zone.value.kind).toBe(kind)
+        expect(starship.some((z) => out.text!.includes(`Primera zona: ${z}`))).toBe(true)
+      }
+    })
+
+    it('name factions in Spanish with "of" agreeing with the word after it', () => {
+      const names = Array.from({ length: 200 }, () => text('starforged/factions-name-template'))
+      expect(names.some((n) => /\b(del|de la|de los|de las) /.test(n))).toBe(true)
+      // Never a masculine "del" before a word of the feminine list, nor the other way round.
+      expect(
+        names.filter((n) =>
+          /del (Alianza|Liga|Orden|Unión|Corte)\b|de la (Pacto|Consejo|Imperio)\b|de los (Espadas|Sombras|Llamas)\b/.test(
+            n,
+          ),
+        ),
+      ).toEqual([])
+      expect(names.every((n) => !n.includes('{{'))).toBe(true)
+      const english = Array.from({ length: 50 }, () =>
+        text('starforged/factions-name-template', {}, 'en'),
+      )
+      expect(english.some((n) => / of the /.test(n))).toBe(true)
+    })
+
+    it('give a vital world as many biomes as its diversity says', () => {
+      for (let i = 0; i < 40; i++) {
+        const out = engine.resolve('starforged/planets-vital-diversity', {}).resolution
+        const n = { r1: 2, r21: 3, r71: 4, r91: 5 }[out.entry as 'r1']
+        expect(out.text!.split(': ').slice(1).join(': ').split(', ')).toHaveLength(n)
+      }
+    })
   })
 })
