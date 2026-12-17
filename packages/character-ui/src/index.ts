@@ -22,6 +22,8 @@ export {
   type CreateOptions,
   type StartTables,
 } from './make'
+export { default as Advances } from './Advances.svelte'
+export { default as WizardDialog } from './WizardDialog.svelte'
 export { default as CharacterWizard } from './CharacterWizard.svelte'
 export { default as NewCharacterWizard } from './NewCharacterWizard.svelte'
 export { default as CharacterWizardDialog } from './CharacterWizardDialog.svelte'

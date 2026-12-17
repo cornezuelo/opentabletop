@@ -293,6 +293,54 @@ texts:
 
 Core's characters write _What moves them_; the Grey Marches' companions, _Why they joined_ (its table reads their dread and their Charisma) and, only with much dread, _What they saw_.
 
+## Getting better: levels and ranks
+
+**Getting better** (`advances`) is how a character of the sheet goes up a level, gains a rank or learns something, each a row: **Name**, **Description**, **Ready when** (a condition on the character, `self.*`), **Not while**, **Changes** (what it spends and gives first) and, under **Steps of…**, the same steps a new character has: points and numbers, tables, choices, what it writes. They start from the character as it is, after the changes: a point raises Might from what it is now, and a step may ask for the new level (`when: { self.values.level: 3 }`).
+
+While it's ready, the character's card offers it, wherever the card is shown ([Characters](../characters/01-getting-started.md#getting-better)): nothing stops to ask, the player takes it when they like. One with no step to ask is simply taken.
+
+Two things steps can do, here and for a new character alike:
+
+- **A table only chosen** (**Only chosen**, `chosenOnly: true`): nothing is rolled; the player takes one of its rows, those whose `when` holds on the character, and its effects are written on it. The steps after read which: `chosen.gain: art`. It's how you offer a class, an origin or a level's benefit.
+- **Bettering something they have**: a choice **From** one of the sheet's places (`self.places.arts`) lists what the character has there, and **What choosing it does** changes the one chosen, named `entry`: `self.items[entry].power: 1`.
+
+A choice offers only the entries whose **Needs** the character meets, and its **Which** may read the character too (`self.*`, with the entry as `candidate`).
+
+```yaml
+kind: sheet
+id: seeker
+values:
+  xp: { name: Experience, default: 0, min: 0 }
+  level: { name: Level, default: 1, min: 1 }
+  might: { name: Might, default: 1, max: 5 }
+  wits: { name: Wits, default: 1, max: 5 }
+  health: { name: Health, default: 4, min: 0 }
+items:
+  fields: { power: { name: Power, default: 0 } }
+  places: { arts: { name: Arts, tags: [art], takes: { item.tags: art }, carried: false } }
+advances:
+  level-up:
+    name: Level up
+    when: { self.values.xp: { gte: '{{self.values.level * 5}}' } } # 5 for the second level, 10 for the third…
+    effects: { self.values.xp: '-{{self.values.level * 5}}', self.values.level: 1 }
+    build: { points: 1, values: [might, wits], lower: 0 } # one point, on what they have now
+    tables:
+      gain: { name: What they gain, table: table.level-gain, chosenOnly: true } # rows: health, art, better
+    choose:
+      art:
+        name: A new art
+        from: items.arts
+        where: { not: { 'self.items[candidate].count': { gte: 1 } } } # none they have already
+        when: { chosen.gain: art }
+      better:
+        name: Which art grows
+        from: self.places.arts # one they have…
+        effects: { 'self.items[entry].power': 1 } # …stronger by one
+        when: { chosen.gain: better }
+```
+
+Core's characters have the smallest (_Level up_: 3 experience, and _Tough_ at level 2); the Grey Marches' companions _Rise in the Marches' telling_, with a gain chosen among a table's rows, a knack among those they may learn and a deed to write.
+
 ## Common mistakes
 
 - **Effects that change nobody.** `acting.…` reaches only whoever acts (**Acting**: the first member until another is chosen); in a party without characters, the journal says _Nobody is acting, so … changed nothing_. Write `party.members.…` for everyone.

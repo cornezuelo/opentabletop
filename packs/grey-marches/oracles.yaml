@@ -221,6 +221,35 @@ entries:
     effects: { self.values.dread: '{{1d3}}', self.values.survival: 1 }
 ---
 kind: table
+id: a-companion-rises
+tags: [companions]
+name: A companion rises
+description: |-
+  What a companion gains as they rise a rank: health, a skill or a knack.
+
+  **Shows:** a table whose rows are only chosen, never rolled (an advance's step on the sheet,
+  `chosenOnly: true`), each offered while its `when` holds on the companion (a skill at its top
+  isn't), its gain written by its effects, and the row taken read by the next step
+  (`chosen.gain: knack` asks which).
+entries:
+  - id: health
+    result: One more health
+    effects: { self.values.maxHealth: 1, self.values.health: 1 }
+  - id: survival
+    when: { self.values.survival: { lt: 5 } }
+    result: Survival, one more
+    effects: { self.values.survival: 1 }
+  - id: pathfinding
+    when: { self.values.pathfinding: { lt: 3 } }
+    result: Pathfinding, one more
+    effects: { self.values.pathfinding: 1 }
+  - id: stealth
+    when: { self.values.stealth: { lt: 3 } }
+    result: Stealth, one more
+    effects: { self.values.stealth: 1 }
+  - { id: knack, result: 'A knack, chosen next' }
+---
+kind: table
 id: company-omen
 tags: [companions]
 name: The reading at the Wet Ferret

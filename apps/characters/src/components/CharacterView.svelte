@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    Advances,
     CharacterCard,
     placeApp,
     placeUrl,
@@ -35,7 +36,7 @@
   import { deleteCharacter, duplicateCharacter, exportCharacters } from '../lib/actions'
   import { getLocale, t } from '../lib/i18n'
   import { go } from '../lib/nav.svelte'
-  import { systems } from '../lib/packs.svelte'
+  import { library, systems } from '../lib/packs.svelte'
   import PartyMembersBox from './PartyMembersBox.svelte'
   import SplitParty from './SplitParty.svelte'
 
@@ -288,6 +289,14 @@
       {#if !entry?.playing}
         <StartRolls sheet={found.def} {character} locale={getLocale()} onchange={setCharacter} />
       {/if}
+      <Advances
+        {system}
+        sheet={{ id: character.sheet, def: found.def }}
+        {character}
+        locale={getLocale()}
+        oracle={library.engine}
+        onadvance={(next) => setCharacter(next)}
+      />
       <CharacterCard
         sheet={found.def}
         {character}

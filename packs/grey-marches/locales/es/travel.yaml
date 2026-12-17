@@ -244,27 +244,6 @@ travel-rules/default:
     name-made:
       name: Un nombre ganado
       description: 'Tras un combate ganado (sin enemigos aquí): cada compañero que sigue en pie gana un renombre.'
-    rank-up:
-      name: Un compañero sube
-      description: 'Cuando el renombre de un compañero llega al triple de su rango (hasta rango 5): sube un rango, gasta el renombre y gana uno más de salud, una habilidad que no esté en su tope o una maña, a tu elección.'
-      params:
-        benefit:
-          name: ¿Qué gana?
-          choices:
-            health: Uno más de salud
-            skill: Una habilidad
-            knack: Una maña
-        skill:
-          name: ¿Qué habilidad?
-          choices:
-            survival: Supervivencia
-            pathfinding: Orientación
-            stealth: Sigilo
-        knack:
-          name: ¿Qué maña?
-      do:
-        rises:
-          say: '{{acting.name}} crece en lo que cuentan las Marcas.'
     strike:
       name: Golpear a uno
       told: '{{acting.name}} golpea a {{characters[params.foe].name}}'

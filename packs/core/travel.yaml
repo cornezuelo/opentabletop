@@ -484,22 +484,6 @@ actions:
     on: { lost: acting.values.health, when: { acting.conditions: wounded }, for: party.members }
     do:
       - { effects: { acting.values.xp: 1 } }
-  # …as one's experience reaches 3 (a reaction for each member), a level, the experience
-  # starting again…
-  level-up:
-    name: Level up
-    description: 'As a member’s experience reaches 3: a level up, and the experience starts again.'
-    on: { when: { acting.values.xp: { gte: 3 } }, for: party.members }
-    do:
-      - { effects: { acting.values.xp: -3, acting.values.level: 1 } }
-      - { id: rises, say: '{{acting.name}} goes up a level.' }
-  # …and as one reaches level 2, they become Tough (an ability, items.yaml).
-  seasoned:
-    name: Seasoned
-    description: 'As a member reaches level 2: they become Tough (one more health at most).'
-    on: { when: { acting.values.level: { gte: 2 } }, for: party.members }
-    do:
-      - { effects: { acting.items.tough: 1 } }
   # A moment written as a condition (a reaction): once, as morale reaches 0.
   despair:
     name: Despair

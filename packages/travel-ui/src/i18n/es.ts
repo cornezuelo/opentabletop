@@ -278,6 +278,7 @@ export const es: Messages<typeof en> = {
     acting: 'Actúa',
     actingHelp:
       'Quién hace ahora las acciones del grupo. Los efectos escritos para `acting` cambian a este personaje (`acting.values.health: -1`), y las condiciones y tablas leen los suyos (`acting.values.wits: { gte: 3 }`). Actúa el primero del grupo mientras no elijas a otro.',
+    mayAdvance: 'puede avanzar',
     actingNow: 'actúa',
     nobody: 'Nadie',
     everyone: 'Todos',
@@ -443,6 +444,7 @@ export const es: Messages<typeof en> = {
     },
     cleared: '{name} (ya no)',
     memberLeft: '{name} deja el grupo',
+    memberAdvanced: '{name}: {what}',
     presentCame: 'Ahora aquí: {names}',
     placeMade: 'Un lugar aquí: {name}{what}',
     wayMade: 'Un camino desde aquí, a un mapa nuevo: {kind}',

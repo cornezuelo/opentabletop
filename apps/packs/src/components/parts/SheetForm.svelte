@@ -11,7 +11,7 @@
   import { library } from '../../lib/packs.svelte'
   import type { PartDoc } from '../../lib/partDoc.svelte'
   import { usesFor } from '../../lib/usage'
-  import RecordRows from '../forms/RecordRows.svelte'
+  import RecordRows, { type Column } from '../forms/RecordRows.svelte'
   import SheetBuilds from './SheetBuilds.svelte'
 
   /**
@@ -113,20 +113,29 @@
    * What a step of making a character reads of the steps before it (`when` / `unless` of a
    * table or a choice): the character as made so far (`self.*`) and what was chosen.
    */
-  const stepHints = $derived({
-    ...Object.fromEntries(
-      Object.keys((data?.values as Record<string, unknown>) ?? {}).map((id) => [
-        `self.values.${id}`,
-        [],
-      ]),
-    ),
-    ...Object.fromEntries(catalogueIds.map((id) => [`self.items.${id}.count`, []])),
-    'self.conditions': Object.keys((data?.conditions as Record<string, unknown>) ?? {}),
-    ...Object.fromEntries(
-      Object.keys(
-        ((data?.items as Record<string, unknown> | undefined)?.choose as object) ?? {},
-      ).map((id) => [`chosen.${id}`, catalogueIds]),
-    ),
+  type Steps = { tables?: object; choose?: object }
+  const stepHints = $derived.by(() => {
+    const advances = Object.values((data?.advances as Record<string, Steps>) ?? {})
+    const stepIds = [(data ?? {}) as Steps, ...advances].flatMap((a) => [
+      ...Object.keys(a.tables ?? {}),
+      ...Object.keys(a.choose ?? {}),
+    ])
+    return {
+      ...Object.fromEntries(
+        Object.keys((data?.values as Record<string, unknown>) ?? {}).map((id) => [
+          `self.values.${id}`,
+          [],
+        ]),
+      ),
+      ...Object.fromEntries(catalogueIds.map((id) => [`self.items.${id}.count`, []])),
+      'self.conditions': Object.keys((data?.conditions as Record<string, unknown>) ?? {}),
+      ...Object.fromEntries(
+        Object.keys(
+          ((data?.items as Record<string, unknown> | undefined)?.choose as object) ?? {},
+        ).map((id) => [`chosen.${id}`, catalogueIds]),
+      ),
+      ...Object.fromEntries(stepIds.map((id) => [`chosen.${id}`, []])),
+    }
   })
   /** Values the points may go to: those starting from a number, not made of others. */
   const spreadable = $derived(
@@ -134,6 +143,172 @@
       .filter(([, v]) => v.from === undefined && typeof (v.default ?? 0) === 'number')
       .map(([id]) => id),
   )
+
+  /** Values an advance may raise: any kept, dice or not (it starts from what the character has). */
+  const raisable = $derived(
+    Object.entries((data?.values as Record<string, Record<string, unknown>>) ?? {})
+      .filter(([, v]) => v.from === undefined && !v.steps)
+      .map(([id]) => id),
+  )
+  /** What the character has in each of the sheet's places, for a choice to better one of them. */
+  const heldPlaces = $derived(
+    Object.keys(((data?.items as Record<string, unknown> | undefined)?.places as object) ?? {}).map(
+      (id) => `self.places.${id}`,
+    ),
+  )
+  /** The steps of making a character, and of its advances: a table, a thing written, a choice. */
+  const tableColumns = $derived<Column[]>([
+    { field: 'name', label: t('sheet.chooseName'), type: 'text' },
+    {
+      field: 'description',
+      label: t('forms.description'),
+      help: t('forms.descriptionHelp'),
+      type: 'text',
+    },
+    {
+      field: 'table',
+      label: t('sheet.tableRolled'),
+      help: t('sheet.tableRolledHelp'),
+      type: 'select',
+      choices: rollable,
+    },
+    {
+      field: 'rolledOnly',
+      label: t('sheet.tableRolledOnly'),
+      help: t('sheet.tableRolledOnlyHelp'),
+      type: 'check',
+      off: (row) => row.chosenOnly === true,
+    },
+    {
+      field: 'chosenOnly',
+      label: t('sheet.tableChosenOnly'),
+      help: t('sheet.tableChosenOnlyHelp'),
+      type: 'check',
+      off: (row) => row.rolledOnly === true,
+    },
+    {
+      field: 'when',
+      label: t('sheet.stepWhen'),
+      help: t('sheet.stepWhenHelp'),
+      type: 'condition',
+      hints: stepHints,
+    },
+    {
+      field: 'unless',
+      label: t('sheet.stepUnless'),
+      help: t('sheet.stepUnlessHelp'),
+      type: 'condition',
+      hints: stepHints,
+    },
+  ])
+
+  const textColumns = $derived<Column[]>([
+    { field: 'name', label: t('sheet.chooseName'), type: 'text' },
+    {
+      field: 'description',
+      label: t('forms.description'),
+      help: t('forms.descriptionHelp'),
+      type: 'text',
+    },
+    {
+      field: 'suggest',
+      label: t('sheet.textSuggest'),
+      help: t('sheet.textSuggestHelp'),
+      type: 'select',
+      choices: rollable,
+    },
+    { field: 'lines', label: t('sheet.textLines'), type: 'number' },
+    {
+      field: 'when',
+      label: t('sheet.stepWhen'),
+      help: t('sheet.stepWhenHelp'),
+      type: 'condition',
+      hints: stepHints,
+    },
+    {
+      field: 'unless',
+      label: t('sheet.stepUnless'),
+      help: t('sheet.stepUnlessHelp'),
+      type: 'condition',
+      hints: stepHints,
+    },
+  ])
+
+  const chooseColumns = $derived<Column[]>([
+    { field: 'name', label: t('sheet.chooseName'), type: 'text' },
+    {
+      field: 'description',
+      label: t('forms.description'),
+      help: t('forms.descriptionHelp'),
+      type: 'text',
+    },
+    {
+      field: 'from',
+      label: t('sheet.chooseFrom'),
+      help: t('sheet.chooseFromHelp'),
+      type: 'select',
+      choices: [...catalogueRefs, ...heldPlaces],
+    },
+    {
+      field: 'where',
+      label: t('sheet.chooseWhere'),
+      help: t('sheet.chooseWhereHelp'),
+      type: 'condition',
+      hints: entryHints,
+    },
+    {
+      field: 'effects',
+      label: t('sheet.chooseEffects'),
+      help: t('sheet.chooseEffectsHelp'),
+      type: 'pairs',
+      hints: { 'self.items[entry].count': [] },
+    },
+    {
+      field: 'count',
+      label: t('sheet.chooseCount'),
+      help: t('sheet.chooseCountHelp'),
+      type: 'number',
+      min: 1,
+      placeholder: '1',
+    },
+    {
+      field: 'default',
+      label: t('sheet.chooseDefault'),
+      help: t('sheet.chooseDefaultHelp'),
+      type: 'list',
+      choices: catalogueIds,
+    },
+    {
+      field: 'buy.with',
+      label: t('sheet.buyWith'),
+      help: t('sheet.buyWithHelp'),
+      type: 'select',
+      choices: Object.keys((data?.values as Record<string, unknown>) ?? {}).map(
+        (id) => `self.values.${id}`,
+      ),
+    },
+    {
+      field: 'buy.price',
+      label: t('sheet.buyPrice'),
+      help: t('sheet.buyPriceHelp'),
+      type: 'select',
+      choices: itemFields.map((f) => `item.${f}`),
+    },
+    {
+      field: 'when',
+      label: t('sheet.stepWhen'),
+      help: t('sheet.stepWhenHelp'),
+      type: 'condition',
+      hints: stepHints,
+    },
+    {
+      field: 'unless',
+      label: t('sheet.stepUnless'),
+      help: t('sheet.stepUnlessHelp'),
+      type: 'condition',
+      hints: stepHints,
+    },
+  ])
 
   /** Tones suggested after a threshold (`0: danger`). */
   const toneHints = Object.fromEntries(['0', '1', '2', '3'].map((at) => [at, TONES]))
@@ -337,42 +512,7 @@
       at={['tables']}
       idLabel={t('forms.id')}
       suggestions={['past', 'origin', 'background', 'omen']}
-      columns={[
-        { field: 'name', label: t('sheet.chooseName'), type: 'text' },
-        {
-          field: 'description',
-          label: t('forms.description'),
-          help: t('forms.descriptionHelp'),
-          type: 'text',
-        },
-        {
-          field: 'table',
-          label: t('sheet.tableRolled'),
-          help: t('sheet.tableRolledHelp'),
-          type: 'select',
-          choices: rollable,
-        },
-        {
-          field: 'rolledOnly',
-          label: t('sheet.tableRolledOnly'),
-          help: t('sheet.tableRolledOnlyHelp'),
-          type: 'check',
-        },
-        {
-          field: 'when',
-          label: t('sheet.stepWhen'),
-          help: t('sheet.stepWhenHelp'),
-          type: 'condition',
-          hints: stepHints,
-        },
-        {
-          field: 'unless',
-          label: t('sheet.stepUnless'),
-          help: t('sheet.stepUnlessHelp'),
-          type: 'condition',
-          hints: stepHints,
-        },
-      ]}
+      columns={tableColumns}
     />
   </section>
 
@@ -383,6 +523,17 @@
       at={['texts']}
       idLabel={t('forms.id')}
       suggestions={['vow', 'goal', 'looks', 'bonds', 'home']}
+      columns={textColumns}
+    />
+  </section>
+
+  <section>
+    <h3>{t('sheet.advances')}<InfoTip markdown={t('sheet.advancesHelp')} /></h3>
+    <RecordRows
+      {doc}
+      at={['advances']}
+      idLabel={t('forms.id')}
+      suggestions={['level-up', 'rank', 'mastery']}
       columns={[
         { field: 'name', label: t('sheet.chooseName'), type: 'text' },
         {
@@ -392,29 +543,58 @@
           type: 'text',
         },
         {
-          field: 'suggest',
-          label: t('sheet.textSuggest'),
-          help: t('sheet.textSuggestHelp'),
-          type: 'select',
-          choices: rollable,
-        },
-        { field: 'lines', label: t('sheet.textLines'), type: 'number' },
-        {
           field: 'when',
-          label: t('sheet.stepWhen'),
-          help: t('sheet.stepWhenHelp'),
+          label: t('sheet.advanceWhen'),
+          help: t('sheet.advanceWhenHelp'),
           type: 'condition',
           hints: stepHints,
         },
         {
           field: 'unless',
-          label: t('sheet.stepUnless'),
-          help: t('sheet.stepUnlessHelp'),
+          label: t('sheet.advanceUnless'),
           type: 'condition',
+          hints: stepHints,
+        },
+        {
+          field: 'effects',
+          label: t('sheet.advanceEffects'),
+          help: t('sheet.advanceEffectsHelp'),
+          type: 'pairs',
           hints: stepHints,
         },
       ]}
     />
+    {#each Object.entries((data.advances as Record<string, Record<string, unknown>>) ?? {}) as [id, advance] (id)}
+      <details class="advance">
+        <summary>{t('sheet.advanceSteps', { name: String(advance.name ?? id) })}</summary>
+        <h4>{t('sheet.build')}<InfoTip markdown={t('sheet.buildHelp')} /></h4>
+        <SheetBuilds {doc} {disabled} at={['advances', id]} choices={raisable} />
+        <h4>{t('sheet.stepTables')}<InfoTip markdown={t('sheet.tablesHelp')} /></h4>
+        <RecordRows
+          {doc}
+          at={['advances', id, 'tables']}
+          idLabel={t('forms.id')}
+          suggestions={['benefit', 'gain']}
+          columns={tableColumns}
+        />
+        <h4>{t('sheet.stepChoices')}<InfoTip markdown={t('sheet.chooseHelp')} /></h4>
+        <RecordRows
+          {doc}
+          at={['advances', id, 'choose']}
+          idLabel={t('forms.id')}
+          suggestions={['ability', 'spell', 'feat']}
+          columns={chooseColumns}
+        />
+        <h4>{t('sheet.stepTexts')}<InfoTip markdown={t('sheet.textsHelp')} /></h4>
+        <RecordRows
+          {doc}
+          at={['advances', id, 'texts']}
+          idLabel={t('forms.id')}
+          suggestions={['deed', 'tale']}
+          columns={textColumns}
+        />
+      </details>
+    {/each}
   </section>
 
   <section>
@@ -761,74 +941,7 @@
       at={['items', 'choose']}
       idLabel={t('forms.id')}
       suggestions={['weapon', 'kit', 'armour', 'gift']}
-      columns={[
-        { field: 'name', label: t('sheet.chooseName'), type: 'text' },
-        {
-          field: 'description',
-          label: t('forms.description'),
-          help: t('forms.descriptionHelp'),
-          type: 'text',
-        },
-        {
-          field: 'from',
-          label: t('sheet.chooseFrom'),
-          help: t('sheet.chooseFromHelp'),
-          type: 'select',
-          choices: catalogueRefs,
-        },
-        {
-          field: 'where',
-          label: t('sheet.chooseWhere'),
-          help: t('sheet.chooseWhereHelp'),
-          type: 'condition',
-          hints: entryHints,
-        },
-        {
-          field: 'count',
-          label: t('sheet.chooseCount'),
-          help: t('sheet.chooseCountHelp'),
-          type: 'number',
-          min: 1,
-          placeholder: '1',
-        },
-        {
-          field: 'default',
-          label: t('sheet.chooseDefault'),
-          help: t('sheet.chooseDefaultHelp'),
-          type: 'list',
-          choices: catalogueIds,
-        },
-        {
-          field: 'buy.with',
-          label: t('sheet.buyWith'),
-          help: t('sheet.buyWithHelp'),
-          type: 'select',
-          choices: Object.keys((data?.values as Record<string, unknown>) ?? {}).map(
-            (id) => `self.values.${id}`,
-          ),
-        },
-        {
-          field: 'buy.price',
-          label: t('sheet.buyPrice'),
-          help: t('sheet.buyPriceHelp'),
-          type: 'select',
-          choices: itemFields.map((f) => `item.${f}`),
-        },
-        {
-          field: 'when',
-          label: t('sheet.stepWhen'),
-          help: t('sheet.stepWhenHelp'),
-          type: 'condition',
-          hints: stepHints,
-        },
-        {
-          field: 'unless',
-          label: t('sheet.stepUnless'),
-          help: t('sheet.stepUnlessHelp'),
-          type: 'condition',
-          hints: stepHints,
-        },
-      ]}
+      columns={chooseColumns}
     />
   </section>
 
@@ -881,6 +994,14 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+
+  .advance {
+    margin-top: 8px;
+  }
+
+  .advance h4 {
+    margin: 16px 0 6px;
   }
 
   h4 {

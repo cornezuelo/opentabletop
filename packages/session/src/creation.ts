@@ -31,6 +31,11 @@ export function startTableRoller(options: {
     const may = !table.rolledOnly
     const random = seeded(`${options.seeds?.[id] ?? options.seed}|tables.${id}`)
     try {
+      // Only chosen: nothing comes up until the player takes one of those that hold now.
+      if (table.chosenOnly) {
+        const rows = options.oracle.rows(ref, context, locale)
+        if (!rows.some((row) => row.id === options.rows?.[id])) return { effects: {}, rows }
+      }
       const out = options.oracle.resolve(ref, context, undefined, {
         ...locale,
         random,

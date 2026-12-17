@@ -47,6 +47,7 @@ const STORY = new Set([
   'PAUSE_SKIPPED',
   'DESTINATION_REACHED',
   'MEMBER_LEFT',
+  'MEMBER_ADVANCED',
   'PRESENT_CAME',
   'PRESENT_LEFT',
   'PRESENT_SIDED',
@@ -101,6 +102,7 @@ export function entryTopic(e: Line): JournalTopic {
     e.code === 'NOT_WRITABLE' ||
     e.code === 'REACTED' ||
     e.code === 'MEMBER_LEFT' ||
+    e.code === 'MEMBER_ADVANCED' ||
     e.code === 'PRESENT_CAME' ||
     e.code === 'PRESENT_LEFT' ||
     e.code === 'PRESENT_SIDED' ||
@@ -258,6 +260,7 @@ const NOTABLE_CODES = new Set([
   'ENCOUNTER_NOBODY',
   'ENCOUNTER_ENDED',
   'MEMBER_LEFT',
+  'MEMBER_ADVANCED',
   'PLACE_MADE',
   'WAY_MADE',
   'MAP_ENTERED',

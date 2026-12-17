@@ -58,7 +58,11 @@ sheet/companion:
     valores se hacen en dos pasos (`build`, una lista): las habilidades, y lo que le dejaron los
     años, números que se suman a lo que cada uno tiene al empezar (`adds`), uno que solo pueden
     recibir algunos (`only: { 2: [renown, dread] }`); de dónde viene se puede elegir entre las
-    filas de la tabla, mientras que la lectura en la posada solo se tira (`rolledOnly: true`).
+    filas de la tabla, mientras que la lectura en la posada solo se tira (`rolledOnly: true`). Y cómo sube de
+    rango (`advances`), con los mismos pasos: gasta su renombre, una ganancia que se elige entre
+    las filas de una tabla (`chosenOnly: true`), una maña que solo se pregunta a quien la eligió
+    (`when: { chosen.gain: knack }`), entre las que puede aprender ahora (`where`, `needs:`), y
+    la hazaña que se cuenta.
   build:
     skills:
       name: Habilidades
@@ -258,6 +262,18 @@ sheet/companion:
     home:
       name: Hogar
       description: De dónde viene un compañero.
+  advances:
+    rise:
+      name: Crecer en lo que cuentan las Marcas
+      description: 'Con un renombre del triple de su rango (hasta rango 5): gasta el renombre, sube un rango y gana uno más de salud, una habilidad que no esté en su tope o una maña.'
+      tables:
+        gain: { name: Qué gana }
+      choose:
+        knack: { name: Una maña }
+      texts:
+        tale:
+          name: Lo que cuentan
+          description: La hazaña que las Marcas cuentan junto al fuego, con sus palabras.
 sheet/company:
   name: La Compañía
   description: |-

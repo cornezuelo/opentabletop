@@ -23,7 +23,7 @@
     type MadeStep,
     type Sheet,
   } from '@open-tabletop/character-engine'
-  import { mathRandom } from '@open-tabletop/random'
+  import { mathRandom, shuffled } from '@open-tabletop/random'
   import { InfoTip, Markdown, screen } from '@open-tabletop/ui-kit'
   import BuildPoints from './BuildPoints.svelte'
   import CharacterCard from './CharacterCard.svelte'
@@ -55,6 +55,7 @@
     initial,
     onstate,
     oncancel,
+    whole = true,
     preview,
     suggest,
     oncreate,
@@ -80,6 +81,8 @@
     onstate?: (state: WizardState) => void
     /** Offers **Cancel** (a dialog). */
     oncancel?: () => void
+    /** Offers **Create now** (off for one getting better, whose steps all must be decided). */
+    whole?: boolean
     /**
      * What a table suggests for something it writes (a sheet's `texts.<id>.suggest`), seeing
      * the character as made so far; absent, nothing is suggested.
@@ -170,6 +173,11 @@
       (m) =>
         m.step.kind === s.kind && ('id' in m.step ? m.step.id : '') === ('id' in s ? s.id : ''),
     )
+  /** A choice with the entries it offers the character now (its `where` and their `needs`). */
+  const choiceNow = (id: string) => {
+    const c = choiceOf(id)
+    return c && { ...c, entries: makingOf({ kind: 'choose', id })?.entries ?? c.entries }
+  }
   /** An entry of the catalogues by id, for what it costs. */
   const lookup: ItemLookup = (id) => {
     const c = catalogues.find((k) => id in k.def.items)
@@ -191,12 +199,20 @@
     if (s.kind === 'name') return !!name.trim()
     if (s.kind === 'build') return buildRight(s.at)
     if (s.kind === 'choose') {
-      const c = choiceOf(s.id)
+      const c = choiceNow(s.id)
       if (!c) return true
       // Bought: right while what's chosen is paid for (nothing bought is fine too).
       if (c.choice.buy) return !makingOf(s)?.buy?.over
       const now = chosen[s.id] ?? []
-      return now.length === Math.min(choiceCount(c.choice), c.entries.length)
+      return (
+        now.length === Math.min(choiceCount(c.choice), c.entries.length) &&
+        now.every((e) => c.entries.includes(e))
+      )
+    }
+    // Only chosen: once one of its rows is taken.
+    if (s.kind === 'table' && sheet.tables?.[s.id]?.chosenOnly) {
+      const rolled = makingOf(s)?.rolled
+      return !rolled?.rows?.length || rolled.row !== undefined
     }
     return true
   }
@@ -236,6 +252,11 @@
       arranged = { ...others, ...some.arranged }
     } else if (s.kind === 'rolls') seed = newSeed()
     else if (s.kind === 'table') {
+      const some = sheet.tables?.[s.id]?.chosenOnly && makingOf(s)?.rolled?.rows
+      if (some) {
+        if (some.length) rows = { ...rows, [s.id]: shuffled(random, some)[0]!.id }
+        return
+      }
       seeds = { ...seeds, [s.id]: newSeed() }
       rows = Object.fromEntries(Object.entries(rows).filter(([id]) => id !== s.id))
     } else if (s.kind === 'write') {
@@ -243,7 +264,7 @@
       const said = ref && suggest?.(ref, shown)
       if (said) texts = { ...texts, [s.id]: said }
     } else if (s.kind === 'choose') {
-      const c = choiceOf(s.id)
+      const c = choiceNow(s.id)
       if (c?.choice.buy)
         chosen = {
           ...chosen,
@@ -261,7 +282,7 @@
 
   /** This step and every one after it, at random. */
   function rollRest() {
-    steps.slice(at).forEach(roll)
+    for (const s of steps.slice(at)) if (asked(s)) roll(s)
     seen = new Set(steps.map((_, i) => i))
   }
 
@@ -384,11 +405,16 @@
     <div class="whole">
       <p class="overline">
         {t('wizard.whole')}<InfoTip
-          markdown={`**${t('wizard.rollRest')}**: ${t('wizard.rollRestHelp')}\n**${t('wizard.createNow')}**: ${t('wizard.createNowHelp')}`}
+          markdown={[
+            `**${t('wizard.rollRest')}**: ${t('wizard.rollRestHelp')}`,
+            ...(whole ? [`**${t('wizard.createNow')}**: ${t('wizard.createNowHelp')}`] : []),
+          ].join('\n')}
         />
       </p>
       <button type="button" onclick={rollRest}>{t('wizard.rollRest')}</button>
-      <button type="button" onclick={createNow}>{t('wizard.createNow')}</button>
+      {#if whole}
+        <button type="button" onclick={createNow}>{t('wizard.createNow')}</button>
+      {/if}
       {@render more?.()}
     </div>
   </nav>
@@ -426,13 +452,16 @@
       {@const rolled = makingOf(step)?.rolled}
       {#if rolled?.error}
         <p class="error">{rolled.error}</p>
-      {:else if rolled}
+      {:else if rolled?.row !== undefined || (rolled && !rolled.rows)}
         <div class="came"><Markdown text={rolled.text ?? ''} /></div>
+      {:else if rolled}
+        {#if !rolled.rows?.length}<p class="hint">{t('wizard.noRows')}</p>{/if}
       {:else}
         <p class="hint">{t('wizard.tableNotRolled')}</p>
       {/if}
-      {#if rolled?.rows}
+      {#if rolled?.rows?.length}
         <StartRows
+          only={!!sheet.tables?.[step.id]?.chosenOnly}
           id={step.id}
           rows={rolled.rows}
           row={rolled.row}
@@ -461,7 +490,7 @@
         <Markdown text={t(def?.suggest && suggest ? 'wizard.writeSuggest' : 'wizard.writeHelp')} />
       </div>
     {:else if step.kind === 'choose' && choiceOf(step.id)?.choice.buy}
-      {@const c = choiceOf(step.id)!}
+      {@const c = choiceNow(step.id)!}
       <StartPurchase
         id={c.id}
         choice={c.choice}
@@ -474,7 +503,7 @@
         bind:chosen
       />
     {:else if step.kind === 'choose' && choiceOf(step.id)}
-      <StartChoices choices={[choiceOf(step.id)!]} {catalogues} {locale} bind:chosen />
+      <StartChoices choices={[choiceNow(step.id)!]} {catalogues} {locale} bind:chosen />
     {/if}
     <div class="buttons">
       {#if oncancel}

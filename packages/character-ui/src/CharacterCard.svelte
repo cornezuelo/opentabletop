@@ -100,6 +100,15 @@
   const text = (value: Parameters<typeof sheetText>[0], fallback = '') =>
     sheetText(value, locale) ?? (fallback ? idName(fallback) : '')
 
+  /** What it may write: its sheet's texts, and those its advances had it write. */
+  const written = $derived({
+    ...sheet.texts,
+    ...Object.fromEntries(
+      Object.values(sheet.advances ?? {})
+        .flatMap((a) => Object.entries(a.texts ?? {}))
+        .filter(([id]) => character.texts?.[id] !== undefined),
+    ),
+  })
   /** What it has written (`texts.<id>`), set or, emptied, taken away. */
   function setText(id: string, value: string) {
     const texts = { ...character.texts }
@@ -326,9 +335,9 @@
       {/if}
 
       <!-- What it has written (a vow, a bond): the sheet's texts. -->
-      {#if sheet.texts && Object.keys(sheet.texts).length}
+      {#if Object.keys(written).length}
         <div class="texts">
-          {#each Object.entries(sheet.texts) as [id, def] (id)}
+          {#each Object.entries(written) as [id, def] (id)}
             <label class="field">
               <span
                 >{text(def.name, id)}{#if text(def.description)}<InfoTip

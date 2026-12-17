@@ -698,8 +698,6 @@ describe("Core's system: the Generic rules as data", () => {
       'search',
       'victory',
       'hard-lessons',
-      'level-up',
-      'seasoned',
       'despair',
     ])
     expect(core.sheet?.id).toBe('core/character')

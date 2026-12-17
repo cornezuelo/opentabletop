@@ -1,6 +1,8 @@
 <script lang="ts">
+  import type { CharacterState } from '@open-tabletop/character-engine'
   import FieldEditor from '../FieldEditor.svelte'
   import {
+    Advances,
     tablesOf,
     CharacterCard,
     CharacterWizardDialog,
@@ -96,6 +98,16 @@
 
   function update(change: (token: MapToken) => MapToken) {
     if (selected) editor.updateToken(selected.id, change)
+  }
+
+  /** The token's character as edited, without what the token itself keeps (its id and name). */
+  function keepSheet(next: CharacterState) {
+    update((tk) => {
+      const character: Partial<CharacterState> = { ...next }
+      delete character.id
+      delete character.name
+      return { ...tk, character: character as MapToken['character'] }
+    })
   }
 
   /** The sheet of the map's system, for its characters and creatures (a statblock). */
@@ -379,6 +391,14 @@
               {t('tokens.showPicture')}<InfoTip markdown={t('tokens.showPictureHelp')} />
             </label>
           </div>
+          <Advances
+            system={activeSystem()}
+            sheet={own ?? sheet}
+            character={{ ...selected.character, id: selected.id, name: selected.name }}
+            locale={getLocale()}
+            oracle={oracle()}
+            onadvance={(next) => keepSheet(next)}
+          />
           <CharacterCard
             sheet={(own ?? sheet).def}
             catalogues={activeSystem().items}
@@ -387,13 +407,7 @@
             locale={getLocale()}
             named={false}
             path="token"
-            onchange={(next) =>
-              update((tk) => {
-                const character: Partial<typeof next> = { ...next }
-                delete character.id
-                delete character.name
-                return { ...tk, character: character as MapToken['character'] }
-              })}
+            onchange={keepSheet}
           />
           {#if linked}
             <a class="link" href={characterUrl(linked.character.id)} target="_blank" rel="noopener"

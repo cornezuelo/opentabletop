@@ -19,6 +19,7 @@ import {
   type JournalEntry,
   type SessionState,
   type TravelSystem,
+  advanceMember,
 } from '@open-tabletop/session'
 import {
   applyCharacter,
@@ -31,6 +32,7 @@ import {
   shownAgainst,
   valuesNow,
   waitsForRoom,
+  advancesReady,
 } from '@open-tabletop/character-engine'
 import {
   createTravelEngine,
@@ -718,44 +720,42 @@ describe.skipIf(!kal)('Kal-Arath (personal use)', () => {
   })
 
   it('levels up with EXP: an advance at each level, an ability instead at 3, 5 and 9', () => {
-    const opts = options('level')
+    const oracle = createOracleEngine({ registry, random: seeded('level') })
+    const sheet = system().sheet!
+    const up = (
+      c: ReturnType<typeof urth>,
+      rows: Record<string, string>,
+      chosen = {},
+      seed = 'l',
+    ) => advanceMember(system(), sheet, c, 'level-up', { seed, rows, chosen, oracle })
+    const step = (made: ReturnType<typeof up>, id: string) =>
+      made.steps.find((x) => 'id' in x.step && x.step.id === id)
     const s = applyResult(
       withUrth({ fue: 2, exp: 2 }),
       { effects: { 'characters.urth.items.sigilo': 1 } },
       {},
       partyOf(system()),
     )
-    let done = stepTrip(opts, s, { type: 'advanceTime', minutes: 1 })
-    expect(done.state.travel.waiting?.ask).toBe('avance')
-    done = stepTrip(opts, done.state, { type: 'resume', choice: 'stat' })
-    expect(done.state.travel.waiting?.ask).toBe('stat')
-    done = stepTrip(opts, done.state, { type: 'resume', choice: 'fue' })
-    expect(urth(done.state).values).toMatchObject({ nivel: 2, exp: 0, fue: 3 })
+    expect(advancesReady(sheet.def, urth(s))).toEqual(['level-up'])
+    const two = up(urth(s), { avance: 'fue' })
+    expect(step(two, 'avance')?.rolled?.rows?.map((r) => r.id)).not.toContain('habilidad')
+    expect(two.character.values).toMatchObject({ nivel: 2, exp: 0, fue: 3 })
+    expect(advancesReady(sheet.def, two.character)).toEqual([])
     // Level 3 costs 3 EXP: an ability may be chosen, those taken once not offered again.
-    const three = applyResult(
-      done.state,
-      { effects: { 'characters.urth.values.exp': 3 } },
-      {},
-      partyOf(system()),
-    )
-    done = stepTrip(opts, three, { type: 'advanceTime', minutes: 1 })
-    expect(done.state.travel.waiting?.ask).toBe('avance-h')
-    done = stepTrip(opts, done.state, { type: 'resume', choice: 'habilidad' })
-    expect(done.state.travel.waiting?.ask).toBe('habilidad')
-    expect(done.state.travel.waiting?.choices).toContain('rumbo')
-    expect(done.state.travel.waiting?.choices).toContain('rapido')
-    expect(done.state.travel.waiting?.choices).not.toContain('sigilo')
-    done = stepTrip(opts, done.state, { type: 'resume', choice: 'rumbo' })
-    const u = urth(done.state)
+    const ready = { ...two.character, values: { ...two.character.values, exp: 3 } }
+    const three = up(ready, { avance: 'habilidad' }, { habilidad: ['rumbo'] })
+    const offered = step(three, 'habilidad')?.entries
+    expect(offered).toContain('rumbo')
+    expect(offered).toContain('rapido')
+    expect(offered).not.toContain('sigilo')
+    const u = three.character
     expect(u.values).toMatchObject({ nivel: 3, exp: 0, fue: 3 })
     expect(u.items!.find((i) => i.id === 'rumbo')?.place).toBe('habilidades')
     // Rolling for PV instead: 6d6 against the PV max, 1d6 more above it, else 1.
     for (let i = 0; i < 10; i++) {
-      const pv = applyResult(withUrth({ exp: 2 }), {}, {}, partyOf(system()))
-      let up = stepTrip(options(`hp-${i}`), pv, { type: 'advanceTime', minutes: 1 })
-      up = stepTrip(options(`hp-${i}`), up.state, { type: 'resume', choice: 'pv' })
-      expect(rolled(up.entries, 'kal-arath/level-hp')).toBe('more')
-      const gained = urth(up.state).values['pv-max']! - 6
+      const pv = up(urth(withUrth({ exp: 2 })), { avance: 'pv' }, {}, `hp-${i}`)
+      expect(step(pv, 'pv')?.rolled?.row).toBe('more')
+      const gained = pv.character.values['pv-max']! - 6
       expect(gained).toBeGreaterThanOrEqual(1)
       expect(gained).toBeLessThanOrEqual(6)
     }
@@ -1664,10 +1664,26 @@ describe.skipIf(!ker)('Ker Nethalas (personal use)', () => {
     ])
     // 1,000 XP: a level, a point, and Toughness +D6 chosen.
     s = applyResult(s, { effects: { 'characters.erthos.values.xp': 1000 } }, {}, rules)
-    let done = stepTrip(options, s, { type: 'action', id: 'breather' })
-    expect(done.state.travel.waiting).toMatchObject({ action: 'level-up', ask: 'benefit' })
-    done = stepTrip(options, done.state, { type: 'resume', choice: 'toughness' })
-    s = done.state
+    const up = (rows: Record<string, string>, chosen = {}) =>
+      advanceMember(system, system.sheet!, erthos(), 'level-up', {
+        seed: 'l',
+        rows,
+        chosen,
+        oracle: options.oracle,
+      })
+    expect(advancesReady(system.sheet!.def, erthos())).toEqual(['level-up'])
+    // Other benefits: a Skill +5, or one of the Abilities held that deal damage, one stronger.
+    const stealth = erthos().values.stealth!
+    expect(up({ benefit: 'skill', skill: 'stealth' }).character.values.stealth).toBe(stealth + 5)
+    const stronger = up({ benefit: 'ability' }, { ability: ['arcanist-1'] })
+    expect(
+      stronger.steps.find((x) => 'id' in x.step && x.step.id === 'ability')?.entries,
+    ).toContain('arcanist-1')
+    expect(stronger.character.items!.find((i) => i.id === 'arcanist-1')?.fields.power).toBe(1)
+    const before = erthos().values['max-toughness']!
+    const risen = up({ benefit: 'toughness' }).character
+    expect(risen.values['max-toughness']).toBeGreaterThan(before)
+    s = { ...s, members: s.members!.map((m) => (m.id === 'erthos' ? risen : m)) }
     expect(erthos().values).toMatchObject({ level: 2, xp: 0, points: 1 })
     // Two Masteries followed: only their next tiers.
     step = learn(s, 'arcanist-2')

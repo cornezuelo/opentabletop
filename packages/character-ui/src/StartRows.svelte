@@ -9,6 +9,7 @@
     id,
     rows,
     row,
+    only = false,
     locale,
     onpick,
   }: {
@@ -17,6 +18,8 @@
     rows: readonly { id: string; text: string }[]
     /** The row that came up, or was taken. */
     row?: string
+    /** Only chosen: nothing is rolled. */
+    only?: boolean
     locale: string
     onpick: (row: string) => void
   } = $props()
@@ -25,7 +28,7 @@
 </script>
 
 <fieldset class="rows">
-  <legend class="overline">{t('wizard.orChoose')}</legend>
+  <legend class="overline">{t(only ? 'wizard.chooseRow' : 'wizard.orChoose')}</legend>
   <ul>
     {#each rows as r (r.id)}
       <li>

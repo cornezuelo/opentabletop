@@ -654,6 +654,11 @@ export function entryText(e: JournalEntry, context: JournalContext) {
       })
     case 'NOTE':
       return e.text ?? ''
+    case 'MEMBER_ADVANCED':
+      return t('journal.memberAdvanced', {
+        name: String(d.name ?? ''),
+        what: String(d.what ?? ''),
+      })
     case 'MEMBER_LEFT':
       return t('journal.memberLeft', { name: String(d.name ?? '') })
     // Those present: copies of a system's templates that came or left.

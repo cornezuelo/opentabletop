@@ -14,8 +14,13 @@
     type SessionState,
     type TravelSystem,
   } from '@open-tabletop/session'
-  import type { CharacterState, ItemState } from '@open-tabletop/character-engine'
   import {
+    advancesReady,
+    type CharacterState,
+    type ItemState,
+  } from '@open-tabletop/character-engine'
+  import {
+    Advances,
     tablesOf,
     CharacterCard,
     CharacterGlance,
@@ -207,6 +212,21 @@
     })
   }
 
+  /** A member got better (its sheet's `advances`), said in the journal. */
+  function advance(member: CharacterState, next: CharacterState, what: string) {
+    edit((s) => {
+      s.members = (s.members ?? []).map((m) => (m.id === member.id ? next : m))
+      Object.assign(
+        s,
+        addEntry(s, {
+          source: 'user',
+          code: 'MEMBER_ADVANCED',
+          data: { name: memberLabel(member), what },
+        }),
+      )
+    })
+  }
+
   async function remove(member: CharacterState) {
     if (!(await confirmAction(t('members.confirmRemove', { name: memberLabel(member) })))) return
     edit((s) => {
@@ -315,6 +335,8 @@
               name={memberLabel(member)}
             /></span
           >
+          {#if advancesReady(system.sheet.def, member).length}<em>↑ {t('members.mayAdvance')}</em
+            >{/if}
           {#if actingOf(session) === member.id}<em>{t('members.actingNow')}</em>{/if}
           <span class="tools">
             <button
@@ -351,6 +373,14 @@
             {/if}
           </p>
         {/if}
+        <Advances
+          {system}
+          sheet={system.sheet}
+          character={member}
+          {locale}
+          {oracle}
+          onadvance={(next, what) => advance(member, next, what)}
+        />
         <CharacterCard
           sheet={system.sheet.def}
           character={member}

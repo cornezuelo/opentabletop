@@ -131,15 +131,6 @@ travel-rules/default:
     hard-lessons:
       name: Lecciones duras
       description: 'Cada vez que un miembro Herido pierde salud: aprende de ello, 1 de experiencia.'
-    level-up:
-      name: Subir de nivel
-      description: 'Cuando la experiencia de un miembro llega a 3: sube un nivel y la experiencia vuelve a empezar.'
-      do:
-        rises:
-          say: '{{acting.name}} sube un nivel.'
-    seasoned:
-      name: Curtido
-      description: 'Cuando un miembro llega al nivel 2: se vuelve Duro (uno más de salud máxima).'
     force-chest:
       name: Forzarlo
       description: 'Ante un cofre cerrado: diez minutos, y 1d6: con 4–6 la cerradura cede.'

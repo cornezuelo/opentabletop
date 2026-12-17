@@ -47,6 +47,14 @@ El paso del nombre pide también el **sistema** (solo salen los sistemas con hoj
 
 **Lo que sacó.** Cuando la hoja tira un valor al crear un personaje (un inicio de dados: la **Salud máxima** de las Marcas Grises, `1d3+2`), el paso **Tiradas** dice lo que salió (_Salud máxima (1d3+2): 5_), y **Tirar este paso** lo vuelve a tirar antes de crear el personaje. Ya creado, su página dice lo que salió encima de su tarjeta, en _Tirado al crearlo_ (_Salud máxima (1d3+2): 5_), con **Volver a tirar**: esos valores se tiran de nuevo, y lo que empieza a partir de ellos (una salud que empieza en ese máximo) vuelve a empezar; lo demás se queda. Se ofrece mientras el personaje no juega en ningún sitio y esos valores siguen como salieron: en cuanto un viaje o una edición cambia uno, desaparece.
 
+## Mejorar
+
+Cuando un personaje puede subir de nivel, ganar un rango o aprender algo (su hoja dice cuándo: tanta experiencia, tanto renombre), aparece un botón con su nombre encima de su tarjeta (**↑ Subir de nivel**), aquí, en los personajes de un viaje y en la hoja de una ficha del mapa; en un viaje, la línea del personaje dice _puede avanzar_. Nada se detiene por ello: hazlo cuando quieras.
+
+Abre los mismos pasos que un personaje nuevo, en corto: puntos que repartir sobre los valores que tiene ahora, una ganancia que elegir, una capacidad entre las que puede aprender, algo que escribir; con la hoja al lado tal como quedará. Lo que gasta (la experiencia) se quita al terminar, con el botón del último paso; **Cancelar** lo deja todo como estaba. **Tirar el resto** decide al azar los pasos que quedan. Uno sin nada que preguntar se hace con un solo clic. En un viaje, el diario lo cuenta.
+
+Qué formas hay, y qué da cada una, lo dice la hoja: [Cómo mejora](../packs/07-sheet.md#cómo-mejora-niveles-y-rangos).
+
 ## El personaje
 
 - **Duplicar** hace una copia con sus valores, solo en el plantel; **Exportar** lo descarga como fichero `.otd.json`; **Borrar** lo quita del plantel (tras preguntar).

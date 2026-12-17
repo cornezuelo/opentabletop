@@ -22,6 +22,7 @@ import {
   variableOf,
   type Bounds,
   type Roller,
+  namedPath,
 } from '@open-tabletop/variables'
 import { matches, validateCondition, type Condition } from '@open-tabletop/conditions'
 import { z } from 'zod'
@@ -29,6 +30,7 @@ import {
   addItem,
   changeItem,
   entryFacts,
+  needsHold,
   identifyItem,
   itemEffect,
   itemsFacts,
@@ -263,6 +265,52 @@ const condition = z
   })
   .strict()
 
+/** A choice among a catalogue's entries (a sheet's `items.choose`, an advance's `choose`). */
+const itemChoice = z
+  .object({
+    name: text.optional(),
+    description: text.optional(),
+    /**
+     * The catalogue listed (`items.<catalogue>`), or what the character has in one of its
+     * places (`self.places.<place>`), to change one of them (`effects`).
+     */
+    from: z.string().min(1),
+    /**
+     * Which of its entries, a condition on each (`item.tags`, `item.id`, its numbers; the
+     * character as the steps before made it, `self.*`, and the entry's id, `candidate`).
+     */
+    where: conditionOf.optional(),
+    /**
+     * How many different ones are chosen (one by default); with `buy`, how many
+     * things in all at most (absent: as many as it pays for).
+     */
+    count: z.number().int().positive().optional(),
+    /**
+     * Bought, not given: each entry's price (`price: item.price`, a field of the
+     * entries) paid with a value of the character as made so far (`with:
+     * self.values.silver`), taken from it; an entry may be bought several times.
+     */
+    buy: z
+      .object({ with: z.string().min(1), price: z.string().min(1) })
+      .strict()
+      .optional(),
+    /** What one made where nobody chooses is given: an entry's id, or several. */
+    default: z.union([z.string().min(1), z.array(z.string().min(1))]).optional(),
+    /**
+     * Whether it's asked, read on the character as the steps before made it
+     * (`self.*`) and what they chose (`chosen.<choice>`): absent, always.
+     */
+    when: conditionOf.optional(),
+    /** Not asked while this holds (read as `when`). */
+    unless: conditionOf.optional(),
+    /**
+     * What choosing each does, in place of giving it (`self.items[entry].power: 1`, the one
+     * chosen named by `entry`).
+     */
+    effects: z.record(z.string().min(1), z.union([z.number(), z.string().min(1)])).optional(),
+  })
+  .strict()
+
 /** What items have in this system, where they go and what fills a place. */
 const sheetItems = z
   .object({
@@ -343,44 +391,7 @@ const sheetItems = z
      * id (`weapon: { from: items.gear, where: { item.tags: weapon } }`): `count` of them (one
      * by default), and its `default`, given to one made where nobody chooses (a trip, a token).
      */
-    choose: z
-      .record(
-        z.string().min(1),
-        z
-          .object({
-            name: text.optional(),
-            description: text.optional(),
-            /** The catalogue listed (`items.<catalogue>`). */
-            from: z.string().min(1),
-            /** Which of its entries, a condition on each (`item.tags`, `item.id`, its numbers). */
-            where: conditionOf.optional(),
-            /**
-             * How many different ones are chosen (one by default); with `buy`, how many
-             * things in all at most (absent: as many as it pays for).
-             */
-            count: z.number().int().positive().optional(),
-            /**
-             * Bought, not given: each entry's price (`price: item.price`, a field of the
-             * entries) paid with a value of the character as made so far (`with:
-             * self.values.silver`), taken from it; an entry may be bought several times.
-             */
-            buy: z
-              .object({ with: z.string().min(1), price: z.string().min(1) })
-              .strict()
-              .optional(),
-            /** What one made where nobody chooses is given: an entry's id, or several. */
-            default: z.union([z.string().min(1), z.array(z.string().min(1))]).optional(),
-            /**
-             * Whether it's asked, read on the character as the steps before made it
-             * (`self.*`) and what they chose (`chosen.<choice>`): absent, always.
-             */
-            when: conditionOf.optional(),
-            /** Not asked while this holds (read as `when`). */
-            unless: conditionOf.optional(),
-          })
-          .strict(),
-      )
-      .optional(),
+    choose: z.record(z.string().min(1), itemChoice).optional(),
     /**
      * Whether a place takes more than its room: `allow` (the room is only shown; the default)
      * or `refuse` (nothing goes in that hasn't room left). Each place may say otherwise; the
@@ -466,6 +477,8 @@ const startTable = z
     table: z.string().min(1),
     /** Only rolled: the player may not take one of its rows instead (they may, by default). */
     rolledOnly: z.boolean().optional(),
+    /** Only chosen: the player takes one of its rows, nothing is rolled (a class, a benefit). */
+    chosenOnly: z.boolean().optional(),
     when: conditionOf.optional(),
     unless: conditionOf.optional(),
   })
@@ -493,6 +506,29 @@ const sheetText = z
 
 export type SheetWritten = z.infer<typeof sheetText>
 
+/**
+ * A way a character of the sheet gets better (`advances.<id>`: a level, a rank): ready while
+ * its `when` holds on it (`self.*`), it spends and gives its `effects`, then goes through the
+ * steps a new character does (numbers and points, tables, choices, what it writes), each
+ * starting from the character as it is.
+ */
+const advance = z
+  .object({
+    name: text.optional(),
+    description: text.optional(),
+    when: conditionOf,
+    unless: conditionOf.optional(),
+    /** What it changes before its steps (`self.values.xp: -3`, `self.values.level: 1`). */
+    effects: z.record(z.string().min(1), z.union([z.number(), z.string().min(1)])).optional(),
+    build: z.union([build, z.array(build).min(1)]).optional(),
+    tables: z.record(z.string().min(1), startTable).optional(),
+    choose: z.record(z.string().min(1), itemChoice).optional(),
+    texts: z.record(z.string().min(1), sheetText).optional(),
+  })
+  .strict()
+
+export type SheetAdvance = z.infer<typeof advance>
+
 export const sheetSchema = z
   .object({
     kind: z.literal('sheet'),
@@ -509,6 +545,8 @@ export const sheetSchema = z
     tables: z.record(z.string().min(1), startTable).optional(),
     /** What a character has written (a vow, a bond), asked as it's made (`texts`). */
     texts: z.record(z.string().min(1), sheetText).optional(),
+    /** How its characters get better (a level, a rank), step by step (`advances`). */
+    advances: z.record(z.string().min(1), advance).optional(),
     /**
      * The value that says at a glance how a character is (health, stress): drawn beside its
      * name where there's no room for the whole sheet (a fight's cards). Absent: the first
@@ -548,7 +586,10 @@ export function choiceEntries(choice: ItemChoice, catalogue: Catalogue): string[
   return Object.entries(catalogue.items)
     .filter(
       ([id, entry]) =>
-        !choice.where || matches(choice.where, { item: entryFacts(id, entry), candidate: id }),
+        !choice.where ||
+        // One that looks at the character is read as it's made (`MadeStep.entries`).
+        /"[^"]*\b(self|chosen)\./.test(JSON.stringify(choice.where)) ||
+        matches(choice.where, { item: entryFacts(id, entry), candidate: id }),
     )
     .map(([id]) => id)
 }
@@ -664,34 +705,63 @@ export function parseSheet(raw: unknown): { sheet?: Sheet; errors: string[] } {
         errors.push(...addsErrors(amount, `conditions.${id}.adds.${value}`))
     }
   }
-  for (const [id, c] of Object.entries(sheet.items?.choose ?? {})) {
+  errors.push(...stepErrors(sheet))
+  for (const [id, a] of Object.entries(sheet.advances ?? {})) {
+    const path = `advances.${id}`
     for (const key of ['when', 'unless'] as const)
-      if (c[key] !== undefined)
-        errors.push(...validateCondition(c[key], `items.choose.${id}.${key}`))
-    if (c.buy) {
-      const paid = /^self\.values\.(.+)$/.exec(c.buy.with)?.[1]
-      if (paid === undefined || !(paid in sheet.values))
-        errors.push(
-          `items.choose.${id}.buy.with: a value of this sheet, 'self.values.<id>'${paid ? ` (no value "${paid}")` : ''}`,
-        )
-      else if (isMadeOf(sheet, paid))
-        errors.push(
-          `items.choose.${id}.buy.with: "${paid}" is made of others, nothing is taken from it`,
-        )
-      if (!/^item\.[^.]+$/.test(c.buy.price))
-        errors.push(`items.choose.${id}.buy.price: a field of the entries, 'item.<field>'`)
-    }
+      if (a[key] !== undefined) errors.push(...validateCondition(a[key], `${path}.${key}`))
+    for (const written of Object.keys(a.effects ?? {}))
+      if (!written.startsWith('self.')) errors.push(`${path}.effects.${written}: one of self.*`)
+    const as = advanceSheet(sheet, id)
+    buildsOf(as).forEach((b, i) =>
+      errors.push(
+        ...buildErrors(as, b, Array.isArray(a.build) ? `${path}.build.${i}` : `${path}.build`),
+      ),
+    )
+    errors.push(...stepErrors(as, `${path}.`, 'choose'))
   }
-  for (const [id, t] of Object.entries(sheet.tables ?? {}))
-    for (const key of ['when', 'unless'] as const)
-      if (t[key] !== undefined) errors.push(...validateCondition(t[key], `tables.${id}.${key}`))
-  for (const [id, t] of Object.entries(sheet.texts ?? {}))
-    for (const key of ['when', 'unless'] as const)
-      if (t[key] !== undefined) errors.push(...validateCondition(t[key], `texts.${id}.${key}`))
   for (const [id, p] of Object.entries(sheet.items?.places ?? {}))
     if (p.takes !== undefined)
       errors.push(...validateCondition(p.takes, `items.places.${id}.takes`))
   return errors.length ? { errors } : { sheet, errors }
+}
+
+/** What's wrong with the steps a sheet asks (its choices, tables and texts), `at` written before each. */
+function stepErrors(sheet: Sheet, at = '', choose = 'items.choose'): string[] {
+  const errors: string[] = []
+  for (const [id, c] of Object.entries(sheet.items?.choose ?? {})) {
+    for (const key of ['when', 'unless'] as const)
+      if (c[key] !== undefined)
+        errors.push(...validateCondition(c[key], `${at}${choose}.${id}.${key}`))
+    if (c.effects && c.buy)
+      errors.push(`${at}${choose}.${id}.effects: what's bought is given (buy)`)
+    if (c.from.startsWith('self.places.') && !c.effects)
+      errors.push(`${at}${choose}.${id}.effects: what it does to the one chosen, already its own`)
+    if (c.buy) {
+      const paid = /^self\.values\.(.+)$/.exec(c.buy.with)?.[1]
+      if (paid === undefined || !(paid in sheet.values))
+        errors.push(
+          `${at}${choose}.${id}.buy.with: a value of this sheet, 'self.values.<id>'${paid ? ` (no value "${paid}")` : ''}`,
+        )
+      else if (isMadeOf(sheet, paid))
+        errors.push(
+          `${at}${choose}.${id}.buy.with: "${paid}" is made of others, nothing is taken from it`,
+        )
+      if (!/^item\.[^.]+$/.test(c.buy.price))
+        errors.push(`${at}${choose}.${id}.buy.price: a field of the entries, 'item.<field>'`)
+    }
+  }
+  for (const [id, t] of Object.entries(sheet.tables ?? {})) {
+    if (t.rolledOnly && t.chosenOnly)
+      errors.push(`${at}tables.${id}: only rolled or only chosen, not both`)
+    for (const key of ['when', 'unless'] as const)
+      if (t[key] !== undefined)
+        errors.push(...validateCondition(t[key], `${at}tables.${id}.${key}`))
+  }
+  for (const [id, t] of Object.entries(sheet.texts ?? {}))
+    for (const key of ['when', 'unless'] as const)
+      if (t[key] !== undefined) errors.push(...validateCondition(t[key], `${at}texts.${id}.${key}`))
+  return errors
 }
 
 /**
@@ -1293,6 +1363,11 @@ export type RollStartTable = (
 /** One step of making a character as it went: whether it was asked, and what a table rolled. */
 export interface MadeStep {
   step: CreationStep
+  /**
+   * A choice's entries the character may take now (its `where` and their `needs`, read on it as
+   * the steps before made it), when the host says which there are (`MakeOptions.offers`).
+   */
+  entries?: string[]
   /** Whether it was asked (its `when` / `unless` on the steps before). */
   open: boolean
   rolled?: StartRolled
@@ -1323,6 +1398,54 @@ function stepOpen(
   return !(def.unless !== undefined && matches(def.unless, context))
 }
 
+/**
+ * Effects on `self.*` as the character takes them: the names in brackets read (`[entry]`), what's
+ * written worked out on what's seen (`'-{{self.values.level * 3}}'`), its dice rolled.
+ */
+const selfEffects = (
+  effects: Record<string, number | string>,
+  seen: Record<string, unknown>,
+  roller: Roller,
+): Record<string, number | string> =>
+  Object.fromEntries(
+    Object.entries(effects).flatMap(([written, change]) => {
+      const path = (written.includes('[') && namedPath(seen, written)) || written
+      if (!path.startsWith('self.')) return []
+      const now = resolveChange(change, seen, roller)
+      return [[path.slice('self.'.length), typeof now === 'number' ? now : String(now)]]
+    }),
+  )
+
+/**
+ * What a choice offers a character as it is now: its catalogue's entries (`listed`) its
+ * `where` keeps and whose `needs` it meets, or what it has in the place named; undefined when
+ * nobody says what's in the catalogue.
+ */
+function choiceOffers(
+  sheet: Sheet,
+  made: CharacterState,
+  choice: ItemChoice,
+  listed: readonly string[] | undefined,
+  items: ItemLookup | undefined,
+  context: Record<string, unknown>,
+): string[] | undefined {
+  const place = /^self\.places\.(.+)$/.exec(choice.from)?.[1]
+  const ids =
+    place !== undefined
+      ? [...new Set((made.items ?? []).filter((i) => i.place === place).map((i) => i.id))]
+      : listed
+  return ids?.filter((id) => {
+    const item = items?.(id)?.item
+    if (!item) return place !== undefined && choice.where === undefined
+    if (
+      choice.where !== undefined &&
+      !matches(choice.where, { ...context, item: entryFacts(id, item), candidate: id })
+    )
+      return false
+    return place !== undefined || needsHold(sheet.items, made, id, item)
+  })
+}
+
 /** A new character with the sheet's defaults (a value without one starts at 0), then `init`. */
 export function createCharacter(
   sheet: Sheet,
@@ -1349,6 +1472,10 @@ export interface MakeOptions {
   chosen?: Record<string, string[]>
   /** Rolls the sheet's `tables` (absent: none is rolled). */
   roll?: RollStartTable
+  /** Each choice's entries in its catalogue, to tell which it may take (`MadeStep.entries`). */
+  offers?: Record<string, readonly string[]>
+  /** Already made, getting better (an advance): given things on top of those it has. */
+  again?: boolean
   /**
    * What its starting rolls are rolled with (as `rollAgain` rolls them); absent, the sheet's
    * and the character's ids: the same for the same character.
@@ -1366,7 +1493,7 @@ export function makeCharacter(
   sheet: Sheet,
   sheetId: string,
   init: Partial<CharacterState> & { id: string },
-  { items, chosen, roll, seed }: MakeOptions = {},
+  { items, chosen, roll, seed, offers, again }: MakeOptions = {},
 ): { character: CharacterState; steps: MadeStep[] } {
   // In the sheet's order, each default reading the values given and those before it
   // (`default: '{{self.values.toughness}}'`: health starting at a maximum rolled).
@@ -1390,8 +1517,8 @@ export function makeCharacter(
   // What it starts with: the sheet's, from the catalogues (one nobody has is left out), in
   // the room its values give it (made of others, worked out first).
   settle(sheet, made, [], {})
-  const fresh = init.items === undefined
-  if (fresh && items)
+  const fresh = init.items === undefined || !!again
+  if (fresh && !again && items)
     for (const [id, count] of Object.entries(sheet.items?.start ?? {}))
       itemEffect(sheet.items, made, id, count, items, [])
   settle(sheet, made, [], {})
@@ -1437,6 +1564,9 @@ export function makeCharacter(
         continue
       }
       let entries = chosen?.[step.id] ?? choiceDefault(choice)
+      const may = choiceOffers(sheet, made, choice, offers?.[step.id], items, context)
+      if (may) entries = entries.filter((e) => may.includes(e))
+      const offered = may && { entries: may }
       const paid = paidWith(choice)
       if (paid !== undefined) {
         // Bought in order while what it pays with lasts; what's past it isn't.
@@ -1450,15 +1580,32 @@ export function makeCharacter(
           bought.push(entry)
         }
         const over = bought.length < entries.length
-        steps.push({ step, open, buy: { budget, spent, over } })
+        steps.push({ step, open, ...offered, buy: { budget, spent, over } })
         entries = bought
         if (spent)
           made = applyCharacter(sheet, made, {
             type: 'change',
             effects: { [`values.${paid}`]: -spent },
           }).state
-      } else steps.push({ step, open })
+      } else steps.push({ step, open, ...offered })
       so[step.id] = entries
+      if (choice.effects) {
+        for (const entry of entries)
+          made = applyCharacter(
+            sheet,
+            made,
+            {
+              type: 'change',
+              effects: selfEffects(
+                choice.effects,
+                { ...context, entry },
+                momentRoller(`${seed ?? init.id}|choose.${step.id}.${entry}`),
+              ),
+            },
+            { items },
+          ).state
+        continue
+      }
       if (fresh && items)
         for (const entry of entries) itemEffect(sheet.items, made, entry, 1, items, [])
       continue
@@ -1471,18 +1618,15 @@ export function makeCharacter(
     }
     const out = roll(step.id, table, context)
     steps.push({ step, open, ...(out && { rolled: out }) })
-    const effects = Object.fromEntries(
-      Object.entries(out?.effects ?? {}).flatMap(([path, change]) =>
-        path.startsWith('self.') ? [[path.slice('self.'.length), change]] : [],
-      ),
+    // Read by the steps after as what's chosen is (`chosen.calling: mystic`).
+    if (out?.row !== undefined) so[step.id] = [out.row]
+    const effects = selfEffects(
+      out?.effects ?? {},
+      context,
+      momentRoller(`${sheetId}|${init.id}|tables.${step.id}`),
     )
     if (Object.keys(effects).length)
-      made = applyCharacter(
-        sheet,
-        made,
-        { type: 'change', effects },
-        { roller: momentRoller(`${sheetId}|${init.id}|tables.${step.id}`), items },
-      ).state
+      made = applyCharacter(sheet, made, { type: 'change', effects }, { items }).state
   }
   settle(sheet, made, [], {})
   // What the steps after raised them from (a maximum an ability raises) raises them too, unless
@@ -1495,6 +1639,101 @@ export function makeCharacter(
     settle(sheet, made, [], {})
   }
   return { character: made, steps }
+}
+
+/** The advances a character may take now (a sheet's `advances` whose `when` holds), in order. */
+export function advancesReady(sheet: Sheet, state: CharacterState): string[] {
+  const all = Object.entries(sheet.advances ?? {})
+  if (!all.length) return []
+  const context = { self: characterFacts(state, sheet) }
+  return all.flatMap(([id, a]) => (stepOpen(a, context) ? [id] : []))
+}
+
+/** An object without some of its keys. */
+function without<T extends object, K extends keyof T>(of: T, keys: readonly K[]): Omit<T, K> {
+  const out = { ...of }
+  for (const key of keys) delete out[key]
+  return out
+}
+
+/**
+ * The sheet an advance's steps are read on: the character's own, its steps the advance's, each
+ * value starting at what it is now (without a character, at 0: to check what it asks).
+ */
+export function advanceSheet(sheet: Sheet, id: string, state?: CharacterState): Sheet {
+  const a = sheet.advances?.[id]
+  const now = state ? state.values : {}
+  const rest = without(sheet, ['build', 'tables', 'texts', 'advances'])
+  const items = without(sheet.items ?? ({} as NonNullable<Sheet['items']>), ['start', 'choose'])
+  return {
+    ...rest,
+    values: Object.fromEntries(
+      Object.entries(sheet.values).map(([key, v]) => [
+        key,
+        v.from === undefined ? { ...v, default: now[key] ?? 0 } : v,
+      ]),
+    ),
+    ...(a?.build && { build: a.build }),
+    ...(a?.tables && { tables: a.tables }),
+    ...(a?.texts && { texts: a.texts }),
+    ...((sheet.items || a?.choose) && {
+      items: { ...items, ...(a?.choose && { choose: a.choose }) },
+    }),
+  } as Sheet
+}
+
+/** A character once an advance's `effects` are its own (what it spends, the level), before its steps. */
+export function advancePaid(
+  sheet: Sheet,
+  state: CharacterState,
+  id: string,
+  items?: ItemLookup,
+  seed = state.id,
+): CharacterState {
+  const effects = sheet.advances?.[id]?.effects
+  if (!effects) return state
+  return applyCharacter(
+    sheet,
+    state,
+    {
+      type: 'change',
+      effects: selfEffects(
+        effects,
+        { self: characterFacts(state, sheet) },
+        momentRoller(`${seed}|advances.${id}`),
+      ),
+    },
+    { items },
+  ).state
+}
+
+/**
+ * A character getting better (`advances.<id>`): its effects, then its steps as a new
+ * character's (`makeCharacter`) on the character as it is, with what was spread (`values`),
+ * chosen and written; with how each step went.
+ */
+export function advanceCharacter(
+  sheet: Sheet,
+  state: CharacterState,
+  id: string,
+  {
+    values,
+    texts,
+    ...options
+  }: MakeOptions & { values?: Record<string, number>; texts?: Record<string, string> } = {},
+): { character: CharacterState; steps: MadeStep[] } {
+  const paid = structuredClone(advancePaid(sheet, state, id, options.items, options.seed))
+  const was = without(paid, ['rolled'])
+  return makeCharacter(
+    advanceSheet(sheet, id, paid),
+    paid.sheet,
+    {
+      ...was,
+      values: { ...paid.values, ...values },
+      ...((paid.texts || texts) && { texts: { ...paid.texts, ...texts } }),
+    },
+    { ...options, again: true },
+  )
 }
 
 /** One value a character rolled as it was made: its dice as the sheet writes them, and what came up. */

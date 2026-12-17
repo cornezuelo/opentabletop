@@ -86,6 +86,8 @@ What it does, with what exists:
 
 ### 3.3 XP and levels, with nothing new
 
+**Changed 2026-12-17** (on autopilot, **to review**): a level is now an advance of the sheet (`advances`, with the steps a new character has), offered on the character's card instead of a reaction that stops the trip. What follows is how it was first built; XP is still earned as it says.
+
 ```yaml
 # sheet values
 xp: { name: Experience, default: 0, min: 0 }

@@ -225,6 +225,8 @@ export const es: Messages<typeof en> = {
     next: 'Siguiente ▶',
     sheet: 'La hoja hasta ahora',
     orChoose: 'O elige tú una',
+    chooseRow: 'Elige una',
+    noRows: 'Ahora mismo ninguna de sus filas vale para este personaje.',
     suggest: 'Sugerir',
     writeHelp: 'Con tus propias palabras; puede quedarse vacío y escribirse en la ficha después.',
     writeSuggest:
@@ -234,6 +236,9 @@ export const es: Messages<typeof en> = {
       'No se pregunta para este personaje: la hoja solo lo pregunta tras ciertos pasos anteriores (lo elegido, lo que dio una tabla, un valor). Cámbialos y puede que se pregunte; lo que había decidido queda fuera mientras tanto.',
     tableNotRolled: 'No se ha tirado nada: la tabla no está cargada.',
     cancel: 'Cancelar',
+  },
+  advances: {
+    title: '{name}: {what}',
   },
   startRolls: {
     title: 'Tirado al crearlo',

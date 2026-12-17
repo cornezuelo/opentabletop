@@ -200,7 +200,7 @@ What you see in the trip, starting at 08:00 with 5 food:
 
 ## Advancement: experience, levels and abilities
 
-Nothing in the tools knows experience or levels: they're values of the character's [sheet](../packs/07-sheet.md) (`xp`, `level`, whatever your game calls them), raised by actions taken by themselves, and an ability is an item in a place of abilities (a place that `takes` only those, not carried, shown as cards). Three actions make the whole loop:
+Nothing in the tools knows experience or levels: they're values of the character's [sheet](../packs/07-sheet.md) (`xp`, `level`, whatever your game calls them), earned by actions taken by themselves and spent on the character's card, and an ability is an item in a place of abilities (a place that `takes` only those, not carried, shown as cards). An action and the sheet's `advances` make the whole loop:
 
 ```yaml
 # In the travel rules' actions (an excerpt: the sheet declares xp and level, items.yaml a Tough ability)
@@ -210,23 +210,28 @@ victory: # after a fight with no foe left, each one standing gains 1
   when: { present.fighters.count: 0, acting.values.health: { gte: 1 } }
   do:
     - { effects: { acting.values.xp: 1 } }
-level-up: # as one's experience reaches 3: a level, the experience starting again
-  on: { when: { acting.values.xp: { gte: 3 } }, for: party.members }
-  do:
-    - { effects: { acting.values.xp: -3, acting.values.level: 1 } }
-seasoned: # as one reaches level 2: an ability
-  on: { when: { acting.values.level: { gte: 2 } }, for: party.members }
-  do:
-    - { effects: { acting.items.tough: 1 } }
+```
+
+```yaml
+# In the characters' sheet (an excerpt)
+advances:
+  level-up: # ready at 3 experience, which it spends
+    when: { self.values.xp: { gte: 3 } }
+    effects: { self.values.xp: -3, self.values.level: 1 }
+    choose:
+      ability: # at level 2, an ability to learn
+        from: items.gear
+        where: { item.tags: ability }
+        when: { self.values.level: 2 }
 ```
 
 - **What earns it** is any moment your rules hear: a fight's end (`encounter.end`), a place entered (`trip.place-enter`), a check's result (an effect `acting.values.xp: 50` in a table's row).
-- **A threshold** is a reaction for each member (`on: { when: …, for: party.members }`): it comes once as it turns true, and again only after it stopped holding, so paying the experience back (`-3`) lets the next level come.
-- **What a level gives** can be fixed (an ability, more health) or chosen: an `ask:` step with `choices` (a benefit), or a parameter listed from a catalogue (`from: items.<catalogue>`, `where:` the entries that fit), its entries' `needs:` checked as they're offered ([Kinds](07-kinds.md#item-catalogues)).
+- **A threshold** is the advance's `when`, read on the character: while it holds, its card offers it ([Getting better](../packs/07-sheet.md#getting-better-levels-and-ranks)), and paying the experience back (`-3`) ends it until the next level. The trip doesn't stop to ask. What must happen at once, wanted or not, is still a reaction for each member (`on: { when: …, for: party.members }`).
+- **What a level gives** can be fixed (its `effects`) or chosen, step by step: points to spread, a table's rows only chosen (a benefit), an entry of a catalogue (`from: items.<catalogue>`), its `needs:` checked as it's offered ([Kinds](07-kinds.md#item-catalogues)).
 - **An ability switched on and off** is an item with a field of its own (`active`), set by one action (`'characters[params.who].items.night-eyes.active': '=1'`) and cleared by another, read while it's on in a value made of it (`where: { item.id: night-eyes, item.active: 1 }`) that the rules read like any other: the Grey Marches' _Night eyes_ ([Items](../packs/08-items.md)).
-- A step's `when` reads the character as it was when the action began: read what the step before changed in the next action (as _Seasoned_ does after _Level up_), not in the same one.
+- A step's `when` reads the character as it was when the action began: read what the step before changed in the next action (a reaction to the value it changed), not in the same one.
 
-Core's _Victory_, _Level up_ and _Seasoned_ are this loop at its smallest.
+Core's _Victory_ and _Level up_ are this loop at its smallest.
 
 ## Common mistakes
 

@@ -47,6 +47,14 @@ The name's step also asks for the **system** (only systems with a characters' sh
 
 **What it rolled.** When the sheet rolls a value as a character is made (a start of dice: the Grey Marches' **Max health**, `1d3+2`), the **Rolls** step says what came up (_Max health (1d3+2): 5_), and **Roll this step** rolls it again before the character is made. Once made, its page says what came up above its card, under _Rolled as it was made_ (_Max health (1d3+2): 5_), with **Roll again**: those values roll anew, and what starts from them (a health starting at that maximum) starts again; the rest stays. It's offered while the character plays nowhere and those values are still what they rolled: once a trip or an edit changes one, it's gone.
 
+## Getting better
+
+When a character can go up a level, gain a rank or learn something (its sheet says when: so much experience, so much renown), a button with its name appears on top of its card (**↑ Level up**), here, on a trip's characters and on a map token's sheet; on a trip, the character's line says _can advance_. Nothing stops for it: take it when you like.
+
+It opens the same steps a new character has, in short: points to spread on the values it has now, a gain to choose, an ability among those it may learn, something to write; with the sheet beside as it will be. What it spends (the experience) is taken as you finish, with the last step's button; **Cancel** leaves everything as it was. **Roll the rest** decides the steps left at random. One with nothing to ask is taken with a single click. On a trip, the journal says it.
+
+Which ways there are, and what each gives, is the sheet's to say: [Getting better](../packs/07-sheet.md#getting-better-levels-and-ranks).
+
 ## The character
 
 - **Duplicate** makes a copy with its values, in the roster only; **Export** downloads it as an `.otd.json` file; **Delete** removes it from the roster (after asking).

@@ -2,6 +2,8 @@ import type { OracleEngine } from '@open-tabletop/oracle-engine'
 import {
   characterId,
   makeMemberSteps,
+  offersOf,
+  startChoices,
   startTableRoller,
   keepInRoster,
   keepPartyInRoster,
@@ -72,6 +74,7 @@ export function makeMemberMade(
   return makeMemberSteps(partyOf(system), init, {
     ...(chosen && { chosen }),
     ...(roll && { roll }),
+    offers: offersOf(startChoices(system)),
     ...(seed !== undefined && { seed }),
   })
 }

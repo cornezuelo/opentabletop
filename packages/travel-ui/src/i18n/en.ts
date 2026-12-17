@@ -282,6 +282,7 @@ export const en = {
     acting: 'Acting',
     actingHelp:
       "Who takes the party's actions now. Effects written for `acting` change this character (`acting.values.health: -1`), and conditions and tables read theirs (`acting.values.wits: { gte: 3 }`). The first of the party acts until you choose another.",
+    mayAdvance: 'can advance',
     actingNow: 'acting',
     nobody: 'Nobody',
     everyone: 'Everyone',
@@ -449,6 +450,7 @@ export const en = {
     },
     cleared: '{name} (no more)',
     memberLeft: '{name} leaves the party',
+    memberAdvanced: '{name}: {what}',
     presentCame: 'Here now: {names}',
     placeMade: 'A place here: {name}{what}',
     wayMade: 'A way on from here, into a new map: {kind}',

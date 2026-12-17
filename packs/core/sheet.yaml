@@ -6,7 +6,7 @@ name: Character
 description: |-
   A character of the Generic rules: their health, the harm they've taken, whether they're wounded and whether they're down.
 
-  **Shows:** the smallest character sheet: a value with bounds, drawn as a bar (its main value, by default the first drawn against a max: beside each one's name on a fight's cards), one made of it (`from:`), one kept that what they carry adds to (`guard`, `plus: { sum: items.guard }`: a shield's), a condition set by effects, one given for a while in a fight (_Staggered_, `lasts: rounds`), one given until their next turn (_Steeled_, `lasts: turns`), one given for some minutes of the trip's time (_Steadied_, `lasts: minutes`, adding to guard while it lasts), one that holds by itself (`when:`), one that holds while the map says so and adds as much as it says (_Knows the ground_, `adds: { guard: '{{min(map.values.explored, 2)}}' }`), a room in all for what they carry (`items.room`, ten things, no more, rations five to a thing: `bundle`), what they did before, rolled as they're made (`tables: { past: { table: table.past } }`: a shield, rations, _Tough_ or experience), what moves them, written as they're made (`texts: { goal: { suggest: table.npc-motive } }`), one thing chosen as they're made, a rope or a torch (`items.choose`, a torch for one made with Create now), unless their past gave them a shield (`unless: { self.items.shield.count: { gte: 1 } }`), supplies bought with their own coins, rolled as they're made (`buy: { with: self.values.coins, price: item.price }`), an item field that is a die stepping down (`wear: { steps: [4, 6] }`), one that is what it costs (`price`, read by the rules' Buy and Sell), a place of abilities (`takes: { item.tags: ability }`, not carried, shown as cards) whose _Tough_ raises the most health they can have (a value made of it, `tough`, read by the bound) and takes one off each loss of health, never below one (`loss: '{{max(1, change - self.values.tough)}}'`), and the smallest advancement: experience and a level (`xp`, `level`), raised by the rules.
+  **Shows:** the smallest character sheet: a value with bounds, drawn as a bar (its main value, by default the first drawn against a max: beside each one's name on a fight's cards), one made of it (`from:`), one kept that what they carry adds to (`guard`, `plus: { sum: items.guard }`: a shield's), a condition set by effects, one given for a while in a fight (_Staggered_, `lasts: rounds`), one given until their next turn (_Steeled_, `lasts: turns`), one given for some minutes of the trip's time (_Steadied_, `lasts: minutes`, adding to guard while it lasts), one that holds by itself (`when:`), one that holds while the map says so and adds as much as it says (_Knows the ground_, `adds: { guard: '{{min(map.values.explored, 2)}}' }`), a room in all for what they carry (`items.room`, ten things, no more, rations five to a thing: `bundle`), what they did before, rolled as they're made (`tables: { past: { table: table.past } }`: a shield, rations, _Tough_ or experience), what moves them, written as they're made (`texts: { goal: { suggest: table.npc-motive } }`), one thing chosen as they're made, a rope or a torch (`items.choose`, a torch for one made with Create now), unless their past gave them a shield (`unless: { self.items.shield.count: { gte: 1 } }`), supplies bought with their own coins, rolled as they're made (`buy: { with: self.values.coins, price: item.price }`), an item field that is a die stepping down (`wear: { steps: [4, 6] }`), one that is what it costs (`price`, read by the rules' Buy and Sell), a place of abilities (`takes: { item.tags: ability }`, not carried, shown as cards) whose _Tough_ raises the most health they can have (a value made of it, `tough`, read by the bound) and takes one off each loss of health, never below one (`loss: '{{max(1, change - self.values.tough)}}'`), and the smallest advancement: experience and a level (`xp`, `level`), gained on their card with the same steps a new character has (`advances: { level-up: … }`: ready at 3 experience, which it spends, and at level 2 an ability to learn).
 values:
   health:
     name: Health
@@ -23,7 +23,7 @@ values:
     name: Harm
     description: The health lost, worked out from it; never set by hand.
     from: '{{3 + self.values.tough - self.values.health}}'
-  # Experience, earned by fights won (travel.yaml's _Victory_); at 3, a level (_Level up_).
+  # Experience, earned by fights won (travel.yaml's _Victory_); at 3, a level (`advances`).
   xp:
     name: Experience
     description: Earned by every fight won while they stand; at 3 they go up a level, and it starts again.
@@ -177,6 +177,20 @@ items:
       description: What it costs, in coins; a trader pays half of it.
       default: 0
       min: 0
+# Going up a level, taken on their card once it's ready (`when`): the experience spent, a level
+# more and, at level 2, what they've learnt (an ability of items.yaml, _Tough_).
+advances:
+  level-up:
+    name: Level up
+    description: 'At 3 experience: a level more, and the experience starts again. At level 2, they become Tough.'
+    when: { self.values.xp: { gte: 3 } }
+    effects: { self.values.xp: -3, self.values.level: 1 }
+    choose:
+      ability:
+        name: What they've learnt
+        from: items.gear
+        where: { item.tags: ability }
+        when: { self.values.level: 2 }
 ---
 kind: sheet
 id: party

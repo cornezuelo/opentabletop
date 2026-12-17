@@ -1632,8 +1632,12 @@ export interface StartChoice {
  * What a new member of the system chooses as it's made (its sheet's `items.choose`): each
  * choice with the entries of its catalogue its `where` keeps.
  */
-export function startChoices(system: TravelSystem): StartChoice[] {
-  return Object.entries(system.sheet?.def.items?.choose ?? {}).map(([id, choice]) => {
+export function startChoices(
+  system: TravelSystem,
+  /** The sheet whose choices (absent: the members'). */
+  sheet: Sheet | undefined = system.sheet?.def,
+): StartChoice[] {
+  return Object.entries(sheet?.items?.choose ?? {}).map(([id, choice]) => {
     const full = fromCatalogue(choice.from) ? definitionId(choice.from, system.pack) : undefined
     const catalogue = system.items?.find((c) => c.id === full)
     return { id, choice, entries: catalogue ? choiceEntries(choice, catalogue.def) : [] }

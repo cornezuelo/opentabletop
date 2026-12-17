@@ -61,7 +61,10 @@ description: |-
   Their values are made in two steps (`build`, a list): the skills, and what the years left
   them, numbers added to what each starts with (`adds`), one only some may take (`only: { 2:
   [renown, dread] }`); where they came from may be chosen among the table's rows, while the
-  reading at the inn is only rolled (`rolledOnly: true`).
+  reading at the inn is only rolled (`rolledOnly: true`). And how they rise a rank
+  (`advances`), with the same steps: their renown spent, a gain chosen among a table's rows
+  (`chosenOnly: true`), a knack asked only of who chose one (`when: { chosen.gain: knack }`),
+  among those they may learn now (`where`, `needs:`), and the deed told of them.
 # A new companion arranges 1, 1, 0, 0 among their skills (the two they were trained in),
 # then spreads two points among them as they're made (Characters' New character asks for
 # them): none above 2, none below the number it was given (`lower: 0`). Then, in a step of its
@@ -217,7 +220,7 @@ values:
     display: die
     group: body
   # Standing (docs/advancement.md): renown earned by deeds (travel.yaml's _A name made_, the
-  # rite, the last tomb), spent rising a rank (_A companion rises_) at three times their rank.
+  # rite, the last tomb), spent rising a rank (`advances`) at three times their rank.
   renown:
     name: Renown
     description: What the Marches say of a companion, earned by fights won standing, the rite of the Ember Moon and the last tomb. At three times their rank, they rise.
@@ -523,6 +526,32 @@ relations:
   home:
     name: Home
     description: Where a companion comes from.
+# How a companion rises, taken on their card once it's ready: their renown at three times their
+# rank, spent as it's worked out on them (`'-{{self.values.rank * 3}}'`), a rank more, and one
+# gain chosen among a table's rows (`chosenOnly`: those that hold, a skill at its top left
+# out); a knack, a step asked only of who chose it (`chosen.gain: knack`), among those they
+# haven't and whose `needs:` they meet with the new rank.
+advances:
+  rise:
+    name: Rise in the Marches' telling
+    description: 'At a renown of three times their rank (up to rank 5): the renown spent, a rank more, and one more health, a skill not at its top yet or a knack.'
+    when: { self.values.renown: { gte: '{{self.values.rank * 3}}' }, self.values.rank: { lt: 5 } }
+    effects: { self.values.renown: '-{{self.values.rank * 3}}', self.values.rank: 1 }
+    tables:
+      gain:
+        name: What they gain
+        table: table.a-companion-rises
+        chosenOnly: true
+    choose:
+      knack:
+        name: A knack
+        from: items.knacks
+        where: { not: { 'self.items[candidate].count': { gte: 1 } } }
+        when: { chosen.gain: knack }
+    texts:
+      tale:
+        name: What they tell of them
+        description: The deed the Marches tell by the fire, in their own words.
 ---
 # The Company itself: what belongs to the whole party, whoever travels in it. The system
 # names it (system.yaml: `partySheet: company`); its morale, fatigue, hirelings and

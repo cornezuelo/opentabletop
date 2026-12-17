@@ -195,8 +195,6 @@ describe('systems in the Packs app', () => {
       'search',
       'victory',
       'hard-lessons',
-      'level-up',
-      'seasoned',
       'despair',
     ])
     // …and the calendar whose parts of the day they name (Core's, a dependency).

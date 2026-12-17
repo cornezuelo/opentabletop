@@ -1,4 +1,4 @@
-# What a companion may learn as they rise (travel.yaml's _A companion rises_): knacks, items
+# What a companion may learn as they rise (the sheet's `advances`): knacks, items
 # that go only in the sheet's place of knacks, each with what it needs. A small tree:
 # Woodwise first, Pathfinder after it at rank 3; Shieldwall and Night eyes from rank 2.
 kind: items

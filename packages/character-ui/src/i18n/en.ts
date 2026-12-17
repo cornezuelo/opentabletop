@@ -223,6 +223,8 @@ export const en = {
     next: 'Next ▶',
     sheet: 'The sheet so far',
     orChoose: 'Or choose one yourself',
+    chooseRow: 'Choose one',
+    noRows: 'None of its rows holds for this character now.',
     suggest: 'Suggest',
     writeHelp: 'Written in your own words; it can be left empty and written on the card later.',
     writeSuggest:
@@ -232,6 +234,9 @@ export const en = {
       'Not asked for this character: the sheet asks it only after some steps before (what was chosen, what a table gave, a value). Change those and it may be asked; what it had decided is left out meanwhile.',
     tableNotRolled: 'Nothing rolled: the table isn’t loaded.',
     cancel: 'Cancel',
+  },
+  advances: {
+    title: '{name}: {what}',
   },
   startRolls: {
     title: 'Rolled as it was made',

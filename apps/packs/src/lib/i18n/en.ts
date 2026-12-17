@@ -679,15 +679,33 @@ export const en = {
       "What a new character chooses among a catalogue's entries as it's made, each choice a row: Characters' **New character** lists the entries and won't make the character until each is chosen; what's chosen is in its items, where it fits.\n• **From**: the catalogue listed.\n• **Which**: a condition on each entry, read as `item.*`: `item.tags: weapon` — its weapons; `item.id: [rope, torch]` — those two; `item.price: { lte: 2 }` — those of a field 2 or less.\n• **How many**: different entries to choose (1 if empty).\n• **By default**: what's given to one made where nobody chooses (on a trip, a token), and chosen to begin with in New character; empty: nothing.",
     chooseName: 'Name',
     chooseFrom: 'From',
-    chooseFromHelp: "The catalogue whose entries are offered (`items.<id>`), one of the system's.",
+    chooseFromHelp:
+      "The catalogue whose entries are offered (`items.<id>`), one of the system's; or what the character has in one of its places (`self.places.<place>`), to better one of them.",
     chooseWhere: 'Which',
     chooseWhereHelp:
       'A condition on each entry, read as `item.*` (its id, tags and numbers): `item.tags: weapon` — those tagged weapon; `item.id: [rope, torch]` — those two. Empty: all of the catalogue.',
+    chooseEffects: 'What choosing it does',
+    chooseEffectsHelp:
+      'In place of giving it: changes on the character, `entry` naming the one chosen. With **From** a place (`self.places.<place>`), what they have there is offered, to better one:\n• `self.items[entry].power: 1` — one more power to the one chosen',
     chooseCount: 'How many',
     chooseCountHelp: 'How many different entries are chosen: `2` — two of them. Empty: one.',
     chooseDefault: 'By default',
     chooseDefaultHelp:
       "Entries given to one made where nobody chooses (on a trip, a token), and chosen to begin with when it's made in Characters; no more than **How many**. Empty: nothing.",
+    advances: 'Getting better',
+    advancesHelp:
+      'The ways a character of this sheet gets better: a level, a rank. Each is offered on its card while its **Ready when** holds, spends and gives what **Changes** says, and goes through its own steps (points, tables, choices, what’s written), the ones a new character has, starting from the character as it is. Empty: nothing is offered.',
+    advanceWhen: 'Ready when',
+    advanceWhenHelp:
+      'A condition on the character, as `self.*`:\n• `self.values.xp: { gte: 10 }` — at 10 experience\n• `self.values.xp: { gte: "{{self.values.level * 5}}" }` — at five times its level',
+    advanceUnless: 'Not while',
+    advanceEffects: 'Changes',
+    advanceEffectsHelp:
+      'What it spends and gives before its steps, which already read it:\n• `self.values.xp: -10` — ten experience spent\n• `self.values.level: 1` — a level more',
+    stepTables: 'Tables',
+    stepChoices: 'Choices',
+    stepTexts: 'What it writes',
+    advanceSteps: 'Steps of {name}',
     texts: 'Written as it’s made',
     textsHelp:
       "What a new character writes in its own words as it's made (a vow, a bond, a look), each a step of its own after the choices, and on its card afterwards, where it can be changed.\n`vow` — **Your vow**, suggested by a table of goals\n`bonds` — **Your bonds**, 3 lines\nConditions read it as `self.texts.vow`.",
@@ -698,6 +716,9 @@ export const en = {
     tables: 'Tables rolled as it’s made',
     tablesHelp:
       "Tables rolled as a new character is made, each a step of Characters' **New character** (after its values and rolls, before its choices): where they come from, what befell them. What the result says is written on the character with its effects, read as `self.*`:\n• `effects: { self.items.shield: 1 }` — a shield in their kit\n• `effects: { self.values.might: 1 }` — a point more of a value\n• `effects: { self.values.dread: '{{1d3}}' }` — dice, rolled as it's made\n• `effects: { self.conditions.scarred: true }` — a condition\n**Roll this step** rolls it again; the steps after it read what it gave.",
+    tableChosenOnly: 'Only chosen',
+    tableChosenOnlyHelp:
+      'Nothing is rolled: the player takes one of the rows that hold (their `when`), and the steps after it read which (`chosen.<id>: <row>`). For a class, an origin, or what a level gives.',
     tableRolledOnly: 'Only rolled',
     tableRolledOnlyHelp:
       'The player may take one of the table’s rows instead of rolling it, its step listing them. Ticked, it’s only rolled.',

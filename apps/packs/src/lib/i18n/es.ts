@@ -691,15 +691,33 @@ export const es: Messages<typeof en> = {
       'Lo que un personaje nuevo elige entre las entradas de un catálogo al crearlo, cada elección una fila: **Nuevo personaje** en Personajes lista las entradas y no crea el personaje hasta que se elija cada una; lo elegido queda entre sus objetos, donde quepa.\n• **De**: el catálogo que se lista.\n• **Cuáles**: una condición sobre cada entrada, leída como `item.*`: `item.tags: weapon` — sus armas; `item.id: [rope, torch]` — esas dos; `item.price: { lte: 2 }` — las de un campo de 2 o menos.\n• **Cuántas**: entradas distintas que elegir (1 si está vacío).\n• **Por defecto**: lo que recibe uno creado donde nadie elige (en un viaje, una ficha), y lo elegido de entrada en Nuevo personaje; vacío: nada.',
     chooseName: 'Nombre',
     chooseFrom: 'De',
-    chooseFromHelp: 'El catálogo cuyas entradas se ofrecen (`items.<id>`), uno de los del sistema.',
+    chooseFromHelp:
+      'El catálogo cuyas entradas se ofrecen (`items.<id>`), uno de los del sistema; o lo que el personaje tiene en uno de sus lugares (`self.places.<lugar>`), para mejorar una de esas cosas.',
     chooseWhere: 'Cuáles',
     chooseWhereHelp:
       'Una condición sobre cada entrada, leída como `item.*` (su id, etiquetas y números): `item.tags: weapon` — las que tienen la etiqueta weapon; `item.id: [rope, torch]` — esas dos. Vacía: todo el catálogo.',
+    chooseEffects: 'Qué hace elegirla',
+    chooseEffectsHelp:
+      'En vez de darla: cambios en el personaje, con `entry` como nombre de la elegida. Con **De** en un lugar (`self.places.<lugar>`) se ofrece lo que tiene allí, para mejorar una de esas cosas:\n• `self.items[entry].power: 1` — uno más de poder a la elegida',
     chooseCount: 'Cuántas',
     chooseCountHelp: 'Cuántas entradas distintas se eligen: `2` — dos de ellas. Vacío: una.',
     chooseDefault: 'Por defecto',
     chooseDefaultHelp:
       'Entradas que recibe uno creado donde nadie elige (en un viaje, una ficha), y elegidas de entrada al crearlo en Personajes; no más de **Cuántas**. Vacío: nada.',
+    advances: 'Cómo mejora',
+    advancesHelp:
+      'Las formas en que mejora un personaje de esta hoja: un nivel, un rango. Cada una se ofrece en su tarjeta mientras se cumple **Listo cuando**, gasta y da lo que dice **Cambios**, y pasa por sus propios pasos (puntos, tablas, elecciones, lo que escribe), los mismos que un personaje nuevo, empezando por el personaje tal como está. Vacío: no se ofrece nada.',
+    advanceWhen: 'Listo cuando',
+    advanceWhenHelp:
+      'Una condición sobre el personaje, como `self.*`:\n• `self.values.xp: { gte: 10 }` — con 10 de experiencia\n• `self.values.xp: { gte: "{{self.values.level * 5}}" }` — con cinco veces su nivel',
+    advanceUnless: 'No mientras',
+    advanceEffects: 'Cambios',
+    advanceEffectsHelp:
+      'Lo que gasta y da antes de sus pasos, que ya lo leen:\n• `self.values.xp: -10` — gasta diez de experiencia\n• `self.values.level: 1` — un nivel más',
+    stepTables: 'Tablas',
+    stepChoices: 'Elecciones',
+    stepTexts: 'Lo que escribe',
+    advanceSteps: 'Pasos de {name}',
     texts: 'Lo que escribe al crearlo',
     textsHelp:
       'Lo que un personaje nuevo escribe con sus palabras al crearlo (un juramento, un vínculo, su aspecto), cada cosa en un paso propio tras las elecciones, y después en su tarjeta, donde se puede cambiar.\n`vow` — **Tu juramento**, sugerido por una tabla de metas\n`bonds` — **Tus vínculos**, 3 líneas\nLas condiciones lo leen como `self.texts.vow`.',
@@ -710,6 +728,9 @@ export const es: Messages<typeof en> = {
     tables: 'Tablas que se tiran al crearlo',
     tablesHelp:
       "Tablas que se tiran al crear un personaje, cada una un paso de **Nuevo personaje** en Personajes (tras sus valores y tiradas, antes de sus elecciones): de dónde viene, qué le pasó. Lo que dice el resultado se escribe en el personaje con sus efectos, leídos como `self.*`:\n• `effects: { self.items.shield: 1 }` — un escudo en su equipo\n• `effects: { self.values.might: 1 }` — un punto más de un valor\n• `effects: { self.values.dread: '{{1d3}}' }` — dados, tirados al crearlo\n• `effects: { self.conditions.scarred: true }` — un estado\n**Tirar este paso** la tira de nuevo; los pasos siguientes leen lo que dio.",
+    tableChosenOnly: 'Solo se elige',
+    tableChosenOnlyHelp:
+      'No se tira nada: el jugador se queda con una de las filas que se cumplen (su `when`), y los pasos siguientes leen cuál (`chosen.<id>: <fila>`). Para una clase, un origen o lo que da un nivel.',
     tableRolledOnly: 'Solo se tira',
     tableRolledOnlyHelp:
       'El jugador puede quedarse con una de las filas de la tabla en vez de tirarla: su paso las lista. Marcado, solo se tira.',

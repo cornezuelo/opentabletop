@@ -763,7 +763,6 @@ describe('example maps', () => {
       'pack-breaks': { condition: 'when' }, // no pack leader gone
       shieldwall: { condition: 'when' }, // no fight, and no knack
       'name-made': { condition: 'when' }, // no fight won
-      'rank-up': { condition: 'when' }, // nobody risen
       'open-eyes': { condition: 'when' }, // nobody has night eyes
       'close-eyes': { condition: 'when' }, // nobody's night eyes are open
       forewarned: { condition: 'when' }, // no tracks read here
@@ -778,7 +777,7 @@ describe('example maps', () => {
       drink: { condition: 'needs' }, // a flask's Use: nobody acting
       taste: { condition: 'when' }, // no flask held unknown
     })
-    expect(Object.keys(unavailable)).toHaveLength(61)
+    expect(Object.keys(unavailable)).toHaveLength(60)
   })
 
   it('the Grey Marches: delving a ruin rolls a generator from a step, no check around it', () => {

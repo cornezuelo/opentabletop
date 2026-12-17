@@ -86,6 +86,18 @@ before-the-company:
     pedlar: 'Hijo de buhonero: convencería a un portazguero'
     hill-guide: 'Guía de las Colinas Huecas: lleva el viejo mapa'
     haunted: 'Atormentado: vio las luces sobre el Greywood, y no duerme bien desde entonces'
+a-companion-rises:
+  name: Un compañero sube
+  description: |-
+    Lo que gana un compañero al subir de rango: salud, una habilidad o una maña.
+
+    **Enseña:** una tabla cuyas filas solo se eligen, nunca se tiran (un paso de un avance en la hoja, `chosenOnly: true`), cada una ofrecida mientras se cumple su `when` en el compañero (una habilidad en su tope no), lo que da escrito por sus efectos, y la fila elegida leída por el paso siguiente (`chosen.gain: knack` pregunta cuál).
+  entries:
+    health: Uno más de salud
+    survival: Supervivencia, uno más
+    pathfinding: Rastreo, uno más
+    stealth: Sigilo, uno más
+    knack: Una maña, que se elige después
 company-omen:
   name: La lectura en el Hurón Mojado
   description: |-

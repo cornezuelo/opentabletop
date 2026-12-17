@@ -11,22 +11,30 @@
   let {
     doc,
     disabled,
+    at = [],
     choices,
   }: {
     doc: PartDoc
     disabled: boolean
+    /** Where in the sheet it's written (an advance's own: `['advances', id]`). */
+    at?: string[]
     /** The values that may take numbers and points. */
     choices: string[]
   } = $props()
 
   type Build = Record<string, unknown>
-  const written = $derived((doc.data() as Record<string, unknown> | undefined)?.build)
+  const written = $derived(
+    at.reduce<Record<string, unknown> | undefined>(
+      (node, key) => node?.[key] as Record<string, unknown> | undefined,
+      doc.data() as Record<string, unknown> | undefined,
+    )?.build,
+  )
   const listed = $derived(Array.isArray(written))
   const builds = $derived<Build[]>(
     Array.isArray(written) ? (written as Build[]) : [(written as Build | undefined) ?? {}],
   )
   /** Where the build at `i` is written. */
-  const path = (i: number) => (listed ? ['build', i] : ['build'])
+  const path = (i: number) => (listed ? [...at, 'build', i] : [...at, 'build'])
   const numberOf = (v: unknown) => (typeof v === 'number' ? String(v) : '')
   const textOf = (v: unknown) => (typeof v === 'string' ? v : '')
   const arrayOf = (b: Build) => (Array.isArray(b.array) ? (b.array as number[]) : [])
@@ -64,11 +72,11 @@
   }
   function remove(i: number) {
     const rest = builds.filter((_, n) => n !== i)
-    doc.edit('', ['build'], !rest.length ? undefined : rest.length === 1 ? rest[0] : rest)
+    doc.edit('', [...at, 'build'], !rest.length ? undefined : rest.length === 1 ? rest[0] : rest)
   }
   function add() {
     const values = free(-1).slice(0, 1)
-    doc.edit('', ['build'], [...builds, { points: 1, values }])
+    doc.edit('', [...at, 'build'], [...builds, { points: 1, values }])
   }
 </script>
 

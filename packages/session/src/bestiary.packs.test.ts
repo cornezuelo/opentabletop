@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { corePack, greyMarchesPack } from './core.testing'
 import { encounterView, fightStarters } from './encounter'
 import { applyResult, rolledNodes, tripContext, type JournalEntry } from './index'
+import { advanceMember } from './advance'
 import { newMember } from './party'
 import { faceIcon, fightersHere, templateLook } from './present'
 import { templateCopy } from './index'
@@ -16,6 +17,7 @@ import {
   characterFacts,
   lookupTemplates,
   valuesNow,
+  advancesReady,
 } from '@open-tabletop/character-engine'
 import {
   partyOf,
@@ -1097,27 +1099,36 @@ describe('the bundled packs fight in turns', () => {
     expect(nodes[1]?.inside).toBe(1)
   })
 
-  it('Core: a fight won gives each one standing 1 experience; at 3, a level, and at level 2, Tough', () => {
+  it('Core: a fight won gives each one standing 1 experience; at 3, a level is ready, and at level 2, Tough', () => {
     const won = fight(core, 'fight', 'c')
     expect(won.state.present?.filter((p) => p.at === won.state.travel.location) ?? []).toEqual([])
     const standing = won.state.members!.filter((m) => (m.values.health as number) >= 1)
     expect(standing.length).toBeGreaterThan(0)
     for (const m of standing) expect(m.values).toMatchObject({ xp: 1, level: 1 })
-    // Two already, and a third: a level up, the experience starting again, Tough given.
+    // Two already, and a third: a level is ready, taken on their card (the sheet's `advances`),
+    // the experience spent, Tough learnt.
     const risen = fight(core, 'fight', 'c', {
       'characters.kael.values.xp': 2,
       'characters.mara.values.xp': 2,
     })
-    const up = risen.state.members!.filter((m) => m.values.level === 2)
-    expect(up.length).toBeGreaterThan(0)
+    const ready = risen.state.members!.filter((m) => advancesReady(core.sheet!.def, m).length > 0)
+    expect(ready.length).toBeGreaterThan(0)
+    const up = ready.map((m) => {
+      expect(m.values).toMatchObject({ xp: 3, level: 1 })
+      const out = advanceMember(core, core.sheet!, m, 'level-up', {
+        seed: 's',
+        chosen: { ability: ['tough'] },
+      })
+      expect(out.steps.find((x) => x.step.kind === 'choose')?.entries).toEqual(['tough'])
+      expect(advancesReady(core.sheet!.def, out.character)).toEqual([])
+      return out.character
+    })
+    expect(up.every((m) => m.values.level === 2)).toBe(true)
     for (const m of up) {
       expect(m.values.xp).toBe(0)
       expect(m.items?.map((i) => i.id)).toContain('tough')
       expect(m.values.tough).toBe(1)
     }
-    expect(
-      risen.all.some((e) => e.code === 'SAID' && /goes up a level/.test(JSON.stringify(e.data))),
-    ).toBe(true)
   })
 
   it('both start their fights with an action of their own: Stand and fight, Fight', () => {
@@ -1382,7 +1393,7 @@ describe('the bundled packs fight in turns', () => {
     const won = fight(marches, 'stand', 'i')
     for (const m of won.state.members!.filter((m) => (m.values.health as number) >= 1))
       expect(m.values.renown).toBe(1)
-    // Kael at three renown (rank 1): he rises on the next step, and chooses what he gains.
+    // Kael at three renown (rank 1): he may rise, and chooses what he gains on his card.
     const { session } = startTrip({
       system: marches,
       location: 'a',
@@ -1390,29 +1401,56 @@ describe('the bundled packs fight in turns', () => {
       seed: 'k',
       time: 9 * 60,
     })
-    const options = {
-      system: marches,
-      world: heath,
-      oracle: createOracleEngine({ registry, random: seeded(1) }),
-    }
-    const ready = applyResult(
-      session,
-      { effects: { 'characters.kael.values.renown': 3 } },
-      {},
-      partyOf(marches),
-    )
-    let done = stepTrip(options, ready, { type: 'action', id: 'rest' })
-    expect(done.state.travel.waiting).toMatchObject({ action: 'rank-up', ask: 'benefit' })
-    done = stepTrip(options, done.state, { type: 'resume', choice: 'knack' })
+    const oracle = createOracleEngine({ registry, random: seeded(1) })
+    const options = { system: marches, world: heath, oracle }
+    const sheet = marches.sheet!
+    const kaelOf = (s: SessionState) => s.members!.find((m) => m.id === 'kael')!
+    const withValues = (s: SessionState, values: Record<string, number | string>) =>
+      applyResult(
+        s,
+        {
+          effects: Object.fromEntries(
+            Object.entries(values).map(([k, v]) => [`characters.kael.values.${k}`, v]),
+          ),
+        },
+        {},
+        partyOf(marches),
+      )
+    const rise = (s: SessionState, rows = {}, chosen = {}) =>
+      advanceMember(marches, sheet, kaelOf(s), 'rise', { seed: 'r', rows, chosen, oracle })
+    const step = (made: ReturnType<typeof rise>, id: string) =>
+      made.steps.find((x) => 'id' in x.step && x.step.id === id)
+    expect(advancesReady(sheet.def, kaelOf(session))).toEqual([])
+    const ready = withValues(session, { renown: 3 })
+    expect(advancesReady(sheet.def, kaelOf(ready))).toEqual(['rise'])
+    // The trip doesn't stop for it.
+    const rested = stepTrip(options, ready, { type: 'action', id: 'rest' })
+    expect(rested.state.travel.waiting).toBeUndefined()
+    // Nothing chosen yet: the gains there are (his Stealth is at its top), the knack not asked.
+    const blank = rise(ready)
+    expect(step(blank, 'gain')?.rolled?.row).toBeUndefined()
+    expect(step(blank, 'gain')?.rolled?.rows?.map((r) => r.id)).toEqual([
+      'health',
+      'survival',
+      'pathfinding',
+      'knack',
+    ])
+    expect(step(blank, 'knack')?.open).toBe(false)
     // The knacks he may learn at rank 2: all but Pathfinder (it needs rank 3).
-    expect(done.state.travel.waiting).toMatchObject({
-      ask: 'knack',
-      choices: ['woodwise', 'shieldwall', 'night-eyes'],
+    const learnt = rise(ready, { gain: 'knack' }, { knack: ['shieldwall'] })
+    expect(step(learnt, 'knack')).toMatchObject({
+      open: true,
+      entries: ['woodwise', 'shieldwall', 'night-eyes'],
     })
-    done = stepTrip(options, done.state, { type: 'resume', choice: 'shieldwall' })
-    const kael = done.state.members!.find((m) => m.id === 'kael')!
+    const kael = learnt.character
     expect(kael.values).toMatchObject({ rank: 2, renown: 0, shieldwall: 1 })
     expect(kael.items!.map((i) => [i.id, i.place])).toContainEqual(['shieldwall', 'knacks'])
+    const done = {
+      state: {
+        ...rested.state,
+        members: rested.state.members!.map((m) => (m.id === 'kael' ? kael : m)),
+      },
+    }
     // In a fight, on his turn, Shieldwall is his: braced, and a foe going for him rolls worse.
     let fought = stepTrip(
       options,
@@ -1440,48 +1478,25 @@ describe('the bundled packs fight in turns', () => {
     // Mara has no such knack: hidden on her turn.
     const mara = { ...fought.state, acting: 'mara' }
     expect(tripAvailability(options, mara).shieldwall).toBeDefined()
-    // A skill at its top isn't offered again: Kael, at Pathfinding and Stealth 3, has only
-    // Survival left, so it's chosen without asking.
-    const topped = applyResult(
-      done.state,
-      {
-        effects: {
-          'characters.kael.values.renown': 6,
-          'characters.kael.values.pathfinding': '=3',
-          'characters.kael.values.stealth': '=3',
-          'characters.kael.values.survival': '=2',
-        },
-      },
-      {},
-      partyOf(marches),
-    )
-    let again = stepTrip(options, topped, { type: 'action', id: 'rest' })
-    again = stepTrip(options, again.state, { type: 'resume', choice: 'skill' })
-    expect(again.state.travel.waiting).toBeUndefined()
-    expect(again.state.members!.find((m) => m.id === 'kael')!.values).toMatchObject({
-      rank: 3,
-      survival: 3,
-      pathfinding: 3,
+    // A skill at its top isn't offered: Kael, at Pathfinding and Stealth 3, has only Survival
+    // left; nor a knack he has already.
+    const topped = withValues(done.state, {
+      renown: 6,
+      pathfinding: '=3',
+      stealth: '=3',
+      survival: '=2',
     })
-    // With two left, those two are offered.
-    const two = applyResult(
-      done.state,
-      {
-        effects: {
-          'characters.kael.values.renown': 6,
-          'characters.kael.values.pathfinding': '=3',
-          'characters.kael.values.stealth': '=1',
-        },
-      },
-      {},
-      partyOf(marches),
-    )
-    let asked = stepTrip(options, two, { type: 'action', id: 'rest' })
-    asked = stepTrip(options, asked.state, { type: 'resume', choice: 'skill' })
-    expect(asked.state.travel.waiting).toMatchObject({
-      ask: 'skill',
-      choices: ['survival', 'stealth'],
-    })
+    const again = rise(topped, { gain: 'survival' })
+    expect(step(again, 'gain')?.rolled?.rows?.map((r) => r.id)).toEqual([
+      'health',
+      'survival',
+      'knack',
+    ])
+    expect(again.character.values).toMatchObject({ rank: 3, survival: 3, pathfinding: 3 })
+    expect(step(rise(topped, { gain: 'knack' }), 'knack')?.entries).toEqual([
+      'woodwise',
+      'night-eyes',
+    ])
   })
 
   it('the Grey Marches: a Woodwise companion finds the way under the trees with advantage', () => {

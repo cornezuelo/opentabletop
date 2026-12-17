@@ -284,6 +284,54 @@ texts:
 
 Los personajes de Core escriben _Lo que le mueve_; los compañeros de las Marcas Grises, _Por qué se unió_ (su tabla lee su pavor y su Carisma) y, solo con mucho pavor, _Lo que vio_.
 
+## Cómo mejora: niveles y rangos
+
+**Cómo mejora** (`advances`) es la forma en que un personaje de la hoja sube de nivel, gana un rango o aprende algo, cada una una fila: **Nombre**, **Descripción**, **Listo cuando** (una condición sobre el personaje, `self.*`), **No mientras**, **Cambios** (lo que gasta y da primero) y, en **Pasos de…**, los mismos pasos que un personaje nuevo: puntos y números, tablas, elecciones, lo que escribe. Empiezan en el personaje tal como está, tras los cambios: un punto sube el Poderío desde lo que es ahora, y un paso puede preguntar por el nivel nuevo (`when: { self.values.level: 3 }`).
+
+Mientras está listo, lo ofrece la tarjeta del personaje, allí donde se muestre ([Personajes](../characters/01-getting-started.md#mejorar)): nada se detiene a preguntar, y el jugador lo hace cuando quiere. Uno sin ningún paso que preguntar se hace sin más.
+
+Dos cosas que pueden hacer los pasos, aquí y al crear un personaje:
+
+- **Una tabla que solo se elige** (**Solo se elige**, `chosenOnly: true`): no se tira nada; el jugador se queda con una de sus filas, de las que se cumplen en el personaje (su `when`), y sus efectos se escriben en él. Los pasos siguientes leen cuál: `chosen.gain: art`. Así se ofrece una clase, un origen o el beneficio de un nivel.
+- **Mejorar algo que ya tiene**: una elección **De** uno de los lugares de la hoja (`self.places.arts`) lista lo que el personaje tiene allí, y **Qué hace elegirla** cambia la elegida, que se llama `entry`: `self.items[entry].power: 1`.
+
+Una elección ofrece solo las entradas cuyo **Necesita** cumple el personaje, y su **Cuáles** también puede leerlo (`self.*`, con la entrada como `candidate`).
+
+```yaml
+kind: sheet
+id: seeker
+values:
+  xp: { name: Experiencia, default: 0, min: 0 }
+  level: { name: Nivel, default: 1, min: 1 }
+  might: { name: Poderío, default: 1, max: 5 }
+  wits: { name: Ingenio, default: 1, max: 5 }
+  health: { name: Salud, default: 4, min: 0 }
+items:
+  fields: { power: { name: Poder, default: 0 } }
+  places: { arts: { name: Artes, tags: [art], takes: { item.tags: art }, carried: false } }
+advances:
+  level-up:
+    name: Subir de nivel
+    when: { self.values.xp: { gte: '{{self.values.level * 5}}' } } # 5 para el segundo nivel, 10 para el tercero…
+    effects: { self.values.xp: '-{{self.values.level * 5}}', self.values.level: 1 }
+    build: { points: 1, values: [might, wits], lower: 0 } # un punto, sobre lo que tiene ahora
+    tables:
+      gain: { name: Qué gana, table: table.level-gain, chosenOnly: true } # filas: health, art, better
+    choose:
+      art:
+        name: Un arte nueva
+        from: items.arts
+        where: { not: { 'self.items[candidate].count': { gte: 1 } } } # ninguna que ya tenga
+        when: { chosen.gain: art }
+      better:
+        name: Qué arte crece
+        from: self.places.arts # una que tiene…
+        effects: { 'self.items[entry].power': 1 } # …con uno más de poder
+        when: { chosen.gain: better }
+```
+
+Los personajes de Core tienen lo más pequeño (_Subir de nivel_: 3 de experiencia, y _Duro_ en el nivel 2); los compañeros de las Marcas Grises _crecen en lo que cuentan las Marcas_, con una ganancia que se elige entre las filas de una tabla, una maña entre las que pueden aprender y una hazaña que escribir.
+
 ## Errores habituales
 
 - **Efectos que no cambian a nadie.** `acting.…` solo llega a quien actúa (**Actúa**: el primer miembro mientras no se elija a otro); en un grupo sin personajes, el diario dice _No actúa nadie, así que … no cambia nada_. Escribe `party.members.…` para todos.
