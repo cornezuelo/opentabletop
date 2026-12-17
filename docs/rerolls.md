@@ -4,12 +4,14 @@
 
 ## 1. What the games ask for
 
-| Game                                                                 | What it does                                                                                 | What it costs                                                                    |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Kal-Arath                                                            | A Fate Point: once a session, roll **any one of your own rolls** again, the new one stands   | the point (1, the Mystic 2; _Visión de la Providencia_ 1d6 more for the session) |
-| Year Zero (Twilight 2000, Forbidden Lands, Alien…)                   | **Pushing**: roll again only the dice that didn't succeed                                    | each 1 then rolled hurts (stress, damage, a round of ammunition)                 |
-| Fate, Savage Worlds (bennies), Blades (devil's bargain is different) | a point spent to reroll, or to add after the roll                                            | the point                                                                        |
-| Ironsworn                                                            | Burning momentum: not a reroll (the momentum replaces a die): another mechanism, noted apart | momentum reset                                                                   |
+| Game                                                                 | What it does                                                                                                       | What it costs                                                                    |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Kal-Arath                                                            | A Fate Point: once a session, roll **any one of your own rolls** again, the new one stands                         | the point (1, the Mystic 2; _Visión de la Providencia_ 1d6 more for the session) |
+| Year Zero (Twilight 2000, Forbidden Lands, Alien…)                   | **Pushing**: roll again only the dice that didn't succeed                                                          | each 1 then rolled hurts (stress, damage, a round of ammunition)                 |
+| Fate, Savage Worlds (bennies), Blades (devil's bargain is different) | a point spent to reroll, or to add after the roll                                                                  | the point                                                                        |
+| Ironsworn                                                            | Burning momentum: not a reroll (the momentum replaces a die): another mechanism, noted apart                       | momentum reset                                                                   |
+| Ironsworn's assets, Forge a Bond                                     | "Reroll any dice": the player picks **which dice** of the roll; Forge a Bond again after fulfilling a vow for them | what the asset says, or nothing                                                  |
+| Ker Nethalas                                                         | Any check; a failed Thievery check at a lock or a trap; a failed Dodge check; the Growing Darkness rolls           | a use: once per Camp Rest, once per room… (counters on its sheet today)          |
 
 So: a **declared way of rolling again**, with a **cost**, a **condition**, and _what_ is rolled again (the whole roll; later, only the dice that failed).
 
@@ -82,3 +84,7 @@ destino:
 - Shown with the trip's actions, and as **↻ <action>** under the newest roll while one with a `reroll:` step is available.
 
 Built in this order: the stack and **Undo step**, then `reroll:`.
+
+## 7. Added (2026-12-17)
+
+Next in the backlog, before Starforged. §6 rolls the whole roll again, and Ironsworn's assets let the player choose which dice, so `reroll:` also takes **which dice** are rolled again: all of them (as `reroll: last`), or those the player picks, the others kept as they came. Its syntax is to be settled when building it, so that Year Zero's pushing (`dice: failed`) is one more choice of the same key. Some ways hold only for some rolls (a failed one, a given check), so the action's `when` must be able to read the last roll: to check when building.
