@@ -6,7 +6,9 @@ import {
   partyOf,
   settleTrip,
   startTrip,
+  stepTrip,
   travelSystems,
+  type SessionState,
 } from '@open-tabletop/session'
 import { applyCharacter, buildProblems, valuesNow } from '@open-tabletop/character-engine'
 import { type TravelWorld } from '@open-tabletop/travel-engine'
@@ -260,6 +262,395 @@ describe.skipIf(!here)('Starforged', () => {
         const n = { r1: 2, r21: 3, r71: 4, r91: 5 }[out.entry as 'r1']
         expect(out.text!.split(': ').slice(1).join(': ').split(', ')).toHaveLength(n)
       }
+    })
+  })
+  describe('its moves (step 3: the action roll and the moves that need no track)', () => {
+    const options = (seed: string) => ({
+      system: system(),
+      world: flat,
+      oracle: createOracleEngine({ registry, random: seeded(seed) }),
+      locale: 'es',
+    })
+    /** A trip with Vex acting (Edge 3, Heart 2, Iron 2, Shadow 1, Wits 1), Rho beside her. */
+    const crew = (values: Record<string, number> = {}, party: Record<string, unknown> = {}) => {
+      const vex = newMember(partyOf(system()), {
+        id: 'vex',
+        values: { filo: 3, corazon: 2, hierro: 2, sombra: 1, ingenio: 1, ...values },
+      })
+      const rho = newMember(partyOf(system()), {
+        id: 'rho',
+        values: { filo: 1, corazon: 1, hierro: 3, sombra: 2, ingenio: 2 },
+      })
+      const { session } = startTrip({ system: system(), location: '0', members: [vex, rho] })
+      const s = Object.keys(party).length
+        ? applyResult(session, { effects: party as never }, {}, partyOf(system()))
+        : session
+      return { ...s, acting: 'vex' } as SessionState
+    }
+    const who = (s: SessionState, id = 'vex') => s.members!.find((m) => m.id === id)!
+    /** Takes a move and answers what it asks by `action.param` (else its first choice). */
+    const play = (
+      seed: string,
+      state: SessionState,
+      id: string,
+      answers: Record<string, string> = {},
+    ) => {
+      const opts = options(seed)
+      let done = stepTrip(opts, state, { type: 'action', id })
+      const asked: string[] = []
+      const entries = [...done.entries]
+      for (let i = 0; i < 40 && done.state.travel.waiting; i++) {
+        const w = done.state.travel.waiting
+        const key = `${w.action}.${w.ask ?? 'pause'}`
+        asked.push(key)
+        // Whether to resist, or trade momentum, only when the test says so.
+        const no = /\.(resistir|cambiar)$/.test(key) ? 'no' : undefined
+        const choice = w.ask ? (answers[key] ?? w.choices?.[0] ?? no) : undefined
+        if (w.ask && choice === undefined) throw new Error(`no answer for ${key}`)
+        done = stepTrip(opts, done.state, { type: 'resume', ...(choice && { choice }) })
+        entries.push(...done.entries)
+      }
+      expect(done.state.travel.waiting).toBeUndefined()
+      return { state: done.state, asked, entries }
+    }
+    const today = (s: SessionState, key: string) =>
+      (s.travel.today as Record<string, unknown> | undefined)?.[key] ??
+      (s.travel.yesterday as Record<string, unknown> | undefined)?.[key]
+    const noBurn = { 'tirada.quemar': 'no' }
+    const price = { 'pay-the-price.como': 'obvio', 'pay-the-price.coste': 'nada' }
+
+    it('faces danger: +1 momentum on a strong hit, a suffer move (-1) on a weak one, the price on a miss', () => {
+      const seen = new Set<string>()
+      for (let i = 0; i < 40; i++) {
+        const { state, asked } = play(`danger-${i}`, crew(), 'face-danger', {
+          'face-danger.stat': 'filo',
+          'sufrir.cual': 'impulso',
+          ...noBurn,
+          ...price,
+        })
+        const r = today(state, 'r-peligro') as string
+        seen.add(r)
+        // Edge 3 and the action die, Ironsworn's roll read the same.
+        expect(today(state, 'accion')).toBeGreaterThanOrEqual(4)
+        expect(today(state, 'accion')).toBeLessThanOrEqual(9)
+        const momentum = who(state).values.impulso
+        if (r === 'fuerte') expect(momentum).toBe(3)
+        if (r === 'debil') {
+          expect(asked).toContain('sufrir.cual')
+          expect(momentum).toBe(1)
+        }
+        if (r === 'fallo') expect(asked).toContain('pay-the-price.como')
+      }
+      expect([...seen].sort()).toEqual(['debil', 'fallo', 'fuerte'])
+    })
+
+    it('secures an advantage for an ally: both on a strong hit, theirs; one chosen on a weak hit', () => {
+      const seen = new Set<string>()
+      for (let i = 0; i < 30; i++) {
+        const { state } = play(`advantage-${i}`, crew(), 'secure-advantage', {
+          'secure-advantage.para': 'rho',
+          'secure-advantage.stat': 'filo',
+          'secure-advantage.opcion': 'mas',
+          ...noBurn,
+          ...price,
+        })
+        const r = today(state, 'r-ventaja') as string
+        seen.add(r)
+        const rho = who(state, 'rho').values
+        if (r === 'fuerte') expect([rho.impulso, rho.mas]).toEqual([4, 1])
+        if (r === 'debil') expect([rho.impulso, rho.mas]).toEqual([2, 1])
+        expect(who(state).values.mas).toBe(0)
+      }
+      expect(seen).toContain('fuerte')
+    })
+
+    it('spends +1 on the next move as it rolls', () => {
+      const { state } = play('forward', crew({ mas: 1 }), 'gather-information', {
+        ...noBurn,
+        ...price,
+      })
+      expect(who(state).values.mas).toBe(0)
+      // Wits 1 and the +1: at least 3.
+      expect(today(state, 'accion')).toBeGreaterThanOrEqual(3)
+    })
+
+    it('checks its gear with the crew’s supply as the stat', () => {
+      const { state } = play('gear', crew(), 'check-gear', { ...noBurn, ...price })
+      // Supply 5: at least 6 (10 at most).
+      expect(today(state, 'accion')).toBeGreaterThanOrEqual(6)
+    })
+
+    it('endures harm: past health it loses momentum; at 0 it rolls unasked and a miss marks wounded', () => {
+      let marked = 0
+      for (let i = 0; i < 40; i++) {
+        const { state, asked } = play(`harm-${i}`, crew({ salud: 1 }), 'endure-harm', {
+          'endure-harm.dano': '3',
+          'endure-harm.opcion': 'abrazar',
+          'endure-harm.peor': 'impulso',
+          'endure-harm.grave': 'herido',
+          ...noBurn,
+        })
+        const vex = who(state)
+        expect(vex.values.salud, asked.join()).toBe(0)
+        expect(asked, asked.join()).not.toContain('endure-harm.resistir')
+        const r = today(state, 'r-dano')
+        // 2 of harm past health off momentum (+2 → 0), then the outcome's.
+        if (r === 'fuerte') expect(vex.values.impulso).toBe(1)
+        if (r === 'debil') expect(vex.values.impulso).toBe(0)
+        if (r === 'fallo') {
+          expect(vex.values.impulso).toBe(-2)
+          expect(vex.conditions.herido).toBeDefined()
+          marked++
+        }
+      }
+      expect(marked).toBeGreaterThan(0)
+    })
+
+    it('endures harm without rolling when health is left and you don’t resist', () => {
+      const { state, asked } = play('harm-light', crew(), 'endure-harm', {
+        'endure-harm.dano': '2',
+        'endure-harm.resistir': 'no',
+      })
+      expect(who(state).values.salud).toBe(3)
+      expect(asked).toEqual(['endure-harm.dano', 'endure-harm.resistir'])
+      expect(today(state, 'r-dano')).toBe('ninguno')
+    })
+
+    it('endures stress at 0 spirit: the table on a miss, Face Desolation when it says so', () => {
+      let tabled = 0
+      for (let i = 0; i < 60; i++) {
+        const { state, entries } = play(`stress-${i}`, crew({ espiritu: 0 }), 'endure-stress', {
+          'endure-stress.estres': '1',
+          'endure-stress.peor': 'espiritu',
+          'endure-stress.grave': 'tabla',
+          'face-desolation.eleccion': 'vision',
+          ...noBurn,
+        })
+        if (today(state, 'r-estres') !== 'fallo') continue
+        tabled++
+        expect(entries.some((e) => e.data?.table === 'starforged/endure-stress')).toBe(true)
+        if (today(state, 'grave') === 'desolacion')
+          expect(today(state, 'r-desolacion')).toBeDefined()
+      }
+      expect(tabled).toBeGreaterThan(0)
+    })
+
+    it('loses momentum at -6 another way: the cost of another suffer move, straight', () => {
+      const { state, asked } = play('setback', crew({ impulso: -6 }), 'lose-momentum', {
+        'lose-momentum.cuanto': '2',
+        'lose-momentum.cambio': 'salud',
+      })
+      expect(asked).toContain('lose-momentum.cambio')
+      expect(who(state).values).toMatchObject({ impulso: -6, salud: 3 })
+      // Above -6, momentum alone.
+      const plain = play('setback-2', crew(), 'lose-momentum', { 'lose-momentum.cuanto': '3' })
+      expect(plain.asked).toEqual(['lose-momentum.cuanto'])
+      expect(who(plain.state).values.impulso).toBe(-1)
+    })
+
+    it('withstands damage on the starship: +integrity rolled at 0, battered on a miss', () => {
+      let battered = 0
+      for (let i = 0; i < 40; i++) {
+        const s = crew({}, { 'party.values.integridad': '=1' })
+        const { state } = play(`ship-${i}`, s, 'withstand-damage', {
+          'withstand-damage.dano': '2',
+          'withstand-damage.opcion': 'aguantar',
+          'withstand-damage.peor': 'impulso',
+          'withstand-damage.grave': 'maltrecha',
+          ...noBurn,
+        })
+        expect(state.party?.values?.integridad).toBe(0)
+        // Integrity 0: the action die alone.
+        expect(today(state, 'accion')).toBeLessThanOrEqual(6)
+        if (today(state, 'r-nave') === 'fallo') {
+          expect(state.party?.conditions).toHaveProperty('maltrecha')
+          battered++
+        }
+      }
+      expect(battered).toBeGreaterThan(0)
+    })
+
+    it('sacrifices resources to 0: everyone unprepared; Resupply clears it for all', () => {
+      let s = crew({}, { 'party.values.suministros': '=1' })
+      s = play('supply', s, 'sacrifice-resources', { 'sacrifice-resources.cuanto': '1' }).state
+      expect(s.party?.values?.suministros).toBe(0)
+      expect(who(s).conditions.desprovisto).toBeDefined()
+      expect(who(s, 'rho').conditions.desprovisto).toBeDefined()
+      // Unprepared, a loss is paid with another suffer move.
+      const again = play('supply-2', s, 'sacrifice-resources', {
+        'sacrifice-resources.cuanto': '2',
+        'sacrifice-resources.cambio': 'impulso',
+      })
+      expect(who(again.state).values.impulso).toBe(0)
+      let cleared = 0
+      for (let i = 0; i < 20; i++) {
+        const { state } = play(`resupply-${i}`, s, 'resupply', {
+          'resupply.stat': 'corazon',
+          'resupply.opcion': 'suministros',
+          ...noBurn,
+          ...price,
+        })
+        if (today(state, 'r-reabastecer') === 'fallo') continue
+        cleared++
+        expect(state.party?.values?.suministros).toBe(1)
+        expect(who(state).conditions.desprovisto).toBeUndefined()
+        expect(who(state, 'rho').conditions.desprovisto).toBeUndefined()
+      }
+      expect(cleared).toBeGreaterThan(0)
+    })
+
+    it('heals: yourself with the lower of iron and wits; wounded cleared and +2, else +3', () => {
+      const asked = new Set<string>()
+      for (let i = 0; i < 20; i++) {
+        const s = applyResult(
+          crew({ salud: 1 }),
+          { effects: { 'characters.vex.conditions.herido': true } },
+          {},
+          partyOf(system()),
+        )
+        const done = play(`heal-${i}`, s, 'heal', {
+          'heal.quien': 'vex',
+          'heal.como': 'propias',
+          'heal.coste': 'impulso',
+          ...noBurn,
+          ...price,
+        })
+        done.asked.forEach((a) => asked.add(a))
+        // Wits 1 is the lower: at most 7.
+        expect(today(done.state, 'accion')).toBeLessThanOrEqual(7)
+        if (today(done.state, 'r-curar') !== 'fallo') {
+          expect(who(done.state).conditions.herido).toBeUndefined()
+          expect(who(done.state).values.salud).toBe(3)
+        }
+      }
+      // Rho's care is wits: "provide care" is all there is for another, unasked.
+      const care = play('care', crew({}, {}), 'heal', {
+        'heal.quien': 'rho',
+        'heal.coste': 'impulso',
+        ...noBurn,
+        ...price,
+      })
+      expect(care.asked).not.toContain('heal.como')
+      expect(care.asked).not.toContain('heal.stat')
+      expect(today(care.state, 'r-curar')).toBeDefined()
+    })
+
+    it('repairs at a facility: points by the hit, battered cleared, integrity raised', () => {
+      let repaired = 0
+      for (let i = 0; i < 30; i++) {
+        const s = crew({}, { 'party.values.integridad': '=1', 'party.conditions.maltrecha': true })
+        const { state, asked } = play(`repair-${i}`, s, 'repair', {
+          'repair.stat': 'ingenio',
+          'repair.donde': 'instalacion',
+          'repair.extra': '0',
+          'repair.maltrecha': 'si',
+          'repair.integridad': '1',
+          ...noBurn,
+          ...price,
+        })
+        const r = today(state, 'r-reparar')
+        if (r === 'fallo') continue
+        repaired++
+        expect(state.party?.conditions ?? {}).not.toHaveProperty('maltrecha')
+        // 5 points (3 on a weak hit): 2 for battered, 1 for integrity; the rest discarded.
+        expect(
+          state.party?.values?.integridad,
+          `${r} ${asked.join()} ${today(state, 'puntos')}`,
+        ).toBe(2)
+      }
+      expect(repaired).toBeGreaterThan(0)
+    })
+
+    it('sojourns: on a strong hit two recover moves without rolling, Hearten +1 more', () => {
+      let refuge = 0
+      for (let i = 0; i < 30; i++) {
+        const { state, asked } = play(`sojourn-${i}`, crew({ espiritu: 1 }), 'sojourn', {
+          'sojourn-recover.uno': 'hearten',
+          'sojourn-recover.dos': 'heal',
+          'heal.quien': 'vex',
+          'sojourn.fallo': 'precio',
+          ...noBurn,
+          ...price,
+        })
+        if (today(state, 'r-estancia') !== 'fuerte') continue
+        refuge++
+        // +2 spirit, +1 more on a sojourn; heal +3 (health 5 at most), neither rolled.
+        expect(who(state).values.espiritu).toBe(4)
+        expect(asked).not.toContain('heal.como')
+        expect(today(state, 'r-relajarse')).toBe('fuerte')
+      }
+      expect(refuge).toBeGreaterThan(0)
+    })
+
+    it('overcomes destruction against the bonds legacy (10 once completed): indebted unless strong, a whole starship', () => {
+      for (let i = 0; i < 10; i++) {
+        const s = crew(
+          { 'completo-vinculos': 1 },
+          { 'party.values.integridad': '=0', 'party.conditions.maldita': true },
+        )
+        const { state } = play(`destroyed-${i}`, s, 'overcome-destruction')
+        expect(today(state, 'accion')).toBe(10)
+        const r = today(state, 'r-destruccion')
+        if (r === 'fuerte') expect(who(state).conditions.endeudado).toBeUndefined()
+        else expect(who(state).conditions.endeudado).toBeDefined()
+        expect(state.party?.values?.integridad).toBe(5)
+        expect(state.party?.conditions ?? {}).not.toHaveProperty('maldita')
+      }
+    })
+
+    it('faces death: dead on a miss, doomed on a weak hit with a quest', () => {
+      const seen = new Set<string>()
+      for (let i = 0; i < 30; i++) {
+        const { state } = play(`death-${i}`, crew(), 'face-death', {
+          'face-death.eleccion': 'mision',
+          ...noBurn,
+        })
+        const r = today(state, 'r-muerte') as string
+        seen.add(r)
+        if (r === 'fallo') expect(who(state).conditions.muerto).toBeDefined()
+        if (r === 'debil') expect(who(state).conditions.condenado).toBeDefined()
+      }
+      expect(seen.size).toBeGreaterThan(1)
+    })
+
+    it('begins a session: a vignette rolled and everyone +1 momentum; takes a break with +1 for an ally', () => {
+      const begun = play('begin', crew(), 'begin-session', { 'begin-session.foco': 'si' })
+      expect(begun.entries.some((e) => e.data?.table === 'starforged/begin-session')).toBe(true)
+      expect([who(begun.state).values.impulso, who(begun.state, 'rho').values.impulso]).toEqual([
+        3, 3,
+      ])
+      const rest = play('break', crew(), 'take-break', {
+        'take-break.opcion': 'seguir',
+        'take-break.para': 'rho',
+      })
+      expect(who(rest.state, 'rho').values.mas).toBe(1)
+      const ended = play('stop', crew(), 'take-break', {
+        'take-break.opcion': 'parar',
+        'end-session.foco': 'si',
+      })
+      expect(who(ended.state).values.impulso).toBe(3)
+    })
+
+    it('pays the price from its own table, then a suffer move of the size chosen', () => {
+      const { state, entries } = play('price', crew(), 'pay-the-price', {
+        'pay-the-price.como': 'tabla',
+        'pay-the-price.coste': 'sufrir',
+        'pay-the-price.cuanto': '2',
+        'sufrir.cual': 'suministros',
+      })
+      expect(entries.some((e) => e.data?.table === 'starforged/pay-the-price')).toBe(true)
+      expect(state.party?.values?.suministros).toBe(3)
+    })
+
+    it('asks the oracle: a yes on the odds or less, the reverse of Ironsworn', () => {
+      const engine = createOracleEngine({ registry, random: seeded('ask') })
+      for (let i = 0; i < 60; i++) {
+        const out = engine.resolve('starforged/ask', { odds: 'likely' }).resolution
+        const roll = out.rolls[0]!.total
+        expect(out.entry!.startsWith('yes')).toBe(roll <= 75)
+      }
+      const { state } = play('ask', crew(), 'ask-the-oracle', { 'ask-the-oracle.odds': 'likely' })
+      expect(today(state, 'odds')).toBe('likely')
     })
   })
 })

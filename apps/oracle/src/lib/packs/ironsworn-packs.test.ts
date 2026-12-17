@@ -297,6 +297,8 @@ describe('Ironsworn', () => {
       })
       const r = outcome(state, 'r-acampar') as string
       seen.add(r)
+      // +supply, the party's 5: the action die and 5, at most 10.
+      expect(outcome(state, 'accion')).toBeGreaterThanOrEqual(6)
       const k = kira(state)
       if (r === 'fuerte') expect([k.values.salud, k.values.espiritu]).toEqual([3, 3])
       if (r === 'debil') expect([k.values.salud, k.values.espiritu]).toEqual([3, 2])

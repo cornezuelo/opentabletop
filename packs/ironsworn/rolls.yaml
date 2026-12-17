@@ -16,9 +16,10 @@ fields:
   salida: { table: table.action-outcome }
 template: '{{salida}}'
 ---
-# A move's, on a trip: the action die + the stat the move asks of whoever acts (`params.stat`)
-# + their add to the next roll (Secure an Advantage) and the move's (`params.mas`), at most 10.
-# With negative momentum, the die equal to it is cancelled (counts 0).
+# A move's, on a trip: the action die + the stat the move asks of whoever acts (`params.stat`),
+# or of the party when it's the party's (supply), + their add to the next roll (Secure an
+# Advantage) and the move's (`params.mas`), at most 10. With negative momentum, the die equal to
+# it is cancelled (counts 0).
 kind: generator
 id: move-roll
 name: Tirada de un movimiento
@@ -31,7 +32,7 @@ fields:
   dado: { roll: 1d6, label: Dado de acción }
   anulado: { value: '{{dado}}', when: { dado: '{{0 - acting.values.impulso}}' } }
   accion:
-    value: '{{min(dado - max(anulado, 0) + acting.values[params.stat] + acting.values.mas + max(params.mas, 0), 10)}}'
+    value: '{{min(dado - max(anulado, 0) + max(acting.values[params.stat], party.values[params.stat], 0) + acting.values.mas + max(params.mas, 0), 10)}}'
   desafio1: { roll: 1d10, label: Desafío 1 }
   desafio2: { roll: 1d10, label: Desafío 2 }
   salida: { table: table.action-outcome }
