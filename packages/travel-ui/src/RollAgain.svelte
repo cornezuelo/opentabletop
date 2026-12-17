@@ -102,36 +102,42 @@
     {/each}
     {#each ways.filter((w) => w.action === open) as way (way.action)}
       <div class="choices" role="group" aria-label={actionName(way.action)}>
-        {#if way.offers.length > 1}<p class="overline">{t('rollAgain.choose')}</p>{/if}
+        {#if way.checks.length + way.whole.length > 1}<p class="overline">
+            {t('rollAgain.choose')}
+          </p>{/if}
         {#each way.checks as check (check[0]!.roll.check)}
           {@const chosen = pickedOf(check)}
           <div class="roll">
             {#each check as o (keyOf(o))}
               {@const dice = diceOf(o)!}
-              <span class="what">{rollName(o)} <strong>{o.roll.result.total}</strong></span>
-              <div class="dice">
-                {#each dice as die, i (i)}
-                  <button
-                    type="button"
-                    class="die"
-                    class:picked={picked[keyOf(o)]?.includes(i)}
-                    aria-pressed={!!picked[keyOf(o)]?.includes(i)}
-                    onclick={() => toggle(o, i)}
-                  >
-                    <DieFace
-                      shape={die.shape}
-                      sides={die.sides}
-                      face={die.face}
-                      label={`d${die.sides}: ${die.face}`}
-                      dropped={!picked[keyOf(o)]?.includes(i)}
-                    />
-                  </button>
-                {/each}
+              <div class="pick">
+                <span class="what">{rollName(o)}</span>
+                <div class="dice">
+                  {#each dice as die, i (i)}
+                    <button
+                      type="button"
+                      class="die"
+                      class:picked={picked[keyOf(o)]?.includes(i)}
+                      aria-pressed={!!picked[keyOf(o)]?.includes(i)}
+                      onclick={() => toggle(o, i)}
+                    >
+                      <DieFace
+                        shape={die.shape}
+                        sides={die.sides}
+                        face={die.face}
+                        label={`d${die.sides}: ${die.face}`}
+                        dropped={!picked[keyOf(o)]?.includes(i)}
+                      />
+                    </button>
+                  {/each}
+                </div>
               </div>
             {/each}
             <p class="hint">
-              {t('rollAgain.dice')}{#if (chosen.first ?? check[0])!.who !== undefined}
-                · {t('rollAgain.pays', { name: whoName((chosen.first ?? check[0])!.who!) })}{/if}
+              {t('rollAgain.dice')}
+              {#if (chosen.first ?? check[0])!.who !== undefined}
+                {t('rollAgain.pays', { name: whoName((chosen.first ?? check[0])!.who!) })}
+              {/if}
             </p>
             <button
               type="button"
@@ -196,6 +202,17 @@
 
   .what strong {
     margin-left: 4px;
+  }
+
+  /* One roll of a check whose dice are picked: its name, then its dice, on one line. */
+  .pick {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .pick .what {
+    min-width: 8em;
   }
 
   .dice {

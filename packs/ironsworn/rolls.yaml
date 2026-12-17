@@ -9,10 +9,10 @@ tags: [rules]
 description: |-
   **1d6 + estadística + bonificaciones** (como mucho 10) contra **dos d10**: más que los dos, acierto fuerte; más que uno, acierto débil; ninguno, fallo. Los dos d10 iguales son una coincidencia.
 fields:
-  dado: { roll: 1d6 }
+  dado: { roll: 1d6, label: Dado de acción }
   accion: { value: '{{min(dado + stat + max(mas, 0), 10)}}' }
-  desafio1: { roll: 1d10 }
-  desafio2: { roll: 1d10 }
+  desafio1: { roll: 1d10, label: Desafío 1 }
+  desafio2: { roll: 1d10, label: Desafío 2 }
   salida: { table: table.action-outcome }
 template: '{{salida}}'
 ---
@@ -28,12 +28,12 @@ description: |-
 fields:
   # The move it's rolled for (`trip.doing`), for what reads the roll: an asset's reroll.
   mov: { value: '{{trip.doing}}' }
-  dado: { roll: 1d6 }
+  dado: { roll: 1d6, label: Dado de acción }
   anulado: { value: '{{dado}}', when: { dado: '{{0 - acting.values.impulso}}' } }
   accion:
     value: '{{min(dado - max(anulado, 0) + acting.values[params.stat] + acting.values.mas + max(params.mas, 0), 10)}}'
-  desafio1: { roll: 1d10 }
-  desafio2: { roll: 1d10 }
+  desafio1: { roll: 1d10, label: Desafío 1 }
+  desafio2: { roll: 1d10, label: Desafío 2 }
   salida: { table: table.action-outcome }
 template: '{{salida}}'
 ---
@@ -155,8 +155,8 @@ description: |-
 fields:
   mov: { value: '{{trip.doing}}' }
   accion: { value: '{{floor(acting.items[params.voto].progreso / 4)}}' }
-  desafio1: { roll: 1d10 }
-  desafio2: { roll: 1d10 }
+  desafio1: { roll: 1d10, label: Desafío 1 }
+  desafio2: { roll: 1d10, label: Desafío 2 }
   salida: { table: table.action-outcome }
 template: '{{salida}}'
 ---
@@ -169,8 +169,8 @@ description: |-
   **Las casillas llenas** del viaje del grupo contra **dos d10**; el impulso no cuenta.
 fields:
   accion: { value: '{{floor(party.values.viaje / 4)}}' }
-  desafio1: { roll: 1d10 }
-  desafio2: { roll: 1d10 }
+  desafio1: { roll: 1d10, label: Desafío 1 }
+  desafio2: { roll: 1d10, label: Desafío 2 }
   salida: { table: table.action-outcome }
 template: '{{salida}}'
 ---
@@ -183,8 +183,8 @@ description: |-
   **Las casillas llenas** de tus vínculos contra **dos d10**; el impulso no cuenta.
 fields:
   accion: { value: '{{floor(acting.values.vinculos / 4)}}' }
-  desafio1: { roll: 1d10 }
-  desafio2: { roll: 1d10 }
+  desafio1: { roll: 1d10, label: Desafío 1 }
+  desafio2: { roll: 1d10, label: Desafío 2 }
   salida: { table: table.action-outcome }
 template: '{{salida}}'
 ---
@@ -197,7 +197,7 @@ description: |-
   **Las casillas llenas** del progreso contra un enemigo, contra **dos d10**; el impulso no cuenta.
 fields:
   accion: { value: '{{floor(characters[params.foe].values.progreso / 4)}}' }
-  desafio1: { roll: 1d10 }
-  desafio2: { roll: 1d10 }
+  desafio1: { roll: 1d10, label: Desafío 1 }
+  desafio2: { roll: 1d10, label: Desafío 2 }
   salida: { table: table.action-outcome }
 template: '{{salida}}'
