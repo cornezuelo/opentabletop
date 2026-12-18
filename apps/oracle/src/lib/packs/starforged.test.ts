@@ -642,6 +642,181 @@ describe.skipIf(!here)('Starforged', () => {
       expect(state.party?.values?.suministros).toBe(3)
     })
 
+    describe('quests and legacy (step 4)', () => {
+      /** Vex with a vow of that rank and progress, beside her background vow. */
+      const sworn = (rango: number, progreso: number, values: Record<string, number> = {}) => {
+        const s = crew(values)
+        const vex = who(s)
+        const items = [
+          ...(vex.items ?? []),
+          { id: 'voto', key: 'voto', count: 1, place: 'votos', fields: { rango, progreso } },
+        ]
+        return {
+          ...s,
+          members: s.members!.map((m) => (m.id === 'vex' ? { ...m, items } : m)),
+        } as SessionState
+      }
+      const vow = (s: SessionState) => who(s).items?.find((i) => i.key === 'voto')
+
+      it('swears a vow: a card of its rank, +heart +2 with a bond, momentum by the hit', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(`swear-${i}`, crew(), 'swear-vow', {
+            'swear-vow.rango': '3',
+            'swear-vow.a-quien': 'vinculo',
+            ...noBurn,
+          })
+          const r = today(state, 'r-juramento') as string
+          seen.add(r)
+          expect(vow(state)?.fields).toMatchObject({ rango: 3, progreso: 0 })
+          // Heart 2, the bond's +2 and the die.
+          expect(today(state, 'accion')).toBeGreaterThanOrEqual(5)
+          expect(who(state).values.impulso).toBe({ fuerte: 4, debil: 3, fallo: 2 }[r])
+        }
+        expect(seen.size).toBe(3)
+      })
+
+      it('reaches a milestone: 3 boxes troublesome, 1 formidable, 1 tick on the epic background vow', () => {
+        const ticks = (rango: number) => {
+          const { state } = play(`mile-${rango}`, sworn(rango, 0), 'reach-milestone', {
+            'reach-milestone.voto': 'voto',
+          })
+          return vow(state)!.fields!.progreso
+        }
+        expect([1, 2, 3, 4, 5].map(ticks)).toEqual([12, 8, 4, 2, 1])
+        const { state } = play('mile-bg', crew(), 'reach-milestone', {
+          'reach-milestone.voto': 'trasfondo',
+        })
+        expect(who(state).items!.find((i) => i.id === 'trasfondo')!.fields!.progreso).toBe(1)
+      })
+
+      it('fulfills a vow: its reward on the quests legacy for her and an ally who shared it, a rank lower on a weak hit', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 30; i++) {
+          // Extreme, five boxes filled.
+          const { state } = play(`fulfill-${i}`, sworn(4, 20), 'fulfill-vow', {
+            'fulfill-vow.voto': 'voto',
+            'fulfill-vow.aliados': 'rho',
+            'fulfill-vow.arreglar': 'no',
+            'fulfill-vow.fallo': 'recomprometerse',
+          })
+          const r = today(state, 'r-cumplir') as string
+          seen.add(r)
+          expect(today(state, 'accion')).toBe(5)
+          const mine = who(state).values['legado-misiones']
+          if (r === 'fuerte') {
+            expect(vow(state)).toBeUndefined()
+            expect([mine, who(state, 'rho').values['legado-misiones']]).toEqual([8, 8])
+            expect(who(state).values.experiencia).toBe(4)
+          }
+          if (r === 'debil') {
+            expect(vow(state)).toBeUndefined()
+            expect([mine, who(state, 'rho').values['legado-misiones']]).toEqual([4, 4])
+          }
+          if (r === 'fallo') {
+            // Recommitted: the lowest challenge die's boxes cleared, the rank up to epic.
+            const borrar = today(state, 'borrar') as number
+            expect(vow(state)!.fields).toEqual({ rango: 5, progreso: Math.max(20 - 4 * borrar, 0) })
+            expect(mine).toBe(0)
+          }
+        }
+        expect(seen.size).toBe(3)
+      })
+
+      it('fulfills on a weak hit swearing to set things right: the whole reward, and a new vow', () => {
+        for (let i = 0; i < 40; i++) {
+          const { state } = play(`right-${i}`, sworn(3, 24), 'fulfill-vow', {
+            'fulfill-vow.voto': 'voto',
+            'fulfill-vow.arreglar': 'si',
+            'fulfill-vow.fallo': 'renunciar',
+            'forsake-vow.estres': 'no',
+            'swear-vow.rango': '2',
+            'swear-vow.a-quien': 'nadie',
+            ...noBurn,
+          })
+          if (today(state, 'r-cumplir') !== 'debil') continue
+          expect(who(state).values['legado-misiones']).toBe(4)
+          expect(vow(state)?.fields).toMatchObject({ rango: 2, progreso: 0 })
+          return
+        }
+        throw new Error('no weak hit')
+      })
+
+      it('forsakes a vow: cleared, and Endure Stress of the size chosen', () => {
+        const { state, asked } = play('forsake', sworn(2, 8), 'forsake-vow', {
+          'forsake-vow.voto': 'voto',
+          'forsake-vow.estres': '2',
+        })
+        expect(vow(state)).toBeUndefined()
+        expect(asked).toContain('endure-stress.resistir')
+        expect(who(state).values.espiritu).toBe(3)
+      })
+
+      it('clears a full legacy track, the ticks past it kept: by a reward, or filled by hand', () => {
+        // Epic, fulfilled: 12 ticks on 36, the track cleared with 8 left, 20 + 2 experience.
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(
+            `full-${i}`,
+            sworn(5, 40, { 'legado-misiones': 36 }),
+            'fulfill-vow',
+            {
+              'fulfill-vow.voto': 'voto',
+              'fulfill-vow.arreglar': 'si',
+              'swear-vow.rango': '1',
+              'swear-vow.a-quien': 'nadie',
+              ...noBurn,
+            },
+          )
+          if (today(state, 'r-cumplir') !== 'fuerte') continue
+          expect(who(state).values).toMatchObject({
+            'legado-misiones': 8,
+            'completo-misiones': 1,
+            'experiencia-ganada': 22,
+          })
+          break
+        }
+        // An ally's track filled by hand: cleared as it fills.
+        const s = applyResult(
+          crew(),
+          { effects: { 'characters.rho.values.legado-vinculos': 40 } },
+          {},
+          partyOf(system()),
+        )
+        const settled = settleTrip(options('hand'), s).state
+        expect(who(settled, 'rho').values).toMatchObject({
+          'legado-vinculos': 0,
+          'completo-vinculos': 1,
+          'experiencia-ganada': 20,
+        })
+      })
+
+      it('advances: 3 experience for a new asset, 2 for an upgrade; only what can be paid', () => {
+        const rich = crew({ 'legado-descubrimientos': 12 })
+        expect(who(rich).values.experiencia).toBe(6)
+        const bought = play('buy', rich, 'advance', {
+          'advance.que': 'nueva',
+          'advance.tipo': 'senda',
+        })
+        expect(who(bought.state).values.experiencia).toBe(3)
+        const poor = crew({ 'legado-descubrimientos': 4 })
+        const { state, asked } = play('upgrade', poor, 'advance', { 'advance.tipo': 'modulo' })
+        // Only the upgrade can be paid: not asked.
+        expect(asked).not.toContain('advance.que')
+        expect(who(state).values.experiencia).toBe(0)
+      })
+
+      it('continues a legacy: a progress roll against each of the three tracks', () => {
+        const { state, entries } = play(
+          'legacy',
+          crew({ 'legado-misiones': 20, 'completo-vinculos': 1 }),
+          'continue-legacy',
+        )
+        expect(entries.filter((e) => e.data?.table === 'starforged/legacy-roll').length).toBe(3)
+        for (const t of ['misiones', 'vinculos', 'descubrimientos'])
+          expect(['fuerte', 'debil', 'fallo']).toContain(today(state, `r-legado-${t}`))
+      })
+    })
+
     it('asks the oracle: a yes on the odds or less, the reverse of Ironsworn', () => {
       const engine = createOracleEngine({ registry, random: seeded('ask') })
       for (let i = 0; i < 60; i++) {
