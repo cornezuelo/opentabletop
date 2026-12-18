@@ -298,11 +298,13 @@ describe.skipIf(!here)('Starforged', () => {
       const opts = options(seed)
       let done = stepTrip(opts, state, { type: 'action', id })
       const asked: string[] = []
+      const offered: Record<string, unknown[]> = {}
       const entries = [...done.entries]
       for (let i = 0; i < 40 && done.state.travel.waiting; i++) {
         const w = done.state.travel.waiting
         const key = `${w.action}.${w.ask ?? 'pause'}`
         asked.push(key)
+        offered[key] = [...(w.choices ?? [])]
         // Whether to resist, or trade momentum, only when the test says so.
         const no = /\.(resistir|cambiar)$/.test(key) ? 'no' : undefined
         const choice = w.ask ? (answers[key] ?? w.choices?.[0] ?? no) : undefined
@@ -311,7 +313,7 @@ describe.skipIf(!here)('Starforged', () => {
         entries.push(...done.entries)
       }
       expect(done.state.travel.waiting).toBeUndefined()
-      return { state: done.state, asked, entries }
+      return { state: done.state, asked, offered, entries }
     }
     const today = (s: SessionState, key: string) =>
       (s.travel.today as Record<string, unknown> | undefined)?.[key] ??
@@ -1005,6 +1007,264 @@ describe.skipIf(!here)('Starforged', () => {
           expect(state.travel.location).toBe(there ? '9' : '0')
         }
         expect(seen.size).toBe(3)
+      })
+    })
+
+    describe('connections (step 6)', () => {
+      /** Vex with a connection of that rank and progress, and the fields given. */
+      const connected = (
+        rango: number,
+        progreso: number,
+        fields: Record<string, number> = {},
+        values: Record<string, number> = {},
+      ) => {
+        const s = crew(values)
+        const vex = who(s)
+        const card = {
+          id: 'contacto',
+          key: 'contacto',
+          count: 1,
+          place: 'contactos',
+          fields: { rango, progreso, vinculo: 0, influencia: 0, pendiente: 0, ...fields },
+        }
+        return {
+          ...s,
+          members: s.members!.map((m) =>
+            m.id === 'vex' ? { ...m, items: [...(vex.items ?? []), card] } : m,
+          ),
+        } as SessionState
+      }
+      const card = (s: SessionState) => who(s).items?.find((i) => i.key === 'contacto')
+      const vowOf = (s: SessionState) => who(s).items?.find((i) => i.key === 'voto')
+
+      it('makes a connection: a card of its rank on a hit, the price on a miss', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 30; i++) {
+          const { state, asked } = play(`connect-${i}`, crew(), 'make-connection', {
+            'make-connection.rango': '2',
+            ...noBurn,
+            ...price,
+          })
+          const r = today(state, 'r-contacto') as string
+          seen.add(r)
+          if (r === 'fallo') {
+            expect(card(state)).toBeUndefined()
+            expect(asked).toContain('pay-the-price.como')
+          } else
+            expect(card(state)).toMatchObject({
+              place: 'contactos',
+              fields: { rango: 2, progreso: 0, vinculo: 0, influencia: 0, pendiente: 0 },
+            })
+        }
+        expect(seen.size).toBe(3)
+      })
+
+      it('aids the next roll: +1, +2 bolstered, and +1 momentum on a hit; never while proving loyalty', () => {
+        for (const [influencia, add] of [
+          [0, 1],
+          [1, 2],
+        ]) {
+          const aided = play('aid', connected(1, 0, { influencia }), 'connection-aid', {
+            'connection-aid.contacto': 'contacto',
+          }).state
+          expect(who(aided).values).toMatchObject({ mas: add, ayuda: 1 })
+          for (let i = 0; i < 20; i++) {
+            const { state } = play(`aided-${i}`, aided, 'face-danger', {
+              'face-danger.stat': 'filo',
+              'sufrir.cual': 'impulso',
+              ...noBurn,
+              ...price,
+            })
+            const r = today(state, 'r-peligro') as string
+            // Edge 3, the add and the die.
+            expect(today(state, 'accion')).toBeGreaterThanOrEqual(Math.min(4 + add, 10))
+            expect(who(state).values).toMatchObject({ mas: 0, ayuda: 0 })
+            expect(who(state).values.impulso).toBe({ fuerte: 4, debil: 2, fallo: 2 }[r])
+          }
+        }
+        // Proving their loyalty, they aid you with nothing: the move isn't offered.
+        const proving = connected(1, 0, { pendiente: 1 })
+        const opts = options('none')
+        const done = stepTrip(opts, proving, { type: 'action', id: 'connection-aid' })
+        expect(who(done.state).values.ayuda ?? 0).toBe(0)
+      })
+
+      it('develops a relationship: progress by rank, or with a bond a roll +rank for the bonds legacy', () => {
+        const ticks = (rango: number) =>
+          card(
+            play(`develop-${rango}`, connected(rango, 0), 'develop-relationship', {
+              'develop-relationship.contacto': 'contacto',
+            }).state,
+          )!.fields!.progreso
+        expect([1, 2, 3, 4, 5].map(ticks)).toEqual([12, 8, 4, 2, 1])
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          const { state } = play(
+            `bonded-${i}`,
+            connected(3, 40, { vinculo: 1 }),
+            'develop-relationship',
+            {
+              'develop-relationship.contacto': 'contacto',
+              'develop-relationship.subir': 'si',
+              ...noBurn,
+            },
+          )
+          const r = today(state, 'r-desarrollar') as string
+          seen.add(r)
+          // Its rank (3) and the die; no stat.
+          expect(today(state, 'accion')).toBeGreaterThanOrEqual(4)
+          expect(today(state, 'accion')).toBeLessThanOrEqual(9)
+          expect(card(state)!.fields!.progreso).toBe(40)
+          const vex = who(state).values
+          expect(vex['legado-vinculos']).toBe(r === 'fuerte' ? 2 : 0)
+          expect(vex.impulso).toBe(r === 'debil' ? 4 : 2)
+          // A strong hit with a match: their rank up.
+          if (r === 'fuerte' && today(state, 'coincidencia') === true)
+            expect(card(state)!.fields!.rango).toBe(4)
+          else expect(card(state)!.fields!.rango).toBe(3)
+        }
+        expect(seen.size).toBe(3)
+      })
+
+      it('tests a relationship: developed on a hit; on a miss lost, or loyalty proved by a formidable vow', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          const { state } = play(`test-${i}`, connected(2, 0), 'test-relationship', {
+            'test-relationship.contacto': 'contacto',
+            'test-relationship.fallo': 'perder',
+            ...noBurn,
+            ...price,
+          })
+          const r = today(state, 'r-prueba') as string
+          seen.add(r)
+          if (r === 'fallo') expect(card(state)).toBeUndefined()
+          else expect(card(state)!.fields!.progreso).toBe(8)
+        }
+        expect(seen.size).toBe(3)
+        // Proving loyalty: a vow formidable or greater, the connection no aid till it's fulfilled.
+        let proving: SessionState | undefined
+        for (let i = 0; !proving && i < 40; i++) {
+          const { state, offered } = play(`loyal-${i}`, connected(2, 0), 'test-relationship', {
+            'test-relationship.contacto': 'contacto',
+            'test-relationship.fallo': 'lealtad',
+            'swear-vow.rango': '4',
+            'swear-vow.a-quien': 'contacto',
+            ...noBurn,
+            ...price,
+          })
+          if (today(state, 'r-prueba') !== 'fallo') continue
+          expect(offered['swear-vow.rango']).toEqual(['3', '4', '5'])
+          expect(card(state)!.fields!.pendiente).toBe(1)
+          expect(vowOf(state)!.fields!.rango).toBe(4)
+          proving = state
+        }
+        expect(proving).toBeDefined()
+        // Fulfilled: the connection aids you again; forsaken: it's permanently undone.
+        const vow = (s: SessionState) =>
+          ({
+            ...s,
+            members: s.members!.map((m) =>
+              m.id === 'vex'
+                ? {
+                    ...m,
+                    items: m.items!.map((it) =>
+                      it.key === 'voto' ? { ...it, fields: { ...it.fields, progreso: 40 } } : it,
+                    ),
+                  }
+                : m,
+            ),
+          }) as SessionState
+        for (let i = 0; i < 20; i++) {
+          const { state } = play(`proven-${i}`, vow(proving!), 'fulfill-vow', {
+            'fulfill-vow.voto': 'voto',
+            'fulfill-vow.arreglar': 'no',
+            'fulfill-vow.fallo': 'renunciar',
+            'forsake-vow.estres': 'no',
+            'vow-for-connection.contacto': 'contacto',
+          })
+          if (today(state, 'r-cumplir') === 'fallo') expect(card(state)).toBeUndefined()
+          else expect(card(state)!.fields!.pendiente).toBe(0)
+        }
+        const { state } = play('forsaken', proving!, 'forsake-vow', {
+          'forsake-vow.voto': 'voto',
+          'forsake-vow.estres': 'no',
+          'vow-for-connection.contacto': 'contacto',
+        })
+        expect(card(state)).toBeUndefined()
+      })
+
+      it('forges a bond: the reward on the bonds legacy for her and an ally, then their influence; a request sworn first', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          // Formidable, six boxes filled.
+          const { state } = play(`bond-${i}`, connected(3, 24), 'forge-bond', {
+            'forge-bond.contacto': 'contacto',
+            'forge-bond.peticion': 'hecho',
+            'forge-bond.fallo': 'recomprometerse',
+            'bond-forged.aliados': 'rho',
+            'bond-forged.influencia': 'reforzar',
+          })
+          const r = today(state, 'r-vinculo') as string
+          seen.add(r)
+          expect(today(state, 'accion')).toBe(6)
+          const fields = card(state)!.fields!
+          if (r === 'fallo') {
+            const borrar = today(state, 'borrar') as number
+            expect(fields).toMatchObject({
+              vinculo: 0,
+              rango: 4,
+              progreso: Math.max(24 - 4 * borrar, 0),
+            })
+          } else {
+            expect(fields).toMatchObject({ vinculo: 1, influencia: 1, pendiente: 0 })
+            expect([
+              who(state).values['legado-vinculos'],
+              who(state, 'rho').values['legado-vinculos'],
+            ]).toEqual([4, 4])
+          }
+        }
+        expect(seen.size).toBe(3)
+        // A weak hit, sworn to: the bond waits on that vow, and comes as it's fulfilled.
+        let sworn: SessionState | undefined
+        for (let i = 0; !sworn && i < 60; i++) {
+          const { state } = play(`ask-${i}`, connected(1, 20), 'forge-bond', {
+            'forge-bond.contacto': 'contacto',
+            'forge-bond.peticion': 'jurar',
+            'forge-bond.fallo': 'dejar',
+            'swear-vow.rango': '1',
+            'swear-vow.a-quien': 'contacto',
+            ...noBurn,
+            ...price,
+          })
+          if (today(state, 'r-vinculo') !== 'debil') continue
+          expect(card(state)!.fields).toMatchObject({ vinculo: 0, pendiente: 2 })
+          expect(who(state).values['legado-vinculos']).toBe(0)
+          sworn = state
+        }
+        expect(sworn).toBeDefined()
+        const full = {
+          ...sworn!,
+          members: sworn!.members!.map((m) =>
+            m.id === 'vex'
+              ? {
+                  ...m,
+                  items: m.items!.map((it) =>
+                    it.key === 'voto' ? { ...it, fields: { ...it.fields, progreso: 40 } } : it,
+                  ),
+                }
+              : m,
+          ),
+        } as SessionState
+        const { state } = play('kept', full, 'fulfill-vow', {
+          'fulfill-vow.voto': 'voto',
+          'fulfill-vow.aliados': 'rho',
+          'vow-for-connection.contacto': 'contacto',
+          'bond-forged.influencia': 'ampliar',
+        })
+        expect(today(state, 'r-cumplir')).toBe('fuerte')
+        expect(card(state)!.fields).toMatchObject({ vinculo: 1, influencia: 2, pendiente: 0 })
+        // Troublesome: 1 tick on the bonds legacy, besides the vow's own on quests.
+        expect(who(state).values['legado-vinculos']).toBe(1)
       })
     })
 
