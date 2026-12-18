@@ -4,6 +4,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+## [0.99.0] - 2026-12-18
+
 ### Apps
 
 - **Roll twice**: a table's row may roll the same table again that many times (`again: 2`; **Roll the table again** in its form), telling what each roll gives after its own text and putting together what they change; a row that rolls again, or one that came up already, is rolled anew unless the row lets it repeat (`again: { times: 2, repeats: true }`; **May repeat**).
