@@ -271,7 +271,7 @@ export const es: Messages<typeof en> = {
       'Lo que dice su tarjeta mientras se lleva sin identificar, en lugar de su descripción.\n• **Vidrio verde, sellado con cera. Pruébalo, o bébetelo y verás.**',
     use: 'Usar',
     useHelp:
-      'La acción del sistema que hace un botón **Usar** en el objeto, en la tarjeta de un personaje durante un viaje: actúa quien lo lleva, y los pasos de la acción leen el objeto como `params.item` (su clave), así que una acción sirve a varios objetos. Si no se sabe qué es, primero se identifica. Esa acción no tiene botón propio.\n• `actions.drink` — con los pasos `acting.items[params.item]: -1` (se gasta) y lo que haga\nVacío: sin **Usar**.',
+      'La acción del sistema que hace un botón **Usar** en el objeto, en la tarjeta de un personaje durante un viaje: actúa quien lo lleva, y los pasos de la acción leen el objeto como `params.item` (su clave), así que una acción sirve a varios objetos. Si no se sabe qué es, primero se identifica. Esa acción no tiene botón propio.\n• `actions.drink` — con los pasos `acting.items[params.item].count: -1` (se gasta) y lo que haga\nVacío: sin **Usar**.',
     useNone: 'ninguna',
     holdsRoom: 'Guarda',
     holdsRoomHelp:

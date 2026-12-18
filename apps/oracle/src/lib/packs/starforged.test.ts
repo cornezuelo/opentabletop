@@ -1268,6 +1268,312 @@ describe.skipIf(!here)('Starforged', () => {
       })
     })
 
+    describe('combat (step 7)', () => {
+      /** Vex in a fight: objectives of those ranks and progress, in control or in a bad spot. */
+      const fighting = (
+        objectives: [number, number][],
+        control: boolean,
+        values: Record<string, number> = {},
+      ) => {
+        const s = crew(values)
+        const sheet = system().sheet!.def
+        const cards = objectives.map(([rango, progreso], i) => ({
+          id: 'objetivo',
+          key: i ? `objetivo-${i + 1}` : 'objetivo',
+          count: 1,
+          place: 'objetivos',
+          fields: { rango, progreso },
+        }))
+        return {
+          ...s,
+          members: s.members!.map((m) => {
+            if (m.id !== 'vex') return m
+            const pc = { ...m, items: [...(m.items ?? []), ...cards] }
+            return control
+              ? applyCharacter(sheet, pc, {
+                  type: 'change',
+                  effects: { 'conditions.en-control': true },
+                }).state
+              : pc
+          }),
+        } as SessionState
+      }
+      const goals = (s: SessionState) => who(s).items?.filter((i) => i.place === 'objetivos') ?? []
+      const inControl = (s: SessionState) => 'en-control' in (who(s).conditions ?? {})
+      const offered = (s: SessionState) =>
+        stepTrip(options('offer'), s, { type: 'action', id: 'strike' }).state.travel.waiting !==
+        undefined
+
+      it('enters the fray: an objective of its rank, a foe from the Oracle, in control by the hit', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          const { state, entries } = play(`fray-${i}`, crew(), 'enter-fray', {
+            'enter-fray.contra': 'criatura',
+            'enter-fray.rango': '3',
+            'enter-fray.stat': 'corazon',
+            'enter-fray.opcion': 'control',
+            ...noBurn,
+          })
+          const r = today(state, 'r-refriega') as string
+          seen.add(r)
+          expect(goals(state)).toEqual([
+            expect.objectContaining({ place: 'objetivos', fields: { rango: 3, progreso: 0 } }),
+          ])
+          // The creature rolled, in the journal.
+          expect(JSON.stringify(entries)).toMatch(/creature|criatura/i)
+          expect(inControl(state)).toBe(r !== 'fallo')
+          expect(who(state).values.impulso).toBe(r === 'fuerte' ? 4 : 2)
+        }
+        expect(seen.size).toBe(3)
+        // Choosing momentum on a weak hit leaves you in a bad spot.
+        for (let i = 0; i < 40; i++) {
+          const { state } = play(`fray-m-${i}`, crew(), 'enter-fray', {
+            'enter-fray.contra': 'imaginado',
+            'enter-fray.rango': '1',
+            'enter-fray.stat': 'filo',
+            'enter-fray.opcion': 'impulso',
+            ...noBurn,
+          })
+          if (today(state, 'r-refriega') !== 'debil') continue
+          expect(inControl(state)).toBe(false)
+          expect(who(state).values.impulso).toBe(4)
+          return
+        }
+        throw new Error('no weak hit')
+      })
+
+      it('offers Strike and Gain Ground only in control, React Under Fire and Clash only in a bad spot', () => {
+        const opts = options('which')
+        const takes = (s: SessionState, id: string) =>
+          stepTrip(opts, s, { type: 'action', id }).state.travel.waiting !== undefined
+        const ahead = fighting([[2, 0]], true)
+        const behind = fighting([[2, 0]], false)
+        expect([takes(ahead, 'strike'), takes(ahead, 'gain-ground')]).toEqual([true, true])
+        expect([takes(ahead, 'clash'), takes(ahead, 'react-under-fire')]).toEqual([false, false])
+        expect([takes(behind, 'strike'), takes(behind, 'gain-ground')]).toEqual([false, false])
+        expect([takes(behind, 'clash'), takes(behind, 'react-under-fire')]).toEqual([true, true])
+        // No fight, no combat move.
+        expect(offered(crew())).toBe(false)
+      })
+
+      it('strikes: progress twice by rank on a hit, in control on a strong one, the price on a miss', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          const { state, asked } = play(`strike-${i}`, fighting([[2, 0]], true), 'strike', {
+            'strike.stat': 'hierro',
+            ...noBurn,
+            ...price,
+          })
+          const r = today(state, 'r-atacar') as string
+          seen.add(r)
+          // Dangerous: 2 boxes a mark, twice.
+          expect(goals(state)[0]!.fields!.progreso).toBe(r === 'fallo' ? 0 : 16)
+          expect(inControl(state)).toBe(r === 'fuerte')
+          expect(asked.includes('pay-the-price.como')).toBe(r === 'fallo')
+        }
+        expect(seen.size).toBe(3)
+      })
+
+      it('clashes: twice on a strong hit and in control, once on a weak one with the price', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          const { state, asked } = play(`clash-${i}`, fighting([[1, 0]], false), 'clash', {
+            'clash.stat': 'filo',
+            ...noBurn,
+            ...price,
+          })
+          const r = today(state, 'r-contraatacar') as string
+          seen.add(r)
+          // Troublesome: 3 boxes a mark.
+          expect(goals(state)[0]!.fields!.progreso).toBe({ fuerte: 24, debil: 12, fallo: 0 }[r])
+          expect(inControl(state)).toBe(r === 'fuerte')
+          expect(asked.includes('pay-the-price.como')).toBe(r !== 'fuerte')
+        }
+        expect(seen.size).toBe(3)
+      })
+
+      it('gains ground: two of three on a strong hit, one on a weak one, in control on a hit', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          const { state } = play(`ground-${i}`, fighting([[3, 0]], true), 'gain-ground', {
+            'gain-ground.stat': 'filo',
+            'gain-ground.deja': 'mas',
+            'gain-ground.elige': 'progreso',
+            ...noBurn,
+            ...price,
+          })
+          const r = today(state, 'r-terreno') as string
+          seen.add(r)
+          const vex = who(state).values
+          // Formidable: 1 box. Strong: progress and +2 momentum, not the add; weak: progress.
+          expect(goals(state)[0]!.fields!.progreso).toBe(r === 'fallo' ? 0 : 4)
+          expect(vex.impulso).toBe(r === 'fuerte' ? 4 : 2)
+          expect(vex.mas).toBe(0)
+          expect(inControl(state)).toBe(r !== 'fallo')
+        }
+        expect(seen.size).toBe(3)
+        const { state } = play('ground-add', fighting([[3, 0]], true), 'gain-ground', {
+          'gain-ground.stat': 'hierro',
+          'gain-ground.deja': 'progreso',
+          'gain-ground.elige': 'mas',
+          ...noBurn,
+          ...price,
+        })
+        if (today(state, 'r-terreno') !== 'fallo') expect(who(state).values.mas).toBe(1)
+      })
+
+      it('reacts under fire: in control and +1 on a strong hit; a suffer move on a weak one, still in a bad spot', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          const { state, asked } = play(
+            `fire-${i}`,
+            fighting([[2, 0]], false),
+            'react-under-fire',
+            { 'react-under-fire.stat': 'filo', 'sufrir.cual': 'impulso', ...noBurn, ...price },
+          )
+          const r = today(state, 'r-fuego') as string
+          seen.add(r)
+          expect(inControl(state)).toBe(r === 'fuerte')
+          expect(who(state).values.impulso).toBe({ fuerte: 3, debil: 1, fallo: 2 }[r])
+          expect(asked.includes('pay-the-price.como')).toBe(r === 'fallo')
+        }
+        expect(seen.size).toBe(3)
+      })
+
+      it('sets your position by any other roll in a fight, and leaves it alone outside one', () => {
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(`pos-${i}`, fighting([[2, 0]], false), 'face-danger', {
+            'face-danger.stat': 'filo',
+            'sufrir.cual': 'impulso',
+            ...noBurn,
+            ...price,
+          })
+          expect(inControl(state)).toBe(today(state, 'r-peligro') === 'fuerte')
+        }
+        const { state } = play('pos-out', crew(), 'face-danger', {
+          'face-danger.stat': 'filo',
+          'sufrir.cual': 'impulso',
+          ...noBurn,
+          ...price,
+        })
+        expect(inControl(state)).toBe(false)
+      })
+
+      it('takes decisive action: in a bad spot a strong hit without a match is weak, a weak hit a miss', () => {
+        const outcomes = (control: boolean) => {
+          const seen: Record<string, number> = {}
+          for (let i = 0; i < 60; i++) {
+            const { state, asked } = play(
+              `decisive-${i}`,
+              fighting([[2, 24]], control),
+              'take-decisive-action',
+              { 'take-decisive-action.coste': 'breve', ...price },
+            )
+            const raw = today(state, 'resultado') as string
+            const r = today(state, 'r-decisiva') as string
+            seen[r] = (seen[r] ?? 0) + 1
+            if (control) expect(r).toBe(raw)
+            else if (raw === 'debil') expect(r).toBe('fallo')
+            else if (raw === 'fuerte' && today(state, 'coincidencia') !== true)
+              expect(r).toBe('debil')
+            // The only objective, done whatever came out: the fight is over.
+            expect(goals(state)).toEqual([])
+            expect(inControl(state)).toBe(false)
+            expect(who(state).values.impulso).toBe(r === 'fuerte' ? 3 : 2)
+            expect(asked.includes('take-decisive-action.coste')).toBe(r === 'debil')
+            expect(asked.includes('pay-the-price.como')).toBe(r === 'fallo')
+          }
+          return seen
+        }
+        const ahead = outcomes(true)
+        const behind = outcomes(false)
+        // Six boxes against two d10: worse from a bad spot.
+        expect((behind.fallo ?? 0) > (ahead.fallo ?? 0)).toBe(true)
+      })
+
+      it('takes decisive action with another objective left: in control on a strong hit, a cost rolled on a weak one', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          const { state, asked } = play(
+            `decisive-2-${i}`,
+            fighting(
+              [
+                [1, 28],
+                [3, 0],
+              ],
+              true,
+            ),
+            'take-decisive-action',
+            {
+              'take-decisive-action.objetivo': 'objetivo',
+              'take-decisive-action.coste': 'tirar',
+              'sufrir.cual': 'impulso',
+              ...price,
+            },
+          )
+          const r = today(state, 'r-decisiva') as string
+          seen.add(r)
+          expect(goals(state).map((g) => g.fields)).toEqual([{ rango: 3, progreso: 0 }])
+          expect(today(state, 'sigue')).toBe(1)
+          expect(inControl(state)).toBe(r === 'fuerte')
+          if (r === 'debil') {
+            const cost = today(state, 'coste') as string
+            expect(cost).not.toBe('ninguno')
+            // The worse of the table: a suffer move (-2).
+            expect(asked.includes('sufrir.cual')).toBe(cost === 'peor')
+          }
+        }
+        expect(seen.size).toBe(3)
+      })
+
+      it('faces defeat: the objective cleared, the price, a new one if chosen, in a bad spot', () => {
+        const { state, asked } = play('defeat', fighting([[2, 8]], true), 'face-defeat', {
+          'face-defeat.nuevo': '4',
+          ...price,
+        })
+        expect(asked).toContain('pay-the-price.como')
+        expect(goals(state)).toEqual([
+          expect.objectContaining({ fields: { rango: 4, progreso: 0 } }),
+        ])
+        expect(inControl(state)).toBe(false)
+        const over = play('defeat-over', fighting([[2, 8]], true), 'face-defeat', {
+          'face-defeat.nuevo': 'no',
+          ...price,
+        }).state
+        expect(goals(over)).toEqual([])
+      })
+
+      it('sets another objective without changing your position', () => {
+        const { state } = play('another', fighting([[2, 8]], true), 'set-objective', {
+          'set-objective.rango': '5',
+        })
+        expect(goals(state).map((g) => g.fields)).toEqual([
+          { rango: 2, progreso: 8 },
+          { rango: 5, progreso: 0 },
+        ])
+        expect(inControl(state)).toBe(true)
+      })
+
+      it('battles: +2 momentum for her and the allies who joined on a strong hit, the price otherwise', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          const { state, asked } = play(`battle-${i}`, crew(), 'battle', {
+            'battle.stat': 'filo',
+            'battle.aliados': 'rho',
+            ...noBurn,
+            ...price,
+          })
+          const r = today(state, 'r-batalla') as string
+          seen.add(r)
+          expect(who(state).values.impulso).toBe(r === 'fuerte' ? 4 : 2)
+          expect(who(state, 'rho').values.impulso).toBe(r === 'fuerte' ? 4 : 2)
+          expect(asked.includes('pay-the-price.como')).toBe(r !== 'fuerte')
+          expect(goals(state)).toEqual([])
+        }
+        expect(seen.size).toBe(3)
+      })
+    })
+
     it('asks the oracle: a yes on the odds or less, the reverse of Ironsworn', () => {
       const engine = createOracleEngine({ registry, random: seeded('ask') })
       for (let i = 0; i < 60; i++) {

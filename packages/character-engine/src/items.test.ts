@@ -596,6 +596,30 @@ describe('a field that steps, and one item named by its key', () => {
     expect(change(s, { 'items.rope.newest.integrity': -1 }).state.items).toEqual(s.items)
   })
 
+  it("pile up only with one alike: one changed since isn't, and the new one comes fresh", () => {
+    let s = createCharacter(worn!, 'test/knight', { id: 'ser' })
+    s = change(s, { 'items.mail': 1, 'items.mail.newest.integrity': -1 }).state
+    // Worn down, then another given: fresh, a pile of its own; a third joins it.
+    s = change(s, { 'items.mail': 1 }).state
+    s = change(s, { 'items.mail': 1 }).state
+    expect(s.items!.map((i) => [i.key, i.count, i.fields.integrity])).toEqual([
+      ['mail', 1, 6],
+      ['mail-2', 2, 8],
+    ])
+    // The newest of the fresh pile, given worn: split off it, from 8.
+    s = change(s, { 'items.mail': 1, 'items.mail.newest.integrity': -1 }).state
+    expect(s.items!.map((i) => i.fields.integrity)).toEqual([6, 8, 6])
+    // One taken by its key: that one, though others share its id ('mail', the first).
+    s = change(s, { 'items.mail.count': -1 }).state
+    expect(s.items!.map((i) => [i.key, i.fields.integrity])).toEqual([
+      ['mail-2', 8],
+      ['mail-3', 6],
+    ])
+    // A field by its key: that one's.
+    s = change(s, { 'items.mail-3.integrity': -1 }).state
+    expect(s.items!.map((i) => i.fields.integrity)).toEqual([8, 4])
+  })
+
   it('step down a die, and reach one item by its key in effects and reads', () => {
     let s = createCharacter(worn!, 'test/knight', { id: 'ser' })
     s = change(s, { 'items.mail': 1 }).state

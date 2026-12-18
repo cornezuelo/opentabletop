@@ -552,7 +552,7 @@ actions:
       - { ask: params.ware }
       - { time: 30 }
       - { effects: { party.stats.silver: '{{floor(acting.items[params.ware].price / 2)}}' } }
-      - { effects: { 'acting.items[params.ware]': -1 } }
+      - { effects: { 'acting.items[params.ware].count': -1 } }
   # A pedlar met on the road (bestiary.yaml's Pedlar): what's in his packs, those he has
   # (`from: 'characters[params.pedlar].carried.keys'`), at his price less the knack of whoever
   # haggles (each point of Charisma past 1 takes a silver off, never under 1), handed over as
@@ -1480,7 +1480,7 @@ actions:
     needs: { acting: { exists: true } }
     do:
       - { when: { 'acting.items[params.item].id': cordial }, roll: table.cordial }
-      - { effects: { 'acting.items[params.item]': -1 } }
+      - { effects: { 'acting.items[params.item].count': -1 } }
   # An item held unknown (items.yaml's cordial): whoever acts tastes one of theirs, known on
   # a Survival roll (_A careful sip_: `acting.items.cordial.known: 1`). Shown while someone
   # holds one (`party.items.cordial.unknown`), open to whoever acts and holds one.

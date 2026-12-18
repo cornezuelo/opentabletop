@@ -384,6 +384,28 @@ describe('Ironsworn', () => {
     expect(seen.size).toBe(3)
   })
 
+  it('swears a second vow fresh, and forsakes the one chosen, not the last', () => {
+    const s = sworn([{ rango: 1, progreso: 12 }])
+    let { state } = play('second', s, 'swear-vow', {
+      'swear-vow.rango': '2',
+      'swear-vow.vinculo': 'no',
+      'swear-vow.fallo': 'seguir',
+      'tirada-dados.quemar': 'no',
+    })
+    expect(vowsOf(state).map(({ rango, progreso }) => [rango, progreso])).toEqual([
+      [1, 12],
+      [2, 0],
+    ])
+    const first = vowsOf(state)[0]!.key
+    state = play('forsake-first', state, 'forsake-vow', {
+      'forsake-vow.voto': first,
+      'endure-stress.opcion': 'abrazar',
+      'endure-stress.grave': 'choque',
+      'tirada-dados.quemar': 'no',
+    }).state
+    expect(vowsOf(state).map(({ rango, progreso }) => [rango, progreso])).toEqual([[2, 0]])
+  })
+
   it('forsakes a vow: gone, and Endure Stress as much as its rank', () => {
     const s = sworn([{ rango: 2 }])
     const { state, asked } = play('forsake', s, 'forsake-vow', {

@@ -2214,7 +2214,10 @@ actions:
               acting.values.mas: 1,
             },
         }
-      - { when: { today.r-cumplir: [fuerte, debil] }, effects: { 'acting.items[params.voto]': -1 } }
+      - {
+          when: { today.r-cumplir: [fuerte, debil] },
+          effects: { 'acting.items[params.voto].count': -1 },
+        }
       - { when: { today.r-cumplir: fallo }, ask: params.fallo }
       - when: { today.r-cumplir: fallo, params.fallo: recomprometerse }
         effects:
@@ -2236,7 +2239,7 @@ actions:
     do:
       - { ask: params.voto }
       - { set: { estres-voto: '{{acting.items[params.voto].rango}}' } }
-      - { effects: { 'acting.items[params.voto]': -1 } }
+      - { effects: { 'acting.items[params.voto].count': -1 } }
       - { do: actions.endure-stress, with: { estres: '{{today.estres-voto}}' } }
 
   # Lose progress (Face a Setback): erases as many marks of its rank from a vow.
@@ -2846,7 +2849,7 @@ actions:
           when: { params.acomp: guiverno, acting.items.guiverno-3.count: { gte: 1 } },
           effects: { acting.values.experiencia: 1, acting.items.guiverno-3: -1 },
         }
-      - { effects: { acting.values.experiencia: 1, 'acting.items[params.acomp]': -1 } }
+      - { effects: { acting.values.experiencia: 1, 'acting.items[params.acomp].count': -1 } }
 
   # Heal your companion: the Heal move, with it as the patient.
   heal-companion:

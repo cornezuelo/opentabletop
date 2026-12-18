@@ -446,7 +446,7 @@ actions:
             {
               acting.values.health: 2,
               acting.conditions.steadied: 60,
-              'acting.items[params.item]': -1,
+              'acting.items[params.item].count': -1,
             },
         }
       - { id: drunk, say: '{{acting.name}} drinks it: 2 health back, and steadied for an hour.' }

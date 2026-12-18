@@ -4,6 +4,10 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Fixes
+
+- An item given when one of its kind was already held joins it only if it's alike, as fresh: a **Grey Marches** mail found worn no longer makes the next mail worn too, and in **Ironsworn** a second vow sworn no longer starts with the first one's progress. A piece chosen by its key (a vow fulfilled or forsaken, a ware sold, a flask drunk, an item used, a fragment crumbled) is the one that goes, not the last of its kind (Core, the Grey Marches, Ironsworn).
+
 ## [0.99.0] - 2026-12-18
 
 ### Apps

@@ -1274,9 +1274,12 @@ export function itemEffect(
     return
   }
   const unknown = field === 'unknown'
-  // A field of one it doesn't have: nothing to change (a torch's uses, with no torch).
+  // A field of one it doesn't have: nothing to change (a torch's uses, with no torch). Of
+  // the one with that key when there's one (`voto-2`'s, or `voto`'s, the first vow sworn,
+  // though others share its id), else of the first one.
   if (field !== undefined && !unknown) {
-    if (mine[0]) changeItem(items, state, mine[0].key, field, change, events)
+    const one = all.find((i) => i.key === id) ?? mine[0]
+    if (one) changeItem(items, state, one.key, field, change, events)
     return
   }
   // What's counted: those held unknown (`.unknown`), or all of them, more given known.
@@ -1285,7 +1288,19 @@ export function itemEffect(
   const wanted = changeValue(have, change, { min: 0 }).to
   let delta = wanted - have
   if (delta > 0) {
-    const first = these.find((i) => !i.unknown === !unknown)
+    // More of an item pile up with one alike: as fresh from the catalogue, its fields that
+    // run out (`spent`) aside. One changed since (a vow with progress, mail worn down) isn't
+    // alike: the new ones are a pile of their own, fresh.
+    const fresh = lookup?.(id)
+    const one = fresh && itemFromCatalogue(items, fresh.catalogue, id, fresh.item)
+    const spent = new Set(
+      Object.entries(items?.fields ?? {})
+        .filter(([, f]) => f.spent)
+        .map(([field]) => field),
+    )
+    const alike = (i: ItemState) =>
+      !one || Object.entries(one.fields).every(([f, n]) => spent.has(f) || (i.fields[f] ?? n) === n)
+    const first = these.find((i) => !i.unknown === !unknown && alike(i))
     if (first) {
       const where = placesOf(items, state).find((p) => p.id === first.place)
       const more = sizeMore(items, first, delta)
@@ -1299,7 +1314,7 @@ export function itemEffect(
       addItem(items, state, { ...likeOf(first), count: delta }, events)
       return
     }
-    const found = lookup?.(id)
+    const found = fresh
     if (!found) return void events.push({ type: 'UNKNOWN_ITEM', character: state.id, item: id })
     // Given all the same, but said, when what it needs doesn't hold (docs/advancement.md).
     if (!needsHold(items, state, id, found.item))

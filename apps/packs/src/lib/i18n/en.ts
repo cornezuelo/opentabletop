@@ -269,7 +269,7 @@ export const en = {
       'What its card says while it’s held unknown, in place of its description.\n• **Green glass, waxed shut. Taste it, or drink it and see.**',
     use: 'Use',
     useHelp:
-      "The system's action a **Use** button on the item takes, on a character's card in a trip: whoever holds it acts, and the action's steps read the item as `params.item` (its key), so one action serves several items. Held unknown, it's identified first. That action is no button of its own.\n• `actions.drink` — its steps `acting.items[params.item]: -1` (it's spent) and what it does\nEmpty: no **Use**.",
+      "The system's action a **Use** button on the item takes, on a character's card in a trip: whoever holds it acts, and the action's steps read the item as `params.item` (its key), so one action serves several items. Held unknown, it's identified first. That action is no button of its own.\n• `actions.drink` — its steps `acting.items[params.item].count: -1` (it's spent) and what it does\nEmpty: no **Use**.",
     useNone: 'none',
     holdsRoom: 'Holds',
     holdsRoomHelp:
