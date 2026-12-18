@@ -2,6 +2,8 @@ import { createOracleEngine, formatDiagnostic, loadPacks } from '@open-tabletop/
 import { seeded } from '@open-tabletop/random'
 import {
   applyResult,
+  rollsAgain,
+  stepRolls,
   newMember,
   partyOf,
   settleTrip,
@@ -10,6 +12,7 @@ import {
   travelSystems,
   type SessionState,
 } from '@open-tabletop/session'
+import { oracleOf, playingWith, type Playing } from '@open-tabletop/campaign'
 import { applyCharacter, buildProblems, valuesNow } from '@open-tabletop/character-engine'
 import { type TravelWorld } from '@open-tabletop/travel-engine'
 import { describe, expect, it } from 'vitest'
@@ -294,8 +297,13 @@ describe.skipIf(!here)('Starforged', () => {
       state: SessionState,
       id: string,
       answers: Record<string, string> = {},
+      /** Played as a host that keeps its steps plays it: each roll recorded. */
+      playing?: Playing,
     ) => {
-      const opts = options(seed)
+      const plain = options(seed)
+      const opts = playing
+        ? { ...plain, oracle: oracleOf(plain.oracle, playing), rolls: playing.rolls }
+        : plain
       let done = stepTrip(opts, state, { type: 'action', id })
       const asked: string[] = []
       const offered: Record<string, unknown[]> = {}
@@ -306,7 +314,7 @@ describe.skipIf(!here)('Starforged', () => {
         asked.push(key)
         offered[key] = [...(w.choices ?? [])]
         // Whether to resist, or trade momentum, only when the test says so.
-        const no = /\.(resistir|cambiar)$/.test(key) ? 'no' : undefined
+        const no = /\.(resistir|cambiar|usar|quemar)$/.test(key) ? 'no' : undefined
         const choice = w.ask ? (answers[key] ?? w.choices?.[0] ?? no) : undefined
         if (w.ask && choice === undefined) throw new Error(`no answer for ${key}`)
         done = stepTrip(opts, done.state, { type: 'resume', ...(choice && { choice }) })
@@ -318,7 +326,7 @@ describe.skipIf(!here)('Starforged', () => {
     const today = (s: SessionState, key: string) =>
       (s.travel.today as Record<string, unknown> | undefined)?.[key] ??
       (s.travel.yesterday as Record<string, unknown> | undefined)?.[key]
-    const noBurn = { 'tirada.quemar': 'no' }
+    const noBurn = { 'tirada-dados.quemar': 'no' }
     const price = { 'pay-the-price.como': 'obvio', 'pay-the-price.coste': 'nada' }
 
     it('faces danger: +1 momentum on a strong hit, a suffer move (-1) on a weak one, the price on a miss', () => {
@@ -798,13 +806,27 @@ describe.skipIf(!here)('Starforged', () => {
         const bought = play('buy', rich, 'advance', {
           'advance.que': 'nueva',
           'advance.tipo': 'senda',
+          'advance.baza': 'as',
         })
         expect(who(bought.state).values.experiencia).toBe(3)
+        expect(who(bought.state).items!.some((i) => i.id === 'as')).toBe(true)
+        // Paths held aren't offered again.
+        expect(bought.offered['advance.baza']).not.toContain('navegante')
         const poor = crew({ 'legado-descubrimientos': 4 })
-        const { state, asked } = play('upgrade', poor, 'advance', { 'advance.tipo': 'modulo' })
-        // Only the upgrade can be paid: not asked.
+        const { state, asked, offered } = play('upgrade', poor, 'advance', {
+          'advance.tipo': 'senda',
+          'advance.capacidad': 'navegante-2',
+        })
+        // Only the upgrade can be paid: not asked; only abilities of the paths held.
         expect(asked).not.toContain('advance.que')
+        expect(offered['advance.capacidad']).toEqual([
+          'manitas-2',
+          'manitas-3',
+          'navegante-2',
+          'navegante-3',
+        ])
         expect(who(state).values.experiencia).toBe(0)
+        expect(who(state).items!.some((i) => i.id === 'navegante-2')).toBe(true)
       })
 
       it('continues a legacy: a progress roll against each of the three tracks', () => {
@@ -956,7 +978,7 @@ describe.skipIf(!here)('Starforged', () => {
             'finish-expedition.aliados': 'rho',
             'finish-expedition.fallo': 'volver',
           })
-          expect(asked).not.toContain('tirada.quemar')
+          expect(asked).not.toContain('tirada-dados.quemar')
           expect(today(state, 'accion')).toBe(5)
           const r = today(state, 'r-terminar') as string
           seen.add(r)
@@ -1571,6 +1593,225 @@ describe.skipIf(!here)('Starforged', () => {
           expect(goals(state)).toEqual([])
         }
         expect(seen.size).toBe(3)
+      })
+    })
+
+    describe('assets (step 8)', () => {
+      const rules = () => partyOf(system())
+      /** Vex given these cards (and whatever values). */
+      const holding = (items: string[], values: Record<string, number> = {}) =>
+        applyResult(
+          crew(values),
+          { effects: Object.fromEntries(items.map((i) => [`characters.vex.items.${i}`, 1])) },
+          {},
+          rules(),
+        )
+      const has = (s: SessionState, id: string, who_ = 'vex') =>
+        who(s, who_).items!.some((i) => i.id === id)
+
+      it('makes a character with the STARSHIP, two paths and a final asset', () => {
+        const pc = newMember(partyOf(system()), { id: 'vex' })
+        const held = pc.items!.filter((i) => i.place === 'bazas').map((i) => i.id)
+        expect(held.sort()).toEqual(['manitas', 'nave', 'navegante', 'robot-utilitario'])
+        const bot = pc.items!.find((i) => i.id === 'robot-utilitario')!
+        expect(bot.fields).toMatchObject({ salud: 4 })
+        // Deeds aren't chosen as it's made.
+        const sheet = system().sheet!.def
+        const where = sheet.items!.choose!.ultima!
+        expect(where.from).toBe('items.bazas')
+      })
+
+      it('leverages an asset that helps the move: +1, and +1 momentum on a hit', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 30; i++) {
+          const s = holding(['as'])
+          const { state, offered } = play(`ace-${i}`, s, 'face-danger', {
+            'face-danger.stat': 'filo',
+            'tirada.usar': 'si',
+            'tirada.baza': 'as',
+            'sufrir.cual': 'impulso',
+            ...noBurn,
+            ...price,
+          })
+          // Only the cards that help this move: the ace, and the utility bot (any move).
+          expect([...offered['tirada.baza']!].sort()).toEqual(['as', 'manitas', 'robot-utilitario'])
+          expect(today(state, 'aprovecha')).toBe(1)
+          const r = today(state, 'r-peligro') as string
+          seen.add(r)
+          const dado = today(state, 'dado') as number
+          expect(today(state, 'accion')).toBe(Math.min(10, dado + 3 + 1))
+          // +1 for the move on a strong hit, +1 for the ace on any hit; -1 for a weak one's cost.
+          expect(who(state).values.impulso).toBe({ fuerte: 4, debil: 2, fallo: 2 }[r])
+          expect(who(state).values.mas).toBe(0)
+        }
+        expect(seen.size).toBe(3)
+      })
+
+      it("rolls a companion's health, the card it belongs to found by itself", () => {
+        for (let i = 0; i < 10; i++) {
+          const s = holding(['robot-utilitario-3'])
+          const { state, asked } = play(`gear-${i}`, s, 'check-gear', {
+            'tirada.usar': 'si',
+            'tirada.baza': 'robot-utilitario-3',
+            'check-gear.coste': 'suministros',
+            ...noBurn,
+            ...price,
+          })
+          expect(asked).not.toContain('tirada.de')
+          expect(today(state, 'con')).toBe('ninguna')
+          const dado = today(state, 'dado') as number
+          expect(today(state, 'accion')).toBe(Math.min(10, dado + 4))
+        }
+      })
+
+      it("doesn't help with its companion at 0 health, nor broken", () => {
+        let s = holding(['robot-utilitario-3'])
+        s = applyResult(
+          s,
+          { effects: { 'characters.vex.items.robot-utilitario.salud': '=0' } },
+          {},
+          rules(),
+        )
+        const { state } = play('out', s, 'check-gear', {
+          'tirada.usar': 'si',
+          'tirada.baza': 'robot-utilitario-3',
+          'check-gear.coste': 'suministros',
+          ...noBurn,
+          ...price,
+        })
+        expect(today(state, 'aprovecha')).toBe(0)
+        expect(today(state, 'con')).toBe('suministros')
+        let m = holding(['laboratorio'])
+        m = applyResult(
+          m,
+          { effects: { 'characters.vex.items.laboratorio.rota': '=1' } },
+          {},
+          rules(),
+        )
+        const lab = play('broken', m, 'gather-information', {
+          'tirada.usar': 'si',
+          'tirada.baza': 'laboratorio',
+          ...noBurn,
+          ...price,
+        })
+        expect(today(lab.state, 'aprovecha')).toBe(0)
+        expect(who(lab.state).values.mas).toBe(0)
+      })
+
+      it("asks which of a card's two options, and rolls what it says", () => {
+        for (const [opcion, stat] of [
+          ['a', 'corazon'],
+          ['b', 'filo'],
+        ] as const) {
+          let s = holding(['maestro-hoja', 'maestro-hoja-2'])
+          s = applyResult(s, { effects: { 'characters.vex.items.objetivo': 1 } }, {}, rules())
+          s = applyResult(
+            s,
+            { effects: { 'characters.vex.conditions.en-control': true } },
+            {},
+            rules(),
+          )
+          const { state, asked } = play(`blade-${opcion}`, s, 'gain-ground', {
+            'gain-ground.stat': 'ingenio',
+            'tirada.usar': 'si',
+            'tirada.baza': 'maestro-hoja-2',
+            'tirada.opcion': opcion,
+            'gain-ground.deja': 'mas',
+            'gain-ground.elige': 'impulso',
+            ...noBurn,
+            ...price,
+          })
+          expect(asked).toContain('tirada.opcion')
+          expect(today(state, 'con')).toBe(stat)
+        }
+      })
+
+      it('marks ticks on a legacy track on a strong hit with a match', () => {
+        let ticked = 0
+        for (let i = 0; i < 80; i++) {
+          const s = holding(['naturalista'])
+          const { state } = play(`nat-${i}`, s, 'gather-information', {
+            'tirada.usar': 'si',
+            'tirada.baza': 'naturalista',
+            ...noBurn,
+            ...price,
+          })
+          const match =
+            today(state, 'coincidencia') === true && today(state, 'resultado') === 'fuerte'
+          expect(who(state).values['legado-descubrimientos']).toBe(match ? 1 : 0)
+          if (match) ticked++
+        }
+        expect(ticked).toBeGreaterThan(0)
+      })
+
+      it('buys a shared module once for the crew, a support vehicle for 1 less with a vehicle bay', () => {
+        const xp = { 'legado-descubrimientos': 12 }
+        let s = holding(['hangar'], xp)
+        const { offered } = play('bay', { ...s, acting: 'rho' } as SessionState, 'advance', {
+          'advance.que': 'nueva',
+          'advance.tipo': 'modulo',
+        })
+        void offered
+        // Rho has no experience: Vex buys, and the vehicle bay is not offered again.
+        const bought = play('bay', s, 'advance', {
+          'advance.que': 'nueva',
+          'advance.tipo': 'modulo',
+          'advance.baza': 'casco',
+        })
+        expect(bought.offered['advance.baza']).not.toContain('hangar')
+        expect(who(bought.state).values.experiencia).toBe(3)
+        s = holding(['hangar'], xp)
+        const vehicle = play('rover', s, 'advance', {
+          'advance.que': 'nueva',
+          'advance.tipo': 'apoyo',
+          'advance.baza': 'todoterreno',
+        })
+        expect(has(vehicle.state, 'todoterreno')).toBe(true)
+        expect(who(vehicle.state).values.experiencia).toBe(4)
+      })
+
+      it('offers a deed only once what it needs has happened', () => {
+        const xp = { 'legado-descubrimientos': 12 }
+        const before = play('deed', crew(xp), 'advance', {
+          'advance.que': 'nueva',
+          'advance.tipo': 'hazana',
+        })
+        expect(before.offered['advance.baza'] ?? []).toEqual([])
+        const after = play(
+          'deed',
+          crew({ ...xp, 'legado-vinculos': 16, renuncias: 1 }),
+          'advance',
+          {
+            'advance.que': 'nueva',
+            'advance.tipo': 'hazana',
+            'advance.baza': 'perjuro',
+          },
+        )
+        expect(after.offered['advance.baza']).toEqual(['vinculado', 'arraigado', 'perjuro'])
+        // OATHBREAKER counts as an impact.
+        expect(valuesNow(system().sheet!.def, who(after.state))['impulso-max']).toBe(9)
+      })
+
+      it('rerolls with an asset that says so', () => {
+        const s = holding(['laboratorio-2'])
+        const danger = {
+          'face-danger.stat': 'ingenio',
+          'sufrir.cual': 'impulso',
+          ...noBurn,
+          ...price,
+        }
+        const recorded = () => playingWith(undefined, undefined, seeded('lab'))
+        const { state } = play('lab', s, 'face-danger', danger, recorded())
+        const offers = rollsAgain(
+          { system: system(), world: flat },
+          state,
+          stepRolls(state, s.nextEntry),
+        )
+        expect([...new Set(offers.map((o) => o.action))]).toEqual(['repetir-baza'])
+        const plain = play('lab', crew(), 'face-danger', danger, recorded()).state
+        expect(
+          rollsAgain({ system: system(), world: flat }, plain, stepRolls(plain, s.nextEntry)),
+        ).toEqual([])
       })
     })
 
