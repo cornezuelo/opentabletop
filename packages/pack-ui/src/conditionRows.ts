@@ -51,18 +51,28 @@ const isScalar = (v: unknown): v is Scalar =>
 const isMap = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
-/** A value as a box shows it; lists comma-separated. */
+/** Text that a box would read as a number or `true` / `false` unless quoted. */
+const looksTyped = (s: string) =>
+  /^[+-]?\d+(\.\d+)?$/.test(s.trim()) || /^(true|false)$/.test(s.trim())
+
+/**
+ * A value as a box shows it; lists comma-separated. A text that looks like a number or
+ * `true` / `false` (a choice written `'2'`) is quoted, so it's read back as text.
+ */
 export function valueText(value: unknown): string {
   if (Array.isArray(value)) return value.map(valueText).join(', ')
+  if (typeof value === 'string' && looksTyped(value)) return `'${value}'`
   return value === undefined || value === null ? '' : String(value)
 }
 
-/** What a box's text means: a number, `true` / `false`, or the text itself. */
+/** What a box's text means: a number, `true` / `false`, or the text itself (always, quoted). */
 export function readValue(text: string): Scalar {
-  const s = text.trim().replace(/^(['"])(.*)\1$/, '$2')
-  if (/^[+-]?\d+(\.\d+)?$/.test(s)) return Number(s)
-  if (s === 'true' || s === 'false') return s === 'true'
-  return s
+  const t = text.trim()
+  const quoted = /^(['"])(.*)\1$/.exec(t)
+  if (quoted) return quoted[2]!
+  if (/^[+-]?\d+(\.\d+)?$/.test(t)) return Number(t)
+  if (t === 'true' || t === 'false') return t === 'true'
+  return t
 }
 
 const readList = (text: string): Scalar[] =>

@@ -162,3 +162,22 @@ describe('conditions as rows', () => {
       expect(rowsCondition(conditionRows(c)!)).toEqual(c)
   })
 })
+
+describe('text that looks like a number or a boolean', () => {
+  it("keeps a choice written '2' as text, alone or in a list, quoted in its box", () => {
+    for (const c of [
+      { 'params.aspectos': ['2', '3'] },
+      { 'params.aspectos': '3', 'params.como': 'tirar' },
+      { 'params.flag': 'true' },
+      { 'place.danger': { not: ['1', 2] } },
+    ])
+      expect(rowsCondition(conditionRows(c)!)).toEqual(c)
+    expect(conditionRows({ 'params.aspectos': ['2', '3'] })!.rows[0]!.value).toBe("'2', '3'")
+    expect([readValue("'2'"), readValue('"true"'), readValue('2'), readValue('true')]).toEqual([
+      '2',
+      'true',
+      2,
+      true,
+    ])
+  })
+})

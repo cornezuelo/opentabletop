@@ -817,6 +817,197 @@ describe.skipIf(!here)('Starforged', () => {
       })
     })
 
+    describe('exploration (step 5)', () => {
+      /** The crew with an expedition of that rank and progress, bound for cell 9. */
+      const bound = (rango = 0, expedicion = 0, values: Record<string, number> = {}) => {
+        const s = crew(
+          values,
+          rango
+            ? {
+                'party.values.rango-expedicion': `=${rango}`,
+                'party.values.expedicion': `=${expedicion}`,
+              }
+            : {},
+        )
+        return {
+          ...stepTrip(options('to-9'), s, { type: 'setDestination', place: '9' }).state,
+          acting: 'vex',
+        } as SessionState
+      }
+      const expedition = (s: SessionState) => [
+        s.party?.values?.['rango-expedicion'],
+        s.party?.values?.expedicion,
+      ]
+
+      it('undertakes an expedition: its rank once, a waypoint marks progress and moves the party as far along its route', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          const { state, asked } = play(`expedition-${i}`, bound(), 'undertake-expedition', {
+            'undertake-expedition.rango': '1',
+            'undertake-expedition.enfoque': 'filo',
+            'undertake-expedition.coste': 'uno',
+            'sufrir.cual': 'suministros',
+            ...noBurn,
+            ...price,
+          })
+          expect(asked.slice(0, 2)).toEqual([
+            'undertake-expedition.rango',
+            'undertake-expedition.enfoque',
+          ])
+          const r = today(state, 'r-expedicion') as string
+          seen.add(r)
+          // Edge 3 and the die.
+          expect(today(state, 'accion')).toBeGreaterThanOrEqual(4)
+          if (r === 'fallo') {
+            expect(expedition(state)).toEqual([1, 0])
+            expect(state.travel.location).toBe('0')
+          } else {
+            // Troublesome: three boxes; nine cells left, three of every ten boxes: 3 cells.
+            expect(expedition(state)).toEqual([1, 12])
+            expect(state.travel.location).toBe('3')
+            expect(state.party?.values?.suministros).toBe(r === 'debil' ? 3 : 5)
+          }
+        }
+        expect(seen.size).toBe(3)
+        // Under way, the rank isn't asked again: a formidable one marks a box.
+        const on = play('on', bound(3, 8), 'undertake-expedition', {
+          'undertake-expedition.enfoque': 'ingenio',
+          'undertake-expedition.coste': 'peligro',
+          ...noBurn,
+          ...price,
+        })
+        expect(on.asked).not.toContain('undertake-expedition.rango')
+        if (today(on.state, 'r-expedicion') !== 'fallo')
+          expect(expedition(on.state)).toEqual([3, 12])
+      })
+
+      it('costs two suffer moves of -1 on a weak hit when chosen so', () => {
+        for (let i = 0; i < 60; i++) {
+          const { state, asked } = play(`two-${i}`, bound(2), 'undertake-expedition', {
+            'undertake-expedition.enfoque': 'filo',
+            'undertake-expedition.coste': 'dos',
+            'sufrir.cual': 'suministros',
+            ...noBurn,
+            ...price,
+          })
+          if (today(state, 'r-expedicion') !== 'debil') continue
+          expect(asked.filter((a) => a === 'sufrir.cual')).toHaveLength(2)
+          expect(state.party?.values?.suministros).toBe(3)
+          return
+        }
+        throw new Error('no weak hit')
+      })
+
+      it('explores a waypoint: an opportunity or progress, a discovery on a strong hit with a match, chaos on a miss with one', () => {
+        const seen = new Set<string>()
+        let discovered = 0
+        let chaos = 0
+        for (let i = 0; i < 300; i++) {
+          const { state, entries } = play(`waypoint-${i}`, bound(2, 4), 'explore-waypoint', {
+            'explore-waypoint.descubrir': 'si',
+            'explore-waypoint.opcion': 'progreso',
+            'explore-waypoint.caos': 'si',
+            'make-discovery.como': 'tirar',
+            'make-discovery.aliados': 'rho',
+            'confront-chaos.como': 'tirar',
+            'confront-chaos.aspectos': '2',
+            'confront-chaos.aliados': 'rho',
+            ...noBurn,
+            ...price,
+          })
+          const r = today(state, 'r-punto') as string
+          const match = today(state, 'coincidencia') === true
+          seen.add(r)
+          const legacy = [
+            who(state).values['legado-descubrimientos'],
+            who(state, 'rho').values['legado-descubrimientos'],
+          ]
+          if (r === 'fuerte' && match) {
+            discovered++
+            expect(entries.some((e) => e.data?.table === 'starforged/make-discovery')).toBe(true)
+            expect(legacy).toEqual([2, 2])
+            expect(expedition(state)).toEqual([2, 4])
+          } else if (r === 'fuerte') {
+            // Dangerous: two boxes, and on along the route.
+            expect(expedition(state)).toEqual([2, 12])
+            expect(Number(state.travel.location)).toBeGreaterThan(0)
+          }
+          if (r === 'debil') expect(who(state).values.impulso).toBe(3)
+          if (r === 'fallo' && match) {
+            chaos++
+            expect(
+              entries.filter((e) => e.data?.table === 'starforged/confront-chaos'),
+            ).toHaveLength(2)
+            expect(legacy).toEqual([2, 2])
+          }
+        }
+        expect(seen.size).toBe(3)
+        expect(discovered).toBeGreaterThan(0)
+        expect(chaos).toBeGreaterThan(0)
+      })
+
+      it('finishes an expedition: there and its reward on the discoveries legacy for her and an ally on a hit, one rank lower on a weak one', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          // Extreme, five boxes filled.
+          const { state, asked } = play(`finish-${i}`, bound(4, 20), 'finish-expedition', {
+            'finish-expedition.aliados': 'rho',
+            'finish-expedition.fallo': 'volver',
+          })
+          expect(asked).not.toContain('tirada.quemar')
+          expect(today(state, 'accion')).toBe(5)
+          const r = today(state, 'r-terminar') as string
+          seen.add(r)
+          const legacy = [
+            who(state).values['legado-descubrimientos'],
+            who(state, 'rho').values['legado-descubrimientos'],
+          ]
+          if (r !== 'fallo') {
+            expect(state.travel.location).toBe('9')
+            expect(expedition(state)).toEqual([0, 0])
+            expect(legacy).toEqual(r === 'fuerte' ? [8, 8] : [4, 4])
+          } else {
+            const borrar = today(state, 'borrar') as number
+            expect(expedition(state)).toEqual([5, Math.max(20 - 4 * borrar, 0)])
+            expect(legacy).toEqual([0, 0])
+            expect(state.travel.location).toBe('0')
+          }
+        }
+        expect(seen.size).toBe(3)
+        // Troublesome, on a weak hit: no reward at all.
+        for (let i = 0; i < 60; i++) {
+          const { state } = play(`small-${i}`, bound(1, 20), 'finish-expedition', {
+            'finish-expedition.fallo': 'abandonar',
+            ...price,
+          })
+          if (today(state, 'r-terminar') !== 'debil') continue
+          expect(who(state).values['legado-descubrimientos']).toBe(0)
+          return
+        }
+        throw new Error('no weak hit')
+      })
+
+      it('sets a course on a known route: +supply, there on a hit, and on a miss only once the obstacle is overcome', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          const { state } = play(`course-${i}`, bound(0, 0), 'set-course', {
+            'set-course.coste': 'complicacion',
+            'set-course.superas': i % 2 ? 'si' : 'no',
+            ...noBurn,
+            ...price,
+          })
+          const r = today(state, 'r-ruta') as string
+          seen.add(r)
+          // Supply 5 and the die.
+          expect(today(state, 'accion')).toBeGreaterThanOrEqual(6)
+          if (r === 'fuerte') expect(who(state).values.impulso).toBe(3)
+          const there = r !== 'fallo' || i % 2 === 1
+          expect(state.travel.location).toBe(there ? '9' : '0')
+        }
+        expect(seen.size).toBe(3)
+      })
+    })
+
     it('asks the oracle: a yes on the odds or less, the reverse of Ironsworn', () => {
       const engine = createOracleEngine({ registry, random: seeded('ask') })
       for (let i = 0; i < 60; i++) {

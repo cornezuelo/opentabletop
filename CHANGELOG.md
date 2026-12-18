@@ -15,6 +15,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 ### Fixes
 
 - **Ironsworn**'s moves rolled on supply (Make Camp, and assets that roll it) count the party's supply again: the roll came out as if the action were 10.
+- **Packs**' conditions as rows (and a step's values) keep a choice written as text that looks like a number or `true` / `false` (`'2'`, a list `'2', '3'`): it shows quoted in its box and is written back as text, where saving the form turned it into a number that no longer matched the choice.
 - Two of **Ironsworn**'s Spanish oracle rows (a combat action, a plot twist) no longer end with the page footer of the book they were taken from.
 
 ## [0.98.0] - 2026-12-17
