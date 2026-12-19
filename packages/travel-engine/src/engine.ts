@@ -1588,6 +1588,16 @@ export function createTravelEngine(options: {
   }
   const spentNow = numbersNow()
   const gainedNow = numbersNow()
+  /** Times each action was taken, every one at 0 until it is: made again only when it changes. */
+  const takenNow = (() => {
+    const none = zeros(takenIds)
+    let last: { key: string; made: Record<string, number> } | undefined
+    return (taken: Record<string, number>) => {
+      const key = JSON.stringify(taken)
+      if (last?.key !== key) last = { key, made: { ...none, ...taken } }
+      return last.made
+    }
+  })()
   /**
    * The trip's totals as conditions read them: `trip.km`, `trip.hours`, `trip.taken.camp`,
    * `trip.spent.party.items.ration`… (each of the system's actions and of the numbers the
@@ -1599,7 +1609,7 @@ export function createTravelEngine(options: {
       places: totals.places,
       km: totals.km,
       hours: totals.marched / 60,
-      taken: { ...zeros(takenIds), ...totals.taken },
+      taken: takenNow(totals.taken),
       checks: totals.checks,
       spent: spentNow(totals.spent),
       gained: gainedNow(totals.gained),

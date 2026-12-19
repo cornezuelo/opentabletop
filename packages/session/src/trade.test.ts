@@ -335,6 +335,7 @@ describe('trading in the Grey Marches', () => {
     }
     const members = [
       newMember(rules, { id: 'kael', name: 'Kael', values: { charisma: 3 } }, { kit: [] }),
+      newMember(rules, { id: 'mara', name: 'Mara' }, { kit: [] }),
     ]
     const { session } = startTrip({
       system: marches,
@@ -459,6 +460,32 @@ describe('trading in the Grey Marches', () => {
     done = stepTrip(options, done.state, { type: 'resume', choice: 'hunting-bow' })
     expect(done.state.stats.silver).toBe(9)
     expect(held(done.state.members![0])['hunting-bow']).toBeUndefined()
+    // Anything the Company carries, whoever has it: Mara's cloak, and a second pile of rope by
+    // its key (`rope-2`).
+    s = applyResult(done.state, { effects: { 'characters.mara.items.fen-cloak': 1 } }, {}, rules)
+    const kael = s.members![0]!
+    s = {
+      ...s,
+      members: [
+        {
+          ...kael,
+          items: [...kael.items!, { ...kael.items!.find((i) => i.id === 'rope')!, key: 'rope-2' }],
+        },
+        s.members![1]!,
+      ],
+    }
+    done = stepTrip(options, s, { type: 'action', id: 'market-sell' })
+    expect(done.state.travel.waiting?.choices).toEqual(
+      expect.arrayContaining(['rope', 'rope-2', 'fen-cloak']),
+    )
+    done = stepTrip(options, done.state, { type: 'resume', choice: 'fen-cloak' })
+    expect(held(done.state.members![1])['fen-cloak']).toBeUndefined()
+    const silver = done.state.stats.silver
+    done = stepTrip(options, done.state, { type: 'action', id: 'market-sell' })
+    done = stepTrip(options, done.state, { type: 'resume', choice: 'rope-2' })
+    expect(done.state.members![0]!.items!.map((i) => i.key)).not.toContain('rope-2')
+    expect(done.state.members![0]!.items!.map((i) => i.key)).toContain('rope')
+    expect(done.state.stats.silver).toBeGreaterThan(silver)
     // Not market day: no stalls.
     const quiet = begin()
     expect(tripAvailability(quiet.options, quiet.session)['market-buy']).toBeDefined()

@@ -296,7 +296,8 @@ describe.skipIf(!here)('Starforged', () => {
       seed: string,
       state: SessionState,
       id: string,
-      answers: Record<string, string> = {},
+      /** Several, for a question that chooses several (`most:`). */
+      answers: Record<string, string | string[]> = {},
       /** Played as a host that keeps its steps plays it: each roll recorded. */
       playing?: Playing,
     ) => {
@@ -314,7 +315,7 @@ describe.skipIf(!here)('Starforged', () => {
         asked.push(key)
         offered[key] = [...(w.choices ?? [])]
         // Whether to resist, or trade momentum, only when the test says so.
-        const no = /\.(resistir|cambiar|usar|quemar)$/.test(key) ? 'no' : undefined
+        const no = /\.(resistir|cambiar|usar|quemar|probar)$/.test(key) ? 'no' : undefined
         const choice = w.ask ? (answers[key] ?? w.choices?.[0] ?? no) : undefined
         if (w.ask && choice === undefined) throw new Error(`no answer for ${key}`)
         done = stepTrip(opts, done.state, { type: 'resume', ...(choice && { choice }) })
@@ -1598,6 +1599,12 @@ describe.skipIf(!here)('Starforged', () => {
 
     describe('assets (step 8)', () => {
       const rules = () => partyOf(system())
+      /** Changes to the trip, by their full names (`characters.vex.items.motores.rota`). */
+      const given = (s: SessionState, effects: Record<string, unknown>) =>
+        applyResult(s, { effects: effects as never }, {}, rules())
+      /** A card of hers, by its id (undefined once it's gone). */
+      const card = (s: SessionState, id: string, who_ = 'vex') =>
+        who(s, who_).items!.find((i) => i.id === id)
       /** Vex given these cards (and whatever values). */
       const holding = (items: string[], values: Record<string, number> = {}) =>
         applyResult(
@@ -1790,6 +1797,263 @@ describe.skipIf(!here)('Starforged', () => {
         expect(after.offered['advance.baza']).toEqual(['vinculado', 'arraigado', 'perjuro'])
         // OATHBREAKER counts as an impact.
         expect(valuesNow(system().sheet!.def, who(after.state))['impulso-max']).toBe(9)
+      })
+
+      describe('harm and repair (step 8b)', () => {
+        const bot = (s: SessionState) => card(s, 'robot-utilitario')?.fields
+
+        it("takes a companion's hit on its own health, unrolled while it has some and you don't test it", () => {
+          // Her final asset, the utility bot: health 4, as its card.
+          expect(bot(crew())).toMatchObject({ salud: 4, 'salud-max': 4 })
+          const { state, asked } = play('hit', crew(), 'companion-hit', {
+            'companion-hit.dano': '2',
+            'companion-hit.probar': 'no',
+          })
+          expect(asked).not.toContain('companion-hit.acompanante')
+          expect(bot(state)!.salud).toBe(2)
+          expect(today(state, 'r-acompanante')).toBe('ninguno')
+          expect(who(state).values.impulso).toBe(2)
+        })
+
+        it('at 0 loses momentum for the rest and rolls +0: rallies on a strong hit, and dies on a miss with a match, its card gone', () => {
+          const seen = new Set<string>()
+          let dead = 0
+          for (let i = 0; i < 150; i++) {
+            const s = given(holding(['robot-utilitario-2']), {
+              'characters.vex.items.robot-utilitario.salud': '=1',
+            })
+            const { state } = play(`down-${i}`, s, 'companion-hit', {
+              'companion-hit.dano': '3',
+              'companion-hit.peor': 'impulso',
+              ...noBurn,
+            })
+            const r = today(state, 'r-acompanante') as string
+            seen.add(r)
+            const dado = today(state, 'dado') as number
+            // Its health 0: the action die alone (nothing leveraged).
+            expect(today(state, 'accion')).toBe(dado)
+            // -2 for the harm past its health, -2 more on a miss.
+            expect(who(state).values.impulso).toBe(r === 'fallo' ? -2 : 0)
+            if (r === 'fallo' && today(state, 'coincidencia') === true) {
+              expect(card(state, 'robot-utilitario')).toBeUndefined()
+              // The abilities it had go with it.
+              expect(card(state, 'robot-utilitario-2')).toBeUndefined()
+              dead++
+            } else expect(bot(state)!.salud).toBe(r === 'fuerte' ? 1 : 0)
+          }
+          expect(seen).toEqual(new Set(['fuerte', 'debil', 'fallo']))
+          expect(dead).toBeGreaterThan(0)
+        })
+
+        it('is a suffer move with a companion only, and the starship’s rough ride may cost one', () => {
+          const s = crew()
+          const plain = given(s, { 'characters.vex.items.robot-utilitario': -1 })
+          const cost = {
+            'pay-the-price.como': 'obvio',
+            'pay-the-price.coste': 'sufrir',
+            'pay-the-price.cuanto': '1',
+          }
+          const offer = (x: SessionState) =>
+            play('suffer', x, 'pay-the-price', { ...cost, 'sufrir.cual': 'impulso' }).offered[
+              'sufrir.cual'
+            ]
+          expect(offer(s)).toContain('acompanante')
+          expect(offer(plain)).not.toContain('acompanante')
+          const hit = play('suffer', s, 'pay-the-price', { ...cost, 'sufrir.cual': 'acompanante' })
+          expect(bot(hit.state)!.salud).toBe(4 - 1)
+        })
+
+        it("withstands damage on a support vehicle: its own integrity rolled, battered on a miss, the starship's untouched", () => {
+          let battered = 0
+          for (let i = 0; i < 40; i++) {
+            const { state, offered } = play(
+              `rover-${i}`,
+              holding(['aeromoto']),
+              'withstand-damage',
+              {
+                'withstand-damage.dano': '3',
+                'withstand-damage.vehiculo': 'aeromoto',
+                'danos-apoyo.opcion': 'aguantar',
+                'danos-apoyo.peor': 'impulso',
+                'danos-apoyo.grave': 'maltrecho',
+                ...noBurn,
+              },
+            )
+            expect([...offered['withstand-damage.vehiculo']!].sort()).toEqual(['aeromoto', 'nave'])
+            const bike = card(state, 'aeromoto')!.fields
+            expect(bike.integridad).toBe(0)
+            expect(state.party?.values?.integridad).toBe(5)
+            expect(today(state, 'accion')).toBe(today(state, 'dado'))
+            const r = today(state, 'r-apoyo')
+            expect(today(state, 'r-nave')).toBe('ninguno')
+            expect(bike.maltrecho ?? 0).toBe(r === 'fallo' ? 1 : 0)
+            if (r === 'fallo') battered++
+          }
+          expect(battered).toBeGreaterThan(0)
+        })
+
+        it('discards a support vehicle the table destroys, with its abilities', () => {
+          let destroyed = 0
+          for (let i = 0; i < 120; i++) {
+            const s = given(holding(['aeromoto', 'aeromoto-2']), {
+              'characters.vex.items.aeromoto.maltrecho': '=1',
+            })
+            const { state, asked } = play(`wreck-${i}`, s, 'withstand-damage', {
+              'withstand-damage.dano': '3',
+              'withstand-damage.vehiculo': 'aeromoto',
+              'danos-apoyo.opcion': 'aguantar',
+              'danos-apoyo.peor': 'impulso',
+              'danos-apoyo.sufres': 'estres',
+              'endure-stress.resistir': 'no',
+              ...noBurn,
+              ...price,
+            })
+            if (today(state, 'r-apoyo') !== 'fallo') continue
+            // Battered already: only the table.
+            expect(asked).not.toContain('danos-apoyo.grave')
+            const gone = ['destruida', 'inminente'].includes(today(state, 'grave') as string)
+            expect(card(state, 'aeromoto') === undefined).toBe(gone)
+            expect(card(state, 'aeromoto-2') === undefined).toBe(gone)
+            if (gone) destroyed++
+          }
+          expect(destroyed).toBeGreaterThan(0)
+        })
+
+        it("breaks a module of the starship's at 0 on a miss, held by anyone of the crew, and destroys a broken one", () => {
+          let broke = 0
+          let lost = 0
+          for (let i = 0; i < 60; i++) {
+            const s = given(holding([]), {
+              'characters.rho.items.motores': 1,
+              'party.values.integridad': '=1',
+            })
+            const { state } = play(`module-${i}`, s, 'withstand-damage', {
+              'withstand-damage.dano': '2',
+              'withstand-damage.opcion': 'aguantar',
+              'withstand-damage.peor': 'impulso',
+              'withstand-damage.grave': 'modulo',
+              ...noBurn,
+            })
+            if (today(state, 'r-nave') !== 'fallo') continue
+            expect(card(state, 'motores', 'rho')!.fields.rota).toBe(1)
+            broke++
+            // Broken, it may be destroyed next time.
+            const again = play(`module-again-${i}`, state, 'withstand-damage', {
+              'withstand-damage.dano': '1',
+              'withstand-damage.opcion': 'aguantar',
+              'withstand-damage.peor': 'impulso',
+              'withstand-damage.grave': 'destruir',
+              ...noBurn,
+            })
+            if (today(again.state, 'r-nave') !== 'fallo') continue
+            expect(again.offered['withstand-damage.grave']).toEqual([
+              'maltrecha',
+              'maldita',
+              'destruir',
+              'tabla',
+            ])
+            expect(card(again.state, 'motores', 'rho')).toBeUndefined()
+            lost++
+          }
+          expect(broke).toBeGreaterThan(0)
+          expect(lost).toBeGreaterThan(0)
+        })
+
+        it('repairs a support vehicle, a mechanical companion, armour and modules, as far as the points go', () => {
+          let repaired = 0
+          for (let i = 0; i < 40; i++) {
+            let s = holding(['aeromoto', 'acorazado', 'laboratorio'])
+            s = given(s, {
+              'characters.vex.items.aeromoto.integridad': '=1',
+              'characters.vex.items.aeromoto.maltrecho': '=1',
+              'characters.vex.items.robot-utilitario.salud': '=2',
+              'characters.vex.items.acorazado.rota': '=1',
+              'characters.rho.items.motores': 1,
+              'characters.rho.items.motores.rota': '=1',
+              'characters.vex.items.laboratorio.rota': '=1',
+              'party.values.suministros': '=5',
+            })
+            const { state, asked } = play(`fix-${i}`, s, 'repair', {
+              'repair.stat': 'ingenio',
+              'repair.donde': 'instalacion',
+              'repair.extra': '3',
+              'repair.apoyo-maltrecho': 'si',
+              'repair.apoyo-integridad': '1',
+              'repair.acompanante-salud': '2',
+              'repair.senda-arreglar': 'no',
+              'repair.aparato': 'no',
+              'repair.modulos': ['motores'],
+              ...noBurn,
+              ...price,
+            })
+            const r = today(state, 'r-reparar')
+            if (r === 'fallo') continue
+            repaired++
+            // 8 points (6 on a weak hit): battered 2, integrity 1, the bot 2; then 3 (or 1) left.
+            const bike = card(state, 'aeromoto')!.fields
+            expect(bike.maltrecho ?? 0).toBe(0)
+            expect(bike.integridad).toBe(2)
+            expect(bot(state)!.salud).toBe(4)
+            // Armour costs 5: not offered with 3 left.
+            expect(asked).not.toContain('repair.senda-arreglar')
+            const fixed = [card(state, 'motores', 'rho'), card(state, 'laboratorio')].filter(
+              (c) => !c!.fields.rota,
+            ).length
+            // 2 a module: one of the two chosen, with 3 left on a strong hit; none with 1.
+            expect(fixed, `${r}`).toBe(r === 'fuerte' ? 1 : 0)
+            expect(card(state, 'motores', 'rho')!.fields.rota).toBe(r === 'fuerte' ? 0 : 1)
+            expect(asked.includes('repair.modulos')).toBe(r === 'fuerte')
+          }
+          expect(repaired).toBeGreaterThan(0)
+        })
+
+        it('clears battered on a support vehicle for 1 point with a vehicle bay, and fixes armour for 5', () => {
+          let s = holding(['aeromoto', 'hangar', 'acorazado'])
+          s = given(s, {
+            'characters.vex.items.aeromoto.maltrecho': '=1',
+            'characters.vex.items.acorazado.rota': '=1',
+            'party.values.suministros': '=5',
+          })
+          let strong = 0
+          for (let i = 0; i < 30; i++) {
+            const { state } = play(`bay-fix-${i}`, s, 'repair', {
+              'repair.stat': 'ingenio',
+              'repair.donde': 'instalacion',
+              'repair.extra': '1',
+              'repair.apoyo-maltrecho': 'si',
+              'repair.senda-arreglar': 'si',
+              ...noBurn,
+              ...price,
+            })
+            if (today(state, 'r-reparar') !== 'fuerte') continue
+            strong++
+            // 6 points: 1 for battered, 5 for the armour.
+            expect(card(state, 'aeromoto')!.fields.maltrecho ?? 0).toBe(0)
+            expect(card(state, 'acorazado')!.fields.rota ?? 0).toBe(0)
+            expect(today(state, 'puntos')).toBe(0)
+          }
+          expect(strong).toBeGreaterThan(0)
+        })
+
+        it('heals a companion with heart: +3, never past its card’s health', () => {
+          let healed = 0
+          for (let i = 0; i < 30; i++) {
+            const s = given(crew(), { 'characters.vex.items.robot-utilitario.salud': '=2' })
+            const { state } = play(`vet-${i}`, s, 'heal', {
+              'heal.quien': 'vex',
+              'heal.como': 'acompanante',
+              'heal.coste': 'impulso',
+              ...noBurn,
+              ...price,
+            })
+            expect(today(state, 'con')).toBe('corazon')
+            if (today(state, 'r-curar') === 'fallo') continue
+            healed++
+            expect(bot(state)!.salud).toBe(4)
+            expect(who(state).values.salud).toBe(5)
+          }
+          expect(healed).toBeGreaterThan(0)
+        })
       })
 
       it('rerolls with an asset that says so', () => {

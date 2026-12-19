@@ -2184,6 +2184,10 @@ export function settleCharacter(
   return { state, events }
 }
 
+/** Whether a value made of items asks anything of the character (`self.*`) to count them. */
+const readsSelf = (from: ItemsFrom): boolean =>
+  from.where !== undefined && /\bself\./.test(JSON.stringify(from.where))
+
 /** `settleCharacter` in place. */
 function settle(
   sheet: Sheet,
@@ -2216,7 +2220,13 @@ function settle(
     const made =
       typeof from === 'string'
         ? readOwn(from, state.values)
-        : itemsValue(from as ItemsFrom, state.items ?? [], placesNow(), facts())
+        : itemsValue(
+            from as ItemsFrom,
+            state.items ?? [],
+            placesNow(),
+            // The character's facts only for a `where` that reads them: costly, and read often.
+            readsSelf(from as ItemsFrom) ? facts() : {},
+          )
     if (made !== undefined) write(id, changeValue(made, 0, boundsOf(sheet, state, id)).to)
   }
   // And what's bounded by a value made of others.

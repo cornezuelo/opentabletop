@@ -4,7 +4,13 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Packs
+
+- A choice among everything the party carries, whoever has it: `from: party.carried.keys`, each read as `party.items[candidate]`, and an effect on `party.items[params.ware]` changes that very one where it is (a second pile by its key too). **Core**'s _Sell_ and the **Grey Marches**' _Sell at the market_ take anything the party carries, not only what whoever acts has.
+
 ### Fixes
+
+- Playing is faster again with values made of items on a sheet (a count of what's held): they no longer work out all of the character's facts each time unless their `where` reads them, and a trip's totals of the actions taken are made once until they change.
 
 - An item given when one of its kind was already held joins it only if it's alike, as fresh: a **Grey Marches** mail found worn no longer makes the next mail worn too, and in **Ironsworn** a second vow sworn no longer starts with the first one's progress. A piece chosen by its key (a vow fulfilled or forsaken, a ware sold, a flask drunk, an item used, a fragment crumbled) is the one that goes, not the last of its kind (Core, the Grey Marches, Ironsworn).
 

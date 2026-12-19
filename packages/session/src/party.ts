@@ -381,6 +381,16 @@ export function partyItems(
   return { ...unheld(rules), ...held }
 }
 
+/**
+ * Every item the party holds, its own and its members', by its key, once each
+ * (`party.carried.keys`): what a parameter offers to choose among all of them
+ * (`from: party.carried.keys`), as `acting.carried.keys` does among one character's.
+ */
+export function partyCarried(s: Pick<PartyTarget, 'party' | 'members'>): { keys: string[] } {
+  const all = [...(s.party?.items ?? []), ...(s.members ?? []).flatMap((m) => m.items ?? [])]
+  return { keys: [...new Set(all.map((i) => i.key))] }
+}
+
 /** The system's items as nobody holds them, made once for each list of ids. */
 const unheldCache = new WeakMap<string[], Record<string, unknown>>()
 
@@ -777,6 +787,10 @@ export function applyMemberEffects(
   const partyItem = (path: string, id: string, change: number | string): void => {
     const [item, field] = id.split('.', 2)
     const holders = [...(s.party ? [s.party] : []), ...(s.members ?? [])]
+    // Who has one: by its id, or one thing by its key (`party.items[params.ware]`, chosen
+    // from `party.carried.keys`: `rope-2`, the second pile).
+    const holds = (c: CharacterState) =>
+      countOf(c, item) > 0 || !!c.items?.some((i) => i.key === item)
     // Held unknown, or known: whoever holds some unknown already, else (given) the first
     // who carries items.
     if (field === 'unknown' || field === 'known') {
@@ -797,13 +811,13 @@ export function applyMemberEffects(
     }
     // Handed to someone: by the first who holds one, the party's own first.
     if (field === 'to' && id === `${item}.to`) {
-      const first = holders.find((c) => countOf(c, item) > 0)
+      const first = holders.find(holds)
       if (first) handTo(path, first, item, change)
       return
     }
     // A field: the first one's, the party's own first.
     if (field !== undefined) {
-      const first = holders.find((c) => countOf(c, item) > 0)
+      const first = holders.find(holds)
       if (first) applyTo(first, `items.${id}`, change)
       return
     }

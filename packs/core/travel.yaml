@@ -410,11 +410,12 @@ actions:
       - effects:
           party.values.coins: '-{{characters[params.trader].items[params.ware].price}}'
       - { effects: { 'characters[params.trader].items[params.ware].to': acting } }
-  # And the other way: one of the things whoever acts carries, for half its price, handed to
-  # the trader (`….to: '{{params.trader}}'`), who'll sell it on.
+  # And the other way: one of the things the party carries, whoever has it (`from:
+  # party.carried.keys`), for half its price, handed to the trader (`….to:
+  # '{{params.trader}}'`), who'll sell it on.
   sell:
     name: Sell
-    description: 'To a trader here: one of the things you carry, for half its price in coins (rounded down).'
+    description: 'To a trader here: one of the things the party carries, whoever has it, for half its price in coins (rounded down).'
     when: { present.trader.count: { gte: 1 } }
     needs: { acting: { exists: true } }
     hideWhenUnavailable: true
@@ -426,14 +427,14 @@ actions:
       ware:
         name: What do you sell?
         optional: true
-        from: acting.carried.keys
-        where: { 'acting.items[candidate].price': { gte: 2 } }
-        detail: 'pays {{floor(acting.items[candidate].price / 2)}}'
+        from: party.carried.keys
+        where: { 'party.items[candidate].price': { gte: 2 } }
+        detail: 'pays {{floor(party.items[candidate].price / 2)}}'
     do:
       - { ask: params.trader }
       - { ask: params.ware }
-      - { effects: { party.values.coins: '{{floor(acting.items[params.ware].price / 2)}}' } }
-      - { effects: { 'acting.items[params.ware].to': '{{params.trader}}' } }
+      - { effects: { party.values.coins: '{{floor(party.items[params.ware].price / 2)}}' } }
+      - { effects: { 'party.items[params.ware].to': '{{params.trader}}' } }
   # An item's Use (items.yaml's draught, `use: actions.drink`): taken from the potion on a
   # character's card, they acting and the potion read as `params.item` (its key); never a
   # button of its own. Drunk unknown, it's known first.

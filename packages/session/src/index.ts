@@ -72,6 +72,7 @@ import {
   partyBlocks,
   picksWho,
   partyItems,
+  partyCarried,
   refreshParty,
   editPartySheet,
   settleStates,
@@ -487,8 +488,8 @@ export function initialSessionState(
 
 /**
  * The party as tables read it: `party.stats.survival`, `party.values.food`, its items with
- * its members' (`party.items.ration.count`)…, and its members' ids (`party.members`) when
- * it has them.
+ * its members' (`party.items.ration.count`, every one by its key in `party.carried.keys`)…,
+ * and its members' ids (`party.members`) when it has them.
  */
 export function partyValues(s: SessionState, rules: PartyRules = {}): Record<string, unknown> {
   // Its own sheet's: `party.values.morale`, `party.conditions`, `party.tags`, and what's
@@ -502,6 +503,7 @@ export function partyValues(s: SessionState, rules: PartyRules = {}): Record<str
       ...(own.left !== undefined && { left: own.left }),
     }),
     items: partyItems(s, rules),
+    carried: partyCarried(s),
     stats: { ...s.stats },
     mode: s.travel.mode,
     ...(s.members?.length && { members: s.members.map((m) => m.id) }),

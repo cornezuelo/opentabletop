@@ -98,7 +98,7 @@ The parameter is then **the list** of those chosen: a step with `each: params.fo
 Nothing in the tools knows money or prices: a system says what an item costs (a field of its sheet's items, `price`, each entry of its catalogue with its own) and what pays for it (a value, `party.values.coins`, or an item, `party.items.coin`), and trading is an action like any other. Four pieces make it read well:
 
 - **A catalogue's entry, by its id**: `items.<catalogue>.<entry>.<field>` reads an entry's numbers and tags anywhere a value is read (`'{{items.gear.rope.price}}'`), and in brackets the one a parameter chose: `items.gear[params.ware].price`. A shop that sells from the catalogue itself lists it (`from: items.gear`) and pays that.
-- **What someone else carries**: a parameter lists another's things as it lists yours, `from: 'characters[params.trader].carried.keys'` (each read as `characters[params.trader].items[candidate]`). The trader is a copy of a template that doesn't fight, its wares its `items:`.
+- **What someone else carries**: a parameter lists another's things as it lists yours, `from: 'characters[params.trader].carried.keys'` (each read as `characters[params.trader].items[candidate]`). The trader is a copy of a template that doesn't fight, its wares its `items:`. What the whole party carries, whoever has it, is `from: party.carried.keys` (each read as `party.items[candidate]`).
 - **Handed over**: `'characters[params.trader].items[params.ware].to': acting` moves that one thing (one of a pile) to whoever acts, its fields, what's inside it and its being unknown kept; `'acting.items[params.ware].to': '{{params.trader}}'` the other way. It goes where it fits on the other, as anything given. To somebody who isn't here, nothing moves. `party.items.rope.to: …` is given by whoever holds one.
 - **What each choice costs**, beside it as it's asked: the parameter's `detail:`, a text read for each one as `candidate` (`'{{items.gear[candidate].price}} silver'`), translated like its name. And `optional: true`: always asked, even when only one is listed (one alone is otherwise taken without asking), with **Nothing** besides, which ends the action there, its steps after it undone (the journal says _What do you buy? → nothing_).
 
@@ -119,7 +119,7 @@ do:
 … # an excerpt of an action: Core's Buy
 ```
 
-With one trader here, nobody is asked whom; what he carries, each with its price, is. Selling is the same the other way: `from: acting.carried.keys`, half the price (`'{{floor(acting.items[params.ware].price / 2)}}'`), and `.to` the trader, or `-1` to a market that takes it. Core's _Buy_ and _Sell_ are this at its smallest; the Grey Marches' pedlar haggles (his price less the haggler's Charisma) and takes relics, and their market sells from the catalogue (`from: items.gear`, paid `items.gear[params.ware].price`) and won't.
+With one trader here, nobody is asked whom; what he carries, each with its price, is. Selling is the same the other way: `from: acting.carried.keys` (or `party.carried.keys`, anything the party carries), half the price (`'{{floor(acting.items[params.ware].price / 2)}}'`), and `.to` the trader, or `-1` to a market that takes it. Core's _Buy_ and _Sell_ are this at its smallest (its _Sell_ takes anything the party carries); the Grey Marches' pedlar haggles (his price less the haggler's Charisma) and takes relics, and their market sells from the catalogue (`from: items.gear`, paid `items.gear[params.ware].price`) and won't.
 
 ## Waiting for something: `wait` and `limit`
 

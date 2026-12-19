@@ -332,6 +332,8 @@ export function contextSuggestions(
     // The place the party is on: its own sheet.
     for (const value of Object.keys(placeSheet?.def.values ?? {})) add(`place.values.${value}`)
     if (placeSheet) add('place.conditions', ...Object.keys(placeSheet.def.conditions))
+    // Every one the party holds by its key (`from: party.carried.keys`).
+    if (items?.length) add('party.carried.keys')
     for (const c of items ?? [])
       for (const [id, item] of Object.entries(c.def.items)) {
         add(`party.items.${id}.count`)

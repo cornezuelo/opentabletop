@@ -162,13 +162,13 @@ travel-rules/default:
           detail: 'precio {{characters[params.trader].items[candidate].price}}'
     sell:
       name: Vender
-      description: 'A un mercader que esté aquí: una de las cosas que llevas, por la mitad de su precio en monedas (redondeando hacia abajo).'
+      description: 'A un mercader que esté aquí: una de las cosas que lleva el grupo, la tenga quien la tenga, por la mitad de su precio en monedas (redondeando hacia abajo).'
       params:
         trader:
           name: ¿A quién?
         ware:
           name: ¿Qué vendes?
-          detail: 'paga {{floor(acting.items[candidate].price / 2)}}'
+          detail: 'paga {{floor(party.items[candidate].price / 2)}}'
     drink:
       name: Bebérsela
       description: 'El Usar de un objeto (la poción curativa): quien lleva la poción se la bebe, recupera 2 de salud y queda entonado (+1 a la guardia) durante una hora.'

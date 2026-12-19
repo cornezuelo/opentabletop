@@ -106,11 +106,11 @@ travel-rules/default:
           detail: '{{items.gear[candidate].price}} de plata'
     market-sell:
       name: Vender en el mercado
-      description: 'En un pueblo con mercado, el día de mercado: media hora, y una de las cosas que llevas vendida por la mitad de su precio en plata. Nadie en los puestos toca una reliquia.'
+      description: 'En un pueblo con mercado, el día de mercado: media hora, y una de las cosas que lleva la Compañía, la tenga quien la tenga, vendida por la mitad de su precio en plata. Nadie en los puestos toca una reliquia.'
       params:
         ware:
           name: ¿Qué vendes?
-          detail: '{{floor(acting.items[candidate].price / 2)}} de plata'
+          detail: '{{floor(party.items[candidate].price / 2)}} de plata'
     pedlar-buy:
       name: Comprarle al buhonero
       description: 'A un buhonero que esté aquí: una de las cosas que lleva, por su precio, una moneda de plata menos por cada punto de Carisma por encima de 1 de quien regatea (nunca menos de 1).'

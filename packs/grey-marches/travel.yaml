@@ -527,12 +527,13 @@ actions:
       - { time: 30 }
       - { effects: { party.stats.silver: '-{{items.gear[params.ware].price}}' } }
       - { effects: { 'acting.items[params.ware]': 1 } }
-  # And the other way: one of the things whoever acts carries (`from: acting.carried.keys`),
-  # for half its price, gone to the stalls; a relic, nobody there will touch.
+  # And the other way: one of the things the Company carries, whoever has it (`from:
+  # party.carried.keys`, each read as `party.items[candidate]`), for half its price, gone to
+  # the stalls; a relic, nobody there will touch.
   market-sell:
     group: groups.here
     name: Sell at the market
-    description: 'In a market town on market day: half an hour, and one of the things you carry sold for half its price in silver. Nobody at the stalls will touch a relic.'
+    description: 'In a market town on market day: half an hour, and one of the things the Company carries, whoever has it, sold for half its price in silver. Nobody at the stalls will touch a relic.'
     when:
       time.tags: { not: dark }
       place.tags: market
@@ -543,16 +544,16 @@ actions:
       ware:
         name: What do you sell?
         optional: true
-        from: acting.carried.keys
+        from: party.carried.keys
         where:
-          'acting.items[candidate].price': { gte: 2 }
-          not: { 'acting.items[candidate].tags': relic }
-        detail: '{{floor(acting.items[candidate].price / 2)}} silver'
+          'party.items[candidate].price': { gte: 2 }
+          not: { 'party.items[candidate].tags': relic }
+        detail: '{{floor(party.items[candidate].price / 2)}} silver'
     do:
       - { ask: params.ware }
       - { time: 30 }
-      - { effects: { party.stats.silver: '{{floor(acting.items[params.ware].price / 2)}}' } }
-      - { effects: { 'acting.items[params.ware].count': -1 } }
+      - { effects: { party.stats.silver: '{{floor(party.items[params.ware].price / 2)}}' } }
+      - { effects: { 'party.items[params.ware].count': -1 } }
   # A pedlar met on the road (bestiary.yaml's Pedlar): what's in his packs, those he has
   # (`from: 'characters[params.pedlar].carried.keys'`), at his price less the knack of whoever
   # haggles (each point of Charisma past 1 takes a silver off, never under 1), handed over as
