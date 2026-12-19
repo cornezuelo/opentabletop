@@ -49,12 +49,13 @@ prize:
 ruin-delve:
   name: Explorar una ruina
   description: |-
-    Qué guarda una **ruina** y quién la vigila.
+    Qué guarda una **ruina** y quién la vigila. Una ruina cuyo lugar dice lo peligrosa que es (un campo `danger` en su casilla o región) es así de peligrosa; el peligro de cualquier otra se tira.
 
     **Enseña:**
 
     - Todos los tipos de campo de un generador: una tabla, dados (`2d6kl1`: el más bajo), `d%` y un valor fijo con plantilla
     - Un campo solo cuando otro lo dice: `when`; y otro salvo cuando otro lo dice: `unless`
+    - Una tirada fijada cuando un valor da un número: `preset: '{{place.danger}}'`, el peligro del mapa tal cual, mostrado como fijado y nunca repetido; tirado como siempre donde el mapa no da ninguno
     - Una tabla tirada con su propio contexto: el guardián, de noche y tan peligroso como la ruina (los campos ven los anteriores: `danger`)
     - Los textos fijos de los campos, traducidos en `locales/` (`fields:`)
     - Tirado por un paso de una acción en un viaje (`roll: generator.ruin-delve`, _Explorar la ruina_), sin comprobación alrededor: lo que fijan, cambian y pausan sus tablas llega al viaje (un guardián que lo detiene, la moral que cuesta)

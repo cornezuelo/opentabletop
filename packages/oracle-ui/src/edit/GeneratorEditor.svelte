@@ -32,9 +32,19 @@
     modeUnless?: unknown
     label?: unknown
     by?: unknown
+    preset?: unknown
   }
   /** What a field may have besides its source: its conditions, what it passes on, its roll's modes. */
-  const EXTRAS = ['when', 'unless', 'context', 'each', 'modeWhen', 'modeUnless', 'by'] as const
+  const EXTRAS = [
+    'when',
+    'unless',
+    'context',
+    'each',
+    'modeWhen',
+    'modeUnless',
+    'by',
+    'preset',
+  ] as const
   /** Sources whose value is a reference, suggested as it's typed. */
   const LISTED = ['table', 'generator', 'deck'] as const
 
@@ -79,6 +89,7 @@
       'modeUnless',
       'label',
       'by',
+      'preset',
       ...(LISTED.some((s) => s === source) ? [] : ['each', 'as']),
     ])
       out = setIn(out, id, ['fields', name, k], undefined)
@@ -268,6 +279,19 @@
                         doc.edit(['fields', name, 'by'], e.currentTarget.value.trim() || undefined)}
                     />
                   </label>
+                  <label class="extra">
+                    <span>{t('edit.fieldPreset')}<InfoTip text={t('edit.fieldPresetHelp')} /></span>
+                    <input
+                      type="text"
+                      list="gen-preset"
+                      value={String(field.preset ?? '')}
+                      onchange={(e) =>
+                        doc.edit(
+                          ['fields', name, 'preset'],
+                          e.currentTarget.value.trim() || undefined,
+                        )}
+                    />
+                  </label>
                 {/if}
                 {#if LISTED.some((s) => s === source)}
                   <label class="extra">
@@ -350,6 +374,13 @@
       {#each targetsOf(kind) as x (x.ref)}<option value={x.ref}></option>{/each}
     </datalist>
   {/each}
+  <datalist id="gen-preset">
+    {#each ['params.die', ...fields
+        .filter(([, f]) => sourceOf(f) === 'value')
+        .map(([n]) => n)] as x (x)}
+      <option value={`{{${x}}}`}></option>
+    {/each}
+  </datalist>
   <datalist id="gen-by">
     {#each ['acting.id', ...fields
         .filter(([, f]) => sourceOf(f) === 'value')

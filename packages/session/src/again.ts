@@ -109,7 +109,8 @@ export function stepRolls(
     // Of those given by hand, only the last one, when this step is the one that took it.
     const lastHand = answered.has(check) ? all.findLast(({ r }) => r.byHand)?.r : undefined
     for (const { node, r } of all) {
-      if (r.byHand && r !== lastHand) continue
+      // A preset roll (`preset:`) wasn't rolled: nothing to roll again.
+      if (r.preset || (r.byHand && r !== lastHand)) continue
       out.push({
         line: line.id,
         check,

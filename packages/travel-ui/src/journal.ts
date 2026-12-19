@@ -789,7 +789,11 @@ export function entryText(e: JournalEntry, context: JournalContext) {
         rolls: rolls
           .map((r) => {
             const dice = r.dice.length ? `: ${r.dice.join(', ')}` : ''
-            const hand = r.byHand ? ` ${t('journal.byHand')}` : ''
+            const hand = r.byHand
+              ? ` ${t('journal.byHand')}`
+              : r.preset
+                ? ` ${t('journal.preset')}`
+                : ''
             const against = r.against ? ` (${againstLine(r.against, context.locale ?? 'en')})` : ''
             return `${nameOf(r.source)}${dice}${hand}${against}`
           })

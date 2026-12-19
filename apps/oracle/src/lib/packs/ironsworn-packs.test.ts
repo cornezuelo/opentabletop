@@ -360,6 +360,11 @@ describe('Ironsworn', () => {
     let done = play('milestone', s, 'reach-milestone', { 'reach-milestone.voto': troublesome! })
     done = play('milestone-2', done.state, 'reach-milestone', { 'reach-milestone.voto': epic! })
     expect(vowsOf(done.state).map((v) => v.progreso)).toEqual([12, 1])
+    // With no vow sworn there's nothing to mark: the move isn't taken.
+    const none = stepTrip(options('none'), withKira(), { type: 'action', id: 'reach-milestone' })
+    expect(
+      none.entries.some((e) => e.code === 'ACTION_TAKEN' && e.data?.action === 'reach-milestone'),
+    ).toBe(false)
   })
 
   it('fulfills a vow with a progress roll: its boxes against the dice, experience by rank', () => {

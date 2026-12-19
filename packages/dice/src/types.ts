@@ -56,6 +56,8 @@ export interface DiceResult {
   discarded?: { terms: TermResult[]; total: number }[]
   /** Rolled by the player with dice of their own, the total given: no terms. */
   byHand?: true
+  /** Not rolled: preset to its total by what rolled it (a generator's field's `preset`). */
+  preset?: true
   /** What it was rolled for, when its roller says (a generator's field: _Your attack_). */
   label?: string
   /** Whose roll it was, when its roller says (a generator's field's `by`: a character's id). */

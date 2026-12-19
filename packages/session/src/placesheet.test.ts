@@ -1,3 +1,4 @@
+import type { DiceResult } from '@open-tabletop/dice'
 import { createOracleEngine, loadPacks } from '@open-tabletop/oracle-engine'
 import { seeded, sequence } from '@open-tabletop/random'
 import type { TravelWorld } from '@open-tabletop/travel-engine'
@@ -282,6 +283,29 @@ describe('the bundled packs: what each place remembers', () => {
       travel: { ...s.travel, pendingChecks: [], location: 'b' },
     }
     expect(tripAvailability({ system: marches, world: ruins }, s).delve).toBeUndefined()
+  })
+
+  it("the Grey Marches: a ruin's danger is the map's when its place gives one, else rolled", () => {
+    /** The danger die of a delve, as the journal keeps it. */
+    const dangerOf = (world: TravelWorld) => {
+      const { session } = startTrip({ system: marches, location: 'a', time: 8 * 60 })
+      const done = stepTrip({ ...play(marches), world }, session, { type: 'action', id: 'delve' })
+      const rolled = done.entries.find(
+        (e) => e.code === 'ROLLED' && JSON.stringify(e.data).includes('grey-marches/ruin-delve'),
+      )!
+      const nodes = rolled.data!.rolls as { source: string; results?: DiceResult[] }[]
+      return nodes.find((n) => n.source === 'grey-marches/ruin-delve')!.results![0]!
+    }
+    const marked = {
+      ...ruins,
+      place: () => ({ terrain: 'heath', tags: ['ruins'], danger: 4 }),
+    }
+    expect(dangerOf(marked)).toMatchObject({ total: 4, preset: true })
+    const unmarked = { ...ruins, place: () => ({ terrain: 'heath', tags: ['ruins'] }) }
+    const rolled = dangerOf(unmarked)
+    expect(rolled.preset).toBeUndefined()
+    expect(rolled.terms[0]).toMatchObject({ kind: 'dice', rolls: expect.any(Array) })
+    expect((rolled.terms[0] as { rolls: number[] }).rolls).toHaveLength(2)
   })
 
   it("the Grey Marches: a crypt's sleeper leaves it restless; coming back, the dead may rise", () => {

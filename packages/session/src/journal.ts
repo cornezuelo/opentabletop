@@ -151,6 +151,8 @@ export interface RolledNode {
   inside?: number
   /** Whether its roll was the player's, the total given by hand (a foe's turn rolled by hand). */
   byHand?: true
+  /** Whether one of its rolls wasn't rolled but preset (a generator's field's `preset`). */
+  preset?: true
   /** What its roll was rolled against (a table's `against:`) and how it came out. */
   against?: Resolution['against']
   /** A card drawn: how it looks (drawn in the journal beside its line). */
@@ -173,6 +175,7 @@ export function rolledNodes(r: Resolution, depth = 0): RolledNode[] {
             ...(r.rolls.length && { results: structuredClone(r.rolls) }),
             ...(r.inside && { inside: r.inside }),
             ...(r.rolls.some((d) => d.byHand) && { byHand: true as const }),
+            ...(r.rolls.some((d) => d.preset) && { preset: true as const }),
             ...(r.against && { against: r.against }),
             ...(r.face && { face: r.face }),
             depth,

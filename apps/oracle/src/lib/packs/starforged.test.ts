@@ -1305,6 +1305,7 @@ describe.skipIf(!here)('Starforged', () => {
           key: i ? `objetivo-${i + 1}` : 'objetivo',
           count: 1,
           place: 'objetivos',
+          tags: ['objetivo'],
           fields: { rango, progreso },
         }))
         return {
@@ -2076,6 +2077,133 @@ describe.skipIf(!here)('Starforged', () => {
         expect(
           rollsAgain({ system: system(), world: flat }, plain, stepRolls(plain, s.nextEntry)),
         ).toEqual([])
+      })
+    })
+
+    describe('the dice of the assets (step 8c)', () => {
+      const rules = () => partyOf(system())
+      const holding = (items: string[], party: Record<string, unknown> = {}) =>
+        applyResult(
+          crew({}, party),
+          { effects: Object.fromEntries(items.map((i) => [`characters.vex.items.${i}`, 1])) },
+          {},
+          rules(),
+        )
+      const danger = {
+        'face-danger.stat': 'filo',
+        'sufrir.cual': 'impulso',
+        ...noBurn,
+        ...price,
+      }
+      const recorded = (seed: string) => playingWith(undefined, undefined, seeded(seed))
+      const offersOf = (before: SessionState, state: SessionState) =>
+        rollsAgain({ system: system(), world: flat }, state, stepRolls(state, before.nextEntry))
+
+      it('presets the action die: Veiled’s 5 or 6, Armored’s 4, the sensors’ automated scan', () => {
+        for (let i = 0; i < 8; i++) {
+          const veiled = play(`veil-${i}`, holding(['umbrio']), 'face-danger', {
+            ...danger,
+            'tirada.usar': 'si',
+            'tirada.baza': 'umbrio',
+            'tirada.opcion': 'b',
+          }).state
+          expect(today(veiled, 'dado')).toBe(6)
+          expect(today(veiled, 'accion')).toBe(9)
+          const armored = play(`armor-${i}`, holding(['acorazado']), 'face-danger', {
+            ...danger,
+            'tirada.usar': 'si',
+            'tirada.baza': 'acorazado',
+          }).state
+          expect(today(armored, 'dado')).toBe(4)
+        }
+        const scan = play(
+          'scan',
+          holding(['sensores', 'sensores-2'], { 'party.values.integridad': '=3' }),
+          'gather-information',
+          {
+            'gather-information.stat': 'ingenio',
+            'tirada.usar': 'si',
+            'tirada.baza': 'sensores-2',
+            'tirada.opcion': 'b',
+            ...noBurn,
+            ...price,
+          },
+        )
+        expect(today(scan.state, 'dado')).toBe(3)
+        // Shown as preset, never rolled again; the next roll rolls it as ever.
+        const rolled = scan.entries.find(
+          (e) => e.code === 'ROLLED' && JSON.stringify(e.data).includes('move-roll'),
+        )!
+        const die = (rolled.data!.rolls as { results?: { field?: string; preset?: true }[] }[])
+          .flatMap((r) => r.results ?? [])
+          .find((r) => r.field === 'dado')
+        expect(die?.preset).toBe(true)
+        const faces = new Set<unknown>()
+        for (let i = 0; i < 20; i++)
+          faces.add(today(play(`plain-${i}`, crew(), 'face-danger', danger).state, 'dado'))
+        expect(faces.size).toBeGreaterThan(2)
+      })
+
+      it('rerolls the action die while it’s lower than the sidekick’s health, outside a fight', () => {
+        let low = 0
+        for (let i = 0; i < 20; i++) {
+          const s = holding(['compinche'])
+          const { state } = play(`side-${i}`, s, 'face-danger', danger, recorded(`side-${i}`))
+          const offers = offersOf(s, state).filter((o) => o.action === 'repetir-dado')
+          const dado = today(state, 'dado') as number
+          // Only the action die, only while it's below 4.
+          expect(offers.map((o) => o.roll.result.field)).toEqual(dado < 4 ? ['dado'] : [])
+          if (dado < 4) low++
+        }
+        expect(low).toBeGreaterThan(0)
+        // Without the card, nothing.
+        const { state } = play('side-0', crew(), 'face-danger', danger, recorded('side-0'))
+        expect(offersOf(crew(), state).filter((o) => o.action === 'repetir-dado')).toEqual([])
+      })
+
+      it('leaves your position alone outside a fight: no objective, no “in control”', () => {
+        let strong = 0
+        for (let i = 0; i < 20; i++) {
+          const { state } = play(`calm-${i}`, crew(), 'face-danger', danger)
+          if (today(state, 'r-peligro') !== 'fuerte') continue
+          strong++
+          expect(who(state).conditions ?? {}).not.toHaveProperty('en-control')
+        }
+        expect(strong).toBeGreaterThan(0)
+        // The combat moves need an objective: none without one.
+        const struck = stepTrip(options('nofight'), crew(), { type: 'action', id: 'strike' })
+        expect(
+          struck.entries.some((e) => e.code === 'ACTION_TAKEN' && e.data?.action === 'strike'),
+        ).toBe(false)
+      })
+
+      it('rerolls one challenge die with a shared card someone else holds: the exosuit', () => {
+        const s = applyResult(
+          crew({}, { 'party.values.integridad': '=1' }),
+          { effects: { 'characters.rho.items.exotraje': 1, 'characters.rho.items.exotraje-3': 1 } },
+          {},
+          rules(),
+        )
+        const { state } = play(
+          'exo',
+          s,
+          'withstand-damage',
+          {
+            // Down to 0: the move is rolled.
+            'withstand-damage.dano': '2',
+            'withstand-damage.opcion': 'aguantar',
+            'withstand-damage.peor': 'impulso',
+            'withstand-damage.grave': 'maltrecha',
+            ...noBurn,
+          },
+          recorded('exo'),
+        )
+        const offers = offersOf(s, state).filter((o) => o.action === 'repetir-desafio')
+        expect(offers.map((o) => o.roll.result.field).sort()).toEqual(['desafio1', 'desafio2'])
+        expect(offers.every((o) => o.who === 'vex' && !o.chooses)).toBe(true)
+        // Not in another move.
+        const other = play('exo', s, 'face-danger', danger, recorded('exo')).state
+        expect(offersOf(s, other).filter((o) => o.action === 'repetir-desafio')).toEqual([])
       })
     })
 

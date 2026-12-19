@@ -115,6 +115,18 @@ template: '{{attack}} against {{defence}}'
 
 A `roll` field can also say **what it's for** and **whose roll it is**. `label` is a short name shown to whoever rolls it as it's asked (_Kael: roll 1d4 for Damage_) and in front of its dice once rolled, so a moment with several dice reads each as what it is (without one, a die of a moment rolled by several tables says its table's name); it's translated in the overlay's `labels:`, by field. `by` names whose roll it is, read as it's rolled (an id, usually from an earlier field: `'{{foe}}'`; a list, its first one): when that's a foe present and the player rolls only their own (**Who rolls the dice**: _I roll my own rolls_), the computer rolls it and never asks for it, nor marks it as the player's: the creature's defence in the player's attack. Rolling for the foes too, it's asked as the rest. It's also who `roller` is for the [roll modes](#roll-modes) every roll takes (a table says it the same way, its own `by`). A roll that is only a value (`roll: '{{harm-dice}}'`) rolls the dice that value holds when it's dice (a row's `harm-dice: 2d6kh1`), or that number: a row says what it deals, and the generator rolls it only once it lands (`when:`).
 
+A `roll` field may also be **preset**: `preset` is read as it's rolled, and when it reads a number the roll isn't rolled, it comes out as that number (a single die shows that face), marked _preset_ beside its dice and in the journal; it's never asked of the player and never offered to roll again. When it reads anything else (nothing, an empty text, a word) the roll is rolled as ever. It's how an ability that sets a die before rolling is written (_preset your action die to 5_): the action passes the number on, and the generator rolls when it passes none.
+
+```yaml
+kind: generator
+id: steady-check
+fields:
+  # Preset when the action passes a number (`with: { die: 5 }`), else rolled.
+  die: { roll: 1d6, label: Your die, preset: '{{params.die}}' }
+  total: { value: '{{die + params.skill}}' }
+template: '{{total}}'
+```
+
 ```yaml
 kind: generator
 id: swing

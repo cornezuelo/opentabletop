@@ -29,7 +29,8 @@ description: |-
 fields:
   # The move it's rolled for (`trip.doing`), for what reads the roll: an asset's reroll.
   mov: { value: '{{trip.doing}}' }
-  dado: { roll: 1d6, label: Dado de acción }
+  # Preset when the move passes a number (`params.dado`: an asset of Starforged's); else rolled.
+  dado: { roll: 1d6, label: Dado de acción, preset: '{{params.dado}}' }
   anulado: { value: '{{dado}}', when: { dado: '{{0 - acting.values.impulso}}' } }
   accion:
     value: '{{min(dado - max(anulado, 0) + max(acting.values[params.stat], party.values[params.stat], 0) + acting.values.mas + max(params.mas, 0), 10)}}'

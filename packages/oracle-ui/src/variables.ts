@@ -108,6 +108,8 @@ export function contextVariables(registry: Registry, id: string): Variable[] {
       case 'generator':
         for (const field of def.fields) {
           scanRoll(field.roll)
+          // A preset is offered, never needed: without it, the roll is rolled.
+          scanText(field.preset)
           scanCondition(field.when)
           follow(field.ref)
           for (const value of Object.values(field.context ?? {})) scanText(value)

@@ -701,6 +701,51 @@ template: '{{atk}} {{def}} {{dmg}}'
     expect(refused[0]?.message).toContain('only a field that rolls takes a label')
   })
 
+  it("presets a generator's roll when its `preset` reads a number, else rolls it", () => {
+    const { registry: own } = loadPacks([
+      { path: 'p/pack.yaml', content: 'id: p\nversion: 0.1.0\nlocale: en\nlicense: MIT\n' },
+      {
+        path: 'p/x.yaml',
+        content: `kind: generator
+id: check
+fields:
+  die: { roll: 1d6, label: Action die, preset: '{{params.die}}' }
+  sum: { roll: 2d6, preset: '{{params.sum}}' }
+  total: { value: '{{die + sum}}' }
+template: '{{total}}'
+`,
+      },
+    ])
+    const asked: WantedRoll[] = []
+    const engine = createOracleEngine({ registry: own, random: faces(6, 2, 3, 4) })
+    const preset = engine.resolve('p/check', { params: { die: 5, sum: '7' } }, undefined, {
+      yours: (roll) => (asked.push(roll), undefined),
+    }).resolution
+    // Neither is rolled nor asked of the player: a die shows its face, any other roll its total.
+    expect(asked).toEqual([])
+    expect(preset.text).toBe('12')
+    expect(preset.rolls.map((r) => [r.total, r.preset, r.label, r.terms.length])).toEqual([
+      [5, true, 'Action die', 1],
+      [7, true, undefined, 0],
+    ])
+    expect(preset.rolls[0]!.terms[0]).toMatchObject({ kind: 'dice', sides: 6, rolls: [5] })
+    // Anything that isn't a number (missing, empty, a word) rolls as ever.
+    const rolled = engine.resolve('p/check', { params: { die: '', sum: 'no' } }).resolution
+    expect(rolled.rolls.map((r) => [r.total, !!r.preset])).toEqual([
+      [2, false],
+      [7, false],
+    ])
+    // Only a field that rolls can be preset.
+    const refused = loadPacks([
+      { path: 'h/pack.yaml', content: 'id: h\nversion: 0.1.0\nlocale: en\nlicense: MIT\n' },
+      {
+        path: 'h/x.yaml',
+        content: "kind: generator\nid: x\nfields: { a: { value: 1, preset: '3' } }\n",
+      },
+    ]).diagnostics.filter((d) => d.severity === 'error')
+    expect(refused[0]?.message).toContain('only a field that rolls can be preset')
+  })
+
   it('rolls the dice a value holds: a roll that is only that value (`{{harm-dice}}`)', () => {
     const { registry: own } = loadPacks([
       { path: 'd/pack.yaml', content: 'id: d\nversion: 0.1.0\nlocale: en\nlicense: MIT\n' },

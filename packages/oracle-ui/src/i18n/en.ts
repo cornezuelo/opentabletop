@@ -337,6 +337,9 @@ export const en = {
     fieldBy: 'Whose roll',
     fieldByHelp:
       "Whose roll this is, read as it's rolled: an id, usually from an earlier field or the trip. When it's a foe present and the player rolls only their own (**Who rolls the dice**: _I roll my own rolls_), the computer rolls it and never asks: the player isn't asked for the creature's defence.\n• `by: '{{foe}}'` — the foe an earlier field named\n• `by: '{{acting.id}}'` — whoever acts\nEmpty: whoever rolls the generator's other rolls.",
+    fieldPreset: 'Preset to',
+    fieldPresetHelp:
+      "A value read as it's rolled: when it reads a number, the roll isn't rolled but comes out as that number, shown as **preset** (a die set to 5 by an ability), never asked of the player nor offered to roll again. When it reads anything else (nothing, an empty text), the roll is rolled as ever.\n• `preset: '{{params.die}}'` — the number an action passed on, if it passed one\n• `preset: '{{acting.values.steady}}'` — a value of whoever rolls\nEmpty: always rolled.",
     fieldMore: 'Conditions and context',
     fieldWhenHelp:
       '**Only if**: the field is rolled only when this holds, built as rows (what it reads · comparison · value), on what the generator sees (its inputs, earlier fields, the map or trip); otherwise it stays empty.\n• `time.season: winter`\n• `danger: { lte: 2 }` — an earlier field\n**Unless**: not when this matches:\n• `untouched: { lt: 90 }`\nEmpty: always.',

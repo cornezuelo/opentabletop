@@ -201,6 +201,12 @@ const field = z
      * its first one's; absent, whoever rolls the rest.
      */
     by: z.string().min(1).optional(),
+    /**
+     * With `roll`: a value read as it's rolled (`'{{params.die}}'`); when it reads a number,
+     * the roll isn't rolled: it comes out as that number (a die preset to 5), shown as preset,
+     * never asked of the player nor rolled again. Anything else, and it's rolled as ever.
+     */
+    preset: z.string().min(1).optional(),
     value: z.unknown().optional(),
     when: condition.optional(),
     unless: condition.optional(),
@@ -241,6 +247,9 @@ const field = z
   })
   .refine((f) => (f.label === undefined && f.by === undefined) || f.roll !== undefined, {
     message: 'only a field that rolls takes a label or whose roll it is (by)',
+  })
+  .refine((f) => f.preset === undefined || f.roll !== undefined, {
+    message: 'only a field that rolls can be preset',
   })
 
 export const generatorSchema = z

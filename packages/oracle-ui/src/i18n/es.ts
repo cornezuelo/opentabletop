@@ -340,6 +340,9 @@ export const es: Messages<typeof en> = {
     fieldBy: 'De quién es',
     fieldByHelp:
       "De quién es esta tirada, leído al tirarla: un id, normalmente de un campo anterior o del viaje. Cuando es un enemigo presente y el jugador solo tira lo suyo (**Quién tira los dados**: _Tiro mis tiradas_), la tira el ordenador sin preguntar: al jugador no se le pide la defensa de la criatura.\n• `by: '{{foe}}'` — el enemigo que nombró un campo anterior\n• `by: '{{acting.id}}'` — quien actúa\nVacío: quien tira las demás tiradas del generador.",
+    fieldPreset: 'Fijado a',
+    fieldPresetHelp:
+      "Un valor que se lee al tirar: si da un número, la tirada no se tira y sale ese número, mostrado como **fijado** (un dado puesto a 5 por una capacidad), sin pedírsela al jugador ni ofrecer repetirla. Si da otra cosa (nada, un texto vacío), se tira como siempre.\n• `preset: '{{params.die}}'` — el número que pasó una acción, si pasó alguno\n• `preset: '{{acting.values.steady}}'` — un valor de quien tira\nVacío: siempre se tira.",
     fieldMore: 'Condiciones y contexto',
     fieldWhenHelp:
       '**Solo si**: el campo solo se tira cuando se cumple, en filas (qué lee · comparación · valor), sobre lo que ve el generador (sus entradas, campos anteriores, el mapa o el viaje); si no, queda vacío.\n• `time.season: winter`\n• `danger: { lte: 2 }` — un campo anterior\n**Salvo**: no cuando se cumple:\n• `untouched: { lt: 90 }`\nVacío: siempre.',

@@ -138,7 +138,7 @@ entries:
   - { id: nothing, range: 1-6, result: Nothing worth taking }
 ---
 # A generator using every kind of field: a table, dice (keep the lowest of 2d6: mostly
-# low), percentile dice, a fixed value with a template, a field only when another says so,
+# low; preset to the place's own danger when the map gives it one), percentile dice, a fixed value with a template, a field only when another says so,
 # and a table rolled with its own context (the guardian is met at night, as dangerous as the
 # ruin: the danger field before it).
 kind: generator
@@ -146,18 +146,20 @@ id: ruin-delve
 tags: [places, treasure, rules]
 name: Delving a ruin
 description: |-
-  What a **ruin** holds, and what guards it.
+  What a **ruin** holds, and what guards it. A ruin whose place says how dangerous it is (a `danger` field on its cell or region) is that dangerous; any other's danger is rolled.
 
   **Shows:**
 
   - Every kind of generator field: a table, dice (`2d6kl1`: keep the lowest), `d%` and a fixed value with a template
   - A field only when another says so: `when`; and one unless another says so: `unless`
+  - A roll preset when a value gives a number: `preset: '{{place.danger}}'`, the map's danger taken as it is, shown as preset and never rolled again; rolled as ever where the map says none
   - A table rolled with its own context: the guardian, met at night, as dangerous as the ruin (fields see the fields before them: `danger`)
   - Fields' fixed texts translated in `locales/` (`fields:`)
   - Rolled by an action's step in a trip (`roll: generator.ruin-delve`, _Delve the ruin_), with no check around it: what its tables set, change and pause reaches the trip (a guardian that stops it, the morale it costs)
 fields:
   site: { table: table.ruins }
-  danger: { roll: 2d6kl1 }
+  # The map's danger for the place, when it gives one: not rolled.
+  danger: { roll: 2d6kl1, preset: '{{place.danger}}' }
   untouched: { roll: d% }
   trap: { when: { danger: { lte: 2 } }, value: ' A trap guards the way in.' }
   # Unless less than nine tenths is untouched: nobody has been here.

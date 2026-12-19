@@ -475,6 +475,7 @@ export const es: Messages<typeof en> = {
     encounterRolls: 'Turno de {name}: esperando a que tires {table}',
     encounterSkipped: '{name} pierde el turno',
     byHand: '(tu tirada)',
+    preset: '(fijado)',
     encounterPartyTurn: 'Turno del grupo',
     encounterEnded: 'Se acabó el combate, en la ronda {rounds}',
     unknownPlace: 'Ningún catálogo de lugares del sistema tiene «{name}», así que no se crea nada',

@@ -149,6 +149,8 @@ export interface CompiledField {
   label?: string
   /** A rolled field's roller (`'{{foe}}'`), read as it's rolled. */
   by?: string
+  /** A rolled field's preset (`'{{params.die}}'`): when it reads a number, not rolled. */
+  preset?: string
   value?: unknown
   when?: Condition
   context?: Record<string, unknown>
@@ -408,6 +410,7 @@ class CompileContext {
                 ...(Object.keys(modeUnless).length && { modeUnless }),
                 ...(f.label !== undefined && { label: f.label }),
                 ...(f.by !== undefined && { by: f.by }),
+                ...(f.preset !== undefined && { preset: f.preset }),
                 when: applies(f),
                 context: f.context,
               }

@@ -6,7 +6,7 @@ import type { DiceResult, DiceTermResult } from '@open-tabletop/dice'
  */
 export type TrayRoll = Pick<
   DiceResult,
-  'expression' | 'terms' | 'total' | 'discarded' | 'byHand' | 'label'
+  'expression' | 'terms' | 'total' | 'discarded' | 'byHand' | 'preset' | 'label'
 > & {
   inside?: boolean
 }
@@ -40,6 +40,8 @@ export interface DrawnRoll {
   total: number
   /** Rolled by the player with dice of their own: only its total. */
   byHand: boolean
+  /** Not rolled: preset to its total by what rolled it. */
+  preset: boolean
   /** What it was rolled for, when its roller said (_Your attack_). */
   label?: string
   /** The rolls a roll mode didn't keep (advantage's other), each as drawn. */
@@ -122,7 +124,10 @@ function handDie(expression: string, total: number): DrawnRoll['parts'] {
 
 /** A roll (with its breakdown) as the dice tray draws it. */
 export function drawRoll(
-  r: Pick<DiceResult, 'expression' | 'terms' | 'total' | 'discarded' | 'byHand' | 'label'>,
+  r: Pick<
+    DiceResult,
+    'expression' | 'terms' | 'total' | 'discarded' | 'byHand' | 'preset' | 'label'
+  >,
 ): DrawnRoll {
   // Nothing added or taken (`1d6 - 0`, a modifier read as 0) isn't drawn.
   const parts = (r.terms ?? [])
@@ -135,9 +140,10 @@ export function drawRoll(
   const discarded = r.discarded === undefined ? [] : [r.discarded].flat()
   return {
     expression: r.expression,
-    parts: parts.length || !r.byHand ? parts : handDie(r.expression, r.total),
+    parts: parts.length || !(r.byHand || r.preset) ? parts : handDie(r.expression, r.total),
     total: r.total,
     byHand: !!r.byHand,
+    preset: !!r.preset,
     ...(r.label && { label: r.label }),
     others: discarded.map((d) =>
       drawRoll({ expression: r.expression, terms: d.terms, total: d.total }),

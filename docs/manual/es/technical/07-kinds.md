@@ -114,6 +114,18 @@ template: '{{attack}} contra {{defence}}'
 
 Un campo `roll` puede decir también **para qué es** y **de quién es la tirada**. `label` es un nombre corto que ve quien la tira cuando se le pide (_Kael: tira 1d4 para Daño_) y delante de sus dados una vez tirada, así un momento con varios dados lee cada uno como lo que es (sin él, un dado de un momento que tiran varias tablas dice el nombre de su tabla); se traduce en `labels:` del overlay, por campo. `by` dice de quién es la tirada, leído al tirarla (un id, normalmente de un campo anterior: `'{{foe}}'`; una lista, el primero): cuando es un enemigo presente y el jugador solo tira lo suyo (**Quién tira los dados**: _Tiro mis tiradas_), la tira el ordenador sin pedírsela nunca, ni la marca como del jugador: la defensa de la criatura en el ataque del jugador. Si tira también por los enemigos, se le pide como las demás. Es también quién es `roller` para los [modos de tirada](#modos-de-tirada) de toda tirada (una tabla lo dice igual, con su propio `by`). Una tirada que es solo un valor (`roll: '{{harm-dice}}'`) tira los dados que guarda ese valor cuando son dados (el `harm-dice: 2d6kh1` de una fila), o ese número: una fila dice cuánto hace, y el generador lo tira solo cuando acierta (`when:`).
 
+Un campo `roll` puede estar además **fijado**: `preset` se lee al tirar, y si da un número la tirada no se tira, sale ese número (un dado solo muestra esa cara), marcada _fijado_ junto a sus dados y en el diario; nunca se le pide al jugador ni se ofrece repetirla. Si da otra cosa (nada, un texto vacío, una palabra), se tira como siempre. Así se escribe una capacidad que fija un dado antes de tirar (_fija tu dado de acción en 5_): la acción pasa el número, y el generador tira cuando no pasa ninguno.
+
+```yaml
+kind: generator
+id: steady-check
+fields:
+  # Fijado cuando la acción pasa un número (`with: { die: 5 }`); si no, se tira.
+  die: { roll: 1d6, label: Tu dado, preset: '{{params.die}}' }
+  total: { value: '{{die + params.skill}}' }
+template: '{{total}}'
+```
+
 ```yaml
 kind: generator
 id: swing

@@ -105,17 +105,22 @@ entries:
   # Rolls the table twice more, a row that came up already rolled anew: two motives at once.
   - { id: two, weight: 1, result: 'two at once: {{result}}', again: 2 }
 ---
-# Two rolls compared, one with an edge: a roll mode on one field alone (`modeWhen`).
+# Two rolls compared, one with an edge: a roll mode on one field alone (`modeWhen`); yours
+# taken as it stands, not rolled, when a number is given for it (`preset`).
 kind: generator
 id: contest
 tags: [questions]
 name: A contest
 description: |-
-  **Your roll against theirs**, percentile dice each, the higher wins, for anything two sides contest (a race, an argument, a tug of war). With an edge (a value given when rolling), yours is rolled with advantage, twice and the higher kept; theirs is rolled as it is.
+  **Your roll against theirs**, percentile dice each, the higher wins, for anything two sides contest (a race, an argument, a tug of war). With an edge (a value given when rolling), yours is rolled with advantage, twice and the higher kept; theirs is rolled as it is. With a steady number given (`steady`: 50, playing it safe), yours isn't rolled: it's that number.
 
-  **Shows:** a roll mode on one roll of a generator alone (`modeWhen` on a `roll` field), here _Advantage_ while `edge` is true; each roll saying what it's for (`label`: _Your roll_, _Their roll_), beside its dice and as it's asked of whoever rolls it; a later field reading the earlier ones (_Who wins_ compares them).
+  **Shows:** a roll mode on one roll of a generator alone (`modeWhen` on a `roll` field), here _Advantage_ while `edge` is true; a roll preset when a value gives a number (`preset: '{{steady}}'`), shown as preset and rolled as ever without it; each roll saying what it's for (`label`: _Your roll_, _Their roll_), beside its dice and as it's asked of whoever rolls it; a later field reading the earlier ones (_Who wins_ compares them).
 fields:
-  yours: { roll: d%, label: Your roll, modeWhen: { roll-modes.advantage: { edge: true } } }
+  yours:
+    roll: d%
+    label: Your roll
+    modeWhen: { roll-modes.advantage: { edge: true } }
+    preset: '{{steady}}'
   theirs: { roll: d%, label: Their roll }
   outcome: { table: table.contest-outcome }
 template: '{{yours}} against {{theirs}}: {{outcome}}'

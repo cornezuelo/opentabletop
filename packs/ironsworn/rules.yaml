@@ -2137,7 +2137,7 @@ actions:
     name: Alcanzar un Hito
     group: groups.mision
     description: 'Cuando avanzas de verdad en tu misión (superas un obstáculo crítico, completas un viaje peligroso, resuelves un misterio, derrotas una amenaza, logras un apoyo vital o un objeto crucial): marca progreso por su rango.'
-    needs: { acting.places.votos.keys: { exists: true } }
+    needs: { acting.items.tags: voto }
     params:
       voto: { name: ¿En qué juramento?, from: acting.places.votos.keys }
     do:
@@ -2181,7 +2181,7 @@ actions:
     name: Cumplir tu Juramento
     group: groups.mision
     description: 'Movimiento de progreso: cuando crees haber cumplido tu misión, tus casillas llenas contra los dos dados de desafío (el impulso no cuenta). Fuerte: cumplida, experiencia por su rango. Débil: hay más por hacer; un punto menos de experiencia. Fallo: te recomprometes, o renuncias.'
-    needs: { acting.places.votos.keys: { exists: true } }
+    needs: { acting.items.tags: voto }
     params:
       voto: { name: ¿Qué juramento?, from: acting.places.votos.keys }
       fallo:
@@ -2233,7 +2233,7 @@ actions:
     name: Renunciar a tu Juramento
     group: groups.mision
     description: 'Cuando renuncias a tu misión, traicionas tu promesa o pierdes tu objetivo: borra el juramento y Resiste el Estrés tanto como su rango (problemática 1 … épica 5).'
-    needs: { acting.places.votos.keys: { exists: true } }
+    needs: { acting.items.tags: voto }
     params:
       voto: { name: ¿A qué juramento renuncias?, from: acting.places.votos.keys }
     do:
@@ -2247,7 +2247,7 @@ actions:
     name: Perder progreso
     group: groups.mision
     description: 'Algo socava tu progreso en una misión: borra, por cada vez, lo que marca su rango (problemática 3 casillas … épica 1 raya).'
-    needs: { acting.places.votos.keys: { exists: true } }
+    needs: { acting.items.tags: voto }
     params:
       voto: { name: ¿En qué juramento?, from: acting.places.votos.keys }
       veces: { name: ¿Cuántas veces?, choices: ['1', '2', '3'] }

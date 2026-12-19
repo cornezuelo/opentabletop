@@ -3,6 +3,8 @@ import {
   againstOutcome,
   diceFacts,
   parseDice,
+  presetRoll,
+  presetValue,
   type AgainstOutcome,
   type AgainstTarget,
   rollWith,
@@ -641,6 +643,10 @@ class Run {
             // Its own roll modes, when they hold (Advantage on this roll alone), and those of
             // every roll of whoever rolls.
             const mode = this.modeFor(field, fieldContext, undefined, node, by || undefined, def)
+            // A preset roll (`preset:` reading a number) comes out as that number, unrolled.
+            const preset = field.preset
+              ? presetValue(this.evalValue(field.preset, fieldContext, node))
+              : undefined
             value = this.roll(
               field.parsedRoll ?? field.roll!,
               fieldContext,
@@ -649,6 +655,7 @@ class Run {
               field.roll,
               undefined,
               { ...(label && { label }), ...(by && { by }), field: field.name },
+              preset,
             ).total
           } else {
             value =
@@ -1184,6 +1191,8 @@ class Run {
     against?: AgainstTarget,
     /** What it's for and whose roll it is (a generator's field: `label`, `by`, its `field`). */
     about?: { label?: string; by?: string; field?: string },
+    /** Its preset total (a generator's field's `preset`): not rolled, nor asked. */
+    preset?: number,
   ): DiceResult {
     // Kept with its dice: what it was for, whose it was and the field that rolled it.
     const kept = {
@@ -1193,6 +1202,13 @@ class Run {
     }
     const filled = typeof expression === 'string' ? expression : written
     const n = this.rolls++
+    if (preset !== undefined) {
+      const parsed =
+        typeof expression === 'string' ? parseDice(filledRoll(expression, context)) : expression
+      const result: DiceResult = { ...presetRoll(parsed, preset), ...kept, n }
+      node?.rolls.push(result)
+      return result
+    }
     if (this.yours && filled !== undefined) {
       // Without what adds or takes nothing (`1d6 + 0`, a modifier missing today).
       const dice = filledRoll(filled, context).replace(/\s*[+-]\s*0(?![\d.])/g, '')

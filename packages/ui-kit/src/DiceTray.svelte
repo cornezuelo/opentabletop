@@ -38,12 +38,14 @@
   const TEXT = {
     en: {
       byHand: 'your roll',
+      preset: 'preset',
       notKept: 'not kept',
       die: 'd{sides}: {face}',
       inside: 'in the result',
     },
     es: {
       byHand: 'tu tirada',
+      preset: 'fijado',
       notKept: 'no se queda',
       die: 'd{sides}: {face}',
       inside: 'en el resultado',
@@ -57,7 +59,7 @@
   // A roll the player made themselves (thrown on screen or typed) has rolled already: it never
   // tumbles again.
   const tumbles = $derived(
-    animate && dicePreferences.animate && !reduced && !rolls.every((r) => r.byHand),
+    animate && dicePreferences.animate && !reduced && !rolls.every((r) => r.byHand || r.preset),
   )
   /** While they roll: the faces turn (a tick each time), the total waits. */
   let rolling = $state(false)
@@ -104,6 +106,8 @@
     {/if}
     {#if r.byHand}
       <span class="hand">{text.byHand}</span>
+    {:else if r.preset}
+      <span class="hand">{text.preset}</span>
     {/if}
     {#if r.parts.length}
       {#each r.parts as part, p (p)}

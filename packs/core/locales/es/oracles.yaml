@@ -51,9 +51,9 @@ npc-motive:
 contest:
   name: Un pulso
   description: |-
-    **Tu tirada contra la suya**, dados de porcentaje cada una, gana la más alta, para cualquier cosa que se disputen dos (una carrera, una discusión, un forcejeo). Con ventaja (un valor que se da al tirar), la tuya se tira con ventaja, dos veces y se queda la más alta; la suya se tira tal cual.
+    **Tu tirada contra la suya**, dados de porcentaje cada una, gana la más alta, para cualquier cosa que se disputen dos (una carrera, una discusión, un forcejeo). Con ventaja (un valor que se da al tirar), la tuya se tira con ventaja, dos veces y se queda la más alta; la suya se tira tal cual. Si se da un número seguro (`steady`: 50, yendo sobre seguro), la tuya no se tira: es ese número.
 
-    **Enseña:** un modo de tirada en una sola tirada de un generador (`modeWhen` en un campo `roll`), aquí _Ventaja_ mientras `edge` es verdadero; cada tirada diciendo para qué es (`label`: _Tu tirada_, _Su tirada_), junto a sus dados y al pedírsela a quien la tira; un campo que lee los anteriores (_Quién gana_ los compara).
+    **Enseña:** un modo de tirada en una sola tirada de un generador (`modeWhen` en un campo `roll`), aquí _Ventaja_ mientras `edge` es verdadero; una tirada fijada cuando un valor da un número (`preset: '{{steady}}'`), mostrada como fijada, y tirada como siempre sin él; cada tirada diciendo para qué es (`label`: _Tu tirada_, _Su tirada_), junto a sus dados y al pedírsela a quien la tira; un campo que lee los anteriores (_Quién gana_ los compara).
   template: '{{yours}} contra {{theirs}}: {{outcome}}'
   labels:
     yours: Tu tirada

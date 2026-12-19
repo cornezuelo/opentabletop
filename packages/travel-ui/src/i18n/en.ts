@@ -481,6 +481,7 @@ export const en = {
     encounterRolls: '{name}’s turn: waiting for you to roll {table}',
     encounterSkipped: '{name} loses the turn',
     byHand: '(your roll)',
+    preset: '(preset)',
     encounterPartyTurn: 'The party’s turn',
     encounterEnded: 'The fight is over, in round {rounds}',
     unknownPlace: 'No catalogue of places of the system has “{name}”, so nothing is made',
