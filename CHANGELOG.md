@@ -4,6 +4,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+## [0.100.0] - 2026-12-19
+
 ### Packs
 
 - A choice among everything the party carries, whoever has it: `from: party.carried.keys`, each read as `party.items[candidate]`, and an effect on `party.items[params.ware]` changes that very one where it is (a second pile by its key too). **Core**'s _Sell_ and the **Grey Marches**' _Sell at the market_ take anything the party carries, not only what whoever acts has.
