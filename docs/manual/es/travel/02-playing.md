@@ -224,6 +224,16 @@ Un combate ocupa **toda la pantalla mientras dura**, como un escenario sobre el 
 
 **Un combate sin nadie que lo libre.** En un sistema cuyos combates son de sus personajes, un viaje que empezaría sin ninguno lo dice antes de empezar, con **Crear un personaje**. Si aun así surge un combate, espera, y el viaje con él: **Añadir un personaje** abre la pestaña **Grupo**; en cuanto hay alguien, **Luchar** lo empieza. **Dejarlo estar** sigue sin él. Del mismo modo, con enemigos delante y ningún combate en marcha, un sistema puede cerrar algunos botones hasta que se resuelva (acampar, por ejemplo): dicen _No con enemigos delante_.
 
+### Un combate sin turnos
+
+Algunos sistemas no tienen turnos en un combate: solo tiras tú, y lo que hacen tus enemigos sale de cómo salen tus tiradas (un fallo, un éxito débil). Ironsworn juega así sus combates. Entrar en el combate (**Entrar a la Refriega** de Ironsworn) abre el mismo escenario, sin rondas, sin orden y sin **Siguiente**:
+
+- **Arriba, dónde está quien actúa**, en su color (_Kira · Con la iniciativa_, _Kira · Sin la iniciativa_), como lo llame el sistema; cada carta del grupo dice la suya. Quien actúa es **Actúa** del viaje: cámbialo para jugar con otro personaje.
+- **La carta de cada enemigo** muestra su marcador (las diez casillas de Ironsworn, contado en casillas llenas, _6/10_, con lo que marcó el último movimiento en grande al lado, _+6_), qué es (su rango), lo que lleva, y **Qué es** plegado (sus rasgos, impulsos y tácticas). **Lo que puedes hacerle ahora está en la carta**: **Atacar** de Ironsworn con la iniciativa, **Contraatacar** sin ella, **Terminar la Pelea** en cualquier momento; lo que no encaja con tu posición no se ofrece.
+- **En el centro**, lo que puedes hacer (_Kira: ¿qué haces?_), los otros movimientos del combate que encajan ahora (**Revertir la Situación**) y **Todos los movimientos** plegado debajo: todo lo demás que puedes hacer ahora (Enfrentar el Peligro, Resistir Daño, Preguntar al Oráculo…). Solo viajar espera al final del combate.
+- **Cada movimiento se cuenta de una pieza** ahí una vez hecho, como un turno: quién hizo qué a quién (_Kira · Atacar → Lobo_), sus dados bajo lo que es cada uno (el dado de acción, los de desafío), cómo salió y qué cambió; el registro de la derecha los guarda todos.
+- **Acaba** cuando lo dice el sistema (Ironsworn: no queda ningún enemigo), o con **Terminar el combate**: _Se acabó el combate_.
+
 ### Lugares creados por el camino
 
 Un sistema con [catálogos de lugares](../technical/07-kinds.md#lugares) puede crear un lugar donde está el grupo (el **Explorar** de Core, con un 6: un _Hito_). Un viaje sin mapa no tiene casillas donde escribirlo, así que lo anota el diario (_Un lugar aquí: Hito — Algo que merece la pena volver a encontrar._); jugado sobre un mapa en la aplicación Mapa, se convierte en un punto de interés de la casilla.

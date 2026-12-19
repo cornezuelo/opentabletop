@@ -657,6 +657,9 @@ export const en = {
     mainHelp:
       'The value that says at a glance how a character of this sheet is, drawn beside its name where there’s no room for the whole sheet (a fight’s cards), as the value says it’s shown.\n• **The first with a max** — the first value drawn against a max (a bar, boxes, ticks, `of`, a dial), or none\n• `main: health` — health, even shown as a plain number',
     mainFirst: 'The first with a max',
+    glance: 'Also at a glance',
+    glanceHelp:
+      'More values said under the main one where there’s no room for the whole sheet (a fight’s cards), as each is shown: a level by its name, a number as it is. Empty: only the main one.\n• `glance: [rank]` — a foe’s rank under its track\n• `glance: [armour, speed]` — two numbers',
     over: 'Over its room',
     overHelp:
       "Whether a place with a **Room** takes more than fits in it:\n• **allow** (the default): its room is only shown, and goes red when it's over; a condition says what being over means (`self.values.load: { gt: '{{self.values.capacity}}' }`)\n• **refuse**: nothing goes in that hasn't room left. Characters' cards offer no full place, a move there is refused, and what an effect gives goes where there's room; with none, **When it doesn't fit** says what becomes of it\nOn the sheet it's every place's, and the **Room in all**'s; a place may say otherwise in its own column (a pack that holds more, worn hands that don't). A room that shrinks later leaves what's there.",
@@ -941,14 +944,15 @@ export const en = {
   },
   /** A system's fights in turns (`encounter:`), on the Overview. */
   encounter: {
-    title: 'Fights in turns',
-    help: "How the system's fights go, turn by turn (`encounter:`): who acts first, what a member of the party may do on its turn, how long a round takes and when a fight ends by itself. Without it a fight is played as a whole, by the actions and tables that tell it. A fight starts with an effect `encounter: start` (an action, a check's result) or by hand with **Start a fight** on a trip (shown only when no action of the system starts one), and ends with `encounter: end`, with its rule (**Ends when**) or by hand.\n• `encounter: { order: { by: side }, actions: [actions.strike] }` — the party first, its members striking in turn",
-    on: 'Its fights go in turns',
+    title: 'Fights',
+    help: "How the system's fights go (`encounter:`), turn by turn or in no turns at all: who acts first, what a member of the party may do on its turn, how long a round takes and when a fight ends by itself. Without it a fight is played as a whole, by the actions and tables that tell it. A fight starts with an effect `encounter: start` (an action, a check's result) or by hand with **Start a fight** on a trip (shown only when no action of the system starts one), and ends with `encounter: end`, with its rule (**Ends when**) or by hand.\n• `encounter: { order: { by: side }, actions: [actions.strike] }` — the party first, its members striking in turn",
+    on: 'Its fights are played on a stage of their own',
     by: 'Who acts first',
     byHelp:
-      "How the order is read when a fight begins:\n• **By side** — one side all, then the other; an effect of a moment `encounter.start` can say which (`encounter.first: foes`), from a table's result: an initiative roll\n• **Each one by what it rolls** — every one taking part rolls once, highest first (on a tie, the party's side first)",
+      "How the order is read when a fight begins:\n• **By side** — one side all, then the other; an effect of a moment `encounter.start` can say which (`encounter.first: foes`), from a table's result: an initiative roll\n• **Each one by what it rolls** — every one taking part rolls once, highest first (on a tie, the party's side first)\n• **No turns** — no rounds and no order: the player acts with any of the fight's actions open now, as whoever acts, as in a game where only the players roll and what the foes do comes from how their rolls come out (a miss)",
     bySide: 'By side',
     byParticipant: 'Each one by what it rolls',
+    byNone: 'No turns',
     first: 'The side that goes first',
     firstHelp:
       'Which side acts first, unless an effect of `encounter.start` says otherwise (`encounter.first: foes`).\n• **The party** — the default\n• **The foes** — a system where the party is always taken by surprise',
@@ -1003,6 +1007,16 @@ export const en = {
     standoffWhen: 'When there are foes to mind',
     standoffWhenHelp:
       'When it counts. Empty: while anyone who fights is here (`present.fighters`).\n• `present.conditions: hostile` — only with someone hostile',
+    position: 'Where each one stands',
+    positionHelp:
+      "Conditions of the characters' sheet that say where each one stands in a fight: the first of them a character has is shown on the stage as its position (at the top for whoever acts, and on each card), in its tone. A condition that holds by itself (`when`) can be the position of those without another. Empty: none shown.\n• `in-control` (good), `bad-spot` (danger) — where `bad-spot` holds by itself when `in-control` doesn't\n• `initiative` (good) — only who has it is marked",
+    positionCondition: 'Condition',
+    positionTone: 'Tone',
+    toneNone: 'No tone',
+    tones: { good: 'Good', warning: 'Warning', danger: 'Danger', accent: 'Accent' },
+    positionAdd: '+ Position',
+    positionRemove: 'Remove',
+    positionNoSheet: 'The system has no characters’ sheet: its conditions are the positions.',
     whole: 'A party without characters fights as a whole',
     wholeHelp:
       'Whether a trip with no characters fights at all: ticked, the party fights as a whole, by its own sheet, so what the foes’ tables take (a blow’s `health`) must be on that sheet; unticked, a fight asked for waits until the trip has characters to fight it, or the player puts it aside.\n• **Ticked**: a system played without characters, its party sheet with what foes hit\n• **Unticked**: fights are the characters’ own (a trip needs some to fight)',

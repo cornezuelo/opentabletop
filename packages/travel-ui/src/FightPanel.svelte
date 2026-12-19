@@ -85,6 +85,10 @@
     asks,
     after,
     onhide,
+    turnless = false,
+    positionOf = () => undefined,
+    positions = [],
+    gearOf = () => [],
   }: {
     round: number
     fighters: Fighter[]
@@ -156,6 +160,17 @@
     after?: Snippet
     /** Puts the stage away for a while, the trip (or map) behind it in sight. */
     onhide?: () => void
+    /**
+     * It goes in no turns (session's `turnless`): no round or order; whoever acts chooses
+     * whenever nothing waits, what's done to a foe on the foe's own card.
+     */
+    turnless?: boolean
+    /** Where one of the party stands (the system's `position`), by id: its name and tone. */
+    positionOf?: (id: string) => { name: string; tone?: string } | undefined
+    /** The conditions that are positions: said as one, never again among one's conditions. */
+    positions?: readonly string[]
+    /** What one carries, by name (a foe's weapon and armour), said on its card. */
+    gearOf?: (id: string) => readonly string[]
   } = $props()
 
   const t = translator(() => locale)
@@ -386,16 +401,49 @@
                       {locale}
                       name={seat.name}
                       change={changes[seat.id] ?? 0}
+                      gear={gearOf(seat.id)}
+                      hide={turnless ? positions : []}
                     />
                   {:else}
                     <span class="name">{seat.name}</span>
                   {/if}
                   {#if seat.went}<span class="went">{seat.went}</span>{/if}
+                  {#if turnless && seat.side === 'party' && !seat.gone}
+                    {@const where = positionOf(seat.id)}
+                    {#if where}<span class={`position small ${where.tone ?? ''}`}>{where.name}</span
+                      >{/if}
+                  {/if}
                 </span>
                 {#if seat.done}
                   <span class="check" use:tooltip={t('fight.acted')} aria-label={t('fight.acted')}
                     >✓</span
                   >
+                {/if}
+                {#if turnless && seat.side === 'foes' && !seat.gone && !target}
+                  {@const kind = kindOf(seat.id)}
+                  {@const mine =
+                    choosing && !asking && onact
+                      ? cardActions.filter((a) => a.foes.includes(seat.id) && !a.disabled)
+                      : []}
+                  {#if kind?.description}
+                    <details class="notes span">
+                      <summary>{kind.name !== seat.name ? kind.name : t('fight.notes')}</summary>
+                      <Markdown text={kind.description} />
+                    </details>
+                  {/if}
+                  {#if mine.length}
+                    <!-- No turns: what can be done to this foe now, on its card. -->
+                    <div class="on-card span">
+                      {#each mine as a, i (a.id)}
+                        <button
+                          class:main={i === 0}
+                          use:tooltip={a.tip || ''}
+                          aria-label={t('fight.actOn', { action: a.name, name: seat.name })}
+                          onclick={() => onact?.(a.id, seat.id)}>{a.name}</button
+                        >
+                      {/each}
+                    </div>
+                  {/if}
                 {/if}
               {/snippet}
               {#if seat.character}
@@ -438,18 +486,29 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <section
   class="fight"
+  class:turnless
   class:nudge-cards={nudged === 'cards'}
   class:nudge-bar={nudged === 'bar'}
-  aria-label={t('fight.title', { round })}
+  aria-label={turnless ? t('fight.titleNoTurns') : t('fight.title', { round })}
   onclick={missed}
 >
   <!-- One line on top: the round and whose turn; the fight's settings small at its end. -->
   <header>
-    <h3>
-      {ended ? t('fight.over') : t('fight.round', { round })}{#if whose && !ended}<span
-          class="whose">· {whose}</span
-        >{/if}<InfoTip markdown={t('fight.help')} />
-    </h3>
+    {#if turnless}
+      {@const where = actorId ? positionOf(actorId) : undefined}
+      {@const actor = fighters.find((f) => f.id === actorId)}
+      <h3>
+        {ended ? t('fight.over') : t('fight.titleNoTurns')}{#if !ended && actor && where}<span
+            class={`position ${where.tone ?? ''}`}>{nameOf(actor)} · {where.name}</span
+          >{/if}<InfoTip markdown={t('fight.helpNoTurns')} />
+      </h3>
+    {:else}
+      <h3>
+        {ended ? t('fight.over') : t('fight.round', { round })}{#if whose && !ended}<span
+            class="whose">· {whose}</span
+          >{/if}<InfoTip markdown={t('fight.help')} />
+      </h3>
+    {/if}
     <div class="tools">
       {@render tools?.()}
       {#if onend && !ended}
@@ -462,7 +521,7 @@
       {/if}
     </div>
   </header>
-  {#if fighters.length && !ended}
+  {#if fighters.length && !ended && !turnless}
     <!-- The round's order: who acts ringed, who has acted checked, who went struck. -->
     <ol class="strip" aria-label={t('fight.order')}>
       {#each fighters as f, i (`${f.id}|${i}`)}
@@ -491,7 +550,9 @@
                then how it ended, who went, what its end did. -->
           {#if lastTurn}{@render told(lastTurn, true)}{/if}
           <div class="closing" aria-live="polite">
-            <h4>{t('fight.overIn', { rounds: ended.rounds })}</h4>
+            <h4>
+              {ended.rounds ? t('fight.overIn', { rounds: ended.rounds }) : t('fight.overNoTurns')}
+            </h4>
             {#if ended.gone.length}
               <ul class="outcome">
                 {#each ended.gone as line, i (i)}<li><StyledText text={line} /></li>{/each}
@@ -534,6 +595,19 @@
                   >{t('continue')}</button
                 >
               </div>
+            {/if}
+          {:else if choosing && turnless}
+            <!-- No turns: what to do now, the foes' own on their cards, the rest here. -->
+            {@const actor = fighters.find((f) => f.id === actorId)}
+            {#if !shown}
+              <p class="turn">
+                {actor && !wholeParty(actor)
+                  ? t('fight.whatNow', { name: nameOf(actor) })
+                  : t('fight.whatNowParty')}
+              </p>
+            {/if}
+            {#if turnBar}
+              <div class="bar">{@render turnBar()}</div>
             {/if}
           {:else if choosing}
             <!-- The turn's choices, each once: what's done to a foe is armed here and aimed
@@ -609,7 +683,7 @@
           </li>
         {/if}
         {#each turns as turn, i (turn.id)}
-          {#if turn.round !== turns[i - 1]?.round}
+          {#if !turnless && turn.round !== turns[i - 1]?.round}
             <li class="overline round">{t('fight.round', { round: turn.round })}</li>
           {/if}
           {#each turn.before as line, j (j)}<li class="told"><p class="rest">{line}</p></li>{/each}
@@ -636,7 +710,9 @@
           {/if}
         {/each}
         {#if ended}
-          <li class="overline round">{t('fight.overIn', { rounds: ended.rounds })}</li>
+          <li class="overline round">
+            {ended.rounds ? t('fight.overIn', { rounds: ended.rounds }) : t('fight.overNoTurns')}
+          </li>
           {#each ended.lines as line, i (i)}<li class="told"><p class="rest">{line}</p></li>{/each}
         {/if}
       </ol>
@@ -682,6 +758,89 @@
   .whose {
     margin-left: 6px;
     color: var(--accent);
+  }
+
+  /* Where one stands (no turns): a pill in its tone, on top for whoever acts and on each card. */
+  .position {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    vertical-align: middle;
+    color: var(--text);
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+  }
+
+  .position.small {
+    align-self: flex-start;
+    margin: 2px 0 0;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .position.good {
+    color: var(--good);
+    border-color: var(--good);
+  }
+
+  .position.warning {
+    color: var(--warning-text);
+    border-color: var(--warning);
+  }
+
+  .position.danger {
+    color: var(--danger-text);
+    border-color: var(--danger);
+  }
+
+  .position.accent {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* No turns: what's under a foe's name, across its whole card. */
+  .span {
+    grid-column: 1 / -1;
+  }
+
+  .notes {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .notes :global(p) {
+    margin: 4px 0;
+  }
+
+  .notes summary {
+    cursor: pointer;
+  }
+
+  .on-card {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .on-card button {
+    padding: 4px 10px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+  }
+
+  .on-card button.main {
+    font-weight: 600;
+    color: var(--bg);
+    background: var(--accent);
+  }
+
+  .on-card button:disabled {
+    opacity: 0.5;
   }
 
   .tools {
@@ -823,6 +982,12 @@
     flex: 0 1 260px;
     min-width: 200px;
     max-width: 300px;
+  }
+
+  /* No turns: room for a whole track and what's done on the card. */
+  .turnless .fighter {
+    flex-basis: 320px;
+    max-width: 340px;
   }
 
   .centre {

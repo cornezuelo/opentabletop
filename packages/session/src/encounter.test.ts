@@ -252,7 +252,7 @@ describe('an encounter: a fight in turns', () => {
     expect(bad.system.encounter).toBeUndefined()
     expect(bad.problems.map((p) => p.message)).toEqual(
       expect.arrayContaining([
-        'expected side or participant',
+        'expected side, participant or none',
         'the system has no action "actions.dance"',
         'expected the minutes a round takes',
       ]),
@@ -1337,5 +1337,99 @@ describe('one who left', () => {
     } as unknown as SessionState
     expect(participantName(s, 'grey-wolf-2')).toBe('Grey wolf 2')
     expect(participantName(s, 'nobody')).toBe('nobody')
+  })
+})
+
+describe('a fight in no turns (order.by: none)', () => {
+  const NONE =
+    '{ order: { by: none }, actions: [actions.strike, actions.flee], ends: { present.count: 0 }, position: [{ condition: hidden, tone: good }, drowsy] }'
+
+  it('is declared with its positions, conditions of the sheet; what turns alone have is refused', () => {
+    const { system, problems } = systemOf(NONE)
+    expect(problems.filter((p) => p.severity === 'error')).toEqual([])
+    expect(system.encounter).toMatchObject({
+      order: { by: 'none' },
+      position: [{ condition: 'hidden', tone: 'good' }, { condition: 'drowsy' }],
+    })
+    const bad = systemOf(
+      '{ order: { by: none, first: party }, actions: [actions.strike], minutes: 1, position: [{ condition: asleep, tone: pink }] }',
+    )
+    expect(bad.problems.map((p) => p.message)).toEqual(
+      expect.arrayContaining([
+        'a fight in no turns has no first',
+        'a fight in no turns (order.by: none) has no minutes',
+        'expected good, warning, danger or accent',
+      ]),
+    )
+    const unknown = systemOf(
+      '{ order: { by: none }, actions: [actions.strike], position: [asleep] }',
+    )
+    expect(unknown.problems.map((p) => p.message)).toContain('the sheet has no condition "asleep"')
+  })
+
+  it('no rounds nor turns: the party chooses whenever, as whoever acts, until it ends by itself', () => {
+    const { options, session } = begin(NONE)
+    let done = stepTrip(options, session, { type: 'action', id: 'ambush' })
+    expect(codes(done.entries)).toEqual(['ENCOUNTER_STARTED'])
+    expect(done.state.encounter).toMatchObject({
+      stage: 'acting',
+      turnless: true,
+      order: ['kael', 'mira', 'goblin', 'goblin-2'],
+    })
+    // No turn to read: conditions see the fight, not whose turn.
+    expect(tripFacts(options, done.state).encounter).toEqual({
+      round: 1,
+      order: ['kael', 'mira', 'goblin', 'goblin-2'],
+    })
+    const view = encounterView(done.state)!
+    expect(view).toMatchObject({ turnless: true, choosing: true })
+    expect(view.fighters.filter((f) => f.acting).map((f) => f.id)).toEqual(['kael'])
+    // Only travelling waits: anything else a move is stays open.
+    const open = tripAvailability(options, done.state)
+    expect(open.travel).toEqual({ encounter: 'fight' })
+    expect(open.rest).toBeUndefined()
+    const start = done.state.travel.time
+    // Kael strikes twice in a row, no foe's turn between: the goblins never act by themselves.
+    const strike = (foe: string) =>
+      (done = stepTrip(options, done.state, { type: 'action', id: 'strike', with: { foe } }))
+    strike('goblin')
+    expect(codes(done.entries)).toEqual([])
+    strike('goblin')
+    expect(done.state.encounter).toMatchObject({ stage: 'acting' })
+    expect(done.state.members!.every((m) => m.values.health === 10)).toBe(true)
+    expect(done.state.acting).toBeUndefined()
+    // Mira acts when the player says so.
+    done = { ...done, state: { ...done.state, acting: 'mira' } }
+    expect(
+      encounterView(done.state)!
+        .fighters.filter((f) => f.acting)
+        .map((f) => f.id),
+    ).toEqual(['mira'])
+    strike('goblin-2')
+    strike('goblin-2')
+    expect(codes(done.entries)).toEqual(['ENCOUNTER_ENDED'])
+    expect(done.entries.find((e) => e.code === 'ENCOUNTER_ENDED')!.data).toEqual({ rounds: 0 })
+    expect(done.state.encounter).toBeUndefined()
+    expect(done.state.travel.time).toBe(start)
+  })
+
+  it('anything done may end it, not only its own actions', () => {
+    const { options, session } = begin(
+      '{ order: { by: none }, actions: [actions.strike], ends: { characters.kael.values.speed: { gte: 2 } } }',
+    )
+    let done = stepTrip(options, session, { type: 'action', id: 'ambush' })
+    expect(done.state.encounter?.stage).toBe('acting')
+    const before = done.state.travel.time
+    done = stepTrip(options, done.state, { type: 'action', id: 'rest' })
+    expect(done.state.travel.time).toBe(before + 60)
+    expect(done.state.encounter?.stage).toBe('acting')
+    // What moves the trip on waits for the fight's end.
+    expect(stepTrip(options, done.state, { type: 'action', id: 'march' }).state).toBe(done.state)
+    const fast = {
+      ...done.state,
+      members: done.state.members!.map((m) => ({ ...m, values: { ...m.values, speed: 2 } })),
+    }
+    done = stepTrip(options, fast, { type: 'action', id: 'rest' })
+    expect(codes(done.entries)).toEqual(['ENCOUNTER_ENDED'])
   })
 })

@@ -224,6 +224,16 @@ A fight takes **the whole screen while it lasts**, as a stage over the trip (in 
 
 **A fight with nobody to fight it.** In a system whose fights are its characters', a trip that would start with none says so before it starts, with **Make a character**. If a fight comes up anyway, it waits, and the trip with it: **Add a character** opens the **Party** tab; once somebody is there, **Fight** begins it. **Put it aside** goes on without it. Likewise, with foes here and no fight going on, a system may close some buttons until they're seen to (making camp, say): they say _Not with foes here_.
 
+### A fight in no turns
+
+Some systems have no turns in a fight: only you roll, and what your foes do comes from how your rolls come out (a miss, a weak hit). Ironsworn plays its fights so. Entering the fight (Ironsworn's **Enter the Fray**) opens the same stage, with no rounds, no order and no **Next**:
+
+- **On top, where whoever acts stands**, in its colour (_Kira · In control_, _Kira · Foe in control_), as the system calls it; each of the party's cards says its own. Who acts is the trip's **Acting**: change it to play another character.
+- **Each foe's card** shows its track (Ironsworn's ten boxes, counted in boxes filled, _6/10_, what the last move marked large beside it, _+6_), what it is (its rank), what it carries, and **What it is** folded (its features, drives and tactics). **What you can do to it now is on the card**: Ironsworn's **Strike** with the initiative, **Clash** without it, **End the Fight** at any time; what doesn't fit your position isn't offered.
+- **In the centre**, what you can do (_Kira: what do you do?_), the fight's other moves that fit now (**Turn the Tide**), and **All moves** folded under them: everything else you can do now (Face Danger, Endure Harm, Ask the Oracle…). Only travelling waits for the fight's end.
+- **Each move is told in one piece** there once made, as a turn is: who did what to whom (_Kira · Strike → Wolf_), its dice under what each is for (the action die, the challenge dice), how it came out and what it changed; the log at the right keeps every one.
+- **It ends** when the system says (Ironsworn: no foe is left), or with **End the fight**: _The fight is over_.
+
 ### Places made on the way
 
 A system with [catalogues of places](../technical/07-kinds.md#places) can make a place where the party is (Core's **Explore**, on a 6: a _Landmark_). A trip without a map has no cells to write it on, so the journal notes it (_A place here: Landmark — Something worth finding again._); played on a map in the Map app, it becomes a point of interest of the cell.

@@ -167,4 +167,70 @@ describe('a fight on the stage', () => {
       trip.saved.session!.journal.some((e) => e.data?.path === 'characters.kael.values.ducked'),
     ).toBe(true)
   }, 30_000)
+
+  it('Ironsworn: a fight in no turns, entered and fought on the stage, a foe’s moves on its card', async () => {
+    const { trip, session: s, text, told } = await openTravel()
+    await trip.create('ironsworn', 'spring')
+    const rules = s.partyOf(trip.system)
+    trip.edit((x) => {
+      let next: SessionState = {
+        ...x,
+        members: [
+          s.newMember(rules, {
+            id: 'kira',
+            name: 'Kira',
+            values: { filo: 3, corazon: 2, hierro: 2, sombra: 1, ingenio: 1 },
+          }),
+        ],
+        acting: 'kira',
+      }
+      next = s.applyResult(next, { effects: { 'present.wolf': 1 } }, {}, rules)
+      s.refreshParty(next, rules)
+      return next
+    })
+    /** Answers what the trip asks and throws the player's dice, till nothing waits. */
+    const goOn = async (answers: Record<string, string>) => {
+      for (let i = 0; i < 30; i++) {
+        const session = trip.saved.session!
+        const roll = session.yours?.[0]
+        const w = session.travel.waiting
+        if (roll) await trip.step({ type: 'rolled', id: roll.id, total: 6 })
+        else if (w?.ask) {
+          const key = `${w.action}.${w.ask}`
+          const choice = answers[key] ?? (/\.(usar|quemar)$/.test(key) ? 'no' : w.choices?.[0])
+          await trip.step({ type: 'resume', choice } as never)
+        } else if (w) await trip.step({ type: 'resume' })
+        else break
+      }
+    }
+    // Entering the fray: how it comes out says where Kira stands.
+    await trip.step({ type: 'action', id: 'enter-fray' })
+    await goOn({ 'enter-fray.stat': 'corazon', 'pay-the-price.como': 'obvio' })
+    const fight = s.encounterView(trip.saved.session!)!
+    expect(fight).toMatchObject({ turnless: true, choosing: true })
+    const control = !!trip.saved.session!.members![0]!.conditions.iniciativa
+    let shown = text()
+    expect(shown).toContain(control ? 'Kira · In control' : 'Kira · Foe in control')
+    expect(shown).toContain('Kira: what do you do?')
+    // No round, no order: what fits the position is on the wolf's card, and nothing else.
+    expect(shown).not.toContain('Round 1')
+    const [move, not] = control ? ['strike', 'clash'] : ['clash', 'strike']
+    const stage = shown.slice(shown.indexOf('Foes'), shown.indexOf('What happened in the fight'))
+    expect(stage).toContain(control ? 'Strike' : 'Clash')
+    expect(stage).not.toContain(control ? 'Clash' : 'Strike')
+    expect(stage).toContain('All moves')
+    expect(not).not.toBe(move)
+    await trip.step({ type: 'action', id: move, with: { foe: 'wolf' } })
+    await goOn({
+      [`${move}.stat`]: 'hierro',
+      [`${move}.opcion`]: 'impulso',
+      'pay-the-price.como': 'obvio',
+    })
+    // The move told in one piece, at the foe it went for.
+    const turn = told().turns.at(-1)!
+    expect(turn).toMatchObject({ who: 'Kira', on: 'Lobo', stage: 'told' })
+    shown = text()
+    expect(shown).not.toContain('Kira: what do you do?')
+    expect(trip.saved.session!.encounter?.stage).toBe('acting')
+  }, 30_000)
 })

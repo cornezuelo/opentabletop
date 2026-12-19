@@ -30,6 +30,7 @@ import {
   WORLD_DO_TURN,
   PRESENT_LEAVE,
   momentsOf,
+  movingActions,
   type Moments,
   refId,
   tripStart,
@@ -102,6 +103,7 @@ import {
   newMapSheet,
   type PartyRules,
   actingOf,
+  PARTY_ID,
 } from './party'
 import { SIDE_EFFECT } from './present'
 import { createDiscovery, type DiscoveredHex, type RevealMode } from './discovery'
@@ -873,6 +875,18 @@ function systemsOf(registry: Registry): { systems: TravelSystem[]; problems: Dia
         ),
       )
       encounter = parsed.rules
+      // A position is a condition of the sheet its characters are made with.
+      for (const [i, p] of (encounter?.position ?? []).entries())
+        if (sheet && !sheet.def.conditions[p.condition])
+          problems.push(
+            problem(
+              pack,
+              parts.system.file,
+              'system',
+              `encounter.position.${i}: the sheet has no condition "${p.condition}"`,
+              parts.system.id,
+            ),
+          )
     }
     if (parts.bindings && bindings)
       problems.push(
@@ -2001,7 +2015,35 @@ function playStep(
     const { who, with: given } = session.followed!
     if (who !== undefined) input.acting = who
     action = withFollowed(system.rules, action, given)
-  } else if (!paying) takingTurn(input, system.encounter, action)
+  } else if (!paying) {
+    // In no turns, what the player does is a moment of the fight of its own (its stage tells
+    // each one apart, as a turn): said before it's played.
+    if (
+      action.type === 'action' &&
+      input.encounter?.turnless &&
+      input.encounter.stage === 'acting' &&
+      action.on === undefined
+    ) {
+      const who = actingOf(input)
+      input.journal = [
+        ...input.journal,
+        {
+          id: `j${input.nextEntry++}`,
+          time: input.travel.time,
+          at: new Date().toISOString(),
+          source: 'travel',
+          code: 'ENCOUNTER_MOVE',
+          data: {
+            id: who ?? PARTY_ID,
+            name: participantName(input, who ?? PARTY_ID),
+            side: 'party',
+            action: action.id,
+          },
+        },
+      ]
+    }
+    takingTurn(input, system.encounter, action)
+  }
   let first: ReturnType<typeof played.step>
   let result: ReturnType<typeof driveEncounter>
   try {
@@ -2299,6 +2341,9 @@ function encounterCloses(
   if (!rules) return false
   if (!session.encounter)
     return action.type === 'action' && standoffStops(session, rules, action.id, context)
+  // No turns: whatever isn't moving on may be done whenever the fight waits for nothing.
+  if (action.type === 'action' && session.encounter.turnless)
+    return session.encounter.stage !== 'acting' || movingActions(system.rules).includes(action.id)
   if (action.type === 'action')
     return (
       !rules.actions.includes(action.id) ||

@@ -1187,6 +1187,8 @@ actions:
           - { id: posicion, name: 'Te afianzas en tu posición: +2 impulso' }
           - { id: iniciativa, name: 'Te preparas para actuar: tomas la iniciativa' }
     do:
+      # The fight's stage opens once the move is made (system.yaml's `encounter`).
+      - { effects: { encounter: start } }
       - { ask: params.stat }
       - { do: actions.tirada, with: { mov: enter-fray, stat: '{{params.stat}}' } }
       - { set: { r-refriega: '{{today.resultado}}' } }

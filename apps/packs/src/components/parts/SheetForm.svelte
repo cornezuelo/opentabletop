@@ -4,7 +4,7 @@
   import { availableActions, BLOCKABLE, doneOf, ref } from '@open-tabletop/travel-engine'
   import { createCharacter, DISPLAYS, parseSheet, TONES } from '@open-tabletop/character-engine'
   import { CharacterCard } from '@open-tabletop/character-ui'
-  import { InfoTip } from '@open-tabletop/ui-kit'
+  import { InfoTip, TagInput } from '@open-tabletop/ui-kit'
   import { PairEditor } from '@open-tabletop/pack-ui'
   import { writeRef } from '@open-tabletop/oracle-engine'
   import { getLocale, t } from '../../lib/i18n'
@@ -497,6 +497,18 @@
         {#each Object.keys((data.values as object) ?? {}) as id (id)}<option value={id}>{id}</option
           >{/each}
       </select>
+    </label>
+    <label class="name">
+      <span>{t('sheet.glance')}<InfoTip markdown={t('sheet.glanceHelp')} /></span>
+      <TagInput
+        value={Array.isArray(data.glance) ? (data.glance as string[]) : []}
+        choices={Object.keys((data.values as object) ?? {})}
+        {disabled}
+        label={t('sheet.glance')}
+        removeLabel={t('forms.removeItem')}
+        reorder
+        onchange={(ids) => doc.edit('', ['glance'], ids.length ? ids : undefined)}
+      />
     </label>
   </section>
 

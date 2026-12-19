@@ -354,8 +354,11 @@
           (!!because && 'follows' in because) ||
           // In a fight, only its own actions show (and those that follow the turn just played,
           // beside it).
+          // (In a fight with no turns, the rest stay open: under **All moves** on its stage.)
           (!!session.encounter &&
-            (fightless || !system.encounter?.actions.includes(id) || followers.includes(id))) ||
+            (fightless ||
+              (!session.encounter.turnless && !system.encounter?.actions.includes(id)) ||
+              followers.includes(id))) ||
           // A scene goes nowhere.
           (scene && movers.has(id))
         // Rolling again is offered under the roll (`RollAgain`), never as a button.
@@ -543,6 +546,32 @@
   /** The rest: in the turn's bar. */
   const barActions = $derived(turnActions.filter((id) => foeParam(id) === undefined))
   /**
+   * In a fight with no turns, everything else that can be done now (**All moves**): not the
+   * fight's own, nor what moves the trip on.
+   */
+  const otherMoves = $derived(
+    fight?.turnless && fight.choosing && !waiting
+      ? buttons.filter((id) => !system.encounter?.actions.includes(id) && !movers.has(id))
+      : [],
+  )
+  /** Where one of the party stands in a fight (the system's `position`): the first one held. */
+  function positionOf(id: string): { name: string; tone?: string } | undefined {
+    const who = participant(session, id)
+    if (!who) return undefined
+    const p = system.encounter?.position?.find((p) => who.conditions[p.condition])
+    if (!p) return undefined
+    const def = sheets[who.sheet]?.conditions[p.condition]
+    return {
+      name: sheetText(def?.name, locale) ?? p.condition.replaceAll('-', ' '),
+      ...(p.tone && { tone: p.tone }),
+    }
+  }
+  /** What one of those present carries, by name: said on its card in a fight. */
+  const gearOf = (id: string): string[] =>
+    (session.present?.find((p) => p.character.id === id)?.character.items ?? [])
+      .filter((i) => i.count > 0)
+      .map((i) => itemName(i, system.items ?? [], locale))
+  /**
    * The fight just over, kept on its stage for its closing card: the journal's lines it's told
    * from (its first, and where the journal stood as it ended). Anything played after it puts
    * it away.
@@ -586,7 +615,8 @@
     const first = started.beat !== undefined ? `j${started.beat}` : started.id
     const start = journal.findIndex((e) => e.id === first)
     return tellFight(journal.slice(Math.max(0, start)), context, {
-      whoName,
+      // Only someone: a choice that names nobody (a stat) is never whom a turn went for.
+      whoName: (id) => whoNamed(session, id),
       isFree: (id) => isFree(id),
       isMain: (path) => mainPaths.has(path),
       rowsOf: (id) => ladderOf(rowsOf?.(id)),
@@ -1353,6 +1383,10 @@
             : ''}
           asks={tripAsks}
           onhide={() => (stageAway = true)}
+          turnless={!!fight?.turnless}
+          {positionOf}
+          positions={system.encounter?.position?.map((p) => p.condition) ?? []}
+          {gearOf}
         >
           {#snippet roll()}
             <!-- A roll of the player's waits here, in the fight, not apart. -->
@@ -1364,6 +1398,15 @@
           {/snippet}
           {#snippet turnBar()}
             {#each barActions as id (id)}{@render actionButton(id)}{/each}
+            {#if otherMoves.length}
+              <!-- No turns: anything else a move of yours is, folded. -->
+              <details class="all-moves">
+                <summary use:tooltip={t('fight.allMovesTip')}>⋯ {t('fight.allMoves')}</summary>
+                <div class="all-moves-list">
+                  {#each otherMoves as id (id)}{@render actionButton(id)}{/each}
+                </div>
+              </details>
+            {/if}
           {/snippet}
           {#snippet after()}
             {#if followers.length}
@@ -2208,6 +2251,31 @@
     flex-wrap: wrap;
     gap: 6px;
     justify-content: center;
+  }
+
+  /* A fight with no turns: everything else a move is, folded under the fight's own. */
+  .all-moves {
+    flex-basis: 100%;
+    text-align: center;
+  }
+
+  .all-moves summary {
+    display: inline-block;
+    padding: 4px 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+  }
+
+  .all-moves-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    max-height: 40vh;
+    margin-top: 8px;
+    overflow: auto;
   }
 
   /* An action and the choices of its parameters, as one control: March · to the destination. */

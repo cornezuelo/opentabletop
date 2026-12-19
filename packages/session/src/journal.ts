@@ -59,6 +59,8 @@ const STORY = new Set([
   'ENCOUNTER_NOBODY',
   'ENCOUNTER_ROUND',
   'ENCOUNTER_TURN',
+  // What the player does in a fight with no turns, a moment of its own.
+  'ENCOUNTER_MOVE',
   'ENCOUNTER_ROLLS',
   'CHECK_YOURS',
   // A roll rolled again, and what it cost (an action's `reroll:`).
@@ -213,7 +215,7 @@ interface BeatLine extends Line {
 const lineNumber = (e: { id: string }) => Number(e.id.slice(1))
 
 /** Lines that start a moment of their own within a step: a fight's round, and each turn. */
-const TURN_CODES = new Set(['ENCOUNTER_ROUND', 'ENCOUNTER_TURN'])
+const TURN_CODES = new Set(['ENCOUNTER_ROUND', 'ENCOUNTER_TURN', 'ENCOUNTER_MOVE'])
 
 /**
  * Marks the lines a step wrote (numbered `from` on) with the moment each belongs to (`beat`):

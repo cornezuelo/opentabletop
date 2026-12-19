@@ -669,6 +669,9 @@ export const es: Messages<typeof en> = {
     mainHelp:
       'El valor que dice de un vistazo cómo está un personaje de esta hoja, dibujado junto a su nombre donde no cabe la hoja entera (las tarjetas de un combate), como dice el valor que se muestra.\n• **El primero con máximo** — el primer valor dibujado contra un máximo (una barra, casillas, marcas, `of`, un dial), o ninguno\n• `main: health` — la salud, aunque se muestre como un simple número',
     mainFirst: 'El primero con máximo',
+    glance: 'También de un vistazo',
+    glanceHelp:
+      'Más valores dichos bajo el principal donde no cabe la hoja entera (las cartas de un combate), como se muestra cada uno: un nivel por su nombre, un número tal cual. Vacío: solo el principal.\n• `glance: [rank]` — el rango de un enemigo bajo su marcador\n• `glance: [armour, speed]` — dos números',
     over: 'Más de lo que cabe',
     overHelp:
       "Si un lugar con **Sitio** admite más de lo que le cabe:\n• **allow** (por defecto): su sitio solo se muestra, y se pone en rojo cuando se pasa; una condición dice qué supone pasarse (`self.values.load: { gt: '{{self.values.capacity}}' }`)\n• **refuse**: no entra nada que no tenga sitio. Las tarjetas de los personajes no ofrecen lugares llenos, se rechaza moverlo ahí y lo que dé un efecto va adonde haya sitio; si no hay, **Si no cabe** dice qué pasa con ello\nEn la hoja vale para todos los lugares y para el **Sitio en total**; cada lugar puede decir otra cosa en su propia columna (una mochila que admite más, unas manos que no). Si el sitio encoge después, lo que ya hay se queda.",
@@ -952,14 +955,15 @@ export const es: Messages<typeof en> = {
       'La pieza que se coloca cuando ninguna ha cabido. Una pieza de una casilla siempre cabe.\n• `dead-end`',
   },
   encounter: {
-    title: 'Combates por turnos',
-    help: 'Cómo van los combates del sistema, turno a turno (`encounter:`): quién actúa primero, qué puede hacer un miembro del grupo en su turno, cuánto dura una ronda y cuándo acaba un combate por sí solo. Sin esto, un combate se juega de una vez, con las acciones y tablas que lo cuentan. Un combate empieza con un efecto `encounter: start` (una acción, el resultado de una comprobación) o a mano con **Empezar un combate** en un viaje (solo aparece si ninguna acción del sistema empieza uno), y acaba con `encounter: end`, con su regla (**Acaba cuando**) o a mano.\n• `encounter: { order: { by: side }, actions: [actions.strike] }` — el grupo primero, sus miembros golpeando por turnos',
-    on: 'Sus combates van por turnos',
+    title: 'Combates',
+    help: 'Cómo van los combates del sistema (`encounter:`), turno a turno o sin turnos: quién actúa primero, qué puede hacer un miembro del grupo en su turno, cuánto dura una ronda y cuándo acaba un combate por sí solo. Sin esto, un combate se juega de una vez, con las acciones y tablas que lo cuentan. Un combate empieza con un efecto `encounter: start` (una acción, el resultado de una comprobación) o a mano con **Empezar un combate** en un viaje (solo aparece si ninguna acción del sistema empieza uno), y acaba con `encounter: end`, con su regla (**Acaba cuando**) o a mano.\n• `encounter: { order: { by: side }, actions: [actions.strike] }` — el grupo primero, sus miembros golpeando por turnos',
+    on: 'Sus combates se juegan en un escenario propio',
     by: 'Quién actúa primero',
     byHelp:
-      'Cómo se lee el orden cuando empieza un combate:\n• **Por bando** — todo un bando y luego el otro; un efecto de un momento `encounter.start` puede decir cuál (`encounter.first: foes`), a partir del resultado de una tabla: una tirada de iniciativa\n• **Cada uno por lo que tira** — cada uno de los que toman parte tira una vez, el más alto primero (en un empate, primero el bando del grupo)',
+      'Cómo se lee el orden cuando empieza un combate:\n• **Por bando** — todo un bando y luego el otro; un efecto de un momento `encounter.start` puede decir cuál (`encounter.first: foes`), a partir del resultado de una tabla: una tirada de iniciativa\n• **Cada uno por lo que tira** — cada uno de los que toman parte tira una vez, el más alto primero (en un empate, primero el bando del grupo)\n• **Sin turnos** — sin rondas ni orden: el jugador actúa con cualquiera de las acciones del combate abiertas ahora, como quien actúe, como en un juego en el que solo tiran los jugadores y lo que hacen los enemigos sale de cómo salen sus tiradas (un fallo)',
     bySide: 'Por bando',
     byParticipant: 'Cada uno por lo que tira',
+    byNone: 'Sin turnos',
     first: 'El bando que va primero',
     firstHelp:
       'Qué bando actúa primero, salvo que un efecto de `encounter.start` diga otra cosa (`encounter.first: foes`).\n• **El grupo** — lo normal\n• **Los enemigos** — un sistema en el que al grupo siempre lo pillan por sorpresa',
@@ -1014,6 +1018,16 @@ export const es: Messages<typeof en> = {
     standoffWhen: 'Cuándo hay enemigos que cuenten',
     standoffWhenHelp:
       'Cuándo se aplica. Vacío: mientras haya aquí alguien que luche (`present.fighters`).\n• `present.conditions: hostile` — solo con alguien hostil',
+    position: 'Dónde está cada uno',
+    positionHelp:
+      'Estados de la ficha de los personajes que dicen dónde está cada uno en un combate: el primero de ellos que tiene un personaje se muestra en el escenario como su posición (arriba para quien actúa, y en cada carta), en su tono. Un estado que se cumple por sí solo (`when`) puede ser la posición de quienes no tienen otro. Vacío: no se muestra ninguna.\n• `in-control` (bueno), `bad-spot` (peligro) — donde `bad-spot` se cumple por sí solo cuando no se tiene `in-control`\n• `initiative` (bueno) — solo se marca a quien la tiene',
+    positionCondition: 'Estado',
+    positionTone: 'Tono',
+    toneNone: 'Sin tono',
+    tones: { good: 'Bueno', warning: 'Aviso', danger: 'Peligro', accent: 'Destacado' },
+    positionAdd: '+ Posición',
+    positionRemove: 'Quitar',
+    positionNoSheet: 'El sistema no tiene ficha de personajes: sus estados son las posiciones.',
     whole: 'Un grupo sin personajes pelea como un todo',
     wholeHelp:
       'Si un viaje sin personajes pelea o no: marcado, el grupo pelea como un todo, con su propia hoja, así que lo que quitan las tablas de los enemigos (el `health` de un golpe) tiene que estar en esa hoja; sin marcar, un combate pedido espera a que el viaje tenga personajes que lo libren, o a que el jugador lo deje estar.\n• **Marcado**: un sistema que se juega sin personajes, con lo que golpean los enemigos en su hoja de grupo\n• **Sin marcar**: los combates son de los personajes (un viaje necesita alguno para pelear)',

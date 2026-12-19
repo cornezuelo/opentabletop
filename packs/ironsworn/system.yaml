@@ -14,6 +14,16 @@ partySheet: sheet.grupo
 items: [items.votos, items.bazas]
 # The foes of chapter 5 (foes.yaml): no turns, each a progress track.
 bestiary: [bestiary.enemigos]
+# A fight in no turns (rules.yaml, combat moves): only you roll, what your foes do comes from
+# your misses. Entering the fray starts it; the stage offers its moves (a foe's on its card)
+# and shows whether you have initiative; over when no foe is left.
+encounter:
+  order: { by: none }
+  actions: [actions.strike, actions.clash, actions.turn-the-tide, actions.end-fight]
+  ends: { present.fighters.count: 0 }
+  position:
+    - { condition: iniciativa, tone: good }
+    - { condition: sin-iniciativa, tone: danger }
 weather: [core/weather.default]
 # The Ironlands, in Maps → Example maps: the book's nine regions with their names (the region
 # oracle's), drawn at 20 km a cell; places are discovered in play. A drawing of our own from

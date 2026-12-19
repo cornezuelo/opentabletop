@@ -7,6 +7,8 @@ id: enemigo
 name: Enemigo
 description: 'Un enemigo de Ironsworn: su rango, su marcador de progreso y el daño que inflige.'
 main: progreso
+# Its rank said on its card in a fight, under its track.
+glance: [rango]
 values:
   rango:
     name: Rango

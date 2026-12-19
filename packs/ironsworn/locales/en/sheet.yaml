@@ -152,6 +152,8 @@ sheet/ironsworn:
         description: 'Burden. You returned from Face Death with a soul-bound quest; cleared by completing it.',
       }
     iniciativa: { name: In control, description: 'You have initiative: Strike; without it, Clash.' }
+    sin-iniciativa:
+      { name: Foe in control, description: 'Your foe has initiative: Clash to win it back.' }
     revertido: { name: Tide turned, description: 'You have already turned the tide in this fight.' }
     muerto: { name: Dead, description: 'Dead: their story ends.' }
     perdido: { name: Lost, description: 'Succumbed to despair or horror: their story ends.' }

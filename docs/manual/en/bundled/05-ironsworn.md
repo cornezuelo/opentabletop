@@ -39,7 +39,7 @@ A move asks what it needs (an approach, how much harm, which vow), then makes th
 - **Vows** are cards under the sheet's _Vows_: what you swear is the card's name, its rank (Troublesome to Epic) and its progress track. Reach a Milestone marks progress by its rank.
 - A **journey** is a progress track on the party's sheet. Each waypoint of Undertake a Journey marks progress by its rank and, with a route on the map, moves the party along it by that share of what's left; Reach Your Destination takes it the rest of the way on a hit.
 - **Bonds** are relations on the sheet (Forge a Bond), drawn as threads on the map.
-- **Foes** come from the rulebook's chapter 5, a bestiary of 29 and one plain foe of each rank. Fights have no turns of their own, as in the book: foes act through your misses. Being in control is a condition (_In control_); each foe is a progress track that Strike and Clash fill with your harm.
+- **Foes** come from the rulebook's chapter 5, a bestiary of 29 and one plain foe of each rank. Fights have no turns of their own, as in the book: foes act through your misses. **Enter the Fray** opens the fight's stage with no turns ([A fight in no turns](../travel/02-playing.md#characters)): on top, whether whoever acts is _In control_ (green) or not (_Foe in control_, red, a condition that holds by itself while a fight goes on); on each foe's card, its progress track, its rank and **Strike**, **Clash** or **End the Fight**, whichever fits now; **Turn the Tide** and **All moves** in the centre. Each foe is a progress track that Strike and Clash fill with your harm; the fight ends when no foe is left. **Shows:** a fight in no turns (`order: { by: none }`), positions (`position`), a value said at a glance (a foe's rank, `glance`).
 
 ## Assets
 

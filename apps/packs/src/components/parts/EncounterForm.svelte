@@ -37,7 +37,32 @@
       : undefined,
   )
   const order = $derived((raw?.order ?? {}) as Raw)
-  const by = $derived(order.by === 'participant' ? 'participant' : 'side')
+  const by = $derived(
+    order.by === 'participant' ? 'participant' : order.by === 'none' ? 'none' : 'side',
+  )
+  /** The keys a fight in no turns has none of: dropped as it's chosen. */
+  const TURNS_ONLY = ['turns', 'minutes', 'skip', 'free', 'foes', 'aim', 'allies', 'alliesAim']
+  /** The conditions of the sheet its characters are made with: what a position may be. */
+  const conditions = $derived(Object.keys(system.sheet?.def.conditions ?? {}))
+  const conditionName = (id: string) => {
+    const name = system.sheet?.def.conditions[id]?.name
+    return (typeof name === 'string' ? name : undefined) ?? id
+  }
+  type Pos = { condition: string; tone?: string }
+  /** Where each one stands in a fight (`position:`), as written. */
+  const positions = $derived<Pos[]>(
+    (Array.isArray(raw?.position) ? (raw.position as unknown[]) : []).map((p) =>
+      typeof p === 'string' ? { condition: p } : ({ ...(p as Pos) } as Pos),
+    ),
+  )
+  function setPositions(next: Pos[]) {
+    set(
+      'position',
+      next.length
+        ? next.map((p) => (p.tone ? { condition: p.condition, tone: p.tone } : p.condition))
+        : undefined,
+    )
+  }
   /** What each one rolls: one for all, or one for each side. */
   const sides = $derived(
     typeof order.value === 'object' && order.value !== null ? (order.value as Raw) : undefined,
@@ -137,18 +162,26 @@
         <select
           value={by}
           {disabled}
-          onchange={(e) =>
-            setOrder(
-              e.currentTarget.value === 'participant'
-                ? { by: 'participant', value: '{{1d6}}' }
-                : { by: 'side' },
-            )}
+          onchange={(e) => {
+            const chosen = e.currentTarget.value
+            if (chosen === 'none') {
+              const out: Raw = { ...raw, order: { by: 'none' } }
+              for (const key of TURNS_ONLY) delete out[key]
+              onchange(out)
+            } else
+              setOrder(
+                chosen === 'participant' ? { by: 'participant', value: '{{1d6}}' } : { by: 'side' },
+              )
+          }}
         >
           <option value="side">{t('encounter.bySide')}</option>
           <option value="participant">{t('encounter.byParticipant')}</option>
+          <option value="none">{t('encounter.byNone')}</option>
         </select>
       </label>
-      {#if by === 'side'}
+      {#if by === 'none'}
+        <!-- No turns: nothing of an order, a foe's turn or a round's minutes. -->
+      {:else if by === 'side'}
         <label>
           <span>{t('encounter.first')}<InfoTip markdown={t('encounter.firstHelp')} /></span>
           <select
@@ -209,74 +242,76 @@
           </label>
         {/if}
       {/if}
-      <label>
-        <span>{t('encounter.foes')}<InfoTip markdown={t('encounter.foesHelp')} /></span>
-        <input
-          type="text"
-          list="encounter-rolls"
-          value={typeof raw.foes === 'string' ? raw.foes : ''}
-          placeholder="table.foe-turn"
-          {disabled}
-          onchange={(e) => set('foes', e.currentTarget.value.trim() || undefined)}
-        />
-        <datalist id="encounter-rolls">
-          {#each rolls as ref (ref)}<option value={ref}></option>{/each}
-        </datalist>
-      </label>
-      <label>
-        <span>{t('encounter.aim')}<InfoTip markdown={t('encounter.aimHelp')} /></span>
-        <input
-          type="text"
-          list="encounter-aims"
-          value={typeof raw.aim === 'string' ? raw.aim : ''}
-          placeholder="party.members.random"
-          {disabled}
-          onchange={(e) => set('aim', e.currentTarget.value.trim() || undefined)}
-        />
-        <datalist id="encounter-aims">
-          {#each aims as aim (aim)}<option value={aim}></option>{/each}
-        </datalist>
-      </label>
-      <label>
-        <span>{t('encounter.allies')}<InfoTip markdown={t('encounter.alliesHelp')} /></span>
-        <input
-          type="text"
-          list="encounter-rolls"
-          value={typeof raw.allies === 'string' ? raw.allies : ''}
-          placeholder="table.ally-turn"
-          {disabled}
-          onchange={(e) => set('allies', e.currentTarget.value.trim() || undefined)}
-        />
-      </label>
-      <label>
-        <span>{t('encounter.alliesAim')}<InfoTip markdown={t('encounter.alliesAimHelp')} /></span>
-        <input
-          type="text"
-          list="encounter-ally-aims"
-          value={typeof raw.alliesAim === 'string' ? raw.alliesAim : ''}
-          placeholder="present.fighters.spread"
-          {disabled}
-          onchange={(e) => set('alliesAim', e.currentTarget.value.trim() || undefined)}
-        />
-        <datalist id="encounter-ally-aims">
-          {#each allyAims as aim (aim)}<option value={aim}></option>{/each}
-        </datalist>
-      </label>
-      <label>
-        <span>{t('encounter.minutes')}<InfoTip markdown={t('encounter.minutesHelp')} /></span>
-        <input
-          type="number"
-          min="0"
-          step="any"
-          value={typeof raw.minutes === 'number' ? raw.minutes : ''}
-          {disabled}
-          onchange={(e) =>
-            set(
-              'minutes',
-              e.currentTarget.value === '' ? undefined : Number(e.currentTarget.value),
-            )}
-        />
-      </label>
+      {#if by !== 'none'}
+        <label>
+          <span>{t('encounter.foes')}<InfoTip markdown={t('encounter.foesHelp')} /></span>
+          <input
+            type="text"
+            list="encounter-rolls"
+            value={typeof raw.foes === 'string' ? raw.foes : ''}
+            placeholder="table.foe-turn"
+            {disabled}
+            onchange={(e) => set('foes', e.currentTarget.value.trim() || undefined)}
+          />
+          <datalist id="encounter-rolls">
+            {#each rolls as ref (ref)}<option value={ref}></option>{/each}
+          </datalist>
+        </label>
+        <label>
+          <span>{t('encounter.aim')}<InfoTip markdown={t('encounter.aimHelp')} /></span>
+          <input
+            type="text"
+            list="encounter-aims"
+            value={typeof raw.aim === 'string' ? raw.aim : ''}
+            placeholder="party.members.random"
+            {disabled}
+            onchange={(e) => set('aim', e.currentTarget.value.trim() || undefined)}
+          />
+          <datalist id="encounter-aims">
+            {#each aims as aim (aim)}<option value={aim}></option>{/each}
+          </datalist>
+        </label>
+        <label>
+          <span>{t('encounter.allies')}<InfoTip markdown={t('encounter.alliesHelp')} /></span>
+          <input
+            type="text"
+            list="encounter-rolls"
+            value={typeof raw.allies === 'string' ? raw.allies : ''}
+            placeholder="table.ally-turn"
+            {disabled}
+            onchange={(e) => set('allies', e.currentTarget.value.trim() || undefined)}
+          />
+        </label>
+        <label>
+          <span>{t('encounter.alliesAim')}<InfoTip markdown={t('encounter.alliesAimHelp')} /></span>
+          <input
+            type="text"
+            list="encounter-ally-aims"
+            value={typeof raw.alliesAim === 'string' ? raw.alliesAim : ''}
+            placeholder="present.fighters.spread"
+            {disabled}
+            onchange={(e) => set('alliesAim', e.currentTarget.value.trim() || undefined)}
+          />
+          <datalist id="encounter-ally-aims">
+            {#each allyAims as aim (aim)}<option value={aim}></option>{/each}
+          </datalist>
+        </label>
+        <label>
+          <span>{t('encounter.minutes')}<InfoTip markdown={t('encounter.minutesHelp')} /></span>
+          <input
+            type="number"
+            min="0"
+            step="any"
+            value={typeof raw.minutes === 'number' ? raw.minutes : ''}
+            {disabled}
+            onchange={(e) =>
+              set(
+                'minutes',
+                e.currentTarget.value === '' ? undefined : Number(e.currentTarget.value),
+              )}
+          />
+        </label>
+      {/if}
     </div>
     <div class="actions">
       <span class="label"
@@ -297,8 +332,8 @@
               {actionName(id)}
               <code>actions.{id}</code>
             </label>
-            <!-- Only one open in a fight can be free in it. -->
-            {#if isChosen(id)}
+            <!-- Only one open in a fight can be free in it (a fight in turns). -->
+            {#if isChosen(id) && by !== 'none'}
               <label class="check free">
                 <input
                   type="checkbox"
@@ -351,16 +386,80 @@
         onchange={(c) => set('aimWhere', c)}
       />
     </div>
+    {#if by !== 'none'}
+      <div class="ends">
+        <span class="label"
+          >{t('encounter.skip')}<InfoTip markdown={t('encounter.skipHelp')} /></span
+        >
+        <ConditionEditor
+          value={raw.skip}
+          suggestions={hints}
+          locale={getLocale()}
+          {disabled}
+          label={t('encounter.skip')}
+          onchange={(c) => set('skip', c)}
+        />
+      </div>
+    {/if}
     <div class="ends">
-      <span class="label">{t('encounter.skip')}<InfoTip markdown={t('encounter.skipHelp')} /></span>
-      <ConditionEditor
-        value={raw.skip}
-        suggestions={hints}
-        locale={getLocale()}
-        {disabled}
-        label={t('encounter.skip')}
-        onchange={(c) => set('skip', c)}
-      />
+      <span class="label"
+        >{t('encounter.position')}<InfoTip markdown={t('encounter.positionHelp')} /></span
+      >
+      {#each positions as p, i (i)}
+        <div class="position">
+          <select
+            value={p.condition}
+            {disabled}
+            aria-label={t('encounter.positionCondition')}
+            onchange={(e) =>
+              setPositions(
+                positions.map((q, j) => (j === i ? { ...q, condition: e.currentTarget.value } : q)),
+              )}
+          >
+            {#if !conditions.includes(p.condition)}<option value={p.condition}>{p.condition}</option
+              >{/if}
+            {#each conditions as c (c)}<option value={c}>{conditionName(c)}</option>{/each}
+          </select>
+          <select
+            value={p.tone ?? ''}
+            {disabled}
+            aria-label={t('encounter.positionTone')}
+            onchange={(e) =>
+              setPositions(
+                positions.map((q, j) =>
+                  j === i
+                    ? {
+                        condition: q.condition,
+                        ...(e.currentTarget.value && { tone: e.currentTarget.value }),
+                      }
+                    : q,
+                ),
+              )}
+          >
+            <option value="">{t('encounter.toneNone')}</option>
+            {#each ['good', 'warning', 'danger', 'accent'] as tone (tone)}
+              <option value={tone}>{t(`encounter.tones.${tone}` as 'encounter.tones.good')}</option>
+            {/each}
+          </select>
+          <button
+            type="button"
+            {disabled}
+            onclick={() => setPositions(positions.filter((_, j) => j !== i))}
+            >{t('encounter.positionRemove')}</button
+          >
+        </div>
+      {/each}
+      {#if conditions.length}
+        <button
+          type="button"
+          class="add"
+          {disabled}
+          onclick={() => setPositions([...positions, { condition: conditions[0] }])}
+          >{t('encounter.positionAdd')}</button
+        >
+      {:else}
+        <p class="help">{t('encounter.positionNoSheet')}</p>
+      {/if}
     </div>
     <div class="ends">
       <label class="standoff">
@@ -491,6 +590,17 @@
 
   .standoff {
     max-width: 320px;
+  }
+
+  .position {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .add {
+    align-self: flex-start;
   }
 
   .most {

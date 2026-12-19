@@ -299,6 +299,14 @@ conditions:
       name: Con la iniciativa,
       description: 'Tienes el control de la pelea: Atacar; sin ella, Contraatacar.',
     }
+  # Its other side, held by itself while a fight goes on: your foe has the initiative. The
+  # stage shows one or the other as where you stand (system.yaml's `position`).
+  sin-iniciativa:
+    {
+      name: Sin la iniciativa,
+      description: 'Tu enemigo tiene el control de la pelea: Contraatacar para recuperarlo.',
+      when: { encounter: { exists: true }, not: { self.conditions: iniciativa } },
+    }
   revertido:
     { name: Situación revertida, description: 'Ya has usado Revertir la Situación en esta pelea.' }
   # The end of their story: not debilities.

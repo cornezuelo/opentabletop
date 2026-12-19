@@ -25,12 +25,18 @@
     locale,
     name = character.name ?? character.id,
     change = 0,
+    gear = [],
+    hide = [],
   }: {
     sheet: Sheet | undefined
     character: CharacterState
     locale: string
     name?: string
     change?: number
+    /** What it carries, by name, said under it (a foe's weapon and armour); none: nothing. */
+    gear?: readonly string[]
+    /** Conditions not listed here, said otherwise by whatever holds it (a fight's position). */
+    hide?: readonly string[]
   } = $props()
 
   const t = translator(() => locale)
@@ -62,16 +68,42 @@
   const mainName = $derived(
     sheet && main ? (sheetText(sheet.values[main]!.name, locale) ?? idName(main)) : '',
   )
+  /** What just changed, as it's read: a track's in boxes (with quarters), any other as it is. */
+  const changed = (n: number): string => {
+    const per = view?.display === 'ticks' ? view.ticks : undefined
+    if (!per) return String(n)
+    const boxes = Math.floor(n / per)
+    const part = { 0: '', 1: '¼', 2: '½', 3: '¾' }[Math.round(((n % per) / per) * 4) % 4] ?? ''
+    return `${boxes || !part ? boxes : ''}${part}`
+  }
+  /** The sheet's other values said at a glance (`glance`: a rank), each as its name and level. */
+  const more = $derived(
+    (sheet?.glance ?? []).flatMap((id) => {
+      if (!sheet?.values[id] || id === main) return []
+      const v = characterValueView(sheet, { ...character, values: now }, id, locale)
+      const text =
+        v.levels && v.level !== undefined
+          ? (v.levels[v.level]?.name ?? '')
+          : v.display === 'die'
+            ? `d${v.value}`
+            : v.max !== undefined
+              ? `${v.value}/${v.max}`
+              : String(v.value)
+      return [{ id, name: sheetText(sheet.values[id]!.name, locale) ?? idName(id), text }]
+    }),
+  )
   /** The conditions it has, by the sheet's names, with what's left of them. */
   const conditions = $derived(
-    Object.entries(character.conditions).map(([id, held]) => ({
-      id,
-      name: sheetText(sheet?.conditions[id]?.name, locale) ?? idName(id),
-      left:
-        held.left !== undefined && sheet?.conditions[id]?.lasts === 'minutes'
-          ? durationText(held.left)
-          : held.left,
-    })),
+    Object.entries(character.conditions)
+      .filter(([id]) => !hide.includes(id))
+      .map(([id, held]) => ({
+        id,
+        name: sheetText(sheet?.conditions[id]?.name, locale) ?? idName(id),
+        left:
+          held.left !== undefined && sheet?.conditions[id]?.lasts === 'minutes'
+            ? durationText(held.left)
+            : held.left,
+      })),
   )
 </script>
 
@@ -89,17 +121,34 @@
         <!-- Other than what's kept: why is on its whole sheet. -->
         <span class="moved" aria-hidden="true">{moved > 0 ? '↑' : '↓'}</span>
       {/if}
-      {#if COUNTED.includes(view.display)}
+      {#if view.display === 'ticks' && view.ticks && view.max !== undefined}
+        <!-- A track is counted in boxes filled, as it's read. -->
+        <span class="number"
+          >{Math.floor(view.value / view.ticks)}/{Math.floor(view.max / view.ticks)}</span
+        >
+      {:else if COUNTED.includes(view.display)}
         <span class="number"
           >{view.max !== undefined ? `${view.value}/${view.max}` : view.value}</span
         >
       {/if}
       {#if change}
         <span class="change" class:down={change < 0}
-          >{change > 0 ? `+${change}` : `−${-change}`}</span
+          >{change > 0 ? '+' : '−'}{changed(Math.abs(change))}</span
         >
       {/if}
     </span>
+  {/if}
+  {#if more.length}
+    <p class="more">
+      {#each more as m, i (m.id)}{#if i}<span aria-hidden="true"> · </span>{/if}<span
+          ><span class="sr">{m.name}: </span><strong>{m.text}</strong></span
+        >{/each}
+    </p>
+  {/if}
+  {#if gear.length}
+    <ul class="gear" aria-label={t('gear')}>
+      {#each gear as g, i (i)}<li>{g}</li>{/each}
+    </ul>
   {/if}
   {#if conditions.length}
     <ul class="conditions">
@@ -196,6 +245,43 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .more {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .more strong {
+    font-weight: 600;
+    color: var(--warning-text);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .gear {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gear li {
+    padding: 0 6px;
+    font-size: 11px;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
   }
 
   .conditions li {

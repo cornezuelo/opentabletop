@@ -2,6 +2,7 @@ import { createOracleEngine, formatDiagnostic, loadPacks } from '@open-tabletop/
 import { seeded } from '@open-tabletop/random'
 import {
   applyResult,
+  encounterView,
   newMember,
   partyOf,
   startTrip,
@@ -755,6 +756,59 @@ describe('Ironsworn', () => {
       expect(foeOf(state) === undefined).toBe(r !== 'fallo')
     }
     expect(seen.size).toBe(3)
+  })
+
+  it('fights on a stage with no turns: entering the fray opens it, initiative is where you stand, the last foe out ends it', () => {
+    // A seed where Kira enters with a strong hit, then strikes.
+    let found = false
+    for (let i = 0; i < 40 && !found; i++) {
+      const answers = {
+        'enter-fray.stat': 'corazon',
+        'enter-fray.opcion': 'iniciativa',
+        'strike.stat': 'hierro',
+        'tirada-dados.quemar': 'no',
+        'pay-the-price.como': 'obvio',
+        'pay-the-price.coste': 'nada',
+        'end-fight.coste': 'venganza',
+      }
+      let { state } = play(`stage-${i}`, facing('troublesome'), 'enter-fray', answers)
+      if (outcome(state, 'r-refriega') !== 'fuerte') continue
+      found = true
+      // The fight goes on in no turns, Kira in control.
+      expect(state.encounter).toMatchObject({ stage: 'acting', turnless: true })
+      const view = encounterView(state)!
+      expect(view.choosing).toBe(true)
+      expect(view.fighters.find((f) => f.acting)?.id).toBe('kira')
+      expect(kira(state).conditions.iniciativa).toBeDefined()
+      expect(kira(state).conditions['sin-iniciativa']).toBeUndefined()
+      // Travelling waits, any other move doesn't.
+      const open = tripAvailability(options('x'), state)
+      expect(open.travel).toBeDefined()
+      expect(open['face-danger']).toBeUndefined()
+      // Striking again and again until a miss or a weak hit hands the initiative over.
+      for (let j = 0; j < 10 && kira(state).conditions.iniciativa; j++)
+        state = play(`stage-${i}-${j}`, state, 'strike', answers).state
+      if (!kira(state).conditions.iniciativa) {
+        // The foe has it now: held by itself while the fight lasts.
+        expect(kira(state).conditions['sin-iniciativa']).toBeDefined()
+        expect(state.encounter?.stage).toBe('acting')
+      }
+      // Its track full: End the Fight until it's out, and with it the fight.
+      const foe = foeOf(state)!.id
+      state = applyResult(
+        state,
+        { effects: { [`characters.${foe}.values.progreso`]: '=40' } },
+        {},
+        partyOf(system()),
+      )
+      for (let j = 0; j < 10 && state.encounter; j++)
+        state = play(`stage-end-${i}-${j}`, state, 'end-fight', answers).state
+      expect(state.encounter).toBeUndefined()
+      expect(foeOf(state)).toBeUndefined()
+      // Out of the fight, nobody is said to be without initiative.
+      expect(kira(state).conditions['sin-iniciativa']).toBeUndefined()
+    }
+    expect(found).toBe(true)
   })
 
   /** Kira, with the assets and abilities given (catalogue ids), and these values. */

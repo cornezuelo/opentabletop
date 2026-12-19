@@ -59,6 +59,7 @@ export const en = {
   lastsMinutes:
     'Given for some minutes of the trip’s time: counted down as time passes (marching, resting, waiting), not by a fight’s rounds, gone at none. What’s left is read as {key}.',
   left: '{n} left',
+  gear: 'What it carries',
   less: 'Less {name}',
   more: 'More {name}',
   box: '{value} of {max}',

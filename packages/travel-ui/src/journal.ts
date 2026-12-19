@@ -746,6 +746,12 @@ export function entryText(e: JournalEntry, context: JournalContext) {
       return d.name || d.id !== PARTY_ID
         ? t('journal.encounterTurn', { name: String(d.name || d.id || '') })
         : t('journal.encounterPartyTurn')
+    // What the player does in a fight with no turns.
+    case 'ENCOUNTER_MOVE':
+      return t('journal.encounterMove', {
+        name: String(d.name || d.id || ''),
+        action: actionText(String(d.action ?? '')),
+      })
     // A foe's turn waiting for the player to roll its table (journals before the trip's Rolls).
     case 'ENCOUNTER_ROLLS':
       return t('journal.encounterRolls', {
@@ -756,7 +762,9 @@ export function entryText(e: JournalEntry, context: JournalContext) {
     case 'ENCOUNTER_SKIPPED':
       return t('journal.encounterSkipped', { name: String(d.name || d.id || '') })
     case 'ENCOUNTER_ENDED':
-      return t('journal.encounterEnded', { rounds: Number(d.rounds ?? 0) })
+      return d.rounds
+        ? t('journal.encounterEnded', { rounds: Number(d.rounds) })
+        : t('journal.encounterEndedNoTurns')
     // A value of the connection the step takes changed in play (a door opened).
     case 'CONNECTION_CHANGED':
       return t('journal.connectionChanged', {

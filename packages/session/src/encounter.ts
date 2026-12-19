@@ -27,12 +27,16 @@ export type Side = 'party' | 'foes'
 export interface EncounterRules {
   /**
    * Who acts first: by side (`first`, unless an effect of `encounter.start` said otherwise,
-   * `encounter.first`), or each participant by a value read once (highest first).
+   * `encounter.first`), or each participant by a value read once (highest first); or nobody
+   * in turn (`none`): no rounds, the player acting with any of its actions open now, as
+   * whoever acts, as in a game where only the player rolls (what foes do comes from the
+   * outcomes of the player's rolls).
    */
   order:
     | { by: 'side'; first?: Side }
     /** The value each one rolls: one for all, or one for each side (`{ party, foes }`). */
     | { by: 'participant'; value: string | Record<Side, string> }
+    | { by: 'none' }
   /** The system's actions a member takes on its turn (ids): the only ones open in a fight. */
   actions: string[]
   /**
@@ -92,7 +96,25 @@ export interface EncounterRules {
   whole?: boolean
   /** What the party can't do with foes here and no fight going on. */
   standoff?: Standoff
+  /**
+   * Where each of the party stands in the fight (`position`): conditions of its sheet, the
+   * first one held shown as that one's position on the stage (_In control_, _In a bad
+   * spot_), each in a tone of the theme. Absent: none shown.
+   */
+  position?: Position[]
 }
+
+/** One position a fight may put a character in: a condition of its sheet, and its tone. */
+export interface Position {
+  condition: string
+  tone?: 'good' | 'warning' | 'danger' | 'accent'
+}
+
+/** The tones a position may take (the theme's). */
+const POSITION_TONES = new Set(['good', 'warning', 'danger', 'accent'])
+
+/** Whether fights of these rules go in no turns (`order.by: none`). */
+export const turnless = (rules: EncounterRules | undefined): boolean => rules?.order.by === 'none'
 
 /**
  * A standoff (`encounter.standoff`): foes here and no fight going on. Either the actions it
@@ -138,6 +160,11 @@ export interface Encounter {
   target?: string
   /** It waits to begin for characters to fight it (the trip has none), already said. */
   nobody?: true
+  /**
+   * It goes in no turns (the rules' `order.by: none`): one round with no end, the party
+   * choosing whenever the trip waits for nothing, whoever acts acting.
+   */
+  turnless?: true
 }
 
 /** Whether a fight waits for characters (`nobody`), the trip going nowhere meanwhile. */
@@ -174,6 +201,7 @@ const KEYS = new Set([
   'skip',
   'whole',
   'standoff',
+  'position',
 ])
 
 /** A system's `encounter:` read, with what's wrong in it (paths from `encounter`). */
@@ -225,7 +253,11 @@ export function parseEncounter(
           )
         order = { by: 'participant', value: String(value ?? 0) }
       }
-    } else errors.push('encounter.order.by: expected side or participant')
+    } else if (by === 'none') {
+      for (const key of Object.keys(rest))
+        if (key !== 'by') errors.push(`encounter.order.${key}: a fight in no turns has no ${key}`)
+      order = { by: 'none' }
+    } else errors.push('encounter.order.by: expected side, participant or none')
   }
   const actions: string[] = []
   if (raw.actions !== undefined && !Array.isArray(raw.actions))
@@ -327,6 +359,38 @@ export function parseEncounter(
       }
     }
   }
+  let position: Position[] | undefined
+  if (raw.position !== undefined) {
+    if (!Array.isArray(raw.position))
+      errors.push(
+        'encounter.position: expected a list of conditions of the sheet (in-control, or { condition, tone })',
+      )
+    else
+      position = raw.position.flatMap((p: unknown, i): Position[] => {
+        if (typeof p === 'string' && p) return [{ condition: p }]
+        const given = (typeof p === 'object' && p !== null ? p : {}) as Record<string, unknown>
+        const bad = Object.keys(given).filter((k) => k !== 'condition' && k !== 'tone')
+        bad.forEach((k) => errors.push(`encounter.position.${i}.${k}: unknown key`))
+        if (typeof given.condition !== 'string' || !given.condition) {
+          errors.push(`encounter.position.${i}: expected a condition of the sheet`)
+          return []
+        }
+        if (given.tone !== undefined && !POSITION_TONES.has(String(given.tone)))
+          errors.push(`encounter.position.${i}.tone: expected good, warning, danger or accent`)
+        return [
+          {
+            condition: given.condition,
+            ...(POSITION_TONES.has(String(given.tone)) && {
+              tone: given.tone as Position['tone'],
+            }),
+          },
+        ]
+      })
+  }
+  if (order.by === 'none')
+    for (const key of ['turns', 'minutes', 'skip', 'free', 'foes', 'aim', 'allies', 'alliesAim'])
+      if (raw[key] !== undefined)
+        errors.push(`encounter.${key}: a fight in no turns (order.by: none) has no ${key}`)
   if (errors.length) return { errors }
   return {
     rules: {
@@ -346,6 +410,7 @@ export function parseEncounter(
       ...(raw.skip !== undefined && { skip: raw.skip as Condition }),
       ...(raw.whole === true && { whole: true }),
       ...(standoff && { standoff }),
+      ...(position && { position }),
     },
     errors,
   }
@@ -418,7 +483,7 @@ export function participant(s: SessionState, id: string): CharacterState | undef
 export function encounterFacts(s: SessionState): Record<string, unknown> | undefined {
   const e = s.encounter
   if (!e || e.stage === 'start') return undefined
-  const turn = e.order[e.turn]
+  const turn = e.turnless ? undefined : e.order[e.turn]
   return {
     round: e.round,
     order: [...e.order],
@@ -455,10 +520,30 @@ export function encounterView(s: SessionState):
       choosing: boolean
       /** A foe's turn done, the fight waiting for Next: who acts next (its id). */
       next?: string
+      /** It goes in no turns: no round or order to show, whoever acts choosing. */
+      turnless?: true
     }
   | undefined {
   const e = s.encounter
   if (!e || e.round === 0) return undefined
+  if (e.turnless) {
+    const who = actingOf(s)
+    return {
+      round: e.round,
+      choosing: e.stage === 'acting' && !waits(s),
+      turnless: true,
+      fighters: e.order.map((id) => ({
+        id,
+        name: participantName(s, id),
+        side: sideOf(s, id),
+        acting: id === who || (id === PARTY_ID && who === undefined),
+        done: false,
+        gone: !stillHere(s, id),
+        ...(isAlly(s, id) && { ally: true as const }),
+        ...(participant(s, id) && { character: participant(s, id) }),
+      })),
+    }
+  }
   // A turn taken whose action waits for the player (whom to strike) is still going on.
   const busy = e.stage === 'acted' && waits(s)
   const shown = e.stage === 'shown'
@@ -532,6 +617,7 @@ function orderOf(
     const first = s.encounter?.first ?? rules.order.first ?? 'party'
     return first === 'party' ? [...party, ...foes] : [...foes, ...party]
   }
+  if (rules.order.by === 'none') return [...party, ...foes]
   const { value } = rules.order
   const characters = (context.characters ?? {}) as Record<string, unknown>
   const rolled = [...party, ...foes].map((id, i) => {
@@ -699,6 +785,15 @@ export function driveEncounter(
         say({ type: 'moment', at: 'encounter.start' })
         break
       case 'begun': {
+        if (rules.order.by === 'none') {
+          // No turns: everyone at the table, the party choosing from now on.
+          const order = [...partySide(state), ...foesSide(state)]
+          edit((e) =>
+            Object.assign(e, { order, round: 1, turn: 0, stage: 'acting', turnless: true }),
+          )
+          if (ends()) edit((e) => (e.stage = 'end'))
+          break
+        }
         const order = withTurns(state, rules, context(state), orderOf(state, rules, context(state)))
         edit((e) => Object.assign(e, { order, round: 1, turn: 0, stage: 'round' }))
         if (ends()) edit((e) => (e.stage = 'end'))
@@ -772,8 +867,9 @@ export function driveEncounter(
         break
       }
       case 'acting':
-        // A free action taken goes on with the turn, unless the fight is over with it.
-        if (freesTaken(e, e.order[e.turn]) && ends()) {
+        // A free action taken goes on with the turn, unless the fight is over with it; in no
+        // turns, anything done may have ended it.
+        if ((e.turnless || freesTaken(e, e.order[e.turn])) && ends()) {
           edit((e) => (e.stage = 'end'))
           break
         }
@@ -784,6 +880,13 @@ export function driveEncounter(
       case 'onward': {
         if (ends()) {
           edit((e) => (e.stage = 'end'))
+          break
+        }
+        if (e.turnless) {
+          // No turns: those gone leave the table, those come since join it; the party chooses.
+          const kept = e.order.filter((id) => stillHere(state, id))
+          const come = [...partySide(state), ...foesSide(state)].filter((id) => !kept.includes(id))
+          edit((e) => Object.assign(e, { order: [...kept, ...come], stage: 'acting' }))
           break
         }
         // A turn is read before a foe's (or an ally's): the fight waits for Next (unless the
@@ -827,7 +930,7 @@ export function driveEncounter(
         break
       }
       case 'end': {
-        const rounds = e.round
+        const rounds = e.turnless ? 0 : e.round
         edit((e, s) => {
           if (e.acting !== undefined) s.acting = e.acting
           else if (s.members?.length) delete s.acting
@@ -881,6 +984,16 @@ export function takingTurn(
     rules &&
     s.encounter?.stage === 'acting' &&
     action.type === 'action' &&
+    s.encounter.turnless
+  ) {
+    // No turns: whatever is done, the fight is looked at again (it may be over).
+    s.encounter.stage = 'acted'
+    return
+  }
+  if (
+    rules &&
+    s.encounter?.stage === 'acting' &&
+    action.type === 'action' &&
     rules.actions.includes(action.id)
   ) {
     const e = s.encounter
@@ -920,6 +1033,9 @@ export function encounterAvailability(
   const turn = s.encounter.stage === 'acting'
   // A fight is the reason travelling waits, whatever else would stop it too (foes besetting).
   out.travel = { encounter: 'fight' }
+  // In no turns, the player may do anything a move of theirs is (the fight's own on its
+  // stage, the rest under them); only travelling waits.
+  if (s.encounter.turnless) return
   for (const id of actionIds) {
     if (out[id]) continue
     if (!rules.actions.includes(id)) out[id] = { encounter: 'fight' }

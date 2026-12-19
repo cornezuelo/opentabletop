@@ -281,7 +281,8 @@ function tellTurn(
       // The system's own words say whom already.
       const whom = (v: unknown): v is string => typeof v === 'string' && o.whoName(v) !== undefined
       const several = Array.isArray(chosen) ? chosen.filter(whom) : []
-      const first = several[0] ?? [chosen, ...given].find(whom)
+      // What came with it (a foe's card clicked) before what it asked (a stat, or whom).
+      const first = several[0] ?? [...given, chosen].find(whom)
       if (first === undefined) continue
       onId = first
       on = told ? '' : (several.length ? several : [first]).map(o.whoName).join(', ')
@@ -376,7 +377,11 @@ function rosterOf(entries: readonly JournalEntry[]): FightSeat[] {
     const d = e.data ?? {}
     const id = String(d.id ?? '')
     const seen = seats.get(id)
-    if (e.code === 'ENCOUNTER_TURN' || (e.code === 'PRESENT_SIDED' && seen)) {
+    if (
+      e.code === 'ENCOUNTER_TURN' ||
+      e.code === 'ENCOUNTER_MOVE' ||
+      (e.code === 'PRESENT_SIDED' && seen)
+    ) {
       // Who changed sides sits on the one they're on now, in the place they had.
       const side = d.side === 'foes' ? ('foes' as const) : ('party' as const)
       seats.set(id, seen ? { ...seen, side } : { id, name: String(d.name || ''), side })
@@ -447,7 +452,7 @@ export function tellFight(
     if (e.code === 'ENCOUNTER_ENDED') end = [e]
     else if (end) end.push(e)
     else if (e.code === 'ENCOUNTER_ROUND') round = []
-    else if (e.code === 'ENCOUNTER_TURN') {
+    else if (e.code === 'ENCOUNTER_TURN' || e.code === 'ENCOUNTER_MOVE') {
       turns.push({ entries: [e], before: round ?? [] })
       round = undefined
     } else if (round) round.push(e)

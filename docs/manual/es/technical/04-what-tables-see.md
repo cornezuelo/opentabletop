@@ -255,7 +255,7 @@ Los efectos llegan a ellas con los mismos nombres ([Sintaxis](09-syntax.md#cambi
 
 ## Un encuentro, `encounter.*`
 
-Mientras dura un [combate por turnos](07-kinds.md#sistemas) (el `encounter:` de su sistema); fuera de él no existe, así que `encounter.round: { gte: 1 }` solo se cumple en un combate.
+Mientras dura un [combate por turnos](07-kinds.md#sistemas) (el `encounter:` de su sistema); fuera de él no existe, así que `encounter.round: { gte: 1 }` solo se cumple en un combate. En un combate sin turnos (`order: { by: none }`) la ronda es siempre 1 y no hay `encounter.turn`, `encounter.side` ni `encounter.target`: `encounter: { exists: true }` dice que hay uno.
 
 | Nombre             | Tipo         | Valores                                                                                                                                                                                    |
 | ------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -255,7 +255,7 @@ Effects reach them with the same names ([Syntax](09-syntax.md#changing-the-party
 
 ## An encounter, `encounter.*`
 
-While a [fight in turns](07-kinds.md#systems) goes on (its system's `encounter:`); absent otherwise, so `encounter.round: { gte: 1 }` holds only in a fight.
+While a [fight in turns](07-kinds.md#systems) goes on (its system's `encounter:`); absent otherwise, so `encounter.round: { gte: 1 }` holds only in a fight. In a fight with no turns (`order: { by: none }`) the round is always 1 and there's no `encounter.turn`, `encounter.side` nor `encounter.target`: `encounter: { exists: true }` says one goes on.
 
 | Name               | Kind        | Values                                                                                                                                                                        |
 | ------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

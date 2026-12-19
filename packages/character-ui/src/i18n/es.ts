@@ -53,6 +53,7 @@ export const es: Messages<typeof en> = {
   lastsMinutes:
     'Se da por unos minutos del tiempo del viaje: se descuentan según pasa el tiempo (marchando, descansando, esperando), no por las rondas de un combate, y se va al no quedar ninguno. Lo que queda se lee como {key}.',
   left: 'quedan {n}',
+  gear: 'Lo que lleva',
   min: 'Como mínimo {min}.',
   max: 'Como máximo {max}.',
   madeOf: 'Sale de otros valores; no se cambia a mano ni con efectos: {from}.',

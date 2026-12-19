@@ -553,6 +553,11 @@ export const sheetSchema = z
      * value drawn against a max (a bar, boxes, ticks, `of`, a dial).
      */
     main: z.string().min(1).optional(),
+    /**
+     * More values said at a glance, under the main one, as the sheet draws them (a foe's rank,
+     * its armour): where there's no room for the whole sheet. Absent: only the main one.
+     */
+    glance: z.array(z.string().min(1)).optional(),
     /** The headings values are shown under (`group:`), with their names; in this order. */
     groups: z
       .record(
@@ -623,6 +628,8 @@ export function parseSheet(raw: unknown): { sheet?: Sheet; errors: string[] } {
   const errors: string[] = []
   if (sheet.main !== undefined && !sheet.values[sheet.main])
     errors.push(`main: the sheet has no value "${sheet.main}"`)
+  for (const [i, id] of (sheet.glance ?? []).entries())
+    if (!sheet.values[id]) errors.push(`glance.${i}: the sheet has no value "${id}"`)
   for (const [id, v] of Object.entries(sheet.values)) {
     for (const key of ['min', 'max', 'of'] as const) {
       const b = v[key]
