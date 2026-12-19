@@ -101,6 +101,10 @@ Found while building **Undo step**, whose stack it goes on:
 - **The computer's rolls as they came**: a step's randomness is recorded roll by roll (the Oracle's, the weather's, discovery's and the world's), and given back for all but those rolled again. Where the new roll leads to another result, what's rolled from there is new.
 - **The player's own rolls** (**Who rolls the dice**): those of the check rolled again are asked for anew; the totals given for the others stay. A total given by hand has no dice to pick from, so it's rolled again whole.
 
+## 10. Steps before `reroll:` (built 2026-12-19, on autopilot)
+
+Starforged's assets roll again _and add_ (Tech's +2, Diplomat II's +2, Expanded Hold II's +cargo, Looper III's +1, Tech II's wits instead of integrity), which a price paid after the new roll can't do. So `reroll:` no longer has to be first: the steps before it (only `effects`, `set`, `say`, as after it) are what it gives the roll played again, done by the host before it plays the step again (`rolledAgain` with `before`, the engine's `part: 'before'`), every earlier reroll's given again too; a `say` among them is told before the step, else nothing of theirs is journaled. Core's _Heave_ and the Grey Marches' _Look again_ show it.
+
 ## 9. The other systems (built 2026-12-17)
 
 What their ways asked of `reroll:` (all generic, in `roll.*` and the step):

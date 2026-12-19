@@ -124,6 +124,7 @@ weather: # step 6: storm
   storm: { speed: 0, unless: { place.terrain: stone-floor } }
   snow: { speed: 0.5 }
 values:
+  heave: { name: Heave } # as copied
   deep-snow: { name: Deep snow, blocks: [modes.horse] }
 checks:
   - { event: WEATHER_CHECK_REQUIRED, name: Weather, at: time.part.morning } # as copied

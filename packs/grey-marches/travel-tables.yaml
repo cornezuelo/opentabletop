@@ -458,10 +458,11 @@ name: Scouting ahead
 description: |-
   Rolled by _Scout ahead_: a d6 at or under the skill the player chose, of whoever acts; rolled twice and the lower kept when they carry something that helps that skill (the map of the Hollow Hills, by the lie of the land).
 
-  **Shows:** a test naming its skill by a parameter (`acting.values[params.skill]`): one table for every skill the action may ask for; a roll-under declared as what the table is rolled against (`against: { lte: '{{acting.values[params.skill]}}' }`): the dice table says _You need 3 or less_ as it's thrown, and the entries need no range, only how it went (`against.success`); a condition of the Company given for two places, this one and the next (`party.conditions.scouted: 2`, its sheet's `lasts: places`), which makes the next place's encounter roll take a roll mode by itself (_Who goes there?_, _Warned_); a roll mode taken by itself by a tag that names the skill chosen, written into the condition (`modeWhen: { roll-modes.aided: { acting.items.tags: 'scouts-{{params.skill}}' } }`: an item tagged `scouts-pathfinding` helps by the lie of the land).
+  **Shows:** a test naming its skill by a parameter (`acting.values[params.skill]`): one table for every skill the action may ask for; a roll-under declared as what the table is rolled against (`against: { lte: '{{acting.values[params.skill]}}' }`): the dice table says _You need 3 or less_ as it's thrown, and the entries need no range, only how it went (`against.success`); a condition of the Company given for two places, this one and the next (`party.conditions.scouted: 2`, its sheet's `lasts: places`), which makes the next place's encounter roll take a roll mode by itself (_Who goes there?_, _Warned_); a roll mode taken by itself by a tag that names the skill chosen, written into the condition (`modeWhen: { roll-modes.aided: { acting.items.tags: 'scouts-{{params.skill}}' } }`: an item tagged `scouts-pathfinding` helps by the lie of the land); a value of the day added to the skill, 0 when it isn't set (`today.effort`, +1 while the rules' _Look again_ rolls it again, set before the step is played again).
 roll: 1d6
-# A roll-under: at or under the skill chosen, of whoever acts.
-against: { lte: '{{acting.values[params.skill]}}' }
+# A roll-under: at or under the skill chosen, of whoever acts (+1 while Look again rolls it
+# again: a value of the day, 0 when it isn't set).
+against: { lte: '{{acting.values[params.skill] + max(today.effort, 0)}}' }
 # Gear that helps the skill chosen: its tag names it (`scouts-pathfinding`, the map).
 modeWhen:
   roll-modes.aided: { acting.items.tags: 'scouts-{{params.skill}}' }

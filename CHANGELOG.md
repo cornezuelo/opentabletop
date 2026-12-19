@@ -7,6 +7,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 ### Apps
 
 - **A roll preset**: a generator's roll may be preset by a value (`preset: '{{params.die}}'`; **Preset to** in its form): when it reads a number the roll isn't rolled, its die shows that number marked _preset_ (_fijado_), the journal says so, and it's never asked of the player nor offered to roll again. **Core**'s _A contest_ takes a `steady` number for your roll; in the **Grey Marches**, a ruin whose place on the map gives its `danger` is that dangerous when delved, not rolled.
+- **Rolling again with something given to the roll**: an action that rolls again may have steps before its `reroll:` (`effects`, `set`, `say`), done before the step is played again, so the new roll reads them: a +1, trying harder. **Core**'s _Heave_ forces a chest that held again, +1, for 1 health; the **Grey Marches**' _Look again_ rolls a failed scouting again with +1 to the skill, for the Company's fatigue.
 
 ### Fixes
 

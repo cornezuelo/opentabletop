@@ -270,8 +270,9 @@ const step = z
      * Rolls one of the last step's rolls again, the rest of that step played again as it came
      * (the host's, which keeps the steps): `last`, the whole roll; `{ dice: chosen }`, the dice
      * of it the player picks, the others kept. Its `when` / `unless` read each roll as `roll.*`
-     * (only those it holds for are offered). The action's first step: the steps after it (what
-     * it costs) are done once the new roll is known.
+     * (only those it holds for are offered). The steps after it (what it costs) are done once
+     * the new roll is known; those before it (what it gives the roll played again: an add to
+     * it) before the step is played again. Before and after, only `effects`, `set` and `say`.
      */
     reroll: z
       .union([z.literal('last'), z.object({ dice: z.enum(['all', 'chosen']) }).strict()])
@@ -316,22 +317,33 @@ export const STEP_KINDS = [
   'reroll',
 ] as const
 
-/** What an action that rolls again (`reroll:`) may do after it: what it costs, never a stop. */
-const AFTER_REROLL: readonly string[] = ['effects', 'set', 'say']
+/**
+ * What an action that rolls again (`reroll:`) may do before it (what it gives the roll played
+ * again) and after it (what it costs): never a stop.
+ */
+const AROUND_REROLL: readonly string[] = ['effects', 'set', 'say']
 
 /**
- * The step that rolls again (`reroll:`) an action starts with, if it does: how much of a roll
- * it rolls again (`chosen`: the dice the player picks), and which rolls it's for.
+ * The step that rolls again (`reroll:`) of an action, if it has one: how much of a roll it
+ * rolls again (`chosen`: the dice the player picks), which rolls it's for, and whether steps
+ * before it give something to the roll played again (`before`).
  */
-export function rerollOf(
-  def: ActionDefinition | undefined,
-): { dice: 'all' | 'chosen'; when?: Condition; unless?: Condition } | undefined {
-  const first = def?.do?.[0]
-  if (first?.reroll === undefined) return undefined
+export function rerollOf(def: ActionDefinition | undefined):
+  | {
+      dice: 'all' | 'chosen'
+      when?: Condition
+      unless?: Condition
+      before: boolean
+    }
+  | undefined {
+  const at = def?.do?.findIndex((s) => s.reroll !== undefined) ?? -1
+  const step = def?.do?.[at]
+  if (step?.reroll === undefined) return undefined
   return {
-    dice: first.reroll === 'last' ? 'all' : first.reroll.dice,
-    ...(first.when !== undefined && { when: first.when as Condition }),
-    ...(first.unless !== undefined && { unless: first.unless as Condition }),
+    dice: step.reroll === 'last' ? 'all' : step.reroll.dice,
+    ...(step.when !== undefined && { when: step.when as Condition }),
+    ...(step.unless !== undefined && { unless: step.unless as Condition }),
+    before: at > 0,
   }
 }
 
@@ -808,19 +820,20 @@ export const travelRulesSchema = z
             path: ['actions', id, 'params', key, 'default'],
             message: `expected ${choiceIds(p).join(', ')}`,
           })
-      // Rolling again: the first step, the player's to take, and what comes after it can't
-      // stop the trip (it's done once the new roll is known).
+      // Rolling again: once in its action, the player's to take, and what comes before it (what
+      // it gives the roll) or after it (what it costs) can't stop the trip.
       if (a.do?.some((st) => st.reroll !== undefined)) {
         const said = (path: (string | number)[], message: string) =>
           ctx.addIssue({ code: 'custom', path: ['actions', id, ...path], message })
+        const at = a.do.findIndex((st) => st.reroll !== undefined)
         a.do.forEach((st, i) => {
-          if (st.reroll !== undefined && i > 0)
-            said(['do', i, 'reroll'], 'reroll: is the first step of its action')
+          if (st.reroll !== undefined && i > at)
+            said(['do', i, 'reroll'], 'reroll: comes once in its action')
           const kind = STEP_KINDS.find((k) => st[k] !== undefined)
-          if (i > 0 && kind && !AFTER_REROLL.includes(kind))
+          if (i !== at && kind && kind !== 'reroll' && !AROUND_REROLL.includes(kind))
             said(
               ['do', i, kind],
-              `after reroll:, an action only does ${AFTER_REROLL.join(', ')} (what it costs)`,
+              `around reroll:, an action only does ${AROUND_REROLL.join(', ')} (what it gives the roll before it, what it costs after it)`,
             )
         })
         for (const key of ['on', 'for', 'follows'] as const)

@@ -70,6 +70,7 @@ import {
   type WorldHost,
 } from '@open-tabletop/campaign'
 import { roster } from '@open-tabletop/character-ui'
+import { rerollOf } from '@open-tabletop/travel-engine'
 import { mathRandom } from '@open-tabletop/random'
 import { ask, confirmAction, freeCampaignName, showToast } from '@open-tabletop/ui-kit'
 import { listCampaigns } from '@open-tabletop/storage'
@@ -926,6 +927,9 @@ export class TripStore {
     const again = againOf(offer, picked)
     if (offer.roll.byHand) {
       this.takeBack(step, session)
+      // What it gives the roll first (an add, its steps before `reroll:`), then what it costs.
+      if (rerollOf(this.system.rules.actions?.[offer.action])?.before)
+        this.step({ ...again.paid, before: true })
       return void this.step(again.paid)
     }
     const replay = await playAgain(step, again, {

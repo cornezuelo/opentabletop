@@ -739,6 +739,12 @@ export type TravelAction =
        * action due for each member (`ACTION_FOR_EACH`), with each one acting.
        */
       on?: string
+      /**
+       * Of an action that rolls again (`reroll:`), which of its steps: those after it (what it
+       * costs, by default) or those before it (`before`: what it gives the roll played again,
+       * done by the host before playing the step again).
+       */
+      part?: 'before'
     }
   /**
    * Steps the party to another position of its place (a cell of its room), by the way
@@ -2575,6 +2581,8 @@ export function createTravelEngine(options: {
        * does): yes, unless said otherwise. A moment that takes it stops there too.
        */
       hold?: boolean
+      /** Of an action that rolls again, its steps before `reroll:` (else those after it). */
+      part?: 'before'
     } = {},
   ): Suspended | undefined => {
     const depth = options.depth ?? 0
@@ -2601,6 +2609,11 @@ export function createTravelEngine(options: {
     if (options.fresh) delete state.moving
     syncDay(state, events)
     let steps = actionSteps(actions.all[id])
+    // Rolling again is the host's: an action that does it is taken for what it gives the roll
+    // played again (its steps before `reroll:`) or for what it costs (those after it).
+    const reroll = steps.findIndex((s) => s.reroll !== undefined)
+    if (reroll >= 0)
+      steps = options.part === 'before' ? steps.slice(0, reroll) : steps.slice(reroll + 1)
     // A rest of a length chosen by hand replaces the rules' time.
     if (options.minutes !== undefined)
       steps = [
@@ -2767,7 +2780,7 @@ export function createTravelEngine(options: {
           : Object.fromEntries(Object.entries(text).map(([k, v]) => [k, render(v, lookup)]))
       }
       // Rolling again is the host's (it keeps the steps), done before the action is taken;
-      // its `when` / `unless` read the roll.
+      // its `when` / `unless` read the roll (an action's own steps are taken without it).
       if (step.reroll !== undefined) continue
       if (step.when && !test(state, step.when, context, id)) continue
       if (step.unless && test(state, step.unless, context, id)) continue
@@ -3301,7 +3314,8 @@ export function createTravelEngine(options: {
             takeAction(state, action.id, events, {
               minutes: action.minutes,
               ...(action.with && { with: action.with }),
-              fresh: true,
+              // What an action gives a roll played again doesn't stop the step it plays again.
+              ...(action.part ? { part: action.part } : { fresh: true }),
             })
           break
         case 'setMode': {

@@ -165,6 +165,11 @@ values:
     name: Deep snow
     description: Too deep for the horses today.
     blocks: [modes.horse]
+  # Set by Look again before it rolls a scouting again (+1 to the skill it rolls under, read
+  # by _Scouting ahead_), back to 0 once Scout ahead has rolled.
+  effort:
+    name: Effort
+    description: 'Added to the skill a scouting rolls under: +1 while Look again rolls it again.'
   # Set by the eat action when the food ran out; read the next day as `yesterday.hungry`.
   hungry:
     name: Went hungry
@@ -888,6 +893,26 @@ actions:
       - { ask: params.skill }
       - { time: 30 }
       - { roll: table.scouting }
+      # Look again's +1 helps this roll only.
+      - { set: { effort: 0 } }
+  # Rolling again with something given to the roll (steps before `reroll:`, done before the
+  # step is played again): a scouting of yours that failed, looked over again harder: +1 to
+  # the skill it rolls under (`today.effort`) and a line saying so, then the Company's fatigue
+  # for it, after it. Fortune may be spent on the same roll instead: the player chooses.
+  look-again:
+    name: Look again
+    description: 'Right after your scouting failed: look the way over again, harder: +1 to the skill you roll under, and the Company tires (fatigue +1); the new roll stands. It takes no turn.'
+    when: { party.stats.fatigue: { lt: '{{party.stats.endurance}}' } }
+    do:
+      - { set: { effort: 1 } }
+      - { id: harder, say: '{{acting.name}} looks the way over again, harder.' }
+      - reroll: last
+        when:
+          roll.table: grey-marches/scouting
+          roll.success: false
+          roll.who: '{{acting.id}}'
+          roll.again: 0
+      - { effects: { party.stats.fatigue: 1 } }
   delve:
     group: groups.here
     name: Delve the ruin

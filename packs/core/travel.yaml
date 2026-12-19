@@ -113,8 +113,12 @@ checks:
     name: Weather
     description: Rolled every morning, by season; today's follows yesterday's.
     at: time.part.morning
-# No values of the day: nothing here blocks travel.
-values: {}
+# Values of the day: one, Heave's +1 to forcing a chest, set before the roll is rolled again
+# and back to 0 once it's made; nothing here blocks travel.
+values:
+  heave:
+    name: Heave
+    description: 'Added to forcing a chest: +1 while Heave rolls it again.'
 # The party's buttons in a group under its name (an action's group): camping and resting
 # pass the time; the rest stay as they are, the march first.
 groups:
@@ -359,6 +363,26 @@ actions:
       - { ask: params.chest }
       - { time: 10 }
       - { roll: table.force-chest }
+      # Heave's +1 (a value of the day the table adds) helps this roll only.
+      - { set: { heave: 0 } }
+  # Rolling again with something given to the roll (steps before `reroll:`, done before the
+  # step is played again): a chest that held, forced again with all one's weight, +1 to the
+  # roll (`today.heave`, added by _Forcing the chest_), for 1 health after it.
+  heave:
+    name: Heave
+    description: 'Right after a locked chest held against your Force it: 1 health to force it again with all your weight, +1 to the roll; the new roll stands. It takes no turn.'
+    when: { acting.values.health: { gte: 2 } }
+    do:
+      - { set: { heave: 1 } }
+      - reroll: last
+        when:
+          {
+            roll.table: core/force-chest,
+            roll.entry: holds,
+            roll.who: '{{acting.id}}',
+            roll.again: 0,
+          }
+      - { effects: { acting.values.health: -1 } }
   open-chest:
     name: Open it
     description: 'At a chest that isn’t locked: what’s inside, a day’s food and a strange potion for whoever opens it.'

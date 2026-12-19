@@ -241,13 +241,13 @@ id: force-chest
 tags: [encounters]
 name: Forcing the chest
 description: |-
-  Rolled by _Force it_ at a locked chest: on 4–6 the lock gives.
+  Rolled by _Force it_ at a locked chest: on 4 or more the lock gives. Rolled again by _Heave_, +1.
 
-  **Shows:** a table whose effect changes the thing present an action chose (`'characters[params.chest].conditions.locked': false`).
-roll: 1d6
+  **Shows:** a table whose effect changes the thing present an action chose (`'characters[params.chest].conditions.locked': false`); a roll plus a value of the day, 0 when it isn't set (`'1d6 + {{today.heave}}'`, set by the rules' _Heave_ before rolling it again).
+roll: '1d6 + {{today.heave}}'
 entries:
   - { id: holds, range: 1-3, result: The lock holds }
   - id: gives
-    range: 4-6
+    range: 4-7
     result: The lock gives
     effects: { 'characters[params.chest].conditions.locked': false }

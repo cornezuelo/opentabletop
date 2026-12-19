@@ -2084,11 +2084,16 @@ export type TripAction =
       roll?: number
       /** The check's other rolls rolled again with it, by their numbers (`dice: chosen`). */
       also?: number[]
+      /**
+       * What it gives the roll instead (its steps before `reroll:`), played by the host before
+       * the step is played again: no line of its own.
+       */
+      before?: boolean
     }
 
 /**
  * What rolling again costs (`rolledAgain`): the action's steps after its `reroll:`, as `who`,
- * after a line that says so. It's part of the step it rolled again (its beat): nobody's turn
+ * after a line that says so; with `before`, what it gives the roll (its steps before it). It's part of the step it rolled again (its beat): nobody's turn
  * goes, nobody else acts, and what follows the action played before still does.
  */
 function payRollAgain(
@@ -2096,10 +2101,29 @@ function payRollAgain(
   session: SessionState,
   action: Extract<TripAction, { type: 'rolledAgain' }>,
 ): ReturnType<typeof stepTrip> {
-  if (!rerollOf(options.system.rules.actions?.[action.id]))
+  const how = rerollOf(options.system.rules.actions?.[action.id])
+  if (!how || (action.before && !how.before))
     return { state: session, entries: [], discovered: {}, laid: [] }
   const s = copySession(session)
   if (action.who !== undefined) s.acting = action.who
+  if (action.before) {
+    // What it gives the roll played again, as who pays for it: nothing else changes. Told
+    // before the step played again only if it says something (`say:`); a value set alone is
+    // told with the roll (`ROLLED_AGAIN`), after it.
+    const out = playStep(options, s, { type: 'action', id: action.id, part: 'before' })
+    const says = out.entries.some((e) => e.code === 'SAID')
+    const state: SessionState = {
+      ...out.state,
+      ...(!says && { journal: session.journal, nextEntry: session.nextEntry }),
+    }
+    if (session.acting === undefined) delete state.acting
+    else state.acting = session.acting
+    if (session.followed) state.followed = session.followed
+    else delete state.followed
+    if (session.lastStep === undefined) delete state.lastStep
+    else state.lastStep = session.lastStep
+    return { ...out, state, entries: says ? out.entries : [] }
+  }
   const out = playStep(options, s, { type: 'action', id: action.id })
   // Told inside the action's moment: what was rolled again, and what it came to.
   const line: JournalEntry = {

@@ -27,6 +27,7 @@ import {
   parseTravelRules,
   type TravelState,
 } from './hosted.testing'
+import { rerollOf } from './rules'
 
 const shape: GridShape = { orientation: 'flat', width: 10, height: 10 }
 
@@ -2861,6 +2862,52 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
       { type: 'setDestination', place: '0,6' },
     ).state
   const take = (state: TravelState, id: string) => eng.apply(state, { type: 'action', id })
+
+  it('an action that rolls again: its steps before reroll: (what it gives the roll) or after it (its cost)', () => {
+    const push = {
+      do: [
+        { set: { push: 2 } },
+        { reroll: { dice: 'all' } },
+        { effects: { 'party.values.gold': -1 } },
+      ],
+    }
+    const bad = parseTravelRules({
+      ...own!,
+      actions: {
+        march: own!.actions!.march,
+        bad: {
+          params: { how: { choices: ['a'] } },
+          do: [{ ask: 'params.how' }, { reroll: 'last' }, { time: 10 }, { reroll: 'last' }],
+        },
+      },
+    })
+    expect(bad.errors).toEqual([
+      'actions.bad.do.0.ask: around reroll:, an action only does effects, set, say (what it gives the roll before it, what it costs after it)',
+      'actions.bad.do.2.time: around reroll:, an action only does effects, set, say (what it gives the roll before it, what it costs after it)',
+      'actions.bad.do.3.reroll: reroll: comes once in its action',
+    ])
+    const good = parseTravelRules({
+      ...own!,
+      values: { ...own!.values, push: {} },
+      actions: { march: own!.actions!.march, push },
+    })
+    expect(good.errors).toEqual([])
+    expect(rerollOf(good.rules!.actions!.push)).toEqual({ dice: 'all', before: true })
+    const e = createTravelEngine({ world, rules: good.rules! })
+    const s0 = initialTravelState({
+      location: '0,0',
+      mode: 'fast',
+      time: defaultCalendar.at(1, '08:00'),
+      resources: { gold: 2 },
+    })
+    // Before: only what it gives; by default, only what it costs.
+    const before = e.apply(s0, { type: 'action', id: 'push', part: 'before' }).state
+    expect(before.today?.push).toBe(2)
+    expect(before.resources.gold).toBe(2)
+    const after = e.apply(before, { type: 'action', id: 'push' }).state
+    expect(after.resources.gold).toBe(1)
+    expect(after.today?.push).toBe(2)
+  })
 
   it('are valid, and say what’s wrong with them', () => {
     expect(errors).toEqual([])

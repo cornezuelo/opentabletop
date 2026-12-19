@@ -25,7 +25,7 @@ El mundo tiene reacciones propias, escritas igual pero sin grupo: sus pasos son 
 | `pause: El transbordador está en la otra orilla` | el viaje espera, diciéndolo, hasta **Continuar**                                                          | no              | **sí**                                     |
 | `ask: params.how`                                | el viaje espera a que el jugador elija el valor de un parámetro                                           | no              | **sí**                                     |
 | `wait: { today.ferry: true }`                    | pasa el tiempo hasta que se cumpla una condición, como mucho hasta su `limit`                             | sí              | no                                         |
-| `reroll: last`                                   | repite una de las tiradas del último paso (primero, antes de lo que cuesta)                               | como el paso    | como el paso                               |
+| `reroll: last`                                   | repite una de las tiradas del último paso (tras lo que da, antes de lo que cuesta)                        | como el paso    | como el paso                               |
 
 Cada paso puede tener su propio `when` / `unless` (solo ocurre cuando se cumplen) y un `id` (para traducir lo que dice). Nada más va en un paso: cada uno hace exactamente una de las cosas de arriba, y si no, el pack muestra un problema en esa línea.
 
@@ -129,7 +129,7 @@ Qué puede hacer que se cumpla: el propio tiempo (`time.hour: { gte: 14 }`, `tim
 
 ## Repetir una tirada: `reroll`
 
-Una acción cuyo primer paso es `reroll` repite una de las tiradas del último paso del viaje, a un precio: los pasos que la siguen. Así escribe un sistema un Punto de Destino, un punto de Suerte, forzar una tirada.
+Una acción con un paso `reroll` repite una de las tiradas del último paso del viaje, a un precio: los pasos que lo siguen. Los pasos de antes, si los hay, son lo que da a la tirada que se vuelve a jugar: se hacen antes de jugar el paso otra vez, así que la nueva tirada los lee (un +1, un valor del día que suma una tabla). Así escribe un sistema un Punto de Destino, un punto de Suerte, forzar una tirada, intentarlo otra vez con más empeño.
 
 ```yaml
 # En las acciones de las reglas de viaje (un fragmento: la hoja declara luck)
@@ -145,11 +145,12 @@ luck:
 - `reroll: last`: la tirada entera otra vez. `reroll: { dice: chosen }`: el jugador elige cuáles de sus dados (los demás se quedan como salieron), y puede elegir a la vez dados de las otras tiradas de la misma prueba (un dado de acción y uno de desafío, cada uno su tirada); una tirada que no son dados sin más (un d66, las dos tiradas de un modo de tirada, dados que explotaron) se repite entera.
 - **Qué ve**: su `when` / `unless` leen la tirada como `roll.*`: `roll.who` (para quién se tiró: el id de un personaje, ausente para el grupo entero), `roll.table` (lo que se tiró, con su pack: `grey-marches/ruins`), `roll.check` (la comprobación para la que se tiró, si la hay), `roll.total`, `roll.dice` (sus dados, `2d6`), `roll.label`, `roll.tags` (las de su tabla), `roll.entry` (la entrada en que cayó), `roll.field` (el campo del generador que la tiró), `roll.again` (cuántas veces se ha repetido ya: `roll.again: 0` para una vez cada una), `roll.result` (lo que dio su resultado), `roll.byHand` y, en una tirada contra un número, `roll.success` y `roll.margin`. Con lo demás que ve una acción: el `when` de la propia acción dice quién puede pagar (`acting.*`), y `roll.who` si la tirada es suya. Mira [Lo que ven las tablas](04-what-tables-see.md#la-tirada-que-se-repite-roll).
 - **Quién paga**: aquel para quien se tiró, si es uno del grupo; si no, quien actúa. Nunca un enemigo, aunque su hoja tenga el mismo valor: en el turno de un enemigo, la tirada del grupo (una defensa) es suya, y la del enemigo no es de nadie.
-- **Qué pasa**: el paso se juega otra vez desde donde empezó, cada una de las demás tiradas cae como antes y esta de nuevo; luego los pasos que siguen a `reroll` (solo `effects`, `set` y `say`), como quien paga, escritos en el diario con lo que salió y lo que sale (`ROLLED_AGAIN`). En un combate no gasta turno ni cierra nada.
+- **Qué pasa**: primero los pasos de antes de `reroll`, si los hay, como quien paga (un `say` entre ellos se cuenta antes del paso que se vuelve a jugar); luego el paso se juega otra vez desde donde empezó, cada una de las demás tiradas cae como antes y esta de nuevo; luego los pasos que siguen a `reroll`, como quien paga, escritos en el diario con lo que salió y lo que sale (`ROLLED_AGAIN`). Antes y después, solo `effects`, `set` y `say`. En un combate no gasta turno ni cierra nada.
+- **Lo que da a la tirada**: un paso antes de `reroll` cambia lo que lee el paso que se vuelve a jugar. Lo más sencillo es un valor del día: `{ set: { heave: 1 } }` antes, una tabla que tira `'1d6 + {{today.heave}}'` (un valor que falta cuenta ahí como 0; en aritmética, `max(today.heave, 0)`), y la acción que la tira lo vuelve a poner a 0 tras su tirada, para que ayude solo a esa. Repetida una segunda vez, lo que dio cada una se da otra vez.
 - **Una tirada dada a mano** se repite a mano: el paso vuelve a donde la pidió, y el jugador la da otra vez.
-- Va primero, sola; sin `on:`, `for:` ni `follows:` (nada la hace por sí sola). Varias acciones así pueden ofrecer la misma tirada: el jugador elige cuál paga.
+- Una vez en su acción; sin `on:`, `for:` ni `follows:` (nada la hace por sí sola). Varias acciones así pueden ofrecer la misma tirada: el jugador elige cuál paga.
 
-La **Fortuna** de las Marcas Grises es de la Compañía, la gasta quien actúa en una tirada contra un número que falló, eligiendo los dados: `{ reroll: { dice: chosen }, when: { roll.success: false } }`, luego `party.values.fortune: -1` y una línea que lo dice.
+La **Fortuna** de las Marcas Grises es de la Compañía, la gasta quien actúa en una tirada contra un número que falló, eligiendo los dados: `{ reroll: { dice: chosen }, when: { roll.success: false } }`, luego `party.values.fortune: -1` y una línea que lo dice. Su **Mirar otra vez** da algo a la tirada: una exploración tuya que falló, `{ set: { effort: 1 } }` y una línea antes de `reroll` (la exploración tira contra la habilidad `+ max(today.effort, 0)`), y la fatiga de la Compañía después. El **Empujón** de Core es lo más pequeño: `{ set: { heave: 1 } }`, y luego un cofre forzado otra vez con `1d6 + {{today.heave}}`, por 1 de salud.
 
 ## La condición de un paso, y su `id`
 
@@ -262,7 +263,7 @@ _Victoria_ y _Subir de nivel_ de Core son este ciclo en lo más pequeño.
 
 - **Dos cosas en un paso**: `{ time: 60, effects: { … } }` son dos pasos; escríbelos uno tras otro.
 - **`wait` sin `limit`** (o `limit` sin `wait`): el pack muestra un problema; una espera siempre dice lo más que espera.
-- **`reroll` tras otros pasos**, o seguido de uno que no es `effects`, `set` ni `say`: el pack muestra un problema; va primero, y solo le sigue su precio.
+- **`reroll` dos veces en una acción**, u otro paso a su alrededor que no es `effects`, `set` ni `say`: el pack muestra un problema; antes va solo lo que da a la tirada, después solo su precio.
 - **`ask` de algo que no es un parámetro de la acción**: decláralo antes, con sus opciones, en los `params` de la acción.
 - **Un `wait` de algo que nada cambia**: un valor que solo cambia el jugador a mano, o una característica, no cambia mientras se espera; la espera llega hasta su límite.
 - **`travel.mode` a una forma que no se puede elegir ahí** (una barca tierra adentro): no cambia nada. Pon en el `when` de esa forma el sitio donde se puede tomar, o da antes el valor que necesita (como la balsa de arriba).

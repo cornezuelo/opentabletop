@@ -111,7 +111,7 @@ describe('rolling again', () => {
     expect(rolls[0]).toMatchObject({ who: 'kael', byHand: false, source: 'core/force-chest' })
     expect(rolls[0].result.total).toBeLessThanOrEqual(3)
     const offers = rollsAgain({ system: core, world: road }, trip, rolls)
-    expect(offers).toEqual([{ action: 'luck', who: 'kael', chooses: false, roll: rolls[0] }])
+    expect(offers).toContainEqual({ action: 'luck', who: 'kael', chooses: false, roll: rolls[0] })
     // Rolled again until the lock gives (a new randomness each time, as a host makes one).
     let again = 0
     let replayed = steps[0].replay
@@ -155,6 +155,62 @@ describe('rolling again', () => {
     expect(rollFacts(rolls[0]).again).toBe(0)
     expect(rollFacts(now[0]!).again).toBe(1)
     expect(rollsAgain({ system: core, world: road }, trip, now)).toEqual([])
+  })
+
+  it('Core: Heave gives the roll played again +1 before it (its steps before reroll:), then costs 1 health', async () => {
+    const start = atTheChest()
+    const health = start.members![0]!.values.health as number
+    expect(health).toBeGreaterThanOrEqual(2)
+    // A step whose 1d6 left the lock holding.
+    let tape: Tape | undefined
+    let once: SessionState | undefined
+    for (let n = 0; n < 50 && !tape; n++) {
+      trip = start
+      const playing = fresh(`h${n}`)
+      play(playing, () => step(force))
+      if (trip.present![0].character.conditions.locked) [tape, once] = [playing.tape, trip]
+    }
+    expect(tape).toBeDefined()
+    const steps = withStep([], standing(start, undefined, 0), standing(once!, undefined, 0), {
+      tape: tape!,
+      play: () => step(force),
+      again: [],
+    })
+    const [roll] = lastRolls(steps[0], once!)
+    const offers = rollsAgain({ system: core, world: road }, once!, [roll!])
+    expect(offers.map((o) => o.action).sort()).toEqual(['heave', 'luck'])
+    // The same die again (the tape given back whole: the roll's own randomness as it came):
+    // only the +1 Heave gives changes it.
+    const was = roll!.result.total
+    trip = once!
+    await playAgain(
+      steps[0],
+      {
+        roll: { check: roll!.check, roll: roll!.roll },
+        paid: {
+          type: 'rolledAgain',
+          id: 'heave',
+          who: 'kael',
+          was,
+          check: roll!.check,
+          roll: roll!.roll,
+        },
+      },
+      {
+        putBack: async () => void (trip = start),
+        playing: play,
+        step,
+        now: () => trip,
+        base: seeded('heave'),
+      },
+    )
+    const [now] = stepRolls(trip, start.nextEntry)
+    // Rolled again, plus 1; the value of the day back to 0 once the roll was made.
+    expect(now!.result.total).toBe(rollDice(now!.result)![0]! + 1)
+    expect(trip.travel.today?.heave).toBe(0)
+    expect(trip.members![0]!.values.health).toBe(health - 1)
+    const told = trip.journal.find((e) => e.code === 'ROLLED_AGAIN')!
+    expect(told.data).toMatchObject({ action: 'heave', who: 'kael', was })
   })
 
   it('the Grey Marches: Fortune rolls again the die picked of a lock that held, the other kept', async () => {
@@ -239,6 +295,83 @@ describe('rolling again', () => {
     expect(now[1]).toBe(faces[1])
     expect(trip.party!.values.fortune).toBe(start!.party!.values.fortune - 1)
     expect(trip.journal.some((e) => e.code === 'SAID' && e.data?.action === 'fortune')).toBe(true)
+  })
+
+  it('the Grey Marches: Look again rolls a failed scouting again, +1 to the skill, for fatigue', async () => {
+    const rules = partyOf(marches)
+    const members = [
+      newMember(rules, { id: 'kael', name: 'Kael', values: { stealth: 2 } }, { kit: [] }),
+    ]
+    const options = (playing?: Playing) => ({
+      system: marches,
+      world: road,
+      oracle: oracleOf(oracle, playing),
+      ...(playing && { random: playing.random, rolls: playing.rolls }),
+    })
+    const scout: TripAction = { type: 'action', id: 'scout', with: { skill: 'stealth' } }
+    const { session } = startTrip({
+      system: marches,
+      location: 'a',
+      seed: 'la',
+      time: 9 * 60,
+      members,
+    })
+    const start: SessionState = { ...settleTrip(options(), session).state, acting: 'kael' }
+    let s: SessionState | undefined
+    let tape: Tape | undefined
+    // A scouting that failed: a d6 over Kael's Stealth of 2.
+    for (let n = 0; n < 80 && !tape; n++) {
+      const playing = fresh(`l${n}`)
+      s = stepTrip(options(playing), start, scout).state
+      const roll = stepRolls(s, start.nextEntry).find((r) => r.source === 'grey-marches/scouting')
+      if (roll?.against?.success === false) tape = playing.tape
+    }
+    expect(tape).toBeDefined()
+    const roll = stepRolls(s!, start.nextEntry).find((r) => r.source === 'grey-marches/scouting')!
+    expect(roll.against).toMatchObject({ target: 2 })
+    // Offered beside Fortune (if the Company has any): the player chooses which pays.
+    const offers = rollsAgain({ system: marches, world: road }, s!, [roll])
+    expect(offers).toContainEqual({ action: 'look-again', who: 'kael', chooses: false, roll })
+    let trip = s!
+    let playing: Playing | undefined
+    await playAgain(
+      {
+        before: standing(start, undefined, 0),
+        after: standing(s!, undefined, 0),
+        replay: {
+          tape: tape!,
+          play: () => (trip = stepTrip(options(playing), trip, scout).state),
+          again: [],
+        },
+      },
+      {
+        roll: { check: roll.check, roll: roll.roll },
+        paid: { type: 'rolledAgain', id: 'look-again', who: 'kael', was: roll.result.total },
+      },
+      {
+        putBack: async () => void (trip = start),
+        playing: (now, play) => {
+          playing = now
+          play()
+          playing = undefined
+        },
+        step: (action) => (trip = stepTrip(options(playing), trip, action).state),
+        now: () => trip,
+        base: seeded('look'),
+      },
+    )
+    // Rolled again against Stealth + 1; the effort back to 0 after it; the Company tired.
+    const now = stepRolls(trip, start.nextEntry).find((r) => r.source === 'grey-marches/scouting')!
+    expect(now.against).toMatchObject({ target: 3 })
+    expect(trip.travel.today?.effort).toBe(0)
+    expect(trip.party!.values.fatigue).toBe((s!.party!.values.fatigue as number) + 1)
+    // Its line before the step played again, and what the roll was and is.
+    expect(trip.journal.some((e) => e.code === 'SAID' && e.data?.action === 'look-again')).toBe(
+      true,
+    )
+    expect(trip.journal.find((e) => e.code === 'ROLLED_AGAIN')!.data).toMatchObject({
+      action: 'look-again',
+    })
   })
 
   it('Core: Luck in a fight takes no turn, and is no offer for a foe’s roll', () => {

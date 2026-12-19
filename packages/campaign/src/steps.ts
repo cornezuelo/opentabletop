@@ -319,8 +319,8 @@ export interface ReplayHost {
 
 /**
  * The last step played again from where it began with one more of its rolls rolled again
- * (`again`), every one rolled again before still so, and what each cost paid again after it,
- * with the roll as it was and is now. Returns how it's played again from then on.
+ * (`again`), every one rolled again before still so, what each gives the roll before it (an
+ * add), and what each cost paid again after it, with the roll as it was and is now. Returns how it's played again from then on.
  */
 export async function playAgain<H>(
   step: StepPlayed<H>,
@@ -335,6 +335,9 @@ export async function playAgain<H>(
   // Every roll rolled again before is in what it drew last: only the new one is rolled anew.
   const playing = playingWith(replay.tape, again.roll, host.base)
   host.playing(playing, () => {
+    // What each gives the roll played again (an action's steps before its `reroll:`), first.
+    for (const each of [...replay.again.map((a) => a.paid), again.paid])
+      host.step({ ...each, before: true })
     replay.play()
     // Each paid again as it was (the roll as it came out then), the new one with the roll now.
     for (const before of replay.again) host.step(before.paid)

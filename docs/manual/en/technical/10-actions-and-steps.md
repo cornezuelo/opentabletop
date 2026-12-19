@@ -25,7 +25,7 @@ The world has reactions of its own, written the same way but without a party: th
 | `pause: The ferry is on the far bank`      | the trip waits, saying so, until **Continue**                                           | no             | **yes**                          |
 | `ask: params.how`                          | the trip waits for the player to choose a parameter's value                             | no             | **yes**                          |
 | `wait: { today.ferry: true }`              | time passes until a condition holds, at most until its `limit`                          | yes            | no                               |
-| `reroll: last`                             | rolls again one of the last step's rolls (first, before what it costs)                  | as the step    | as the step                      |
+| `reroll: last`                             | rolls again one of the last step's rolls (after what it gives, before what it costs)    | as the step    | as the step                      |
 
 Every step may have its own `when` / `unless` (it only happens when they hold) and an `id` (to translate what it says). Nothing else goes in a step: each does exactly one of the things above, and the pack shows a problem at that line otherwise.
 
@@ -129,7 +129,7 @@ What can make it hold: the time itself (`time.hour: { gte: 14 }`, `time.part: [a
 
 ## Rolling again: `reroll`
 
-An action whose first step is `reroll` rolls again one of the rolls of the trip's last step, for a price: the steps after it. It's how a system writes a Fate Point, a point of Luck, pushing a roll.
+An action with a `reroll` step rolls again one of the rolls of the trip's last step, for a price: the steps after it. The steps before it, if any, are what it gives the roll played again: done before the step is played again, so the new roll reads them (a +1, a value of the day a table adds). It's how a system writes a Fate Point, a point of Luck, pushing a roll, trying again harder.
 
 ```yaml
 # In the travel rules' actions (an excerpt: the sheet declares luck)
@@ -145,11 +145,12 @@ luck:
 - `reroll: last`: the whole roll again. `reroll: { dice: chosen }`: the player picks which of its dice (the others stay as they came), and may pick dice of the check's other rolls at once (an action die and a challenge die, each its own roll); a roll that isn't plain dice (a d66, a roll mode's two rolls, dice that exploded) is rolled whole.
 - **What it sees**: its `when` / `unless` read the roll as `roll.*`: `roll.who` (whom it was rolled for: a character's id, absent for the party as a whole), `roll.table` (what was rolled, with its pack: `grey-marches/ruins`), `roll.check` (the check it was rolled for, if any), `roll.total`, `roll.dice` (its dice, `2d6`), `roll.label`, `roll.tags` (its table's), `roll.entry` (the entry it came out on), `roll.field` (the generator's field that rolled it), `roll.again` (how many times it was rolled again already: `roll.again: 0` for once each), `roll.result` (what its result gave), `roll.byHand`, and for a roll against a number, `roll.success` and `roll.margin`. With the rest of what an action sees: the action's own `when` says who may pay (`acting.*`), and `roll.who` whether it's theirs. See [What tables see](04-what-tables-see.md#the-roll-rolled-again-roll).
 - **Who pays**: whoever the roll was rolled for, if they're one of the party's; else whoever acts. Never a foe, even one whose sheet has the same value: on a foe's turn the party's roll (a defence) is theirs, the foe's is nobody's.
-- **What happens**: the step is played again from where it began, every other roll falling as before and this one anew; then the steps after `reroll` (only `effects`, `set` and `say`), as whoever pays, written in the journal with what the roll was and is (`ROLLED_AGAIN`). It takes no turn in a fight and closes nothing.
+- **What happens**: first the steps before `reroll`, if any, as whoever pays (a `say` among them is told before the step played again); then the step is played again from where it began, every other roll falling as before and this one anew; then the steps after `reroll`, as whoever pays, written in the journal with what the roll was and is (`ROLLED_AGAIN`). Before and after it, only `effects`, `set` and `say`. It takes no turn in a fight and closes nothing.
+- **What it gives the roll**: a step before `reroll` changes what the step played again reads. A value of the day is the plainest: `{ set: { heave: 1 } }` before it, a table rolling `'1d6 + {{today.heave}}'` (a missing value counts as 0 there; in arithmetic, `max(today.heave, 0)`), and the action that rolls it setting it back to 0 after its roll, so it helps that roll only. Rolled again a second time, what each gave is given again.
 - **A roll given by hand** is rolled again by hand: the step goes back to where it was asked, and the player gives it again.
-- It goes first, alone; no `on:`, `for:` or `follows:` (nothing takes it by itself). Several such actions may offer the same roll: the player chooses which pays.
+- Once in its action; no `on:`, `for:` or `follows:` (nothing takes it by itself). Several such actions may offer the same roll: the player chooses which pays.
 
-The Grey Marches' **Fortune** is the Company's, spent by whoever acts on a roll against a number that failed, picking the dice: `{ reroll: { dice: chosen }, when: { roll.success: false } }`, then `party.values.fortune: -1` and a line that says so.
+The Grey Marches' **Fortune** is the Company's, spent by whoever acts on a roll against a number that failed, picking the dice: `{ reroll: { dice: chosen }, when: { roll.success: false } }`, then `party.values.fortune: -1` and a line that says so. Their **Look again** gives the roll something: a scouting of yours that failed, `{ set: { effort: 1 } }` and a line before `reroll` (the scouting rolls under the skill `+ max(today.effort, 0)`), the Company's fatigue after it. Core's **Heave** is the smallest: `{ set: { heave: 1 } }`, then a chest forced again with `1d6 + {{today.heave}}`, for 1 health.
 
 ## A step's condition, and its `id`
 
@@ -262,7 +263,7 @@ Core's _Victory_ and _Level up_ are this loop at its smallest.
 
 - **Two things in one step**: `{ time: 60, effects: { … } }` is two steps; write them one after the other.
 - **`wait` without `limit`** (or `limit` without `wait`): the pack shows a problem; a wait always says the most it waits.
-- **`reroll` after other steps**, or followed by one that isn't `effects`, `set` or `say`: the pack shows a problem; it goes first, and only its price follows it.
+- **`reroll` twice in an action**, or another step around it that isn't `effects`, `set` or `say`: the pack shows a problem; before it goes only what it gives the roll, after it only its price.
 - **`ask` for something that isn't a parameter of the action**: declare it first, with its choices, in the action's `params`.
 - **A `wait` for something nothing changes**: a value only the player changes by hand, or a stat, won't change while waiting; the wait just runs to its limit.
 - **`travel.mode` to a way that can't be chosen there** (a boat inland): nothing changes. Give the way's `when` the place where it can be boarded, or set the value it needs first (as the raft above).

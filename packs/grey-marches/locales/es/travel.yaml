@@ -1,5 +1,8 @@
 travel-rules/default:
   values:
+    effort:
+      name: Esfuerzo
+      description: 'Lo que se suma a la habilidad contra la que se tira al explorar: +1 mientras Mirar otra vez la repite.'
     fordModifier:
       name: Modificador del vado
       description: 'Lo que se suma hoy a la tirada del vado: la lluvia crece el río, la helada endurece las orillas.'
@@ -212,6 +215,12 @@ travel-rules/default:
       do:
         poured:
           say: 'Las jarras llegan rebosando de espuma por encima del mostrador, y a la Compañía se le levanta el ánimo.'
+    look-again:
+      name: Mirar otra vez
+      description: 'Justo cuando falla tu exploración: vuelves a mirar el camino, con más empeño: +1 a la habilidad contra la que tiras, y la Compañía se cansa (fatiga +1); vale la nueva tirada. No gasta turno.'
+      do:
+        harder:
+          say: '{{acting.name}} vuelve a mirar el camino, con más empeño.'
     scout:
       name: Explorar el camino
       description: 'De día: media hora explorando el camino, con sigilo o por el terreno, como elijáis. Quien actúa tira un d6 igual o menor que esa habilidad: el camino está despejado y la Compañía se anima (moral +1), con el camino explorado: al entrar en el siguiente lugar, el encuentro se tira dos veces y se queda el más amistoso.'

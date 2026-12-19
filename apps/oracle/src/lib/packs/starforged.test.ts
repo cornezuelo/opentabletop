@@ -2449,6 +2449,361 @@ describe.skipIf(!here)('Starforged', () => {
       })
     })
 
+    describe('the moves of the assets that roll, and rerolls that add (step 8c2b)', () => {
+      const rules = () => partyOf(system())
+      const holding = (items: string[], party: Record<string, unknown> = {}, values = {}) =>
+        applyResult(
+          crew(values, party),
+          { effects: Object.fromEntries(items.map((i) => [`characters.vex.items.${i}`, 1])) },
+          {},
+          rules(),
+        )
+      const given = (s: SessionState, effects: Record<string, unknown>) =>
+        applyResult(s, { effects: effects as never }, {}, rules())
+      const field = (s: SessionState, id: string, key: string, who_ = 'vex') =>
+        who(s, who_).items!.find((i) => i.id === id)?.fields?.[key]
+      const recorded = (seed: string) => playingWith(undefined, undefined, seeded(seed))
+      const offersOf = (before: SessionState, state: SessionState) =>
+        rollsAgain({ system: system(), world: flat }, state, stepRolls(state, before.nextEntry))
+      /** What a reroll gives the roll before it's played again (its steps before `reroll:`). */
+      const before = (s: SessionState, id: string, who_ = 'vex') =>
+        stepTrip(options('before'), s, { type: 'rolledAgain', id, who: who_, before: true }).state
+      const danger = {
+        'face-danger.stat': 'ingenio',
+        'sufrir.cual': 'impulso',
+        ...noBurn,
+        ...price,
+      }
+
+      it('readies the grappler (charged, overcharged with Grappler II) and fires it for an automatic strong hit', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(`grapple-${i}`, holding(['arpon', 'arpon-2']), 'ready-grappler', {
+            'ready-grappler.stat': 'integridad',
+            'ready-grappler.sobrecargar': 'si',
+            'withstand-damage.peor': 'impulso',
+            'withstand-damage.grave': 'maltrecha',
+            ...noBurn,
+          })
+          const r = today(state, 'r-arpon') as string
+          seen.add(r)
+          expect(field(state, 'arpon', 'marcador')).toBe({ fuerte: 2, debil: 1, fallo: 0 }[r])
+          if (r === 'fuerte') expect(state.party!.values.suministros).toBe(4)
+          if (r === 'fallo') expect(state.party!.values.integridad).toBeLessThan(5)
+        }
+        expect(seen.size).toBe(3)
+        // Fired overcharged: no dice, a strong hit, +2 momentum more; then empty.
+        const charged = given(holding(['arpon', 'arpon-2']), {
+          'characters.vex.items.arpon.marcador': '=2',
+        })
+        const fired = play('fire', charged, 'face-danger', {
+          ...danger,
+          'tirada.usar': 'si',
+          'tirada.baza': 'arpon',
+        }).state
+        expect(today(fired, 'auto')).toBe(1)
+        expect(today(fired, 'r-peligro')).toBe('fuerte')
+        expect(who(fired).values.impulso).toBe(5)
+        expect(field(fired, 'arpon', 'marcador')).toBe(0)
+        // Not charged, no help.
+        const cold = play('cold', holding(['arpon']), 'face-danger', {
+          ...danger,
+          'tirada.usar': 'si',
+          'tirada.baza': 'arpon',
+        })
+        expect(today(cold.state, 'aprovecha')).toBe(0)
+      })
+
+      it('reads a being: +2 momentum and +1 to the next roll on a strong hit; Empath II influences it', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(`read-${i}`, holding(['empatico', 'empatico-2']), 'read-being', {
+            'read-being.influir': 'si',
+            ...noBurn,
+            ...price,
+          })
+          const r = today(state, 'r-empatia') as string
+          seen.add(r)
+          const momentum = who(state).values.impulso
+          if (r === 'fuerte') {
+            expect(momentum).toBe(5)
+            expect(who(state).values.mas).toBe(1)
+          }
+          if (r === 'debil') expect(momentum).toBe(4)
+        }
+        expect(seen.size).toBe(3)
+      })
+
+      it('takes out a minor foe from afar: entering the fray against the rest marks progress', () => {
+        let hit: SessionState | undefined
+        for (let i = 0; i < 30 && !hit; i++) {
+          const { state } = play(`snipe-${i}`, holding(['francotirador']), 'snipe', {
+            ...noBurn,
+            ...price,
+          })
+          if (today(state, 'r-francotirador') === 'fuerte') hit = state
+        }
+        expect(today(hit!, 'abatido')).toBe(1)
+        const fray = play('fray-sniped', hit!, 'enter-fray', {
+          'enter-fray.contra': 'imaginado',
+          'enter-fray.rango': '1',
+          'enter-fray.stat': 'filo',
+          'enter-fray.opcion': 'impulso',
+          ...noBurn,
+        }).state
+        const objective = who(fray).items!.find((i) => i.id === 'objetivo')!
+        expect(objective.fields!.progreso).toBe(12)
+        expect(today(fray, 'abatido')).toBe(0)
+        // Not in a fight.
+        expect(system().rules.actions!.snipe).toBeDefined()
+      })
+
+      it('a memorial work: 2 ticks on the bonds legacy on a strong hit, 1 on a weak one', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(`art-${i}`, holding(['artista', 'artista-3']), 'memorial', {
+            'memorial.stat': 'corazon',
+            ...noBurn,
+            ...price,
+          })
+          const r = today(state, 'r-obra') as string
+          seen.add(r)
+          expect(who(state).values['legado-vinculos']).toBe({ fuerte: 2, debil: 1, fallo: 0 }[r])
+        }
+        expect(seen.size).toBe(3)
+      })
+
+      it('seeks a haven against the discoveries legacy: +2 in a recovery move there, lost on a miss', () => {
+        const s = holding(['vanguardia'], {}, { 'legado-descubrimientos': 40 })
+        let haven: SessionState | undefined
+        for (let i = 0; i < 20 && !haven; i++) {
+          const { state } = play(`haven-${i}`, s, 'seek-haven', { ...price })
+          if (today(state, 'r-refugio') === 'fuerte') haven = state
+        }
+        expect(field(haven!, 'vanguardia', 'marcador')).toBe(2)
+        // Healing there, leveraging the haven: +2 to the roll; a miss there, no longer safe.
+        let missed = false
+        for (let i = 0; i < 40 && !missed; i++) {
+          const { state } = play(`rest-${i}`, haven!, 'heal', {
+            'tirada.usar': 'si',
+            'tirada.baza': 'vanguardia',
+            'heal.coste': 'impulso',
+            ...noBurn,
+            ...price,
+          })
+          expect(today(state, 'aprovecha')).toBe(1)
+          if (today(state, 'resultado') !== 'fallo') continue
+          missed = true
+          expect(field(state, 'vanguardia', 'marcador')).toBe(0)
+        }
+        expect(missed).toBe(true)
+      })
+
+      it('gives basic care with Healer III: 1 or 2 health to everyone above 0, for a supply', () => {
+        const hurt = given(holding(['sanador', 'sanador-3']), {
+          'characters.vex.values.salud': '=2',
+          'characters.rho.values.salud': '=1',
+        })
+        const seen = new Set<number>()
+        for (let i = 0; i < 20; i++) {
+          const { state } = play(`care-${i}`, hurt, 'basic-care', {
+            'basic-care.aliados': ['rho'],
+            'basic-care.acompanantes': [],
+          })
+          const care = today(state, 'cuidado') as number
+          seen.add(care)
+          expect(who(state).values.salud).toBe(2 + care)
+          expect(who(state, 'rho').values.salud).toBe(1 + care)
+          expect(state.party!.values.suministros).toBe(4)
+        }
+        expect([...seen].sort()).toEqual([1, 2])
+      })
+
+      it('lets the armor take the hit with Armored III: no harm, broken on a 1-3', () => {
+        const seen = new Set<number>()
+        for (let i = 0; i < 20; i++) {
+          const { state, asked } = play(
+            `armor-${i}`,
+            holding(['acorazado', 'acorazado-3']),
+            'endure-harm',
+            {
+              'endure-harm.dano': '3',
+              'endure-harm.armadura': 'si',
+            },
+          )
+          expect(who(state).values.salud).toBe(5)
+          expect(asked).not.toContain('endure-harm.resistir')
+          seen.add(field(state, 'acorazado', 'rota') as number)
+        }
+        expect([...seen].sort()).toEqual([0, 1])
+      })
+
+      it('demolitionist: a challenge die at or under the charge makes a weak hit strong; else the action die a miss', () => {
+        let changed = 0
+        for (let i = 0; i < 60; i++) {
+          const { state } = play(`boom-${i}`, holding(['dinamitero']), 'face-danger', {
+            ...danger,
+            'tirada.usar': 'si',
+            'tirada.baza': 'dinamitero',
+            'tirada.carga': '3',
+          })
+          const e = today(state, 'explosion')
+          const [d1, d2, dado] = ['desafio1', 'desafio2', 'dado'].map(
+            (k) => today(state, k) as number,
+          )
+          if (e === 'fuerte') {
+            expect(Math.min(d1, d2)).toBeLessThanOrEqual(3)
+            expect(today(state, 'resultado')).toBe('fuerte')
+          }
+          if (e === 'fallo') {
+            expect(Math.min(d1, d2)).toBeGreaterThan(3)
+            expect(dado).toBeLessThanOrEqual(3)
+            expect(today(state, 'resultado')).toBe('fallo')
+          }
+          if (e !== 'ninguna') changed++
+        }
+        expect(changed).toBeGreaterThan(0)
+      })
+
+      it('keeps a firing position with Ace II: the Strike’s action die preset to it', () => {
+        const kept = given(holding(['as', 'as-2']), {
+          'characters.vex.items.as.marcador': '=5',
+          'characters.vex.items.objetivo': 1,
+          'characters.vex.conditions.en-control': true,
+        })
+        const strike = play('ace-strike', kept, 'strike', {
+          'strike.stat': 'filo',
+          'tirada.usar': 'si',
+          'tirada.baza': 'as-2',
+          ...noBurn,
+          ...price,
+        }).state
+        expect(today(strike, 'dado')).toBe(5)
+        const r = today(strike, 'resultado')
+        expect(field(strike, 'as', 'marcador')).toBe(r === 'fuerte' ? 5 : 0)
+      })
+
+      it('offers the rerolls that add, each where the card says, and gives the roll its add first', () => {
+        // Tech: a weak hit leveraging it, +1 more before rolling again (+2 with Looper III).
+        let weak: { s: SessionState; st: SessionState } | undefined
+        for (let i = 0; i < 40 && !weak; i++) {
+          const s = holding(['tecnico', 'bucle', 'bucle-3'])
+          const st = play(
+            `tech-${i}`,
+            s,
+            'face-danger',
+            {
+              ...danger,
+              'tirada.usar': 'si',
+              'tirada.baza': 'tecnico',
+            },
+            recorded(`tech-${i}`),
+          ).state
+          if (today(st, 'resultado') === 'debil') weak = { s, st }
+        }
+        const offers = offersOf(weak!.s, weak!.st).map((o) => o.action)
+        expect(offers).toContain('repetir-tecnico')
+        expect(offers).not.toContain('repetir-diplomatico')
+        expect(who(before(weak!.st, 'repetir-tecnico')).values.mas).toBe(2)
+        // Looper: a miss on a suffer move; Lose Momentum (-2) before rolling again.
+        let missed: { s: SessionState; st: SessionState } | undefined
+        for (let i = 0; i < 40 && !missed; i++) {
+          const s = holding(['bucle'])
+          const st = play(
+            `loop-${i}`,
+            s,
+            'endure-harm',
+            {
+              'endure-harm.dano': '1',
+              'endure-harm.resistir': 'si',
+              'endure-harm.stat': 'hierro',
+              'endure-harm.peor': 'impulso',
+              ...noBurn,
+            },
+            recorded(`loop-${i}`),
+          ).state
+          if (today(st, 'r-dano') === 'fallo') missed = { s, st }
+        }
+        expect(today(missed!.st, 'ultima')).toBe('endure-harm')
+        expect(offersOf(missed!.s, missed!.st).map((o) => o.action)).toContain('repetir-bucle')
+        const m = who(missed!.st).values.impulso as number
+        expect(who(before(missed!.st, 'repetir-bucle')).values.impulso).toBe(m - 2)
+        // A failed Face Danger is no suffer move.
+        let plain: { s: SessionState; st: SessionState } | undefined
+        for (let i = 0; i < 40 && !plain; i++) {
+          const s = holding(['bucle'])
+          const st = play(`noloop-${i}`, s, 'face-danger', danger, recorded(`noloop-${i}`)).state
+          if (today(st, 'r-peligro') === 'fallo') plain = { s, st }
+        }
+        expect(offersOf(plain!.s, plain!.st).map((o) => o.action)).not.toContain('repetir-bucle')
+        // Expanded Hold II: +cargo before rolling again, -1 cargo after.
+        const hold = given(holding(['bodega', 'bodega-2']), {
+          'characters.vex.items.bodega.marcador': '=2',
+        })
+        expect(who(before(hold, 'repetir-bodega')).values.mas).toBe(2)
+      })
+
+      it('Tech II: Withstand Damage rolled again with +wits, a weak hit counting as a miss', () => {
+        const s = given(holding(['tecnico', 'tecnico-2']), {}) as SessionState
+        const set = before(s, 'repetir-tecnico-2')
+        expect(today(set, 'tecnico-2')).toBe(1)
+        expect(who(set).values.impulso).toBe(0)
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(`reboot-${i}`, set, 'withstand-damage', {
+            'withstand-damage.dano': '1',
+            'withstand-damage.resistir': 'si',
+            'withstand-damage.peor': 'impulso',
+            'withstand-damage.grave': 'maltrecha',
+            ...noBurn,
+          })
+          expect(today(state, 'con')).toBe('ingenio')
+          expect(today(state, 'r-nave')).not.toBe('debil')
+          expect(today(state, 'tecnico-2')).toBe(0)
+        }
+      })
+
+      it('unleashes all the missiles before a decisive action: its challenge dice rolled again', () => {
+        const armed = given(holding(['misiles', 'misiles-3']), {
+          'characters.vex.items.misiles.marcador': '=5',
+          'characters.vex.items.objetivo': 1,
+        })
+        let salvo: SessionState | undefined
+        for (let i = 0; i < 20 && !salvo; i++) {
+          const { state } = play(`salvo-${i}`, armed, 'launch-missiles')
+          expect(field(state, 'misiles', 'marcador')).toBe(0)
+          if (today(state, 'misiles') === 1) salvo = state
+        }
+        const decisive = play(
+          'decisive',
+          salvo!,
+          'take-decisive-action',
+          { ...price },
+          recorded('d'),
+        ).state
+        expect(today(decisive, 'lanzados')).toBe(1)
+        expect(offersOf(salvo!, decisive).map((o) => o.action)).toContain('repetir-misiles')
+      })
+
+      it('loops back to a link with Looper II: health and supply as they were, no burning momentum', () => {
+        const s = holding(['bucle', 'bucle-2'])
+        const linked = play('link', s, 'create-link').state
+        expect(field(linked, 'bucle-2', 'enlace')).toBe(1)
+        const hurt = given(linked, {
+          'characters.vex.values.salud': '=1',
+          'party.values.suministros': '=2',
+        })
+        const { state, asked } = play('loop', hurt, 'loop-back', {
+          'loop-back.hueco': '4',
+          'endure-stress.peor': 'impulso',
+          ...price,
+        })
+        expect(asked).not.toContain('tirada-dados.quemar')
+        expect(who(state).values.salud).toBe(5)
+        expect(state.party!.values.suministros).toBe(5)
+        expect(field(state, 'bucle-2', 'enlace')).toBe(0)
+      })
+    })
+
     it('asks the oracle: a yes on the odds or less, the reverse of Ironsworn', () => {
       const engine = createOracleEngine({ registry, random: seeded('ask') })
       for (let i = 0; i < 60; i++) {

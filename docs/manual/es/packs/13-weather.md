@@ -124,6 +124,7 @@ weather: # paso 6: storm
   storm: { speed: 0, unless: { place.terrain: stone-floor } }
   snow: { speed: 0.5 }
 values:
+  heave: { name: Heave } # copiado
   deep-snow: { name: Nieve profunda, blocks: [modes.horse] }
 checks:
   - { event: WEATHER_CHECK_REQUIRED, name: Clima, at: time.part.morning } # copiada

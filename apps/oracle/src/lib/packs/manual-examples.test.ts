@@ -609,7 +609,7 @@ describe('Packs → Weather: the valley’s weather plays as the page says', () 
     snow: { speed: 0.5 },
   })
   rules.weather.storm = { speed: 0, unless: indoors }
-  rules.values = { 'deep-snow': { name: 'Deep snow', blocks: ['modes.horse'] } }
+  rules.values = { ...rules.values, 'deep-snow': { name: 'Deep snow', blocks: ['modes.horse'] } }
   // Step 5: the copy's weather check, as it comes.
   expect(rules.checks.map((c: { event: string }) => c.event)).toEqual(['WEATHER_CHECK_REQUIRED'])
   rules.checks = [...rules.checks, { event: 'WET', at: '07:00', when: { 'trip.weather': 'rain' } }]

@@ -1,4 +1,8 @@
 travel-rules/default:
+  values:
+    heave:
+      name: Empujón
+      description: 'Lo que se suma a forzar un cofre: +1 mientras Empujón lo repite.'
   connections:
     gate:
       name: Verja
@@ -134,6 +138,9 @@ travel-rules/default:
     luck:
       name: Suerte
       description: 'Justo tras una tirada hecha por un personaje: su Suerte para repetirla; vale la nueva, y lo que salió de ella sigue a la nueva. No gasta turno.'
+    heave:
+      name: Empujón
+      description: 'Justo tras resistir un cofre cerrado a tu Forzarlo: 1 de salud para forzarlo otra vez con todo tu peso, +1 a la tirada; vale la nueva. No gasta turno.'
     force-chest:
       name: Forzarlo
       description: 'Ante un cofre cerrado: diez minutos, y 1d6: con 4–6 la cerradura cede.'

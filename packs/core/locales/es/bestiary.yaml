@@ -88,9 +88,9 @@ fallen:
 force-chest:
   name: Forzando el cofre
   description: |-
-    La tira _Forzarlo_ ante un cofre cerrado: con 4–6 la cerradura cede.
+    La tira _Forzarlo_ ante un cofre cerrado: con 4 o más la cerradura cede. La repite _Empujón_, con +1.
 
-    **Enseña:** una tabla cuyo efecto cambia la cosa presente que eligió una acción (`'characters[params.chest].conditions.locked': false`).
+    **Enseña:** una tabla cuyo efecto cambia la cosa presente que eligió una acción (`'characters[params.chest].conditions.locked': false`); una tirada más un valor del día, 0 si no está puesto (`'1d6 + {{today.heave}}'`, que pone _Empujón_ de las reglas antes de repetirla).
   entries:
     holds: La cerradura aguanta
     gives: La cerradura cede
