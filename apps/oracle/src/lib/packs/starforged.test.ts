@@ -2207,6 +2207,248 @@ describe.skipIf(!here)('Starforged', () => {
       })
     })
 
+    describe('the meters of the assets (step 8c2)', () => {
+      const rules = () => partyOf(system())
+      const holding = (items: string[], party: Record<string, unknown> = {}, values = {}) =>
+        applyResult(
+          crew(values, party),
+          { effects: Object.fromEntries(items.map((i) => [`characters.vex.items.${i}`, 1])) },
+          {},
+          rules(),
+        )
+      const given = (s: SessionState, effects: Record<string, unknown>) =>
+        applyResult(s, { effects: effects as never }, {}, rules())
+      const meter = (s: SessionState, id: string, who_ = 'vex') =>
+        who(s, who_).items!.find((i) => i.id === id)?.fields?.marcador
+      const crewOf = (s: SessionState) => s.party!.values as Record<string, number>
+
+      it('raises the shields by a roll: 4, 3, or 2 and -1 momentum', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(`shields-${i}`, holding(['escudos']), 'raise-shields', {
+            'raise-shields.stat': 'integridad',
+            ...noBurn,
+          })
+          const r = today(state, 'r-escudos') as string
+          seen.add(r)
+          expect(meter(state, 'escudos')).toBe({ fuerte: 4, debil: 3, fallo: 2 }[r])
+          expect(who(state).values.impulso).toBe(r === 'fallo' ? 1 : 2)
+        }
+        expect(seen.size).toBe(3)
+      })
+
+      it("stops the starship's damage up to the shields, and they drop by 1", () => {
+        const up = given(holding(['escudos']), { 'characters.vex.items.escudos.marcador': '=4' })
+        const all = play('shield-hit', up, 'withstand-damage', {
+          'withstand-damage.dano': '2',
+          ...noBurn,
+        })
+        expect(crewOf(all.state).integridad).toBe(5)
+        expect(meter(all.state, 'escudos')).toBe(3)
+        expect(all.asked).not.toContain('withstand-damage.resistir')
+        const low = given(holding(['escudos']), { 'characters.vex.items.escudos.marcador': '=1' })
+        const some = play('shield-low', low, 'withstand-damage', {
+          'withstand-damage.dano': '3',
+          ...noBurn,
+        })
+        expect(crewOf(some.state).integridad).toBe(3)
+        expect(meter(some.state, 'escudos')).toBe(0)
+        // Without shields up, all of it.
+        const none = play('shield-none', holding(['escudos']), 'withstand-damage', {
+          'withstand-damage.dano': '2',
+          ...noBurn,
+        })
+        expect(crewOf(none.state).integridad).toBe(3)
+      })
+
+      it('raises the shields to 3 on a strong hit as you enter the fray, with Shields III', () => {
+        let strong = 0
+        for (let i = 0; i < 20; i++) {
+          const { state } = play(
+            `fray-shields-${i}`,
+            holding(['escudos', 'escudos-3']),
+            'enter-fray',
+            {
+              'enter-fray.contra': 'imaginado',
+              'enter-fray.rango': '1',
+              'enter-fray.stat': 'filo',
+              'enter-fray.escudos': 'si',
+              'enter-fray.opcion': 'impulso',
+              ...noBurn,
+            },
+          )
+          if (today(state, 'r-refriega') !== 'fuerte') continue
+          strong++
+          expect(meter(state, 'escudos')).toBe(3)
+          expect(who(state).values.impulso).toBe(5)
+        }
+        expect(strong).toBeGreaterThan(0)
+      })
+
+      it('gathers fire, never past 5; Firebrand III spends 3 or more for an automatic strong hit', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 30; i++) {
+          const s = given(holding(['igneo']), { 'characters.vex.items.igneo.marcador': '=1' })
+          const { state } = play(`fire-${i}`, s, 'gather-fire', {
+            'endure-harm.opcion': 'abrazar',
+            'endure-harm.peor': 'impulso',
+            ...noBurn,
+          })
+          const r = today(state, 'r-igneo') as string
+          seen.add(r)
+          expect(meter(state, 'igneo')).toBe(r === 'fuerte' ? 4 : 3)
+          if (r === 'fallo') expect(who(state).values.salud).toBeLessThan(5)
+        }
+        expect(seen.size).toBe(3)
+        const full = given(holding(['igneo']), { 'characters.vex.items.igneo.marcador': '=4' })
+        const strong = Array.from(
+          { length: 20 },
+          (_, i) => play(`fire-full-${i}`, full, 'gather-fire', noBurn).state,
+        ).find((st) => today(st, 'r-igneo') === 'fuerte')!
+        expect(meter(strong, 'igneo')).toBe(5)
+        // Unleashing hell: in a fight, in control, no dice.
+        const fight = (fire: number) =>
+          given(holding(['igneo', 'igneo-3']), {
+            'characters.vex.items.igneo.marcador': `=${fire}`,
+            'characters.vex.items.objetivo': 1,
+            'characters.vex.conditions.en-control': true,
+          })
+        const hell = play('hell', fight(3), 'strike', {
+          'strike.stat': 'filo',
+          'tirada.usar': 'si',
+          'tirada.baza': 'igneo-3',
+          'mark-progress.voto': 'objetivo',
+          ...noBurn,
+        })
+        expect(today(hell.state, 'resultado')).toBe('fuerte')
+        expect(
+          hell.entries.some(
+            (e) => e.code === 'ROLLED' && JSON.stringify(e.data).includes('move-roll'),
+          ),
+        ).toBe(false)
+        expect(meter(hell.state, 'igneo')).toBe(0)
+        // Strike's progress (rank 1: 3 boxes, twice) and the card's.
+        const goal = who(hell.state).items!.find((i) => i.id === 'objetivo')!
+        expect(goal.fields!.progreso).toBe(36)
+        const short = play('no-hell', fight(2), 'strike', {
+          'strike.stat': 'filo',
+          'tirada.usar': 'si',
+          'tirada.baza': 'igneo-3',
+          ...noBurn,
+          ...price,
+        })
+        expect(today(short.state, 'aprovecha')).toBe(0)
+        expect(meter(short.state, 'igneo')).toBe(2)
+      })
+
+      it('crafts ammo up to 6; the bow spends it and helps no more without it', () => {
+        const seen = new Set<string>()
+        for (let i = 0; i < 30; i++) {
+          const s = given(holding(['arquero']), { 'characters.vex.items.arquero.marcador': '=1' })
+          const { state } = play(`ammo-${i}`, s, 'craft-ammo', {
+            'sacrifice-resources.carga': '0',
+            ...noBurn,
+          })
+          const r = today(state, 'r-flechas') as string
+          seen.add(r)
+          expect(meter(state, 'arquero')).toBe({ fuerte: 6, debil: 5, fallo: 1 }[r])
+          expect(crewOf(state).suministros).toBe(r === 'fuerte' ? 5 : 4)
+        }
+        expect(seen.size).toBe(3)
+        const fight = (ammo: number) =>
+          given(holding(['arquero']), {
+            'characters.vex.items.arquero.marcador': `=${ammo}`,
+            'characters.vex.items.objetivo': 1,
+            'characters.vex.conditions.en-control': true,
+          })
+        const shot = {
+          'strike.stat': 'filo',
+          'tirada.usar': 'si',
+          'tirada.baza': 'arquero',
+          'tirada.opcion': 'b',
+          ...noBurn,
+          ...price,
+        }
+        expect(meter(play('bow', fight(3), 'strike', shot).state, 'arquero')).toBe(1)
+        const dry = play('bow-dry', fight(1), 'strike', shot).state
+        expect([today(dry, 'aprovecha'), meter(dry, 'arquero')]).toEqual([0, 1])
+      })
+
+      it('stows supply as cargo, and pays Sacrifice Resources with it', () => {
+        const s = holding(['bodega'])
+        const stowed = play('stow', s, 'stow-cargo', { 'stow-cargo.cuanto': '2' }).state
+        expect([crewOf(stowed).suministros, meter(stowed, 'bodega')]).toEqual([3, 2])
+        // Only as much as fits: 3 at most.
+        const nearly = given(s, { 'characters.vex.items.bodega.marcador': '=2' })
+        const full = play('stow-full', nearly, 'stow-cargo')
+        expect(full.asked).not.toContain('stow-cargo.cuanto')
+        expect([crewOf(full.state).suministros, meter(full.state, 'bodega')]).toEqual([4, 3])
+        const paid = play('sacrifice', stowed, 'sacrifice-resources', {
+          'sacrifice-resources.cuanto': '3',
+          'sacrifice-resources.carga': '2',
+        }).state
+        expect([crewOf(paid).suministros, meter(paid, 'bodega')]).toEqual([2, 0])
+      })
+
+      it('exchanges the supply a Resupply earns for missile ammo', () => {
+        const s = given(holding(['misiles']), {
+          'characters.vex.items.misiles.marcador': '=3',
+          'party.values.suministros': '=2',
+        })
+        let hits = 0
+        for (let i = 0; i < 20; i++) {
+          const { state } = play(`missiles-${i}`, s, 'resupply', {
+            'resupply.stat': 'corazon',
+            'resupply.opcion': 'suministros',
+            'resupply.municion': '2',
+            ...noBurn,
+            ...price,
+          })
+          if (today(state, 'r-reabastecer') === 'fallo') continue
+          hits++
+          expect([crewOf(state).suministros, meter(state, 'misiles')]).toEqual([2, 5])
+        }
+        expect(hits).toBeGreaterThan(0)
+      })
+
+      it("swears a courier mission: safety 5, paid as a journey's cost; at 0 a complication, overcome for progress twice", () => {
+        const s = holding(['mensajero'])
+        const sworn = play('courier', s, 'swear-vow', {
+          'swear-vow.rango': '1',
+          'swear-vow.a-quien': 'nadie',
+          'swear-vow.encargo': 'si',
+          ...noBurn,
+        }).state
+        expect(meter(sworn, 'mensajero')).toBe(5)
+        const vow = who(sworn).items!.find((i) => i.id === 'voto')!
+        expect(vow.fields).toMatchObject({ encargo: 1 })
+        // A weak hit's cost, paid with safety.
+        let weak: SessionState | undefined
+        for (let i = 0; i < 30 && !weak; i++) {
+          const st = play(
+            `route-${i}`,
+            given(sworn, { 'characters.vex.items.mensajero.marcador': '=1' }),
+            'set-course',
+            {
+              'set-course.coste': 'seguridad',
+              'set-course.seguridad': 'si',
+              'set-course.superas': 'no',
+              ...noBurn,
+            },
+          )
+          if (today(st.state, 'r-ruta') !== 'debil') continue
+          weak = st.state
+          expect(st.entries.some((e) => JSON.stringify(e).includes('llega a 0'))).toBe(true)
+        }
+        expect(meter(weak!, 'mensajero')).toBe(0)
+        const over = play('overcome', weak!, 'courier-complication', {
+          'courier-complication.voto': vow.key ?? 'voto',
+        }).state
+        expect(meter(over, 'mensajero')).toBe(3)
+        expect(who(over).items!.find((i) => i.id === 'voto')!.fields!.progreso).toBe(24)
+      })
+    })
+
     it('asks the oracle: a yes on the odds or less, the reverse of Ironsworn', () => {
       const engine = createOracleEngine({ registry, random: seeded('ask') })
       for (let i = 0; i < 60; i++) {
