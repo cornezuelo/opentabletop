@@ -2416,12 +2416,12 @@ describe.skipIf(!here)('Starforged', () => {
         const sworn = play('courier', s, 'swear-vow', {
           'swear-vow.rango': '1',
           'swear-vow.a-quien': 'nadie',
-          'swear-vow.encargo': 'si',
+          'swear-vow.mision': '1',
           ...noBurn,
         }).state
         expect(meter(sworn, 'mensajero')).toBe(5)
         const vow = who(sworn).items!.find((i) => i.id === 'voto')!
-        expect(vow.fields).toMatchObject({ encargo: 1 })
+        expect(vow.fields).toMatchObject({ mision: 1 })
         // A weak hit's cost, paid with safety.
         let weak: SessionState | undefined
         for (let i = 0; i < 30 && !weak; i++) {
@@ -2801,6 +2801,511 @@ describe.skipIf(!here)('Starforged', () => {
         expect(who(state).values.salud).toBe(5)
         expect(state.party!.values.suministros).toBe(5)
         expect(field(state, 'bucle-2', 'enlace')).toBe(0)
+      })
+    })
+
+    describe('automatic hits, what holds by itself and what Fulfill Your Vow reads (step 8c2c)', () => {
+      const rules = () => partyOf(system())
+      const holding = (items: string[], party: Record<string, unknown> = {}, values = {}) =>
+        applyResult(
+          crew(values, party),
+          { effects: Object.fromEntries(items.map((i) => [`characters.vex.items.${i}`, 1])) },
+          {},
+          rules(),
+        )
+      const given = (s: SessionState, effects: Record<string, unknown>) =>
+        applyResult(s, { effects: effects as never }, {}, rules())
+      const field = (s: SessionState, id: string, key: string, who_ = 'vex') =>
+        who(s, who_).items!.find((i) => i.id === id)?.fields?.[key]
+      const has = (s: SessionState, id: string, who_ = 'vex') =>
+        who(s, who_).items!.some((i) => i.id === id)
+      const sheetNow = (s: SessionState, who_ = 'vex') =>
+        valuesNow(system().sheet!.def, who(s, who_))
+      const danger = {
+        'face-danger.stat': 'ingenio',
+        'sufrir.cual': 'impulso',
+        ...noBurn,
+        ...price,
+      }
+      /** Her vow (`voto`) of that rank, progress and kind of quest. */
+      const vowed = (s: SessionState, rango: number, progreso: number, mision = 0) => {
+        const vex = who(s)
+        const items = [
+          ...(vex.items ?? []),
+          {
+            id: 'voto',
+            key: 'voto',
+            count: 1,
+            place: 'votos',
+            tags: ['voto'],
+            fields: { rango, progreso, mision },
+          },
+        ]
+        return {
+          ...s,
+          members: s.members!.map((m) => (m.id === 'vex' ? { ...m, items } : m)),
+        } as SessionState
+      }
+
+      it('Fugitive improves a result to a strong hit, the hunters closer; never with the clock full', () => {
+        let improved = 0
+        for (let i = 0; i < 20; i++) {
+          const { state, asked } = play(`fugitive-${i}`, holding(['fugitivo']), 'face-danger', {
+            ...danger,
+            'fugitive-improve.mejorar': 'si',
+          })
+          expect(today(state, 'r-peligro')).toBe('fuerte')
+          const was = asked.includes('fugitive-improve.mejorar')
+          if (was) improved++
+          expect(field(state, 'fugitivo', 'marcador')).toBe(was ? 1 : 0)
+        }
+        expect(improved).toBeGreaterThan(0)
+        const full = given(holding(['fugitivo']), {
+          'characters.vex.items.fugitivo.marcador': '=4',
+        })
+        for (let i = 0; i < 10; i++) {
+          const { asked } = play(`found-${i}`, full, 'face-danger', danger)
+          expect(asked).not.toContain('fugitive-improve.mejorar')
+        }
+        // Overcome or escaped: the clock reset, a tick on the quests legacy.
+        const shaken = play('shake', full, 'escape-hunters').state
+        expect(field(shaken, 'fugitivo', 'marcador')).toBe(0)
+        expect(who(shaken).values['legado-misiones']).toBe(1)
+      })
+
+      it('Kinetic III: at max momentum, reset it for an automatic strong hit; not below it', () => {
+        const kinetic = { ...danger, 'tirada.usar': 'si', 'tirada.baza': 'cinetico-3' }
+        const { state, asked } = play(
+          'kinetic',
+          holding(['cinetico', 'cinetico-3'], {}, { impulso: 10 }),
+          'face-danger',
+          kinetic,
+        )
+        expect(asked).not.toContain('tirada-dados.quemar')
+        expect([today(state, 'auto'), today(state, 'r-peligro')]).toEqual([1, 'fuerte'])
+        // Reset to +2, then the strong hit's +1.
+        expect(who(state).values.impulso).toBe(3)
+        const low = play(
+          'kinetic-low',
+          holding(['cinetico', 'cinetico-3'], {}, { impulso: 6 }),
+          'face-danger',
+          kinetic,
+        )
+        expect(today(low.state, 'aprovecha')).toBe(0)
+        expect(today(low.state, 'auto')).toBe(0)
+      })
+
+      it("a Gearhead's device: readied on a hit as you Secure an Advantage, then one automatic strong hit", () => {
+        let ready: SessionState | undefined
+        for (let i = 0; i < 20 && !ready; i++) {
+          const { state } = play(`device-${i}`, holding(['manitas-3']), 'secure-advantage', {
+            'secure-advantage.stat': 'ingenio',
+            'secure-advantage.opcion': 'mas',
+            'tirada.usar': 'si',
+            'tirada.baza': 'manitas-3',
+            'tirada.opcion': 'a',
+            ...noBurn,
+            ...price,
+          })
+          if (today(state, 'r-ventaja') === 'fallo')
+            expect(field(state, 'manitas', 'marcador')).toBe(0)
+          else ready = state
+        }
+        expect(field(ready!, 'manitas', 'marcador')).toBe(1)
+        const use = {
+          ...danger,
+          'tirada.usar': 'si',
+          'tirada.baza': 'manitas-3',
+          'tirada.opcion': 'b',
+        }
+        const used = play('device-used', ready!, 'face-danger', use).state
+        expect(today(used, 'r-peligro')).toBe('fuerte')
+        expect(field(used, 'manitas', 'marcador')).toBe(0)
+        // Spent: no help the second time.
+        const again = play('device-again', used, 'face-danger', use).state
+        expect(today(again, 'aprovecha')).toBe(0)
+      })
+
+      it('Sleuth III and Homesteader II: an automatic weak hit, no dice', () => {
+        const { state } = play(
+          'informant',
+          holding(['detective', 'detective-3']),
+          'make-connection',
+          {
+            'make-connection.rango': '2',
+            'tirada.usar': 'si',
+            'tirada.baza': 'detective-3',
+            ...noBurn,
+            ...price,
+          },
+        )
+        expect([today(state, 'auto'), today(state, 'r-contacto')]).toEqual([2, 'debil'])
+        expect(who(state).items!.some((i) => i.place === 'contactos')).toBe(true)
+        // Homesteader II's first choice: don't linger.
+        const home = play('home', holding(['arraigado', 'arraigado-2']), 'sojourn', {
+          'tirada.usar': 'si',
+          'tirada.baza': 'arraigado-2',
+          'tirada.opcion': 'a',
+          'sojourn-recover.uno': 'hearten',
+          ...noBurn,
+          ...price,
+        }).state
+        expect([today(home, 'auto'), today(home, 'r-estancia')]).toEqual([2, 'debil'])
+      })
+
+      it('Navigator III makes a weak hit or miss of an expedition strong, once per expedition, yours or an ally’s', () => {
+        const bound = (s: SessionState) =>
+          ({
+            ...stepTrip(options('to-9'), s, { type: 'setDestination', place: '9' }).state,
+            acting: 'vex',
+          }) as SessionState
+        const answers = {
+          'undertake-expedition.rango': '3',
+          'undertake-expedition.enfoque': 'filo',
+          'undertake-expedition.coste': 'peligro',
+          'undertake-expedition.trazar': 'si',
+          ...noBurn,
+          ...price,
+        }
+        // Rho holds it: Vex's expedition reads it.
+        const s = bound(
+          applyResult(
+            crew(),
+            { effects: { 'characters.rho.items.navegante-3': 1 } as never },
+            {},
+            rules(),
+          ),
+        )
+        let plotted: SessionState | undefined
+        for (let i = 0; i < 30 && !plotted; i++) {
+          const { state, asked } = play(`plot-${i}`, s, 'undertake-expedition', answers)
+          if (!asked.includes('undertake-expedition.trazar')) continue
+          expect(today(state, 'r-expedicion')).toBe('fuerte')
+          expect(field(state, 'navegante-3', 'marcador', 'rho')).toBe(1)
+          plotted = state
+        }
+        expect(plotted).toBeDefined()
+        for (let i = 0; i < 15; i++) {
+          const { asked } = play(`plot-again-${i}`, plotted!, 'undertake-expedition', answers)
+          expect(asked).not.toContain('undertake-expedition.trazar')
+        }
+        // A new expedition: unused again, offered on its first weak hit or miss.
+        const next = given(plotted!, { 'party.values.rango-expedicion': '=0' })
+        for (let i = 0; i < 30; i++) {
+          const { state, asked } = play(`plot-new-${i}`, next, 'undertake-expedition', {
+            ...answers,
+            'undertake-expedition.trazar': 'no',
+          })
+          if (today(state, 'r-expedicion') === 'fuerte') continue
+          expect(asked).toContain('undertake-expedition.trazar')
+          expect(field(state, 'navegante-3', 'marcador', 'rho')).toBe(0)
+          return
+        }
+        throw new Error('no weak hit nor miss')
+      })
+
+      it('raises the reset by itself: Veteran in a fight, Voidborn aboard; Survivor III excuses one lasting effect', () => {
+        const opts = { system: system(), world: flat, locale: 'es' }
+        let s = holding(['veterano', 'nacido-vacio'])
+        s = settleTrip(opts, s).state
+        expect(sheetNow(s).reinicio).toBe(2)
+        s = settleTrip(opts, given(s, { 'characters.vex.items.objetivo': 1 })).state
+        expect(sheetNow(s).reinicio).toBe(3)
+        s = settleTrip(opts, { ...s, travel: { ...s.travel, mode: 'nave' } }).state
+        expect(sheetNow(s).reinicio).toBe(4)
+        let t = holding(['superviviente', 'superviviente-3'])
+        t = settleTrip(opts, given(t, { 'characters.vex.conditions.traumatizado': true })).state
+        expect(sheetNow(t)).toMatchObject({ 'impulso-max': 10, reinicio: 2 })
+        t = settleTrip(opts, given(t, { 'characters.vex.conditions.danado': true })).state
+        expect(sheetNow(t)).toMatchObject({ 'impulso-max': 9, reinicio: 1 })
+      })
+
+      it('Veteran: burning momentum in a fight adds +1 on the next move', () => {
+        const s = given(holding(['veterano'], {}, { impulso: 10 }), {
+          'characters.vex.items.objetivo': 1,
+        })
+        for (let i = 0; i < 30; i++) {
+          const { state, asked } = play(`veteran-${i}`, s, 'face-danger', {
+            ...danger,
+            'tirada-dados.quemar': 'si',
+          })
+          if (!asked.includes('tirada-dados.quemar')) continue
+          expect(who(state).values.mas).toBe(1)
+          return
+        }
+        throw new Error('nothing to burn')
+      })
+
+      it('Fated: a box of the background vow ticks the quests legacy; its fulfilling a strong hit; Fated II at death', () => {
+        // Three ticks on the epic background vow: the fourth fills a box.
+        let s = holding(['predestinado', 'predestinado-2'])
+        s = given(s, { 'characters.vex.items.trasfondo.progreso': '=3' })
+        const box = play('fated-box', s, 'reach-milestone', {
+          'reach-milestone.voto': 'trasfondo',
+        }).state
+        expect(who(box).values['legado-misiones']).toBe(1)
+        const tick = play('fated-tick', box, 'reach-milestone', {
+          'reach-milestone.voto': 'trasfondo',
+        }).state
+        expect(who(tick).values['legado-misiones']).toBe(1)
+        // Facing death: an automatic strong hit, then an impact until a milestone on it.
+        const { state, asked } = play('fated-death', s, 'face-death', { 'face-death.hora': 'si' })
+        expect(asked).not.toContain('tirada-dados.quemar')
+        expect(today(state, 'r-muerte')).toBe('fuerte')
+        expect(field(state, 'predestinado-2', 'marcador')).toBe(1)
+        const opts = { system: system(), world: flat, locale: 'es' }
+        const marked = settleTrip(opts, state).state
+        expect(sheetNow(marked)).toMatchObject({ 'impulso-max': 9, reinicio: 1 })
+        const again = play('fated-again', marked, 'face-death', {})
+        expect(again.asked).not.toContain('face-death.hora')
+        const freed = play('fated-free', marked, 'reach-milestone', {
+          'reach-milestone.voto': 'trasfondo',
+        }).state
+        expect(field(freed, 'predestinado-2', 'marcador')).toBe(0)
+        // Fulfilling the background vow: no dice, a strong hit.
+        const end = play('fated-end', s, 'fulfill-vow', { 'fulfill-vow.voto': 'trasfondo' }).state
+        expect(today(end, 'r-cumplir')).toBe('fuerte')
+        expect(has(end, 'trasfondo')).toBe(false)
+      })
+
+      it('asks the kind of quest only of the cards that read it, at the ranks they ask', () => {
+        const swear = (s: SessionState, rango: string) =>
+          play(`kind-${rango}`, s, 'swear-vow', {
+            'swear-vow.rango': rango,
+            'swear-vow.a-quien': 'nadie',
+            'swear-vow.mision': '0',
+            ...noBurn,
+          })
+        expect(swear(crew(), '3').asked).not.toContain('swear-vow.mision')
+        const lore = swear(holding(['cazador-saberes', 'mercenario']), '2')
+        expect(lore.offered['swear-vow.mision']).toEqual(['0', '3'])
+        expect(
+          swear(holding(['cazador-saberes', 'mercenario']), '3').offered['swear-vow.mision'],
+        ).toEqual(['0', '2', '3'])
+        const sworn = play('kind-lore', holding(['cazador-saberes']), 'swear-vow', {
+          'swear-vow.rango': '3',
+          'swear-vow.a-quien': 'nadie',
+          'swear-vow.mision': '2',
+          ...noBurn,
+        }).state
+        expect(who(sworn).items!.find((i) => i.key === 'voto')!.fields).toMatchObject({ mision: 2 })
+      })
+
+      it('Lore Hunter: +2 momentum at a milestone of its quest, 2 discovery ticks fulfilling it', () => {
+        const s = vowed(holding(['cazador-saberes']), 3, 36, 2)
+        const mile = play('lore-mile', s, 'reach-milestone', {
+          'reach-milestone.voto': 'voto',
+        }).state
+        expect(who(mile).values.impulso).toBe(4)
+        for (let i = 0; i < 20; i++) {
+          const { state } = play(`lore-${i}`, s, 'fulfill-vow', {
+            'fulfill-vow.voto': 'voto',
+            'fulfill-vow.arreglar': 'no',
+            'fulfill-vow.fallo': 'recomprometerse',
+          })
+          const hit = today(state, 'r-cumplir') !== 'fallo'
+          expect(who(state).values['legado-descubrimientos']).toBe(hit ? 2 : 0)
+        }
+      })
+
+      it('Mercenary: the legacy reward a rank higher, an extra box when epic', () => {
+        for (const [rango, reward] of [
+          [3, 8],
+          [5, 16],
+        ] as const) {
+          for (let i = 0; i < 30; i++) {
+            const { state } = play(
+              `war-${rango}-${i}`,
+              vowed(holding(['mercenario']), rango, 40, 3),
+              'fulfill-vow',
+              {
+                'fulfill-vow.voto': 'voto',
+                'fulfill-vow.arreglar': 'no',
+                'fulfill-vow.fallo': 'recomprometerse',
+              },
+            )
+            if (today(state, 'r-cumplir') !== 'fuerte') continue
+            expect(who(state).values['legado-misiones']).toBe(reward)
+            break
+          }
+        }
+        // Not a war: as usual.
+        const { state } = play('no-war', vowed(holding(['mercenario']), 3, 40, 0), 'fulfill-vow', {
+          'fulfill-vow.voto': 'voto',
+          'fulfill-vow.arreglar': 'no',
+          'fulfill-vow.fallo': 'recomprometerse',
+        })
+        if (today(state, 'r-cumplir') === 'fuerte')
+          expect(who(state).values['legado-misiones']).toBe(4)
+      })
+
+      it('Diplomat, Devotant II, Slayer II, Homesteader: 2 bonds ticks for their quest fulfilled', () => {
+        const cases: [string[], number, number, number][] = [
+          [['diplomatico'], 5, 3, 2],
+          [['diplomatico'], 5, 2, 0],
+          [['devoto', 'devoto-2'], 6, 4, 2],
+          [['cazamonstruos', 'cazamonstruos-2'], 7, 3, 2],
+          [['arraigado'], 8, 3, 2],
+          [['arraigado'], 5, 3, 0],
+        ]
+        for (const [cards, mision, rango, ticks] of cases) {
+          const { state } = play(
+            `bonds-${mision}-${rango}`,
+            vowed(holding(cards), rango, 40, mision),
+            'fulfill-vow',
+            {
+              'fulfill-vow.voto': 'voto',
+              'fulfill-vow.arreglar': 'si',
+              'swear-vow.rango': '1',
+              'swear-vow.a-quien': 'nadie',
+              ...noBurn,
+            },
+          )
+          if (today(state, 'r-cumplir') === 'fallo') continue
+          expect(who(state).values['legado-vinculos'], cards.join()).toBe(ticks)
+        }
+      })
+
+      it('Oathbreaker: its marked vow fulfilled redeems you (a stat +1, the card gone for good); forsaken, the impact kept', () => {
+        const s = vowed(
+          given(holding(['perjuro']), { 'characters.vex.items.perjuro.marcador': '=1' }),
+          4,
+          40,
+          9,
+        )
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(`redeem-${i}`, s, 'fulfill-vow', {
+            'fulfill-vow.voto': 'voto',
+            'fulfill-vow.stat': 'ingenio',
+            'fulfill-vow.arreglar': 'no',
+          })
+          if (today(state, 'r-cumplir') === 'fallo') continue
+          expect(has(state, 'perjuro')).toBe(false)
+          expect(who(state).values).toMatchObject({ ingenio: 2, redimido: 1 })
+          break
+        }
+        const { state } = play('forsake-redemption', s, 'forsake-vow', {
+          'forsake-vow.voto': 'voto',
+          'forsake-vow.estres': 'no',
+        })
+        expect(has(state, 'perjuro')).toBe(false)
+        expect(who(state).conditions).toHaveProperty('perjuro-conservado')
+      })
+
+      it('Haunted III: gained in service to the spirit; let go for bonds ticks, or bolstered for momentum', () => {
+        const s = vowed(holding(['embrujado', 'embrujado-2']), 4, 40, 10)
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(`spirit-${i}`, s, 'fulfill-vow', {
+            'fulfill-vow.voto': 'voto',
+            'fulfill-vow.espiritu': 'soltar',
+            'fulfill-vow.arreglar': 'no',
+          })
+          if (today(state, 'r-cumplir') === 'fallo') continue
+          // Three abilities marked: 6 ticks; the asset discarded.
+          expect(who(state).values['legado-vinculos']).toBe(6)
+          expect(has(state, 'embrujado')).toBe(false)
+          expect(has(state, 'embrujado-3')).toBe(false)
+          break
+        }
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(`bolster-${i}`, s, 'fulfill-vow', {
+            'fulfill-vow.voto': 'voto',
+            'fulfill-vow.espiritu': 'reforzar',
+            'fulfill-vow.arreglar': 'no',
+          })
+          if (today(state, 'r-cumplir') === 'fallo') continue
+          expect(field(state, 'embrujado-3', 'marcador')).toBe(1)
+          return
+        }
+        throw new Error('no hit')
+      })
+
+      it('Fugitive III and Courier II read the quest fulfilled', () => {
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(
+            `name-${i}`,
+            vowed(holding(['fugitivo']), 4, 40, 11),
+            'fulfill-vow',
+            {
+              'fulfill-vow.voto': 'voto',
+              'fulfill-vow.arreglar': 'no',
+            },
+          )
+          if (today(state, 'r-cumplir') === 'fallo') continue
+          expect(has(state, 'fugitivo-3')).toBe(true)
+          break
+        }
+        // A courier mission for a connection with no bond: progress twice on it.
+        let s = vowed(holding(['mensajero', 'mensajero-2', 'contacto']), 1, 40, 1)
+        s = given(s, { 'characters.vex.items.contacto.rango': '=2' })
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(`courier-${i}`, s, 'fulfill-vow', {
+            'fulfill-vow.voto': 'voto',
+            'fulfill-vow.relacion': 'contacto',
+            'fulfill-vow.arreglar': 'no',
+          })
+          if (today(state, 'r-cumplir') === 'fallo') continue
+          expect(field(state, 'contacto', 'progreso')).toBe(16)
+          return
+        }
+        throw new Error('no hit')
+      })
+
+      it("Marked II: a miss again stains your reputation; at six, the asset's gone", () => {
+        let s = holding(['condecorado', 'condecorado-2'])
+        let missed: SessionState | undefined
+        for (let i = 0; i < 40 && !missed; i++) {
+          const st = play(`marked-${i}`, s, 'face-danger', danger).state
+          if (today(st, 'r-peligro') === 'fallo') missed = st
+        }
+        const after = (st: SessionState) =>
+          stepTrip(options('marked'), st, {
+            type: 'rolledAgain',
+            id: 'repetir-reputacion',
+            who: 'vex',
+          }).state
+        const once = after(missed!)
+        expect(field(once, 'condecorado-2', 'marcador')).toBe(1)
+        s = given(missed!, { 'characters.vex.items.condecorado-2.marcador': '=5' })
+        const gone = after(s)
+        expect(has(gone, 'condecorado')).toBe(false)
+        expect(has(gone, 'condecorado-2')).toBe(false)
+      })
+
+      it('Snub Fighter III tallies victories: every fifth, 2 quests ticks', () => {
+        let s = holding(['caza', 'caza-3'])
+        for (let i = 0; i < 4; i++) s = play(`victory-${i}`, s, 'victory-mark').state
+        expect(field(s, 'caza-3', 'marcador')).toBe(4)
+        expect(who(s).values['legado-misiones']).toBe(0)
+        s = play('victory-5', s, 'victory-mark').state
+        expect(field(s, 'caza-3', 'marcador')).toBe(0)
+        expect(who(s).values['legado-misiones']).toBe(2)
+      })
+
+      it('Blademaster III: a vow bound to the blade fills its box on a hit; cleared to reroll a miss', () => {
+        let bound: SessionState | undefined
+        for (let i = 0; i < 20 && !bound; i++) {
+          const { state } = play(
+            `blade-${i}`,
+            holding(['maestro-hoja', 'maestro-hoja-3']),
+            'swear-vow',
+            {
+              'swear-vow.rango': '2',
+              'swear-vow.a-quien': 'nadie',
+              'tirada.usar': 'si',
+              'tirada.baza': 'maestro-hoja-3',
+              ...noBurn,
+            },
+          )
+          if (today(state, 'r-juramento') !== 'fallo') bound = state
+        }
+        expect(field(bound!, 'maestro-hoja', 'marcador')).toBe(1)
+        const cleared = stepTrip(options('blade'), bound!, {
+          type: 'rolledAgain',
+          id: 'repetir-hoja',
+          who: 'vex',
+        }).state
+        expect(field(cleared, 'maestro-hoja', 'marcador')).toBe(0)
       })
     })
 
