@@ -4,6 +4,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+## [0.101.0] - 2026-12-20
+
 ### Apps
 
 - **What a fight is fought for, on the stage**: a system may say which of the party's cards are a fight's tracks (`encounter.tracks`: which cards, the field drawn as the track, those said beside it; **Cards that are the fight's tracks** in Packs' fights): on the stage each is drawn on the card of the one it's about, its rank and its track counted in boxes, with the moves that take one of those cards on it; one about nobody here is a card of its own, dashed. A card may be about someone (`items.<id>.about`, read as `item.about`), set by an effect. Effects' keys in brackets read the day's values too (`characters[today.rival]`).
