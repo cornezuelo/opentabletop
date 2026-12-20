@@ -174,6 +174,7 @@ describe('systems in the Packs app', () => {
       'explore',
       'open-gate',
       'fight',
+      'pick-fight',
       'get-away',
       'call-hound',
       'call-likeness',

@@ -263,6 +263,32 @@ export function templateCopy(
   )
 }
 
+/**
+ * Someone the player is about to bring here (session's `met`), made from a template before
+ * it comes, to be named and changed first: its values rolled as a copy's, a free id of the
+ * template's, named on its template's `names` (with `nameFrom`) or by its template's name;
+ * undefined when the system has no such template or its sheet.
+ */
+export function meetDraft(
+  s: PresentTarget,
+  rules: PresentRules,
+  id: string,
+  seed: string,
+  context: Record<string, unknown> = {},
+): CharacterState | undefined {
+  const found = rules.bestiary?.(id)
+  if (!found) return undefined
+  const taken = new Set([
+    ...(s.party ? [s.party.id] : []),
+    ...(s.members ?? []).map((m) => m.id),
+    ...(s.present ?? []).map((p) => p.character.id),
+  ])
+  const names = rules.templateNames?.(found.bestiary, id)
+  const name =
+    (names && rules.nameFrom?.(names, context)) || (textOf(found.template.name, rules.locale) ?? id)
+  return templateCopy(rules, id, { id: newId(id, taken), name }, seed)
+}
+
 const left = (
   p: Present,
   because: Extract<PresentEvent, { type: 'PRESENT_LEFT' }>['because'],

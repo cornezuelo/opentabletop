@@ -302,6 +302,23 @@ export const es: Messages<typeof en> = {
     fromMembers:
       'Sale de los valores de los personajes mientras el grupo tenga alguno (la regla del sistema): edita los suyos.',
   },
+  /** Alguien que el jugador trae: contra quién es un combate, o quien se une a él. */
+  meet: {
+    title: '¿Quién viene?',
+    help: 'Alguien que el jugador trae aquí, entre los presentes: contra quién es un combate, cuando un paso lo pregunta, o quien se une al combate en curso (**＋ Alguien nuevo**). **Nuevo** lo crea con una de las plantillas del sistema y te deja cambiarlo antes de que llegue: su nombre (🎲 tira uno, si la plantilla dice de dónde salen los nombres), su imagen, sus valores, su equipo y lo que su hoja le hace escribir. **Conocido** trae un personaje del plantel hecho para este sistema (un enemigo de otras veces), enlazado a él. Una vez aquí es uno de los presentes: **Guardar en el plantel** en su tarjeta (pestaña **Aquí**) hace de uno nuevo alguien con quien volver a encontrarte.\nQue un paso lo pregunte depende del sistema: un parámetro de una acción cuyas opciones son los presentes puede decir que puede venir alguien nuevo (`foe: { from: present.fighters.ids, meet: true }`).',
+    new: 'Nuevo',
+    known: 'Conocido',
+    what: 'Qué es',
+    whatHelp:
+      'La plantilla con la que se crea (el bestiario del sistema): su hoja, sus valores tirados, su equipo. Todo se puede cambiar abajo antes de que llegue.',
+    rollName: 'Tirar un nombre',
+    knownHelp:
+      'Personajes del plantel hechos para este sistema. El que venga llega enlazado: lo que le pase vuelve al plantel.',
+    cancel: 'Cancelar',
+    bring: 'Traer aquí',
+    someoneNew: '＋ Alguien nuevo',
+    someoneNewTip: 'Traer a alguien: creado ahora, o uno del plantel',
+  },
   present: {
     title: 'Aquí',
     help: "Los presentes: a quien encuentra el viaje, hechos con las plantillas del bestiario del sistema (un encuentro que trae tres lobos hace tres copias, cada una con sus propios valores tirados). Los que están donde está el grupo están aquí; las tablas, chequeos y acciones los leen y sus efectos los alcanzan, según el sistema:\n• `present.wolf: 3` — llegan tres lobos\n• `present.count: { gte: 1 }` — si hay alguien aquí\n• `present.fighters.count: { gte: 1 }` — si hay aquí alguien que lucha (no un cofre: una plantilla con `fights: false` es una cosa, que los combates dejan fuera)\n• `present.highest.values.mind` — lo más de un valor entre ellos (`lowest`: lo menos)\n• `present.wolf.values.health: -2` — cada lobo de aquí\n• `characters.wolf-2.values.health: -2` — uno de ellos\nLos aliados del grupo (una plantilla con `side: party`: un sabueso, una criatura invocada) también están aquí, marcados **Aliado**: van con el grupo, luchan en su bando y juegan sus propios turnos. No están entre los que se encuentra (`present.*` los deja fuera), sino en `party.allies`:\n• `party.allies.count` — cuántos van con el grupo\n• `party.allies.values.health: '=8'` — cada aliado de aquí\nUna copia cuya hoja tiene un estado que la quita (un enemigo abatido a 0 de salud) se va por sí sola cuando se cumple.\nEn un mapa, un clic en su token abre aquí su tarjeta, y arrastrarlo lo mueve en el viaje.",

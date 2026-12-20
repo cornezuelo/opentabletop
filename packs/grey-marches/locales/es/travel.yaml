@@ -341,6 +341,14 @@ travel-rules/default:
       do:
         steel:
           say: 'Aceros fuera: la Compañía no cede.'
+    call-out:
+      name: Desafiar
+      description: 'Fuera de un combate: un compañero desafía a alguien, uno de aquí o alguien nuevo (creado ahora, o un rival de otras veces), y la Compañía desenvaina: un combate por turnos.'
+      params:
+        foe: { name: ¿A quién? }
+      do:
+        called:
+          say: '{{acting.name}} desafía a {{characters[params.foe].name}}: salen los aceros.'
     new-round:
       name: Una ronda nueva
       description: 'Al empezar cada ronda de un combate: las reacciones de la Compañía vuelven a contarse desde cero.'

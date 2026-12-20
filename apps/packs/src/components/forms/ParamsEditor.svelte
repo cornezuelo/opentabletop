@@ -228,6 +228,19 @@
               >{t('actions.paramOptional')}<InfoTip text={t('actions.paramOptionalHelp')} /></span
             >
           </label>
+          {#if String(params[p]?.from ?? '').startsWith('present.') && params[p]?.most === undefined}
+            <!-- Whom: someone new may be brought as the answer, made in place or from the roster. -->
+            <label class="label">
+              <input
+                type="checkbox"
+                checked={params[p]?.meet === true}
+                {disabled}
+                onchange={(e) =>
+                  doc.edit(kind, [...at, p, 'meet'], e.currentTarget.checked || undefined)}
+              />
+              <span>{t('actions.paramMeet')}<InfoTip text={t('actions.paramMeetHelp')} /></span>
+            </label>
+          {/if}
           {#if params[p]?.most !== undefined}
             <label class="label">
               <span>{t('actions.paramLeast')}</span>

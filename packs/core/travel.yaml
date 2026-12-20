@@ -204,6 +204,19 @@ actions:
     do:
       - { effects: { encounter: start } }
       - { id: toughest, say: 'The toughest of them has {{present.highest.values.health}} health.' }
+  # Someone brought to fight (`meet: true`): one here, or someone new the player makes in
+  # place (from the bestiary) or takes from the roster, as the question is asked.
+  pick-fight:
+    name: Pick a fight
+    description: 'Outside a fight: against one here, or someone new you bring; a fight in turns begins.'
+    unless: { encounter.round: { gte: 1 } }
+    needs: { party.members: { exists: true } }
+    params:
+      foe: { name: Against whom?, from: present.fighters.ids, meet: true }
+    do:
+      - { ask: params.foe }
+      - { effects: { encounter: start } }
+      - { id: faced, say: '{{characters[params.foe].name}} faces you.' }
   # Away from foes here without a fight (the party sheet's _Beset_ holds while they are):
   # ten minutes and a day's food left behind to slow them, and the party may move on until it
   # reaches another place; they don't follow (bestiary.yaml's `follows`).

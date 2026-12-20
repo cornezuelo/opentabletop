@@ -18,6 +18,10 @@ sheet/enemigo:
         description: 'What you have done to it: when you End the Fight, its filled boxes against the challenge dice.',
       }
     dano: { name: Harm it inflicts, description: 'Its rank.' }
+  texts:
+    notas:
+      name: Notes
+      description: 'What it is, what it wants and how it fights: what you want to remember of this foe.'
   conditions:
     vencido:
       {

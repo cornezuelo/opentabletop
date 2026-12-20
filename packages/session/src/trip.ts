@@ -105,7 +105,7 @@ import {
   actingOf,
   PARTY_ID,
 } from './party'
-import { SIDE_EFFECT } from './present'
+import { addPresent, SIDE_EFFECT } from './present'
 import { createDiscovery, type DiscoveredHex, type RevealMode } from './discovery'
 import { lookupPieces, parsePieces, type LaidPiece, type PiecesCatalogue } from './pieces'
 import {
@@ -1827,9 +1827,55 @@ export function stepTrip(
     s.handChoice = action.choice
     return stepTrip(options, s, { type: 'resolveCheck', id: action.id })
   }
+  if (action.type === 'met') return meet(options, session, action.character)
   if (action.type === 'use') return useItem(options, session, action.who, action.item)
   if (action.type === 'rolledAgain') return payRollAgain(options, session, action)
   return playStep(options, session, action as TravelAction)
+}
+
+/**
+ * Someone brought by the player (`met`): one of those present at the party's place, with the
+ * journal's line that says so; in a fight in no turns, at its table at once. When a step asks
+ * whom and someone new may be (`meet:`), they're the answer, and the action goes on, all one
+ * step.
+ */
+function meet(
+  options: Parameters<typeof stepTrip>[0],
+  session: SessionState,
+  character: CharacterState,
+): ReturnType<typeof stepTrip> {
+  const s = copySession(session)
+  s.lastStep = s.nextEntry
+  delete s.followed
+  const events = addPresent(s, character, partyOf(options.system, options.locale))
+  const lines: JournalEntry[] = events.map(({ type, ...data }) => ({
+    id: `j${s.nextEntry++}`,
+    at: new Date().toISOString(),
+    time: s.travel.time,
+    source: 'user',
+    code: type,
+    data,
+  }))
+  s.journal.push(...lines)
+  const came = s.present?.find((p) => p.character.id === character.id)
+  if (
+    s.encounter?.turnless &&
+    came &&
+    came.fights !== false &&
+    !s.encounter.order.includes(character.id)
+  )
+    s.encounter.order = [...s.encounter.order, character.id]
+  const waiting = s.travel.waiting
+  if (!waiting?.meet || !waiting.ask) return { state: s, entries: lines, discovered: {}, laid: [] }
+  s.travel = {
+    ...s.travel,
+    waiting: { ...waiting, choices: [...(waiting.choices ?? []), character.id] },
+  }
+  const out = playStep(options, s, { type: 'resume', choice: character.id })
+  out.state.lastStep = session.nextEntry
+  markBeats(out.state.journal, session.nextEntry)
+  const said = lines.map((l) => out.state.journal.find((e) => e.id === l.id) ?? l)
+  return { ...out, entries: [...said, ...out.entries] }
 }
 
 /**
@@ -2109,6 +2155,12 @@ export type TripAction =
   /** A draw of the player's waiting, the card they drew (and which way up). */
   | { type: 'drawn'; id: string; card: string; reversed?: boolean }
   | { type: 'chosen'; id: string; choice: string }
+  /**
+   * Someone the player brings here (made in place from a template, `meetDraft`, or taken from
+   * the roster): one of those present at the party's place, and the answer to whom a step
+   * asks when someone new may be (its parameter's `meet:`).
+   */
+  | { type: 'met'; character: CharacterState }
   /**
    * A roll of the last step rolled again (`reroll:`), the step played again by the host: what
    * the action that did it costs (its steps after `reroll:`), paid by `who`, taking no turn; the

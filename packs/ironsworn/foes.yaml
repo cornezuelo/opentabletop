@@ -33,6 +33,12 @@ values:
       display: ticks,
     }
   dano: { name: Daño que inflige, description: 'Su rango.', from: '{{self.values.rango}}' }
+# What you write of it as it comes (a foe made in place): what it is, wants and does.
+texts:
+  notas:
+    name: Notas
+    description: 'Lo que es, lo que quiere y cómo pelea: lo que quieras recordar de este enemigo.'
+    lines: 3
 conditions:
   vencido:
     name: Fuera de la pelea
@@ -51,28 +57,37 @@ templates:
     {
       name: Enemigo problemático,
       description: 'Cualquier enemigo de rango problemático.',
+      names: table.ironlander-names,
       values: { rango: 1 },
     }
   dangerous:
     {
       name: Enemigo peligroso,
       description: 'Cualquier enemigo de rango peligroso.',
+      names: table.ironlander-names,
       values: { rango: 2 },
     }
   formidable:
     {
       name: Enemigo formidable,
       description: 'Cualquier enemigo de rango formidable.',
+      names: table.ironlander-names,
       values: { rango: 3 },
     }
   extreme:
     {
       name: Enemigo extremo,
       description: 'Cualquier enemigo de rango extremo.',
+      names: table.ironlander-names,
       values: { rango: 4 },
     }
   epic:
-    { name: Enemigo épico, description: 'Cualquier enemigo de rango épico.', values: { rango: 5 } }
+    {
+      name: Enemigo épico,
+      description: 'Cualquier enemigo de rango épico.',
+      names: table.ironlander-names,
+      values: { rango: 5 },
+    }
   broken:
     name: Quebrantado
     description: |-

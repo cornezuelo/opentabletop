@@ -395,6 +395,7 @@ travel-rules/default:
       name: Enter the Fray
       description: 'When you enter into combat (each foe with its rank): +heart facing off against your foe, +shadow against an unaware foe or without warning, +wits in an ambush. Strong hit: +2 momentum and the initiative. Weak hit: +2 momentum, or the initiative. Miss: combat begins with you at a disadvantage; Pay the Price.'
       params:
+        foe: { name: Against whom? }
         stat:
           name: How do you enter?
           choices:

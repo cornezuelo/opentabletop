@@ -10,7 +10,7 @@ import { encounterView, fightStarters } from './encounter'
 import { applyResult, rolledNodes, tripContext, type JournalEntry } from './index'
 import { advanceMember } from './advance'
 import { newMember } from './party'
-import { faceIcon, fightersHere, templateLook } from './present'
+import { faceIcon, fightersHere, meetDraft, templateLook } from './present'
 import { templateCopy } from './index'
 import {
   carriedOf,
@@ -1131,9 +1131,49 @@ describe('the bundled packs fight in turns', () => {
     }
   })
 
-  it('both start their fights with an action of their own: Stand and fight, Fight', () => {
-    expect(fightStarters(marches.rules)).toEqual(['stand'])
-    expect(fightStarters(core.rules)).toEqual(['fight'])
+  it('both start their fights with actions of their own: Stand and fight, Call out, Fight, Pick a fight', () => {
+    expect(fightStarters(marches.rules)).toEqual(['stand', 'call-out'])
+    expect(fightStarters(core.rules)).toEqual(['fight', 'pick-fight'])
+  })
+
+  it('both bring someone new to fight, asked whom (meet): made from the bestiary, then the fight', () => {
+    for (const [system, id, template] of [
+      [core, 'pick-fight', 'foe'],
+      [marches, 'call-out', 'bandit'],
+    ] as const) {
+      const { session } = startTrip({
+        system,
+        location: 'a',
+        members: people(system),
+        seed: 'meet',
+        time: 9 * 60,
+      })
+      const options = {
+        system,
+        world: heath,
+        oracle: createOracleEngine({ registry, random: seeded(2) }),
+      }
+      const s: SessionState = { ...session, acting: 'kael' }
+      // Nobody here: open all the same, asking whom.
+      expect(tripAvailability(options, s)[id]).toBeUndefined()
+      let done = stepTrip(options, s, { type: 'action', id })
+      expect(done.state.travel.waiting).toMatchObject({ ask: 'foe', choices: [], meet: true })
+      const draft = meetDraft(done.state, partyOf(system), template, 'x')!
+      done = stepTrip(options, done.state, {
+        type: 'met',
+        character: { ...draft, name: 'Old Rook' },
+      })
+      expect(done.state.travel.waiting).toBeUndefined()
+      expect(done.state.encounter).toBeDefined()
+      expect(done.state.present?.map((p) => p.character.name)).toEqual(['Old Rook'])
+      expect(done.entries.map((e) => e.code)).toEqual(
+        expect.arrayContaining(['PRESENT_CAME', 'SAID', 'ENCOUNTER_STARTED']),
+      )
+      const said = done.entries.find((e) => e.code === 'SAID')!
+      expect(JSON.stringify(said.data)).toContain('Old Rook')
+      // In a fight, it isn't offered again.
+      expect(tripAvailability(options, done.state)[id]).toBeDefined()
+    }
   })
 
   it('foes act on their turns: Core’s blow, the Marches’ wolves going for the weakest', () => {

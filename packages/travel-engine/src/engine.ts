@@ -510,6 +510,8 @@ export interface Waiting {
   ask?: string
   /** What it may be, for a parameter whose choices come from the trip (`from: present.ids`). */
   choices?: string[]
+  /** Its parameter's `meet:`: the player may bring someone new as the answer (the host's). */
+  meet?: true
   /**
    * What its `detail:` says beside each choice, by the choice's id, as written (several
    * languages) with its `{{…}}` read for that one (`candidate`).
@@ -2362,6 +2364,11 @@ export function createTravelEngine(options: {
         open.push(ask!)
         continue
       }
+      // Someone new may be brought as the answer (`meet:`): open with nobody listed.
+      if (param.meet) {
+        open.push(ask!)
+        continue
+      }
       const { list, hosted } = listing(state, param, { ...context, params })
       if (!list.length) return { nothing: ask! }
       if (list.length === 1 && !hosted && param.most === undefined && !param.optional)
@@ -2904,7 +2911,8 @@ export function createTravelEngine(options: {
             if (choices.length) params[ask] = offered(def, { choices })[0]
             continue
           }
-          if (from && !choices.length) continue
+          // Someone new may be brought (`meet:`): asked even with nobody listed, or one.
+          if (from && !choices.length && !def?.meet) continue
           // One of them given with the action (a foe's card clicked), still listed: not asked;
           // one of its own choices given with it, the same.
           if (from && ask && among(given)) continue
@@ -2916,6 +2924,7 @@ export function createTravelEngine(options: {
             choices.length === 1 &&
             !listed.hosted &&
             !def?.optional &&
+            !def?.meet &&
             step.pause === undefined
           ) {
             params[ask] = choices[0]
@@ -2930,6 +2939,7 @@ export function createTravelEngine(options: {
           ...(step.pause !== undefined && step.pause !== true && { text: written(step.pause) }),
           ...(ask !== undefined && { ask }),
           ...((from || kept) && { choices }),
+          ...(def?.meet && { meet: true as const }),
           ...(detail !== undefined &&
             shown.length && {
               details: Object.fromEntries(shown.map((c) => [c, written(detail, { candidate: c })])),

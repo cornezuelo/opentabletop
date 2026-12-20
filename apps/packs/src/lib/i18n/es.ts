@@ -1342,6 +1342,9 @@ export const es: Messages<typeof en> = {
     paramOptional: 'Siempre se pregunta, con Nada',
     paramOptionalHelp:
       '**Marcado**: su paso siempre pregunta, aunque solo haya uno en la lista (sin marcar, uno solo se toma sin preguntar), y ofrece además **Nada**, que deja la acción ahí: los pasos que siguen no se hacen. Para una elección en la que el jugador puede no querer ninguna.\n• qué comprar a un mercader: si solo hay una cosa que se pueda pagar, no se compra sin preguntar\n• qué vender: **Nada** y te vas',
+    paramMeet: 'Puede venir alguien nuevo',
+    paramMeetHelp:
+      'Para a quién, entre los presentes (`from: present.…`). **Marcada**: al preguntarlo su paso, el jugador puede traer además a alguien nuevo como respuesta (**＋ Alguien nuevo**): creado entonces con una de las plantillas del sistema, con nombre y cambios antes de llegar, o un personaje del plantel. Su paso se pregunta aunque no haya nadie, o solo uno, y la acción está abierta sin nadie aquí.\n• `foe: { from: present.fighters.ids, meet: true }` — contra quién es un combate: uno de aquí, o alguien nuevo',
     paramDetail: 'Junto a cada opción',
     paramDetailHelp:
       'Un texto que se muestra junto a cada opción al preguntarla, leído para cada una como `candidate`: lo que cuesta, lo que da. Sus traducciones son las del pack, como su nombre.\n• `{{items.gear[candidate].price}} de plata` — una entrada de un catálogo, por su id: su precio\n• `{{characters[params.trader].items[candidate].price}} monedas` — lo que lleva alguien que está aquí\n• `{{floor(acting.items[candidate].price / 2)}} de plata` — la mitad del precio de lo que llevas\nVacío: solo el nombre.',

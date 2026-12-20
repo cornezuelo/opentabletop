@@ -3,6 +3,7 @@ import { seeded } from '@open-tabletop/random'
 import {
   applyResult,
   encounterView,
+  meetDraft,
   newMember,
   partyOf,
   startTrip,
@@ -708,8 +709,34 @@ describe('Ironsworn', () => {
       expect(kira(state).conditions.iniciativa !== undefined).toBe(r !== 'fallo')
     }
     expect(seen.size).toBe(3)
-    // Without a foe here, there's nothing to enter.
-    expect(tripAvailability(options('x'), withKira())['enter-fray']).toBeDefined()
+  })
+
+  it('enters the fray against someone new: asked against whom, made in place, its rank set', () => {
+    // Nobody here: still open, and it asks whom, someone new allowed.
+    const alone = withKira()
+    expect(tripAvailability(options('x'), alone)['enter-fray']).toBeUndefined()
+    let done = stepTrip(options('meet'), alone, { type: 'action', id: 'enter-fray' })
+    expect(done.state.travel.waiting).toMatchObject({ ask: 'foe', choices: [], meet: true })
+    // A dangerous foe, named on the book's names, made formidable and given notes.
+    const rules = { ...partyOf(system()), nameFrom: () => 'Torgan' }
+    const draft = meetDraft(done.state, rules, 'dangerous', 'seed')!
+    expect(draft).toMatchObject({ name: 'Torgan', values: { rango: 2 } })
+    done = stepTrip(options('meet'), done.state, {
+      type: 'met',
+      character: {
+        ...draft,
+        values: { ...draft.values, rango: 3 },
+        texts: { notas: 'A raider chief with a grudge' },
+      },
+    })
+    // On to the roll: how Kira enters.
+    expect(done.state.travel.waiting).toMatchObject({ ask: 'stat' })
+    expect(done.state.encounter).toBeDefined()
+    expect(foeOf(done.state)).toMatchObject({
+      name: 'Torgan',
+      values: { rango: 3, dano: 3 },
+      texts: { notas: 'A raider chief with a grudge' },
+    })
   })
 
   it('strikes with initiative: harm marked on the foe by its rank, +1 on a strong hit', () => {

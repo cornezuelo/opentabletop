@@ -1329,6 +1329,9 @@ export const en = {
     paramOptional: 'Always asked, with Nothing',
     paramOptionalHelp:
       "**Ticked**: its step always asks, even when only one is listed (with it unticked, one alone is taken without asking), and offers **Nothing** besides, which ends the action there: the steps after it aren't done. For a choice the player may want none of.\n• what to buy from a trader: with only one thing affordable, it isn't bought unasked\n• what to sell: **Nothing** walks away",
+    paramMeet: 'Someone new may come',
+    paramMeetHelp:
+      "For whom, among those here (`from: present.…`). **Ticked**: as its step asks, the player may also bring someone new as the answer (**＋ Someone new**): made then from one of the system's templates, named and changed before they come, or a character of the roster. Its step is asked even with nobody here, or only one, and the action is open with nobody here.\n• `foe: { from: present.fighters.ids, meet: true }` — whom a fight is against: one here, or someone new",
     paramDetail: 'Beside each choice',
     paramDetailHelp:
       "A text shown beside each choice as it's asked, read for each one as `candidate`: what it costs, what it gives. Its translations are the pack's, like its name.\n• `{{items.gear[candidate].price}} silver` — a catalogue's entry, by its id: its price\n• `{{characters[params.trader].items[candidate].price}} coins` — what someone here carries\n• `{{floor(acting.items[candidate].price / 2)}} silver` — half the price of what you carry\nEmpty: just the name.",

@@ -12,6 +12,7 @@ import {
   participantName,
 } from './encounter'
 import { applyResult } from './index'
+import { meetDraft } from './present'
 import { beatsOf, notableLines, type RolledNode } from './journal'
 import {
   partyOf,
@@ -188,6 +189,10 @@ actions:
     when: { encounter.side: foes, acting.conditions: braced }
     params: { answer: { choices: ['yes', 'no'] } }
     do: [{ ask: params.answer }]
+  # Whom it faces, asked as it starts: one here, or someone new the player brings.
+  face:
+    params: { foe: { from: present.fighters.ids, meet: true } }
+    do: [{ ask: params.foe }, { effects: { encounter: start, 'characters[params.foe].values.rage': 1 } }]
   # Whom it strikes asked as it goes, unless it came with it (a foe's card clicked).
   smite:
     params: { foe: { from: present.ids } }
@@ -519,7 +524,7 @@ describe('an encounter: a fight in turns', () => {
 
   it("the player's actions that start a fight: the host's own button isn't needed", () => {
     const { system } = systemOf(BY_SIDE)
-    expect(fightStarters(system.rules)).toEqual(['bombed', 'ambush', 'guarded'])
+    expect(fightStarters(system.rules)).toEqual(['bombed', 'ambush', 'guarded', 'face'])
   })
 
   it('a fight panel sees the round, who acts in order, whose turn it is and who has acted', () => {
@@ -1431,5 +1436,71 @@ describe('a fight in no turns (order.by: none)', () => {
     }
     done = stepTrip(options, fast, { type: 'action', id: 'rest' })
     expect(codes(done.entries)).toEqual(['ENCOUNTER_ENDED'])
+  })
+})
+
+describe('someone new met as whom a step asks (meet:)', () => {
+  const NONE =
+    '{ order: { by: none }, actions: [actions.strike], ends: { present.fighters.count: 0 } }'
+
+  it('is asked with nobody here; the one brought is here, the answer, and the action goes on', () => {
+    const { system, options, session } = begin(NONE)
+    // Nobody here: the action is still open, and its question waits for whom.
+    expect(tripAvailability(options, session).face).toBeUndefined()
+    let done = stepTrip(options, session, { type: 'action', id: 'face' })
+    expect(done.state.travel.waiting).toMatchObject({ ask: 'foe', choices: [], meet: true })
+    // Made from a template first, to be named and changed, then brought.
+    const draft = meetDraft(done.state, partyOf(system), 'ogre', 'seed')!
+    expect(draft).toMatchObject({ id: 'ogre', name: 'Ogre', template: { id: 'ogre' } })
+    done = stepTrip(options, done.state, {
+      type: 'met',
+      character: { ...draft, name: 'Grub', values: { ...draft.values, health: 20 } },
+    })
+    expect(done.state.travel.waiting).toBeUndefined()
+    expect(done.entries.map((e) => e.code)).toEqual(
+      expect.arrayContaining(['PRESENT_CAME', 'ENCOUNTER_STARTED']),
+    )
+    expect(done.entries[0]).toMatchObject({ code: 'PRESENT_CAME', data: { names: ['Grub'] } })
+    const grub = done.state.present!.find((p) => p.character.id === 'ogre')!
+    expect(grub.character).toMatchObject({ name: 'Grub', values: { health: 20, rage: 1 } })
+    expect(done.state.encounter).toMatchObject({ turnless: true, order: ['kael', 'mira', 'ogre'] })
+    // One already here is still offered, never taken for the player: someone new may come.
+    const again = stepTrip(
+      options,
+      { ...done.state, encounter: undefined },
+      {
+        type: 'action',
+        id: 'face',
+      },
+    )
+    expect(again.state.travel.waiting).toMatchObject({ choices: ['ogre'], meet: true })
+    // A second one, while the fight goes on: at its table at once, with no question asked.
+    const second = meetDraft(done.state, partyOf(system), 'ogre', 'seed-2')!
+    expect(second.id).toBe('ogre-2')
+    done = stepTrip(options, done.state, { type: 'met', character: second })
+    expect(done.state.encounter?.order).toEqual(['kael', 'mira', 'ogre', 'ogre-2'])
+    expect(done.entries.map((e) => e.code)).toEqual(['PRESENT_CAME'])
+  })
+
+  it('goes with from: present.… only, choosing one', () => {
+    const { problems } = systemOf(BY_SIDE)
+    expect(problems.filter((p) => p.severity === 'error')).toEqual([])
+    const bad = loadPacks([
+      ...pack(BY_SIDE).slice(0, 2),
+      {
+        path: 'brawl/rules.yaml',
+        content: `kind: travel-rules
+travel: { hoursPerDay: 8 }
+actions:
+  pick:
+    params: { what: { choices: [a, b], meet: true } }
+    do: [{ ask: params.what }]
+`,
+      },
+    ])
+    const { problems: wrong } = travelSystems(bad.registry)
+    expect(wrong.map((p) => p.message)).toContain(
+      'meet: goes with from: present.… (whom), choosing one',
+    )
   })
 })

@@ -1310,6 +1310,23 @@ actions:
       # Whoever met it kindly turns hostile once steel is out (bestiary.yaml's _Hostile_).
       - { effects: { present.all.conditions.hostile: true, encounter: start } }
       - { id: steel, say: 'Steel out: the Company stands its ground.' }
+  # A rival called out by name (`meet: true`): one here, or someone new brought as it's
+  # asked, made in place from the bestiary (its name rolled, its Harm set) or a foe of the
+  # roster met before (a bandit chief who comes back); the fight begins as Stand and fight's.
+  call-out:
+    name: Call out
+    description: 'Outside a fight: a companion calls someone out, one here or someone new (made now, or a rival met before), and the Company draws steel: a fight in turns.'
+    unless: { any: [{ encounter.round: { gte: 1 } }, { present.tags: vale }] }
+    needs: { party.members: { exists: true }, acting: { exists: true } }
+    params:
+      foe: { name: Whom?, from: present.fighters.ids, meet: true }
+    do:
+      - { ask: params.foe }
+      - { effects: { present.all.conditions.hostile: true, encounter: start } }
+      - {
+          id: called,
+          say: '{{acting.name}} calls out {{characters[params.foe].name}}: steel is drawn.',
+        }
   # A knack used in a fight (knacks.yaml): open only to whoever has learnt it (a value made of
   # it, `acting.values.shieldwall`), braced until their next turn (`lasts: turns`).
   shieldwall:

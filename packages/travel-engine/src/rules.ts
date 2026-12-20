@@ -398,6 +398,12 @@ const param = z
     most: howMany.optional(),
     /** With `most:`, how many at least (1 if missing; fewer when fewer can be chosen). */
     least: howMany.optional(),
+    /**
+     * With `from: present.…` (whom), the player may bring someone new as the answer (made in
+     * place, from the bestiary or the roster, by the host): its `ask:` is asked even with
+     * nobody listed, or only one.
+     */
+    meet: z.boolean().optional(),
   })
   .strict()
   .refine((p) => p.least === undefined || p.most !== undefined, {
@@ -406,6 +412,10 @@ const param = z
   })
   .refine((p) => !!p.choices !== !!p.from, {
     message: 'a parameter has its choices, or `from` (a list of the trip: present.ids), not both',
+  })
+  .refine((p) => !p.meet || (p.from?.startsWith('present.') && p.most === undefined), {
+    message: 'meet: goes with from: present.… (whom), choosing one',
+    path: ['meet'],
   })
 
 /**

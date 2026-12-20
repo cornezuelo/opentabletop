@@ -306,6 +306,23 @@ export const en = {
     fromMembers:
       'Made of the characters’ values while the party has any (the system’s rule): edit theirs.',
   },
+  /** Someone the player brings here: whom a fight is against, or one who joins it. */
+  meet: {
+    title: 'Who comes?',
+    help: "Someone the player brings here, among those present: whom a fight is against, as a step asks it, or one who joins the fight going on (**＋ Someone new**). **New** makes them from one of the system's templates and lets you change them before they come: their name (🎲 rolls one, when the template says where names come from), their picture, values, gear and what their sheet has them write. **Known** brings a character of the roster made for this system (a foe met before), linked to it. Once here, they're one of those present: **Keep in the roster** on their card (the **Here** tab) makes a new one someone you meet again.\nWhether a step asks it is the system's: a parameter of an action whose choices are those here may say someone new may come (`foe: { from: present.fighters.ids, meet: true }`).",
+    new: 'New',
+    known: 'Known',
+    what: 'What it is',
+    whatHelp:
+      "The template they're made from (the system's bestiary): their sheet, their rolled values, their gear. Everything can be changed below before they come.",
+    rollName: 'Roll a name',
+    knownHelp:
+      'Characters of the roster made for this system. One comes here linked: what happens to it goes back to the roster.',
+    cancel: 'Cancel',
+    bring: 'Bring here',
+    someoneNew: '＋ Someone new',
+    someoneNewTip: 'Bring someone here: made now, or one of the roster',
+  },
   /** Those present: copies of the system's templates the trip made. */
   present: {
     title: 'Here',

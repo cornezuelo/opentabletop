@@ -111,6 +111,7 @@
   import PartyMembers from './PartyMembers.svelte'
   import PartyRoster from './PartyRoster.svelte'
   import PresentHere from './PresentHere.svelte'
+  import MeetDialog from './MeetDialog.svelte'
   import FightPanel from './FightPanel.svelte'
   import { lookupTemplates, mainValue } from '@open-tabletop/character-engine'
   import type { OracleEngine } from '@open-tabletop/oracle-engine'
@@ -392,6 +393,12 @@
   }
   /** The fight's stage put aside for a while (**See behind**); a new fight shows it again. */
   let stageAway = $state(false)
+  /** Someone being brought here (**＋ Someone new**): the dialog open. */
+  let meeting = $state(false)
+  /** Whether someone may be brought now: as the answer to whom a step asks, or into a fight. */
+  const meets = $derived(
+    !!system.bestiary?.length && (!!travel.waiting?.meet || (!!fight && !travel.waiting)),
+  )
   $effect(() => {
     if (!fight) stageAway = false
   })
@@ -1249,6 +1256,14 @@
       {:else}
         <button onclick={() => onstep({ type: 'resume' })}>{t('continue')}</button>
       {/if}
+      {#if waiting.meet && meets}
+        <!-- Someone new may be the answer (`meet:`): made now, or one of the roster. -->
+        <button
+          class:primary={!waiting.choices?.length}
+          use:tooltip={t('meet.someoneNewTip')}
+          onclick={() => (meeting = true)}>{t('meet.someoneNew')}</button
+        >
+      {/if}
       {#if asked?.optional && !several}
         <!-- One that may be left: none of them, and the action ends there. -->
         <button onclick={() => onstep({ type: 'resume', none: true })}>{t('chooseNone')}</button>
@@ -1265,6 +1280,19 @@
     </div>
   {/if}
 {/snippet}
+
+{#if meeting}
+  <MeetDialog
+    {system}
+    {session}
+    {locale}
+    {oracle}
+    {place}
+    question={waiting?.meet && asked ? (localize(asked.name, locale, 'en') ?? '') : ''}
+    onmeet={(character) => onstep({ type: 'met', character })}
+    onclose={() => (meeting = false)}
+  />
+{/if}
 
 {#if thrown}
   {@const now = thrown}
@@ -1417,6 +1445,14 @@
             {@render rollAgain()}
           {/snippet}
           {#snippet tools()}
+            {#if meets}
+              <!-- Someone joins the fight, or is whom it asks for (`meet:`). -->
+              <button
+                class="meet"
+                use:tooltip={t('meet.someoneNewTip')}
+                onclick={() => (meeting = true)}>{t('meet.someoneNew')}</button
+              >
+            {/if}
             <span class="fight-rolls">{@render rollWayChoice()}</span>
             {@render undo()}
           {/snippet}
@@ -2350,5 +2386,16 @@
     margin: 0;
     font-size: 12px;
     color: var(--text-muted);
+  }
+
+  /* Someone new, on the fight's stage: as the stage's other buttons at its top. */
+  .meet {
+    padding: 4px 10px;
+    font-size: 12px;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    cursor: pointer;
   }
 </style>

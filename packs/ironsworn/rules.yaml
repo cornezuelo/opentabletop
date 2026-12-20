@@ -1173,8 +1173,11 @@ actions:
     name: Entrar a la Refriega
     group: groups.combate
     description: 'Cuando entras en combate (cada enemigo con su rango): +corazón plantándole cara, +sombra contra uno desprevenido o sin aviso, +ingenio en una emboscada. Fuerte: +2 impulso y la iniciativa. Débil: +2 impulso, o la iniciativa. Fallo: empiezas en desventaja; Pagar el Precio.'
-    needs: { acting: { exists: true }, present.fighters.count: { gte: 1 } }
+    needs: { acting: { exists: true } }
     params:
+      # Whom: one here, or someone new brought as it's asked (`meet`: made in place, its
+      # rank set, or a foe of the roster met before).
+      foe: { name: ¿Contra quién?, from: present.fighters.ids, meet: true }
       stat:
         name: ¿Cómo entras?
         choices:
@@ -1187,7 +1190,8 @@ actions:
           - { id: posicion, name: 'Te afianzas en tu posición: +2 impulso' }
           - { id: iniciativa, name: 'Te preparas para actuar: tomas la iniciativa' }
     do:
-      # The fight's stage opens once the move is made (system.yaml's `encounter`).
+      # The fight's stage opens once the foe is here (system.yaml's `encounter`).
+      - { ask: params.foe }
       - { effects: { encounter: start } }
       - { ask: params.stat }
       - { do: actions.tirada, with: { mov: enter-fray, stat: '{{params.stat}}' } }

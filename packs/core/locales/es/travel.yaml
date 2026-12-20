@@ -64,6 +64,14 @@ travel-rules/default:
     open-gate:
       name: Abrir la verja
       description: Diez minutos para abrir una verja cerrada del camino.
+    pick-fight:
+      name: Buscar pelea
+      description: 'Fuera de un combate: contra uno de aquí, o alguien nuevo que traes; empieza un combate por turnos.'
+      params:
+        foe: { name: ¿Contra quién? }
+      do:
+        faced:
+          say: '{{characters[params.foe].name}} te hace frente.'
     fight:
       name: Luchar
       description: 'Con enemigos aquí: empieza un combate por turnos, el grupo primero. Solo con personajes: lo libran ellos.'
