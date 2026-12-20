@@ -82,11 +82,14 @@ import {
   encounterAvailability,
   freeAction,
   parseEncounter,
+  parseScenes,
   participantName,
+  sceneRules,
   standoffStops,
   takingTurn,
   type EncounterRules,
   type EncounterUnavailable,
+  type SceneKind,
   type FollowsUnavailable,
 } from './encounter'
 import { definitionId } from './refs'
@@ -191,6 +194,11 @@ export interface TravelSystem {
   world?: SystemWorld
   /** How its fights go in turns (`encounter` in `kind: system`); absent: played as a whole. */
   encounter?: EncounterRules
+  /**
+   * The kinds of scene it declares besides its fight (`scenes` in `kind: system`: a chase, a
+   * contest), by id, each going as a fight does; one starts with `encounter: <id>`.
+   */
+  scenes?: Record<string, SceneKind>
   /** Its item catalogues (`items` in `kind: system`), by `pack/id`, in the order it lists them. */
   items?: { id: string; def: Catalogue }[]
   /**
@@ -408,6 +416,7 @@ const SYSTEM_KEYS = new Set([
   'clocks',
   'world',
   'encounter',
+  'scenes',
   'items',
   'bestiary',
   'places',
@@ -838,7 +847,20 @@ function systemsOf(registry: Registry): { systems: TravelSystem[]; problems: Dia
           // An encounter's moments come only in a system whose fights go in turns; rules of
           // another pack (Core's, shared) may hear them for the systems that have them.
           if (m.startsWith('encounter.')) {
-            if (parts.system?.data.encounter === undefined && owner === pack)
+            // Another kind of scene's (`encounter.chase.end`): one the system declares.
+            const scene = /^encounter\.([^.]+)\.[^.]+$/.exec(m)?.[1]
+            const declaredScenes = parts.system?.data.scenes
+            if (scene !== undefined) {
+              if (
+                owner === pack &&
+                !(
+                  typeof declaredScenes === 'object' &&
+                  declaredScenes !== null &&
+                  scene in declaredScenes
+                )
+              )
+                report(at, `the system declares no scene "${scene}" (scenes.${scene})`, 'warning')
+            } else if (parts.system?.data.encounter === undefined && owner === pack)
               report(at, 'the system declares no encounter: its fights have no turns', 'warning')
             return
           }
@@ -887,6 +909,30 @@ function systemsOf(registry: Registry): { systems: TravelSystem[]; problems: Dia
               parts.system.id,
             ),
           )
+    }
+    // Its other kinds of scene (`scenes:`), each as its fight is.
+    let scenes: Record<string, SceneKind> | undefined
+    const scenesData = parts.system?.data.scenes
+    if (parts.system && scenesData !== undefined) {
+      const parsed = parseScenes(scenesData, Object.keys(rules.actions ?? {}))
+      problems.push(
+        ...parsed.errors.map((e) =>
+          problem(pack, parts.system!.file, 'system', e, parts.system!.id),
+        ),
+      )
+      for (const [id, kind] of Object.entries(parsed.scenes))
+        for (const [i, p] of (kind.position ?? []).entries())
+          if (sheet && !sheet.def.conditions[p.condition])
+            problems.push(
+              problem(
+                pack,
+                parts.system.file,
+                'system',
+                `scenes.${id}.position.${i}: the sheet has no condition "${p.condition}"`,
+                parts.system.id,
+              ),
+            )
+      if (Object.keys(parsed.scenes).length) scenes = parsed.scenes
     }
     if (parts.bindings && bindings)
       problems.push(
@@ -956,6 +1002,7 @@ function systemsOf(registry: Registry): { systems: TravelSystem[]; problems: Dia
           mapSheet?.def,
           Object.values(read.sheets),
           placeSheet?.def,
+          Object.keys(scenes ?? {}),
         ),
       )
     // Its catalogues of places.
@@ -992,6 +1039,7 @@ function systemsOf(registry: Registry): { systems: TravelSystem[]; problems: Dia
       ...(clocks && { clocks }),
       ...(world && { world }),
       ...(encounter && { encounter }),
+      ...(scenes && { scenes }),
       ...(items.length && { items }),
       ...(read.bestiary.length && { bestiary: read.bestiary, templateSheets: read.sheets }),
       ...(places.places.length && { places: places.places }),
@@ -1344,6 +1392,8 @@ function undeclaredEffects(
   /** The sheets of its templates: a copy (`characters[params.foe]`, `acting`) has theirs. */
   templateSheets: Sheet[] = [],
   placeSheet?: Sheet,
+  /** The ids of its other kinds of scene (`scenes`): what `encounter:` may start too. */
+  sceneIds: string[] = [],
 ): Diagnostic[] {
   const out: Diagnostic[] = []
   const check = (effects: unknown, where: { file: string; at: string }) => {
@@ -1378,7 +1428,8 @@ function undeclaredEffects(
         const value = (effects as Record<string, unknown>)[written]
         // Whom another turn goes to (`encounter.next: acting`): an id, or what names one.
         if (encounterPart[1] === 'next') continue
-        const allowed = encounterPart[1] === 'first' ? ['party', 'foes'] : ['start', 'end']
+        const allowed =
+          encounterPart[1] === 'first' ? ['party', 'foes'] : ['start', 'end', ...sceneIds]
         if (!allowed.includes(String(value)))
           out.push({
             severity: 'warning',
@@ -1686,6 +1737,20 @@ export function catalogueFacts(system: TravelSystem): Record<string, Record<stri
   return out
 }
 
+/**
+ * The ids of a system's catalogues' items, made once for each list of catalogues: kept the
+ * same, so what's worked out from them once (the items nobody holds) is found again.
+ */
+const itemIdsKept = new WeakMap<object, string[]>()
+function itemIdsOf(items: NonNullable<TravelSystem['items']>): string[] {
+  let ids = itemIdsKept.get(items)
+  if (!ids) {
+    ids = [...new Set(items.flatMap((c) => Object.keys(c.def.items)))]
+    itemIdsKept.set(items, ids)
+  }
+  return ids
+}
+
 export const partyOf = (system: TravelSystem, locale?: string): PartyRules => ({
   ...(locale && { locale }),
   sheet: system.sheet,
@@ -1696,7 +1761,7 @@ export const partyOf = (system: TravelSystem, locale?: string): PartyRules => ({
   ...(system.items && {
     items: lookupItems(system.items),
     catalogues: catalogueFacts(system),
-    itemIds: [...new Set(system.items.flatMap((c) => Object.keys(c.def.items)))],
+    itemIds: itemIdsOf(system.items),
   }),
   ...(system.bestiary && {
     bestiary: lookupTemplates(system.bestiary),
@@ -1787,7 +1852,8 @@ export function stepTrip(
   // as the effects `encounter: start` / `encounter: end` would, played on as far as it goes
   // with a moment that names nothing; nothing changes in a system whose fights have no turns.
   if (action.type === 'encounter') {
-    if (!system.encounter) return { state: session, entries: [], discovered: {}, laid: [] }
+    if (!system.encounter && !system.scenes)
+      return { state: session, entries: [], discovered: {}, laid: [] }
     const s = copySession(session)
     s.lastStep = s.nextEntry
     delete s.followed
@@ -2043,7 +2109,7 @@ function playStep(
     itemIds: partyOf(system).itemIds,
     templates: partyOf(system, options.locale),
     places: partyOf(system).places,
-    ...(system.encounter && { turnActions: system.encounter.actions }),
+    ...((system.encounter || system.scenes) && { turnActions: sceneActions(system) }),
   })
   // In a fight, only what it allows (a member's turn, going on from what waits).
   const reads = (s: SessionState) => tripContext(s, options.facts ?? {}, {}, partyOf(system))
@@ -2055,7 +2121,9 @@ function playStep(
   if (!following && !paying && encounterCloses(system, session, action, () => reads(session)))
     return { state: session, entries: [], discovered: {}, laid: [] }
   const input =
-    (system.encounter && session.encounter) || session.followed ? copySession(session) : session
+    (sceneRules(system, session.encounter) && session.encounter) || session.followed
+      ? copySession(session)
+      : session
   // Anything else going on forgets the action just taken; answering it and its rolls go on with it.
   if (action.type !== 'action' && !GOES_ON.has(action.type)) delete input.followed
   if (following && action.type === 'action') {
@@ -2089,7 +2157,7 @@ function playStep(
         },
       ]
     }
-    takingTurn(input, system.encounter, action)
+    takingTurn(input, sceneRules(system, input.encounter), action)
   }
   let first: ReturnType<typeof played.step>
   let result: ReturnType<typeof driveEncounter>
@@ -2118,7 +2186,7 @@ function playStep(
       first = { ...first, state: back }
     }
     result = driveEncounter(
-      system.encounter,
+      (e) => sceneRules(system, e),
       first,
       (s, a) => played.step(s, a),
       reads,
@@ -2365,19 +2433,36 @@ function waitForStepRoll(
   return { ...beaten({ state: s, entries: [line] }, session.nextEntry), discovered: {}, laid: [] }
 }
 
+/** The actions of a system's fight and of every other kind of scene, kept once per system. */
+const SCENE_ACTIONS = new WeakMap<TravelSystem, string[]>()
+function sceneActions(system: TravelSystem): string[] {
+  let found = SCENE_ACTIONS.get(system)
+  if (!found) {
+    found = [system.encounter, ...Object.values(system.scenes ?? {})].flatMap(
+      (r) => r?.actions ?? [],
+    )
+    SCENE_ACTIONS.set(system, found)
+  }
+  return found
+}
+
 /**
  * What a foe rolls on its turn, as a full id: its template's `actions` (from its bestiary's
- * pack), else the system's `encounter.foes` (an ally's, `encounter.allies`); none, and it
- * only hears the moment.
+ * pack), else the system's `encounter.foes` (an ally's, `encounter.allies`); in another kind
+ * of scene, that scene's `foes` (`allies`) first; none, and it only hears the moment.
  */
 function foeTable(system: TravelSystem, s: SessionState, id: string): string | undefined {
   const copy = s.present?.find((p) => p.character.id === id)
+  const rules = sceneRules(system, s.encounter)
+  const foes = copy?.side === 'party' ? rules?.allies : rules?.foes
+  const scenes = foes && definitionId(foes, system.sources?.rules?.pack ?? system.pack)
+  // In another kind of scene (a chase), its own table first: a template's actions are fights'.
+  if (s.encounter?.scene !== undefined && scenes) return scenes
   const made = copy?.character.template
   const found = made && partyOf(system).bestiary?.(made.id)
   const own = found?.template.actions
   if (found && own) return definitionId(own, found.bestiary.split('/')[0])
-  const foes = copy?.side === 'party' ? system.encounter?.allies : system.encounter?.foes
-  return foes && definitionId(foes, system.sources?.rules?.pack ?? system.pack)
+  return scenes
 }
 
 /**
@@ -2390,7 +2475,7 @@ function encounterCloses(
   action: TravelAction,
   context: () => Record<string, unknown>,
 ): boolean {
-  const rules = system.encounter
+  const rules = sceneRules(system, session.encounter)
   if (!rules) return false
   if (!session.encounter)
     return action.type === 'action' && standoffStops(session, rules, action.id, context)
@@ -2576,7 +2661,7 @@ export function tripAvailability(
   // What a fight closes, or opens only in one.
   encounterAvailability(
     current,
-    options.system.encounter,
+    sceneRules(options.system, current.encounter),
     Object.keys(options.system.rules.actions ?? {}),
     out,
     () => tripContext(current, options.facts ?? {}, {}, partyOf(options.system)),

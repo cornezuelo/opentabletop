@@ -992,6 +992,40 @@ const chain = (first: MoveUnderWay, later: MoveUnderWay): MoveUnderWay => ({
   then: first.then ? chain(first.then, later) : later,
 })
 
+/**
+ * Every action and number the host keeps at 0, so `trip.taken.rite: 0` holds: made once for
+ * each list of ids (an engine is made for each step; a system may keep hundreds of numbers).
+ */
+const zerosKept = new Map<string, Record<string, number>>()
+function zeros(ids: string[]): Record<string, number> {
+  const key = ids.join('|')
+  let made = zerosKept.get(key)
+  if (!made) {
+    made = Object.fromEntries(ids.map((id) => [id, 0]))
+    if (zerosKept.size > 50) zerosKept.clear()
+    zerosKept.set(key, made)
+  }
+  return made
+}
+
+/** The totals of the numbers kept, nested, for the same ones and totals made once. */
+const totalsKept = new Map<string, Record<string, unknown>>()
+function nestedTotals(
+  ids: string[],
+  none: Record<string, number>,
+  flat: Record<string, number>,
+  key: string,
+): Record<string, unknown> {
+  const full = `${ids.join('|')}#${key}`
+  let made = totalsKept.get(full)
+  if (!made) {
+    made = nested({ ...none, ...flat })
+    if (totalsKept.size > 200) totalsKept.clear()
+    totalsKept.set(full, made)
+  }
+  return made
+}
+
 export function createTravelEngine(options: {
   world: TravelWorld
   rules: TravelRules
@@ -1578,10 +1612,9 @@ export function createTravelEngine(options: {
     }
   }
 
-  /** Every action and number the host keeps at 0, so `trip.taken.rite: 0` holds. */
-  const zeros = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, 0]))
   const takenIds = Object.keys(actions.all)
   const keptIds = Object.keys(kept)
+  const keptZeros = zeros(keptIds)
   /**
    * What was spent (or gained), every number kept and nested: read at every check and seldom
    * changed, so made again only when it is.
@@ -1590,7 +1623,7 @@ export function createTravelEngine(options: {
     let last: { key: string; made: Record<string, unknown> } | undefined
     return (flat: Record<string, number>) => {
       const key = JSON.stringify(flat)
-      if (last?.key !== key) last = { key, made: nested({ ...zeros(keptIds), ...flat }) }
+      if (last?.key !== key) last = { key, made: nestedTotals(keptIds, keptZeros, flat, key) }
       return last.made
     }
   }

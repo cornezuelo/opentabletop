@@ -777,8 +777,13 @@ describe('example maps', () => {
       'ask-outrider': { condition: 'when' }, // no patrol of the Vale here
       drink: { condition: 'needs' }, // a flask's Use: nobody acting
       taste: { condition: 'when' }, // no flask held unknown
+      'run-for-it': { condition: 'when' }, // nobody here to run from
+      sprint: { condition: 'when' }, // no chase going on
+      'drop-ration': { condition: 'when' },
+      'go-to-ground': { condition: 'when' },
+      'turn-and-fight': { condition: 'when' },
     })
-    expect(Object.keys(unavailable)).toHaveLength(61)
+    expect(Object.keys(unavailable)).toHaveLength(66)
   })
 
   it('the Grey Marches: delving a ruin rolls a generator from a step, no check around it', () => {

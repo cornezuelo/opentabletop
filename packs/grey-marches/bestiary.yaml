@@ -476,6 +476,56 @@ entries:
     effects:
       { 'characters[target].values.health': '-{{max(1d3 - characters[target].values.armour, 0)}}' }
 ---
+# A companion's Sprint in a chase (travel.yaml): 2d6 and their Stealth.
+kind: table
+id: sprint
+tags: [encounters]
+name: A sprint
+description: |-
+  A companion's Sprint in a chase: 2d6 and their Stealth (a total past the rows counts as the nearest); 10 or more puts the Company 2 further ahead of its pursuers, 7 to 9 one.
+
+  **Shows:** what an action of another kind of scene rolls (a chase, the system's `scenes.chase`), moving a value of the Company's (`lead`) that the scene's end reads.
+roll: '2d6 + {{acting.values.stealth}}'
+entries:
+  - {
+      id: away,
+      range: 10-12,
+      result: 'Clean away ({{roll}}): 2 further ahead',
+      effects: { party.values.lead: 2 },
+    }
+  - {
+      id: ahead,
+      range: 7-9,
+      result: 'A little further ahead ({{roll}})',
+      effects: { party.values.lead: 1 },
+    }
+  - { id: pace, range: 2-6, result: 'They keep pace ({{roll}})' }
+---
+# A pursuer's turn in a chase (system.yaml: `scenes.chase.foes`): over its own blow.
+kind: table
+id: pursuit
+tags: [encounters]
+name: The pursuit
+description: |-
+  What a pursuer does on its turn in a chase, instead of striking: 1d6, 6 closes in fast (2), 4 or 5 gains (1), else it falls behind.
+
+  **Shows:** what foes do on their turns in another kind of scene (`foes` of the system's `scenes.chase`), rolled acting as each one instead of its template's own actions (the wolves' bite).
+roll: 1d6
+entries:
+  - {
+      id: fast,
+      range: 6,
+      result: '{{acting.name}} closes in fast',
+      effects: { party.values.lead: -2 },
+    }
+  - {
+      id: gains,
+      range: 4-5,
+      result: '{{acting.name}} gains on you',
+      effects: { party.values.lead: -1 },
+    }
+  - { id: behind, range: 1-3, result: '{{acting.name}} falls behind' }
+---
 # Falling back (travel.yaml's Fall back) past a foe fiercer than the clumsiest companion.
 kind: table
 id: parting-blow

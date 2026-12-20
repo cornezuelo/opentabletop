@@ -270,6 +270,49 @@ actions:
     do:
       - { effects: { party.conditions.ran: 1 } }
       - { id: ran, say: 'The party runs, and the foes come after it.' }
+  # Another kind of scene (system.yaml's `scenes.contest`), started by naming it: a contest
+  # with whoever is here instead of a fight, the lead at 0.
+  challenge:
+    name: Challenge
+    description: 'With someone here, outside a fight: a contest instead of a fight (a race, an arm-wrestle, an argument), in turns; won when the party is 3 ahead, lost at 3 behind.'
+    when: { present.fighters.count: { gte: 1 } }
+    unless: { encounter.round: { gte: 1 } }
+    needs: { party.members: { exists: true } }
+    do:
+      - { effects: { party.values.lead: '=0', encounter: contest } }
+  # A member's turn in a contest: a d6, 5 or 6 a step ahead, 1 or 2 a step behind.
+  push:
+    name: Push
+    description: 'On a member’s turn in a contest: a d6; on 5 or 6 the party gets a step ahead, on 1 or 2 a step behind.'
+    when: { encounter.scene: contest }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} pushes'
+    do:
+      - { roll: table.push }
+  give-in:
+    name: Give in
+    description: 'On a member’s turn in a contest: the party gives in, and loses it (1 morale).'
+    when: { encounter.scene: contest }
+    hideWhenUnavailable: true
+    do:
+      - { effects: { party.values.lead: '=-3' } }
+  # Its end, heard only when a contest ends (`encounter.contest.end`): won or lost.
+  contest-over:
+    name: The contest is over
+    on: encounter.contest.end
+    do:
+      - { when: { party.values.lead: { gte: 3 } }, effects: { party.values.morale: 1 } }
+      - {
+          id: won,
+          when: { party.values.lead: { gte: 3 } },
+          say: 'The party wins the contest (+1 morale).',
+        }
+      - { when: { party.values.lead: { lte: -3 } }, effects: { party.values.morale: -1 } }
+      - {
+          id: lost,
+          when: { party.values.lead: { lte: -3 } },
+          say: 'The party loses the contest (-1 morale).',
+        }
   # The one action a member takes on its turn in a fight: a blow at one foe here, chosen.
   strike:
     name: Strike

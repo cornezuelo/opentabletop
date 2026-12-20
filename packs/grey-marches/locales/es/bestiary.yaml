@@ -206,6 +206,26 @@ dead-turn:
   entries:
     claw: '{{acting.name}} alarga la mano hacia uno de vosotros: {{acting.values.harm}} de daño'
     chill: El frío de la tumba os envuelve a todos
+sprint:
+  name: Un esprint
+  description: |-
+    El Esprintar de un compañero en una persecución: 2d6 y su Sigilo; con 10 o más la Compañía se pone 2 más por delante de sus perseguidores, con 7 a 9 uno.
+
+    **Enseña:** lo que tira una acción de otra clase de escena (una persecución, el `scenes.chase` del sistema), que mueve un valor de la Compañía (`lead`) que lee el final de la escena.
+  entries:
+    away: 'Se escapa limpiamente ({{roll}}): 2 más por delante'
+    ahead: 'Un poco más por delante ({{roll}})'
+    pace: 'Le siguen el ritmo ({{roll}})'
+pursuit:
+  name: La persecución
+  description: |-
+    Lo que hace un perseguidor en su turno en una persecución, en vez de golpear: 1d6, con 6 se echa encima (2), con 4 o 5 gana terreno (1), si no se queda atrás.
+
+    **Enseña:** lo que hacen los enemigos en sus turnos en otra clase de escena (los `foes` del `scenes.chase` del sistema), tirado actuando como cada uno en vez de las acciones de su propia plantilla (el mordisco de los lobos).
+  entries:
+    fast: '{{acting.name}} se os echa encima'
+    gains: '{{acting.name}} os gana terreno'
+    behind: '{{acting.name}} se queda atrás'
 parting-blow:
   name: Un golpe al retirarse
   description: |-

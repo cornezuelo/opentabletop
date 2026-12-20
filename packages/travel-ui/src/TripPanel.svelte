@@ -3,6 +3,7 @@
   import type { AgainstTarget, DiceResult } from '@open-tabletop/dice'
   import {
     encounterView,
+    sceneRules,
     sceneTracks,
     fightStarters,
     fightWaits,
@@ -106,7 +107,7 @@
   import { heldNamed, listsHeld, memberLabel, statSource, whoNamed } from './members'
   import Section from './Section.svelte'
   import TripStatus from './TripStatus.svelte'
-  import { journalContext } from './journalContext'
+  import { journalContext, sceneNameOf } from './journalContext'
   import { tripTab, type TripTab } from './tripTab.svelte'
   import { journalFilter } from './journalFilter.svelte'
   import PartyMembers from './PartyMembers.svelte'
@@ -359,7 +360,7 @@
           // (In a fight with no turns, the rest stay open: under **All moves** on its stage.)
           (!!session.encounter &&
             (fightless ||
-              (!session.encounter.turnless && !system.encounter?.actions.includes(id)) ||
+              (!session.encounter.turnless && !stageRules?.actions.includes(id)) ||
               followers.includes(id))) ||
           // A scene goes nowhere.
           (scene && movers.has(id))
@@ -372,6 +373,25 @@
   const groups = $derived(buttonGroups(buttons, system.rules, movers))
   /** A fight in turns going on (round, who acts in order), if any. */
   const fight = $derived(encounterView(session))
+  /**
+   * The kind of scene on the stage, when it isn't the fight: going on, or the one just over
+   * (its closing card), by the journal's line that started it.
+   */
+  const stageScene = $derived.by(() => {
+    if (session.encounter) return session.encounter.scene
+    const started = session.journal.findLast((e) => e.code === 'ENCOUNTER_STARTED')
+    return typeof started?.data?.scene === 'string' ? started.data.scene : undefined
+  })
+  /**
+   * The rules of the scene going on: the system's fight's, or another kind of scene's it
+   * declares (`scenes.<id>`: a chase); with none, the fight's (a standoff's).
+   */
+  const stageRules = $derived(
+    sceneRules(
+      system,
+      session.encounter ?? (stageScene !== undefined ? { scene: stageScene } : undefined),
+    ),
+  )
   /**
    * Whether a fight in turns can start by hand: the system's fights go in turns, someone
    * who fights is here, someone of the party fights it (characters, or the party as a whole where the
@@ -505,7 +525,7 @@
   /** The fight's actions open on a turn of the party's (the system's `encounter.actions`). */
   const turnActions = $derived(
     fight?.choosing && !waiting
-      ? (system.encounter?.actions ?? []).filter((id) => buttons.includes(id))
+      ? (stageRules?.actions ?? []).filter((id) => buttons.includes(id))
       : [],
   )
   /**
@@ -550,7 +570,7 @@
       })),
   )
   /** Whether one of the fight's actions is a free one: it doesn't end the turn. */
-  const isFree = (id: string) => !!system.encounter?.free?.actions.includes(id)
+  const isFree = (id: string) => !!stageRules?.free?.actions.includes(id)
   /**
    * An action's parameter that asks for one of the acting one's cards (`from:
    * acting.places.objectives.keys`): taken on a fight's track, from its card.
@@ -564,7 +584,7 @@
   /** The fight's tracks (`encounter.tracks`), each with what can be done on it now. */
   const fightTracks = $derived.by<TrackCard[]>(() => {
     if (!fight) return []
-    const found = sceneTracks(session, system.encounter, (c) => sheets[c.sheet])
+    const found = sceneTracks(session, stageRules, (c) => sheets[c.sheet])
     const holders = new Set(found.map((tr) => tr.holder))
     const actor = fight.fighters.find((f) => f.acting)?.id
     return found.flatMap((tr) => {
@@ -606,14 +626,14 @@
    */
   const otherMoves = $derived(
     fight?.turnless && fight.choosing && !waiting
-      ? buttons.filter((id) => !system.encounter?.actions.includes(id) && !movers.has(id))
+      ? buttons.filter((id) => !stageRules?.actions.includes(id) && !movers.has(id))
       : [],
   )
   /** Where one of the party stands in a fight (the system's `position`): the first one held. */
   function positionOf(id: string): { name: string; tone?: string } | undefined {
     const who = participant(session, id)
     if (!who) return undefined
-    const p = system.encounter?.position?.find((p) => who.conditions[p.condition])
+    const p = stageRules?.position?.find((p) => who.conditions[p.condition])
     if (!p) return undefined
     const def = sheets[who.sheet]?.conditions[p.condition]
     return {
@@ -1460,12 +1480,13 @@
           asks={tripAsks}
           onhide={() => (stageAway = true)}
           turnless={!!fight?.turnless}
+          scene={stageScene !== undefined ? sceneNameOf(system, stageScene, locale) : undefined}
           {positionOf}
-          positions={system.encounter?.position?.map((p) => p.condition) ?? []}
+          positions={stageRules?.position?.map((p) => p.condition) ?? []}
           {gearOf}
           tracks={fightTracks}
-          trackMain={system.encounter?.tracks?.main ?? ''}
-          trackGlance={system.encounter?.tracks?.glance ?? []}
+          trackMain={stageRules?.tracks?.main ?? ''}
+          trackGlance={stageRules?.tracks?.glance ?? []}
           ontrack={(id, key) => {
             const given = withOf(id)
             onstep({ type: 'action', id, with: { ...given, [trackParam(id)!]: key } })
@@ -1899,7 +1920,7 @@
           onchange={(e) => beatsSeen.setStop(e.currentTarget.checked)}
         /><span>{t('beats.stop')}<InfoTip markdown={t('beats.stopHelp')} /></span></label
       >
-      {#if system.encounter}
+      {#if system.encounter || system.scenes}
         <label class="check skip"
           ><input
             type="checkbox"

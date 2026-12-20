@@ -89,6 +89,40 @@ entries:
     result: '{{roll}} foes block the way'
     effects: { present.foe: '{{roll}}' }
 ---
+# A member's Push in a contest (travel.yaml): a step ahead or behind.
+kind: table
+id: push
+tags: [encounters]
+name: A push
+description: |-
+  A member's Push in a contest: on 5 or 6 the party gets a step ahead, on 1 or 2 a step behind.
+
+  **Shows:** what an action of another kind of scene rolls (a contest, the system's `scenes.contest`), moving a value of the party's that its end reads (`lead`).
+roll: 1d6
+entries:
+  - { id: ahead, range: 5-6, result: 'A step ahead', effects: { party.values.lead: 1 } }
+  - { id: even, range: 3-4, result: 'Neither gives' }
+  - { id: behind, range: 1-2, result: 'A step behind', effects: { party.values.lead: -1 } }
+---
+# What one here does on its turn in a contest (system.yaml: `scenes.contest.foes`): not its blow.
+kind: table
+id: push-back
+tags: [encounters]
+name: Pushing back
+description: |-
+  What someone does on its turn in a contest: pushes back, a step on 4 to 6.
+
+  **Shows:** what foes do on their turns in another kind of scene (`foes` of the system's `scenes.contest`), rolled instead of their fight's blow.
+roll: 1d6
+entries:
+  - {
+      id: back,
+      range: 4-6,
+      result: 'They push the party a step back',
+      effects: { party.values.lead: -1 },
+    }
+  - { id: holds, range: 1-3, result: 'The party holds' }
+---
 # What a foe does on its turn in a fight (system.yaml: `encounter.foes`): it strikes the one
 # its turn goes for (the system's `aim`), as a Strike does a foe.
 kind: table

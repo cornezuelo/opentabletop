@@ -14,7 +14,7 @@ description: |-
   **Shows:** the smallest system: travel rules with a march, a camp, a rest and eating;
   a weather check bound to a weather model by season (today's follows yesterday's);
   a calendar whose day is named by parts (the night tagged `dark`); a character sheet,
-  a party sheet, a sheet of each map, a sheet of each place and a catalogue of gear; a bestiary of one template; fights in turns (the party first, one action on a member's turn, a blow on a foe's, a free action that doesn't end the turn, a turn lost while staggered, over when no foe is left); a fallen foe searched as it leaves (`on: present.leave`); a catalogue of one place exploring may find; a land model for generating land.
+  a party sheet, a sheet of each map, a sheet of each place and a catalogue of gear; a bestiary of one template; fights in turns (the party first, one action on a member's turn, a blow on a foe's, a free action that doesn't end the turn, a turn lost while staggered, over when no foe is left); another kind of scene than a fight, a contest (`scenes:`: a push and a push back until one side gives in, its own end read at `encounter.contest.end`); a fallen foe searched as it leaves (`on: present.leave`); a catalogue of one place exploring may find; a land model for generating land.
 travel: travel-rules.default
 # What resolves its checks (travel.yaml): the weather check rolls the plain sky.
 bindings: bindings.default
@@ -59,6 +59,18 @@ encounter:
   standoff: { closes: [actions.camp, actions.rest] }
   # A staggered foe (sheet.yaml, `lasts: rounds`) loses its turns while it lasts.
   skip: { acting.conditions: staggered }
+# Another kind of scene, played on the fight's stage: a contest with someone here (a race, an
+# arm-wrestle, an argument), started by Challenge (travel.yaml). Turns by side, the party
+# first: each member Pushes or Gives in, each foe pushes back (bestiary.yaml's _Pushing
+# back_); won at a lead of 3, lost at -3 (the party sheet's `lead`). Its end is its own
+# moment (`encounter.contest.end`), so the fight's breather and spoils don't follow it.
+scenes:
+  contest:
+    name: A contest
+    order: { by: side, first: party }
+    actions: [actions.push, actions.give-in]
+    foes: table.push-back
+    ends: { any: [{ party.values.lead: { gte: 3 } }, { party.values.lead: { lte: -3 } }] }
 # What exploring may find (places.yaml): a place written on the map's hex.
 places: [places.default]
 # What a map discovered through its exits is laid with (pieces.yaml): on squares and on hexes.

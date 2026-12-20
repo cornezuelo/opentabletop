@@ -256,10 +256,11 @@ Los efectos llegan a ellas con los mismos nombres ([Sintaxis](09-syntax.md#cambi
 
 ## Un encuentro, `encounter.*`
 
-Mientras dura un [combate por turnos](07-kinds.md#sistemas) (el `encounter:` de su sistema); fuera de él no existe, así que `encounter.round: { gte: 1 }` solo se cumple en un combate. En un combate sin turnos (`order: { by: none }`) la ronda es siempre 1 y no hay `encounter.turn`, `encounter.side` ni `encounter.target`: `encounter: { exists: true }` dice que hay uno.
+Mientras dura un [combate por turnos](07-kinds.md#sistemas) (el `encounter:` de su sistema), u otro tipo de escena (sus `scenes:`); fuera de ellos no existe, así que `encounter.round: { gte: 1 }` solo se cumple en un combate. En un combate sin turnos (`order: { by: none }`) la ronda es siempre 1 y no hay `encounter.turn`, `encounter.side` ni `encounter.target`: `encounter: { exists: true }` dice que hay uno.
 
 | Nombre             | Tipo         | Valores                                                                                                                                                                                    |
 | ------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `encounter.scene`  | id           | Qué tipo de escena: `fight` en un combate, si no el id de uno de los [otros tipos de escena](07-kinds.md#sistemas) del sistema (`chase`).                                                  |
 | `encounter.round`  | número       | La ronda, 1 la primera.                                                                                                                                                                    |
 | `encounter.turn`   | id           | De quién es el turno: el id de un miembro (`party` si el grupo se juega como un todo) o de una copia.                                                                                      |
 | `encounter.side`   | id           | Su bando: `party` o `foes`.                                                                                                                                                                |

@@ -35,6 +35,10 @@ Its **Name** and **Description**, as every app shows them (in the interface's la
 - **Where each one stands**: conditions of the characters' sheet, each with a tone (**Good**, **Warning**, **Danger**, **Accent**), **+ Position** for another; the first one a character has is shown on the fight's stage as where it stands (_In control_ in green, _Foe in control_ in red), never again among its conditions. A condition that holds by itself while a fight goes on can be the position of those without another ([Kinds](../technical/07-kinds.md#systems)). Empty: none shown.
 - **Cards that are the fight's tracks**: ticked, the party's cards that are what a fight is fought for (an objective), each with a track: **Which cards** (a condition on each card, `item.tags: objective`), **Its track** (the field drawn, a progress track counted in boxes) and **Said beside it** (a rank). On the stage each is drawn on the card of the foe it's about, else as a card of its own, dashed, with the moves that take one of those cards on it ([Kinds](../technical/07-kinds.md#systems)). Unticked: none shown.
 
+## Other kinds of scene
+
+**Other kinds of scene** (`scenes:`) are scenes the system plays on the fight's stage besides its fights: a chase, a contest, a scene challenge. **+ Kind of scene** adds one, a folded card with its name and how many actions it has; unfolded, its **Id** (what effects and conditions call it: `encounter: chase` starts it, `encounter.scene: chase` holds while it goes on, `on: encounter.chase.end` is taken when it's over; not `fight`, `start`, `end`, `round`, `turn`, `first`, `next` or `scene`), its **Name** (what the stage and the journal call it, translated as every text of the system), and the same fields a fight has (above), but for the standoff. Its moments are its own, so what follows a fight never follows it ([Other kinds of scene](../technical/07-kinds.md#systems)).
+
 ## Packs it brings
 
 Its own always, and the dependencies you tick, whose tables come with it: a map playing it shows them in its Oracle panel. To bring another pack, add it to the dependencies in `pack.yaml`.

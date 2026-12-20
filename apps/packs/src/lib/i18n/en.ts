@@ -943,6 +943,19 @@ export const en = {
       'Whether the place may close by chance. Ticked, a piece that would leave no exit waiting anywhere on the map doesn\u2019t fit, and is drawn again (**Otherwise** is still laid when nothing did). With no condition it\u2019s always so; with one, while it holds.\n• ticked, no condition — the place never closes by itself\n• `pieces.total: { lt: 8 }` — open until 8 pieces are laid, then it may end',
   },
   /** A system's fights in turns (`encounter:`), on the Overview. */
+  scenes: {
+    title: 'Other kinds of scene',
+    help: "Scenes the system plays as it plays its fights, besides them (`scenes:`): a chase, a contest, a scene challenge. Each goes by the same rules a fight has (who acts first, or no turns; the actions open in it; a foe's turn; when it ends by itself; the cards that are its tracks), and its stage is the fight's, named after it. It starts with an effect naming it (`encounter: chase`) and ends with `encounter: end` or its own rule.\nIts moments are its own, so what follows a fight never follows it:\n• `on: encounter.chase.end` — when the chase is over\n• `encounter.scene: chase` — read while it goes on (`fight` in a fight)",
+    none: 'None: only its fights, if it has them.',
+    add: '+ Kind of scene',
+    summary: '{order} · {n} actions',
+    name: 'Name',
+    nameHelp:
+      'What the stage, the journal and the trip call it (_A chase_, _A contest_). Translated as every text of the system.',
+    idHelp:
+      "What effects and conditions call it:\n• `encounter: chase` — an effect that starts it\n• `encounter.scene: chase` — a condition that holds while it goes on\n• `on: encounter.chase.end` — an action taken when it's over\nNot `fight`, `start`, `end`, `round`, `turn`, `first`, `next` or `scene`.",
+    reserved: '“{id}” is taken: the fight is `encounter:`, and effects use start and end',
+  },
   encounter: {
     title: 'Fights',
     help: "How the system's fights go (`encounter:`), turn by turn or in no turns at all: who acts first, what a member of the party may do on its turn, how long a round takes and when a fight ends by itself. Without it a fight is played as a whole, by the actions and tables that tell it. A fight starts with an effect `encounter: start` (an action, a check's result) or by hand with **Start a fight** on a trip (shown only when no action of the system starts one), and ends with `encounter: end`, with its rule (**Ends when**) or by hand.\n• `encounter: { order: { by: side }, actions: [actions.strike] }` — the party first, its members striking in turn",

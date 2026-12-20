@@ -110,6 +110,9 @@ sheet/party:
     coins:
       name: Monedas
       description: Lo que el grupo tiene para gastar, entre todos; un mercader las cobra y las paga.
+    lead:
+      name: Ventaja
+      description: Quién va por delante en un pulso, de -3 (perdido) a 3 (ganado); 0 al empezar.
   conditions:
     beset:
       name: Acosado

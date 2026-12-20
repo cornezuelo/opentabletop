@@ -19,7 +19,7 @@ import { copySession } from './copy'
 import { actingOf, PARTY_ID } from './party'
 import { chooseTarget, ONE_TARGET } from './target'
 import { alliesHere, fightersHere } from './present'
-import type { JournalEntry, SessionState } from './index'
+import type { JournalEntry, LocalizedText, SessionState } from './index'
 
 /** The two sides of an encounter: the party's (its members, or the party itself) and the foes'. */
 export type Side = 'party' | 'foes'
@@ -143,6 +143,51 @@ export interface Position {
 /** The tones a position may take (the theme's). */
 const POSITION_TONES = new Set(['good', 'warning', 'danger', 'accent'])
 
+/**
+ * A kind of scene a system declares besides its fight (`scenes.<id>` in `kind: system`): a
+ * chase, a contest, a scene challenge. It goes as a fight does (the same keys, but a
+ * standoff, which is the fight's), with a name the stage shows.
+ */
+export interface SceneKind extends EncounterRules {
+  name?: LocalizedText
+  description?: LocalizedText
+}
+
+/** What a scene's id can't be: the fight's own name, and what `encounter:` effects say. */
+export const RESERVED_SCENES = new Set([
+  'fight',
+  'start',
+  'end',
+  'round',
+  'turn',
+  'first',
+  'next',
+  'scene',
+])
+
+/** The id `encounter.scene` reads for the system's fight (`encounter:`). */
+export const FIGHT_SCENE = 'fight'
+
+/**
+ * The rules of the scene going on (`e.scene`, one of the system's `scenes`), or of its fight
+ * (`encounter:`) when it's one; with none going on, the fight's (what a standoff reads).
+ */
+export function sceneRules(
+  system: { encounter?: EncounterRules; scenes?: Record<string, SceneKind> },
+  e: Pick<Encounter, 'scene'> | undefined,
+): EncounterRules | undefined {
+  return e?.scene !== undefined ? system.scenes?.[e.scene] : system.encounter
+}
+
+/**
+ * The moment of a scene a trip hears (`encounter.start` for the fight's; another kind of
+ * scene's are its own, `encounter.<id>.start`, so what follows a fight never follows a chase).
+ */
+export const sceneMoment = (
+  scene: string | undefined,
+  at: 'start' | 'round' | 'turn' | 'end',
+): string => (scene === undefined ? `encounter.${at}` : `encounter.${scene}.${at}`)
+
 /** Whether fights of these rules go in no turns (`order.by: none`). */
 export const turnless = (rules: EncounterRules | undefined): boolean => rules?.order.by === 'none'
 
@@ -172,6 +217,11 @@ export type EncounterStage =
 /** An encounter going on in a trip (play state, saved with it). */
 export interface Encounter {
   stage: EncounterStage
+  /**
+   * The kind of scene it is, one the system declares (`scenes.<id>`); absent: the system's
+   * fight (`encounter:`).
+   */
+  scene?: string
   /** The round (1 the first), 0 before it begins. */
   round: number
   /** Who acts, in order: members' ids (or the party's), and those present. */
@@ -208,7 +258,8 @@ export const fightsNeedCharacters = (system: {
 }): boolean => !!system.encounter && !system.encounter.whole && !!system.sheet
 
 /**
- * An effect on the encounter: `encounter: start` / `encounter: end`, and `encounter.first:
+ * An effect on the encounter: `encounter: start` / `encounter: end` (or the id of another
+ * kind of scene the system declares, `encounter: chase`, to start that one), and `encounter.first:
  * party` / `foes` (which side goes first: by side, over the rules'; by participant, that
  * side's whole before the other, each in the order it rolled); and `encounter.next: <id>`
  * (or `acting`): that one takes another turn, right after the one going on.
@@ -479,6 +530,56 @@ export function parseEncounter(
 }
 
 /**
+ * A system's `scenes:` read: the kinds of scene it declares besides its fight, each as
+ * `encounter:` is (`parseEncounter`) with a name, and what's wrong in them (paths from
+ * `scenes`).
+ */
+export function parseScenes(
+  data: unknown,
+  /** The ids of the system's actions. */
+  actionIds: string[],
+): { scenes: Record<string, SceneKind>; errors: string[] } {
+  const scenes: Record<string, SceneKind> = {}
+  const errors: string[] = []
+  if (typeof data !== 'object' || data === null || Array.isArray(data))
+    return { scenes, errors: ['scenes: expected its kinds of scene by id (chase: { order… })'] }
+  for (const [id, value] of Object.entries(data as Record<string, unknown>)) {
+    const at = `scenes.${id}`
+    if (RESERVED_SCENES.has(id) || !/^[A-Za-z0-9][\w-]*$/.test(id)) {
+      errors.push(
+        `${at}: a scene can't be called "${id}"${RESERVED_SCENES.has(id) ? ` (${[...RESERVED_SCENES].join(', ')} are taken: the fight is \`encounter:\`)` : ''}`,
+      )
+      continue
+    }
+    const given = (
+      typeof value === 'object' && value !== null && !Array.isArray(value) ? value : {}
+    ) as Record<string, unknown>
+    const { name, description, ...rest } = given
+    if (rest.standoff !== undefined)
+      errors.push(`${at}.standoff: a standoff is the fight's (encounter.standoff)`)
+    delete rest.standoff
+    const text = (v: unknown) =>
+      typeof v === 'string' ||
+      (typeof v === 'object' &&
+        v !== null &&
+        !Array.isArray(v) &&
+        Object.values(v).every((x) => typeof x === 'string'))
+    if (name !== undefined && !text(name)) errors.push(`${at}.name: expected a text`)
+    if (description !== undefined && !text(description))
+      errors.push(`${at}.description: expected a text`)
+    const parsed = parseEncounter(value === given ? rest : value, actionIds)
+    errors.push(...parsed.errors.map((e) => e.replace(/^encounter\b/, at)))
+    if (parsed.rules)
+      scenes[id] = {
+        ...parsed.rules,
+        ...(text(name) && { name: name as LocalizedText }),
+        ...(text(description) && { description: description as LocalizedText }),
+      }
+  }
+  return { scenes, errors }
+}
+
+/**
  * The player's actions that start a fight (an effect `encounter: start` of theirs, or of an
  * action they take): with one, a host needs no button of its own to start one by hand.
  */
@@ -565,14 +666,16 @@ export function sceneTracks(
 }
 
 /**
- * What conditions and tables read of an encounter (`encounter.*`): the round, whose turn it
- * is and that one's side, and the order; nothing before it begins.
+ * What conditions and tables read of an encounter (`encounter.*`): the kind of scene it is
+ * (`fight`, or one of the system's `scenes`), the round, whose turn it is and that one's side,
+ * and the order; nothing before it begins.
  */
 export function encounterFacts(s: SessionState): Record<string, unknown> | undefined {
   const e = s.encounter
   if (!e || e.stage === 'start') return undefined
   const turn = e.turnless ? undefined : e.order[e.turn]
   return {
+    scene: e.scene ?? FIGHT_SCENE,
     round: e.round,
     order: [...e.order],
     ...(turn !== undefined && e.round > 0 && { turn, side: sideOf(s, turn) }),
@@ -676,9 +779,11 @@ export function changeEncounter(
     if ((change === 'party' || change === 'foes') && s.encounter) s.encounter.first = change
     return
   }
-  if (change === 'start' && !s.encounter)
+  // The fight (`start`), or another kind of scene the system declares, by its id (`chase`).
+  if (typeof change === 'string' && change && change !== 'end' && !s.encounter)
     s.encounter = {
       stage: 'start',
+      ...(change !== 'start' && { scene: change }),
       round: 0,
       order: [],
       turn: 0,
@@ -770,7 +875,11 @@ const stillHere = (s: SessionState, id: string): boolean =>
  * (a roll of theirs among them, a foe's too: the trip's `rollWay`).
  */
 export function driveEncounter(
-  rules: EncounterRules | undefined,
+  /**
+   * The rules it goes by: those of the scene going on, read as each step of it begins (a
+   * scene may start another), or the same rules for all.
+   */
+  given: EncounterRules | undefined | ((e: Encounter) => EncounterRules | undefined),
   input: { state: SessionState; entries: JournalEntry[] },
   step: (s: SessionState, action: TravelAction) => { state: SessionState; entries: JournalEntry[] },
   /** What conditions read now (the trip's context), for the order and `ends`. */
@@ -791,6 +900,9 @@ export function driveEncounter(
 ): { state: SessionState; entries: JournalEntry[] } {
   let { state } = input
   const entries = [...input.entries]
+  const rulesOf = (e: Encounter | undefined) =>
+    e === undefined ? undefined : typeof given === 'function' ? given(e) : given
+  let rules = rulesOf(state.encounter)
   const line = (code: string, data: Record<string, unknown> = {}) => {
     state = copySession(state)
     const entry: JournalEntry = {
@@ -844,13 +956,20 @@ export function driveEncounter(
     )
     return matches(rules.ends, qualify(read), { roller })
   }
-  // A system without fights in turns: an encounter asked for is none.
-  if (!rules && state.encounter) {
-    state = copySession(state)
-    delete state.encounter
-  }
-  for (let guard = 0; guard < 500 && rules && state.encounter && !waits(state); guard++) {
+  for (let guard = 0; guard < 500 && state.encounter && !waits(state); guard++) {
     const e = state.encounter
+    rules = rulesOf(e)
+    // A system without fights in turns (or without that kind of scene): an encounter asked
+    // for is none.
+    if (!rules) {
+      state = copySession(state)
+      delete state.encounter
+      break
+    }
+    const moment = (at: 'start' | 'round' | 'turn' | 'end') =>
+      say({ type: 'moment', at: sceneMoment(e.scene, at) })
+    /** What the journal says of the kind of scene it is (none for the fight). */
+    const kind = e.scene !== undefined ? { scene: e.scene } : {}
     switch (e.stage) {
       case 'start':
         // Nobody to fight it: a party with no characters, in a system whose fights need them.
@@ -869,8 +988,8 @@ export function driveEncounter(
           e.stage = 'begun'
           delete e.nobody
         })
-        line('ENCOUNTER_STARTED')
-        say({ type: 'moment', at: 'encounter.start' })
+        line('ENCOUNTER_STARTED', kind)
+        moment('start')
         break
       case 'begun': {
         if (rules.order.by === 'none') {
@@ -889,14 +1008,14 @@ export function driveEncounter(
       }
       case 'round': {
         edit((e) => (e.stage = 'turn'))
-        line('ENCOUNTER_ROUND', { round: e.round })
+        line('ENCOUNTER_ROUND', { round: e.round, ...kind })
         // What was given for some rounds counts one down (after the first round).
         if (e.round > 1) {
           const done = lapse(state, 'rounds')
           state = done.state
           entries.push(...done.entries)
         }
-        say({ type: 'moment', at: 'encounter.round' })
+        moment('round')
         break
       }
       case 'turn': {
@@ -935,7 +1054,7 @@ export function driveEncounter(
         const lapsed = lapse(state, 'turns', id)
         state = lapsed.state
         entries.push(...lapsed.entries)
-        say({ type: 'moment', at: 'encounter.turn' })
+        moment('turn')
         break
       }
       case 'playing': {
@@ -1002,9 +1121,10 @@ export function driveEncounter(
           edit((e) => (e.stage = 'end'))
           break
         }
+        const order = withTurns(state, rules, context(state), [...kept, ...come])
         edit((e) =>
           Object.assign(e, {
-            order: withTurns(state, rules, context(state), [...kept, ...come]),
+            order,
             turn: 0,
             round: e.round + 1,
             stage: 'round',
@@ -1024,12 +1144,12 @@ export function driveEncounter(
           else if (s.members?.length) delete s.acting
           delete s.encounter
         })
-        line('ENCOUNTER_ENDED', { rounds })
+        line('ENCOUNTER_ENDED', { rounds, ...kind })
         // What was given for a while ends with the fight.
         const over = lapse(state, 'end')
         state = over.state
         entries.push(...over.entries)
-        say({ type: 'moment', at: 'encounter.end' })
+        moment('end')
         break
       }
     }

@@ -17,6 +17,7 @@
     disabled,
     actionName = () => '',
     rolls = [],
+    embedded = false,
     onchange,
   }: {
     system: TravelSystem
@@ -27,6 +28,11 @@
     /** The system's `encounter:` as written (absent: its fights are played as a whole). */
     value: unknown
     disabled: boolean
+    /**
+     * Inside another kind of scene's card (`scenes.<id>`, ScenesForm): no heading nor switch
+     * of its own, and no standoff (the fight's alone).
+     */
+    embedded?: boolean
     onchange: (encounter: Record<string, unknown> | undefined) => void
   } = $props()
 
@@ -157,18 +163,20 @@
   }
 </script>
 
-<section>
-  <h3>{t('encounter.title')}<InfoTip markdown={t('encounter.help')} /></h3>
-  <label class="check">
-    <input
-      type="checkbox"
-      checked={!!raw}
-      {disabled}
-      onchange={(e) =>
-        onchange(e.currentTarget.checked ? { order: { by: 'side' }, actions: [] } : undefined)}
-    />
-    {t('encounter.on')}
-  </label>
+<section class:embedded>
+  {#if !embedded}
+    <h3>{t('encounter.title')}<InfoTip markdown={t('encounter.help')} /></h3>
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={!!raw}
+        {disabled}
+        onchange={(e) =>
+          onchange(e.currentTarget.checked ? { order: { by: 'side' }, actions: [] } : undefined)}
+      />
+      {t('encounter.on')}
+    </label>
+  {/if}
   {#if raw}
     <div class="grid">
       <label>
@@ -535,66 +543,68 @@
         </div>
       {/if}
     </div>
-    <div class="ends">
-      <label class="standoff">
-        <span>{t('encounter.standoff')}<InfoTip markdown={t('encounter.standoffHelp')} /></span>
-        <select
-          value={standoffKey}
-          {disabled}
-          onchange={(e) => {
-            const key = e.currentTarget.value
-            const { when } = standoff
-            set(
-              'standoff',
-              key ? { ...(when !== undefined && { when }), [key]: standoffIds } : undefined,
-            )
-          }}
-        >
-          <option value="">{t('encounter.standoffNone')}</option>
-          <option value="closes">{t('encounter.standoffCloses')}</option>
-          <option value="allows">{t('encounter.standoffAllows')}</option>
-        </select>
-      </label>
-      {#if standoffKey}
-        <div class="ticks">
-          {#each actions as id (id)}
-            <label class="check">
-              <input
-                type="checkbox"
-                checked={inStandoff(id)}
-                {disabled}
-                onchange={(e) =>
-                  set('standoff', {
-                    ...standoff,
-                    [standoffKey]: [
-                      ...standoffIds.filter((a) => a !== id && a !== `actions.${id}`),
-                      ...(e.currentTarget.checked ? [`actions.${id}`] : []),
-                    ],
-                  })}
-              />
-              {actionName(id)}
-              <code>actions.{id}</code>
-            </label>
-          {/each}
-        </div>
-        <span class="label"
-          >{t('encounter.standoffWhen')}<InfoTip markdown={t('encounter.standoffWhenHelp')} /></span
-        >
-        <ConditionEditor
-          value={standoff.when}
-          suggestions={hints}
-          locale={getLocale()}
-          {disabled}
-          label={t('encounter.standoffWhen')}
-          onchange={(c) => {
-            const next: Raw = { ...standoff }
-            if (c === undefined) delete next.when
-            else next.when = c
-            set('standoff', next)
-          }}
-        />
-      {/if}
-    </div>
+    {#if !embedded}<div class="ends">
+        <label class="standoff">
+          <span>{t('encounter.standoff')}<InfoTip markdown={t('encounter.standoffHelp')} /></span>
+          <select
+            value={standoffKey}
+            {disabled}
+            onchange={(e) => {
+              const key = e.currentTarget.value
+              const { when } = standoff
+              set(
+                'standoff',
+                key ? { ...(when !== undefined && { when }), [key]: standoffIds } : undefined,
+              )
+            }}
+          >
+            <option value="">{t('encounter.standoffNone')}</option>
+            <option value="closes">{t('encounter.standoffCloses')}</option>
+            <option value="allows">{t('encounter.standoffAllows')}</option>
+          </select>
+        </label>
+        {#if standoffKey}
+          <div class="ticks">
+            {#each actions as id (id)}
+              <label class="check">
+                <input
+                  type="checkbox"
+                  checked={inStandoff(id)}
+                  {disabled}
+                  onchange={(e) =>
+                    set('standoff', {
+                      ...standoff,
+                      [standoffKey]: [
+                        ...standoffIds.filter((a) => a !== id && a !== `actions.${id}`),
+                        ...(e.currentTarget.checked ? [`actions.${id}`] : []),
+                      ],
+                    })}
+                />
+                {actionName(id)}
+                <code>actions.{id}</code>
+              </label>
+            {/each}
+          </div>
+          <span class="label"
+            >{t('encounter.standoffWhen')}<InfoTip
+              markdown={t('encounter.standoffWhenHelp')}
+            /></span
+          >
+          <ConditionEditor
+            value={standoff.when}
+            suggestions={hints}
+            locale={getLocale()}
+            {disabled}
+            label={t('encounter.standoffWhen')}
+            onchange={(c) => {
+              const next: Raw = { ...standoff }
+              if (c === undefined) delete next.when
+              else next.when = c
+              set('standoff', next)
+            }}
+          />
+        {/if}
+      </div>{/if}
     <label class="check">
       <input
         type="checkbox"

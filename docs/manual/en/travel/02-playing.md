@@ -237,6 +237,10 @@ Some systems have no turns in a fight: only you roll, and what your foes do come
 - **Each move is told in one piece** there once made, as a turn is: who did what to whom (_Kira · Strike → Wolf_), its dice under what each is for (the action die, the challenge dice), how it came out and what it changed; the log at the right keeps every one.
 - **It ends** when the system says (Ironsworn: no foe is left), or with **End the fight**: _The fight is over_.
 
+### Other kinds of scene
+
+A system may play more than fights on the same stage: a chase, a contest, a scene challenge ([Other kinds of scene](../technical/07-kinds.md#systems)). An action starts one (Core's **Challenge**, the Grey Marches' **Run for it**), and it plays like a fight, with its own name at the top (_A chase, round 2_) and its own actions: in the Grey Marches' chase, **Sprint**, **Drop a ration**, **Go to ground** and **Turn and fight** on your turns, the pursuers closing in on theirs, until the Company gets away, is caught (and the chase becomes a fight) or turns to face them. In Core's contest each side pushes until one gives in. The journal says _It begins: A chase_ and _Over: A chase_; what a fight's end does (experience, the fallen searched) doesn't follow another kind of scene.
+
 ### Places made on the way
 
 A system with [catalogues of places](../technical/07-kinds.md#places) can make a place where the party is (Core's **Explore**, on a 6: a _Landmark_). A trip without a map has no cells to write it on, so the journal notes it (_A place here: Landmark — Something worth finding again._); played on a map in the Map app, it becomes a point of interest of the cell.

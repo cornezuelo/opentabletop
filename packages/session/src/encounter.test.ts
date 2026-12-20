@@ -9,6 +9,7 @@ import {
   fightStarters,
   fightWaits,
   parseEncounter,
+  parseScenes,
   sceneTracks,
   participantName,
 } from './encounter'
@@ -279,6 +280,7 @@ describe('an encounter: a fight in turns', () => {
     expect(done.state.acting).toBe('kael')
     const facts = tripFacts(options, done.state)
     expect(facts.encounter).toEqual({
+      scene: 'fight',
       round: 1,
       order: ['kael', 'mira', 'goblin', 'goblin-2'],
       turn: 'kael',
@@ -1384,6 +1386,7 @@ describe('a fight in no turns (order.by: none)', () => {
     })
     // No turn to read: conditions see the fight, not whose turn.
     expect(tripFacts(options, done.state).encounter).toEqual({
+      scene: 'fight',
       round: 1,
       order: ['kael', 'mira', 'goblin', 'goblin-2'],
     })
@@ -1579,5 +1582,125 @@ describe('the fight’s tracks (encounter.tracks)', () => {
       effects: { 'items.goal.about': '' },
     }).state
     expect(kael.items!.find((i) => i.key === 'goal')!.about).toBeUndefined()
+  })
+})
+
+describe('other kinds of scene (scenes:)', () => {
+  /**
+   * The brawl with a chase besides its fight: the party's dash or hide on their turns, each
+   * foe closing in on its own (the chase's table, not the ogre's smash); over when no foe is
+   * left. Escaping is heard at the chase's own end, the fight's breather isn't.
+   */
+  const CHASE = `
+  chase:
+    name: A chase
+    order: { by: side }
+    actions: [actions.dash, actions.hide]
+    foes: table.close-in
+    ends: { present.count: 0 }`
+  const RULES = `
+  run-off: { do: [{ effects: { present.ogre: 1, encounter: chase } }] }
+  dash: { do: [{ effects: { present.ogre: '=0' } }] }
+  hide: { do: [] }
+  escaped:
+    on: encounter.chase.end
+    do: [{ effects: { characters.mira.values.speed: 1 } }]
+  wander: { do: [{ roll: table.lost }] }
+`
+  const TABLE = `---
+kind: table
+id: close-in
+roll: 1d1
+entries:
+  - { range: 1, result: It closes in, effects: { characters.kael.values.speed: -1 } }
+---
+kind: table
+id: lost
+roll: 1d1
+entries:
+  - { range: 1, result: Lost, effects: { encounter: dance } }
+---
+kind: travel-rules`
+  const files = (scenes: string) =>
+    pack(BY_SIDE).map((f) => ({
+      ...f,
+      content: f.content
+        .replace(/encounter: (.*)\n$/, `encounter: $1\nscenes:${scenes}\n`)
+        .replace('---\nkind: travel-rules', TABLE)
+        .replace('actions:\n  march:', `actions:${RULES}  march:`),
+    }))
+  function chasing() {
+    const { registry } = loadPacks(files(CHASE))
+    const { systems, problems } = travelSystems(registry)
+    const system = systems.find((s) => s.id === 'brawl')!
+    const members = ['kael', 'mira'].map((id) =>
+      createCharacter(system.sheet!.def, system.sheet!.id, { id, name: id }),
+    )
+    const { session } = startTrip({ system, location: 'a', time: 8 * 60, seed: 's', members })
+    const options = { system, world, oracle: createOracleEngine({ registry, random: seeded(1) }) }
+    return { system, problems, options, session }
+  }
+  const speed = (s: SessionState, id: string) => s.members!.find((m) => m.id === id)!.values.speed
+
+  it('a system declares them by id, each as its fight with a name; what is wrong is said', () => {
+    const { system, problems } = chasing()
+    expect(problems.filter((p) => p.severity === 'error')).toEqual([])
+    expect(system.scenes?.chase).toMatchObject({
+      name: 'A chase',
+      order: { by: 'side' },
+      actions: ['dash', 'hide'],
+      foes: 'table.close-in',
+    })
+    // Starting one it doesn't declare is said.
+    expect(problems.map((p) => p.message)).toContain(
+      'Effect on "encounter": expected start or end or chase',
+    )
+    const bad = parseScenes(
+      {
+        fight: { order: { by: 'none' } },
+        hunt: { name: 3, standoff: { closes: [] }, order: { by: 'chance' } },
+      },
+      [],
+    )
+    expect(bad.errors).toEqual([
+      'scenes.fight: a scene can\'t be called "fight" (fight, start, end, round, turn, first, next, scene are taken: the fight is `encounter:`)',
+      "scenes.hunt.standoff: a standoff is the fight's (encounter.standoff)",
+      'scenes.hunt.name: expected a text',
+      'scenes.hunt.order.by: expected side, participant or none',
+    ])
+  })
+
+  it('an effect starts it by its id: its own actions, its foes’ table, its own moments', () => {
+    const { options, session } = chasing()
+    let done = stepTrip(options, session, { type: 'action', id: 'run-off' })
+    const started = done.entries.find((e) => e.code === 'ENCOUNTER_STARTED')
+    expect(started?.data).toEqual({ scene: 'chase' })
+    expect(done.state.encounter).toMatchObject({ scene: 'chase', stage: 'acting', round: 1 })
+    expect(tripFacts(options, done.state).encounter).toMatchObject({ scene: 'chase', turn: 'kael' })
+    // Only the chase's actions are open on a turn: not the fight's.
+    const open = tripAvailability(options, done.state)
+    expect(open.strike).toEqual({ encounter: 'fight' })
+    expect(open.dash).toBeUndefined()
+    expect(open.travel).toEqual({ encounter: 'fight' })
+    // Both hide; the ogre closes in by the chase's table, not by its own smash.
+    done = stepTrip(options, done.state, { type: 'action', id: 'hide' })
+    done = stepTrip(options, done.state, { type: 'action', id: 'hide' })
+    expect(speed(done.state, 'kael')).toBe(0)
+    expect(done.state.members!.map((m) => m.values.health)).toEqual([10, 10])
+    // Kael dashes off: no foe left, the chase is over; its end is heard, the fight's isn't.
+    done = stepTrip(options, done.state, { type: 'action', id: 'dash' })
+    expect(done.state.encounter).toBeUndefined()
+    expect(done.entries.find((e) => e.code === 'ENCOUNTER_ENDED')?.data).toEqual({
+      rounds: 2,
+      scene: 'chase',
+    })
+    expect(speed(done.state, 'mira')).toBe(2)
+    expect(speed(done.state, 'kael')).toBe(0)
+  })
+
+  it('one the system doesn’t declare is no scene', () => {
+    const { options, session } = chasing()
+    const done = stepTrip(options, session, { type: 'action', id: 'wander' })
+    expect(done.state.encounter).toBeUndefined()
   })
 })

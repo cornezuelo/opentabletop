@@ -40,6 +40,9 @@ travel-rules/default:
     fight:
       name: En el combate
       description: Lo que hace el grupo en su turno.
+    chase:
+      name: En la persecución
+      description: Lo que hace un compañero en su turno en una persecución.
   actions:
     march:
       name: Marchar
@@ -358,6 +361,33 @@ travel-rules/default:
       do:
         back:
           say: 'La Compañía se repliega, paso a paso, con las armas en alto.'
+    run-for-it:
+      name: Salir corriendo
+      description: 'Con enemigos aquí, fuera de un combate: la Compañía echa a correr y empieza una persecución, 2 por delante de ellos (4 a caballo). Escapa a 6 por delante; a 0 la alcanzan, y golpean primero.'
+      do:
+        runs: { say: 'La Compañía sale corriendo, {{party.values.lead}} por delante de ellos.' }
+    sprint:
+      name: Esprintar
+      told: '{{acting.name}} esprinta'
+      description: 'En una persecución, en el turno de un compañero: 2d6 y su Sigilo; con 10 o más, 2 más por delante; con 7 a 9, 1.'
+    drop-ration:
+      name: Soltar una ración
+      told: '{{acting.name}} suelta una ración'
+      description: 'En una persecución, sin acabar el turno, una vez por ronda: una ración que se deja atrás para frenarlos, 1 más por delante.'
+    go-to-ground:
+      name: Esconderse
+      description: 'En una persecución, en el turno de un compañero, con 3 o más por delante (2 en un bosque): la Compañía se esconde y ellos pasan de largo; se acabó la persecución y está a salvo.'
+      do:
+        hidden: { say: 'La Compañía se esconde, y ellos pasan de largo.' }
+    turn-and-fight:
+      name: Darse la vuelta y pelear
+      description: 'En una persecución, en el turno de un compañero: la Compañía se para y se vuelve contra ellos; empieza un combate, la Compañía primero.'
+    chase-over:
+      name: Se acabó la persecución
+      description: 'Al acabar una persecución: lejos de ellos, la Compañía puede seguir marchando (_Ha cedido terreno_), +1 de fatiga; alcanzada, empieza un combate, y golpean ellos primero salvo que la Compañía se volviera contra ellos.'
+      do:
+        away: { say: 'La Compañía los ha despistado, sin aliento (+1 de fatiga).' }
+        caught: { say: 'Se le echan encima a la Compañía: un combate.' }
     forewarned:
       name: Avisada
       description: 'Al empezar un combate donde la Compañía leyó huellas frescas: sus compañeros actúan primero, saquen lo que saquen los enemigos.'

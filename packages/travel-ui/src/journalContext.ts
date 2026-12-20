@@ -21,6 +21,13 @@ import { conditionTeller, heldNamed, leftNamer, listsHeld, memberNamer, whoNamed
 import { connectionName } from './terrains'
 
 /**
+ * A kind of scene's name (`scenes.<id>.name`), as the system names it; its id in words if
+ * it names none.
+ */
+export const sceneNameOf = (system: TravelSystem, id: string, locale: string): string =>
+  localize(system.scenes?.[id]?.name, locale, system.locale) ?? id.replaceAll('-', ' ')
+
+/**
  * Everything a trip's journal needs to say its lines in words, by the system's own names:
  * the trip panel's journal and the line over the map that says what happened last.
  */
@@ -113,6 +120,7 @@ export function journalContext(o: {
     conditionTold: conditionTeller(system, session, locale),
     textOf: (value: unknown) => text(value as Parameters<typeof localize>[0]) ?? '',
     modeName: (id: string) => text(system.rules.modes[id]?.name) ?? idText(t, `modes.${id}`, id),
+    sceneName: (id: string) => sceneNameOf(system, id, locale),
     paramName: (action: string, key: string) => {
       const param = actions.all[action]?.params?.[key]
       return param ? (text(param.name) ?? key) : key

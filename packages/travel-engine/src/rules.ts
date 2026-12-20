@@ -29,12 +29,13 @@ export const DAY_END = 'time.day-end'
 /**
  * A moment the host says came, not one the trip keeps: of the world (`world.turn`,
  * `world.clocks.<id>.full`), of an encounter (`encounter.start`, `encounter.round`,
- * `encounter.turn`, `encounter.end`) or one of those present leaving (`present.leave`). The
+ * `encounter.turn`, `encounter.end`; another kind of scene's, `encounter.<scene>.end`) or one
+ * of those present leaving (`present.leave`). The
  * engine only knows it by name, and happens it when told (`{ type: 'moment' }`). A `do:`
  * naming one (`do: world.turn`) is the host's to do too (`WORLD_DO`).
  */
 export const HOST_MOMENT =
-  /^(?:world\.[A-Za-z0-9][\w-]*(\.[\w-]+)*|encounter\.(?:start|round|turn|end)|present\.leave)$/
+  /^(?:world\.[A-Za-z0-9][\w-]*(\.[\w-]+)*|encounter\.(?:[A-Za-z0-9][\w-]*\.)?(?:start|round|turn|end)|present\.leave)$/
 /** The moment one of those present leaves (fallen, fled, left behind), with it acting. */
 export const PRESENT_LEAVE = 'present.leave'
 /** The moments of an encounter, in the order they come (the host says them). */
@@ -768,7 +769,7 @@ export const travelRulesSchema = z
           ctx.addIssue({
             code: 'custom',
             path: Array.isArray(value) ? [...path, j] : path,
-            message: `expected ${[...CHECK_MOMENTS, ...taken, ...checked].join(', ')}, the end of an action (${taken[0] ?? 'actions.<id>'}.done), a clock (06:00), a part of the day (time.meal.supper), a moment of the world (world.turn, world.clocks.<id>.full) or of an encounter (${ENCOUNTER_MOMENTS.join(', ')})${meant(moment, moments)}`,
+            message: `expected ${[...CHECK_MOMENTS, ...taken, ...checked].join(', ')}, the end of an action (${taken[0] ?? 'actions.<id>'}.done), a clock (06:00), a part of the day (time.meal.supper), a moment of the world (world.turn, world.clocks.<id>.full) or of an encounter (${ENCOUNTER_MOMENTS.join(', ')}; another kind of scene's, encounter.<scene>.end)${meant(moment, moments)}`,
           })
       })
     rules.checks?.forEach((check, i) => badMoments(check.at, ['checks', i, 'at']))

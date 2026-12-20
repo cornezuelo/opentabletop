@@ -308,6 +308,9 @@ sheet/company:
     fodder:
       name: Forraje
       description: Días de forraje para los caballos, tantos como pueden cargar; se gasta uno al acabar cada día a caballo, y nunca baja de 0. En el mercado se compra más.
+    lead:
+      name: Ventaja
+      description: Cuánta ventaja le saca la Compañía a sus perseguidores en una persecución. Empieza en 2 (4 a caballo); a 0 la alcanzan, a 6 la han perdido.
     legend:
       name: Leyenda
       description: Lo que cuentan las Marcas de la Compañía, marca a marca. El rito de la Luna Ascua marca una; la última tumba de los Deep Barrows, una casilla entera.

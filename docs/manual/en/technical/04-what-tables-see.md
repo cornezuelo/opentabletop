@@ -256,10 +256,11 @@ Effects reach them with the same names ([Syntax](09-syntax.md#changing-the-party
 
 ## An encounter, `encounter.*`
 
-While a [fight in turns](07-kinds.md#systems) goes on (its system's `encounter:`); absent otherwise, so `encounter.round: { gte: 1 }` holds only in a fight. In a fight with no turns (`order: { by: none }`) the round is always 1 and there's no `encounter.turn`, `encounter.side` nor `encounter.target`: `encounter: { exists: true }` says one goes on.
+While a [fight in turns](07-kinds.md#systems) goes on (its system's `encounter:`), or another kind of scene (its `scenes:`); absent otherwise, so `encounter.round: { gte: 1 }` holds only in a fight. In a fight with no turns (`order: { by: none }`) the round is always 1 and there's no `encounter.turn`, `encounter.side` nor `encounter.target`: `encounter: { exists: true }` says one goes on.
 
 | Name               | Kind        | Values                                                                                                                                                                        |
 | ------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `encounter.scene`  | id          | Which kind of scene: `fight` in a fight, else the id of one of the system's [other kinds of scene](07-kinds.md#systems) (`chase`).                                            |
 | `encounter.round`  | number      | The round, 1 the first.                                                                                                                                                       |
 | `encounter.turn`   | id          | Whose turn it is: a member's id (`party` for a party played as a whole) or a copy's.                                                                                          |
 | `encounter.side`   | id          | That one's side: `party` or `foes`.                                                                                                                                           |

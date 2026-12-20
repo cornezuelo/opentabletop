@@ -1681,6 +1681,71 @@ describe.skipIf(!here)('Starforged', () => {
       })
     })
 
+    describe('scene challenges (step 8b4)', () => {
+      const challenge = (s: SessionState) =>
+        who(s).items?.find((i) => i.tags?.includes('reto') && i.place === 'objetivos')
+      const takes = (s: SessionState, id: string) =>
+        stepTrip(options('which'), s, { type: 'action', id }).state.travel.waiting !== undefined
+
+      it('begins the scene: a challenge of its rank, its clock at 0, a scene challenge on the stage', () => {
+        const { state } = play('scene', crew(), 'begin-scene', { 'begin-scene.rango': '2' })
+        expect(challenge(state)).toEqual(
+          expect.objectContaining({ fields: { rango: 2, progreso: 0, tension: 0 } }),
+        )
+        expect(state.encounter?.scene).toBe('reto')
+        // Its own moves within it, not the fight's.
+        expect([takes(state, 'scene-face-danger'), takes(state, 'finish-scene')]).toEqual([
+          true,
+          true,
+        ])
+        expect(takes(state, 'strike')).toBe(false)
+        // No scene, no scene move.
+        expect(takes(crew(), 'scene-face-danger')).toBe(false)
+      })
+
+      it('faces danger within it: progress on a hit, the clock on a weak hit or a miss', () => {
+        const started = play('scene', crew(), 'begin-scene', { 'begin-scene.rango': '2' }).state
+        const seen = new Set<string>()
+        for (let i = 0; i < 60; i++) {
+          const { state, asked } = play(`scene-danger-${i}`, started, 'scene-face-danger', {
+            'scene-face-danger.stat': 'filo',
+            ...noBurn,
+            ...price,
+          })
+          const r = today(state, 'r-reto') as string
+          const match = today(state, 'coincidencia') === true
+          seen.add(r)
+          const { progreso, tension } = challenge(state)!.fields!
+          // Dangerous: 2 boxes a mark (8 ticks).
+          expect(progreso).toBe(r === 'fallo' ? 0 : r === 'fuerte' && match ? 16 : 8)
+          expect(tension).toBe(r === 'debil' ? 1 : r === 'fallo' ? (match ? 2 : 1) : 0)
+          expect(asked.includes('pay-the-price.como')).toBe(r === 'fallo')
+          expect(state.encounter?.scene).toBe('reto')
+        }
+        expect(seen.size).toBe(3)
+      })
+
+      it('finishes the scene: its progress rolled, the challenge cleared and the scene over', () => {
+        const started = play('scene', crew(), 'begin-scene', { 'begin-scene.rango': '1' }).state
+        const seen = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+          const { state, entries } = play(`scene-end-${i}`, started, 'finish-scene', {
+            ...noBurn,
+            ...price,
+          })
+          seen.add(today(state, 'r-escena') as string)
+          expect(challenge(state)).toBeUndefined()
+          expect(state.encounter).toBeUndefined()
+          expect(
+            entries.some((e) => e.code === 'ENCOUNTER_ENDED' && e.data?.scene === 'reto'),
+          ).toBe(true)
+        }
+        // With no progress, never a strong hit.
+        expect(seen.has('fuerte')).toBe(false)
+        expect(seen.has('fallo')).toBe(true)
+      })
+    })
+
     describe('assets (step 8)', () => {
       const rules = () => partyOf(system())
       /** Changes to the trip, by their full names (`characters.vex.items.motores.rota`). */

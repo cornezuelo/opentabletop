@@ -620,6 +620,14 @@ values:
     max: 12
     # The count beside its max: 6 / 12.
     display: of
+  # How far ahead of its pursuers the Company is in a chase (system.yaml's `scenes.chase`):
+  # set as it starts running, lost at 0 (caught), away at 6.
+  lead:
+    name: Lead
+    description: How far ahead of its pursuers the Company is in a chase. It starts at 2 (4 on horseback); at 0 they catch it, at 6 they've lost it.
+    default: 0
+    min: 0
+    max: 6
   # A progress track: ten boxes filled a tick at a time (four to a box), marked by deeds.
   legend:
     name: Legend

@@ -39,6 +39,8 @@ export interface JournalContext {
   nameOf: (id: string) => string
   /** Name of one of the system's own actions (forage…). */
   actionName?: (id: string) => string
+  /** Name of a kind of scene the system declares besides its fight (`scenes.<id>`). */
+  sceneName?: (id: string) => string
   /** Name the system gives a check event, if any. */
   checkName?: (event: string) => string | undefined
   /** The system's calendar (the default one if absent). */
@@ -326,6 +328,7 @@ export function entryText(e: JournalEntry, context: JournalContext) {
   const d = (e.data ?? {}) as Record<string, unknown>
   const name = context.valueName ?? ((key: string) => idText(t, `resources.${key}`, key))
   const actionText = (id: string) => actionName?.(id) ?? idText(t, `actions.${id}`, id)
+  const sceneText = (id: string) => context.sceneName?.(id) ?? id.replaceAll('-', ' ')
   switch (e.code) {
     case 'ACTION_TAKEN': {
       const id = String(d.action)
@@ -727,8 +730,11 @@ export function entryText(e: JournalEntry, context: JournalContext) {
           String(d.kind ?? '').replaceAll('-', ' '),
       })
     // A fight in turns (docs/conflicts.md): its start, each round and turn, its end.
+    // Another kind of scene (`scenes.<id>`: a chase) by its name; the fight as a fight.
     case 'ENCOUNTER_STARTED':
-      return t('journal.encounterStarted')
+      return d.scene !== undefined
+        ? t('journal.sceneStarted', { name: sceneText(String(d.scene)) })
+        : t('journal.encounterStarted')
     case 'ENCOUNTER_NOBODY':
       return t(d.waits ? 'fight.nobody' : 'journal.encounterNobody')
     case 'ENCOUNTER_ROUND':
@@ -762,6 +768,12 @@ export function entryText(e: JournalEntry, context: JournalContext) {
     case 'ENCOUNTER_SKIPPED':
       return t('journal.encounterSkipped', { name: String(d.name || d.id || '') })
     case 'ENCOUNTER_ENDED':
+      if (d.scene !== undefined) {
+        const name = sceneText(String(d.scene))
+        return d.rounds
+          ? t('journal.sceneEnded', { name, rounds: Number(d.rounds) })
+          : t('journal.sceneEndedNoTurns', { name })
+      }
       return d.rounds
         ? t('journal.encounterEnded', { rounds: Number(d.rounds) })
         : t('journal.encounterEndedNoTurns')

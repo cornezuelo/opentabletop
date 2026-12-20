@@ -237,6 +237,10 @@ Algunos sistemas no tienen turnos en un combate: solo tiras tú, y lo que hacen 
 - **Cada movimiento se cuenta de una pieza** ahí una vez hecho, como un turno: quién hizo qué a quién (_Kira · Atacar → Lobo_), sus dados bajo lo que es cada uno (el dado de acción, los de desafío), cómo salió y qué cambió; el registro de la derecha los guarda todos.
 - **Acaba** cuando lo dice el sistema (Ironsworn: no queda ningún enemigo), o con **Terminar el combate**: _Se acabó el combate_.
 
+### Otros tipos de escena
+
+Un sistema puede jugar más que combates en el mismo escenario: una persecución, un pulso, un desafío de escena ([Otros tipos de escena](../technical/07-kinds.md#sistemas)). Una acción la empieza (**Desafiar** de Core, **Salir corriendo** de las Marcas Grises), y se juega como un combate, con su propio nombre arriba (_Una persecución, ronda 2_) y sus propias acciones: en la persecución de las Marcas Grises, **Esprintar**, **Soltar una ración**, **Esconderse** y **Darse la vuelta y pelear** en vuestros turnos, los perseguidores acercándose en los suyos, hasta que la Compañía escapa, la alcanzan (y la persecución se vuelve un combate) o se da la vuelta para plantarles cara. En el pulso de Core cada lado empuja hasta que uno cede. El diario dice _Empieza: Una persecución_ y _Se acabó: Una persecución_; lo que hace el final de un combate (experiencia, registrar a los caídos) no sigue a otro tipo de escena.
+
 ### Lugares creados por el camino
 
 Un sistema con [catálogos de lugares](../technical/07-kinds.md#lugares) puede crear un lugar donde está el grupo (el **Explorar** de Core, con un 6: un _Hito_). Un viaje sin mapa no tiene casillas donde escribirlo, así que lo anota el diario (_Un lugar aquí: Hito — Algo que merece la pena volver a encontrar._); jugado sobre un mapa en la aplicación Mapa, se convierte en un punto de interés de la casilla.

@@ -75,6 +75,7 @@ function coreChecks(): {
   weather: string[]
   places: string[]
   encounter?: Record<string, unknown>
+  scenes?: Record<string, unknown>
 } {
   const root = library.rootOf(DEFAULT_SYSTEM)
   const read = (file: string, at: string) => {
@@ -101,12 +102,23 @@ function coreChecks(): {
     ...fights,
     ...(fights.foes !== undefined && { foes: fromCore(fights.foes) }),
   }
+  // Its other kinds of scene (a contest), each foe's turn named from Core as the fight's.
+  const kinds = declared.scenes as Record<string, Record<string, unknown>> | undefined
+  const scenes =
+    kinds &&
+    Object.fromEntries(
+      Object.entries(kinds).map(([id, k]) => [
+        id,
+        { ...k, ...(k.foes !== undefined && { foes: fromCore(k.foes) }) },
+      ]),
+    )
   // The places its exploring may make (`place.pois.landmark`), Core's own.
   return {
     on,
     weather: list(declared.weather),
     places: list(declared.places),
     ...(encounter && { encounter }),
+    ...(scenes && { scenes }),
   }
 }
 
@@ -151,6 +163,7 @@ export function createSystem(
     ...(checks.weather.length && { weather: checks.weather }),
     ...(checks.places.length && { places: checks.places }),
     ...(checks.encounter && { encounter: checks.encounter }),
+    ...(checks.scenes && { scenes: checks.scenes }),
     ...parts,
   })
   const rules = stringify({ kind: 'travel-rules', id: 'default', ...coreRules() })

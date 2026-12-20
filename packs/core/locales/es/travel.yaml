@@ -102,6 +102,21 @@ travel-rules/default:
       do:
         comes:
           say: Un sabueso llega a la carrera, y desde ahora corre pegado a vuestros talones.
+    challenge:
+      name: Desafiar
+      description: 'Con alguien aquí, fuera de un combate: un pulso en vez de un combate (una carrera, un pulso de brazos, una discusión), por turnos; se gana cuando el grupo va 3 por delante y se pierde 3 por detrás.'
+    push:
+      name: Apretar
+      told: '{{acting.name}} aprieta'
+      description: 'En el turno de un miembro, en un pulso: un d6; con 5 o 6 el grupo se adelanta un paso, con 1 o 2 se queda un paso atrás.'
+    give-in:
+      name: Rendirse
+      description: 'En el turno de un miembro, en un pulso: el grupo se rinde y lo pierde (1 de moral).'
+    contest-over:
+      name: Se acabó el pulso
+      do:
+        won: { say: 'El grupo gana el pulso (+1 de moral).' }
+        lost: { say: 'El grupo pierde el pulso (-1 de moral).' }
     strike:
       name: Golpear
       told: '{{acting.name}} golpea a {{characters[params.foe].name}}'

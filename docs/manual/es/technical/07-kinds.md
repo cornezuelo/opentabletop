@@ -1018,6 +1018,31 @@ Un resultado que fija `target` lee sus efectos cuando ya se sabe a quién apunta
 - **Dónde está cada uno** (`position`): estados de la ficha de los personajes, cada uno con un tono opcional (`good`, `warning`, `danger`, `accent`); el primero que tiene un personaje es su posición, que se muestra en el escenario (arriba para quien actúa, y en su carta) en su tono, nunca otra vez entre sus estados. Un estado que se cumple por sí solo mientras dura un combate representa a quienes no tienen otro: `bad-spot: { when: { encounter: { exists: true }, not: { self.conditions: in-control } } }`. _Con la iniciativa_ y _Sin la iniciativa_ de Ironsworn.
 - **Los marcadores de la pelea** (`tracks`): las cartas del grupo (objetos de su ficha) que son aquello por lo que se pelea, cada una con un marcador, para un juego en que peleas por un objetivo más que contra la salud de un enemigo: `where`, qué cartas, una condición leída para cada carta que tiene alguien del grupo (`item.tags: objective`, `item.about`); `main`, el campo que se dibuja como su marcador (uno con `display: ticks` se cuenta en casillas, _3/10_); `glance`, campos que se dicen por su nombre al lado (un rango). En el escenario, una carta que trata de alguien que está aquí (`item.about`, puesto por un efecto: `acting.items.objective.newest.about: '{{params.foe}}'`, [Sintaxis](09-syntax.md)) se dibuja en la carta de ese; una que no trata de nadie de aquí (escapar, proteger a alguien) es una carta propia, punteada, entre las de los enemigos. Las acciones del combate que piden una de las cartas de quien actúa (un parámetro `from: acting.places.objectives.keys`) se hacen en la propia carta, con esa carta dada. El `ends` del sistema dice cuándo acaba la pelea (`{ not: { party.items.tags: objective } }`: no queda ningún objetivo). Los objetivos de combate de Starforged.
 
+### Otros tipos de escena
+
+Además de su combate (`encounter:`), un sistema puede declarar otros tipos de escena en `scenes:`, cada uno con un id: una persecución, un pulso, un desafío de escena, cualquier tramo del juego con turnos (o sin ellos), acciones propias y su propio final. Cada uno se escribe como `encounter:` (`order`, `actions`, `free`, `foes`, `ends`, `minutes`, `skip`, `position`, `tracks`…, todo menos `standoff`, que es del combate) y añade un `name` (cómo lo llaman el escenario y el diario, traducido en las capas de idioma del pack como cualquier texto: `scenes: { chase: { name: Una persecución } }`) y una `description` opcional.
+
+```yaml
+kind: system
+id: mis-reglas
+name: Mis reglas
+travel: travel-rules.mis-reglas
+scenes:
+  chase:
+    name: Una persecución
+    order: { by: side, first: party }
+    actions: [actions.sprint, actions.hide]
+    foes: table.pursuit # lo que hacen los perseguidores en su turno
+    ends: { any: [{ party.values.lead: { gte: 3 } }, { party.values.lead: { lte: 0 } }] }
+```
+
+- **Empieza** con un efecto que la nombra, `encounter: chase` (`encounter: start` es el combate; `encounter: end` acaba la que esté en curso). Solo hay una escena a la vez: empezar un combate desde el final de una persecución (`encounter: start` en una acción `on: encounter.chase.end`) convierte una en la otra.
+- **Sus momentos** son suyos: `encounter.chase.start`, `encounter.chase.round`, `encounter.chase.turn`, `encounter.chase.end`, así que lo que hace el final de un combate (experiencia, botín) no pasa tras una persecución. Un estado `until: encounter.end` se va igual al acabar cualquier escena.
+- **Cuál está en curso**: las condiciones leen `encounter.scene`, el id de la escena (`fight` en un combate): `when: { encounter.scene: chase }` deja una acción para la persecución, y el resto de `encounter.*` se lee como en un combate.
+- **Los turnos de los enemigos**: en una escena con tabla `foes`, se tira en cada turno de un enemigo antes de lo que hace la plantilla del propio enemigo.
+- Sus ids no pueden ser `fight`, `start`, `end`, `round`, `turn`, `first`, `next` ni `scene`, que usa la sintaxis.
+- El escenario la muestra como un combate, con su nombre de título (_Una persecución, ronda 2_); el diario dice _Empieza: Una persecución_ y _Se acabó: Una persecución, en la ronda 3_.
+
 ## Estilos de mapa
 
 Cómo se dibuja un mapa, nunca lo que contiene: **Ajustes del mapa → Estilo** en Mapa ofrece los estilos de todos los packs cargados, y el mapa nombra aquel en el que se dibuja. Core trae siete: **Esquemático** (colores planos y un símbolo por terreno, cada casilla con sus coordenadas), el aspecto de todo mapa sin estilo; **Pergamino** (tinta sobre papel viejo) y **Pintado** (colores que se funden entre sí, dibujos con luz y sombra) y **Relieve** (el terreno de Pintado con las montañas, colinas y árboles como dibujos); y, para mapas con suelo, **Mazmorra clásica** (suelo blanco, muros negros, la roca rayada) y **Cueva** (muros toscos, roca punteada); y, para pueblos, **Aldea** (calles empedradas, edificios bajo tejados de tejas). Elegir un estilo **copia** parte de sus ajustes al mapa (los de sus nombres, regiones, coordenadas y símbolos), que luego cambias a tu gusto en Ajustes del mapa y en el panel Terreno; el resto (la línea de la rejilla, el papel, el terreno, el arte, las costas, el aspecto de los caminos, los suelos, los muros y cómo se dibujan las conexiones) se lee del estilo mientras se dibuja el mapa, así que un cambio en el estilo se ve enseguida.

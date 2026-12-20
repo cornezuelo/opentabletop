@@ -88,6 +88,7 @@
     after,
     onhide,
     turnless = false,
+    scene,
     positionOf = () => undefined,
     positions = [],
     gearOf = () => [],
@@ -171,6 +172,11 @@
      * whenever nothing waits, what's done to a foe on the foe's own card.
      */
     turnless?: boolean
+    /**
+     * The name of the kind of scene it is when it isn't the system's fight (`scenes.<id>`: a
+     * chase, a contest), said where a fight would be.
+     */
+    scene?: string
     /** Where one of the party stands (the system's `position`), by id: its name and tone. */
     positionOf?: (id: string) => { name: string; tone?: string } | undefined
     /** The conditions that are positions: said as one, never again among one's conditions. */
@@ -196,6 +202,8 @@
   const acting = $derived(fighters.find((f) => f.acting))
   /** One's name; the party played as a whole, nameless, is _the party_ (its side said already). */
   const nameOf = (f: { name: string }) => f.name || t('fight.theParty')
+  /** Its end said on top: the fight's, or the scene's by its name. */
+  const overText = $derived(scene ? t('fight.sceneOver', { name: scene }) : t('fight.over'))
   const wholeParty = (f: Fighter) => !f.name && f.side === 'party'
   /** The turn in the centre: the newest one with something done (taken, rolled or told). */
   const shown = $derived(turns.findLast((turn) => turn.stage !== 'choosing'))
@@ -549,7 +557,11 @@
   class:turnless
   class:nudge-cards={nudged === 'cards'}
   class:nudge-bar={nudged === 'bar'}
-  aria-label={turnless ? t('fight.titleNoTurns') : t('fight.title', { round })}
+  aria-label={turnless
+    ? (scene ?? t('fight.titleNoTurns'))
+    : scene
+      ? t('fight.sceneRound', { name: scene, round })
+      : t('fight.title', { round })}
   onclick={missed}
 >
   <!-- One line on top: the round and whose turn; the fight's settings small at its end. -->
@@ -558,14 +570,17 @@
       {@const where = actorId ? positionOf(actorId) : undefined}
       {@const actor = fighters.find((f) => f.id === actorId)}
       <h3>
-        {ended ? t('fight.over') : t('fight.titleNoTurns')}{#if !ended && actor && where}<span
+        {ended ? overText : (scene ?? t('fight.titleNoTurns'))}{#if !ended && actor && where}<span
             class={`position ${where.tone ?? ''}`}>{nameOf(actor)} · {where.name}</span
           >{/if}<InfoTip markdown={t('fight.helpNoTurns')} />
       </h3>
     {:else}
       <h3>
-        {ended ? t('fight.over') : t('fight.round', { round })}{#if whose && !ended}<span
-            class="whose">· {whose}</span
+        {ended
+          ? overText
+          : scene
+            ? t('fight.sceneRound', { name: scene, round })
+            : t('fight.round', { round })}{#if whose && !ended}<span class="whose">· {whose}</span
           >{/if}<InfoTip markdown={t('fight.help')} />
       </h3>
     {/if}
@@ -611,7 +626,13 @@
           {#if lastTurn}{@render told(lastTurn, true)}{/if}
           <div class="closing" aria-live="polite">
             <h4>
-              {ended.rounds ? t('fight.overIn', { rounds: ended.rounds }) : t('fight.overNoTurns')}
+              {ended.rounds
+                ? scene
+                  ? t('fight.sceneOverIn', { name: scene, rounds: ended.rounds })
+                  : t('fight.overIn', { rounds: ended.rounds })
+                : scene
+                  ? t('fight.sceneOver', { name: scene })
+                  : t('fight.overNoTurns')}
             </h4>
             {#if ended.gone.length}
               <ul class="outcome">

@@ -4,6 +4,14 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **Other kinds of scene**: besides its fights, a system may declare other scenes played on the same stage (`scenes:` in its system; **Other kinds of scene** on Packs' Overview): a chase, a contest, a scene challenge, each with its own name, actions, turns (or none), foes' table and end. An effect starts one by its id (`encounter: chase`); conditions read which goes on as `encounter.scene`; each has moments of its own (`encounter.chase.end`), so what a fight's end does never follows it. The stage and the journal say its name (_A chase, round 2_).
+
+### Packs
+
+- **Core's contest** (_A contest_: **Challenge**, **Push**, **Give in**, the party's **Lead**) and **the Grey Marches' chase** (_A chase_: **Run for it**, **Sprint**, **Drop a ration**, **Go to ground**, **Turn and fight**; caught, it becomes a fight).
+
 ## [0.101.0] - 2026-12-20
 
 ### Apps

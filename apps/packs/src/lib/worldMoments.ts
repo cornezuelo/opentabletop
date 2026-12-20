@@ -16,7 +16,8 @@ export function clockMoments(system: TravelSystem | undefined): string[] {
 /**
  * The moments of the world a system's actions (`on:`) and checks (`at:`) may name,
  * suggested in the forms: a world turn (`world.turn`), if it declares factions to take one,
- * each clock it declares filling, an encounter's moments if its fights go in turns, and one of
+ * each clock it declares filling, an encounter's moments if its fights go in turns (and those of
+ * each other kind of scene it declares), and one of
  * those present leaving (`present.leave`) if it has a bestiary.
  */
 export function tripWorldMoments(system: TravelSystem | undefined): string[] {
@@ -24,6 +25,10 @@ export function tripWorldMoments(system: TravelSystem | undefined): string[] {
     ...(system?.factions ? [WORLD_TURN] : []),
     ...clockMoments(system),
     ...(system?.encounter ? ENCOUNTER_MOMENTS : []),
+    // Each other kind of scene's own (`encounter.chase.end`).
+    ...Object.keys(system?.scenes ?? {}).flatMap((id) =>
+      ENCOUNTER_MOMENTS.map((m) => m.replace(/^encounter\./, `encounter.${id}.`)),
+    ),
     ...(system?.bestiary?.length ? [PRESENT_LEAVE] : []),
   ]
 }

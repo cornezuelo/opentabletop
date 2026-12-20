@@ -20,6 +20,7 @@
   import { ROLLABLE, type SystemDoc } from '../lib/systemDoc.svelte'
   import FindName from './uses/FindName.svelte'
   import EncounterForm from './parts/EncounterForm.svelte'
+  import ScenesForm from './parts/ScenesForm.svelte'
 
   /**
    * A system at a glance, and its own definition (`kind: system`) as a form: its name and
@@ -234,6 +235,17 @@
       }}
       rolls={doc.targets.map((target) => target.ref)}
       onchange={(encounter) => doc.edit('system', ['encounter'], encounter)}
+    />
+
+    <ScenesForm
+      {system}
+      {doc}
+      {disabled}
+      actionName={(id) => {
+        const action = ((doc.rules.actions ?? {}) as Raw)[id] as Raw | undefined
+        return doc.text('travel-rules', action?.name, ['actions', id, 'name']) || ''
+      }}
+      rolls={doc.targets.map((target) => target.ref)}
     />
 
     {#each LISTS as key (key)}

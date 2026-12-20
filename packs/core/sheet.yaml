@@ -227,6 +227,12 @@ values:
     description: What the party has to spend, between them; a trader takes and gives them.
     default: 5
     min: 0
+  # Who's ahead in a contest (system.yaml's `scenes.contest`): set to 0 as one begins, won
+  # at 3, lost at -3.
+  lead:
+    name: Lead
+    description: Who's ahead in a contest, from -3 (lost) to 3 (won); 0 as one begins.
+    default: 0
 conditions:
   # Holds by itself while anyone who fights is here (those present), unless the party just got away
   # or ran (Get away, Run): no moving on, exploring, camping or resting beside them.

@@ -954,6 +954,19 @@ export const es: Messages<typeof en> = {
     otherwiseHelp:
       'La pieza que se coloca cuando ninguna ha cabido. Una pieza de una casilla siempre cabe.\n• `dead-end`',
   },
+  scenes: {
+    title: 'Otras clases de escena',
+    help: 'Escenas que el sistema juega como juega sus combates, además de ellos (`scenes:`): una persecución, un pulso, un desafío de escena. Cada una sigue las mismas reglas que un combate (quién actúa primero, o sin turnos; las acciones abiertas en ella; el turno de un enemigo; cuándo acaba por sí sola; las cartas que son sus marcadores), y su escenario es el del combate, con su nombre. Empieza con un efecto que la nombra (`encounter: chase`) y acaba con `encounter: end` o con su propia regla.\nSus momentos son suyos, así que lo que sigue a un combate nunca la sigue a ella:\n• `on: encounter.chase.end` — cuando acaba la persecución\n• `encounter.scene: chase` — se lee mientras dura (`fight` en un combate)',
+    none: 'Ninguna: solo sus combates, si los tiene.',
+    add: '+ Clase de escena',
+    summary: '{order} · {n} acciones',
+    name: 'Nombre',
+    nameHelp:
+      'Cómo la llaman el escenario, el diario y el viaje (_Una persecución_, _Un pulso_). Se traduce como cualquier texto del sistema.',
+    idHelp:
+      'Cómo la llaman los efectos y las condiciones:\n• `encounter: chase` — un efecto que la empieza\n• `encounter.scene: chase` — una condición que se cumple mientras dura\n• `on: encounter.chase.end` — una acción que se hace cuando acaba\nNo puede ser `fight`, `start`, `end`, `round`, `turn`, `first`, `next` ni `scene`.',
+    reserved: '«{id}» está cogido: el combate es `encounter:`, y los efectos usan start y end',
+  },
   encounter: {
     title: 'Combates',
     help: 'Cómo van los combates del sistema (`encounter:`), turno a turno o sin turnos: quién actúa primero, qué puede hacer un miembro del grupo en su turno, cuánto dura una ronda y cuándo acaba un combate por sí solo. Sin esto, un combate se juega de una vez, con las acciones y tablas que lo cuentan. Un combate empieza con un efecto `encounter: start` (una acción, el resultado de una comprobación) o a mano con **Empezar un combate** en un viaje (solo aparece si ninguna acción del sistema empieza uno), y acaba con `encounter: end`, con su regla (**Acaba cuando**) o a mano.\n• `encounter: { order: { by: side }, actions: [actions.strike] }` — el grupo primero, sus miembros golpeando por turnos',

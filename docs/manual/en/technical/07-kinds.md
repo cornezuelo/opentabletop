@@ -1017,6 +1017,31 @@ A result that sets `target` has its effects read once whoever it aims at is know
 - **Where each one stands** (`position`): conditions of the characters' sheet, each with an optional tone (`good`, `warning`, `danger`, `accent`); the first a character has is its position, shown on the stage (at the top for whoever acts, and on its card) in its tone, never again among its conditions. A condition that holds by itself while a fight goes on stands for those without another: `bad-spot: { when: { encounter: { exists: true }, not: { self.conditions: in-control } } }`. Ironsworn's _In control_ and _Foe in control_.
 - **The fight's tracks** (`tracks`): the party's cards (items of its sheet) that are what a fight is fought for, each with a track, for a game where you fight for an objective rather than against a foe's health: `where`, which cards, a condition read for each card one of the party holds (`item.tags: objective`, `item.about`); `main`, the field drawn as its track (a field with `display: ticks` is counted in boxes, _3/10_); `glance`, fields said by name beside it (a rank). On the stage, a card about someone here (`item.about`, set by an effect: `acting.items.objective.newest.about: '{{params.foe}}'`, [Syntax](09-syntax.md)) is drawn on that one's card; one about nobody here (escaping, protecting someone) is a card of its own, dashed, among the foes'. The actions of the fight that ask for one of the acting one's cards (a parameter `from: acting.places.objectives.keys`) are taken on the card itself, given that card. The system's `ends` says when the fight is over (`{ not: { party.items.tags: objective } }`: no objective left). Starforged's combat objectives.
 
+### Other kinds of scene
+
+Besides its fight (`encounter:`), a system may declare other kinds of scene under `scenes:`, each by an id: a chase, a contest, a scene challenge, any stretch of play with turns (or none), actions of its own and its own end. Each is written like `encounter:` (`order`, `actions`, `free`, `foes`, `ends`, `minutes`, `skip`, `position`, `tracks`…, all but `standoff`, which is the fight's) and adds a `name` (what the stage and the journal call it, translated in the pack's overlays like any text: `scenes: { chase: { name: Una persecución } }`) and an optional `description`.
+
+```yaml
+kind: system
+id: my-rules
+name: My rules
+travel: travel-rules.my-rules
+scenes:
+  chase:
+    name: A chase
+    order: { by: side, first: party }
+    actions: [actions.sprint, actions.hide]
+    foes: table.pursuit # what the pursuers do on their turn
+    ends: { any: [{ party.values.lead: { gte: 3 } }, { party.values.lead: { lte: 0 } }] }
+```
+
+- **Started** by an effect naming it, `encounter: chase` (`encounter: start` is the fight; `encounter: end` ends whichever goes on). Only one scene goes on at a time: starting a fight from a chase's end (`encounter: start` in an action `on: encounter.chase.end`) turns one into the other.
+- **Its moments** are its own: `encounter.chase.start`, `encounter.chase.round`, `encounter.chase.turn`, `encounter.chase.end`, so what a fight's end does (experience, loot) doesn't happen after a chase. A condition `until: encounter.end` still lapses as any scene ends.
+- **Which one goes on**: conditions read `encounter.scene`, the scene's id (`fight` in a fight): `when: { encounter.scene: chase }` keeps an action to the chase, and the rest of `encounter.*` reads as in a fight.
+- **The foes' turns**: in a scene with a `foes` table, it is rolled on every foe's turn before what the foe's own template does.
+- Its ids can't be `fight`, `start`, `end`, `round`, `turn`, `first`, `next` or `scene`, which the syntax uses.
+- The stage shows it like a fight, headed with its name (_A chase, round 2_); the journal says _It begins: A chase_ and _Over: A chase, in round 3_.
+
 ## Map styles
 
 How a map is drawn, never what it holds: Map's **Map settings → Style** offers every loaded pack's styles, and the map names the one it's drawn in. Core brings seven: **Schematic** (flat colours and a glyph per terrain, every cell with its coordinates), the look of every map without a style; **Parchment** (ink on old paper) and **Painted** (colours that melt into each other, art lit and shaded) and **Relief** (Painted's ground with mountains, hills and trees as pictures); and, for maps with floor, **Classic dungeon** (white floor, black walls, the rock hatched) and **Cave** (rough walls, stippled rock); and, for towns, **Village** (cobbled streets, buildings under tiled roofs). Choosing a style **copies** some of its settings into the map (its names', regions', coordinates' and glyphs' settings), which you then change freely in Map settings and the Terrain panel; the rest (the grid's line, the paper, the ground, the art, the shores, the paths' look, the floors, the walls, the roofs and how connections are drawn) is read from the style while the map is drawn, so a change to the style shows at once.

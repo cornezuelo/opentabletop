@@ -3192,3 +3192,123 @@ describe("things present that don't fight", () => {
     expect(s.encounter!.order.filter((id) => id !== 'kael')).toEqual(['bandit'])
   })
 })
+
+describe('other kinds of scene in the bundled packs (scenes:)', () => {
+  /** A trip with one foe here, the system's two companions, each step seeded. */
+  function withFoe(system: typeof marches, template: string, seed: number) {
+    const rules = partyOf(system)
+    const { session } = startTrip({
+      system,
+      location: 'a',
+      members: people(system),
+      seed: 'scene',
+      time: 9 * 60,
+    })
+    const s = applyResult(session, { effects: { [`present.${template}`]: 1 } }, {}, rules)
+    const options = {
+      system,
+      world: heath,
+      oracle: createOracleEngine({ registry, random: seeded(seed) }),
+    }
+    return { s, options, rules }
+  }
+  const value = (s: SessionState, id: string) => s.party!.values[id]
+
+  it('Core’s contest: Challenge starts it by its id, only Push and Give in on a turn, won or lost at 3', () => {
+    const { s, options } = withFoe(core, 'foe', 3)
+    let done = stepTrip(
+      options,
+      { ...s, party: { ...s.party!, values: { ...s.party!.values, lead: 2 } } },
+      {
+        type: 'action',
+        id: 'challenge',
+      },
+    )
+    expect(done.state.encounter).toMatchObject({ scene: 'contest', stage: 'acting' })
+    expect(value(done.state, 'lead')).toBe(0)
+    expect(tripFacts(options, done.state).encounter).toMatchObject({ scene: 'contest' })
+    const open = tripAvailability(options, done.state)
+    expect(open.strike).toBeDefined()
+    expect(open.push).toBeUndefined()
+    expect(open['give-in']).toBeUndefined()
+    const morale = value(done.state, 'morale')
+    const xp = done.state.members!.map((m) => m.values.xp)
+    // Pushing until it's over: the foe pushes back by the contest's table, never its blow.
+    const said: string[] = []
+    for (let i = 0; i < 80 && done.state.encounter; i++) {
+      done = stepTrip(options, done.state, { type: 'action', id: 'push' })
+      said.push(...done.entries.map((e) => JSON.stringify(e.data ?? {})))
+    }
+    expect(done.state.encounter).toBeUndefined()
+    const lead = value(done.state, 'lead')
+    expect(Math.abs(lead)).toBe(3)
+    expect(value(done.state, 'morale')).toBe(morale + Math.sign(lead))
+    expect(said.join()).toContain('core/push-back')
+    expect(said.join()).not.toContain('core/foe-turn')
+    // The fight's end isn't heard: nobody gains experience from a contest.
+    expect(done.state.members!.map((m) => m.values.xp)).toEqual(xp)
+    expect(done.state.members!.map((m) => m.values.health)).toEqual(
+      s.members!.map((m) => m.values.health),
+    )
+  })
+
+  it('Core’s contest given in: lost at once, -1 morale', () => {
+    const { s, options } = withFoe(core, 'foe', 1)
+    let done = stepTrip(options, s, { type: 'action', id: 'challenge' })
+    const morale = value(done.state, 'morale')
+    done = stepTrip(options, done.state, { type: 'action', id: 'give-in' })
+    expect(done.state.encounter).toBeUndefined()
+    expect(value(done.state, 'lead')).toBe(-3)
+    expect(value(done.state, 'morale')).toBe(morale - 1)
+    expect(done.entries.find((e) => e.code === 'ENCOUNTER_ENDED')?.data).toMatchObject({
+      scene: 'contest',
+    })
+  })
+
+  it('the Marches’ chase: Run for it, 2 ahead; the wolf pursues by the chase’s table; gone to ground, away', () => {
+    const { s, options, rules } = withFoe(marches, 'grey-wolf', 2)
+    let done = stepTrip(options, s, { type: 'action', id: 'run-for-it' })
+    expect(done.state.encounter).toMatchObject({ scene: 'chase' })
+    expect(value(done.state, 'lead')).toBe(2)
+    const open = tripAvailability(options, done.state)
+    expect(open.strike).toBeDefined()
+    expect(open.sprint).toBeUndefined()
+    // Not yet 3 ahead on the heath: no going to ground.
+    expect(open['go-to-ground']).toBeDefined()
+    // Sprinting until the wolf has had a turn: the pursuit, not its bite.
+    const seen: string[] = []
+    for (let i = 0; i < 20 && done.state.encounter?.scene === 'chase'; i++) {
+      if (seen.join().includes('pursuit')) break
+      done = stepTrip(options, done.state, { type: 'action', id: 'sprint' })
+      seen.push(...done.entries.map((e) => JSON.stringify(e.data ?? {})))
+    }
+    expect(seen.join()).toContain('grey-marches/pursuit')
+    expect(seen.join()).not.toContain('grey-marches/wolf-turn')
+    // 3 ahead: to ground, and away, free to march on, +1 fatigue.
+    expect(done.state.encounter).toMatchObject({ scene: 'chase', stage: 'acting' })
+    const fatigue = value(done.state, 'fatigue')
+    const at3 = applyResult(done.state, { effects: { 'party.values.lead': '=3' } }, {}, rules)
+    done = stepTrip(options, at3, { type: 'action', id: 'go-to-ground' })
+    expect(done.state.encounter).toBeUndefined()
+    expect(done.state.party!.conditions['gave-ground']).toBeTruthy()
+    expect(value(done.state, 'fatigue')).toBe(fatigue + 1)
+  })
+
+  it('the Marches’ chase: turning to fight ends it, and a fight begins with the Company first', () => {
+    const { s, options } = withFoe(marches, 'grey-wolf', 4)
+    let done = stepTrip(options, s, { type: 'action', id: 'run-for-it' })
+    // The first turn may be the wolf's: the Company's turn comes after it.
+    expect(done.state.encounter?.stage).toBe('acting')
+    done = stepTrip(options, done.state, { type: 'action', id: 'turn-and-fight' })
+    expect(done.state.encounter?.scene).toBeUndefined()
+    expect(done.state.encounter).toBeDefined()
+    expect(sideOfFirst(done.state)).toBe('party')
+    expect(done.entries.map((e) => e.code)).toEqual(
+      expect.arrayContaining(['ENCOUNTER_ENDED', 'ENCOUNTER_STARTED']),
+    )
+  })
+})
+
+/** Whose side acts first in the fight going on. */
+const sideOfFirst = (s: SessionState) =>
+  ['kael', 'mara'].includes(s.encounter!.order[0]) ? 'party' : 'foes'

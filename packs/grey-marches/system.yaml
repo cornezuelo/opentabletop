@@ -10,7 +10,7 @@ description: |-
 
   **Shows:** a system naming its parts: travel rules (its buttons in groups) and bindings, its calendar, the
   weather model its weather check uses, Core's tables brought along through the
-  pack's dependency, its four example maps in one campaign (two of them sub-maps, one crossed by three ways), the sheet its companions are made with and the Company's own, each map's own sheet and each place's, its gear, the bestiary its encounters make foes from, advancement (each companion's renown and rank, the knacks they learn), fights in turns (each one by what it rolls, rounds of a minute, foes whose nerve breaks on their turn, a companion dragged down losing theirs, one who fell losing them all, over when no foe or no companion is left standing, the fallen stripped as they leave), the places its discovery makes, its factions, its progress clocks, what its world does by itself and how its land goes on.
+  pack's dependency, its four example maps in one campaign (two of them sub-maps, one crossed by three ways), the sheet its companions are made with and the Company's own, each map's own sheet and each place's, its gear, the bestiary its encounters make foes from, advancement (each companion's renown and rank, the knacks they learn), fights in turns (each one by what it rolls, rounds of a minute, foes whose nerve breaks on their turn, a companion dragged down losing theirs, one who fell losing them all, over when no foe or no companion is left standing, the fallen stripped as they leave), a chase as another kind of scene (`scenes:`: the Company's lead won and lost, a ration dropped, going to ground in the woods or turning to fight, which starts the fight), the places its discovery makes, its factions, its progress clocks, what its world does by itself and how its land goes on.
 travel: travel-rules.default
 bindings: bindings.default
 calendar: calendar.marcher-reckoning
@@ -88,6 +88,34 @@ encounter:
   # A companion dragged down by a wolf (sheet.yaml) loses their next turn; one who fell
   # (wounded, travel.yaml's _A companion falls_) loses every turn while they are.
   skip: { any: [{ acting.conditions: dragged-down }, { acting.conditions: wounded }] }
+# Another kind of scene on the fight's stage: a chase, when the Company runs from foes here
+# (travel.yaml's _Run for it_). The same order as a fight (each by what it rolls), the
+# Company's lead its own value (sheet.yaml); on a companion's turn, Sprint, Drop a ration (a
+# free action, once a round), Go to ground (with a lead of 3, 2 in a forest) or Turn and
+# fight; each pursuer's turn rolls _The pursuit_ (bestiary.yaml), not its blow; a fallen
+# companion is carried, losing their turns. Over when the Company is away (lead 6), caught
+# (0) or nobody follows; its end is its own moment (`encounter.chase.end`, _The chase is
+# over_), where being caught starts a fight, the pursuers first.
+scenes:
+  chase:
+    name: A chase
+    order:
+      by: participant
+      value: { party: '{{1d6 + acting.values.stealth}}', foes: '{{1d6 + acting.values.harm}}' }
+    actions:
+      - actions.sprint
+      - actions.drop-ration
+      - actions.go-to-ground
+      - actions.turn-and-fight
+    free: { actions: [actions.drop-ration], most: 1 }
+    foes: table.pursuit
+    minutes: 1
+    ends:
+      any:
+        - { party.values.lead: { gte: 6 } }
+        - { party.values.lead: { lte: 0 } }
+        - { present.fighters.count: 0 }
+    skip: { acting.conditions: wounded }
 # The places of the Marches (places.yaml): what discovery's contents make on a hex.
 places: [places.default]
 # The threats of the Marches (clocks.yaml): the progress clocks its world clock starts with.

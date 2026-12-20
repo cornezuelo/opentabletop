@@ -195,6 +195,7 @@ groups:
   camp: { name: Rest and camp, description: What passes the time where the party stands. }
   here: { name: Here, description: What can be done where the party stands now. }
   fight: { name: In the fight, description: What the party does on its turn. }
+  chase: { name: In the chase, description: What a companion does on their turn in a chase. }
 # The party's actions, each described as steps (do), in order, each one only when its
 # condition holds. Camp and rest are actions like the system's own.
 actions:
@@ -1360,6 +1361,84 @@ actions:
         roll: table.parting-blow
       - { effects: { encounter: end, party.conditions.gave-ground: 1 } }
       - { id: back, say: 'The Company falls back, step by step, weapons up.' }
+  # Another kind of scene (system.yaml's `scenes.chase`), started by naming it: the Company
+  # runs from the foes here, 2 ahead, 4 on horseback (`trip.mode`).
+  run-for-it:
+    group: groups.here
+    name: Run for it
+    description: 'With foes here, outside a fight: the Company runs and a chase begins, 2 ahead of them (4 on horseback). Away at 6 ahead; caught at 0, and they strike first.'
+    when: { present.fighters.count: { gte: 1 } }
+    unless: { encounter.round: { gte: 1 } }
+    needs: { party.members: { exists: true } }
+    hideWhenUnavailable: true
+    do:
+      - { effects: { party.values.lead: '=2' } }
+      - { when: { trip.mode: horse }, effects: { party.values.lead: 2 } }
+      - { effects: { encounter: chase } }
+      - { id: runs, say: 'The Company runs for it, {{party.values.lead}} ahead of them.' }
+  # On a companion's turn in a chase (`encounter.scene: chase`): 2d6 and their Stealth.
+  sprint:
+    group: groups.chase
+    name: Sprint
+    description: 'In a chase, on a companion’s turn: 2d6 and their Stealth; 10 or more, 2 further ahead; 7 to 9, 1.'
+    when: { encounter.scene: chase }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} sprints'
+    do:
+      - { roll: table.sprint }
+  # A free action of the chase, once a round (system.yaml): a ration left to slow them.
+  drop-ration:
+    group: groups.chase
+    name: Drop a ration
+    description: 'In a chase, without ending the turn, once a round: a ration left behind to slow them, 1 further ahead.'
+    when: { encounter.scene: chase }
+    needs: { party.items.ration.count: { gte: 1 } }
+    hideWhenUnavailable: true
+    told: '{{acting.name}} drops a ration'
+    do:
+      - { effects: { party.items.ration: -1, party.values.lead: 1 } }
+  # Out of sight: with a lead of 3, of 2 among trees (the map's terrain), the chase is won.
+  go-to-ground:
+    group: groups.chase
+    name: Go to ground
+    description: 'In a chase, on a companion’s turn, 3 or more ahead (2 in a forest): the Company hides and they run past; the chase is over and it’s away.'
+    when: { encounter.scene: chase }
+    needs:
+      any:
+        - { party.values.lead: { gte: 3 } }
+        - { party.values.lead: { gte: 2 }, place.terrain: forest }
+    hideWhenUnavailable: true
+    do:
+      - { effects: { party.values.lead: '=6' } }
+      - { id: hidden, say: 'The Company goes to ground, and they run past.' }
+  # Caught on purpose: the chase over at 0, the Company ready for them (_Forewarned_: its
+  # companions act first in the fight that follows).
+  turn-and-fight:
+    group: groups.chase
+    name: Turn and fight
+    description: 'In a chase, on a companion’s turn: the Company stops and turns on them; a fight begins, the Company first.'
+    when: { encounter.scene: chase }
+    hideWhenUnavailable: true
+    do:
+      - { effects: { party.values.lead: '=0', party.conditions.forewarned: 1 } }
+  # Its end, heard only when a chase ends (`encounter.chase.end`): away, or caught.
+  chase-over:
+    name: The chase is over
+    description: 'As a chase ends: away from them, the Company may march on (_Gave ground_), +1 fatigue; caught, a fight begins, they strike first unless the Company turned on them.'
+    on: encounter.chase.end
+    do:
+      - when: { party.values.lead: { gte: 6 } }
+        effects: { party.conditions.gave-ground: 1, party.stats.fatigue: 1 }
+      - {
+          id: away,
+          when: { party.values.lead: { gte: 6 } },
+          say: 'The Company has lost them, out of breath (+1 fatigue).',
+        }
+      - when: { party.values.lead: { lte: 0 }, present.fighters.count: { gte: 1 } }
+        effects: { encounter: start, encounter.first: foes }
+      - id: caught
+        when: { party.values.lead: { lte: 0 }, present.fighters.count: { gte: 1 } }
+        say: 'They are on the Company: a fight.'
   # Fresh tracks read here (_Tracks_): a fight begun in this place, however it begins,
   # starts with the Company's turns, all of them before the foes' whatever they roll
   # (`encounter.first` over an order by participant), and the warning is spent.

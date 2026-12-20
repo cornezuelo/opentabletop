@@ -144,6 +144,7 @@ export function contextSuggestions(
     bestiary,
     templateSheets,
     encounter,
+    scenes,
   } of systems) {
     // A system that isn't loaded names nothing.
     if (pack !== undefined && !ours(pack)) continue
@@ -156,8 +157,10 @@ export function contextSuggestions(
       add('time.tags', ...d.parts.flatMap((p) => p.tags))
       for (const p of d.parts) add(`system.${d.id}.${p.id}`)
     }
-    // Its fights in turns: the round, whose turn it is, that one's side and whom a foe aims at.
-    if (encounter) {
+    // Its fights in turns (and its other kinds of scene): which one it is, the round, whose
+    // turn it is, that one's side and whom a foe aims at.
+    if (encounter || scenes) {
+      add('encounter.scene', ...(encounter ? ['fight'] : []), ...Object.keys(scenes ?? {}))
       add('encounter.round', 1, 2, 3)
       add('encounter.turn')
       add('encounter.side', 'party', 'foes')
@@ -526,6 +529,7 @@ export function effectSuggestions(registry: Registry): Record<string, string[]> 
     places,
     rules,
     encounter,
+    scenes,
   } of travelSystems(registry).systems) {
     // What lies ahead, seen without going.
     out['place.ahead'] = ['1']
@@ -535,9 +539,10 @@ export function effectSuggestions(registry: Registry): Record<string, string[]> 
       out[`place.connections.${kind}.state`] = ['open', 'shut']
       out[`place.ways.${kind}`] = ['1']
     }
-    // A fight in turns started or ended, and which side goes first.
-    if (encounter) {
-      out.encounter = ['start', 'end']
+    // A fight in turns (or another kind of scene, by its id) started or ended, and which side
+    // goes first.
+    if (encounter || scenes) {
+      out.encounter = [...(encounter ? ['start'] : []), ...Object.keys(scenes ?? {}), 'end']
       out['encounter.first'] = ['party', 'foes']
       out['encounter.next'] = ['acting']
     }
