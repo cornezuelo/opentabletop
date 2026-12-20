@@ -1,7 +1,7 @@
 import type { SessionState } from './index'
 import { createOracleEngine, loadPacks } from '@open-tabletop/oracle-engine'
 import { seeded } from '@open-tabletop/random'
-import { createCharacter } from '@open-tabletop/character-engine'
+import { applyCharacter, createCharacter, parseSheet } from '@open-tabletop/character-engine'
 import type { TravelWorld } from '@open-tabletop/travel-engine'
 import { describe, expect, it } from 'vitest'
 import {
@@ -9,6 +9,7 @@ import {
   fightStarters,
   fightWaits,
   parseEncounter,
+  sceneTracks,
   participantName,
 } from './encounter'
 import { applyResult } from './index'
@@ -1502,5 +1503,81 @@ actions:
     expect(wrong.map((p) => p.message)).toContain(
       'meet: goes with from: present.… (whom), choosing one',
     )
+  })
+})
+
+describe('the fight’s tracks (encounter.tracks)', () => {
+  it('is declared by which cards, the field drawn and those said beside it; what’s wrong is said', () => {
+    const { rules, errors } = parseEncounter(
+      {
+        order: { by: 'none' },
+        tracks: { where: { 'item.tags': 'goal' }, main: 'progress', glance: ['rank'] },
+      },
+      [],
+    )
+    expect(errors).toEqual([])
+    expect(rules?.tracks).toEqual({
+      where: { 'item.tags': 'goal' },
+      main: 'progress',
+      glance: ['rank'],
+    })
+    expect(parseEncounter({ tracks: { main: 2, glance: 'rank', hm: 1 } }, []).errors).toEqual([
+      'encounter.tracks.hm: unknown key',
+      'encounter.tracks.where: expected which cards (item.tags: objective)',
+      'encounter.tracks.main: expected the field drawn as the track (progress)',
+      'encounter.tracks.glance: expected a list of fields said beside it (rank)',
+    ])
+  })
+
+  it('finds the party’s cards that are tracks, each on whom it’s about while that one is here', () => {
+    const { sheet } = parseSheet({
+      kind: 'sheet',
+      id: 'hero',
+      items: { fields: { progress: { max: 40, display: 'ticks' }, rank: {} } },
+    })
+    const goal = (key: string) => ({
+      key,
+      id: 'goal',
+      count: 1,
+      tags: ['goal'],
+      fields: { progress: 0, rank: 2 },
+    })
+    let kael = createCharacter(sheet!, 'hero', {
+      id: 'kael',
+      items: [goal('goal'), goal('goal-2'), { key: 'rope', id: 'rope', count: 1, fields: {} }],
+    })
+    // Whom a card is about: written by an effect, its variables read as text.
+    kael = applyCharacter(
+      sheet!,
+      kael,
+      { type: 'change', effects: { 'items.goal.about': '{{foe}}' } },
+      { context: { foe: 'raider' } },
+    ).state
+    expect(kael.items!.find((i) => i.key === 'goal')!.about).toBe('raider')
+    const raider = createCharacter(sheet!, 'hero', { id: 'raider' })
+    const s = {
+      members: [kael],
+      present: [{ at: '0', character: raider }],
+    } as unknown as SessionState
+    const rules = parseEncounter(
+      { order: { by: 'none' }, tracks: { where: { 'item.tags': 'goal' }, main: 'progress' } },
+      [],
+    ).rules
+    expect(sceneTracks(s, rules, () => sheet)).toEqual([
+      { holder: 'kael', key: 'goal', on: 'raider' },
+      { holder: 'kael', key: 'goal-2' },
+    ])
+    // Gone, its card is one of its own; with no tracks declared, none.
+    expect(sceneTracks({ ...s, present: [] }, rules, () => sheet)).toEqual([
+      { holder: 'kael', key: 'goal' },
+      { holder: 'kael', key: 'goal-2' },
+    ])
+    expect(sceneTracks(s, { ...rules!, tracks: undefined }, () => sheet)).toEqual([])
+    // Cleared: about nobody.
+    kael = applyCharacter(sheet!, kael, {
+      type: 'change',
+      effects: { 'items.goal.about': '' },
+    }).state
+    expect(kael.items!.find((i) => i.key === 'goal')!.about).toBeUndefined()
   })
 })

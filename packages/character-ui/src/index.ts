@@ -1,6 +1,7 @@
 export { default as CharacterCard } from './CharacterCard.svelte'
 export { default as ValueControl } from './ValueControl.svelte'
 export { default as CharacterGlance } from './CharacterGlance.svelte'
+export { default as ItemGlance } from './ItemGlance.svelte'
 export { default as Face } from './Face.svelte'
 export { characterValueView, valueView, type Looks, type ValueView } from './display'
 export { default as SheetOrigin } from './SheetOrigin.svelte'

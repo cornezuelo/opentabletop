@@ -63,6 +63,20 @@
         : undefined,
     )
   }
+  /** The fields of the sheet's items: a track's (`tracks.main`) and those said beside it. */
+  const itemFields = $derived(Object.keys(system.sheet?.def.items?.fields ?? {}))
+  const fieldName = (id: string) => {
+    const name = system.sheet?.def.items?.fields?.[id]?.name
+    return (typeof name === 'string' ? name : undefined) ?? id
+  }
+  /** The party's cards that are the fight's tracks (`tracks:`), as written. */
+  const tracks = $derived(
+    typeof raw?.tracks === 'object' && raw.tracks !== null ? (raw.tracks as Raw) : undefined,
+  )
+  const trackGlance = $derived(Array.isArray(tracks?.glance) ? (tracks.glance as string[]) : [])
+  function setTracks(next: Raw | undefined) {
+    set('tracks', next)
+  }
   /** What each one rolls: one for all, or one for each side. */
   const sides = $derived(
     typeof order.value === 'object' && order.value !== null ? (order.value as Raw) : undefined,
@@ -459,6 +473,66 @@
         >
       {:else}
         <p class="help">{t('encounter.positionNoSheet')}</p>
+      {/if}
+    </div>
+    <div class="ends">
+      <label class="standoff">
+        <span>{t('encounter.tracks')}<InfoTip markdown={t('encounter.tracksHelp')} /></span>
+        <input
+          type="checkbox"
+          checked={!!tracks}
+          disabled={disabled || !itemFields.length}
+          onchange={(e) =>
+            setTracks(
+              e.currentTarget.checked
+                ? { where: { 'item.tags': '' }, main: itemFields[0] ?? '' }
+                : undefined,
+            )}
+        />
+      </label>
+      {#if !itemFields.length}
+        <p class="help">{t('encounter.tracksNoFields')}</p>
+      {:else if tracks}
+        <span class="label">{t('encounter.tracksWhere')}</span>
+        <ConditionEditor
+          value={tracks.where}
+          suggestions={{ ...hints, 'item.tags': [], 'item.about': [] }}
+          locale={getLocale()}
+          {disabled}
+          label={t('encounter.tracksWhere')}
+          onchange={(c) => setTracks({ ...tracks, where: c ?? {} })}
+        />
+        <label class="standoff">
+          <span>{t('encounter.tracksMain')}</span>
+          <select
+            value={String(tracks.main ?? '')}
+            {disabled}
+            onchange={(e) => setTracks({ ...tracks, main: e.currentTarget.value })}
+          >
+            {#each itemFields as f (f)}<option value={f}>{fieldName(f)}</option>{/each}
+          </select>
+        </label>
+        <span class="label">{t('encounter.tracksGlance')}</span>
+        <div class="position">
+          {#each itemFields.filter((f) => f !== tracks.main) as f (f)}
+            <label
+              ><input
+                type="checkbox"
+                checked={trackGlance.includes(f)}
+                {disabled}
+                onchange={(e) => {
+                  const next = e.currentTarget.checked
+                    ? [...trackGlance, f]
+                    : trackGlance.filter((g) => g !== f)
+                  const out: Raw = { ...tracks, glance: next }
+                  if (!next.length) delete out.glance
+                  setTracks(out)
+                }}
+              />
+              {fieldName(f)}</label
+            >
+          {/each}
+        </div>
       {/if}
     </div>
     <div class="ends">

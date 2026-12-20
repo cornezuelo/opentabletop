@@ -145,6 +145,12 @@ export interface ItemState {
    * place, for the player to find it room or drop something. Cleared once it has a place.
    */
   loose?: boolean
+  /**
+   * Whom it is about, by a character's id (an objective against a foe, a bond with someone):
+   * set by an effect (`items.objective.newest.about: '{{params.foe}}'`), read as `item.about`;
+   * a fight's stage draws a card that's one of its tracks on that one's card (`tracks`).
+   */
+  about?: string
 }
 
 /** A place a character has of its own, besides the sheet's (an odd creature's third arm). */
@@ -581,7 +587,7 @@ export function contentsOf(key: string, all: ItemState[]): string[] {
 /**
  * What a condition reads of one item (for a value made of items, `where:`): `item.*` (its
  * id, key, count, tags, place, fields, `inside` when in a container, `within` the place
- * it's in at the top) and `place.*` (the place it's right in: its id and tags).
+ * it's in at the top, `about` whom it's about) and `place.*` (the place it's right in: its id and tags).
  */
 export function itemFacts(item: ItemState, all: ItemState[], places: Place[]) {
   let within = item.place
@@ -599,6 +605,7 @@ export function itemFacts(item: ItemState, all: ItemState[], places: Place[]) {
       count: item.count,
       tags: item.tags ?? [],
       ...(item.place !== undefined && { place: item.place }),
+      ...(item.about !== undefined && { about: item.about }),
       ...(within !== undefined && { within }),
       inside: all.some((i) => i.key === item.place),
     },
@@ -723,7 +730,7 @@ export function entryFacts(id: string, entry: CatalogueItem): Record<string, unk
 
 /**
  * What conditions and tables read of a character's items: `items.<id>` (`count` of all of
- * them, and the first one's tags, place and fields: `items.torch.uses`), `items.tags`
+ * them, and the first one's tags, place, fields and whom it's about: `items.torch.uses`), `items.tags`
  * (every tag of every item), `places.<id>` (its `room`, how much is `used`, its `tags`
  * and the `items` right in it, by id, and their `keys`), and `carried` (the total `room`, how
  * much is `used`, and the `keys` of every item held, wherever it is). An item whose key isn't its id is also there by its key (`items.mail-2`).
@@ -759,6 +766,7 @@ export function itemsFacts(
         ...knowing(item),
         tags: item.tags ?? [],
         ...(item.place !== undefined && { place: item.place }),
+        ...(item.about !== undefined && { about: item.about }),
       }
   }
   // Each one by its key too, where that isn't its id (`items.mail-2.integrity`), with the id
@@ -772,6 +780,7 @@ export function itemsFacts(
         ...knowing(item),
         tags: item.tags ?? [],
         ...(item.place !== undefined && { place: item.place }),
+        ...(item.about !== undefined && { about: item.about }),
       }
   const used = roomUsed(items, state)
   const places = Object.fromEntries(
@@ -1134,6 +1143,13 @@ export function changeItem(
   const item = state.items?.find((i) => i.key === key)
   if (!item) return
   const who = state.id
+  // Whom it's about: a character's id, written (empty: nobody).
+  if (field === 'about') {
+    const to = String(change).replace(/^=/, '').trim()
+    if (to) item.about = to
+    else delete item.about
+    return
+  }
   if (field === 'count') {
     const { to } = changeValue(item.count, change, { min: 0 })
     if (to === item.count) return

@@ -9,7 +9,12 @@ import {
   type Unavailable,
 } from '@open-tabletop/travel-engine'
 import { resolveChange } from '@open-tabletop/variables'
-import type { CharacterState } from '@open-tabletop/character-engine'
+import {
+  itemFacts,
+  placesOf,
+  type CharacterState,
+  type Sheet,
+} from '@open-tabletop/character-engine'
 import { copySession } from './copy'
 import { actingOf, PARTY_ID } from './party'
 import { chooseTarget, ONE_TARGET } from './target'
@@ -102,6 +107,31 @@ export interface EncounterRules {
    * spot_), each in a tone of the theme. Absent: none shown.
    */
   position?: Position[]
+  /**
+   * The party's cards that are the fight's tracks (`tracks`): those its `where` holds for,
+   * read for each card held by one of the party (`item.tags: objective`, `item.about`), its
+   * field `main` drawn as its track and those of `glance` said beside it (a rank). One about
+   * someone here (`item.about`) is drawn on that one's card; one about nobody here, a card of
+   * its own. Absent: none.
+   */
+  tracks?: TrackCards
+}
+
+/** Which cards of the party are a fight's tracks, and what's drawn of them. */
+export interface TrackCards {
+  where: Condition
+  main: string
+  glance?: string[]
+}
+
+/** One of the fight's tracks: a card held by one of the party, and whom it's about. */
+export interface SceneTrack {
+  /** Who holds it (a member, or the party). */
+  holder: string
+  /** The card's key (`objective-2`). */
+  key: string
+  /** Whom it's about, when that one is here (a foe's id); absent: a card of its own. */
+  on?: string
 }
 
 /** One position a fight may put a character in: a condition of its sheet, and its tone. */
@@ -202,6 +232,7 @@ const KEYS = new Set([
   'whole',
   'standoff',
   'position',
+  'tracks',
 ])
 
 /** A system's `encounter:` read, with what's wrong in it (paths from `encounter`). */
@@ -387,6 +418,36 @@ export function parseEncounter(
         ]
       })
   }
+  let tracks: TrackCards | undefined
+  if (raw.tracks !== undefined) {
+    const given = (
+      typeof raw.tracks === 'object' && raw.tracks !== null && !Array.isArray(raw.tracks)
+        ? raw.tracks
+        : {}
+    ) as Record<string, unknown>
+    if (given !== raw.tracks)
+      errors.push('encounter.tracks: expected which cards and their track (where, main, glance)')
+    for (const key of Object.keys(given))
+      if (!['where', 'main', 'glance'].includes(key))
+        errors.push(`encounter.tracks.${key}: unknown key`)
+    if (given.where === undefined)
+      errors.push('encounter.tracks.where: expected which cards (item.tags: objective)')
+    else errors.push(...validateCondition(given.where, 'encounter.tracks.where'))
+    if (typeof given.main !== 'string' || !given.main)
+      errors.push('encounter.tracks.main: expected the field drawn as the track (progress)')
+    const glance = given.glance
+    if (
+      glance !== undefined &&
+      (!Array.isArray(glance) || glance.some((g) => typeof g !== 'string' || !g))
+    )
+      errors.push('encounter.tracks.glance: expected a list of fields said beside it (rank)')
+    if (given.where !== undefined && typeof given.main === 'string')
+      tracks = {
+        where: given.where as Condition,
+        main: given.main,
+        ...(Array.isArray(glance) && { glance: glance.map(String) }),
+      }
+  }
   if (order.by === 'none')
     for (const key of ['turns', 'minutes', 'skip', 'free', 'foes', 'aim', 'allies', 'alliesAim'])
       if (raw[key] !== undefined)
@@ -411,6 +472,7 @@ export function parseEncounter(
       ...(raw.whole === true && { whole: true }),
       ...(standoff && { standoff }),
       ...(position && { position }),
+      ...(tracks && { tracks }),
     },
     errors,
   }
@@ -474,6 +536,32 @@ export function participant(s: SessionState, id: string): CharacterState | undef
   return (
     s.members?.find((m) => m.id === id) ?? s.present?.find((p) => p.character.id === id)?.character
   )
+}
+
+/**
+ * The fight's tracks (`encounter.tracks`): the cards its `where` holds for among the
+ * party's (its members' and its own), each on whom it's about when that one is here.
+ */
+export function sceneTracks(
+  s: SessionState,
+  rules: EncounterRules | undefined,
+  sheetOf: (c: CharacterState) => Sheet | undefined,
+): SceneTrack[] {
+  const cards = rules?.tracks
+  if (!cards) return []
+  const here = new Set((s.present ?? []).map((p) => p.character.id))
+  const holders = [...(s.members ?? []), ...(s.party ? [s.party] : [])]
+  return holders.flatMap((c) => {
+    const all = c.items ?? []
+    const places = placesOf(sheetOf(c)?.items, c)
+    return all
+      .filter((i) => !i.unknown && matches(cards.where, itemFacts(i, all, places)))
+      .map((i) => ({
+        holder: c.id,
+        key: i.key,
+        ...(i.about !== undefined && here.has(i.about) && { on: i.about }),
+      }))
+  })
 }
 
 /**

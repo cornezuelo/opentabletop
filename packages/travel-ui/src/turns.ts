@@ -1,5 +1,6 @@
 import { PARTY_ID, type JournalEntry, type RolledNode } from '@open-tabletop/session'
 import type { TooltipText } from '@open-tabletop/ui-kit'
+import type { CharacterState, ItemState } from '@open-tabletop/character-engine'
 import { nodeDice, type Dice } from './beats'
 import { entryText, eventName, type JournalContext } from './journal'
 import { idText } from './i18n'
@@ -127,6 +128,24 @@ export interface CardAction {
   foes: readonly string[]
   /** A free action: it doesn't end the turn. */
   free?: boolean
+}
+
+/**
+ * One of a fight's tracks (the system's `encounter.tracks`): a card one of the party holds
+ * (an objective), drawn on the card of whom it's about (`on`), else a card of its own, with
+ * what can be done on it now (the actions that ask for one of those cards).
+ */
+export interface TrackCard {
+  /** The card's key. */
+  key: string
+  holder: CharacterState
+  /** Whose it is, said on it when the party has several who hold such cards; '' if not. */
+  holderName: string
+  item: ItemState
+  /** Whom it's about, when that one is here (a foe's id). */
+  on?: string
+  /** What can be done on it now (`foes` unused), the first its main one. */
+  actions: readonly CardAction[]
 }
 
 /** The lines of a turn that are told (the rest are the rules behind it). */

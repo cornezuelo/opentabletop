@@ -1017,6 +1017,13 @@ export const en = {
     positionAdd: '+ Position',
     positionRemove: 'Remove',
     positionNoSheet: 'The system has no characters’ sheet: its conditions are the positions.',
+    tracks: 'Cards that are the fight’s tracks',
+    tracksHelp:
+      "Cards of the party (items of its sheet) that are what a fight is fought for, each with a track: on the stage, one about someone here (`item.about`, set by an effect such as `acting.items.goal.newest.about: '{{params.foe}}'`) is drawn on that one's card, with the actions that ask for one of those cards; one about nobody here is a card of its own, dashed. Unticked: none shown.\n• **Which cards**: `item.tags: goal` — the cards tagged so\n• **Its track**: the field drawn as its track (`progress`, counted in boxes)\n• **Said beside it**: fields said by name under it (a rank)",
+    tracksNoFields: 'The characters’ sheet has no fields for its items: a track is one of them.',
+    tracksWhere: 'Which cards',
+    tracksMain: 'Its track',
+    tracksGlance: 'Said beside it',
     whole: 'A party without characters fights as a whole',
     wholeHelp:
       'Whether a trip with no characters fights at all: ticked, the party fights as a whole, by its own sheet, so what the foes’ tables take (a blow’s `health`) must be on that sheet; unticked, a fight asked for waits until the trip has characters to fight it, or the player puts it aside.\n• **Ticked**: a system played without characters, its party sheet with what foes hit\n• **Unticked**: fights are the characters’ own (a trip needs some to fight)',

@@ -7,6 +7,7 @@
     CharacterGlance,
     characterPicture,
     Face,
+    ItemGlance,
   } from '@open-tabletop/character-ui'
   import { DiceTray, InfoTip, Markdown, Picture, StyledText, tooltip } from '@open-tabletop/ui-kit'
   import { translator } from './i18n'
@@ -16,6 +17,7 @@
     type FightEnd,
     type FightSeat,
     type FightTurn,
+    type TrackCard,
     type TurnRoll,
   } from './turns'
 
@@ -89,6 +91,10 @@
     positionOf = () => undefined,
     positions = [],
     gearOf = () => [],
+    tracks = [],
+    trackMain = '',
+    trackGlance = [],
+    ontrack,
   }: {
     round: number
     fighters: Fighter[]
@@ -171,7 +177,20 @@
     positions?: readonly string[]
     /** What one carries, by name (a foe's weapon and armour), said on its card. */
     gearOf?: (id: string) => readonly string[]
+    /**
+     * The fight's tracks (an objective): each on the card of whom it's about, else a card of
+     * its own among the foes', with what can be done on it.
+     */
+    tracks?: readonly TrackCard[]
+    /** The field of a track's card drawn as its track (`progress`). */
+    trackMain?: string
+    /** Its fields said beside it (a rank). */
+    trackGlance?: readonly string[]
+    /** One of a track's actions taken on it. */
+    ontrack?: (action: string, key: string) => void
   } = $props()
+  /** The tracks about nobody here: cards of their own. */
+  const loose = $derived(tracks.filter((tr) => tr.on === undefined))
 
   const t = translator(() => locale)
   const acting = $derived(fighters.find((f) => f.acting))
@@ -363,9 +382,38 @@
   </div>
 {/snippet}
 
+<!-- One of the fight's tracks (an objective): its card at a glance, and what can be done on it. -->
+{#snippet track(tr: TrackCard)}
+  {@const open = choosing && !asking && ontrack ? tr.actions.filter((a) => !a.disabled) : []}
+  <div class="track">
+    <ItemGlance
+      sheet={sheetOf(tr.holder)}
+      character={tr.holder}
+      item={tr.item}
+      main={trackMain}
+      glance={trackGlance}
+      {catalogues}
+      {locale}
+      holder={tr.holderName}
+    />
+    {#if open.length}
+      <div class="on-card">
+        {#each open as a, i (a.id)}
+          <button
+            class:main={i === 0}
+            use:tooltip={a.tip || ''}
+            aria-label={t('fight.actOn', { action: a.name, name: tr.item.name ?? tr.key })}
+            onclick={() => ontrack?.(a.id, tr.key)}>{a.name}</button
+          >
+        {/each}
+      </div>
+    {/if}
+  </div>
+{/snippet}
+
 <!-- A side's band: its name, then everyone on it, each in the place they've had all along. -->
 {#snippet band(side: 'party' | 'foes')}
-  {#if seats.some((seat) => seat.side === side)}
+  {#if seats.some((seat) => seat.side === side) || (side === 'foes' && loose.length)}
     <div class={`band ${side}`}>
       {#if side === 'party' && partyBanner}
         <span class="banner"
@@ -431,6 +479,10 @@
                       <Markdown text={kind.description} />
                     </details>
                   {/if}
+                  {#each tracks.filter((tr) => tr.on === seat.id) as tr (tr.key)}
+                    <!-- What the party fights for against this one: its track, on its card. -->
+                    <div class="span">{@render track(tr)}</div>
+                  {/each}
                   {#if mine.length}
                     <!-- No turns: what can be done to this foe now, on its card. -->
                     <div class="on-card span">
@@ -477,6 +529,14 @@
             </li>
           {/if}
         {/each}
+        {#if side === 'foes'}
+          {#each loose as tr (tr.key)}
+            <!-- A track about nobody here (escape, protect someone): a card of its own. -->
+            <li class="fighter loose-track">
+              <div class="pick">{@render track(tr)}</div>
+            </li>
+          {/each}
+        {/if}
       </ol>
     </div>
   {/if}
@@ -798,6 +858,21 @@
   .position.accent {
     color: var(--accent);
     border-color: var(--accent);
+  }
+
+  /* A fight's track (an objective), on a foe's card or a card of its own. */
+  .track {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  /* Dashed: what's fought for, not someone. */
+  .fighter.loose-track .pick {
+    display: block;
+    border-style: dashed;
+    border-top-style: dashed;
   }
 
   /* No turns: what's under a foe's name, across its whole card. */

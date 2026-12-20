@@ -3,6 +3,7 @@
   import type { AgainstTarget, DiceResult } from '@open-tabletop/dice'
   import {
     encounterView,
+    sceneTracks,
     fightStarters,
     fightWaits,
     participant,
@@ -115,7 +116,7 @@
   import FightPanel from './FightPanel.svelte'
   import { lookupTemplates, mainValue } from '@open-tabletop/character-engine'
   import type { OracleEngine } from '@open-tabletop/oracle-engine'
-  import { ladderOf, tellFight, type CardAction, type TableRow } from './turns'
+  import { ladderOf, tellFight, type CardAction, type TableRow, type TrackCard } from './turns'
   import YourRoll from './YourRoll.svelte'
   import YourDraw from './YourDraw.svelte'
   import YourChoice from './YourChoice.svelte'
@@ -550,8 +551,55 @@
   )
   /** Whether one of the fight's actions is a free one: it doesn't end the turn. */
   const isFree = (id: string) => !!system.encounter?.free?.actions.includes(id)
-  /** The rest: in the turn's bar. */
-  const barActions = $derived(turnActions.filter((id) => foeParam(id) === undefined))
+  /**
+   * An action's parameter that asks for one of the acting one's cards (`from:
+   * acting.places.objectives.keys`): taken on a fight's track, from its card.
+   */
+  const trackParam = (id: string) =>
+    Object.entries(actions.all[id]?.params ?? {}).find(
+      ([, p]) =>
+        /^acting\.(places\.[\w-]+|carried)\.keys$/.test(String(p.from ?? '')) &&
+        p.most === undefined,
+    )?.[0]
+  /** The fight's tracks (`encounter.tracks`), each with what can be done on it now. */
+  const fightTracks = $derived.by<TrackCard[]>(() => {
+    if (!fight) return []
+    const found = sceneTracks(session, system.encounter, (c) => sheets[c.sheet])
+    const holders = new Set(found.map((tr) => tr.holder))
+    const actor = fight.fighters.find((f) => f.acting)?.id
+    return found.flatMap((tr) => {
+      const holder = participant(session, tr.holder)
+      const item = holder?.items?.find((i) => i.key === tr.key)
+      if (!holder || !item) return []
+      return [
+        {
+          key: tr.key,
+          holder,
+          holderName: holders.size > 1 ? participantName(session, tr.holder) : '',
+          item,
+          ...(tr.on !== undefined && { on: tr.on }),
+          actions:
+            tr.holder === actor
+              ? turnActions
+                  .filter((id) => trackParam(id) !== undefined)
+                  .map((id) => ({
+                    id,
+                    name: actionName(id),
+                    tip: actionTip(id),
+                    disabled: why(blocked[id]),
+                    foes: [],
+                  }))
+              : [],
+        },
+      ]
+    })
+  })
+  /** The rest: in the turn's bar (those taken on a track, on its card while there's one). */
+  const barActions = $derived(
+    turnActions.filter(
+      (id) => foeParam(id) === undefined && !(fightTracks.length && trackParam(id) !== undefined),
+    ),
+  )
   /**
    * In a fight with no turns, everything else that can be done now (**All moves**): not the
    * fight's own, nor what moves the trip on.
@@ -1415,6 +1463,13 @@
           {positionOf}
           positions={system.encounter?.position?.map((p) => p.condition) ?? []}
           {gearOf}
+          tracks={fightTracks}
+          trackMain={system.encounter?.tracks?.main ?? ''}
+          trackGlance={system.encounter?.tracks?.glance ?? []}
+          ontrack={(id, key) => {
+            const given = withOf(id)
+            onstep({ type: 'action', id, with: { ...given, [trackParam(id)!]: key } })
+          }}
         >
           {#snippet roll()}
             <!-- A roll of the player's waits here, in the fight, not apart. -->

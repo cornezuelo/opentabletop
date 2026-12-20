@@ -1028,6 +1028,14 @@ export const es: Messages<typeof en> = {
     positionAdd: '+ Posición',
     positionRemove: 'Quitar',
     positionNoSheet: 'El sistema no tiene ficha de personajes: sus estados son las posiciones.',
+    tracks: 'Cartas que son los marcadores de la pelea',
+    tracksHelp:
+      "Cartas del grupo (objetos de su ficha) que son aquello por lo que se pelea, cada una con un marcador: en el escenario, una que trata de alguien que está aquí (`item.about`, puesto por un efecto como `acting.items.meta.newest.about: '{{params.foe}}'`) se dibuja en la carta de ese, con las acciones que piden una de esas cartas; una que no trata de nadie de aquí es una carta propia, punteada. Sin marcar: no se muestra ninguna.\n• **Qué cartas**: `item.tags: meta` — las cartas con esa etiqueta\n• **Su marcador**: el campo que se dibuja como marcador (`progreso`, contado en casillas)\n• **Dicho al lado**: campos que se dicen por su nombre debajo (un rango)",
+    tracksNoFields:
+      'La ficha de personajes no tiene campos para sus objetos: un marcador es uno de ellos.',
+    tracksWhere: 'Qué cartas',
+    tracksMain: 'Su marcador',
+    tracksGlance: 'Dicho al lado',
     whole: 'Un grupo sin personajes pelea como un todo',
     wholeHelp:
       'Si un viaje sin personajes pelea o no: marcado, el grupo pelea como un todo, con su propia hoja, así que lo que quitan las tablas de los enemigos (el `health` de un golpe) tiene que estar en esa hoja; sin marcar, un combate pedido espera a que el viaje tenga personajes que lo libren, o a que el jugador lo deje estar.\n• **Marcado**: un sistema que se juega sin personajes, con lo que golpean los enemigos en su hoja de grupo\n• **Sin marcar**: los combates son de los personajes (un viaje necesita alguno para pelear)',

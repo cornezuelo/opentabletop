@@ -33,6 +33,7 @@ Its **Name** and **Description**, as every app shows them (in the interface's la
 - **Anyone goes for**: whom a turn may go for, a condition read for each one as `candidate` (`not: { characters[candidate].conditions: hidden }`); one it doesn't hold for is passed over. Empty: anyone.
 - **A turn is lost when**: a condition read as each turn begins, acting as whoever's turn it is (`acting.conditions: stunned`); while it holds, that turn passes by itself, its moment still said. Empty: no turn is lost.
 - **Where each one stands**: conditions of the characters' sheet, each with a tone (**Good**, **Warning**, **Danger**, **Accent**), **+ Position** for another; the first one a character has is shown on the fight's stage as where it stands (_In control_ in green, _Foe in control_ in red), never again among its conditions. A condition that holds by itself while a fight goes on can be the position of those without another ([Kinds](../technical/07-kinds.md#systems)). Empty: none shown.
+- **Cards that are the fight's tracks**: ticked, the party's cards that are what a fight is fought for (an objective), each with a track: **Which cards** (a condition on each card, `item.tags: objective`), **Its track** (the field drawn, a progress track counted in boxes) and **Said beside it** (a rank). On the stage each is drawn on the card of the foe it's about, else as a card of its own, dashed, with the moves that take one of those cards on it ([Kinds](../technical/07-kinds.md#systems)). Unticked: none shown.
 
 ## Packs it brings
 

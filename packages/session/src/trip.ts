@@ -1449,6 +1449,7 @@ function undeclaredEffects(
         f === 'named' ||
         f === 'count' ||
         f === 'place' ||
+        f === 'about' ||
         f === 'unknown' ||
         f === 'known' ||
         !!own?.items?.fields?.[f] ||

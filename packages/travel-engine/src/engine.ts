@@ -2442,14 +2442,17 @@ export function createTravelEngine(options: {
     const now = checkContext(state, [], hostFacts)
     const effects = Object.fromEntries(
       Object.entries(written).flatMap(([written, change]) => {
-        const path = written.includes('[') ? namedPath(qualify(seen ?? now), written) : written
-        // Its value reads the step's context too (`'{{acting.items[params.item].bonus}}'`).
-        if (!path) return []
+        // Its key and its value read the step's context over the trip's (`characters[params.foe]`,
+        // `characters[today.rival]`, `'{{acting.items[params.item].bonus}}'`).
         const read = seen ? { ...now, ...seen } : now
+        const path = written.includes('[') ? namedPath(qualify(read), written) : written
+        if (!path) return []
         // Whom a fight's next turn goes to, or a thing is handed to, is somebody's id, and
-        // where a thing is moved a place's: never a number.
+        // where a thing is moved a place's, whom it's about somebody's: never a number.
         if (
-          (path === 'encounter.next' || /\.items\.[^.]+\.(?:to|place)$/.test(path)) &&
+          (path === 'encounter.next' ||
+            /\.items\.[^.]+\.(?:to|place)$/.test(path) ||
+            /\.items\.[^.]+(?:\.newest)?\.about$/.test(path)) &&
           typeof change === 'string'
         )
           return [[path, String(evaluate(change, lookupIn(read)) ?? '')]]

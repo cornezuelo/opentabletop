@@ -61,6 +61,9 @@ const number = (v: unknown): number | undefined =>
 /** An effect on where a thing is (`acting.items.torch.place`), by its id or its key. */
 const ITEM_PLACE_EFFECT = /\.items(\.[\w-]+|\[[^\]]+\])\.place$/
 
+/** An effect on whom a thing is about (`acting.items.objective.newest.about: '{{params.foe}}'`). */
+const ITEM_ABOUT_EFFECT = /\.items(\.[\w-]+|\[[^\]]+\])(\.newest)?\.about$/
+
 /** A result's effects: its `effects` (`party.items.ration: 2`). */
 export function effectsOf(value: Record<string, unknown>): Effects {
   const out: Effects = {}
@@ -81,6 +84,8 @@ export function effectsOf(value: Record<string, unknown>): Effects {
     else if ((change === 'party' || change === 'foes') && SIDE_EFFECT.test(path)) out[path] = change
     // A thing moved to another place of its carrier (`acting.items[params.weapon].place: pack`).
     else if (typeof change === 'string' && ITEM_PLACE_EFFECT.test(path)) out[path] = change
+    // Whom a thing is about: a character's id, or nobody (`''`).
+    else if (typeof change === 'string' && ITEM_ABOUT_EFFECT.test(path)) out[path] = change
   }
   const record = (v: unknown) =>
     typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {}

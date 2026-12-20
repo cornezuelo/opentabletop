@@ -10,6 +10,9 @@ import {
   startTrip,
   stepTrip,
   travelSystems,
+  meetDraft,
+  sceneTracks,
+  systemSheets,
   type SessionState,
 } from '@open-tabletop/session'
 import { oracleOf, playingWith, type Playing } from '@open-tabletop/campaign'
@@ -1328,11 +1331,11 @@ describe.skipIf(!here)('Starforged', () => {
         stepTrip(options('offer'), s, { type: 'action', id: 'strike' }).state.travel.waiting !==
         undefined
 
-      it('enters the fray: an objective of its rank, a foe from the Oracle, in control by the hit', () => {
+      it('enters the fray: an objective of its rank, in control by the hit', () => {
         const seen = new Set<string>()
         for (let i = 0; i < 40; i++) {
-          const { state, entries } = play(`fray-${i}`, crew(), 'enter-fray', {
-            'enter-fray.contra': 'criatura',
+          const { state } = play(`fray-${i}`, crew(), 'enter-fray', {
+            'enter-fray.contra': 'nadie',
             'enter-fray.rango': '3',
             'enter-fray.stat': 'corazon',
             'enter-fray.opcion': 'control',
@@ -1343,8 +1346,6 @@ describe.skipIf(!here)('Starforged', () => {
           expect(goals(state)).toEqual([
             expect.objectContaining({ place: 'objetivos', fields: { rango: 3, progreso: 0 } }),
           ])
-          // The creature rolled, in the journal.
-          expect(JSON.stringify(entries)).toMatch(/creature|criatura/i)
           expect(inControl(state)).toBe(r !== 'fallo')
           expect(who(state).values.impulso).toBe(r === 'fuerte' ? 4 : 2)
         }
@@ -1352,7 +1353,7 @@ describe.skipIf(!here)('Starforged', () => {
         // Choosing momentum on a weak hit leaves you in a bad spot.
         for (let i = 0; i < 40; i++) {
           const { state } = play(`fray-m-${i}`, crew(), 'enter-fray', {
-            'enter-fray.contra': 'imaginado',
+            'enter-fray.contra': 'nadie',
             'enter-fray.rango': '1',
             'enter-fray.stat': 'filo',
             'enter-fray.opcion': 'impulso',
@@ -1567,8 +1568,90 @@ describe.skipIf(!here)('Starforged', () => {
         expect(goals(over)).toEqual([])
       })
 
+      it('enters the fray against someone new: the objective on its card, one about nobody a card of its own (step 8b3)', () => {
+        const opts = options('meet')
+        let done = stepTrip(opts, crew(), { type: 'action', id: 'enter-fray' })
+        done = stepTrip(opts, done.state, { type: 'resume', choice: 'enemigo' })
+        expect(done.state.travel.waiting).toMatchObject({ ask: 'foe', choices: [], meet: true })
+        // A starship, named on the Oracle's names, given notes before it comes.
+        const rules = { ...partyOf(system()), nameFrom: () => 'Tormenta Roja' }
+        const draft = meetDraft(done.state, rules, 'nave', 'seed')!
+        expect(draft).toMatchObject({ name: 'Tormenta Roja', tags: ['nave'] })
+        done = stepTrip(opts, done.state, {
+          type: 'met',
+          character: { ...draft, texts: { notas: 'Corsarios del Velo' } },
+        })
+        const answers: Record<string, string> = {
+          oraculo: 'nave',
+          rango: '2',
+          stat: 'corazon',
+          opcion: 'control',
+          quemar: 'no',
+        }
+        for (let i = 0; i < 20 && done.state.travel.waiting; i++) {
+          const w = done.state.travel.waiting
+          done = stepTrip(opts, done.state, {
+            type: 'resume',
+            ...(w.ask && { choice: answers[w.ask] ?? w.choices?.[0] }),
+          })
+        }
+        const state = done.state
+        const foe = state.present!.find((p) => p.character.name === 'Tormenta Roja')!.character
+        // Its objective is about it, and drawn on its card; the fight goes in no turns.
+        expect(goals(state)).toEqual([
+          expect.objectContaining({ about: foe.id, fields: { rango: 2, progreso: 0 } }),
+        ])
+        expect(state.encounter?.turnless).toBe(true)
+        const encounter = system().encounter
+        const sheets = (c: { sheet: string }) => systemSheets(system())[c.sheet]
+        expect(sceneTracks(state, encounter, sheets)).toEqual([
+          { holder: 'vex', key: 'objetivo', on: foe.id },
+        ])
+        // Another, about nobody (escape): a card of its own.
+        const more = play('escape', state, 'set-objective', {
+          'set-objective.contra': 'nadie',
+          'set-objective.rango': '1',
+        }).state
+        expect(sceneTracks(more, encounter, sheets)).toEqual([
+          { holder: 'vex', key: 'objetivo', on: foe.id },
+          { holder: 'vex', key: 'objetivo-2' },
+        ])
+      })
+
+      it('takes decisive action against a foe: once you prevail, it is out of the fight (step 8b3)', () => {
+        const s = fighting([[1, 40]], true)
+        const foe = {
+          ...meetDraft(s, partyOf(system()), 'persona', 'seed')!,
+          id: 'raider',
+          name: 'Raider',
+        }
+        const facing = {
+          ...s,
+          encounter: undefined,
+          present: [{ at: s.travel.location, character: foe }],
+          members: s.members!.map((m) =>
+            m.id === 'vex' ? { ...m, items: m.items!.map((i) => ({ ...i, about: 'raider' })) } : m,
+          ),
+        } as unknown as SessionState
+        const seen = new Set<string>()
+        for (let i = 0; i < 30; i++) {
+          const { state } = play(`decisive-${i}`, facing, 'take-decisive-action', {
+            'take-decisive-action.coste': 'colateral',
+            ...noBurn,
+            ...price,
+          })
+          const r = today(state, 'r-decisiva') as string
+          seen.add(r)
+          expect(today(state, 'rival')).toBe('raider')
+          const raider = state.present?.find((p) => p.character.id === 'raider')
+          expect(!raider).toBe(r !== 'fallo')
+        }
+        expect(seen.has('fuerte')).toBe(true)
+      })
+
       it('sets another objective without changing your position', () => {
         const { state } = play('another', fighting([[2, 8]], true), 'set-objective', {
+          'set-objective.contra': 'nadie',
           'set-objective.rango': '5',
         })
         expect(goals(state).map((g) => g.fields)).toEqual([
@@ -2269,7 +2352,7 @@ describe.skipIf(!here)('Starforged', () => {
             holding(['escudos', 'escudos-3']),
             'enter-fray',
             {
-              'enter-fray.contra': 'imaginado',
+              'enter-fray.contra': 'nadie',
               'enter-fray.rango': '1',
               'enter-fray.stat': 'filo',
               'enter-fray.escudos': 'si',
@@ -2545,7 +2628,7 @@ describe.skipIf(!here)('Starforged', () => {
         }
         expect(today(hit!, 'abatido')).toBe(1)
         const fray = play('fray-sniped', hit!, 'enter-fray', {
-          'enter-fray.contra': 'imaginado',
+          'enter-fray.contra': 'nadie',
           'enter-fray.rango': '1',
           'enter-fray.stat': 'filo',
           'enter-fray.opcion': 'impulso',

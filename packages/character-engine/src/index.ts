@@ -17,6 +17,7 @@ import {
   lookupIn,
   momentRoller,
   namesIn,
+  render,
   resolveChange,
   rollsIn,
   variableOf,
@@ -1988,7 +1989,10 @@ export function applyCharacter(
         const id = rest.join('.')
         if (scope === 'items') {
           if (!id || typeof written === 'boolean') continue
-          const change = resolveChange(written, seen, options.roller)
+          // Whom it's about is a word (a character's id), its variables read as text.
+          const change = /(^|\.)about$/.test(id)
+            ? render(String(written).replace(/^\s*=/, ''), lookupIn(seen, options.roller))
+            : resolveChange(written, seen, options.roller)
           itemEffect(sheet.items, state, id, change, options.items, events)
           continue
         }
