@@ -17,7 +17,16 @@ import {
 import { divisionName, partName } from './dayParts'
 import { idText, type Translate } from './i18n'
 import { actionNothingOf, type JournalContext } from './journal'
-import { conditionTeller, heldNamed, leftNamer, listsHeld, memberNamer, whoNamed } from './members'
+import {
+  clockNamed,
+  conditionTeller,
+  heldNamed,
+  leftNamer,
+  listsClocks,
+  listsHeld,
+  memberNamer,
+  whoNamed,
+} from './members'
 import { connectionName } from './terrains'
 
 /**
@@ -134,6 +143,8 @@ export function journalContext(o: {
           heldNamed(session, choice, system.items ?? [], locale) ??
           itemName({ id: choice }, system.items ?? [], locale)
         )
+      // A progress clock of the world (`from: world.clocks.ids`): its name.
+      if (c === undefined && listsClocks(param?.from)) return clockNamed(o.facts, choice) ?? choice
       // One the trip listed (`from: present.ids`): whoever it is, by name.
       return c === undefined
         ? (whoNamed(session, choice) ?? choice)

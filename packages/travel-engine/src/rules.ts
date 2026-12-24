@@ -245,9 +245,11 @@ const step = z
     with: given.optional(),
     roll: z.string().min(1).optional(),
     /**
-     * With `roll:` or `effects:`, done once for every choice a parameter's `from` lists now
-     * (`each: params.piece`), the parameter being each in turn: one roll per piece of armour.
-     * For one the player chose several of (`most:`), once for each of those chosen.
+     * With `roll:`, `effects:` or `do:`, done once for every choice a parameter's `from` lists
+     * now (`each: params.piece`), the parameter being each in turn: one roll per piece of
+     * armour; with `do:`, the action taken once for each, its `with:` read as that one
+     * (`with: { clock: '{{params.clock}}' }`), asking what it asks every time. For one the
+     * player chose several of (`most:`), once for each of those chosen.
      */
     each: z.string().min(1).optional(),
     set: z.record(z.string(), z.unknown()).optional(),
@@ -288,10 +290,14 @@ const step = z
     message: 'with: gives the parameters of the action a do: step takes',
     path: ['with'],
   })
-  .refine((s) => s.each === undefined || s.roll !== undefined || s.effects !== undefined, {
-    message: 'each: does a roll: or effects: step once for every choice of a parameter',
-    path: ['each'],
-  })
+  .refine(
+    (s) =>
+      s.each === undefined || s.roll !== undefined || s.effects !== undefined || s.do !== undefined,
+    {
+      message: 'each: does a roll:, effects: or do: step once for every choice of a parameter',
+      path: ['each'],
+    },
+  )
   .refine((s) => (s.limit !== undefined) === (s.wait !== undefined), {
     message: 'wait: needs a limit: (the most it waits), and limit: goes with wait:',
     path: ['limit'],

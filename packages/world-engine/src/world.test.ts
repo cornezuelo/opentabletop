@@ -176,7 +176,13 @@ describe('what tables read of the world', () => {
     )
     expect(factId('  Fête de l’Été! ')).toBe('fete-de-l-ete')
     expect(worldFacts(state, defaultCalendar)).toEqual({
-      clocks: { 'the-wyrm-wakes': 2 },
+      clocks: {
+        'the-wyrm-wakes': 2,
+        ids: ['the-wyrm-wakes'],
+        count: 1,
+        names: { 'the-wyrm-wakes': 'The Wyrm wakes' },
+        segments: { 'the-wyrm-wakes': 6 },
+      },
       events: ['market-day'],
     })
     // Once come, an event of the day is still today's.
@@ -307,6 +313,11 @@ describe('progress clocks a system declares', () => {
     expect(worldFacts(state, defaultCalendar).clocks).toEqual({
       'la-sierpe-despierta': 0,
       'the-wyrm-wakes': 0,
+      // Each clock once, by the id rules name it with: its declared one.
+      ids: ['the-wyrm-wakes'],
+      count: 1,
+      names: { 'the-wyrm-wakes': 'La Sierpe despierta' },
+      segments: { 'the-wyrm-wakes': 6 },
     })
     // Filling it says which one filled, with its declared id, for the host to do the rest.
     const full = run(world, state, { type: 'tick', id: state.clocks[0].id, segments: 9 })

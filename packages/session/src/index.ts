@@ -1571,7 +1571,12 @@ export function createSession(options: {
                 data: { ...limit },
               })
             settle()
-            const line = entries.findLast((e) => isActionLine(e, event.action))
+            // Its line in this step: the action taken, else the answer it went on from (the
+            // action taken in an earlier step, waiting for a question), so what it changes in
+            // the world (`world.clocks.<id>`) is read from this step's lines all the same.
+            const line =
+              entries.findLast((e) => isActionLine(e, event.action)) ??
+              entries.findLast((e) => e.code === 'RESUMED' && e.data?.action === event.action)
             // A party without characters: what the system says of them didn't happen.
             const told = s.members?.length
               ? event.effects
@@ -1928,9 +1933,13 @@ export function createSession(options: {
             const { seen, effects } = effectsFor(value, hand)
             // Written with variables (the Oracle renders its own: '-{{loss}}' comes as '-2'),
             // the journal keeps them as numbers.
-            const withVariables = Object.values(
-              (value.effects ?? {}) as Record<string, unknown>,
-            ).some((c) => typeof c === 'string' && !c.trim().startsWith('='))
+            // So are keys with parts in brackets, as they named something then
+            // (`world.clocks[params.clock]`: the clock's own, read by the world from the line).
+            const written = (value.effects ?? {}) as Record<string, unknown>
+            const withVariables =
+              Object.values(written).some(
+                (c) => typeof c === 'string' && !c.trim().startsWith('='),
+              ) || Object.keys(written).some((k) => k.includes('['))
             add(s, entries, {
               source: 'oracle',
               code: 'ORACLE_RESULT',

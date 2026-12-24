@@ -560,6 +560,59 @@ actions:
       - { time: 30 }
       - { effects: { party.stats.silver: '{{floor(party.items[params.ware].price / 2)}}' } }
       - { effects: { 'party.items[params.ware].count': -1 } }
+  # The news of the Marches, where people gather (a market town, an inn): every progress
+  # clock of the world that has begun to fill and isn't full (`from: world.clocks.ids`, its
+  # `where:` reading each as `world.clocks[candidate]` against `world.clocks.segments[…]`),
+  # each heard in turn by an action of its own (a `do:` step with `each:`, the threat given as
+  # the one in turn, asking each time). Then the Company may pay to spread the warning, which
+  # holds that threat back a segment in the campaign's world (`world.clocks[params.threat]: -1`).
+  hear-news:
+    group: groups.here
+    name: Hear the news
+    description: 'Where people gather (a market town, an inn), by day and once a day: an hour of talk, and word of each threat of the Marches that has begun to stir and hasn’t come yet; for 2 silver each, the Company spreads the warning and holds that one back a segment.'
+    when:
+      time.tags: { not: dark }
+      any: [{ place.tags: market }, { place.tags: inn }]
+      world.clocks.count: { gte: 1 }
+    hideWhenUnavailable: true
+    oncePerDay: true
+    params:
+      threat:
+        name: Which threat
+        from: world.clocks.ids
+        where:
+          'world.clocks[candidate]': { gte: 1, lt: '{{world.clocks.segments[candidate]}}' }
+    do:
+      - { time: 60 }
+      - { do: actions.threat-news, each: params.threat, with: { threat: '{{params.threat}}' } }
+  # Taken by Hear the news for each threat (never a button of its own).
+  threat-news:
+    name: Word of a threat
+    description: 'What the Company hears of one threat of the Marches, and whether it pays to spread the warning (taken by Hear the news, for each in turn).'
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      threat: { name: Which threat, from: world.clocks.ids }
+      answer:
+        name: What does the Company do?
+        choices:
+          - { id: warn, name: 'Pay 2 silver to spread the warning: a segment back' }
+          - { id: listen, name: Only listen }
+        # Only what it can pay for.
+        where: { any: [{ candidate: listen }, { party.stats.silver: { gte: 2 } }] }
+    do:
+      - {
+          id: word,
+          say: 'Word of {{world.clocks.names[params.threat]}}: {{world.clocks[params.threat]}} of {{world.clocks.segments[params.threat]}}.',
+        }
+      - { ask: params.answer }
+      - when: { params.answer: warn }
+        effects: { party.stats.silver: -2, 'world.clocks[params.threat]': -1 }
+      - {
+          id: warned,
+          when: { params.answer: warn },
+          say: 'The warning goes round the taproom, and on down the roads.',
+        }
   # A pedlar met on the road (bestiary.yaml's Pedlar): what's in his packs, those he has
   # (`from: 'characters[params.pedlar].carried.keys'`), at his price less the knack of whoever
   # haggles (each point of Charisma past 1 takes a silver off, never under 1), handed over as

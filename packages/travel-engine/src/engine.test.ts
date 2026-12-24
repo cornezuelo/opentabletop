@@ -2819,6 +2819,23 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
         ],
       },
       arm: { do: [{ set: { worn: ['a', 'b', 'c'] } }] },
+      // Each piece worn looked at by an action of its own, asking each time.
+      inspect: {
+        params: { piece: { from: 'today.worn' } },
+        do: [
+          { set: { worn: ['helm', 'mail-2', 'boots'] } },
+          { do: 'actions.mend', each: 'params.piece', with: { what: '{{params.piece}}' } },
+          { effects: { 'party.values.gold': 100 } },
+        ],
+      },
+      mend: {
+        params: { what: { choices: ['x'] }, how: { choices: ['fix', 'leave'] } },
+        do: [
+          { ask: 'params.how' },
+          { when: { 'params.how': 'fix' }, say: 'Mends {{params.what}}' },
+          { when: { 'params.how': 'fix' }, effects: { 'party.values.gold': -1 } },
+        ],
+      },
       'arm-one': { do: [{ set: { worn: ['a'] } }] },
       sing: {
         do: [{ id: 'song', say: 'The porters sing for {{party.values.gold}} gold' }, { time: 10 }],
@@ -2936,7 +2953,7 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
     })
     expect(bad.errors).toEqual([
       'actions.a.do.2.limit: wait: needs a limit: (the most it waits), and limit: goes with wait:',
-      'actions.c.do.1.each: each: does a roll: or effects: step once for every choice of a parameter',
+      'actions.c.do.1.each: each: does a roll:, effects: or do: step once for every choice of a parameter',
       'actions.d.params.n.least: least: goes with most: (how many may be chosen)',
       'actions.b.do.0.limit: wait: needs a limit: (the most it waits), and limit: goes with wait:',
       'actions.b.do.1: a step does one thing: time, travel.move, travel.speed, travel.advance, travel.mode, effects, do, roll, set, say, pause, ask, wait or reroll',
@@ -2952,6 +2969,43 @@ describe('more steps: say, pause, ask, travel.mode and wait', () => {
       ['table.wear', 'helm'],
       ['table.wear', 'mail-2'],
     ])
+  })
+
+  it('each: with do: takes the action once for every one listed, asking each time', () => {
+    let state = take(begin(), 'inspect').state
+    const said: string[] = []
+    const answers = ['fix', 'leave', 'fix']
+    for (const answer of answers) {
+      // Each time, the action for the next piece waits for its question.
+      expect(state.waiting?.ask).toBe('how')
+      expect(state.moving?.frames.map((f) => f.action)).toEqual(['mend', 'inspect'])
+      const done = eng.apply(state, { type: 'resume', choice: answer })
+      said.push(...done.events.flatMap((e) => (e.type === 'SAID' ? [String(e.text)] : [])))
+      state = done.state
+    }
+    expect(said).toEqual(['Mends helm', 'Mends boots'])
+    // Two mended, then the step after the each: once.
+    expect(state.resources.gold).toBe(2 - 2 + 100)
+    expect(state.waiting).toBeUndefined()
+    // A step whose each: has nobody to go over does nothing.
+    const none = parseTravelRules({
+      ...own!,
+      actions: {
+        ...own!.actions,
+        nobody: {
+          params: { piece: { from: 'today.nobody' } },
+          do: [
+            { do: 'actions.mend', each: 'params.piece' },
+            { effects: { 'party.values.gold': 1 } },
+          ],
+        },
+      },
+    })
+    expect(none.errors).toEqual([])
+    const e = createTravelEngine({ world, rules: none.rules! })
+    const after = e.apply(begin(), { type: 'action', id: 'nobody' }).state
+    expect(after.waiting).toBeUndefined()
+    expect(after.resources.gold).toBe(3)
   })
 
   it('most: an ask chooses several, each step done for each of them', () => {

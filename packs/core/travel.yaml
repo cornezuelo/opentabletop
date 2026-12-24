@@ -162,6 +162,41 @@ actions:
     when: { time.tags: { not: dark } }
     do:
       - { time: 60 }
+  # Every progress clock of the world in turn (`from: world.clocks.ids`: those the system
+  # declares and those made by hand in the campaign), with an action of its own for each: a
+  # `do:` step with `each:`, the clock given as the one in turn, asking every time.
+  take-stock:
+    group: groups.time
+    name: Take stock
+    description: 'Between scenes: look at each progress clock of the world in turn and say whether it moves on a segment.'
+    # Only with a clock to look at; none in the world, no button.
+    when: { world.clocks.count: { gte: 1 } }
+    hideWhenUnavailable: true
+    params:
+      clock: { name: Which clock, from: world.clocks.ids }
+    do:
+      - { do: actions.clock-moves, each: params.clock, with: { clock: '{{params.clock}}' } }
+  # Taken by Take stock for one clock (never a button of its own): its name and how full it
+  # is, read by the id given (`world.clocks.names[params.clock]`, `world.clocks[params.clock]`).
+  clock-moves:
+    name: A clock moves on?
+    description: 'Whether one progress clock of the world moves on a segment, taken by Take stock for each in turn.'
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      clock: { name: Which clock, from: world.clocks.ids }
+      moves:
+        name: Does it move on?
+        choices:
+          - { id: 'yes', name: 'Yes: a segment more' }
+          - { id: 'no', name: 'No: not yet' }
+    do:
+      - {
+          id: which,
+          say: '{{world.clocks.names[params.clock]}} stands at {{world.clocks[params.clock]}}.',
+        }
+      - { ask: params.moves }
+      - { when: { params.moves: 'yes' }, effects: { 'world.clocks[params.clock]': 1 } }
   eat:
     name: Eat
     description: A day of food, eaten as each day ends.

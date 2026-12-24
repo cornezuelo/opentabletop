@@ -332,6 +332,51 @@ describe('trips in campaigns', () => {
     expect(c.deserializeCampaign(kept.get('grey-marches')!.json).moments).toBeUndefined()
   })
 
+  it('Core’s Take stock asks of every clock of the world in turn, and moves those that move', async () => {
+    const { campaign: c, world: w, trip, systems } = await openTravel()
+    const core = systems.list.find((s) => s.id === 'core')!
+    const calendar = (await import('@open-tabletop/session')).calendarOf(core)
+    // Two clocks made by hand in the campaign, none declared by the system.
+    const clock = w.createWorld({ calendar })
+    let world = w.initialWorld(calendar.at(1, '08:00'))
+    for (const made of [
+      { name: 'The Siege', segments: 4, filled: 1 },
+      { name: 'Rumours spread', segments: 6 },
+    ])
+      world = clock.apply(world, { type: 'addClock', clock: made }).state
+    const home = { ...c.createCampaign('home', 'Home'), system: core.id, world }
+    kept.set('home', {
+      id: 'home',
+      name: 'Home',
+      modified: home.modified,
+      json: c.serializeCampaign(home),
+    })
+    await trip.create(core.id, 'spring', 'home')
+    await settle()
+    await trip.step({ type: 'action', id: 'take-stock' })
+    await settle()
+    // The first clock's question, its name and how full it is said before it.
+    const asked = () => trip.saved.session!.travel.waiting
+    expect(asked()).toMatchObject({ action: 'clock-moves', ask: 'moves' })
+    await trip.step({ type: 'resume', choice: 'yes' })
+    await settle()
+    // …then the second's.
+    expect(asked()).toMatchObject({ action: 'clock-moves', ask: 'moves' })
+    await trip.step({ type: 'resume', choice: 'no' })
+    await settle()
+    expect(asked()).toBeUndefined()
+    const said = trip.saved
+      .session!.journal.filter((e) => e.code === 'SAID')
+      .map((e) => (e.data?.text as Record<string, string>).en)
+    expect(said).toEqual(['The Siege stands at 1.', 'Rumours spread stands at 0.'])
+    // The siege moved on in the campaign's world; the rumours didn't.
+    const clocks = c.deserializeCampaign(kept.get('home')!.json).world!.clocks
+    expect(clocks.map((k) => [k.name, k.filled])).toEqual([
+      ['The Siege', 2],
+      ['Rumours spread', 0],
+    ])
+  })
+
   it('a new trip of a campaign brings the party in it without a trip', async () => {
     const { campaign: c, trip, systems } = await openTravel()
     const session = await import('@open-tabletop/session')

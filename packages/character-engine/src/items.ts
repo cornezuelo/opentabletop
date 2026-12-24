@@ -228,27 +228,38 @@ export interface SheetItems {
   full?: Full
 }
 
-/** A text of the character's own values as it reads now (a bound, a room), if a number. */
-function readOwn(written: number | string | undefined, values: Record<string, number>) {
+/**
+ * A text of the character's own values as it reads now (a bound, a room), if a number; of an
+ * item's field, the item's own fields too (`'{{item.segments}}'`).
+ */
+function readOwn(
+  written: number | string | undefined,
+  values: Record<string, number>,
+  item?: Pick<ItemState, 'fields'>,
+) {
   if (typeof written === 'number') return written
   if (written === undefined) return undefined
-  const n = evaluate(written, lookupIn({ self: { values } }))
+  const n = evaluate(written, lookupIn({ self: { values }, ...(item && { item: item.fields }) }))
   return typeof n === 'number' && Number.isFinite(n) ? n : undefined
 }
 
-/** The bounds of an item's field now. */
+/**
+ * The bounds of an item's field now: read on the character (`'{{self.values.might}}'`) and,
+ * given the item, on its own fields (`max: '{{item.segments}}'`: each clock its own size).
+ */
 export function fieldBounds(
   items: SheetItems | undefined,
   field: string,
   values: Record<string, number>,
+  item?: Pick<ItemState, 'fields'>,
 ): Bounds {
   const def = items?.fields?.[field]
   if (def?.steps) {
     const steps = [...def.steps].sort((a, b) => a - b)
     return { min: steps[0], max: steps.at(-1)!, steps }
   }
-  const min = readOwn(def?.min, values)
-  const max = readOwn(def?.max, values)
+  const min = readOwn(def?.min, values, item)
+  const max = readOwn(def?.max, values, item)
   return { ...(min !== undefined && { min }), ...(max !== undefined && { max }) }
 }
 
@@ -1167,7 +1178,7 @@ export function changeItem(
     item.count = to
     return
   }
-  const bounds = fieldBounds(items, field, state.values)
+  const bounds = fieldBounds(items, field, state.values, item)
   const from = item.fields[field] ?? 0
   const { to } = changeValue(from, change, bounds)
   if (to !== from) {

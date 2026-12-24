@@ -49,6 +49,24 @@ travel-rules/default:
     rest:
       name: Descansar
       description: Una hora sin marchar, solo de día.
+    take-stock:
+      name: Hacer balance
+      description: 'Entre escenas: mira cada reloj de progreso del mundo por turno y di si avanza un segmento.'
+      params:
+        clock: { name: Qué reloj }
+    clock-moves:
+      name: ¿Avanza un reloj?
+      description: 'Si un reloj de progreso del mundo avanza un segmento; lo hace Hacer balance con cada uno por turno.'
+      params:
+        clock: { name: Qué reloj }
+        moves:
+          name: ¿Avanza?
+          choices:
+            'yes': 'Sí: un segmento más'
+            'no': 'No: todavía no'
+      do:
+        which:
+          { say: '{{world.clocks.names[params.clock]}} va por {{world.clocks[params.clock]}}.' }
     eat:
       name: Comer
       description: Un día de comida, que se come al acabar cada día.

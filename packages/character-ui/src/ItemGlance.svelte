@@ -44,7 +44,7 @@
     valueView(
       fields[id] ?? {},
       item.fields[id] ?? 0,
-      fieldBounds(sheet?.items, id, character.values),
+      fieldBounds(sheet?.items, id, character.values, item),
       locale,
     )
   const label = (id: string) => sheetText(fields[id]?.name, locale) ?? idName(id)

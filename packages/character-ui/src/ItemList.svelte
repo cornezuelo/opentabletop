@@ -297,7 +297,7 @@
                     view={valueView(
                       def,
                       item.fields[id],
-                      fieldBounds(sheet.items, id, character.values),
+                      fieldBounds(sheet.items, id, character.values, item),
                       locale,
                     )}
                     label={text(def.name, id)}
@@ -354,7 +354,7 @@
                     view={valueView(
                       def,
                       item.fields[id],
-                      fieldBounds(sheet.items, id, character.values),
+                      fieldBounds(sheet.items, id, character.values, item),
                       locale,
                     )}
                     label={text(def.name, id)}

@@ -1487,6 +1487,47 @@ describe('the Company: a party made of characters', () => {
     expect(trip().travel.mode).toBe('boat')
   })
 
+  it('Hear the news in Ashford: word of each threat stirring, one warned of for 2 silver', () => {
+    grey()
+    clickHex('7,7')
+    startWorld()
+    const clock = (ref: string) => editor.campaign.world!.clocks.find((c) => c.ref === ref)!
+    // The Wyrm already awake (full): no news of what has come; the other two are stirring.
+    worldAct({
+      type: 'updateClock',
+      id: clock('the-greywood-wyrm-wakes').id,
+      patch: { filled: 6 },
+    })
+    editSession((s) => {
+      s.travel = { ...s.travel, location: '5,7', destination: undefined, route: undefined }
+      return { ...s, stats: { ...s.stats, silver: 3 } }
+    })
+    // The dawn's omen first.
+    for (const c of trip().travel.pendingChecks) step({ type: 'resolveCheck', id: c.id })
+    const time = trip().travel.time
+    step({ type: 'action', id: 'hear-news' })
+    const heard: string[] = []
+    const waitingFor = () => trip().travel.waiting
+    // The Clans first, warned of; then the mutiny, with 1 silver left only listened to (its one
+    // choice left, taken unasked).
+    expect(waitingFor()).toMatchObject({ action: 'threat-news', ask: 'answer' })
+    step({ type: 'resume', choice: 'warn' })
+    expect(waitingFor()).toBeUndefined()
+    for (const e of trip().journal)
+      if (e.code === 'SAID') heard.push((e.data?.text as Record<string, string>).en)
+    expect(heard.filter((l) => l.startsWith('Word of'))).toEqual([
+      'Word of The Iron Clans march: 1 of 6.',
+      'Word of Fort Keld’s unpaid garrison mutinies: 3 of 8.',
+    ])
+    // The Clans held back a segment in the campaign's world, for 2 silver; an hour of talk.
+    expect(clock('the-iron-clans-march').filled).toBe(0)
+    expect(clock('fort-keld-mutinies').filled).toBe(3)
+    expect(trip().stats.silver).toBe(1)
+    expect(trip().travel.time).toBe(time + 60)
+    // Once a day.
+    expect(tripAvailability({ system: activeSystem() }, trip())['hear-news']).toBeDefined()
+  })
+
   it('the Wet Ferret charges its price and gives a night’s rest; short of silver, its button says so', () => {
     grey()
     clickHex('7,7')

@@ -15,7 +15,9 @@ import {
   systemSheets,
   type SessionState,
 } from '@open-tabletop/session'
-import { oracleOf, playingWith, type Playing } from '@open-tabletop/campaign'
+import { entryEffects, oracleOf, playingWith, type Playing } from '@open-tabletop/campaign'
+import { createWorld, initialWorld, worldFacts, type WorldState } from '@open-tabletop/world-engine'
+import { defaultCalendar } from '@open-tabletop/time'
 import { applyCharacter, buildProblems, valuesNow } from '@open-tabletop/character-engine'
 import { type TravelWorld } from '@open-tabletop/travel-engine'
 import { describe, expect, it } from 'vitest'
@@ -271,11 +273,14 @@ describe.skipIf(!here)('Starforged', () => {
     })
   })
   describe('its moves (step 3: the action roll and the moves that need no track)', () => {
+    /** The campaign's world the trip is played in (its clocks), when a test gives one. */
+    let campaignWorld: WorldState | undefined
     const options = (seed: string) => ({
       system: system(),
       world: flat,
       oracle: createOracleEngine({ registry, random: seeded(seed) }),
       locale: 'es',
+      ...(campaignWorld && { facts: worldFacts(campaignWorld, defaultCalendar) }),
     })
     /** A trip with Vex acting (Edge 3, Heart 2, Iron 2, Shadow 1, Wits 1), Rho beside her. */
     const crew = (values: Record<string, number> = {}, party: Record<string, unknown> = {}) => {
@@ -1690,7 +1695,7 @@ describe.skipIf(!here)('Starforged', () => {
       it('begins the scene: a challenge of its rank, its clock at 0, a scene challenge on the stage', () => {
         const { state } = play('scene', crew(), 'begin-scene', { 'begin-scene.rango': '2' })
         expect(challenge(state)).toEqual(
-          expect.objectContaining({ fields: { rango: 2, progreso: 0, tension: 0 } }),
+          expect.objectContaining({ fields: { rango: 2, progreso: 0, segmentos: 4, tension: 0 } }),
         )
         expect(state.encounter?.scene).toBe('reto')
         // Its own moves within it, not the fight's.
@@ -1743,6 +1748,115 @@ describe.skipIf(!here)('Starforged', () => {
         // With no progress, never a strong hit.
         expect(seen.has('fuerte')).toBe(false)
         expect(seen.has('fallo')).toBe(true)
+      })
+    })
+
+    describe('clocks (step 9)', () => {
+      /** What a move's lines changed in the campaign's world: its clocks, by id. */
+      const ticked = (entries: { data?: Record<string, unknown> }[]) => {
+        const out: Record<string, number> = {}
+        for (const e of entries)
+          for (const [path, n] of Object.entries(entryEffects(e) ?? {})) {
+            const id = /^world\.clocks\.(.+)$/.exec(path)?.[1]
+            if (id) out[id] = (out[id] ?? 0) + Number(n)
+          }
+        return out
+      }
+      const clocks = () => {
+        const world = createWorld({ calendar: defaultCalendar })
+        let state = initialWorld(0)
+        for (const clock of [
+          { name: 'La Flota Sombría llega', segments: 6, filled: 2 },
+          { name: 'El motín de Nube Alta', segments: 4, filled: 4 },
+          { name: 'Los Hijos del Vacío se alzan', segments: 8 },
+        ])
+          state = world.apply(state, { type: 'addClock', clock }).state
+        return state
+      }
+      const begin = { 'begin-session.foco': 'no' }
+
+      it('begins a session asking of each campaign clock not full how it advances', () => {
+        campaignWorld = clocks()
+        try {
+          const sure = play('session', crew(), 'begin-session', {
+            ...begin,
+            'campaign-clock.como': 'uno',
+          })
+          // The full one isn't asked of; each of the others is, in turn.
+          expect(sure.asked.filter((a) => a === 'campaign-clock.como')).toHaveLength(2)
+          expect(ticked(sure.entries)).toEqual({
+            'la-flota-sombria-llega': 1,
+            'los-hijos-del-vacio-se-alzan': 1,
+          })
+          const said = sure.entries.flatMap((e) =>
+            e.code === 'SAID' ? [e.text ?? e.data?.text] : [],
+          )
+          expect(JSON.stringify(said)).toContain('La Flota Sombría llega: 2 de 6.')
+          const pushed = play('session', crew(), 'begin-session', {
+            ...begin,
+            'campaign-clock.como': 'dos',
+          })
+          expect(Object.values(ticked(pushed.entries))).toEqual([2, 2])
+          const still = play('session', crew(), 'begin-session', {
+            ...begin,
+            'campaign-clock.como': 'nada',
+          })
+          expect(ticked(still.entries)).toEqual({})
+          // In doubt, the Oracle at the odds chosen fills it itself: one, two with a match, none.
+          const seen = new Set<number>()
+          for (let i = 0; i < 60; i++) {
+            const { entries } = play(`clock-${i}`, crew(), 'begin-session', {
+              ...begin,
+              'campaign-clock.como': 'fifty-fifty',
+            })
+            const rolled = entries.filter(
+              (e) => e.code === 'ORACLE_RESULT' && String(e.data?.table).endsWith('campaign-clock'),
+            )
+            expect(rolled).toHaveLength(2)
+            for (const n of Object.values(ticked(entries))) seen.add(n)
+            for (const id of ['la-flota-sombria-llega', 'los-hijos-del-vacio-se-alzan'])
+              seen.add(ticked(entries)[id] ?? 0)
+          }
+          expect([...seen].sort()).toEqual([0, 1, 2])
+        } finally {
+          campaignWorld = undefined
+        }
+      })
+
+      it('sets a tension clock of its size, filled as you Pay the Price, until time is up', () => {
+        const clock = (s: SessionState) => who(s).items?.find((i) => i.tags?.includes('reloj'))
+        const set = play('tension', crew(), 'set-tension-clock', {
+          'set-tension-clock.segmentos': '6',
+        }).state
+        expect(clock(set)).toEqual(
+          expect.objectContaining({
+            place: 'relojes',
+            fields: { segmentos: 6, tension: 0 },
+          }),
+        )
+        // Paying the price with it: two segments, a dramatic failure.
+        const pay = (s: SessionState, n: string) =>
+          play('price', s, 'pay-the-price', {
+            'pay-the-price.como': 'obvio',
+            'pay-the-price.coste': 'reloj',
+            'pay-the-price.segmentos': n,
+          })
+        let state = pay(set, '2').state
+        expect(clock(state)?.fields.tension).toBe(2)
+        state = pay(pay(state, '2').state, '1').state
+        expect(clock(state)?.fields.tension).toBe(5)
+        // Full at its own six, never past them: time is up.
+        const full = pay(state, '2')
+        expect(clock(full.state)?.fields.tension).toBe(6)
+        const said = (e: (typeof full.entries)[number]) =>
+          e.code === 'SAID' ? ((e.data?.text as Record<string, string>).en ?? '') : ''
+        expect(full.entries.some((e) => said(e).startsWith('Time is up'))).toBe(true)
+        expect(pay(set, '1').entries.some((e) => said(e).startsWith('Time is up'))).toBe(false)
+        // No clock, no such way to pay.
+        const none = play('price', crew(), 'pay-the-price', { ...price })
+        expect(none.offered['pay-the-price.coste'] ?? []).not.toContain('reloj')
+        // Stopped, it's gone.
+        expect(clock(play('stop', full.state, 'stop-tension-clock').state)).toBeUndefined()
       })
     })
 

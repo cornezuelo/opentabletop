@@ -9,6 +9,7 @@ import {
   waitsForRoom,
   boundsOf,
   countOf,
+  fieldBounds,
   itemsFacts,
   entryFacts,
   handOver,
@@ -442,6 +443,8 @@ export function partyNumbers(
 export function keptNumbers(
   s: Pick<PartyTarget, 'party' | 'members' | 'map' | 'placeSheets'> & {
     travel?: Pick<TravelState, 'location'>
+    /** The member acting now (`acting.*`). */
+    acting?: string
   },
   rules: PartyRules,
 ): Record<string, Bounds & { read?: string }> {
@@ -465,6 +468,23 @@ export function keptNumbers(
       if (value.from === undefined) out[`place.values.${id}`] = boundsOf(placeSheet, place, id)
   for (const path of Object.keys(partyNumbers(s, rules)))
     if (path.startsWith('party.items.')) out[path] = { min: 0, read: `${path}.count` }
+  // The member acting: its values and its things' fields, so a step reads what one before it
+  // changed (a clock filled, then read full), within their bounds.
+  const acting = s.acting === undefined ? undefined : s.members?.find((m) => m.id === s.acting)
+  const actingSheet = acting && sheetOf(rules)(acting)
+  if (acting && actingSheet) {
+    for (const [id, value] of Object.entries(actingSheet.values))
+      if (value.from === undefined) out[`acting.values.${id}`] = boundsOf(actingSheet, acting, id)
+    for (const item of acting.items ?? [])
+      for (const field of Object.keys(actingSheet.items?.fields ?? {}))
+        if (item.fields[field] !== undefined)
+          out[`acting.items.${item.key}.${field}`] = fieldBounds(
+            actingSheet.items,
+            field,
+            acting.values,
+            item,
+          )
+  }
   return out
 }
 

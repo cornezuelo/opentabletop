@@ -478,16 +478,24 @@ export function entryText(e: JournalEntry, context: JournalContext) {
       const ask = d.ask
       if (typeof ask === 'string' && d.none)
         return t('journal.chosenNone', { question: context.paramName?.(action, ask) ?? ask })
+      // What the action changed once it went on, told after the answer.
+      const changed =
+        typeof d.effects === 'object' && d.effects !== null
+          ? changesText({ effects: d.effects }, context)
+          : ''
+      const then = (line: string) => (changed ? `${line} (${changed})` : line)
       if (typeof ask === 'string')
-        return t('journal.chosen', {
-          question: context.paramName?.(action, ask) ?? ask,
-          // Several chosen (`most:`), by name.
-          choice: [d.choice]
-            .flat()
-            .map((c) => context.choiceName?.(action, ask, String(c)) ?? String(c))
-            .join(', '),
-        })
-      return t('journal.resumed', { action: actionText(action) })
+        return then(
+          t('journal.chosen', {
+            question: context.paramName?.(action, ask) ?? ask,
+            // Several chosen (`most:`), by name.
+            choice: [d.choice]
+              .flat()
+              .map((c) => context.choiceName?.(action, ask, String(c)) ?? String(c))
+              .join(', '),
+          }),
+        )
+      return then(t('journal.resumed', { action: actionText(action) }))
     }
     case 'MODE_CHANGED':
       return t('journal.modeChanged', {

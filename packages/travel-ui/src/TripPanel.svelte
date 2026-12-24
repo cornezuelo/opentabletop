@@ -104,7 +104,15 @@
     type TooltipText,
   } from '@open-tabletop/ui-kit'
   import { translator } from './i18n'
-  import { heldNamed, listsHeld, memberLabel, statSource, whoNamed } from './members'
+  import {
+    clockNamed,
+    heldNamed,
+    listsClocks,
+    listsHeld,
+    memberLabel,
+    statSource,
+    whoNamed,
+  } from './members'
   import Section from './Section.svelte'
   import TripStatus from './TripStatus.svelte'
   import { journalContext, sceneNameOf } from './journalContext'
@@ -1307,6 +1315,7 @@
             >{listsItems
               ? itemName({ id }, system.items ?? [], locale)
               : (listsHeld(asked.from) && heldNamed(session, id, system.items ?? [], locale)) ||
+                (listsClocks(asked.from) && clockNamed(facts, id)) ||
                 whoName(id)}{@render detail(id)}</button
           >
         {/each}

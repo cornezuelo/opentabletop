@@ -332,6 +332,26 @@ export function heldNamed(
   return undefined
 }
 
+/** Whether a parameter lists the world's progress clocks (`from: world.clocks.ids`). */
+export const listsClocks = (from: unknown): boolean =>
+  from === 'world.clocks.ids' || from === 'clocks.ids'
+
+/**
+ * A progress clock of the world by the id rules name it with (`world.clocks.ids`): its name,
+ * from the host's facts (`world.clocks.names`, or `clocks.names` unqualified).
+ */
+export function clockNamed(
+  facts: Record<string, unknown> | undefined,
+  id: string,
+): string | undefined {
+  type Clocks = { clocks?: { names?: Record<string, unknown> } }
+  const names =
+    (facts as Clocks | undefined)?.clocks?.names ??
+    (facts?.world as Clocks | undefined)?.clocks?.names
+  const name = names?.[id]
+  return typeof name === 'string' ? name : undefined
+}
+
 export function whoNamed(session: SessionState, id: string): string | undefined {
   return (
     [

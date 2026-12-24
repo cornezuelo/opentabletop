@@ -26,6 +26,9 @@ items:
   fields:
     slots: { default: 1, min: 0 }
     uses: { min: 0, spent: true }
+    # A field bounded by another of the item's own: each its own size.
+    size: { min: 1 }
+    filled: { min: 0, max: '{{item.size}}' }
   places:
     hands: { tags: [hand], room: 2 }
     pack: { tags: [pack], room: 6 }
@@ -41,6 +44,7 @@ items:
   torch: { name: Torch, uses: 2, tags: [light] }
   rope: { name: Rope, tags: [climbing] }
   anvil: { name: Anvil, slots: 4, weight: 9 }
+  hourglass: { name: Hourglass, size: 3, filled: 0, slots: 0 }
 `,
   },
   {
@@ -68,6 +72,11 @@ actions:
   wear:
     params: { item: { from: acting.carried.keys } }
     do: [{ effects: { 'acting.items[params.item][part]': 1 } }]
+  # What a step changed on the one acting, read by a step after it in the same action.
+  turn:
+    do:
+      - { effects: { acting.items.hourglass.filled: 2 } }
+      - { id: full, when: { acting.items.hourglass.filled: { gte: 3 } }, say: Out of sand. }
   # A value reading the one chosen (\`[params.item]\` in its \`{{…}}\`): its uses doubled.
   mend:
     params: { item: { name: Which?, from: acting.carried.keys } }
@@ -131,6 +140,34 @@ describe('items in a trip', () => {
         (e) => e.code === 'CHANGED' && e.data?.path === 'characters.kael.items.rope',
       )?.data,
     ).toMatchObject({ from: 0, to: 2 })
+  })
+
+  it('a field bounded by the item’s own fields; a later step reads what an earlier one changed', () => {
+    const glass = kael()
+    glass.items = [
+      {
+        ...itemFromCatalogue(
+          delve.sheet!.def.items,
+          'delve/gear',
+          'hourglass',
+          lookup('hourglass')!.item,
+        ),
+        key: 'hourglass',
+        place: 'pack',
+      },
+    ]
+    const { session } = startTrip({ system: delve, location: 'a', time: 8 * 60, members: [glass] })
+    let state: typeof session = { ...session, acting: 'kael' }
+    const said: number[] = []
+    for (let i = 0; i < 2; i++) {
+      const done = stepTrip({ system: delve, world }, state, { type: 'action', id: 'turn' })
+      said.push(done.entries.filter((e) => e.code === 'SAID').length)
+      state = done.state
+      // Filled 2, then up to its own 3, never past it.
+      expect(state.members![0].items![0].fields.filled).toBe(i === 0 ? 2 : 3)
+    }
+    // Only the second turn saw it full, in the same action.
+    expect(said).toEqual([0, 1])
   })
 
   it('an action asks which of what one holds (acting.carried.keys); its effect reads the one chosen', () => {

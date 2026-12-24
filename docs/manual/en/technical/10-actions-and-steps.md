@@ -21,6 +21,7 @@ The world has reactions of its own, written the same way but without a party: th
 | `do: world.turn`                           | brings a world turn of the campaign, played by the app                                  | no             | no                               |
 | `roll: checks.ENCOUNTER_CHECK_REQUIRED`    | rolls a check now (or `roll: table.ruins`: a table of the Oracle)                       | no             | as the check says (or the entry) |
 | `{ roll: table.wear, each: params.piece }` | rolls it (or does `effects:`) once for every one a parameter lists, or chose several of | no             | as each entry says               |
+| `{ do: actions.mend, each: params.piece }` | takes that action once for every one, its `with:` read as that one                      | as that action | as that action, each time        |
 | `say: The porters sing`                    | writes a line of the system's own in the journal                                        | no             | no                               |
 | `pause: The ferry is on the far bank`      | the trip waits, saying so, until **Continue**                                           | no             | **yes**                          |
 | `ask: params.how`                          | the trip waits for the player to choose a parameter's value                             | no             | **yes**                          |
@@ -92,6 +93,34 @@ actions:
 ```
 
 The parameter is then **the list** of those chosen: a step with `each: params.foe` is done once for each, reading that one as `params.foe`; a condition reads the list (`when: { params.skill: bow }`, bow is among them). It isn't asked when there's nothing to decide: nobody to choose (the list is empty), or no more than must be chosen anyway (they all are). One given with the action (a foe's card clicked) comes chosen already; a list given with `with:` isn't asked, if it's as many as it takes. Core's _Swing wide_ (two foes, a change for each) and the Grey Marches' _Lay about_ (as many as the companion's rank and one more, a roll for each) do it.
+
+## An action for each one
+
+A `do:` step with `each:` takes another action once for every one a parameter lists (or chose), one after another: what that action asks is asked again each time, so one question can go to each of several things in turn. `with:` gives it the one in turn (`'{{params.clock}}'`). Stopped on the way (the action waits for an answer), the rest come once it's answered.
+
+```yaml
+actions:
+  take-stock:
+    name: Take stock
+    params:
+      clock: { name: Which clock, from: world.clocks.ids }
+    do:
+      - { do: actions.clock-moves, each: params.clock, with: { clock: '{{params.clock}}' } }
+  clock-moves:
+    name: A clock moves on?
+    # Only taken by another action, never a button of its own.
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      clock: { name: Which clock, from: world.clocks.ids }
+      moves: { name: Does it move on?, choices: ['yes', 'no'] }
+    do:
+      - { say: '{{world.clocks.names[params.clock]}} stands at {{world.clocks[params.clock]}}.' }
+      - { ask: params.moves }
+      - { when: { params.moves: 'yes' }, effects: { 'world.clocks[params.clock]': 1 } }
+```
+
+`world.clocks.ids` lists every progress clock of the campaign's world, those the system declares and those made by hand in the World panel; `world.clocks.names[…]` and `world.clocks.segments[…]` read one's name and size ([What tables see](04-what-tables-see.md#the-world-world-and-factions)). An effect on `world.clocks[params.clock]` fills (or empties) that one, in the campaign. Core's _Take stock_ is this example; the Grey Marches' _Hear the news_ asks of each threat that has begun to stir whether the Company pays to spread the warning.
 
 ## Buying and selling
 

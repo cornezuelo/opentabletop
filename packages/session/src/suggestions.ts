@@ -171,6 +171,9 @@ export function contextSuggestions(
         for (const value of Object.keys(sheet.def.values))
           add(`characters[encounter.target].values.${value}`)
     }
+    // Every progress clock of the world, declared or made by hand (`from: world.clocks.ids`).
+    add('world.clocks.ids', ...Object.keys(clocks?.def.clocks ?? {}))
+    add('world.clocks.count')
     // Its progress clocks, by their declared ids: how many segments are filled.
     for (const [id, c] of Object.entries(clocks?.def.clocks ?? {}))
       add(`world.clocks.${id}`, ...Array.from({ length: c.segments + 1 }, (_, i) => i))

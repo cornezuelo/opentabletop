@@ -170,6 +170,8 @@ describe('systems in the Packs app', () => {
       'march',
       'camp',
       'rest',
+      'take-stock',
+      'clock-moves',
       'eat',
       'explore',
       'open-gate',

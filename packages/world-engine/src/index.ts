@@ -391,10 +391,15 @@ export const factId = (name: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 
+/** How rules name a clock: by the id it was declared with, else its name written as an id. */
+export const clockId = (clock: Pick<ProgressClock, 'name' | 'ref'>): string =>
+  clock.ref ?? factId(clock.name)
+
 /**
  * What tables and conditions read of the world, by names written as ids (`factId`): each
  * progress clock's filled segments (`clocks.the-wyrm-wakes: 3`; a declared one also by
- * its declared id) and the events that fall
+ * its declared id), every clock once as `clocks.ids` (`clockId`) with its name in
+ * `clocks.names` and its segments in `clocks.segments`, how many there are in `clocks.count`, and the events that fall
  * on the current day, due or already come (`events: [market-day]`).
  */
 export function worldFacts(state: WorldState, calendar: Calendar): Record<string, unknown> {
@@ -415,12 +420,21 @@ export function worldFacts(state: WorldState, calendar: Calendar): Record<string
       .flatMap((t) => names(t.data?.event, t.text)),
   ]
   return {
-    clocks: Object.fromEntries(
-      state.clocks.flatMap((c) => [
-        [factId(c.name), c.filled],
-        ...(c.ref ? [[c.ref, c.filled]] : []),
-      ]),
-    ),
+    clocks: {
+      ...Object.fromEntries(
+        state.clocks.flatMap((c) => [
+          [factId(c.name), c.filled],
+          ...(c.ref ? [[c.ref, c.filled]] : []),
+        ]),
+      ),
+      // Every clock once, as rules name it (`from: world.clocks.ids`, then `world.clocks[…]`).
+      ids: state.clocks.map(clockId),
+      count: state.clocks.length,
+      // …and its name, by that id (`'{{world.clocks.names[params.clock]}}'`).
+      names: Object.fromEntries(state.clocks.map((c) => [clockId(c), c.name])),
+      // …and its segments (`world.clocks[params.clock]` of `world.clocks.segments[params.clock]`).
+      segments: Object.fromEntries(state.clocks.map((c) => [clockId(c), c.segments])),
+    },
     events: [...new Set(events.filter(Boolean))],
   }
 }

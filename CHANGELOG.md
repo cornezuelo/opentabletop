@@ -7,10 +7,15 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 ### Apps
 
 - **Other kinds of scene**: besides its fights, a system may declare other scenes played on the same stage (`scenes:` in its system; **Other kinds of scene** on Packs' Overview): a chase, a contest, a scene challenge, each with its own name, actions, turns (or none), foes' table and end. An effect starts one by its id (`encounter: chase`); conditions read which goes on as `encounter.scene`; each has moments of its own (`encounter.chase.end`), so what a fight's end does never follows it. The stage and the journal say its name (_A chase, round 2_).
+- **An action for each one**: a step that takes another action may do it once for every one a parameter lists (`each:` on a `do:` step; **For each** on its card in Packs, with **the one in turn** among what it gives), asking what that action asks each time.
+- **The world's clocks, one by one**: actions may list every progress clock of the campaign's world, those made by hand too (`from: world.clocks.ids`), read each one's name and size (`world.clocks.names[…]`, `world.clocks.segments[…]`) and how many there are (`world.clocks.count`), and fill or empty the one chosen (`world.clocks[params.clock]: 1`); the question names each clock by its name.
+- **A thing's own size**: an item field's bound may read the item's other fields (`max: '{{item.segments}}'`), so each one has its own (a clock of four, another of ten).
+- Fixed: a step now reads what a step before it in the same action changed on the one acting (a value, a field of their things): a clock filled, then read full. What an action changed in the world after a question (a clock filled once answered) now reaches the campaign, and is told after the answer in the journal; so do a table's changes written with brackets (`world.clocks[params.clock]`).
 
 ### Packs
 
 - **Core's contest** (_A contest_: **Challenge**, **Push**, **Give in**, the party's **Lead**) and **the Grey Marches' chase** (_A chase_: **Run for it**, **Sprint**, **Drop a ration**, **Go to ground**, **Turn and fight**; caught, it becomes a fight).
+- **Core's _Take stock_**: every progress clock of the campaign in turn, asking whether it moves on. **The Grey Marches' _Hear the news_**: at Ashford's market or an inn, word of each threat that has begun to stir, and 2 silver to spread the warning and hold it back a segment.
 
 ## [0.101.0] - 2026-12-20
 

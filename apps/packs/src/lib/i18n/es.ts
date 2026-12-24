@@ -608,7 +608,7 @@ export const es: Messages<typeof en> = {
       'Qué tienen los objetos en este sistema y dónde van; los objetos en sí están en los catálogos de la pestaña **Objetos**, o se escriben a mano en un personaje. Nada de esto es obligatorio: una hoja sin ello también deja a los personajes llevar objetos por nombre y cantidad.',
     itemFields: 'Campos de todo objeto',
     itemFieldsHelp:
-      'Los números que tiene todo objeto en este sistema, con sus límites y cómo se muestran, igual que los valores. Las tablas los leen como `characters.<id>.items.<objeto>.<campo>`, y un valor **Sale de** `{ sum: items.<campo> }` los suma:\n• `slots` — por defecto `1`, mín `0`\n• `weight` — mín `0`\n• `uses` — mín `0`, máx `3`, mostrado como **pips**, **Se gasta**',
+      "Los números que tiene todo objeto en este sistema, con sus límites y cómo se muestran, igual que los valores. Las tablas los leen como `characters.<id>.items.<objeto>.<campo>`, y un valor **Sale de** `{ sum: items.<campo> }` los suma:\n• `slots` — por defecto `1`, mín `0`\n• `weight` — mín `0`\n• `uses` — mín `0`, máx `3`, mostrado como **pips**, **Se gasta**\nUn límite puede leer los otros campos del objeto, y así cada objeto tiene el suyo: `filled` — mín `0`, máx `'{{item.segments}}'` (un reloj de cuatro, otro de diez)",
     spent: 'Se gasta',
     spentHelp:
       'Al llegar a su mínimo se acaba uno de ese objeto: su cantidad baja y el siguiente empieza de nuevo en su número (una antorcha de 3 usos, tres antorchas). El último desaparece. Sin marcar: el objeto se queda, vacío (un farol sin aceite).',
@@ -1379,7 +1379,7 @@ export const es: Messages<typeof en> = {
     onAfter: 'Tras: {action}',
     step: 'Paso',
     badStep:
-      "Un paso hace una cosa: time: 60, travel.move: destination, travel.speed: 0.5, travel.advance: 1, travel.mode: modes.<forma>, effects: { … }, set: { … }, do: <acción> (y su with: { … }), roll: checks.<comprobación> (y su each: params.<…>), say: <texto>, pause: true, ask: <parámetro> o wait: { … } con limit: '18:00'.",
+      "Un paso hace una cosa: time: 60, travel.move: destination, travel.speed: 0.5, travel.advance: 1, travel.mode: modes.<forma>, effects: { … }, set: { … }, do: <acción> (y su with: { … }), roll: checks.<comprobación> (y su each: params.<…>, que también pueden llevar effects y do), say: <texto>, pause: true, ask: <parámetro> o wait: { … } con limit: '18:00'.",
     up: 'Subir',
     down: 'Bajar',
     reading: {
@@ -1454,7 +1454,7 @@ export const es: Messages<typeof en> = {
         'El viaje espera aquí hasta que el jugador pulse **Continuar**, y luego sigue con el resto. Vacío: solo espera; con un texto, la caja de espera y el diario lo dicen (`La barca está en la otra orilla.`).',
       ask: 'El viaje espera a que el jugador elija uno de los **Parámetros** de esta acción, con un botón por opción; los pasos siguientes leen la respuesta, p. ej. **Solo si** `params.how` es `swim`.',
       wait: 'Pasa el tiempo hasta que se cumple esta condición, minuto a minuto, viviendo los momentos del camino. Si ya se cumple, no pasa el tiempo.\n• `today.ferry` es `true` — lo da una acción a mediodía\n• `time.part` es uno de `afternoon, evening`',
-      each: "Lo hace (una tirada o un cambio) una vez por cada opción que tenga ahora un parámetro: las que eligió el jugador, si elige varias (**Como mucho**), las que **lista el viaje**, o sus propias opciones (las que deja su **Solo los que**), con ese parámetro valiendo cada una por turno (se lee como `params.<id>`); si no queda ninguna, no se hace nada. Vacío: una vez.\n• **skill**, sus opciones las habilidades y **Solo los que** `acting.conditions` `'{{candidate}}'` — una vez por cada habilidad marcada (un estado que se llama como la habilidad)\n• **piece** listado por `acting.places.body.keys`, tirando `table.wear` — una vez por cada objeto llevado en el cuerpo, y sus efectos nombran ese como `acting.items[params.piece].wear: -1`\n• **foe** listado por `present.ids` — una vez por cada uno de los que están aquí",
+      each: "Lo hace (una tirada, un cambio u otra acción) una vez por cada opción que tenga ahora un parámetro: las que eligió el jugador, si elige varias (**Como mucho**), las que **lista el viaje**, o sus propias opciones (las que deja su **Solo los que**), con ese parámetro valiendo cada una por turno (se lee como `params.<id>`); si no queda ninguna, no se hace nada. Vacío: una vez.\n• **skill**, sus opciones las habilidades y **Solo los que** `acting.conditions` `'{{candidate}}'` — una vez por cada habilidad marcada (un estado que se llama como la habilidad)\n• **piece** listado por `acting.places.body.keys`, tirando `table.wear` — una vez por cada objeto llevado en el cuerpo, y sus efectos nombran ese como `acting.items[params.piece].wear: -1`\n• **foe** listado por `present.ids` — una vez por cada uno de los que están aquí\n• **clock** listado por `world.clocks.ids`, haciendo la acción `advance-clock` con su **clock** como **el de cada vuelta** — esa acción una vez por cada reloj de progreso del mundo, preguntando lo que pregunte cada vez",
       reroll:
         "Repite una de las tiradas del último paso del viaje, el resto del paso jugado otra vez tal como salió, y luego los pasos que lo siguen (lo que cuesta) los paga aquel de quien era la tirada. Solo pueden ir después de él (lo que cuesta) o antes (lo que da a la tirada que se vuelve a jugar, hecho antes de jugar el paso otra vez: `acting.values.bonus: 2`, una bonificación) **Cambiar**, **Fijar un valor del día** y **Decir**; la acción se ofrece bajo las tiradas, nunca como botón, y no gasta turno. Su **Solo si** lee la tirada: `roll.who`, `roll.success`, `roll.total`, `roll.table`, `roll.tags`, `roll.entry`, `roll.field`, `roll.check`, `roll.byHand`, `roll.again`.\n• **Toda la tirada** — todos los dados otra vez\n• **Los dados que elija el jugador** — los demás se quedan como salieron; cualquier dado de las tiradas de la misma prueba, a la vez\n• **Solo si** `roll.who` es `'{{acting.id}}'` — solo las tiradas propias\n• **Solo si** `roll.success` es `false` — solo una tirada fallida\n• **Solo si** `roll.again` es `0` — cada tirada una sola vez\n• **Solo si** `roll.entry` es `broke` — solo una tirada que cayó en esa fila\nUna tirada dada a mano se repite a mano: el paso vuelve a donde la pidió.",
       limit:
@@ -1465,6 +1465,7 @@ export const es: Messages<typeof en> = {
     },
     with: {
       default: 'el de por defecto',
+      inTurn: '{name}: el de cada vuelta',
       none: 'Esta acción no tiene parámetros.',
     },
     pairs: {

@@ -475,6 +475,11 @@ export interface MoveFrame {
    * until this time, not from the start again.
    */
   until?: GameTime
+  /**
+   * The step `next` is a `do:` with `each:` stopped on the way (the action it took for one of
+   * them waits for the player): the ones it still takes that action for, after that one.
+   */
+  each?: unknown[]
   /** What hit a bound during the action so far (`trip.below` / `trip.above`), past midnight. */
   below?: string[]
   above?: string[]
@@ -2175,7 +2180,7 @@ export function createTravelEngine(options: {
             steps,
             hit,
             events,
-            { facts: f.facts, params: f.params, given: f.given },
+            { facts: f.facts, params: f.params, given: f.given, each: f.each },
             0,
             f.next,
             true,
@@ -2770,6 +2775,8 @@ export function createTravelEngine(options: {
       params?: Record<string, unknown>
       /** The parameters given with the action: their `ask:` isn't asked. */
       given?: readonly string[]
+      /** Step `from` is a `do:` with `each:` under way: the ones it's still taken for. */
+      each?: readonly unknown[]
     },
     depth: number,
     from = 0,
@@ -2866,21 +2873,47 @@ export function createTravelEngine(options: {
       else if (step.do !== undefined && isHostMoment(step.do))
         events.push({ type: 'WORLD_DO', action: id, do: step.do, time: state.time })
       else if (step.do !== undefined) {
-        const given =
-          step.with && Object.fromEntries(Object.entries(step.with).map(([k, v]) => [k, read(v)]))
-        const still = takeAction(state, refId('actions', step.do) ?? step.do, events, {
-          facts: options.facts,
-          quiet: true,
-          depth: depth + 1,
-          hold,
-          ...(given && { with: given }),
-        })
-        if (still)
-          return {
-            frames: [...still.frames, frame(i)],
-            ...(still.left !== undefined && { left: still.left }),
-            ...(still.held && { held: true }),
+        // With `each:`, the action is taken once for every one its parameter lists now (or
+        // chose), its `with:` read as that one; stopped on the way, the rest are kept.
+        const each = refId('params', step.each)
+        const list =
+          each === undefined
+            ? [params]
+            : i === from && options.each
+              ? options.each.map((one) => ({ ...params, [each]: one }))
+              : eachOf(step.each)
+        for (let k = 0; k < list.length; k++) {
+          const as = list[k]
+          const given =
+            step.with &&
+            Object.fromEntries(
+              Object.entries(step.with).map(([key, v]) => [
+                key,
+                evaluate(
+                  v,
+                  lookupIn(qualify({ ...context, params: as }), rollsOf(state, context, id)),
+                ),
+              ]),
+            )
+          const still = takeAction(state, refId('actions', step.do) ?? step.do, events, {
+            facts: options.facts,
+            quiet: true,
+            depth: depth + 1,
+            hold,
+            ...(given && { with: given }),
+          })
+          if (still) {
+            const rest = each === undefined ? [] : list.slice(k + 1).map((p) => p[each])
+            return {
+              frames: [
+                ...still.frames,
+                rest.length ? { ...frame(i), next: i, each: rest } : frame(i),
+              ],
+              ...(still.left !== undefined && { left: still.left }),
+              ...(still.held && { held: true }),
+            }
           }
+        }
       } else if (step.roll !== undefined) {
         // A check of the system, or anything else the host rolls (`table.ruins`).
         const check = refId('checks', step.roll)

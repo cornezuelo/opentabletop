@@ -104,7 +104,7 @@
       !parsed ||
       does.length !== 1 ||
       ('with' in parsed && does[0] !== 'do') ||
-      ('each' in parsed && does[0] !== 'roll' && does[0] !== 'effects') ||
+      ('each' in parsed && !['roll', 'effects', 'do'].includes(does[0])) ||
       'limit' in parsed !== (does[0] === 'wait')
     )
       return showToast(t('actions.badStep'), 'error')
@@ -124,6 +124,11 @@
     else next[param] = typed(choice)
     put('with', Object.keys(next).length ? next : undefined)
   }
+  /** With `each:`, the one in turn as a `do:` gives it (`'{{params.clock}}'`), and its name. */
+  const inTurn = $derived(typeof s.each === 'string' ? `{{${s.each}}}` : undefined)
+  const eachName = $derived(
+    ctx.params.find((p) => `params.${p.id}` === s.each)?.name ?? String(s.each ?? ''),
+  )
   /** A kind as the dictionaries key it (`travel.move` → `travel-move`). */
   const key = (k: StepKind) => k.replace('.', '-') as KindKey
   const label = (k: StepKind) => t(`steps.kinds.${key(k)}`)
@@ -299,7 +304,7 @@
           {/if}
         </div>
 
-        {#if (kind === 'roll' || kind === 'effects') && (ctx.params.length > 0 || s.each !== undefined)}
+        {#if (kind === 'roll' || kind === 'effects' || kind === 'do') && (ctx.params.length > 0 || s.each !== undefined)}
           <div class="sub">
             <label class="inline">
               <span>{t('steps.fields.each')}<InfoTip text={t('steps.help.each')} /></span>
@@ -337,7 +342,10 @@
                     onchange={(e) => setWith(p.id, e.currentTarget.value)}
                   >
                     <option value="">{t('steps.with.default')}</option>
-                    {#if given !== undefined && !p.choices.includes(String(given))}<option
+                    {#if inTurn}<option value={inTurn}
+                        >{t('steps.with.inTurn', { name: eachName })}</option
+                      >{/if}
+                    {#if given !== undefined && given !== inTurn && !p.choices.includes(String(given))}<option
                         value={String(given)}>{String(given)}</option
                       >{/if}
                     {#each p.choices as c (c)}<option value={c}>{c}</option>{/each}

@@ -596,7 +596,7 @@ export const en = {
       "What items have in this system and where they go; the items themselves are in the **Items** tab's catalogues, or written by hand on a character. Nothing here is required: a sheet without it still lets characters carry items by name and count.",
     itemFields: 'Fields of every item',
     itemFieldsHelp:
-      "The numbers every item has in this system, with their bounds and how they're shown, as values are. Tables read them as `characters.<id>.items.<item>.<field>`, and a value **Made of** `{ sum: items.<field> }` adds them up:\n• `slots` — default `1`, min `0`\n• `weight` — min `0`\n• `uses` — min `0`, max `3`, shown as **pips**, **Runs out**",
+      "The numbers every item has in this system, with their bounds and how they're shown, as values are. Tables read them as `characters.<id>.items.<item>.<field>`, and a value **Made of** `{ sum: items.<field> }` adds them up:\n• `slots` — default `1`, min `0`\n• `weight` — min `0`\n• `uses` — min `0`, max `3`, shown as **pips**, **Runs out**\nA bound may read the item's other fields, so each item has its own: `filled` — min `0`, max `'{{item.segments}}'` (a clock of four, another of ten)",
     spent: 'Runs out',
     spentHelp:
       'Reaching its min uses one of the item up: its count goes down and the next one starts again at its number (a torch of 3 uses, three torches). The last one is gone. Off: the item stays, empty (a lantern without oil).',
@@ -1365,7 +1365,7 @@ export const en = {
     onAfter: 'After: {action}',
     step: 'Step',
     badStep:
-      "A step does one thing: time: 60, travel.move: destination, travel.speed: 0.5, travel.advance: 1, travel.mode: modes.<way>, effects: { … }, set: { … }, do: <action> (and its with: { … }), roll: checks.<check> (and its each: params.<…>), say: <text>, pause: true, ask: <parameter> or wait: { … } with limit: '18:00'.",
+      "A step does one thing: time: 60, travel.move: destination, travel.speed: 0.5, travel.advance: 1, travel.mode: modes.<way>, effects: { … }, set: { … }, do: <action> (and its with: { … }), roll: checks.<check> (and its each: params.<…>, as effects and do may have), say: <text>, pause: true, ask: <parameter> or wait: { … } with limit: '18:00'.",
     up: 'Move up',
     down: 'Move down',
     reading: {
@@ -1440,7 +1440,7 @@ export const en = {
         'The trip waits here until the player presses **Continue**, then goes on with the rest. Empty: it just waits; with a text, the waiting box and the journal say it (`The ferry is on the far bank.`).',
       ask: "The trip waits for the player to choose one of this action's **Parameters**, with a button per choice; later steps read the answer, e.g. **Only when** `params.how` is `swim`.",
       wait: 'Time passes until this condition holds, minute by minute, living the moments on the way. If it already holds, no time passes.\n• `today.ferry` is `true` — set by an action at noon\n• `time.part` is one of `afternoon, evening`',
-      each: "Does it (a roll, or a change) once for every choice a parameter has now: those the player chose, when it chooses several (**At most**), those **listed by the trip**, or its own choices (those its **Only those** keeps), that parameter being each one in turn (read as `params.<id>`); with none, nothing is done. Empty: once.\n• **skill**, its choices the skills and **Only those** `acting.conditions` `'{{candidate}}'` — once for each skill marked (a condition named as the skill)\n• **piece** listed by `acting.places.body.keys`, rolling `table.wear` — once for every item worn on the body, its effects naming that one as `acting.items[params.piece].wear: -1`\n• **foe** listed by `present.ids` — once for each of those here",
+      each: "Does it (a roll, a change, or another action) once for every choice a parameter has now: those the player chose, when it chooses several (**At most**), those **listed by the trip**, or its own choices (those its **Only those** keeps), that parameter being each one in turn (read as `params.<id>`); with none, nothing is done. Empty: once.\n• **skill**, its choices the skills and **Only those** `acting.conditions` `'{{candidate}}'` — once for each skill marked (a condition named as the skill)\n• **piece** listed by `acting.places.body.keys`, rolling `table.wear` — once for every item worn on the body, its effects naming that one as `acting.items[params.piece].wear: -1`\n• **foe** listed by `present.ids` — once for each of those here\n• **clock** listed by `world.clocks.ids`, doing the action `advance-clock` with its **clock** given as **the one in turn** — that action once for every progress clock of the world, asking what it asks each time",
       reroll:
         "Rolls again one of the rolls of the trip's last step, the rest of the step played again as it came, then the steps after it (what it costs) paid by whoever's roll it was. Only **Change**, **Set a value of the day** and **Say** may come after it (what it costs) or before it (what it gives the roll played again, done before the step is played again: `acting.values.bonus: 2` — an add to it); the action is offered under the rolls, never as a button, and takes no turn. Its **Only when** reads the roll: `roll.who`, `roll.success`, `roll.total`, `roll.table`, `roll.tags`, `roll.entry`, `roll.field`, `roll.check`, `roll.byHand`, `roll.again`.\n• **The whole roll** — every die again\n• **Dice the player picks** — the others stay as they came; any dice of the same check's rolls, at once\n• **Only when** `roll.who` is `'{{acting.id}}'` — only one's own rolls\n• **Only when** `roll.success` is `false` — only a roll that failed\n• **Only when** `roll.again` is `0` — each roll only once\n• **Only when** `roll.entry` is `broke` — only a roll that came out on that row\nA roll given by hand is rolled again by hand: the step goes back to where it asked for it.",
       limit:
@@ -1451,6 +1451,7 @@ export const en = {
     },
     with: {
       default: 'its default',
+      inTurn: '{name}: the one in turn',
       none: 'This action has no parameters.',
     },
     pairs: {

@@ -689,9 +689,22 @@ export function parseSheet(raw: unknown): { sheet?: Sheet; errors: string[] } {
       errors.push(`values.${id}.group: no group "${v.group}" in groups`)
   if (sheet.items) {
     errors.push(
-      ...sheetItemsErrors(sheet.items, (written, at) =>
-        ownErrors(sheet, written, at, "a number or '{{self.values.<id>}}'"),
-      ),
+      ...sheetItemsErrors(sheet.items, (written, at) => {
+        // An item field's bound may read the item's other fields too (`'{{item.segments}}'`).
+        const field = /^items\.fields\.([^.]+)\./.exec(at)?.[1]
+        const others = field
+          ? Object.keys(sheet.items?.fields ?? {}).filter((f) => f !== field)
+          : undefined
+        return ownErrors(
+          sheet,
+          written,
+          at,
+          others
+            ? "a number, '{{self.values.<id>}}' or '{{item.<field>}}'"
+            : "a number or '{{self.values.<id>}}'",
+          others,
+        )
+      }),
     )
     for (const [id, f] of Object.entries(sheet.items.fields ?? {}))
       errors.push(...looksErrors(f, `items.fields.${id}`))
@@ -774,14 +787,27 @@ function stepErrors(sheet: Sheet, at = '', choose = 'items.choose'): string[] {
 
 /**
  * What's wrong with a text that reads the sheet's own values (a bound, a `from`): a whole
- * `{{…}}`, no dice, and only `self.values.<id>` of this sheet.
+ * `{{…}}`, no dice, and only `self.values.<id>` of this sheet; an item field's bound, also
+ * `item.<field>` of the item's other fields (`itemFields`).
  */
-function ownErrors(sheet: Sheet, written: string, at: string, expected: string): string[] {
+function ownErrors(
+  sheet: Sheet,
+  written: string,
+  at: string,
+  expected: string,
+  itemFields?: readonly string[],
+): string[] {
   const expression = variableOf(written)
   if (expression === undefined) return [`${at}: ${expected}`]
   if (rollsIn(expression)) return [`${at}: no dice (it would change each time it's read)`]
   const errors: string[] = []
   for (const name of namesIn(expression)) {
+    const field = itemFields && name.match(/^item\.(.+)$/)?.[1]
+    if (field !== undefined && field !== null && itemFields) {
+      if (!itemFields.includes(field))
+        errors.push(`${at}: no other item field "${field}" (${itemFields.join(', ') || 'none'})`)
+      continue
+    }
     const own = name.match(/^self\.values\.(.+)$/)?.[1]
     if (own === undefined)
       errors.push(

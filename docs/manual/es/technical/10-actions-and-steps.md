@@ -21,6 +21,7 @@ El mundo tiene reacciones propias, escritas igual pero sin grupo: sus pasos son 
 | `do: world.turn`                                 | trae un turno del mundo de la campaña, que juega la aplicación                                            | no              | no                                         |
 | `roll: checks.ENCOUNTER_CHECK_REQUIRED`          | tira una comprobación ya (o `roll: table.ruins`: una tabla del Oráculo)                                   | no              | lo que diga la comprobación (o la entrada) |
 | `{ roll: table.wear, each: params.piece }`       | lo tira (o hace `effects:`) una vez por cada uno que liste un parámetro, o de los que se eligieron varios | no              | lo que diga cada entrada                   |
+| `{ do: actions.mend, each: params.piece }`       | hace esa acción una vez por cada uno, leyendo su `with:` como ese                                         | como esa acción | como esa acción, cada vez                  |
 | `say: Los porteadores cantan`                    | escribe una línea propia del sistema en el diario                                                         | no              | no                                         |
 | `pause: El transbordador está en la otra orilla` | el viaje espera, diciéndolo, hasta **Continuar**                                                          | no              | **sí**                                     |
 | `ask: params.how`                                | el viaje espera a que el jugador elija el valor de un parámetro                                           | no              | **sí**                                     |
@@ -92,6 +93,34 @@ actions:
 ```
 
 El parámetro es entonces **la lista** de los elegidos: un paso con `each: params.foe` se hace una vez por cada uno, leyendo ese como `params.foe`; una condición lee la lista (`when: { params.skill: bow }`, el arco está entre ellas). No se pregunta cuando no hay nada que decidir: nadie entre quien elegir (la lista queda vacía), o no más de los que hay que elegir de todos modos (son todos). El que venga dado con la acción (la tarjeta de un enemigo pulsada) sale ya elegido; una lista dada con `with:` no se pregunta, si son tantos como admite. Lo hacen _Golpe amplio_, de Core (dos enemigos, un cambio por cada uno), y _Golpear a diestro y siniestro_, de las Marcas Grises (tantos como el rango del compañero y uno más, una tirada por cada uno).
+
+## Una acción por cada uno
+
+Un paso `do:` con `each:` hace otra acción una vez por cada uno que liste un parámetro (o de los que se eligieron), uno tras otro: lo que pregunte esa acción se pregunta otra vez cada vez, así que una misma pregunta puede ir a cada una de varias cosas por turno. `with:` le da el de cada vuelta (`'{{params.clock}}'`). Si se para por el camino (la acción espera una respuesta), los demás vienen en cuanto se responde.
+
+```yaml
+actions:
+  take-stock:
+    name: Hacer balance
+    params:
+      clock: { name: Qué reloj, from: world.clocks.ids }
+    do:
+      - { do: actions.clock-moves, each: params.clock, with: { clock: '{{params.clock}}' } }
+  clock-moves:
+    name: ¿Avanza un reloj?
+    # Solo la hace otra acción, nunca es un botón propio.
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      clock: { name: Qué reloj, from: world.clocks.ids }
+      moves: { name: ¿Avanza?, choices: ['yes', 'no'] }
+    do:
+      - { say: '{{world.clocks.names[params.clock]}} va por {{world.clocks[params.clock]}}.' }
+      - { ask: params.moves }
+      - { when: { params.moves: 'yes' }, effects: { 'world.clocks[params.clock]': 1 } }
+```
+
+`world.clocks.ids` lista todos los relojes de progreso del mundo de la campaña, los que declara el sistema y los creados a mano en el panel Mundo; `world.clocks.names[…]` y `world.clocks.segments[…]` leen el nombre y el tamaño de uno ([Lo que ven las tablas](04-what-tables-see.md#el-mundo-world-y-las-facciones)). Un efecto sobre `world.clocks[params.clock]` llena (o vacía) ese, en la campaña. _Hacer balance_, de Core, es este ejemplo; _Oír las noticias_, de las Marcas Grises, pregunta por cada amenaza que ha empezado a agitarse si la Compañía paga por correr la voz.
 
 ## Comprar y vender
 

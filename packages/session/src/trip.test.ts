@@ -673,6 +673,8 @@ describe("Core's system: the Generic rules as data", () => {
       'march',
       'camp',
       'rest',
+      'take-stock',
+      'clock-moves',
       'eat',
       'explore',
       'open-gate',

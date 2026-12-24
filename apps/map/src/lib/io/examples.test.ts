@@ -782,8 +782,10 @@ describe('example maps', () => {
       'drop-ration': { condition: 'when' },
       'go-to-ground': { condition: 'when' },
       'turn-and-fight': { condition: 'when' },
+      'hear-news': { condition: 'when' }, // no market or inn here
+      'threat-news': { condition: 'when' }, // only taken by Hear the news
     })
-    expect(Object.keys(unavailable)).toHaveLength(66)
+    expect(Object.keys(unavailable)).toHaveLength(68)
   })
 
   it('the Grey Marches: delving a ruin rolls a generator from a step, no check around it', () => {

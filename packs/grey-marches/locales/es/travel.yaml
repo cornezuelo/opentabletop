@@ -117,6 +117,27 @@ travel-rules/default:
         ware:
           name: ¿Qué vendes?
           detail: '{{floor(party.items[candidate].price / 2)}} de plata'
+    hear-news:
+      name: Oír las noticias
+      description: 'Donde se reúne la gente (un pueblo con mercado, una posada), de día y una vez al día: una hora de charla, y noticias de cada amenaza de las Marcas que ha empezado a agitarse y aún no ha llegado; por 2 de plata cada una, la Compañía corre la voz y la retrasa un segmento.'
+      params:
+        threat: { name: Qué amenaza }
+    threat-news:
+      name: Noticias de una amenaza
+      description: 'Lo que oye la Compañía de una amenaza de las Marcas, y si paga por correr la voz (lo hace Oír las noticias, con cada una por turno).'
+      params:
+        threat: { name: Qué amenaza }
+        answer:
+          name: ¿Qué hace la Compañía?
+          choices:
+            warn: 'Pagar 2 de plata por correr la voz: un segmento atrás'
+            listen: Solo escuchar
+      do:
+        word:
+          {
+            say: 'Noticias de {{world.clocks.names[params.threat]}}: {{world.clocks[params.threat]}} de {{world.clocks.segments[params.threat]}}.',
+          }
+        warned: { say: 'El aviso corre por la taberna, y sigue por los caminos.' }
     pedlar-buy:
       name: Comprarle al buhonero
       description: 'A un buhonero que esté aquí: una de las cosas que lleva, por su precio, una moneda de plata menos por cada punto de Carisma por encima de 1 de quien regatea (nunca menos de 1).'
