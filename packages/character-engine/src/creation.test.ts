@@ -467,3 +467,113 @@ describe('a value that starts from another', () => {
     expect(make({ 'self.values.sanity': -2 }, ['amulet']).sanity).toBe(bare.most! - 2)
   })
 })
+
+describe('points that cost more the higher the rank, and steps in an order of their own', () => {
+  // A hero as The One Ring makes one: a culture (a table) gives the skills their ranks, then
+  // points of previous experience raise them, each rank dearer than the one before.
+  const hero = parseSheet({
+    kind: 'sheet',
+    id: 'hero',
+    groups: { skills: {}, combat: {} },
+    values: {
+      lore: { default: 0, min: 0, max: 6, group: 'skills' },
+      song: { default: 0, min: 0, max: 6, group: 'skills' },
+      swords: { default: 0, min: 0, max: 6, group: 'combat' },
+    },
+    tables: { culture: { table: 'table.culture' } },
+    build: {
+      id: 'experience',
+      points: 10,
+      values: ['lore', 'song', 'swords'],
+      cost: { skills: [1, 2, 3, 5], combat: [2, 4, 6] },
+    },
+    items: { choose: { weapon: { from: 'items.gear' } } },
+    order: ['name', 'tables.culture', 'build.experience'],
+  })
+  const sheet = hero.sheet!
+  const roll: RollStartTable = () => ({
+    text: 'An elf',
+    effects: { 'self.values.lore': '=3', 'self.values.swords': '=1' },
+  })
+
+  it('asks its steps in the order it gives, the rest after as usual', () => {
+    expect(hero.errors).toEqual([])
+    expect(creationSteps(sheet)).toEqual([
+      { kind: 'name' },
+      { kind: 'table', id: 'culture' },
+      { kind: 'build', at: 0 },
+      { kind: 'choose', id: 'weapon' },
+    ])
+  })
+
+  it('refuses a step it hasn’t, or one twice, and a cost for what isn’t in the build', () => {
+    const wrong = parseSheet({
+      ...hero.sheet,
+      order: ['tables.culture', 'tables.nope', 'tables.culture'],
+      build: { points: 2, values: ['lore'], cost: { combat: [2] } },
+    }).errors
+    expect(wrong.some((e) => e.startsWith('order.1: no step "tables.nope"'))).toBe(true)
+    expect(wrong).toContain('order.2: "tables.culture" twice')
+    expect(wrong).toContain('build.cost.combat: neither one of its values nor one of their groups')
+  })
+
+  it('starts its points from what the culture gave, each rank at its price', () => {
+    const made = makeCharacter(sheet, 'hero', { id: 'a' }, { roll })
+    const step = made.steps.find((s) => s.step.kind === 'build')!
+    expect(step.starts).toEqual({ lore: 3, song: 0, swords: 1 })
+    expect(made.character.values).toMatchObject({ lore: 3, song: 0, swords: 1 })
+    // Lore 3 → 4 costs 5; Song 0 → 2 costs 1 + 2; Swords 1 → 2 costs 4: 12 is two too many.
+    const spread = { lore: 4, song: 2, swords: 2 }
+    expect(buildProblems(sheet, spread, {}, undefined, step.starts)).toEqual([
+      { code: 'POINTS_OVER', over: 2 },
+    ])
+    // Lore to 4 (5) and Song to 2 (3), Swords 1 → 2 (4) less a rank of Song given back (2): 10.
+    const right = { lore: 4, song: 1, swords: 2 }
+    expect(buildProblems(sheet, right, {}, undefined, step.starts)).toEqual([])
+    // What was spread is theirs from its step on, over what the culture gave.
+    const done = makeCharacter(sheet, 'hero', { id: 'a', values: right }, { roll })
+    expect(done.character.values).toMatchObject(right)
+    // Nothing above the last rank priced: a skill to 5, combat to 4.
+    expect(
+      buildProblems(sheet, { lore: 5, song: 0, swords: 1 }, {}, undefined, step.starts),
+    ).toContainEqual({ code: 'ABOVE_MAX', value: 'lore', max: 4 })
+  })
+
+  it('spreads it by default where nobody chooses (whole), else leaves it unspent', () => {
+    const unspent = makeCharacter(sheet, 'hero', { id: 'a' }, { roll }).character
+    expect(unspent.values).toMatchObject({ lore: 3, song: 0, swords: 1 })
+    const whole = makeCharacter(sheet, 'hero', { id: 'a' }, { roll, whole: true })
+    const starts = whole.steps.find((s) => s.step.kind === 'build')!.starts!
+    const values = whole.character.values
+    expect(values.lore! >= 3 && values.swords! >= 1).toBe(true)
+    expect(buildProblems(sheet, values, {}, undefined, starts)).toEqual([])
+  })
+
+  it('leaves points that buy nothing more, and spends them right at random', () => {
+    const starts = { lore: 4, song: 4, swords: 3 }
+    // Everything at its most: the ten points buy nothing, and that's right.
+    expect(buildProblems(sheet, starts, {}, undefined, starts)).toEqual([])
+    for (let i = 0; i < 30; i++) {
+      const some = randomBuild(sheet, seeded(`r${i}`), 0, { lore: 3, song: 0, swords: 1 })!
+      expect(
+        buildProblems(sheet, some.values, some.arranged, undefined, {
+          lore: 3,
+          song: 0,
+          swords: 1,
+        }),
+      ).toEqual([])
+    }
+    const by = defaultBuild(sheet, { lore: 3, song: 0, swords: 1 })!
+    expect(buildProblems(sheet, by, {}, undefined, { lore: 3, song: 0, swords: 1 })).toEqual([])
+  })
+
+  it('costs a point a step without prices, as before', () => {
+    const plain = parseSheet({
+      ...hero.sheet,
+      order: undefined,
+      build: { points: 3, values: ['lore', 'song'] },
+    })
+    expect(plain.errors).toEqual([])
+    expect(buildProblems(plain.sheet!, { lore: 2, song: 1 })).toEqual([])
+  })
+})

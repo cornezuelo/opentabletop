@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { InfoTip, TagInput } from '@open-tabletop/ui-kit'
+  import { InfoTip, SuggestInput, TagInput } from '@open-tabletop/ui-kit'
   import { t } from '../../lib/i18n'
   import type { PartDoc } from '../../lib/partDoc.svelte'
 
@@ -13,6 +13,7 @@
     disabled,
     at = [],
     choices,
+    groups = [],
   }: {
     doc: PartDoc
     disabled: boolean
@@ -20,6 +21,8 @@
     at?: string[]
     /** The values that may take numbers and points. */
     choices: string[]
+    /** The sheet's groups of values, for what a step costs by group. */
+    groups?: string[]
   } = $props()
 
   type Build = Record<string, unknown>
@@ -69,6 +72,34 @@
     if (ids.length) next[String(n)] = ids
     else delete next[String(n)]
     set(i, 'only', Object.keys(next).length ? next : undefined)
+  }
+  /** What each step costs, as rows: for whom (empty: all of them) and the list, `1, 2, 3, 5`. */
+  const costRows = (b: Build): [string, string][] =>
+    Array.isArray(b.cost)
+      ? [['', (b.cost as number[]).join(', ')]]
+      : Object.entries((b.cost ?? {}) as Record<string, number[]>).map(([k, v]) => [
+          k,
+          v.join(', '),
+        ])
+  function setCost(i: number, rows: [string, string][]) {
+    const lists = rows.flatMap(([k, text]) => {
+      const list = text
+        .split(/[,\s]+/)
+        .filter(Boolean)
+        .map(Number)
+      return list.length && !list.some((n) => Number.isNaN(n) || n < 0) ? [[k, list] as const] : []
+    })
+    const all = lists.find(([k]) => !k)
+    // For all of them, a list alone; for some, by value or group.
+    set(
+      i,
+      'cost',
+      !lists.length
+        ? undefined
+        : all && lists.length === 1
+          ? all[1]
+          : Object.fromEntries(lists.filter(([k]) => k)),
+    )
   }
   function remove(i: number) {
     const rest = builds.filter((_, n) => n !== i)
@@ -172,6 +203,61 @@
         {/each}
       </details>
     {/if}
+    {#if b.points !== undefined}
+      {@const rows = costRows(b)}
+      <div class="name wide">
+        <span>{t('sheet.buildCost')}<InfoTip markdown={t('sheet.buildCostHelp')} /></span>
+        {#each rows as [k, list], r (r)}
+          <div class="cost">
+            <SuggestInput
+              label={t('sheet.buildCostFor')}
+              placeholder={t('sheet.buildCostAll')}
+              value={k}
+              list={[...valuesOf(b), ...groups]}
+              {disabled}
+              onchange={(typed) =>
+                setCost(
+                  i,
+                  rows.map((row, n) => (n === r ? [typed.trim(), row[1]] : row)),
+                )}
+            />
+            <input
+              type="text"
+              inputmode="numeric"
+              placeholder="1, 2, 3, 5"
+              aria-label={t('sheet.buildCost')}
+              value={list}
+              {disabled}
+              onchange={(e) =>
+                setCost(
+                  i,
+                  rows.map((row, n) => (n === r ? [row[0], e.currentTarget.value] : row)),
+                )}
+            />
+            <button
+              type="button"
+              {disabled}
+              onclick={() =>
+                setCost(
+                  i,
+                  rows.filter((_, n) => n !== r),
+                )}>{t('sheet.buildRemove')}</button
+            >
+          </div>
+        {/each}
+        <div>
+          <button
+            type="button"
+            {disabled}
+            onclick={() =>
+              setCost(i, [
+                ...rows,
+                [rows.length ? (groups[0] ?? valuesOf(b)[0] ?? '') : '', '1, 2, 3'],
+              ])}>{t('sheet.buildCostAdd')}</button
+          >
+        </div>
+      </div>
+    {/if}
     <label class="name description">
       <span>{t('sheet.buildDescription')}</span>
       <input
@@ -227,6 +313,13 @@
 
   .only {
     margin-top: 6px;
+  }
+
+  .cost {
+    display: grid;
+    grid-template-columns: 160px 140px auto;
+    gap: 8px;
+    align-items: center;
   }
 
   .build {

@@ -4,6 +4,19 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **Points that cost more the higher the rank**: a sheet's points to spread may say what reaching each step costs (`cost: [1, 2, 3, 5]`, or by value or group: `{ skills: [1, 2, 3, 5], combat: [2, 4, 6] }`; **What each step costs** in Packs' sheet form); **New character**'s **+** says what the next step costs, nothing goes past the last step priced, and points that buy nothing more may be left.
+- **The steps in an order of their own**: a sheet may ask a new character's steps in another order (`order: [name, tables.culture, build.experience]`; **Order of the steps** in Packs): points asked after a table or a choice start from what those steps gave (a culture's skills, then experience on top), and a character made where nobody chooses (a campaign's new player) has them spread by default from there.
+
+### Packs
+
+- **Core**'s characters write _What moves them_ right after their name; **the Grey Marches**' companions are told _What the years left_ after their cards are read at the inn, and a skill raised to 2 costs both their points.
+
+### Fixes
+
+- A new character's step that betters something it chose just before (a choice **From** one of the sheet's places, `from: self.places.gear`, as its manual page says) was refused by the sheet's check; it's read now.
+
 ## [0.103.0] - 2026-12-24
 
 ### Apps

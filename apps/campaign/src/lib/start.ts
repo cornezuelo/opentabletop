@@ -77,6 +77,8 @@ export function bringPlayers(
         place,
         ...(p.made?.seed && { seed: p.made.seed }),
         start: tablesOf(p.made, library.engine),
+        // Not made step by step: what nobody spread, as the sheet gives it by default.
+        ...(!p.made && { whole: true }),
       })
 }
 

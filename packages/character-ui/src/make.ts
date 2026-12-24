@@ -59,6 +59,8 @@ export function makeMemberMade(
   chosen?: Record<string, string[]>,
   seed?: string,
   start?: StartTables,
+  /** Made where nobody chooses: builds nobody spread take the sheet's defaults (`MakeOptions.whole`). */
+  whole?: boolean,
 ): { character: CharacterState; steps: MadeStep[] } {
   const roll =
     start && system.sheet
@@ -76,6 +78,7 @@ export function makeMemberMade(
     ...(roll && { roll }),
     offers: offersOf(startChoices(system)),
     ...(seed !== undefined && { seed }),
+    ...(whole && { whole }),
   })
 }
 
@@ -91,8 +94,9 @@ export function makeMember(
   chosen?: Record<string, string[]>,
   seed?: string,
   start?: StartTables,
+  whole?: boolean,
 ): CharacterState {
-  return makeMemberMade(system, init, chosen, seed, start).character
+  return makeMemberMade(system, init, chosen, seed, start, whole).character
 }
 
 /** How a new character of the roster is made (`createCharacter`). */
@@ -111,6 +115,8 @@ export interface CreateOptions {
   seed?: string
   /** What rolls its sheet's tables (absent: none is rolled). */
   start?: StartTables
+  /** Made where nobody chooses: builds nobody spread take the sheet's defaults. */
+  whole?: boolean
 }
 
 /**
@@ -120,7 +126,7 @@ export interface CreateOptions {
 export function createCharacter(
   system: TravelSystem,
   name: string,
-  { party = false, values, chosen, texts, place, seed, start }: CreateOptions = {},
+  { party = false, values, chosen, texts, place, seed, start, whole }: CreateOptions = {},
 ): string {
   const now = new Date().toISOString()
   const id = characterId(
@@ -139,6 +145,7 @@ export function createCharacter(
     chosen,
     seed,
     start,
+    whole,
   )
   const kept = keepInRoster(roster.roster, character, now)
   roster.set(place ? putInCampaign(kept.roster, kept.id, place, now) : kept.roster)

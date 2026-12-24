@@ -663,6 +663,15 @@ export const en = {
     buildMin: 'At least',
     buildLower: 'Below start',
     buildDescription: 'What they stand for',
+    buildCost: 'What each step costs',
+    buildCostHelp:
+      "For games where a higher rank costs more points: the price of reaching each step, from 1 up, one row for all the values or one for some (a value, or a group of values); the rest cost a point a step. None goes past the last step priced as it's made, and one taken back gives back what it cost.\n• (all) · `1, 2, 3, 5` — reaching 1 costs 1, reaching 4 costs 5\n• `combat` · `2, 4, 6` — the values of the group _combat_ dearer, 3 at most\nEmpty: a point a step.",
+    buildCostFor: 'For',
+    buildCostAll: 'all of them',
+    buildCostAdd: '+ Prices',
+    order: 'Order of the steps',
+    orderHelp:
+      "The order Characters' **New character** asks the steps in, when it isn't the usual one (name, numbers and points, rolls, tables, choices, what's written): those listed first, in this order (drag to reorder), the rest after as usual. Points asked after a table or a choice start from the values those steps made: a culture that gives the skills their ranks, then points of experience on top.\n• `name`, `tables.culture`, `build.experience` — the culture first, then the points\nEmpty: the usual order.",
     main: 'Main value',
     mainHelp:
       'The value that says at a glance how a character of this sheet is, drawn beside its name where there’s no room for the whole sheet (a fight’s cards), as the value says it’s shown.\n• **The first with a max** — the first value drawn against a max (a bar, boxes, ticks, `of`, a dial), or none\n• `main: health` — health, even shown as a plain number',

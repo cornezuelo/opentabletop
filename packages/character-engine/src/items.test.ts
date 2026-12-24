@@ -853,6 +853,39 @@ describe('choices as a character is made (items.choose)', () => {
     expect(createCharacter(chooser!, 'chooser', { id: 'c', items: [] }, lookup).items).toEqual([])
   })
 
+  it('betters one of what it chose before (from: self.places.<place>), and refuses a place it lacks', () => {
+    const { sheet: better, errors } = parseSheet({
+      kind: 'sheet',
+      id: 'better',
+      items: {
+        fields: { heft: { default: 0 } },
+        places: { hands: { tags: ['weapon'] } },
+        choose: {
+          weapon: { from: 'items.arms', where: { 'item.tags': 'weapon' }, count: 2 },
+          keen: {
+            from: 'self.places.hands',
+            where: { 'item.tags': 'weapon' },
+            effects: { 'self.items[entry].heft': 3 },
+          },
+        },
+      },
+    })
+    expect(errors).toEqual([])
+    const made = createCharacter(better!, 'better', { id: 'a' }, lookup, {
+      weapon: ['spear', 'bow'],
+      keen: ['bow'],
+    })
+    const heft = (id: string) => made.items!.find((i) => i.id === id)!.fields?.heft
+    expect([heft('spear'), heft('bow')]).toEqual([2, 4])
+    expect(
+      parseSheet({
+        kind: 'sheet',
+        id: 'bad',
+        items: { choose: { keen: { from: 'self.places.belt', effects: { x: 1 } } } },
+      }).errors,
+    ).toContain('items.choose.keen.from: no place "belt" (items.places)')
+  })
+
   it('is done once each choice has its count, or all it offers', () => {
     const choices = [
       { id: 'weapon', choice: chooser!.items!.choose!.weapon!, entries: ['club', 'spear'] },
@@ -875,7 +908,7 @@ describe('choices as a character is made (items.choose)', () => {
       },
     })
     expect(errors).toEqual([
-      `items.choose.a.from: a catalogue, 'items.<id>' ("gear")`,
+      `items.choose.a.from: a catalogue, 'items.<id>', or a place of its own, 'self.places.<id>' ("gear")`,
       'items.choose.b.default: more than its count (1)',
     ])
   })

@@ -675,6 +675,15 @@ export const es: Messages<typeof en> = {
     buildMin: 'Como poco',
     buildLower: 'Bajo su inicio',
     buildDescription: 'Qué representan',
+    buildCost: 'Lo que cuesta cada paso',
+    buildCostHelp:
+      'Para juegos donde un rango más alto cuesta más puntos: el precio de llegar a cada paso, desde 1, una fila para todos los valores o una para algunos (un valor, o un grupo de valores); el resto cuesta un punto por paso. Ninguno pasa del último paso con precio al crearlo, y uno devuelto devuelve lo que costó.\n• (todos) · `1, 2, 3, 5` — llegar a 1 cuesta 1, llegar a 4 cuesta 5\n• `combat` · `2, 4, 6` — los valores del grupo _combat_, más caros, 3 como mucho\nVacío: un punto por paso.',
+    buildCostFor: 'Para',
+    buildCostAll: 'todos',
+    buildCostAdd: '+ Precios',
+    order: 'Orden de los pasos',
+    orderHelp:
+      'El orden en que **Nuevo personaje** de Personajes pregunta los pasos, cuando no es el de siempre (nombre, números y puntos, tiradas, tablas, elecciones, lo escrito): primero los de la lista, en este orden (arrastra para reordenar), y el resto después, como siempre. Los puntos pedidos después de una tabla o una elección parten de los valores que esos pasos dejaron: una cultura que da a las habilidades sus rangos, y luego puntos de experiencia encima.\n• `name`, `tables.culture`, `build.experience` — primero la cultura, luego los puntos\nVacío: el orden de siempre.',
     main: 'Valor principal',
     mainHelp:
       'El valor que dice de un vistazo cómo está un personaje de esta hoja, dibujado junto a su nombre donde no cabe la hoja entera (las tarjetas de un combate), como dice el valor que se muestra.\n• **El primero con máximo** — el primer valor dibujado contra un máximo (una barra, casillas, marcas, `of`, un dial), o ninguno\n• `main: health` — la salud, aunque se muestre como un simple número',

@@ -58,18 +58,19 @@ description: |-
   what's left kept in the purse); and what they have written as they're made (`texts`): why
   they joined, suggested by a table that reads them (`suggest: table.why-they-joined`), and
   what they saw, asked only of one with dread (`when: { self.values.dread: { gte: 2 } }`).
-  Their values are made in two steps (`build`, a list): the skills, and what the years left
+  Their values are made in two steps (`build`, a list): the skills, a skill raised to 2 costing two points (`cost: [1, 2]`), and what the years left
   them, numbers added to what each starts with (`adds`), one only some may take (`only: { 2:
-  [renown, dread] }`); where they came from may be chosen among the table's rows, while the
+  [renown, dread] }`), asked after the reading at the inn (`order`), so they're added to what the cards said; where they came from may be chosen among the table's rows, while the
   reading at the inn is only rolled (`rolledOnly: true`). And how they rise a rank
   (`advances`), with the same steps: their renown spent, a gain chosen among a table's rows
   (`chosenOnly: true`), a knack asked only of who chose one (`when: { chosen.gain: knack }`),
   among those they may learn now (`where`, `needs:`), and the deed told of them.
 # A new companion arranges 1, 1, 0, 0 among their skills (the two they were trained in),
 # then spreads two points among them as they're made (Characters' New character asks for
-# them): none above 2, none below the number it was given (`lower: 0`). Then, in a step of its
-# own, what the years before left them: 2, 1 and 1 added to what each starts with (`adds`),
-# the 2 to their name or to their dread (`only`), never to their health.
+# them): none above 2, none below the number it was given (`lower: 0`), and a skill raised to
+# 2 costs both points (`cost: [1, 2]`). Then, in a step of its own asked after their cards are
+# read at the inn (`order`), what the years before left them: 2, 1 and 1 added to what the
+# cards left (`adds`), the 2 to their name or to their dread (`only`), never to their health.
 build:
   - id: skills
     name: Skills
@@ -78,6 +79,7 @@ build:
     values: [survival, charisma, pathfinding, stealth]
     max: 2
     lower: 0
+    cost: [1, 2]
     description: What a companion learned before joining the Company.
   - id: years
     name: What the years left
@@ -85,7 +87,9 @@ build:
     adds: true
     only: { 2: [renown, dread] }
     values: [renown, dread, health]
-    description: 'A name the Marches know, or lights they can’t forget: 2 to one of them, 1 to the other and 1 to their health.'
+    description: 'A name the Marches know, or lights they can’t forget: 2 to one of them, 1 to the other and 1 to their health, on top of what the cards said.'
+# The years come after the reading at the inn: its renown or dread is there already.
+order: [name, build.skills, rolls, tables.before, tables.omen, build.years]
 main: health
 values:
   # Skills: the party takes the best (or the worst) of them (bindings' `from`).

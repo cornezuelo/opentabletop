@@ -188,6 +188,11 @@ export const es: Messages<typeof en> = {
     tooManyLower: 'Solo {lower} pueden quedar por debajo de su inicio',
     less: 'Uno menos',
     more: 'Uno más',
+    moreCost: 'Uno más (cuesta {cost})',
+    helpCost:
+      'Cada paso hacia arriba cuesta lo que dice la hoja, más caro cuanto más alto; uno devuelto devuelve lo que costó. Pueden sobrar puntos que ya no compran nada.',
+    costAll: '**Lo que cuesta cada paso**, desde 1: {list}',
+    costOf: '**{names}**: cada paso, desde 1, cuesta {list}',
   },
   choose: {
     several: '{name} ({count})',

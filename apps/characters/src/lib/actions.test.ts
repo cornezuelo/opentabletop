@@ -84,10 +84,14 @@ describe('the roster in the Characters app', () => {
     expect(
       buildProblems(sheet, { ...at.values, charisma: 2, pathfinding: 2, stealth: -1 }, at.arranged),
     ).toContainEqual({ code: 'TOO_MANY_LOWER', lower: 0 })
-    const built = { ...at.values, charisma: 2, survival: 1 }
+    // A skill raised to 2 costs both points (`cost: [1, 2]`): one more besides is one too many.
+    expect(buildProblems(sheet, { ...at.values, charisma: 2, survival: 1 }, at.arranged)).toEqual([
+      { code: 'POINTS_OVER', over: 1 },
+    ])
+    const built = { ...at.values, charisma: 2 }
     expect(buildProblems(sheet, built, at.arranged)).toEqual([])
     const made = entryOf(createCharacter(marches(), 'Brenna', { values: built }))!.character
-    expect(made.values).toMatchObject({ survival: 1, pathfinding: 1, charisma: 2, stealth: 0 })
+    expect(made.values).toMatchObject({ survival: 0, pathfinding: 1, charisma: 2, stealth: 0 })
     // Its description in Spanish from the pack's overlay.
     expect(skills!.description).toMatchObject({ es: expect.stringContaining('Compañía') })
   })
@@ -186,21 +190,23 @@ describe('a character made step by step (CharacterWizard)', () => {
       creationSteps(systems.list.find((s) => s.id === id)!.sheet.def).map((s) =>
         'id' in s ? `${s.kind}:${s.id}` : s.kind,
       )
+    // In an order of their own (`order`): Core writes what moves them first, the Grey Marches
+    // spread what the years left after the cards are read.
     expect(steps('core')).toEqual([
       'name',
+      'write:goal',
       'rolls',
       'table:past',
       'choose:kit',
       'choose:supplies',
-      'write:goal',
     ])
     expect(steps('grey-marches')).toEqual([
       'name',
       'build',
-      'build',
       'rolls',
       'table:before',
       'table:omen',
+      'build',
       'choose:kit',
       'choose:knack',
       'choose:market',

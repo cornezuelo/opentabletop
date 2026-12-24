@@ -5,6 +5,8 @@
     buildProblems,
     buildRange,
     buildSpent,
+    costOf,
+    nextStepCost,
     type BuildArranged,
     mayTake,
     type BuildProblem,
@@ -27,20 +29,23 @@
     sheet,
     build,
     locale,
+    starts,
     values = $bindable({}),
     arranged = $bindable({}),
   }: {
     sheet: Sheet
     /** The build spread here (one of `buildsOf(sheet)`). */
     build: SheetBuild
+    /** Where its values start, made by the steps before it (a build asked late). */
+    starts?: Record<string, number>
     locale: string
     values?: Record<string, number>
     arranged?: BuildArranged
   } = $props()
 
   const t = $derived(translator(() => locale))
-  const spent = $derived(buildSpent(sheet, build, values, arranged))
-  const problems = $derived(buildProblems(sheet, values, arranged, [build]))
+  const spent = $derived(buildSpent(sheet, build, values, arranged, starts))
+  const problems = $derived(buildProblems(sheet, values, arranged, [build], starts))
   const nameOf = (id: string) => sheetText(sheet.values[id]?.name, locale) ?? id
   /** The array's numbers, each once, highest first: the choices of every value. */
   const numbers = $derived([...new Set(build.array ?? [])].sort((a, b) => b - a))
@@ -49,7 +54,29 @@
   const written = (n: number) => (build.adds && n >= 0 ? `+${n}` : String(n))
   const list = (ns: number[]) => ns.map(written).join(', ')
 
-  const now = (id: string) => values[id] ?? buildRange(sheet, id, arranged).start
+  const now = (id: string) => values[id] ?? buildRange(sheet, id, arranged, starts).start
+  /** What one more step of a value costs, said when steps have prices (`cost`). */
+  const moreText = (id: string) => {
+    const cost = nextStepCost(sheet, build, id, now(id), arranged, starts)
+    return build.cost && Number.isFinite(cost) ? t('build.moreCost', { cost }) : t('build.more')
+  }
+  /** Each kind of price, with the values it's for: `1, 2, 3, 5` — Lore, Song. */
+  const prices = $derived.by(() => {
+    if (!build.cost) return ''
+    const by: Record<string, string[]> = {}
+    for (const id of build.values) {
+      const list = costOf(sheet, build, id)?.join(', ') ?? '1'
+      by[list] = [...(by[list] ?? []), nameOf(id)]
+    }
+    const kinds = Object.entries(by)
+    return kinds
+      .map(([list, names]) =>
+        kinds.length === 1
+          ? t('build.costAll', { list })
+          : t('build.costOf', { list, names: names.join(', ') }),
+      )
+      .join('\n')
+  })
   function step(id: string, by: number) {
     values = { ...values, [id]: now(id) + by }
   }
@@ -92,6 +119,7 @@
       build.array && build.array.length < build.values.length ? t('build.helpFewer') : '',
       build.adds ? t('build.helpAdds') : '',
       build.points ? t('build.help', { lower: lowerText }) : '',
+      build.points && build.cost ? t('build.helpCost') : '',
       t('build.helpAfter'),
     ]
       .filter(Boolean)
@@ -102,7 +130,9 @@
 <fieldset class="build">
   <legend class="overline">
     {title}<InfoTip
-      markdown={[help, sheetText(build.description, locale) ?? ''].filter(Boolean).join('\n')}
+      markdown={[help, prices, sheetText(build.description, locale) ?? '']
+        .filter(Boolean)
+        .join('\n')}
     />
     {#if unplaced.length}
       <span class="left">{t('build.toPlace', { numbers: list(unplaced) })}</span>
@@ -127,7 +157,7 @@
       (build.adds || build.array.length < build.values.length)}
   >
     {#each build.values as id (id)}
-      {@const { start, min, max } = buildRange(sheet, id, arranged)}
+      {@const { start, min, max } = buildRange(sheet, id, arranged, starts)}
       {@const n = now(id)}
       <li>
         <span class="name">{nameOf(id)}</span>
@@ -172,8 +202,8 @@
             type="button"
             class="step"
             disabled={max !== undefined && n >= max}
-            use:tooltip={t('build.more')}
-            aria-label={t('build.more')}
+            use:tooltip={moreText(id)}
+            aria-label={moreText(id)}
             onclick={() => step(id, 1)}>+</button
           >
         {/if}

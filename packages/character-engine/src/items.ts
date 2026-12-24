@@ -1426,8 +1426,15 @@ export function sheetItemsErrors(
     if (p.size !== undefined && !items.fields?.[p.size])
       errors.push(`items.places.${id}.size: no item field "${p.size}" (items.fields)`)
   for (const [id, c] of Object.entries(items.choose ?? {})) {
-    if (!/^(?:[a-z0-9][a-z0-9-]*\/)?items\.[^.\s]+$/.test(c.from))
-      errors.push(`items.choose.${id}.from: a catalogue, 'items.<id>' ("${c.from}")`)
+    // What it has in one of its places, to change one of them (`self.places.<place>`).
+    const own = /^self\.places\.(.+)$/.exec(c.from)?.[1]
+    if (own !== undefined) {
+      if (!items.places?.[own])
+        errors.push(`items.choose.${id}.from: no place "${own}" (items.places)`)
+    } else if (!/^(?:[a-z0-9][a-z0-9-]*\/)?items\.[^.\s]+$/.test(c.from))
+      errors.push(
+        `items.choose.${id}.from: a catalogue, 'items.<id>', or a place of its own, 'self.places.<id>' ("${c.from}")`,
+      )
     const given = c.default === undefined ? [] : [c.default].flat()
     if (given.length > (c.count ?? 1))
       errors.push(`items.choose.${id}.default: more than its count (${c.count ?? 1})`)

@@ -56,7 +56,7 @@ import {
   type SheetItems,
 } from './items'
 import type { Template } from './bestiary'
-import { creationSteps, type CreationStep } from './creation'
+import { creationSteps, lateBuilds, stepRefs, type CreationStep } from './creation'
 
 export * from './items'
 export * from './bestiary'
@@ -431,6 +431,9 @@ const relation = z
  * and one taken below its start gives a point back. A sheet may have several, a list (skills
  * and resistances), each a step of its own.
  */
+/** What reaching each step of a value costs in points, from 1 up (`[1, 2, 3, 5]`). */
+const costSteps = z.array(z.number().int().min(0)).min(1)
+
 const build = z
   .object({
     /** What tells it from the others of a list, for its translation (`locales/`). */
@@ -458,6 +461,13 @@ const build = z
     min: z.number().optional(),
     /** How many of them may end below their start (absent: any). */
     lower: z.number().int().min(0).optional(),
+    /**
+     * What each step costs in points, for games where a higher rank costs more (`[1, 2, 3, 5]`:
+     * reaching 1 costs 1, reaching 4 costs 5), none above the last one priced as it's made; or
+     * a list for some values, by a value's id or its group's (`{ combat: [2, 4, 6] }`), the rest
+     * a point a step. Absent: a point a step.
+     */
+    cost: z.union([costSteps, z.record(z.string().min(1), costSteps)]).optional(),
     description: text.optional(),
   })
   .strict()
@@ -548,6 +558,14 @@ export const sheetSchema = z
     texts: z.record(z.string().min(1), sheetText).optional(),
     /** How its characters get better (a level, a rank), step by step (`advances`). */
     advances: z.record(z.string().min(1), advance).optional(),
+    /**
+     * The order a new character's steps are asked in, where it isn't the usual one (name,
+     * builds, rolls, tables, choices, texts): each step by its kind and id (`tables.culture`,
+     * `build.experience`, `items.choose.weapon`, `texts.vow`; `name`, `rolls`, `build` for a
+     * sheet's only build). Those not listed follow, in the usual order. A build after a table
+     * or a choice starts from the values the steps before it made.
+     */
+    order: z.array(z.string().min(1)).min(1).optional(),
     /**
      * The value that says at a glance how a character is (health, stress): drawn beside its
      * name where there's no room for the whole sheet (a fight's cards). Absent: the first
@@ -680,6 +698,13 @@ export function parseSheet(raw: unknown): { sheet?: Sheet; errors: string[] } {
       if (builds.findIndex((other) => other.values.includes(id)) < i)
         errors.push(`build.${i}.values: "${id}" is in another build`)
   })
+  if (sheet.order) {
+    const known = creationSteps({ ...sheet, order: undefined }).flatMap((s) => stepRefs(sheet, s))
+    sheet.order.forEach((ref, i) => {
+      if (!known.includes(ref)) errors.push(`order.${i}: no step "${ref}" (${known.join(', ')})`)
+      else if (sheet.order!.indexOf(ref) !== i) errors.push(`order.${i}: "${ref}" twice`)
+    })
+  }
   const loop = fromCycle(sheet)
   if (loop) errors.push(`values.${loop[0]}.from: made of itself (${loop.join(' → ')})`)
   for (const [id, r] of Object.entries(sheet.relations))
@@ -1091,6 +1116,12 @@ function buildErrors(sheet: Sheet, b: SheetBuild, path: string): string[] {
     for (const id of ids)
       if (!b.values.includes(id)) errors.push(`${path}.only.${n}: "${id}" isn't one of its values`)
   }
+  if (b.cost && !Array.isArray(b.cost)) {
+    const groups = new Set(b.values.map((id) => sheet.values[id]?.group))
+    for (const key of Object.keys(b.cost))
+      if (!b.values.includes(key) && !groups.has(key))
+        errors.push(`${path}.cost.${key}: neither one of its values nor one of their groups`)
+  }
   if (b.array && b.array.length > b.values.length)
     errors.push(`${path}.array: ${b.array.length} numbers for ${b.values.length} values`)
   else if (b.array && !placeArray(b))
@@ -1121,16 +1152,59 @@ export function buildRange(
   sheet: Sheet,
   id: string,
   arranged: BuildArranged = {},
+  /** Where the values stand once the steps before the build made them (a build asked late). */
+  starts?: Readonly<Record<string, number>>,
 ): { start: number; min?: number; max?: number } {
   const v = sheet.values[id]
   const b = buildOf(sheet, id)
-  const own = typeof v?.default === 'number' ? v.default : 0
+  const own = starts?.[id] ?? (typeof v?.default === 'number' ? v.default : 0)
   const given = arranged[id]
   const start = given === undefined ? own : b?.adds ? own + given : given
   const bounds = (bound: unknown) => (typeof bound === 'number' ? bound : undefined)
   const min = b?.min ?? bounds(v?.min)
-  const max = b?.max ?? bounds(v?.max)
+  // None above the last step it prices (`cost`).
+  const priced = b && costOf(sheet, b, id)?.length
+  const most = b?.max ?? bounds(v?.max)
+  const max = priced === undefined ? most : Math.min(priced, most ?? priced)
   return { start, ...(min !== undefined && { min }), ...(max !== undefined && { max }) }
+}
+
+/**
+ * What reaching each step of one of a build's values costs (`cost`: its own list, its group's,
+ * or the build's), from 1 up; undefined: a point a step.
+ */
+export function costOf(sheet: Sheet, b: SheetBuild, id: string): number[] | undefined {
+  if (!b.cost) return undefined
+  if (Array.isArray(b.cost)) return b.cost
+  const group = sheet.values[id]?.group
+  return b.cost[id] ?? (group !== undefined ? b.cost[group] : undefined)
+}
+
+/**
+ * The points a value of a build spends going from `from` to `to` (given back going down): each
+ * step its price (`cost`), a point a step without one or below 1.
+ */
+export function stepsCost(prices: readonly number[] | undefined, from: number, to: number): number {
+  if (!prices) return to - from
+  const price = (k: number) => (k < 1 ? 1 : (prices[k - 1] ?? prices[prices.length - 1]!))
+  let n = 0
+  for (let k = from + 1; k <= to; k++) n += price(k)
+  for (let k = from; k > to; k--) n -= price(k)
+  return n
+}
+
+/** What raising a value of a build one step more costs (`Infinity`: it may not go higher). */
+export function nextStepCost(
+  sheet: Sheet,
+  b: SheetBuild,
+  id: string,
+  now: number,
+  arranged: BuildArranged = {},
+  starts?: Readonly<Record<string, number>>,
+): number {
+  const { max } = buildRange(sheet, id, arranged, starts)
+  if (max !== undefined && now >= max) return Infinity
+  return stepsCost(costOf(sheet, b, id), now, now + 1)
 }
 
 /** The numbers of a build's `array` not given to any value yet, in the array's order. */
@@ -1188,10 +1262,11 @@ export function buildSpent(
   b: SheetBuild,
   values: Record<string, number>,
   arranged: BuildArranged = {},
+  starts?: Readonly<Record<string, number>>,
 ): number {
   return b.values.reduce((n, id) => {
-    const { start } = buildRange(sheet, id, arranged)
-    return n + (values[id] ?? start) - start
+    const { start } = buildRange(sheet, id, arranged, starts)
+    return n + stepsCost(costOf(sheet, b, id), start, values[id] ?? start)
   }, 0)
 }
 
@@ -1206,6 +1281,7 @@ export function buildProblems(
   values: Record<string, number>,
   arranged: BuildArranged = {},
   builds: readonly SheetBuild[] = buildsOf(sheet),
+  starts?: Readonly<Record<string, number>>,
 ): BuildProblem[] {
   return builds.flatMap((b) => {
     const problems: BuildProblem[] = []
@@ -1217,7 +1293,7 @@ export function buildProblems(
     }
     let lower = 0
     for (const id of b.values) {
-      const { start, min, max } = buildRange(sheet, id, arranged)
+      const { start, min, max } = buildRange(sheet, id, arranged, starts)
       const n = values[id] ?? start
       if (max !== undefined && n > max) problems.push({ code: 'ABOVE_MAX', value: id, max })
       if (min !== undefined && n < min) problems.push({ code: 'BELOW_MIN', value: id, min })
@@ -1226,8 +1302,16 @@ export function buildProblems(
     if (b.lower !== undefined && lower > b.lower)
       problems.push({ code: 'TOO_MANY_LOWER', lower: b.lower })
     const points = b.points ?? 0
-    const spent = buildSpent(sheet, b, values, arranged)
-    if (spent < points) problems.push({ code: 'POINTS_LEFT', left: points - spent })
+    const spent = buildSpent(sheet, b, values, arranged, starts)
+    // With prices, points that buy nothing more may be left (one point, and every step costs two).
+    const buys = (left: number) =>
+      !b.cost ||
+      b.values.some((id) => {
+        const now = values[id] ?? buildRange(sheet, id, arranged, starts).start
+        return nextStepCost(sheet, b, id, now, arranged, starts) <= left
+      })
+    if (spent < points && buys(points - spent))
+      problems.push({ code: 'POINTS_LEFT', left: points - spent })
     if (spent > points) problems.push({ code: 'POINTS_OVER', over: spent - points })
     return problems
   })
@@ -1238,21 +1322,29 @@ export function buildProblems(
  * numbers in the order of its values, then its points one by one among those that take them.
  * Undefined for a sheet without `build`.
  */
-export function defaultBuild(sheet: Sheet): Record<string, number> | undefined {
+export function defaultBuild(
+  sheet: Sheet,
+  /** Where the values of a build asked late stand once the steps before it made them. */
+  starts?: Readonly<Record<string, number>>,
+): Record<string, number> | undefined {
   const builds = buildsOf(sheet)
   if (!builds.length) return undefined
+  // A build asked late starts where the steps before it leave its values: without them, it's
+  // left to its step (makeCharacter spreads it there by default).
+  const late = starts ? [] : lateBuilds(sheet)
   let values: Record<string, number> = {}
-  for (const b of builds) {
+  for (const [at, b] of builds.entries()) {
+    if (late.includes(at)) continue
     const arranged = placeArray(b) ?? {}
-    for (const id of b.values) values[id] = buildRange(sheet, id, arranged).start
+    for (const id of b.values) values[id] = buildRange(sheet, id, arranged, starts).start
     const points = b.points ?? 0
-    for (let moved = true; moved && buildSpent(sheet, b, values, arranged) < points;) {
+    for (let moved = true; moved && buildSpent(sheet, b, values, arranged, starts) < points;) {
       moved = false
       for (const id of b.values) {
-        const { max } = buildRange(sheet, id, arranged)
+        const { max } = buildRange(sheet, id, arranged, starts)
         const next = { ...values, [id]: values[id]! + 1 }
         if (max !== undefined && next[id]! > max) continue
-        if (buildSpent(sheet, b, next, arranged) > points) continue
+        if (buildSpent(sheet, b, next, arranged, starts) > points) continue
         values = next
         moved = true
       }
@@ -1410,6 +1502,11 @@ export interface MadeStep {
    * whether more was chosen than it pays for (`over`: those past it aren't bought).
    */
   buy?: { budget: number; spent: number; over: boolean }
+  /**
+   * A build asked after a table or a choice (the sheet's `order`): its values as the steps
+   * before it made them, where its points start from.
+   */
+  starts?: Record<string, number>
 }
 
 /** What an entry costs to a choice that buys (its `buy.price` field; 0 without one). */
@@ -1511,6 +1608,12 @@ export interface MakeOptions {
   /** Already made, getting better (an advance): given things on top of those it has. */
   again?: boolean
   /**
+   * Made where nobody chooses (with the sheet's defaults): a build asked late (`order`) that
+   * nobody spread is spread as the sheet does by default, from where the steps before left it.
+   * Absent: its points stay unspent, as any build nobody spread.
+   */
+  whole?: boolean
+  /**
    * What its starting rolls are rolled with (as `rollAgain` rolls them); absent, the sheet's
    * and the character's ids: the same for the same character.
    */
@@ -1527,17 +1630,23 @@ export function makeCharacter(
   sheet: Sheet,
   sheetId: string,
   init: Partial<CharacterState> & { id: string },
-  { items, chosen, roll, seed, offers, again }: MakeOptions = {},
+  { items, chosen, roll, seed, offers, again, whole }: MakeOptions = {},
 ): { character: CharacterState; steps: MadeStep[] } {
+  // A build asked after a table or a choice gives its values at its step, from where the steps
+  // before it left them: until then, they're as the sheet starts them.
+  const late = new Set(lateBuilds(sheet))
+  const builds = buildsOf(sheet)
+  const given: Record<string, number> = { ...init.values }
+  for (const at of late) for (const id of builds[at]!.values) delete given[id]
   // In the sheet's order, each default reading the values given and those before it
   // (`default: '{{self.values.toughness}}'`: health starting at a maximum rolled).
-  const values: Record<string, number> = { ...init.values }
+  const values: Record<string, number> = { ...given }
   const rolled: Record<string, number> = {}
   for (const [id, v] of Object.entries(sheet.values)) {
     // Dice are rolled once for each character, the same for the same one (its id).
     const key = seed !== undefined ? `${seed}|${id}` : `${sheetId}|${init.id}|${id}`
-    values[id] = init.values?.[id] ?? startOf(v.default, key, values)
-    if (init.values?.[id] === undefined && rollsAtStart(v.default)) rolled[id] = values[id]
+    values[id] = given[id] ?? startOf(v.default, key, values)
+    if (given[id] === undefined && rollsAtStart(v.default)) rolled[id] = values[id]
   }
   let made: CharacterState = {
     sheet: sheetId,
@@ -1546,7 +1655,7 @@ export function makeCharacter(
     relations: [],
     ...(Object.keys(rolled).length && { rolled }),
     ...init,
-    values: { ...values, ...init.values },
+    values: { ...values, ...given },
   }
   // What it starts with: the sheet's, from the catalogues (one nobody has is left out), in
   // the room its values give it (made of others, worked out first).
@@ -1571,6 +1680,23 @@ export function makeCharacter(
   const steps: MadeStep[] = []
   const so: Record<string, string[]> = {}
   for (const step of creationSteps(sheet)) {
+    if (step.kind === 'build' && late.has(step.at)) {
+      // Its points start from the values as made so far; what was spread is theirs from here.
+      settle(sheet, made, [], {})
+      const ids = builds[step.at]!.values
+      const starts = Object.fromEntries(ids.map((id) => [id, made.values[id] ?? 0]))
+      steps.push({ step, open: true, starts })
+      // Nobody spread it: one made where nobody chooses (`whole`) has it spread as the sheet
+      // does by default; otherwise unspent, as any build nobody spread.
+      const own = ids.some((id) => init.values?.[id] !== undefined)
+        ? init.values!
+        : whole
+          ? (defaultBuild({ ...sheet, build: builds[step.at]!, order: undefined }, starts) ?? {})
+          : {}
+      made = { ...made, values: { ...made.values } }
+      for (const id of ids) if (own[id] !== undefined) made.values[id] = own[id]
+      continue
+    }
     if (step.kind !== 'choose' && step.kind !== 'table' && step.kind !== 'write') {
       steps.push({ step, open: true })
       continue
@@ -1697,7 +1823,7 @@ function without<T extends object, K extends keyof T>(of: T, keys: readonly K[])
 export function advanceSheet(sheet: Sheet, id: string, state?: CharacterState): Sheet {
   const a = sheet.advances?.[id]
   const now = state ? state.values : {}
-  const rest = without(sheet, ['build', 'tables', 'texts', 'advances'])
+  const rest = without(sheet, ['build', 'tables', 'texts', 'advances', 'order'])
   const items = without(sheet.items ?? ({} as NonNullable<Sheet['items']>), ['start', 'choose'])
   return {
     ...rest,

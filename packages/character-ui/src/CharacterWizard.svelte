@@ -9,6 +9,7 @@
     creationSteps,
     defaultBuild,
     entryPrice,
+    lateBuilds,
     paidWith,
     randomBuild,
     randomChoice,
@@ -150,14 +151,42 @@
   const step = $derived(steps[Math.min(at, steps.length - 1)]!)
   const choiceOf = (id: string) => choices.find((c) => c.id === id)
   const builds = $derived(buildsOf(sheet))
+  const late = $derived(new Set(lateBuilds(sheet)))
+  /** Only those of the values (or numbers given) that are some builds'. */
+  const of = (all: Record<string, number>, ids: readonly string[]) =>
+    Object.fromEntries(Object.entries(all).filter(([id]) => ids.includes(id)))
+  /**
+   * Where each build asked late starts (the sheet's `order`): its values as the steps before it
+   * make them, seen on the character made without it.
+   */
+  const startsAt = $derived.by((): Record<number, Record<string, number>> => {
+    if (!late.size) return {}
+    const early = builds.flatMap((b, at) =>
+      !late.has(at) && buildProblems(sheet, values, arranged, [b]).length === 0 ? b.values : [],
+    )
+    const base = preview({
+      name: name.trim() || t('wizard.unnamed'),
+      ...(early.length && { values: of(values, early), arranged: of(arranged, early) }),
+      chosen,
+      seed,
+      ...(Object.keys(seeds).length && { seeds }),
+      ...(Object.keys(rows).length && { rows }),
+      ...(Object.keys(written).length && { texts: written }),
+    })
+    return Object.fromEntries(
+      (base?.steps ?? []).flatMap((m) =>
+        m.step.kind === 'build' && m.starts ? [[m.step.at, m.starts]] : [],
+      ),
+    )
+  })
+  /** Where the late builds start, all of them. */
+  const lateStarts = $derived(Object.assign({}, ...Object.values(startsAt)))
   const buildRight = (at: number) =>
-    !!builds[at] && buildProblems(sheet, values, arranged, [builds[at]]).length === 0
+    !!builds[at] && buildProblems(sheet, values, arranged, [builds[at]], startsAt[at]).length === 0
   /** The values of the builds that are right, with what each was given. */
   const built = $derived.by(() => {
     const ids = builds.flatMap((b, at) => (buildRight(at) ? b.values : []))
-    const of = (all: Record<string, number>) =>
-      Object.fromEntries(Object.entries(all).filter(([id]) => ids.includes(id)))
-    return { any: ids.length > 0, values: of(values), arranged: of(arranged) }
+    return { any: ids.length > 0, values: of(values, ids), arranged: of(arranged, ids) }
   })
 
   /** What it wrote, without what's left blank. */
@@ -243,7 +272,7 @@
   function roll(s: CreationStep) {
     const random = mathRandom()
     if (s.kind === 'build') {
-      const some = randomBuild(sheet, random, s.at)
+      const some = randomBuild(sheet, random, s.at, startsAt[s.at])
       if (!some) return
       const others = Object.fromEntries(
         Object.entries(arranged).filter(([id]) => !builds[s.at]!.values.includes(id)),
@@ -299,7 +328,9 @@
     )
     oncreate({
       ...made,
-      ...(builds.length && { values: { ...defaultBuild(sheet), ...built.values } }),
+      ...(builds.length && {
+        values: { ...defaultBuild(sheet, late.size ? lateStarts : undefined), ...built.values },
+      }),
       chosen: { ...chosen, ...rest },
     })
   }
@@ -324,10 +355,11 @@
       // Those it decided: all of them, or (fewer numbers than values) those given one, the
       // highest first.
       const some = !!b.array && b.array.length < b.values.length
-      const now = (id: string) => values[id] ?? buildRange(sheet, id, arranged).start
+      const starts = startsAt[s.at]
+      const now = (id: string) => values[id] ?? buildRange(sheet, id, arranged, starts).start
       const ids = some
         ? b.values
-            .filter((id) => now(id) !== buildRange(sheet, id).start)
+            .filter((id) => now(id) !== buildRange(sheet, id, {}, starts).start)
             .sort((x, y) => now(y) - now(x))
         : b.values
       return ids
@@ -434,7 +466,14 @@
       </label>
       {@render start?.()}
     {:else if step.kind === 'build'}
-      <BuildPoints {sheet} build={builds[step.at]!} {locale} bind:values bind:arranged />
+      <BuildPoints
+        {sheet}
+        build={builds[step.at]!}
+        starts={startsAt[step.at]}
+        {locale}
+        bind:values
+        bind:arranged
+      />
     {:else if step.kind === 'rolls'}
       <p class="hint">{t('wizard.rollsHelp')}</p>
       <ul class="rolled">

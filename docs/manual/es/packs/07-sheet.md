@@ -230,13 +230,51 @@ build:
 
 **Se suman a lo que cada uno tiene al empezar** suma el número a lo que el valor tiene en **Empieza en**, en vez de ocupar su lugar. **Números que solo pueden recibir algunos** nombra, para un número, los valores que pueden recibirlo; un número sin ninguno va a cualquiera. Con menos números que valores, los que no reciben ninguno se quedan como empiezan. **+ Otro, en un paso propio** da un segundo juego, con su **Nombre del paso**, sus números y sus valores; un valor está solo en uno.
 
-Los compañeros de las Marcas Grises colocan 1, 1, 0, 0 entre sus habilidades (las dos en que se entrenaron) y luego reparten 2 puntos, ninguna por encima de 2 ni por debajo del número que se le dio; después, en un segundo paso, _Lo que dejaron los años_: 2, 1 y 1 que se suman a su renombre, su pavor y su salud, el 2 nunca a la salud.
+Los compañeros de las Marcas Grises colocan 1, 1, 0, 0 entre sus habilidades (las dos en que se entrenaron) y luego reparten 2 puntos, ninguna por encima de 2 ni por debajo del número que se le dio, y subir una a 2 cuesta los dos (`cost: [1, 2]`); después, en un segundo paso, _Lo que dejaron los años_: 2, 1 y 1 que se suman a su renombre, su pavor y su salud, el 2 nunca a la salud, pedido después de que les lean las cartas ([abajo](#el-orden-de-los-pasos)).
+
+**Lo que cuesta cada paso** (`cost`) es para juegos donde un rango más alto cuesta más puntos: una lista de lo que cuesta llegar a cada paso, desde 1, para todos los valores, o una fila para algunos (un valor, o un grupo de valores), el resto un punto por paso. Con `1, 2, 3, 5`, subir una habilidad de 0 a 2 cuesta 3, y de 3 a 4 cuesta 5; nada pasa del último paso con precio al crearlo (4 ahí), un paso devuelto devuelve lo que costó y pueden sobrar puntos que ya no compran nada (un punto, cuando cada paso que queda cuesta dos). En **Nuevo personaje**, **+** dice lo que cuesta el paso siguiente (_Uno más (cuesta 3)_).
+
+```yaml
+kind: sheet
+id: hero
+groups: { skills: { name: Habilidades }, combat: { name: Combate } }
+values:
+  lore: { name: Saber, default: 0, max: 6, group: skills }
+  song: { name: Cantar, default: 0, max: 6, group: skills }
+  swords: { name: Espadas, default: 0, max: 6, group: combat }
+build:
+  points: 10
+  values: [lore, song, swords]
+  cost: { skills: [1, 2, 3, 5], combat: [2, 4, 6] } # una habilidad a 4 como mucho, combate a 3
+```
 
 Un valor que empieza en otro (`default: '{{self.values.max-health}}'`) lo sigue hasta el final: lo que un paso posterior sume al máximo también está en él, salvo que un paso haya cambiado el propio valor.
 
+## El orden de los pasos
+
+**Orden de los pasos** (`order`) cambia el orden en que los pide **Nuevo personaje**, cuando el libro crea los personajes en otro: primero los de la lista, en ese orden (cada uno por su clase y su id: `name`, `rolls`, `build.<id>`, `tables.<id>`, `items.choose.<id>`, `texts.<id>`), y el resto después, como siempre. Los puntos pedidos después de una tabla o una elección **parten de lo que dejaron esos pasos**: una cultura elegida primero da a las habilidades sus rangos, y los puntos de experiencia las suben desde ahí (en **Nuevo personaje**, cada valor empieza donde lo dejó la cultura). Creado donde nadie elige (un jugador nuevo de una campaña), se reparten como hace la hoja por defecto, también desde ahí.
+
+```yaml
+kind: sheet
+id: hero
+values:
+  lore: { name: Saber, default: 0, max: 6 }
+  song: { name: Cantar, default: 0, max: 6 }
+tables:
+  culture: { name: Cultura, table: table.culture, chosenOnly: true } # sus filas fijan las habilidades: self.values.lore: '=2'
+build:
+  id: experience
+  name: Experiencia previa
+  points: 4
+  values: [lore, song]
+order: [name, tables.culture, build.experience]
+```
+
+Los personajes de Core escriben _Lo que le mueve_ justo después de su nombre (`order: [name, texts.goal]`); a los compañeros de las Marcas Grises se les dice lo que les dejaron los años después de que les lean las cartas en la posada, así que se suma a lo que dijeron las cartas.
+
 ## Tablas que se tiran al crearlo, y pasos que dependen de otros
 
-**Tablas que se tiran al crearlo** son tablas que un personaje nuevo tira como un paso propio (tras sus valores y tiradas, antes de sus elecciones), cada una una fila: **Nombre**, **Tabla** (una del pack, o de un pack del que depende) y sus propios **Se pregunta si** / **No se pregunta si**. Lo que sale se escribe en el personaje con los efectos del resultado sobre `self.*`: `self.items.shield: 1` (se da donde quepa), `self.values.might: 1` (o dados, `'{{1d3}}'`, tirados al crearlo), `self.conditions.scarred: true`. **Nuevo personaje** en Personajes muestra lo que salió, **Tirar este paso** la vuelve a tirar, y los pasos siguientes leen lo que dio. El jugador también puede **elegir una fila** en vez de tirar: el paso lista las que se cumplen en ese momento. **Solo se tira** (`rolledOnly: true`) no lista ninguna.
+**Tablas que se tiran al crearlo** son tablas que un personaje nuevo tira como un paso propio (tras sus valores y tiradas, antes de sus elecciones, salvo que el [orden](#el-orden-de-los-pasos) diga otro), cada una una fila: **Nombre**, **Tabla** (una del pack, o de un pack del que depende) y sus propios **Se pregunta si** / **No se pregunta si**. Lo que sale se escribe en el personaje con los efectos del resultado sobre `self.*`: `self.items.shield: 1` (se da donde quepa), `self.values.might: 1` (o dados, `'{{1d3}}'`, tirados al crearlo), `self.conditions.scarred: true`. **Nuevo personaje** en Personajes muestra lo que salió, **Tirar este paso** la vuelve a tirar, y los pasos siguientes leen lo que dio. El jugador también puede **elegir una fila** en vez de tirar: el paso lista las que se cumplen en ese momento. **Solo se tira** (`rolledOnly: true`) no lista ninguna.
 
 **Se pregunta si** y **No se pregunta si**, en una tabla o una elección, la preguntan solo a algunos personajes: una [condición](../technical/08-conditions.md) leída en el personaje tal como lo dejaron los pasos anteriores (`self.values.survival: { gte: 2 }`, `self.items.shield.count: { gte: 1 }`) y lo que eligieron (`chosen.calling: mystic`). Un paso que no se pregunta muestra **No se pregunta** en Nuevo personaje, y no da nada, ni lo de por defecto; se vuelve a preguntar en cuanto se cumple. Las tablas van antes que las elecciones, cada una en el orden de la hoja, así que una elección puede leer una tabla, y una elección posterior una anterior.
 

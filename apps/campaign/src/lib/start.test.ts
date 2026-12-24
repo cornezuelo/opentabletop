@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { roster } from '@open-tabletop/character-ui'
-import { buildsOf, defaultBuild } from '@open-tabletop/character-engine'
+import { buildSpent, buildsOf, defaultBuild } from '@open-tabletop/character-engine'
 import { emptyRoster } from '@open-tabletop/session'
 import { parseStartMap } from '@open-tabletop/ui-kit'
 import { systems } from './packs.svelte'
@@ -42,7 +42,14 @@ describe('starting a campaign', () => {
           b.values.map((v) => [v, made.character.values[v]!]),
         ),
       )
-      expect(values).toEqual(defaultBuild(system.sheet!.def))
+      // Those asked first as Create now spreads them; those asked late (the Marches' years,
+      // after the cards) spread by default where the steps before left them.
+      expect(values).toMatchObject(defaultBuild(system.sheet!.def)!)
+      expect(
+        buildsOf(system.sheet!.def).every(
+          (b) => buildSpent(system.sheet!.def, b, values) === (b.points ?? 0) || !b.points,
+        ),
+      ).toBe(true)
       expect(Object.values(values).some((n) => n > 0)).toBe(true)
     }
     const marches = systems.get('grey-marches')

@@ -237,15 +237,53 @@ build:
     values: [body, mind]
 ```
 
-The Grey Marches' companions arrange 1, 1, 0, 0 among their skills (the two they were trained in), then spread 2 points, none above 2 nor below the number they were given.
+The Grey Marches' companions arrange 1, 1, 0, 0 among their skills (the two they were trained in), then spread 2 points, none above 2 nor below the number they were given, a skill raised to 2 costing both (`cost: [1, 2]`).
 
-Their second step is _What the years left_: 2, 1 and 1 added to their renown, dread and health, the 2 never to their health.
+Their second step is _What the years left_: 2, 1 and 1 added to their renown, dread and health, the 2 never to their health, asked after their cards are read ([below](#the-order-of-the-steps)).
+
+**What each step costs** (`cost`) is for games where a higher rank costs more points: a list of what reaching each step costs, from 1 up, for all the values, or one row for some of them (a value, or a group of values), the rest a point a step. With `1, 2, 3, 5`, raising a skill from 0 to 2 costs 3, and from 3 to 4 costs 5; nothing goes past the last step priced as it's made (4 there), a step taken back gives back what it cost, and points that buy nothing more may be left (one point, when every step left costs two). In **New character**, **+** says what the next step costs (_One more (costs 3)_).
+
+```yaml
+kind: sheet
+id: hero
+groups: { skills: { name: Skills }, combat: { name: Combat } }
+values:
+  lore: { name: Lore, default: 0, max: 6, group: skills }
+  song: { name: Song, default: 0, max: 6, group: skills }
+  swords: { name: Swords, default: 0, max: 6, group: combat }
+build:
+  points: 10
+  values: [lore, song, swords]
+  cost: { skills: [1, 2, 3, 5], combat: [2, 4, 6] } # a skill to 4 at most, combat to 3
+```
 
 A value that starts from another (`default: '{{self.values.max-health}}'`) follows it to the end: what a later step adds to the maximum is there too, unless a step changed the value itself.
 
+## The order of the steps
+
+**Order of the steps** (`order`) changes the order **New character** asks them in, when the book makes characters in another: the steps listed first, in that order (each by its kind and id: `name`, `rolls`, `build.<id>`, `tables.<id>`, `items.choose.<id>`, `texts.<id>`), the rest after as usual. Points asked after a table or a choice **start from what those steps made**: a culture chosen first gives the skills their ranks, and the points of experience raise them from there (in **New character**, each value starts where the culture left it). Made where nobody chooses (a campaign's new player), they're spread as the sheet does by default, from there too.
+
+```yaml
+kind: sheet
+id: hero
+values:
+  lore: { name: Lore, default: 0, max: 6 }
+  song: { name: Song, default: 0, max: 6 }
+tables:
+  culture: { name: Culture, table: table.culture, chosenOnly: true } # its rows set the skills: self.values.lore: '=2'
+build:
+  id: experience
+  name: Previous experience
+  points: 4
+  values: [lore, song]
+order: [name, tables.culture, build.experience]
+```
+
+Core's characters write _What moves them_ right after their name (`order: [name, texts.goal]`); the Grey Marches' companions are told what the years left them after their cards are read at the inn, so it's added to what the cards said.
+
 ## Tables rolled as a character is made, and steps that depend on others
 
-**Tables rolled as it's made** are tables a new character rolls as a step of its own (after its values and rolls, before its choices), each a row: **Name**, **Table** (one of the pack's, or of a pack it depends on) and its own **Asked when** / **Not asked when**. What comes up is written on the character by the result's effects on `self.*`: `self.items.shield: 1` (given where it fits), `self.values.might: 1` (or dice, `'{{1d3}}'`, rolled as it's made), `self.conditions.scarred: true`. Characters' **New character** shows what came up, **Roll this step** rolls it again, and the steps after it read what it gave. The player may also **choose a row** instead of rolling: the step lists those that hold now. **Only rolled** (`rolledOnly: true`) lists none.
+**Tables rolled as it's made** are tables a new character rolls as a step of its own (after its values and rolls, before its choices, unless the [order](#the-order-of-the-steps) says otherwise), each a row: **Name**, **Table** (one of the pack's, or of a pack it depends on) and its own **Asked when** / **Not asked when**. What comes up is written on the character by the result's effects on `self.*`: `self.items.shield: 1` (given where it fits), `self.values.might: 1` (or dice, `'{{1d3}}'`, rolled as it's made), `self.conditions.scarred: true`. Characters' **New character** shows what came up, **Roll this step** rolls it again, and the steps after it read what it gave. The player may also **choose a row** instead of rolling: the step lists those that hold now. **Only rolled** (`rolledOnly: true`) lists none.
 
 **Asked when** and **Not asked when**, on a table or a choice, ask it only of some characters: a [condition](../technical/08-conditions.md) read on the character as the steps before made it (`self.values.survival: { gte: 2 }`, `self.items.shield.count: { gte: 1 }`) and what they chose (`chosen.calling: mystic`). A step not asked shows **Not asked** in New character, and gives nothing, not even its default; it's asked again as soon as it holds. Tables come before choices, each in the sheet's order, so a choice may read a table, and a later choice an earlier one.
 

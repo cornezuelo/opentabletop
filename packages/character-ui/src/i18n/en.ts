@@ -186,6 +186,11 @@ export const en = {
     tooManyLower: 'Only {lower} may go below where they start',
     less: 'One less',
     more: 'One more',
+    moreCost: 'One more (costs {cost})',
+    helpCost:
+      'Each step up costs what the sheet says, dearer the higher it goes; one taken back gives back what it cost. Points that buy nothing more may be left.',
+    costAll: '**What each step costs**, from 1 up: {list}',
+    costOf: '**{names}**: each step, from 1 up, costs {list}',
   },
   choose: {
     several: '{name} ({count})',

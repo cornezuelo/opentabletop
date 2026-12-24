@@ -5,6 +5,7 @@ import {
   buildSpent,
   buildsOf,
   choiceCount,
+  nextStepCost,
   placeArray,
   rollsAtStart,
   type BuildArranged,
@@ -39,7 +40,7 @@ export function rolledAtStart(sheet: Sheet): string[] {
  */
 export function creationSteps(sheet: Sheet): CreationStep[] {
   const rolls = rolledAtStart(sheet)
-  return [
+  const usual: CreationStep[] = [
     { kind: 'name' },
     ...buildsOf(sheet).map((_, at) => ({ kind: 'build' as const, at })),
     ...(rolls.length ? [{ kind: 'rolls' as const, values: rolls }] : []),
@@ -47,6 +48,47 @@ export function creationSteps(sheet: Sheet): CreationStep[] {
     ...Object.keys(sheet.items?.choose ?? {}).map((id) => ({ kind: 'choose' as const, id })),
     ...Object.keys(sheet.texts ?? {}).map((id) => ({ kind: 'write' as const, id })),
   ]
+  if (!sheet.order) return usual
+  // Those the sheet orders first, as it orders them; the rest after, as usual.
+  const refs = usual.map((s) => stepRefs(sheet, s))
+  const first = sheet.order.flatMap((ref) => {
+    const at = refs.findIndex((r) => r.includes(ref))
+    return at >= 0 ? [at] : []
+  })
+  const ordered = [...new Set(first)]
+  return [...ordered.map((at) => usual[at]!), ...usual.filter((_, at) => !ordered.includes(at))]
+}
+
+/**
+ * The names a sheet's `order` knows a step by: `name`, `rolls`, `build.<id>` (or its place in
+ * the list, `build.0`; `build` for a sheet's only one), `tables.<id>`, `items.choose.<id>`,
+ * `texts.<id>`.
+ */
+export function stepRefs(sheet: Sheet, step: CreationStep): string[] {
+  if (step.kind === 'name' || step.kind === 'rolls') return [step.kind]
+  if (step.kind === 'table') return [`tables.${step.id}`]
+  if (step.kind === 'choose') return [`items.choose.${step.id}`]
+  if (step.kind === 'write') return [`texts.${step.id}`]
+  const id = buildsOf(sheet)[step.at]?.id
+  return [
+    ...(Array.isArray(sheet.build) ? [] : ['build']),
+    `build.${step.at}`,
+    ...(id !== undefined ? [`build.${id}`] : []),
+  ]
+}
+
+/**
+ * The builds of a sheet asked after a table, a choice or a text (its `order`): they start from
+ * the values the steps before them made, so their values are given at their step, not first.
+ */
+export function lateBuilds(sheet: Sheet): number[] {
+  if (!sheet.order) return []
+  const steps = creationSteps(sheet)
+  const firstOther = steps.findIndex(
+    (s) => s.kind === 'table' || s.kind === 'choose' || s.kind === 'write',
+  )
+  if (firstOther < 0) return []
+  return steps.flatMap((s, i) => (s.kind === 'build' && i > firstOther ? [s.at] : []))
 }
 
 /**
@@ -58,19 +100,21 @@ export function randomBuild(
   sheet: Sheet,
   random: RandomSource,
   at = 0,
+  /** Where its values stand once the steps before it made them (a build asked late). */
+  starts?: Readonly<Record<string, number>>,
 ): { values: Record<string, number>; arranged: BuildArranged } | undefined {
   const b = buildsOf(sheet)[at]
   if (!b) return undefined
   const arranged = placeArray(b, shuffled(random, b.values)) ?? {}
   let values = Object.fromEntries(
-    b.values.map((id) => [id, buildRange(sheet, id, arranged).start] as const),
+    b.values.map((id) => [id, buildRange(sheet, id, arranged, starts).start] as const),
   )
   const points = b.points ?? 0
-  while (buildSpent(sheet, b, values, arranged) < points) {
-    const open = b.values.filter((id) => {
-      const { max } = buildRange(sheet, id, arranged)
-      return max === undefined || values[id]! < max
-    })
+  for (let spent = 0; (spent = buildSpent(sheet, b, values, arranged, starts)) < points;) {
+    // Those that may go a step higher with the points left (what it costs, `cost`).
+    const open = b.values.filter(
+      (id) => nextStepCost(sheet, b, id, values[id]!, arranged, starts) <= points - spent,
+    )
     if (!open.length) break
     const id = open[randomInt(random, 0, open.length - 1)]!
     values = { ...values, [id]: values[id]! + 1 }

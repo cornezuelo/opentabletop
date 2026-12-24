@@ -144,6 +144,35 @@
       .map(([id]) => id),
   )
 
+  /** The sheet's groups of values (what a step of points costs may be by group). */
+  const groupIds = $derived(Object.keys((data?.groups as object) ?? {}))
+  /**
+   * The names of a new character's steps (`order`): its name, builds, rolls, tables, choices and
+   * texts, as the engine knows them.
+   */
+  const stepRefs = $derived.by(() => {
+    const build = data?.build
+    const builds = Array.isArray(build)
+      ? (build as Record<string, unknown>[])
+      : build
+        ? [build as Record<string, unknown>]
+        : []
+    const own = (key: string) => Object.keys((data?.[key] as object) ?? {})
+    const choose = Object.keys(
+      ((data?.items as Record<string, unknown> | undefined)?.choose as object) ?? {},
+    )
+    return [
+      'name',
+      ...builds.map((b, i) =>
+        typeof b.id === 'string' ? `build.${b.id}` : Array.isArray(build) ? `build.${i}` : 'build',
+      ),
+      'rolls',
+      ...own('tables').map((id) => `tables.${id}`),
+      ...choose.map((id) => `items.choose.${id}`),
+      ...own('texts').map((id) => `texts.${id}`),
+    ]
+  })
+
   /** Values an advance may raise: any kept, dice or not (it starts from what the character has). */
   const raisable = $derived(
     Object.entries((data?.values as Record<string, Record<string, unknown>>) ?? {})
@@ -514,7 +543,7 @@
 
   <section>
     <h3>{t('sheet.build')}<InfoTip markdown={t('sheet.buildHelp')} /></h3>
-    <SheetBuilds {doc} {disabled} choices={spreadable} />
+    <SheetBuilds {doc} {disabled} choices={spreadable} groups={groupIds} />
   </section>
 
   <section>
@@ -536,6 +565,19 @@
       idLabel={t('forms.id')}
       suggestions={['vow', 'goal', 'looks', 'bonds', 'home']}
       columns={textColumns}
+    />
+  </section>
+
+  <section>
+    <h3>{t('sheet.order')}<InfoTip markdown={t('sheet.orderHelp')} /></h3>
+    <TagInput
+      value={Array.isArray(data?.order) ? (data.order as string[]) : []}
+      choices={stepRefs}
+      {disabled}
+      label={t('sheet.order')}
+      removeLabel={t('forms.removeItem')}
+      reorder
+      onchange={(ids) => doc.edit('', ['order'], ids.length ? ids : undefined)}
     />
   </section>
 
@@ -580,7 +622,7 @@
       <details class="advance">
         <summary>{t('sheet.advanceSteps', { name: String(advance.name ?? id) })}</summary>
         <h4>{t('sheet.build')}<InfoTip markdown={t('sheet.buildHelp')} /></h4>
-        <SheetBuilds {doc} {disabled} at={['advances', id]} choices={raisable} />
+        <SheetBuilds {doc} {disabled} at={['advances', id]} choices={raisable} groups={groupIds} />
         <h4>{t('sheet.stepTables')}<InfoTip markdown={t('sheet.tablesHelp')} /></h4>
         <RecordRows
           {doc}

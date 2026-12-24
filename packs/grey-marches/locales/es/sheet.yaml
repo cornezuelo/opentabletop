@@ -55,9 +55,11 @@ sheet/companion:
     bolsa); y lo que escribe al crearlo (`texts`): por qué se unió, sugerido por una tabla que
     le lee (`suggest: table.why-they-joined`), y lo que vio, que solo se pregunta a quien
     tiene mucho pavor (`when: { self.values.dread: { gte: 2 } }`). Sus
-    valores se hacen en dos pasos (`build`, una lista): las habilidades, y lo que le dejaron los
-    años, números que se suman a lo que cada uno tiene al empezar (`adds`), uno que solo pueden
-    recibir algunos (`only: { 2: [renown, dread] }`); de dónde viene se puede elegir entre las
+    valores se hacen en dos pasos (`build`, una lista): las habilidades, donde subir una a 2
+    cuesta los dos puntos (`cost: [1, 2]`), y lo que le dejaron los años, números que se suman a
+    lo que cada uno tiene al empezar (`adds`), uno que solo pueden recibir algunos (`only: { 2:
+    [renown, dread] }`), preguntado después de la lectura en la posada (`order`), así que se
+    suma a lo que dijeron las cartas; de dónde viene se puede elegir entre las
     filas de la tabla, mientras que la lectura en la posada solo se tira (`rolledOnly: true`). Y cómo sube de
     rango (`advances`), con los mismos pasos: gasta su renombre, una ganancia que se elige entre
     las filas de una tabla (`chosenOnly: true`), una maña que solo se pregunta a quien la eligió
@@ -69,7 +71,7 @@ sheet/companion:
       description: Lo que un compañero aprendió antes de unirse a la Compañía.
     years:
       name: Lo que dejaron los años
-      description: 'Un nombre que las Marcas conocen, o luces que no puede olvidar: 2 a uno de los dos, 1 al otro y 1 a su salud.'
+      description: 'Un nombre que las Marcas conocen, o luces que no puede olvidar: 2 a uno de los dos, 1 al otro y 1 a su salud, encima de lo que dijeron las cartas.'
   values:
     survival:
       name: Supervivencia
