@@ -3583,3 +3583,84 @@ describe.skipIf(!here)('Starforged', () => {
     })
   })
 })
+
+/** Launching a campaign (the Rulebook, CC BY-NC-SA): a pack of its own beside Starforged. */
+describe.skipIf(!bundledPacks.some((p) => p.personal && p.root === 'starforged-world'))(
+  'Starforged: launching your campaign',
+  () => {
+    const { registry, diagnostics } = loadPacks(engineFiles(bundledPacks))
+
+    it('loads without problems', () => {
+      const own = diagnostics.filter((d) => d.pack === 'starforged-world')
+      expect(own.map(formatDiagnostic)).toEqual([])
+    })
+
+    it('rolls the fourteen truths at once, each with its quest starter and its own choice', () => {
+      for (const seed of ['a', 'b', 'c', 'd', 'e']) {
+        const engine = createOracleEngine({ registry, random: seeded(seed) })
+        const text = engine.resolve('starforged-world/verdades').resolution.text ?? ''
+        expect(text.match(/Ejemplo de misión:/g)).toHaveLength(14)
+        // A sub-choice is always filled in.
+        expect(text).not.toMatch(/: \.|\{\{/)
+      }
+      const english = createOracleEngine({ registry, random: seeded('en'), locale: 'en' })
+      const en = english.resolve('starforged-world/verdades').resolution.text ?? ''
+      expect(en.match(/Quest starter:/g)).toHaveLength(14)
+      expect(en).toContain('**Horrors.**')
+      // Every option of a category with a choice of its own names what it rolled.
+      const cataclysm = createOracleEngine({ registry, random: seeded('cat') })
+      const seen = new Set<string>()
+      for (let i = 0; i < 60; i++) {
+        const r = cataclysm.resolve('starforged-world/verdad-cataclismo').resolution
+        seen.add(r.entry!)
+        expect(r.children[0]?.source).toMatch(/^starforged-world\/verdad-cataclismo-/)
+        expect(r.text).not.toContain('{{')
+      }
+      expect([...seen].sort()).toEqual(['a', 'b', 'c'])
+    })
+
+    it('makes a starting sector by its region: four, three or two settlements, a planet only for those on or around one', () => {
+      const engine = createOracleEngine({ registry, random: seeded('sector') })
+      const count = { terminus: 4, outlands: 3, expanse: 2 }
+      for (const [region, n] of Object.entries(count))
+        for (let i = 0; i < 20; i++) {
+          const r = engine.resolve(`starforged-world/sector-${region}`).resolution
+          const text = r.text ?? ''
+          expect(text.match(/Población:/g), region).toHaveLength(n)
+          expect(text.match(/Su estrella:/g), region).toHaveLength(n)
+          expect(text).not.toContain('{{')
+          expect(text).toContain('Tu contacto')
+        }
+      // A deep-space settlement has no planet; one on or around a planet always has it.
+      let deep = 0
+      let near = 0
+      for (let i = 0; i < 80; i++) {
+        const text =
+          engine.resolve('starforged-world/sector-asentamiento', { region: 'expanse' }).resolution
+            .text ?? ''
+        if (text.includes('espacio profundo')) {
+          deep++
+          expect(text).not.toContain('Su planeta')
+        } else {
+          near++
+          expect(text).toMatch(/Su planeta: \S/)
+        }
+      }
+      expect(deep).toBeGreaterThan(0)
+      expect(near).toBeGreaterThan(0)
+      const english = createOracleEngine({ registry, random: seeded('en'), locale: 'en' })
+      const en = english.resolve('starforged-world/sector-outlands').resolution.text ?? ''
+      expect(en).toContain('Population:')
+      expect(en).toContain('in the Outlands')
+    })
+
+    it('rolls a start for your character and an inciting incident, in Spanish and English', () => {
+      const engine = createOracleEngine({ registry, random: seeded('start') })
+      const english = createOracleEngine({ registry, random: seeded('start'), locale: 'en' })
+      expect(engine.resolve('starforged-world/comienzo').resolution.text).toContain('**Sendas.**')
+      expect(english.resolve('starforged-world/comienzo').resolution.text).toContain('**Paths.**')
+      for (const id of ['incidente', 'sector-problema', 'trasfondo'])
+        expect(english.resolve(`starforged-world/${id}`).resolution.text, id).toMatch(/^[A-Z]/)
+    })
+  },
+)
