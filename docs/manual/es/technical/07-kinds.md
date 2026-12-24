@@ -284,7 +284,7 @@ faces: # …salvo que diga otra cosa, por su número
 - `marks`: una palabra o una lista, que cuentan las tablas que lo tiran como `dice.marks.<marca>` (cuántos de los dados que se quedan la muestran).
 - `show`: lo que lleva dibujado la cara en lugar de su número (8 caracteres como mucho); `name`: la cara dicha con palabras, que se dice donde el jugador la elige.
 
-Una tirada lo nombra entre paréntesis después de la `d`, por su clase y su id: `1d(dice.omen)`, `3d(dice.omen)kh2`, `1d(dice.omen) + 2d6`; el de otro pack con su pack delante (`d(otro/dice.omen)`, una dependencia). Los tiran las tablas, los oráculos y los generadores (su `roll`, los campos de un generador, los `{{…}}` de los textos); un dado que no declara ningún pack es un problema del pack. Un modo de tirada con `extra` añade uno de los dados del primer término. Traducciones: `dice/omen: { name: …, faces: { 1: { name: … } } }`.
+Una tirada lo nombra entre paréntesis después de la `d`, por su clase y su id: `1d(dice.omen)`, `3d(dice.omen)kh2`, `1d(dice.omen) + 2d6`; el de otro pack con su pack delante (`d(otro/dice.omen)`, una dependencia); un valor puede nombrarlo (`d(dice.{{today.die}})`: el valor es el id del dado, y una tirada sin él falla diciéndolo). Los tiran las tablas, los oráculos y los generadores (su `roll`, los campos de un generador, los `{{…}}` de los textos); un dado que no declara ningún pack es un problema del pack. Un modo de tirada con `extra` añade uno de los dados del primer término. Traducciones: `dice/omen: { name: …, faces: { 1: { name: … } } }`.
 
 **Lo que ven las tablas:** una tabla que los tira lee `roll` (su total), `dice.faces` (lo que cuentan los dados que se quedan) y `dice.marks.<marca>`.
 

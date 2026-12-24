@@ -7,6 +7,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 ### Apps
 
 - **Dice of their own**: a pack declares dice with faces of their own (`kind: dice`: what each face counts, its marks, what's drawn on it, its name), rolled by any table, oracle or generator as `2d(dice.feat)kh1 + 3d(dice.success)`; tables read how many dice kept show a mark (`dice.marks.<mark>`); roll modes with extra dice add one and keep by what the faces count. The dice tray draws them with their faces; rolling your own asks for each die's face. Packs has a **Dice** tab to make them.
+- **A die named by a value**: a roll may take its die of a pack's own from a value (`d(dice.{{today.die}})`), so an action can throw other dice in other states.
 
 ### Packs
 

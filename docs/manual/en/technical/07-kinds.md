@@ -285,7 +285,7 @@ faces: # …unless it says otherwise, by its number
 - `marks`: a word or a list, counted by the tables that roll it as `dice.marks.<mark>` (how many of the dice kept show it).
 - `show`: what's drawn on the face instead of its number (8 characters at most); `name`: the face in words, said where the player picks it.
 
-A roll names it in brackets after the `d`, by its kind and id: `1d(dice.omen)`, `3d(dice.omen)kh2`, `1d(dice.omen) + 2d6`; another pack's with its pack in front (`d(other/dice.omen)`, a dependency). Tables, oracles and generators roll them (their `roll`, a generator's fields, texts' `{{…}}`); a die no pack declares is a problem of the pack. A roll mode with `extra` adds one of the first term's dice. Translations: `dice/omen: { name: …, faces: { 1: { name: … } } }`.
+A roll names it in brackets after the `d`, by its kind and id: `1d(dice.omen)`, `3d(dice.omen)kh2`, `1d(dice.omen) + 2d6`; another pack's with its pack in front (`d(other/dice.omen)`, a dependency); a value may name it (`d(dice.{{today.die}})`: the value is the die's id, and a roll without it fails saying so). Tables, oracles and generators roll them (their `roll`, a generator's fields, texts' `{{…}}`); a die no pack declares is a problem of the pack. A roll mode with `extra` adds one of the first term's dice. Translations: `dice/omen: { name: …, faces: { 1: { name: … } } }`.
 
 **What tables see:** a table rolling them reads `roll` (their total), `dice.faces` (what the dice kept count) and `dice.marks.<mark>`.
 

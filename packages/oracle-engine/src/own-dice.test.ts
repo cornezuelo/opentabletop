@@ -43,6 +43,12 @@ entries:
   - { id: success, when: { against.success: true }, result: 'Success ({{roll}})' }
   - { id: failure, result: 'Failure ({{roll}})' }
 ---
+kind: table
+id: named
+roll: '1d(dice.{{die}})'
+entries:
+  - { id: any, range: 0-12, result: '{{roll}}' }
+---
 kind: generator
 id: inline
 fields:
@@ -116,6 +122,13 @@ describe('dice of a pack’s own (`kind: dice`)', () => {
         mode: 'tor/ill-favoured',
       }).resolution,
     ).toMatchObject({ entry: 'eye' })
+  })
+
+  it('a die named by a value: d(dice.{{die}})', () => {
+    const engine = createOracleEngine({ registry, random: shows([6, 6]) })
+    const { resolution } = engine.resolve('tor/named', { die: 'success' })
+    expect(resolution).toMatchObject({ entry: 'any', text: '6' })
+    expect(() => engine.resolve('tor/named', {})).toThrow(/needs a die's name for "die"/)
   })
 
   it('roll in generators’ fields and inside texts', () => {

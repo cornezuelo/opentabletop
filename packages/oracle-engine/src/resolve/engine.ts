@@ -465,6 +465,13 @@ function filledRoll(expression: string, context: Record<string, unknown>): strin
       throw new OracleError(`Roll "${expression}" needs dice or a number for "${whole}"`)
     }
   return expression.replace(/\{\{\s*([^}]*?)\s*\}\}/g, (_, path: string, at: number) => {
+    // Inside a die of a pack's own (`d(dice.{{today.die}})`), a value names it: a text.
+    if (/d\([a-z0-9/._-]*$/i.test(expression.slice(0, at))) {
+      const named = /^[\w.-]+$/.test(path) ? resolvePath(context, path) : undefined
+      if (typeof named !== 'string' || !/^[a-z0-9/._-]+$/i.test(named))
+        throw new OracleError(`Roll "${expression}" needs a die's name for "${path}"`)
+      return named
+    }
     // Missing values count as 0 (e.g. no weather modifier today); wrong types are
     // errors. Arithmetic (`{{min(party.stats.roped, 1)}}`) reads its names.
     const value = /^[\w.]+$/.test(path)

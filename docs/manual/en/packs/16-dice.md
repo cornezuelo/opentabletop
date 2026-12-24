@@ -13,7 +13,7 @@ Under them, **Its faces** draws every face as the dice tray will.
 
 ## Rolling them
 
-A roll names the die in brackets after the `d`, by its kind and id: `1d(dice.fortune)`, `3d(dice.fortune)`, `2d(dice.fortune)kh1` (two, the one that counts most kept), mixed with any other dice and numbers (`1d(dice.feat) + 3d6`). Another pack's goes with its pack in front: `d(my-pack/dice.fortune)`. Tables, oracles and generators roll them, in their `roll`, a generator's fields and texts (`{{1d(dice.fortune)}}`); effects and steps of a trip don't yet.
+A roll names the die in brackets after the `d`, by its kind and id: `1d(dice.fortune)`, `3d(dice.fortune)`, `2d(dice.fortune)kh1` (two, the one that counts most kept), mixed with any other dice and numbers (`1d(dice.feat) + 3d6`). Another pack's goes with its pack in front: `d(my-pack/dice.fortune)`. A value may name the die (`d(dice.{{today.die}})`, the value holding a die's id): an action that sets `die` to `fortune-weary` while a character is weary throws those dice instead. Tables, oracles and generators roll them, in their `roll`, a generator's fields and texts (`{{1d(dice.fortune)}}`); effects and steps of a trip don't yet.
 
 A table reads their total as `roll`, and how many of each mark the dice kept show as `dice.marks.<mark>`. If a die's 6 is marked `star`, an entry with `when: { dice.marks.star: { gte: 2 } }` comes when two dice kept show a star, whatever the total. A mark no die shows reads as nothing (not `1`). Entries that read only marks still need a range when the table has dice (`range: 1-6`), or a number it's rolled against (`against:`).
 
