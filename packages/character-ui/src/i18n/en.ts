@@ -238,6 +238,9 @@ export const en = {
     notAsked: 'Not asked',
     notAskedHelp:
       'Not asked for this character: the sheet asks it only after some steps before (what was chosen, what a table gave, a value). Change those and it may be asked; what it had decided is left out meanwhile.',
+    nothingToChoose: 'Nothing to choose yet',
+    nothingToChooseHelp:
+      'Nothing to choose for now: what this step offers depends on the steps before it (what was chosen, what a table gave, a value), and as they stand none of its entries fits. Decide those first and come back.',
     tableNotRolled: 'Nothing rolled: the table isn’t loaded.',
     cancel: 'Cancel',
   },

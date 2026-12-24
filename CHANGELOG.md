@@ -15,6 +15,9 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Fixes
 
+- A new character's choice that offers nothing yet (what it offers depends on a step not decided) showed as done (✓); it now says _Nothing to choose yet_.
+- **−** in points to spread let a value go below where it starts when the sheet allows none (or no more) to; it stops there now.
+- A button that can't be pressed now looks it (dimmed) in every app; most looked just like the others.
 - A new character's step that betters something it chose just before (a choice **From** one of the sheet's places, `from: self.places.gear`, as its manual page says) was refused by the sheet's check; it's read now.
 
 ## [0.103.0] - 2026-12-24

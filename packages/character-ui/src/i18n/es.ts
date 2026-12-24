@@ -240,6 +240,9 @@ export const es: Messages<typeof en> = {
     notAsked: 'No se pregunta',
     notAskedHelp:
       'No se pregunta para este personaje: la hoja solo lo pregunta tras ciertos pasos anteriores (lo elegido, lo que dio una tabla, un valor). Cámbialos y puede que se pregunte; lo que había decidido queda fuera mientras tanto.',
+    nothingToChoose: 'Aún no hay nada que elegir',
+    nothingToChooseHelp:
+      'De momento no hay nada que elegir: lo que ofrece este paso depende de los anteriores (lo elegido, lo que dio una tabla, un valor) y, tal como están, ninguna de sus opciones encaja. Decide primero esos pasos y vuelve.',
     tableNotRolled: 'No se ha tirado nada: la tabla no está cargada.',
     cancel: 'Cancelar',
   },

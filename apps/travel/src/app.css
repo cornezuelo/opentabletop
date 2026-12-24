@@ -4,7 +4,3 @@ body {
   margin: 0;
   overflow: hidden;
 }
-
-button:disabled {
-  cursor: default;
-}

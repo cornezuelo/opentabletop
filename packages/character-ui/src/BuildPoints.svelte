@@ -55,6 +55,19 @@
   const list = (ns: number[]) => ns.map(written).join(', ')
 
   const now = (id: string) => values[id] ?? buildRange(sheet, id, arranged, starts).start
+  /** How many of its values are under where they start (what `lower` counts). */
+  const lowered = $derived(
+    build.values.filter((id) => now(id) < buildRange(sheet, id, arranged, starts).start).length,
+  )
+  /**
+   * Whether a value may go one lower: above its min, and either above where it starts, already
+   * under it, or with room for one more under it (`lower`).
+   */
+  function mayLower(id: string, n: number, start: number, min: number | undefined): boolean {
+    if (min !== undefined && n <= min) return false
+    if (n !== start || build.lower === undefined) return true
+    return lowered < build.lower
+  }
   /** What one more step of a value costs, said when steps have prices (`cost`). */
   const moreText = (id: string) => {
     const cost = nextStepCost(sheet, build, id, now(id), arranged, starts)
@@ -192,7 +205,7 @@
           <button
             type="button"
             class="step"
-            disabled={min !== undefined && n <= min}
+            disabled={!mayLower(id, n, start, min)}
             use:tooltip={t('build.less')}
             aria-label={t('build.less')}
             onclick={() => step(id, -1)}>−</button

@@ -222,6 +222,14 @@
   /** Whether a step is asked: a table's or a choice's `when` on the steps before. */
   const asked = (s: CreationStep): boolean => makingOf(s)?.open ?? true
 
+  /**
+   * Whether a step is asked but offers nothing to choose (yet): a choice whose entries depend on
+   * the steps before (a culture's features before the culture), or that the character can't
+   * take. Shown like one not asked, not as decided.
+   */
+  const empty = (s: CreationStep): boolean =>
+    s.kind === 'choose' && asked(s) && choiceNow(s.id)?.entries.length === 0
+
   /** Whether a step is decided as it must be to make the character. */
   function done(s: CreationStep): boolean {
     if (!asked(s)) return true
@@ -348,6 +356,7 @@
   /** What a step decided, said under it in the list. */
   function decided(s: CreationStep): string {
     if (!asked(s)) return t('wizard.notAsked')
+    if (empty(s)) return t('wizard.nothingToChoose')
     if (s.kind === 'name') return name.trim()
     if (s.kind === 'build') {
       const b = builds[s.at]
@@ -416,7 +425,7 @@
     <ol>
       {#each steps as s, i (i)}
         {@const ok = done(s)}
-        <li class:closed={!asked(s)}>
+        <li class:closed={!asked(s) || empty(s)}>
           <button
             type="button"
             class:current={i === at}
@@ -424,7 +433,7 @@
             onclick={() => go(i)}
           >
             <span class="mark" class:ok class:wrong={!ok && seen.has(i) && i !== at}
-              >{!asked(s) ? '–' : ok ? '✓' : i + 1}</span
+              >{!asked(s) || empty(s) ? '–' : ok ? '✓' : i + 1}</span
             >
             <span class="what">
               <span class="label">{label(s)}</span>
@@ -458,6 +467,8 @@
     {/if}
     {#if !asked(step)}
       <p class="hint">{t('wizard.notAskedHelp')}</p>
+    {:else if empty(step)}
+      <p class="hint">{t('wizard.nothingToChooseHelp')}</p>
     {:else if step.kind === 'name'}
       <label class="field">
         <span>{t('name')}</span>
@@ -552,7 +563,7 @@
         {#if sheet.texts?.[step.id]?.suggest && suggest && asked(step)}
           <button type="button" onclick={() => roll(step)}>{t('wizard.suggest')}</button>
         {/if}
-      {:else if step.kind !== 'name' && asked(step)}
+      {:else if step.kind !== 'name' && asked(step) && !empty(step)}
         <button type="button" onclick={() => roll(step)}>{t('wizard.rollStep')}</button>
       {/if}
       <span class="push"></span>
