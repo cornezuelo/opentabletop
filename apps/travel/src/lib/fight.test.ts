@@ -1,6 +1,5 @@
 import type { SessionState } from '@open-tabletop/session'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { bundledPacks } from '@open-tabletop/pack-ui/bundled'
 
 /**
  * A fight of the Grey Marches played in Travel, as the stage tells it (docs/fight-turn.md): a
@@ -235,73 +234,66 @@ describe('a fight on the stage', () => {
     expect(trip.saved.session!.encounter?.stage).toBe('acting')
   }, 30_000)
 
-  // Built in the private packs until it plays whole: skipped where they aren't.
-  const starforged = bundledPacks.some((p) => p.personal && p.root === 'starforged')
-  it.skipIf(!starforged)(
-    'Starforged: the objective drawn on the card of the foe it’s against, one against nobody a card of its own',
-    async () => {
-      const { trip, session: s, text } = await openTravel()
-      await trip.create('starforged', 'spring')
-      const rules = s.partyOf(trip.system)
-      trip.edit((x) => {
-        let next: SessionState = {
-          ...x,
-          members: [
-            s.newMember(rules, {
-              id: 'vex',
-              name: 'Vex',
-              values: { filo: 3, corazon: 2, hierro: 2, sombra: 1, ingenio: 1 },
-            }),
-          ],
-          acting: 'vex',
-        }
-        next = s.applyResult(next, { effects: { 'present.persona': 1 } }, {}, rules)
-        s.refreshParty(next, rules)
-        return next
-      })
-      const foe = trip.saved.session!.present![0]!.character
-      const goOn = async (answers: Record<string, string>) => {
-        for (let i = 0; i < 30; i++) {
-          const session = trip.saved.session!
-          const roll = session.yours?.[0]
-          const w = session.travel.waiting
-          if (roll) await trip.step({ type: 'rolled', id: roll.id, total: 6 })
-          else if (w?.ask) {
-            const key = `${w.action}.${w.ask}`
-            const choice =
-              answers[key] ?? (/\.(usar|quemar|probar)$/.test(key) ? 'no' : w.choices?.[0])
-            await trip.step({ type: 'resume', choice } as never)
-          } else if (w) await trip.step({ type: 'resume' })
-          else break
-        }
+  it('Starforged: the objective drawn on the card of the foe it’s against, one against nobody a card of its own', async () => {
+    const { trip, session: s, text } = await openTravel()
+    await trip.create('starforged', 'spring')
+    const rules = s.partyOf(trip.system)
+    trip.edit((x) => {
+      let next: SessionState = {
+        ...x,
+        members: [
+          s.newMember(rules, {
+            id: 'vex',
+            name: 'Vex',
+            values: { filo: 3, corazon: 2, hierro: 2, sombra: 1, ingenio: 1 },
+          }),
+        ],
+        acting: 'vex',
       }
-      await trip.step({ type: 'action', id: 'enter-fray' })
-      await goOn({
-        'enter-fray.contra': 'enemigo',
-        'enter-fray.foe': foe.id,
-        'enter-fray.oraculo': 'no',
-        'enter-fray.rango': '2',
-        'enter-fray.stat': 'corazon',
-        'enter-fray.opcion': 'control',
-      })
-      expect(s.encounterView(trip.saved.session!)).toMatchObject({ turnless: true })
-      let shown = text()
-      const stage = (t: string) =>
-        t.slice(t.indexOf('Foes'), t.indexOf('What happened in the fight'))
-      // On the foe's card: its objective, its rank and its track, and the moves taken on it.
-      const onCard = stage(shown).slice(stage(shown).indexOf(foe.name!))
-      expect(onCard).toContain('Combat objective')
-      expect(onCard).toContain('Dangerous')
-      expect(onCard).toContain('0/10')
-      const control = !!trip.saved.session!.members![0]!.conditions['en-control']
-      expect(onCard).toContain(control ? 'Strike' : 'Clash')
-      // Another, against nobody: a card of its own.
-      await trip.step({ type: 'action', id: 'set-objective' })
-      await goOn({ 'set-objective.contra': 'nadie', 'set-objective.rango': '1' })
-      shown = text()
-      expect(stage(shown).split('Combat objective Rank:').length - 1).toBe(2)
-      expect(stage(shown)).toContain('Troublesome')
-    },
-    30_000,
-  )
+      next = s.applyResult(next, { effects: { 'present.persona': 1 } }, {}, rules)
+      s.refreshParty(next, rules)
+      return next
+    })
+    const foe = trip.saved.session!.present![0]!.character
+    const goOn = async (answers: Record<string, string>) => {
+      for (let i = 0; i < 30; i++) {
+        const session = trip.saved.session!
+        const roll = session.yours?.[0]
+        const w = session.travel.waiting
+        if (roll) await trip.step({ type: 'rolled', id: roll.id, total: 6 })
+        else if (w?.ask) {
+          const key = `${w.action}.${w.ask}`
+          const choice =
+            answers[key] ?? (/\.(usar|quemar|probar)$/.test(key) ? 'no' : w.choices?.[0])
+          await trip.step({ type: 'resume', choice } as never)
+        } else if (w) await trip.step({ type: 'resume' })
+        else break
+      }
+    }
+    await trip.step({ type: 'action', id: 'enter-fray' })
+    await goOn({
+      'enter-fray.contra': 'enemigo',
+      'enter-fray.foe': foe.id,
+      'enter-fray.oraculo': 'no',
+      'enter-fray.rango': '2',
+      'enter-fray.stat': 'corazon',
+      'enter-fray.opcion': 'control',
+    })
+    expect(s.encounterView(trip.saved.session!)).toMatchObject({ turnless: true })
+    let shown = text()
+    const stage = (t: string) => t.slice(t.indexOf('Foes'), t.indexOf('What happened in the fight'))
+    // On the foe's card: its objective, its rank and its track, and the moves taken on it.
+    const onCard = stage(shown).slice(stage(shown).indexOf(foe.name!))
+    expect(onCard).toContain('Combat objective')
+    expect(onCard).toContain('Dangerous')
+    expect(onCard).toContain('0/10')
+    const control = !!trip.saved.session!.members![0]!.conditions['en-control']
+    expect(onCard).toContain(control ? 'Strike' : 'Clash')
+    // Another, against nobody: a card of its own.
+    await trip.step({ type: 'action', id: 'set-objective' })
+    await goOn({ 'set-objective.contra': 'nadie', 'set-objective.rango': '1' })
+    shown = text()
+    expect(stage(shown).split('Combat objective Rank:').length - 1).toBe(2)
+    expect(stage(shown)).toContain('Troublesome')
+  }, 30_000)
 })

@@ -1,0 +1,276 @@
+# A starting sector (Starforged Rulebook, pp. 114-127, CC BY-NC-SA 4.0), made step by step: its
+# region decides how many settlements and passages it has (Terminus 4 and 3, Outlands 3 and 2,
+# Expanse 2 and 1); each settlement rolled on Starforged's oracles (its name, where it is, its
+# population by region, its authority, one or two projects, its planet's class and name when it
+# lies on or around one, its star); the first one seen closer (a first look and a trouble); a
+# local connection; a sector trouble; the sector's name. The map is drawn by hand from it (Map:
+# settlements as named cells, passages as roads between them or to the map's edge). Spanish ours.
+kind: table
+id: sector-problema
+tags: [sector]
+name: 'Un problema del sector'
+description: |-
+  Un peligro, un conflicto o un misterio que afecta a todo el sector, del que has oído rumores: elige o tira uno, o saca uno de la Acción y el Tema.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Un bloqueo impide comerciar con otros sectores' }
+  - { id: r6, range: 6-10, result: 'Unos cazarrecompensas buscan a un fugitivo infame' }
+  - {
+      id: r11,
+      range: 11-15,
+      result: 'Brechas caóticas en el espacio-tiempo se extienden como un incendio',
+    }
+  - { id: r16, range: 16-20, result: 'Una facción criminal corrompe a las autoridades locales' }
+  - { id: r21, range: 21-25, result: 'Una superarma devastadora ha caído en malas manos' }
+  - { id: r26, range: 26-30, result: 'Las tormentas de energía campan a sus anchas' }
+  - { id: r31, range: 31-35, result: 'Perturbaciones magnéticas cortan las comunicaciones' }
+  - {
+      id: r36,
+      range: 36-40,
+      result: 'Un recurso recién hallado atrae al sector a buscafortunas codiciosos',
+    }
+  - { id: r41, range: 41-45, result: 'Un célebre clan pirata acecha a las naves' }
+  - { id: r46, range: 46-50, result: 'Formas de vida parásitas se extienden como una plaga' }
+  - {
+      id: r51,
+      range: 51-55,
+      result: 'Los sitios precursores de todo el sector emiten señales extrañas',
+    }
+  - {
+      id: r56,
+      range: 56-60,
+      result: 'Las profecías anuncian el despertar inminente de un poder terrible',
+    }
+  - {
+      id: r61,
+      range: 61-65,
+      result: 'Un clan de saqueadores se impone como gran amenaza bajo un nuevo líder',
+    }
+  - { id: r66, range: 66-70, result: 'Fanáticos religiosos invaden el sector' }
+  - {
+      id: r71,
+      range: 71-75,
+      result: 'Una IA rebelde se infiltra en los sistemas de todo el sector',
+    }
+  - { id: r76, range: 76-80, result: 'Asentamientos o facciones al borde de la guerra' }
+  - { id: r81, range: 81-85, result: 'Desaparecen naves con frecuencia' }
+  - { id: r86, range: 86-90, result: 'Una enfermedad se extiende entre naves y asentamientos' }
+  - { id: r91, range: 91-95, result: 'Una supernova es inminente' }
+  - { id: r96, range: 96-100, result: 'Una forma de vida espacial titánica acecha las rutas' }
+---
+kind: table
+id: sector-planeta
+tags: [sector]
+name: 'Sector: el planeta de un asentamiento'
+description: |-
+  La clase de planeta en el que, o alrededor del que, está un asentamiento, y su nombre. El resto del planeta, cuando lo visites (Planeta: clase).
+roll: d100
+entries:
+  - {
+      id: r1,
+      range: 1-15,
+      result: 'Su planeta: {{result}}, un mundo desértico.',
+      table: starforged/table.planets-desert-name,
+    }
+  - {
+      id: r16,
+      range: 16-30,
+      result: 'Su planeta: {{result}}, un mundo horno.',
+      table: starforged/table.planets-furnace-name,
+    }
+  - {
+      id: r31,
+      range: 31-35,
+      result: 'Su planeta: {{result}}, un mundo tumba.',
+      table: starforged/table.planets-grave-name,
+    }
+  - {
+      id: r36,
+      range: 36-50,
+      result: 'Su planeta: {{result}}, un mundo helado.',
+      table: starforged/table.planets-ice-name,
+    }
+  - {
+      id: r51,
+      range: 51-65,
+      result: 'Su planeta: {{result}}, un mundo joviano.',
+      table: starforged/table.planets-jovian-name,
+    }
+  - {
+      id: r66,
+      range: 66-70,
+      result: 'Su planeta: {{result}}, un mundo selvático.',
+      table: starforged/table.planets-jungle-name,
+    }
+  - {
+      id: r71,
+      range: 71-75,
+      result: 'Su planeta: {{result}}, un mundo oceánico.',
+      table: starforged/table.planets-ocean-name,
+    }
+  - {
+      id: r76,
+      range: 76-90,
+      result: 'Su planeta: {{result}}, un mundo rocoso.',
+      table: starforged/table.planets-rocky-name,
+    }
+  - {
+      id: r91,
+      range: 91-92,
+      result: 'Su planeta: {{result}}, un mundo destrozado.',
+      table: starforged/table.planets-shattered-name,
+    }
+  - {
+      id: r93,
+      range: 93-98,
+      result: 'Su planeta: {{result}}, un mundo contaminado.',
+      table: starforged/table.planets-tainted-name,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Su planeta: {{result}}, un mundo vital.',
+      table: starforged/table.planets-vital-name,
+    }
+---
+kind: generator
+id: sector-dos-proyectos
+tags: [sector]
+name: 'Sector: dos proyectos'
+description: |-
+  Dos proyectos de un asentamiento.
+fields:
+  a: { table: starforged/table.settlements-projects }
+  b: { table: starforged/table.settlements-projects }
+template: '{{a.text}} y {{b.text}}'
+---
+kind: table
+id: sector-proyectos
+tags: [sector]
+name: 'Sector: los proyectos de un asentamiento'
+description: |-
+  Uno o dos proyectos de un asentamiento, a partes iguales.
+roll: 1d2
+entries:
+  - { id: uno, range: 1, result: '{{result}}', table: starforged/table.settlements-projects }
+  - { id: dos, range: 2, result: '{{result}}', generator: generator.sector-dos-proyectos }
+---
+kind: generator
+id: sector-asentamiento
+tags: [sector]
+name: 'Sector: un asentamiento'
+description: |-
+  Un asentamiento de tu sector inicial, solo lo que hace falta al empezar: su nombre, dónde está, su población (según la región: `region`), quién manda, sus proyectos, su planeta si está en uno o en su órbita, y su estrella. Lo demás, cuando lo visites.
+fields:
+  name: { generator: starforged/generator.settlement-name }
+  location: { table: starforged/table.settlements-location }
+  population: { table: starforged/oracle.settlements-population, context: { region: '{{region}}' } }
+  authority: { table: starforged/table.settlements-authority }
+  projects: { table: table.sector-proyectos }
+  planet: { table: table.sector-planeta, when: { location.location: [planetside, orbital] } }
+  star: { table: starforged/table.space-stellar-object }
+template: '**{{name.text}}** ({{location.text}}). Población: {{population.text}}. Autoridad: {{authority.text}}. Proyectos: {{projects.text}}. {{planet.text}} Su estrella: {{star.text}}.'
+---
+kind: generator
+id: sector-contacto
+tags: [sector]
+name: 'Sector: tu contacto local'
+description: |-
+  Tu primer contacto, alguien del sector con quien ya tienes una relación: su papel, cómo se le ve, qué quiere, algo que revela y su nombre. Elige su rango (problemático o peligroso, para empezar) y su hogar entre los asentamientos, y anótalo como un contacto en tu hoja, sin tirar: ya lo tienes.
+fields:
+  role: { table: starforged/table.characters-role }
+  look: { table: starforged/table.characters-first-look }
+  goal: { table: starforged/table.characters-goal }
+  aspect: { table: starforged/table.characters-revealed-aspect }
+  name: { generator: starforged/generator.character-name }
+template: '**{{name.text}}**, {{role.text}}: {{look.text}}, {{aspect.text}}. Quiere: {{goal.text}}.'
+---
+kind: generator
+id: sector-terminus
+tags: [sector]
+name: 'Un sector inicial en Terminus'
+description: |-
+  Tu sector inicial, paso a paso, en Terminus, donde vive la mayor parte de tu pueblo: cuatro asentamientos, tres pasajes, el primero de ellos visto de cerca, tu contacto local, un problema del sector y su nombre.
+
+  Dibújalo en un mapa: los asentamientos donde quieras (la cuadrícula no mide distancias exactas, solo si están juntos o lejos) y cada pasaje como un camino que une dos asentamientos o lleva de uno al borde del mapa, hacia otro sector.
+fields:
+  name: { generator: starforged/generator.sector-name }
+  s1: { generator: generator.sector-asentamiento, context: { region: terminus } }
+  look: { table: starforged/table.settlements-first-look }
+  trouble: { table: starforged/table.settlements-trouble }
+  s2: { generator: generator.sector-asentamiento, context: { region: terminus } }
+  s3: { generator: generator.sector-asentamiento, context: { region: terminus } }
+  s4: { generator: generator.sector-asentamiento, context: { region: terminus } }
+  contact: { generator: generator.sector-contacto }
+  sector: { table: table.sector-problema }
+template: |-
+  **{{name.text}}**, en Terminus. Problema del sector: {{sector.text}}.
+
+  {{s1.text}} De cerca: {{look.text}}. Su problema: {{trouble.text}}.
+
+  {{s2.text}}
+
+  {{s3.text}}
+
+  {{s4.text}}
+
+  **Tres pasajes**: cada uno une dos asentamientos o lleva de uno al borde del sector.
+
+  **Tu contacto**: {{contact.text}}
+---
+kind: generator
+id: sector-outlands
+tags: [sector]
+name: 'Un sector inicial en la Periferia'
+description: |-
+  Tu sector inicial, paso a paso, en la Periferia, una frontera en expansión: tres asentamientos, dos pasajes, el primero de ellos visto de cerca, tu contacto local, un problema del sector y su nombre.
+
+  Dibújalo en un mapa: los asentamientos donde quieras (la cuadrícula no mide distancias exactas, solo si están juntos o lejos) y cada pasaje como un camino que une dos asentamientos o lleva de uno al borde del mapa, hacia otro sector.
+fields:
+  name: { generator: starforged/generator.sector-name }
+  s1: { generator: generator.sector-asentamiento, context: { region: outlands } }
+  look: { table: starforged/table.settlements-first-look }
+  trouble: { table: starforged/table.settlements-trouble }
+  s2: { generator: generator.sector-asentamiento, context: { region: outlands } }
+  s3: { generator: generator.sector-asentamiento, context: { region: outlands } }
+  contact: { generator: generator.sector-contacto }
+  sector: { table: table.sector-problema }
+template: |-
+  **{{name.text}}**, en la Periferia. Problema del sector: {{sector.text}}.
+
+  {{s1.text}} De cerca: {{look.text}}. Su problema: {{trouble.text}}.
+
+  {{s2.text}}
+
+  {{s3.text}}
+
+  **Dos pasajes**: cada uno une dos asentamientos o lleva de uno al borde del sector.
+
+  **Tu contacto**: {{contact.text}}
+---
+kind: generator
+id: sector-expanse
+tags: [sector]
+name: 'Un sector inicial en la Inmensidad'
+description: |-
+  Tu sector inicial, paso a paso, en la Inmensidad, donde solo se aventuran unos pocos pioneros: dos asentamientos, un pasaje, el primero de ellos visto de cerca, tu contacto local, un problema del sector y su nombre.
+
+  Dibújalo en un mapa: los asentamientos donde quieras (la cuadrícula no mide distancias exactas, solo si están juntos o lejos) y el pasaje como un camino que une los dos asentamientos o lleva de uno al borde del mapa, hacia otro sector.
+fields:
+  name: { generator: starforged/generator.sector-name }
+  s1: { generator: generator.sector-asentamiento, context: { region: expanse } }
+  look: { table: starforged/table.settlements-first-look }
+  trouble: { table: starforged/table.settlements-trouble }
+  s2: { generator: generator.sector-asentamiento, context: { region: expanse } }
+  contact: { generator: generator.sector-contacto }
+  sector: { table: table.sector-problema }
+template: |-
+  **{{name.text}}**, en la Inmensidad. Problema del sector: {{sector.text}}.
+
+  {{s1.text}} De cerca: {{look.text}}. Su problema: {{trouble.text}}.
+
+  {{s2.text}}
+
+  **Un pasaje**: une los dos asentamientos o lleva de uno al borde del sector.
+
+  **Tu contacto**: {{contact.text}}

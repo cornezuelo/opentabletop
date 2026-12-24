@@ -1,0 +1,38 @@
+# Combat objectives (Reference Guide, p. 16): each a card in the sheet's _Objetivos_, with its
+# rank and progress track like a vow (sheet.yaml); what you fight for is its name, written on
+# the card. Enter the Fray sets the first, Set an Objective each other phase of the fight, and
+# Take Decisive Action or Face Defeat clears it: the fight lasts while one is left.
+kind: items
+id: objetivos
+name: Objetivos
+description: |-
+  Lo que buscas en un combate: cada objetivo con su rango y su marcador de progreso, que llenan Atacar, Contraatacar y Ganar Terreno. Escribe tu objetivo como su nombre.
+items:
+  objetivo:
+    name: Objetivo de combate
+    description: 'Lo que buscas en esta pelea (derrotar a un enemigo, escapar, proteger a alguien, tomar algo). Escribe tu objetivo como su nombre. Cuando lo consigues: Tomar una Acción Decisiva.'
+    tags: [objetivo]
+    fits: { place.tags: objetivos }
+    rango: 1
+    progreso: 0
+  # A scene challenge (Reference Guide, p. 123): its objective written as its name, its rank
+  # and progress track, and a tension clock of four segments (`tension`); the scene lasts while
+  # it's here (system.yaml's `scenes.reto`). Begin the Scene makes it.
+  reto:
+    name: Desafío de escena
+    description: 'Un reto largo o complicado que no es un combate (convencer a una multitud, escapar de un derrumbe, abrir una cámara antes de que llegue la patrulla). Escribe tu objetivo como su nombre. Al llenarse su marcador o su reloj de tensión: Terminar la Escena.'
+    tags: [reto]
+    fits: { place.tags: objetivos }
+    rango: 1
+    progreso: 0
+    segmentos: 4
+    tension: 0
+  # A tension clock (Reference Guide, p. 122): a looming threat or deadline, its own size
+  # (`segmentos`, set as it's made: Set a Tension Clock), filled as you Pay the Price.
+  reloj:
+    name: Reloj de tensión
+    description: 'Una amenaza o un plazo que se cierne: escribe cuál como su nombre. No avanza solo: se llena al Pagar el Precio. Lleno, se acaba el tiempo.'
+    tags: [reloj]
+    fits: { place.tags: relojes }
+    segmentos: 4
+    tension: 0

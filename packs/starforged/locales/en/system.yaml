@@ -1,0 +1,6 @@
+# English overlay for system.yaml.
+system/default:
+  name: 'Ironsworn: Starforged'
+  description: 'Science fiction, solo: a spacer in the Forge, you swear iron vows and fulfill them by making moves.'
+  scenes:
+    reto: { name: A scene challenge }

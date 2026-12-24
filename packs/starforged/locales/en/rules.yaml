@@ -1,0 +1,2093 @@
+# English overlay for rules.yaml: the moves in the Reference Guide's words (CC BY 4.0), shortened
+# as the Spanish ones are; what the app adds (values, questions) written for it.
+travel-rules/default:
+  modes:
+    foot: { name: On foot }
+    nave: { name: Aboard the starship }
+  connections:
+    road:
+      name: Passage
+      description: 'A charted route among the drifts: followed with Set a Course. Without a passage, you blaze the route (Undertake an Expedition).'
+  groups:
+    sesion:
+      name: Session
+      description: Begin and end a session, flag what you don't want in the story, change it, and take a break.
+    aventura:
+      name: Adventure
+      description: Overcome obstacles, reinforce your position, conduct investigations, influence others, and support your allies.
+    sufrimiento:
+      name: Suffer
+      description: "What a failed action or a concession costs you: momentum, health, spirit, supply, or your starship's integrity. Made because of other moves, or when the story calls for them."
+    umbral:
+      name: Threshold
+      description: At the brink of death or desolation, or with your starship destroyed.
+    recuperacion:
+      name: Recover
+      description: Heal, hearten, resupply, repair, and sojourn in a community.
+    mision:
+      name: Quest
+      description: Swear, make headway on, fulfill and forsake your iron vows.
+    conexion:
+      name: Connection
+      description: "Make connections, develop and test your relationships, forge a bond, and a connection's aid on a move closely associated with their role."
+    exploracion:
+      name: Exploration
+      description: Undertake and finish expeditions, explore their waypoints and what they uncover, and follow known routes.
+    combate:
+      name: Combat
+      description: 'Enter the fray with an objective, gain ground, strike and clash in control or in a bad spot, and take decisive action or face defeat.'
+    legado:
+      name: Legacy
+      description: Spend the experience your legacy tracks earn, and continue the legacy of a character whose story ended.
+    bazas:
+      name: Assets
+      description: "What your assets do outside a move: raise the shields, gather fire, craft projectiles, stow cargo in the hold, a courier mission's complication, ready the grappler, read a being, take out a foe from afar, expand your veil, a memorial work, seek a haven, basic care, a time link and looping back, unleashing all your missiles, shaking off a fugitive's hunters, a victory mark on your snub fighter, and going planetside if you are voidborn."
+    destino:
+      name: Fate
+      description: Pay the Price, Ask the Oracle and tension clocks.
+  values:
+    resultado:
+      name: Roll outcome
+      description: 'fuerte (strong hit), debil (weak hit) or fallo (miss): the last action roll.'
+    coincidencia:
+      name: Match
+      description: The two challenge dice of the last roll came up the same.
+    accion:
+      name: Action
+      description: The action score of the last roll (or the momentum burned).
+    desafio1: { name: First challenge die }
+    desafio2: { name: Second challenge die }
+    dado: { name: Action die, description: The action die of the last roll. }
+    odds: { name: Odds, description: The ones chosen to Ask the Oracle. }
+    grave:
+      name: The worst
+      description: What came up on the Endure Harm, Endure Stress, or Withstand Damage table.
+    puntos: { name: Repair points, description: Those left to spend as you Repair. }
+    extra: { name: Points for supply, description: Those sacrificed as you Repair. }
+    integridad: { name: Integrity repaired, description: What the last Repair gave back. }
+    resiste:
+      name: You resist
+      description: 'si when the last Endure Harm or Endure Stress rolls: at 0, or because you resist.'
+    a-cero:
+      name: You reach 0
+      description: 'si when a miss on Endure Harm or Stress leaves you at 0 health or spirit.'
+    r-peligro: { name: Face Danger }
+    r-ventaja: { name: Secure an Advantage }
+    r-informacion: { name: Gather Information }
+    r-forzar: { name: Compel }
+    r-equipo: { name: Check Your Gear }
+    r-dano: { name: Endure Harm }
+    r-estres: { name: Endure Stress }
+    r-nave: { name: Withstand Damage }
+    r-muerte: { name: Face Death }
+    r-desolacion: { name: Face Desolation }
+    r-destruccion: { name: Overcome Destruction }
+    r-estancia: { name: Sojourn }
+    r-curar: { name: Heal }
+    r-relajarse: { name: Hearten }
+    r-reabastecer: { name: Resupply }
+    r-reparar: { name: Repair }
+    r-juramento: { name: Swear an Iron Vow }
+    r-cumplir: { name: Fulfill Your Vow }
+    recompensa:
+      name: Legacy reward
+      description: The ticks the last vow fulfilled marks on your quests legacy track.
+    menor: { name: Reward one rank lower }
+    borrar: { name: Boxes cleared as you recommit }
+    sobra:
+      name: Ticks left over
+      description: The ticks past the tenth box of a legacy track (negative if it doesn't fill).
+    r-expedicion: { name: Undertake an Expedition }
+    r-punto: { name: Explore a Waypoint }
+    r-terminar: { name: Finish an Expedition }
+    r-ruta: { name: Set a Course }
+    marca:
+      name: Progress per waypoint
+      description: The ticks the last waypoint marked on the expedition.
+    avance:
+      name: Cells advanced
+      description: The cells of the route the expedition's last progress moved.
+    r-refriega: { name: Enter the Fray }
+    r-terreno: { name: Gain Ground }
+    r-fuego: { name: React Under Fire }
+    r-atacar: { name: Strike }
+    r-contraatacar: { name: Clash }
+    r-decisiva: { name: Take Decisive Action }
+    r-reto: { name: A move within a scene challenge }
+    r-escena: { name: Finish the Scene }
+    r-batalla: { name: Battle }
+    sigue:
+      {
+        name: The fight goes on,
+        description: '1 if another objective is left after the one just cleared.',
+      }
+    rival:
+      {
+        name: Whom it was against,
+        description: 'Whom the objective just cleared was about (their id), or nothing.',
+      }
+    rebajado:
+      {
+        name: Downgraded,
+        description: '1 if a bad spot downgraded the outcome of the last decisive action.',
+      }
+    coste:
+      {
+        name: Cost of victory,
+        description: 'What was rolled or chosen when Taking Decisive Action with a weak hit.',
+      }
+    r-contacto: { name: Make a Connection }
+    r-desarrollar: { name: Develop Your Relationship }
+    r-prueba: { name: Test Your Relationship }
+    r-vinculo: { name: Forge a Bond }
+    r-legado-misiones: { name: Continue a Legacy (quests) }
+    r-legado-vinculos: { name: Continue a Legacy (bonds) }
+    r-legado-descubrimientos: { name: Continue a Legacy (discoveries) }
+    apoyo:
+      {
+        name: A support vehicle,
+        description: '1 if the last Withstand Damage was on a support vehicle.',
+      }
+    r-apoyo: { name: Withstand Damage (support vehicle) }
+    r-acompanante: { name: Companion Takes a Hit }
+    mejora-2: { name: Second ability, description: "The discarded asset's." }
+    mejora-3: { name: Third ability, description: "The discarded asset's." }
+    coste-maltrecho:
+      {
+        name: Cost of clearing battered,
+        description: 'On a support vehicle as you Repair: 2 points, 1 with a VEHICLE BAY.',
+      }
+    apoyo-integridad: { name: Integrity repaired on a support vehicle }
+    acompanante-salud: { name: Health repaired on a mechanical companion }
+    r-escudos: { name: Raise your shields }
+    r-igneo: { name: Gather fire }
+    r-flechas: { name: Craft projectiles }
+    auto:
+      {
+        name: Automatic strong hit,
+        description: '1 if an asset gave the last action roll a strong hit without rolling.',
+      }
+    dano-nave:
+      {
+        name: Damage to the starship,
+        description: 'What the starship takes once the shields stop theirs.',
+      }
+    sacrificio:
+      {
+        name: Supply sacrificed,
+        description: "What's paid with supply once the hold's cargo paid its part.",
+      }
+    ganado: { name: Supply earned, description: 'What you earned the last time you Resupplied.' }
+    baza:
+      {
+        name: Asset leveraged,
+        description: 'The ability the last action roll leveraged, or ninguna.',
+      }
+    ultima:
+      {
+        name: Suffer move,
+        description: 'The suffer move whose roll was the last action roll (Endure Harm, Withstand Damage, Companion Takes a Hit), or ninguna.',
+      }
+    explosion:
+      {
+        name: Explosive charge,
+        description: "What the Demolitionist's charge did on the last roll: fuerte, fallo or ninguna.",
+      }
+    tecnico-2:
+      {
+        name: Rebooting systems,
+        description: '1 while Tech II rerolls a Withstand Damage: +wits, and a weak hit counts as a miss.',
+      }
+    armadura:
+      {
+        name: The armor takes the hit,
+        description: 'si when Armored III lets your armor take the harm.',
+      }
+    abatido:
+      {
+        name: Foe taken out,
+        description: '1 if the Sniper put a minor foe out of action: Enter the Fray against the others marks progress.',
+      }
+    sin-quemar:
+      {
+        name: No burning momentum,
+        description: "1 while a roll can't burn momentum (Looper II's loop back).",
+      }
+    conserva:
+      {
+        name: Momentum kept,
+        description: 'si when Hoverbike III keeps your momentum from resetting as you burn it.',
+      }
+    r-arpon: { name: Ready the grappler }
+    r-empatia: { name: Read a being }
+    r-francotirador: { name: Take out a minor foe }
+    r-velo: { name: Expand your veil }
+    r-obra: { name: A memorial work }
+    r-refugio: { name: Seek a haven }
+    r-bucle: { name: Loop back }
+    cuidado: { name: Basic care, description: "The health Healer III's basic care gives: 1 or 2." }
+    dado-misiles:
+      {
+        name: Missiles' die,
+        description: 'The action die you rolled as you unleashed all your missiles.',
+      }
+    lanzados:
+      {
+        name: Missiles in this decisive action,
+        description: '1 if this Take Decisive Action came after unleashing all your missiles with the die in your favor.',
+      }
+    mision:
+      {
+        name: Kind of quest,
+        description: "The move's vow's (its `mision`): what some assets read.",
+      }
+    rango: { name: Vow's rank, description: 'That of the vow you Fulfill.' }
+    subir:
+      {
+        name: Reward a rank higher,
+        description: '1 if an asset makes the legacy reward one rank higher.',
+      }
+    embrujo:
+      {
+        name: Haunted III gained,
+        description: '1 if you Fulfill your vow in service to the spirit and gain Haunted III.',
+      }
+    descarta: { name: Asset discarded, description: 'The asset this move discards.' }
+    antes: { name: Progress before, description: "The track's progress before it was marked." }
+    cajas: { name: Boxes filled, description: 'The boxes the progress marked fills.' }
+    cazadores: { name: "Hunters' clock", description: "Where Fugitive's clock stands." }
+    mancha: { name: Stain on your reputation, description: "Where Marked II's clock stands." }
+    victorias: { name: Victories, description: "Your snub fighter's since the last ticks." }
+    misiles:
+      {
+        name: Missiles unleashed,
+        description: "1 if you unleashed all your missiles and the die wasn't over the ammo: you may reroll your Take Decisive Action's challenge dice.",
+      }
+    aprovecha:
+      { name: You leverage an asset, description: '1 if the last action roll leveraged an asset.' }
+    con: { name: Rolled with, description: 'The stat or meter of the last action roll.' }
+    fijo:
+      {
+        name: Preset action die,
+        description: "The value an asset preset the last action roll's action die to, or rolled.",
+      }
+    coste-xp:
+      {
+        name: Experience cost,
+        description: 'What the asset or ability taken as you Advance costs.',
+      }
+  actions:
+    march:
+      name: Advance
+      description: 'Move along the route while it is not night, eight hours a day: to the destination or one cell.'
+      params:
+        until:
+          name: How far
+          choices: { destination: To the destination, place: One cell }
+    sleep:
+      name: Sleep
+      description: 'Pass the night until morning, nothing more.'
+    tirada:
+      name: Action roll
+      description: 'The action die + the stat + your adds (10 at most) against two d10, with what one of your assets gives if you leverage it. If your momentum betters the outcome, you may burn it.'
+      params:
+        stat: { name: Stat }
+        mas: { name: Add }
+        usar:
+          name: Do you leverage an asset?
+          description: 'One of your assets helps you in this move, if what you do fits what it says. Leveraging it is an option.'
+          choices: { no: No, si: 'Yes' }
+        baza: { name: Which asset? }
+        de: { name: Of which asset? }
+        opcion:
+          name: What do you choose?
+          description: The card gives two options before rolling.
+          choices: { a: The first the card says, b: The second the card says }
+        soltar:
+          name: How much do you drop?
+          description: What you drop from its meter you add to the roll.
+        premio:
+          name: On the strong hit, you take
+          choices: { marcador: "+1 on the asset's meter", impulso: '+1 momentum' }
+        carga:
+          name: What charge?
+          description: 'If either challenge die is equal to or less than the charge, a weak hit counts as a strong hit; if not, and your action die is equal to or less than it, as a miss.'
+          choices: { '1': 'Normal (1)', '2': 'High (2)', '3': 'Overcharged (3)' }
+        posicion:
+          name: Do you put yourself in firing position?
+          description: "You keep your action die's value: when you Strike using your vehicle's weapons, your action die is preset to it, until you fail to score a strong hit or change position."
+          choices: { no: No, si: 'Yes' }
+      do:
+        explosion-fuerte:
+          {
+            say: 'A challenge die is no higher than the charge: the weak hit counts as a strong hit.',
+          }
+        explosion-fallo:
+          {
+            say: 'Your action die is no higher than the charge: you are caught up in the destruction or set off an unintended effect; the weak hit counts as a miss.',
+          }
+        vacia-fallo: { say: 'With this miss, what the asset gave you is lost.' }
+        out: { say: "Your companion is at 0 health, out of action: it can't aid you." }
+        broken: { say: "It's broken: it can't aid you until you Repair it." }
+        empty: { say: "Its meter falls short of what the card asks: it can't aid you." }
+        auto: { say: 'By your asset, an automatic strong hit, without rolling.' }
+        auto-weak: { say: 'By your asset, an automatic weak hit, without rolling.' }
+        not-max: { say: "Your momentum isn't at its max: the card can't aid you." }
+        damage: { say: 'By your asset: Withstand Damage (-2) on the vehicle.' }
+        debil-es-fuerte: { say: 'By your asset, the weak hit counts as a strong hit.' }
+        debil-es-fallo: { say: 'By your asset, the weak hit counts as a miss.' }
+        fallo-es-debil: { say: 'By your asset, the miss counts as a weak hit.' }
+        fuerte-es-debil: { say: 'By your asset, the strong hit counts as a weak hit.' }
+        stress: { say: 'By your asset: Endure Stress (-1).' }
+        stress-miss: { say: 'By your asset: Endure Stress (-1).' }
+        control: { say: 'Face the cost as normal, but then you are in control.' }
+        breaks: { say: 'It breaks: you must Repair it to use it again.' }
+        aid: { say: 'Your connection aided you: +1 momentum.' }
+    tirada-dados:
+      name: Action roll's dice
+      description: 'The action die + the stat + your adds (10 at most) against two d10. If your momentum betters the outcome, you may burn it.'
+      params:
+        stat: { name: Stat }
+        mas: { name: Add }
+        dado: { name: Action die, choices: { tirado: Rolled } }
+        quemar:
+          name: Burn momentum?
+          description: Your momentum replaces your action score and betters the outcome; then it goes back to your reset.
+          choices: { no: No, si: Burn it }
+        maniobra:
+          name: Are you maneuvering your hoverbike?
+          description: 'You roll your action die: on a 5 or 6, your momentum is not reset.'
+          choices: { no: No, si: 'Yes' }
+      do:
+        burnt: { say: You burn your momentum. }
+        veteran: { say: 'By Veteran: add +1 on your next move.' }
+    repetir-baza:
+      name: Reroll with an asset
+      description: 'An asset of yours that lets you reroll in this move (if what you do fits what it says): reroll the dice you choose; the new roll stands.'
+    repetir-impulso:
+      name: Reroll losing momentum
+      description: 'An asset of yours that lets you reroll at a cost of momentum: reroll the dice you choose, and Lose Momentum (-2).'
+    repetir-suministros:
+      name: Reroll spending supply
+      description: 'An asset of yours that lets you reroll by spending supply: reroll the dice you choose, and Sacrifice Resources (-1).'
+    repetir-estres:
+      name: Reroll at a cost of spirit
+      description: 'An asset of yours that lets you reroll at a cost to your spirit: reroll the dice you choose; then, Endure Stress (-2).'
+      do:
+        stress: { say: 'By your asset: Endure Stress (-2).' }
+    repetir-motores:
+      name: Push your engines to their limit
+      description: 'Your engine upgrade in a desperate move: reroll the dice you choose; a weak hit counts as a strong hit, then Withstand Damage (-2).'
+      do:
+        engines: { say: 'A weak hit counts as a strong hit. Then, Withstand Damage (-2).' }
+    repetir-dado:
+      name: Reroll your action die
+      description: 'An asset of yours that lets you reroll your action die in this move (if what you do fits what it says), while its value is less than what the card says: reroll it; the new one stands.'
+    repetir-desafio:
+      name: Reroll one challenge die
+      description: 'An asset of yours that lets you reroll one challenge die in this move (if what you do fits what it says): choose which; the new one stands.'
+    repetir-tecnico:
+      name: Press your luck with tech
+      description: 'On a weak hit in which you leveraged Tech: reroll all dice (choose them all), and add +2 instead of +1.'
+    repetir-diplomatico:
+      name: Take a different tack
+      description: 'On a miss in which you leveraged Diplomat II: envision a new approach, reroll all dice (choose them all) and add +2. If you score a miss yet again, face a dire complication or blow to your reputation as you Pay the Price.'
+      do:
+        dire:
+          {
+            say: 'A miss yet again: face a dire complication or blow to your reputation as you Pay the Price.',
+          }
+    repetir-bodega:
+      name: Sweeten the pot
+      description: 'On a miss or weak hit as you barter or negotiate, with at least 1 cargo in the hold: reroll all dice (choose them all) and add +cargo; then, suffer -1 cargo.'
+    repetir-tecnico-2:
+      name: Reroute power
+      description: 'On a miss as you Withstand Damage: you attempt to reroute power or reboot critical systems. First Lose Momentum (-2); then reroll all dice (choose them all) with +wits instead of +integrity, and a weak hit counts as a miss.'
+    repetir-bucle:
+      name: Loop back a second
+      description: 'On a miss on a suffer move (not Endure Stress): you loop back a second or two. Lose Momentum (-2), reroll the dice you choose, and take +1 momentum on a strong hit.'
+    repetir-leal:
+      name: At your side
+      description: 'When an ally with Loyalist III stands with you as you make a progress move: envision how they support you; their challenge die replaces one of yours. On a 10, they inadvertently undermine you: it replaces your lowest challenge die.'
+      do:
+        ten: { say: 'If their die came up 10, it had to replace your lowest challenge die.' }
+    repetir-dinamitero:
+      name: Detonate as you take decisive action
+      description: 'With your momentum at its max, as you Take Decisive Action: reset your momentum to trigger an explosive device, and reroll the challenge dice you choose.'
+    repetir-reputacion:
+      name: Risk your reputation
+      description: 'With Marked II, after a miss: you risk your reputation and reroll the dice you choose. If you score a miss again, the stain on your reputation grows; at six, you discard the asset.'
+      do:
+        stain: { say: 'A miss again: the stain on your reputation grows.' }
+        discarded: { say: 'Your reputation is stained through: you discard Marked.' }
+    repetir-hoja:
+      name: The oathbound blade
+      description: 'With Blademaster III and its box filled, after a miss in a move made using your oathbound blade: clear the box and reroll the dice you choose.'
+    repetir-misiles:
+      name: A missile salvo
+      description: "If you unleashed all your missiles before this Take Decisive Action and your die wasn't over the ammo: reroll the challenge dice you choose."
+    repetir-desafio-suministros:
+      name: Reroll one challenge die spending supply
+      description: 'An asset of yours that lets you reroll one challenge die by spending supply: choose which, and Sacrifice Resources (-1).'
+    tirada-progreso:
+      name: Progress roll
+      description: The filled boxes of a progress track against two d10; momentum doesn't count.
+      params:
+        voto: { name: Track }
+    fugitive-improve:
+      name: Fugitive
+      params:
+        mejorar:
+          name: Do you improve the result to a strong hit?
+          description: 'By Fugitive: if you do, the hunters close in; fill one segment of their four-segment clock.'
+          choices: { no: No, si: 'Yes: the hunters close in' }
+      do:
+        closer: { say: 'A strong hit, but the hunters close in.' }
+        found:
+          {
+            say: 'The clock is filled: a notable foe or force has tracked you down. If you overcome them or escape, Shake off the hunters.',
+          }
+    tirada-legado:
+      name: Legacy progress roll
+      description: The filled boxes of a legacy track (10 once you completed it) against two d10.
+      params:
+        legado: { name: Legacy track }
+        completo: { name: Times completed }
+    sufrir:
+      name: Suffer move
+      description: 'What it costs you: choose the suffer move that fits what you envision.'
+      params:
+        cuanto: { name: How much? }
+        cual:
+          name: What do you suffer?
+          choices:
+            impulso: 'You are delayed or disadvantaged: Lose Momentum'
+            dano: 'You are injured, fatigued, or ill: Endure Harm'
+            estres: 'You are dispirited, afraid, or in despair: Endure Stress'
+            suministros: 'You lose or consume resources: Sacrifice Resources'
+            nave: 'Your starship or a vehicle is damaged: Withstand Damage'
+            acompanante: 'Your companion is harmed: Companion Takes a Hit'
+    begin-session:
+      name: Begin a Session
+      description: "When you begin a significant session or chapter of play: identify what you don't want in the story (Set a Flag), recap what happened, and set the scene. If you spotlight a new danger, opportunity, or insight, envision a brief vignette (the table inspires you) and all players take +1 momentum."
+      params:
+        reloj: { name: Which campaign clock? }
+        foco:
+          name: Do you spotlight something new?
+          description: A danger, an opportunity, or an insight, even one hidden from your character. Envision a brief vignette; then all players take +1 momentum.
+          choices:
+            no: No
+            si: 'Yes: roll on the table for inspiration'
+            propia: 'Yes: I know what happens'
+      do:
+        begin:
+          say: Identify or adjust flagged content (Set a Flag), review what happened last session, and envision your character's current situation and intent.
+    campaign-clock:
+      name: Advance a Campaign Clock
+      description: "As you Begin a Session, for each campaign clock: if its advance isn't in doubt, fill a segment (two if circumstances push it on); if there are doubts, Ask the Oracle (likely, unless something has a strong influence)."
+      params:
+        reloj: { name: Which clock? }
+        como:
+          name: How does it advance?
+          choices:
+            uno: 'Not in doubt: a segment'
+            dos: 'Circumstances push it: two segments'
+            almost-certain: 'Ask the Oracle: almost certain'
+            likely: 'Ask the Oracle: likely'
+            fifty-fifty: 'Ask the Oracle: 50/50'
+            unlikely: 'Ask the Oracle: unlikely'
+            small-chance: 'Ask the Oracle: small chance'
+            nada: It doesn't advance
+      do:
+        which:
+          {
+            say: '{{world.clocks.names[params.reloj]}}: {{world.clocks[params.reloj]}} of {{world.clocks.segments[params.reloj]}}.',
+          }
+        full:
+          {
+            say: 'The clock is full: the event it foretold is triggered. Envision its impact on your character and the setting.',
+          }
+    set-flag:
+      name: Set a Flag
+      description: "When you identify situations or topics you don't want to include, or to envision in detail, that content is flagged. When you encounter it, pause to consider its role in your story; if you would rather adjust or omit it, Change Your Fate."
+      do:
+        flag:
+          say: Note what you don't want in the story, or want to approach mindfully. When it comes up, pause to consider its role; if you would rather adjust or omit it, Change Your Fate.
+    change-fate:
+      name: Change Your Fate
+      description: 'When you encounter flagged content, reject an oracle, resist a consequence, or need to shift your circumstances for your comfort or enjoyment: pause, identify what needs to change, and choose as many options as appropriate.'
+      params:
+        como:
+          name: How do you change it?
+          choices:
+            replantear: "Reframe: this didn't happen the way you first thought"
+            reenfocar: 'Refocus: this is not the most important thing happening right now'
+            reemplazar: 'Replace: this happens, but with a small adjustment'
+            reorientar: 'Redirect: a helping hand gets involved'
+            reformar: 'Reshape: the situation changes completely'
+      do:
+        reframe:
+          {
+            say: Envision the moment from another perspective in a way that diminishes or changes the content.,
+          }
+        refocus: { say: Envision how the spotlight shifts to change the focus. }
+        replace:
+          { say: Switch out an element and envision how this new detail changes the scenario. }
+        redirect: { say: Envision how another person or party becomes involved. }
+        reshape: { say: Envision what happened instead. }
+    take-break:
+      name: Take a Break
+      description: 'When you resolve a progress move or complete an intense scenario: breathe, attend to the needs of your body, and reflect. Then move on (you or an ally add +1 on the next move) or stop for now (End a Session).'
+      params:
+        opcion:
+          name: And now?
+          choices:
+            seguir: 'Move on: you or an ally add +1 on the next move (not a progress move)'
+            parar: 'Stop for now: End a Session'
+        para: { name: Who adds +1? }
+      do:
+        breathe:
+          say: Take a few deep breaths and some time to attend to the needs of your body. Reflect on what just happened and how it made you feel.
+    end-session:
+      name: End a Session
+      description: 'When you end a significant session or chapter of play: reflect on the events and identify any missed opportunities to mark progress. If you note something to give focus next session, take +1 momentum.'
+      params:
+        foco:
+          name: Do you note something for next session?
+          description: 'A quest, connection, or other situation you would like to give focus: +1 momentum.'
+          choices: { no: No, si: 'Yes (+1 momentum)' }
+      do:
+        reflect:
+          say: 'Reflect on the events of the game and identify any missed opportunities to mark progress: if you strengthened your ties to a connection, Develop Your Relationship; if you moved forward on a quest, Reach a Milestone.'
+    begin-scene:
+      name: Begin the Scene
+      description: 'When you face an extended or complex challenge that is no fight: name your objective and choose a rank (troublesome with a clear advantage, dangerous if you are ready to act, formidable if you are unprepared or outmatched). A scene challenge begins with a 4-segment tension clock; act within it with Face Danger or Secure an Advantage.'
+      params:
+        rango:
+          name: How do you face it?
+          choices:
+            '1': 'You have a clear advantage: troublesome'
+            '2': 'You are ready to act: dangerous'
+            '3': 'You are unprepared or outmatched: formidable'
+      do:
+        write:
+          {
+            say: 'Write your objective on its card, under Objectives. Act with Face Danger or Secure an Advantage; when its track or its clock is filled, Finish the Scene.',
+          }
+    scene-face-danger:
+      name: Face Danger (scene challenge)
+      told: '{{acting.name}} faces danger'
+      description: 'Within a scene challenge, when you attempt something risky or react to an imminent threat. Strong hit: you are successful and mark progress (twice with a match). Weak hit: you are successful and mark progress, but encounter a complication or setback; fill a clock segment. Miss: you fail; fill a clock segment (two with a match) and Pay the Price.'
+      params:
+        stat:
+          name: How do you act?
+          choices:
+            filo: With speed, mobility, or agility (+edge)
+            corazon: With resolve, command, or sociability (+heart)
+            hierro: With strength, endurance, or aggression (+iron)
+            sombra: With deception, stealth, or trickery (+shadow)
+            ingenio: With expertise, focus, or observation (+wits)
+        reto: { name: Which challenge? }
+      do:
+        complication:
+          { say: 'You succeed, but encounter a complication or setback: envision what occurs.' }
+        full: { say: 'Its track or its tension clock is filled: Finish the Scene.' }
+    scene-secure-advantage:
+      name: Secure an Advantage (scene challenge)
+      told: '{{acting.name}} seeks an advantage'
+      description: 'Within a scene challenge, when you assess a situation, make preparations, or attempt to gain leverage. Strong hit: +2 momentum and +1 on your next move (and mark progress with a match). Weak hit: choose one. Miss: fill a clock segment (two with a match) and Pay the Price.'
+      params:
+        stat:
+          name: How do you do it?
+          choices:
+            filo: With speed, mobility, or agility (+edge)
+            corazon: With resolve, command, or sociability (+heart)
+            hierro: With strength, endurance, or aggression (+iron)
+            sombra: With deception, stealth, or trickery (+shadow)
+            ingenio: With expertise, focus, or observation (+wits)
+        reto: { name: Which challenge? }
+        opcion:
+          name: You choose
+          choices:
+            impulso: +2 momentum
+            mas: +1 on your next move (not a progress move)
+      do:
+        full: { say: 'Its tension clock is filled: Finish the Scene.' }
+    finish-scene:
+      name: Finish the Scene
+      description: 'Progress move: when the tension clock or the progress track of a scene challenge is filled, or events lead to its conclusion; its filled boxes against the two challenge dice. Strong hit: you achieve your objective unconditionally. Weak hit: you succeed, but not without cost: Pay the Price, a minor cost for the scope of the scene. Miss: you fail or are undermined by a dire turn of events: Pay the Price.'
+      params:
+        reto: { name: Which challenge? }
+      do:
+        strong: { say: 'You achieve your objective, unconditionally.' }
+        weak: { say: 'You succeed, but not without cost: a minor one, for the scope of the scene.' }
+        miss: { say: 'You fail, or are undermined by a dire turn of events.' }
+    face-danger:
+      name: Face Danger
+      description: 'When you attempt something risky or react to an imminent threat. Strong hit: +1 momentum. Weak hit: you succeed, but not without a cost; a suffer move (-1). Miss: Pay the Price.'
+      params:
+        stat:
+          name: How do you act?
+          choices:
+            filo: With speed, mobility, or agility (+edge)
+            corazon: With resolve, command, or sociability (+heart)
+            hierro: With strength, endurance, or aggression (+iron)
+            sombra: With deception, stealth, or trickery (+shadow)
+            ingenio: With expertise, focus, or observation (+wits)
+    secure-advantage:
+      name: Secure an Advantage
+      description: 'When you assess a situation, make preparations, or attempt to gain leverage (for yourself, or in direct support of an ally: Aid Your Ally). Strong hit: +2 momentum and +1 on your next move. Weak hit: one of them. Miss: Pay the Price.'
+      params:
+        stat:
+          name: How do you do it?
+          choices:
+            filo: With speed, mobility, or agility (+edge)
+            corazon: With resolve, command, or sociability (+heart)
+            hierro: With strength, endurance, or aggression (+iron)
+            sombra: With deception, stealth, or trickery (+shadow)
+            ingenio: With expertise, focus, or observation (+wits)
+        para:
+          name: For whom? (Aid Your Ally)
+          description: In direct support of an ally, they take the benefits of the move.
+        opcion:
+          name: You choose
+          choices:
+            impulso: +2 momentum
+            mas: +1 on your next move (not a progress move)
+    gather-information:
+      name: Gather Information
+      description: 'When you search for clues, conduct an investigation, analyze evidence, or do research: +wits. Strong hit: something helpful and specific, +2 momentum. Weak hit: new insight that complicates your quest, +1 momentum. Miss: Pay the Price.'
+      do:
+        strong:
+          say: You discover something helpful and specific. The path you must follow or action you must take to make progress is made clear. Envision what you learn.
+        weak:
+          say: The information provides new insight, but also complicates your quest. Envision what you discover.
+        miss:
+          say: Your investigation unearths a dire threat or reveals an unwelcome truth that undermines your quest.
+    compel:
+      name: Compel
+      description: "When you try to persuade someone or make them an offer: +heart to charm or barter, +iron to threaten, +shadow to lie. Strong hit: they'll do what you want, +1 momentum. Weak hit: as above, with a demand or complication. Miss: Pay the Price."
+      params:
+        stat:
+          name: How do you do it?
+          choices:
+            corazon: Charm, pacify, encourage, or barter (+heart)
+            hierro: Threaten or incite (+iron)
+            sombra: Lie or swindle (+shadow)
+      do:
+        strong: { say: They'll do what you want or agree to your conditions. }
+        weak:
+          say: They'll do what you want, but their agreement comes with a demand or complication. Envision their counteroffer.
+        miss: { say: They refuse or make a demand that costs you greatly. }
+    check-gear:
+      name: Check Your Gear
+      description: "When you check to see if you have a specific helpful item or resource: +supply. Strong hit: you have it, +1 momentum. Weak hit: you have it, but Sacrifice Resources (-1) or Lose Momentum (-2). Miss: you don't have it; Pay the Price."
+      params:
+        coste:
+          name: You have it, but…
+          choices:
+            suministros: 'Your supply is diminished: Sacrifice Resources (-1)'
+            impulso: "It's not quite right, and causes a complication or delay: Lose Momentum (-2)"
+      do:
+        strong: { say: 'You have it, and are ready to act.' }
+        miss: { say: You don't have it and the situation grows more perilous. }
+    lose-momentum:
+      name: Lose Momentum
+      description: 'When you are delayed or disadvantaged: -1 momentum for a minor setback, -2 for a serious one, -3 for a major one. With your momentum at -6, you pay another way: -health, -spirit, -supply, -integrity, or lost progress.'
+      params:
+        cuanto:
+          name: How much?
+          choices:
+            { '1': '-1: a minor setback', '2': '-2: a serious setback', '3': '-3: a major setback' }
+        cambio:
+          name: 'Your momentum is at -6: how do you pay?'
+          choices:
+            salud: -health
+            espiritu: -spirit
+            suministros: -supply
+            integridad: -integrity of your starship
+            progreso: Lost progress on a vow, expedition, connection, or combat
+      do:
+        progress:
+          say: 'Envision how this undermines your progress, and clear 1 unit on that track per its rank: troublesome, 3 boxes; dangerous, 2; formidable, 1; extreme, 2 ticks; epic, 1 tick.'
+    endure-harm:
+      name: Endure Harm
+      description: 'When you face physical injury, fatigue, or illness: -1 health for minor harm, -2 serious, -3 major (at 0, Lose Momentum for the rest). If your health is 0, or you resist, roll +health or +iron, the higher. Strong hit: +1 health if not wounded, or +1 momentum. Weak hit: if not wounded, -1 momentum for +1 health. Miss: -1 health or -2 momentum; at 0, wounded, permanently harmed, or the table.'
+      params:
+        dano:
+          name: How much harm?
+          choices: { '1': '-1: minor harm', '2': '-2: serious harm', '3': '-3: major harm' }
+        resistir:
+          name: Do you resist the harm?
+          description: 'You roll to see how you weather it: it may go better or worse.'
+          choices: { no: No, si: 'Yes' }
+        armadura:
+          name: Do you let your armor take the hit?
+          description: 'You roll your action die: on a 4 or greater you ignore the harm; on a 1-3 too, but your armor is broken (Repair, 5 points).'
+          choices: { no: No, si: 'Yes' }
+        stat: { name: Stat }
+        opcion:
+          name: You choose
+          choices:
+            quitar: 'Shake it off: +1 health'
+            abrazar: 'Embrace the pain: +1 momentum'
+        cambiar:
+          name: Lose momentum for health?
+          choices: { no: 'No, press on', si: 'Yes: Lose Momentum (-1) and +1 health' }
+        peor:
+          name: It's worse than you thought
+          choices: { salud: An additional -1 health, impulso: Lose Momentum (-2) }
+        grave:
+          name: Your health is 0
+          choices:
+            herido: Mark wounded
+            danado: Mark permanently harmed
+            tabla: Roll on the table
+        fuego:
+          name: Do you ignore the harm and turn it into fire?
+          description: You get back the health you were losing and take as much fire as the harm.
+          choices: { no: No, si: 'Yes' }
+    endure-stress:
+      name: Endure Stress
+      description: 'When you face mental strain, shock, or despair: -1 spirit for minor stress, -2 serious, -3 major (at 0, Lose Momentum for the rest). If your spirit is 0, or you resist, roll +spirit or +heart, the higher. Strong hit: +1 spirit if not shaken, or +1 momentum. Weak hit: if not shaken, -1 momentum for +1 spirit. Miss: -1 spirit or -2 momentum; at 0, shaken, traumatized, or the table.'
+      params:
+        estres:
+          name: How much stress?
+          choices: { '1': '-1: minor stress', '2': '-2: serious stress', '3': '-3: major stress' }
+        resistir:
+          name: Do you resist the stress?
+          description: 'You roll to see how you weather it: it may go better or worse.'
+          choices: { no: No, si: 'Yes' }
+        stat: { name: Stat }
+        opcion:
+          name: You choose
+          choices:
+            quitar: 'Shake it off: +1 spirit'
+            abrazar: 'Embrace the darkness: +1 momentum'
+        cambiar:
+          name: Lose momentum for spirit?
+          choices: { no: 'No, press on', si: 'Yes: Lose Momentum (-1) and +1 spirit' }
+        peor:
+          name: It's worse than you thought
+          choices: { espiritu: An additional -1 spirit, impulso: Lose Momentum (-2) }
+        grave:
+          name: Your spirit is 0
+          choices:
+            desasosiego: Mark shaken
+            traumatizado: Mark traumatized
+            tabla: Roll on the table
+    withstand-damage:
+      name: Withstand Damage
+      description: "When your starship or a support vehicle faces a damaging situation or environment: -1 integrity for minor damage, -2 serious, -3 major (at 0, Lose Momentum for the rest). If its integrity is 0, or you resist, roll +integrity. Strong hit: +1 integrity if not battered, or +1 momentum. Weak hit: if not battered, -1 momentum for +1 integrity. Miss: -1 integrity or -2 momentum; at 0, the starship is battered or cursed, a module broken, a broken one destroyed, or the table; a support vehicle battered or the table (destroyed, it's discarded)."
+      params:
+        dano:
+          name: How much damage?
+          choices: { '1': '-1: minor damage', '2': '-2: serious damage', '3': '-3: major damage' }
+        vehiculo: { name: Which vehicle takes the damage? }
+        resistir:
+          name: Do you resist the damage?
+          description: 'You roll to see how your starship weathers it: it may go better or worse.'
+          choices: { no: No, si: 'Yes' }
+        opcion:
+          name: You choose
+          choices:
+            esquivar: 'Bypass: +1 integrity'
+            aguantar: 'Ride it out: +1 momentum'
+        cambiar:
+          name: Lose momentum for integrity?
+          choices: { no: 'No, press on', si: 'Yes: Lose Momentum (-1) and +1 integrity' }
+        peor:
+          name: It's worse than you thought
+          choices: { integridad: An additional -1 integrity, impulso: Lose Momentum (-2) }
+        grave:
+          name: Your starship's integrity is 0
+          choices:
+            maltrecha: Mark the starship battered
+            maldita: Mark the starship cursed
+            modulo: Mark a module as broken
+            destruir: Destroy a broken module (discard it)
+            tabla: Roll on the table
+        modulo: { name: Which module breaks? }
+        roto: { name: Which broken module is destroyed? }
+        sufres:
+          name: What do you suffer on the rough ride?
+          choices:
+            {
+              dano: Endure Harm (-2),
+              estres: Endure Stress (-2),
+              acompanante: Companion Takes a Hit (-2),
+            }
+      do:
+        shields: { say: 'Your shields stop the damage up to their value, and drop by 1.' }
+        reboot:
+          { say: 'You reboot critical systems in desperation: the weak hit counts as a miss.' }
+    danos-apoyo:
+      name: Damage to a support vehicle
+      description: 'Withstand Damage on a support vehicle: its own integrity. At 0 on a miss, battered or the table; destroyed, its asset is discarded.'
+      params:
+        dano: { name: How much damage? }
+        vehiculo: { name: Which vehicle? }
+        resistir:
+          name: Do you resist the damage?
+          description: 'You roll to see how your vehicle weathers it: it may go better or worse.'
+          choices: { no: No, si: 'Yes' }
+        opcion:
+          name: You choose
+          choices:
+            esquivar: 'Bypass: +1 integrity'
+            aguantar: 'Ride it out: +1 momentum'
+        cambiar:
+          name: Lose momentum for integrity?
+          choices: { no: 'No, press on', si: 'Yes: Lose Momentum (-1) and +1 integrity' }
+        peor:
+          name: It's worse than you thought
+          choices: { integridad: An additional -1 integrity, impulso: Lose Momentum (-2) }
+        grave:
+          name: Your support vehicle's integrity is 0
+          choices: { maltrecho: Mark the vehicle battered, tabla: Roll on the table }
+        sufres:
+          name: What do you suffer on the rough ride?
+          choices:
+            {
+              dano: Endure Harm (-2),
+              estres: Endure Stress (-2),
+              acompanante: Companion Takes a Hit (-2),
+            }
+      do:
+        destroyed: { say: 'Your support vehicle is destroyed: discard its asset.' }
+    descartar-baza:
+      name: Discard an asset
+      description: The asset is lost, with the abilities it had.
+      params:
+        baza: { name: Which asset? }
+    companion-hit:
+      name: Companion Takes a Hit
+      description: 'When your companion faces physical hardship: -1 health for minor harm, -2 serious, -3 major (at 0, Lose Momentum for the rest). If its health is 0, or you test its resilience, roll +its health. Strong hit: +1 health. Weak hit: if its health is not 0, -1 momentum for +1 health. Miss: an additional -1 health or -2 momentum; at 0, out of action until given aid, and dead or destroyed on a match (its asset discarded).'
+      params:
+        dano:
+          name: How much harm?
+          choices: { '1': '-1: minor harm', '2': '-2: serious harm', '3': '-3: major harm' }
+        acompanante: { name: Which companion? }
+        probar:
+          name: Do you test its resilience?
+          description: 'You roll +its health to see how it weathers it: it may go better or worse.'
+          choices: { no: No, si: 'Yes' }
+        cambiar:
+          name: Lose momentum for its health?
+          choices: { no: 'No, it presses on', si: 'Yes: Lose Momentum (-1) and +1 health' }
+        peor:
+          name: It's worse than you thought
+          choices: { salud: An additional -1 health, impulso: Lose Momentum (-2) }
+      do:
+        rallies: { say: Your companion rallies. }
+        dead: { say: 'Your companion is dead or destroyed: discard its asset.' }
+        out: { say: Your companion is out of action until given aid. }
+    sacrifice-resources:
+      name: Sacrifice Resources
+      description: "When you lose or consume resources: -1 supply for a minor loss, -2 serious, -3 major, everyone's. At 0, all of you mark unprepared; while unprepared, you pay with another suffer move."
+      params:
+        cuanto:
+          name: How much?
+          choices: { '1': '-1: a minor loss', '2': '-2: a serious loss', '3': '-3: a major loss' }
+        cambio:
+          name: 'Unprepared: what do you suffer instead?'
+          choices: { impulso: Lose Momentum, dano: Endure Harm, estres: Endure Stress }
+        carga:
+          name: How much do you pay with your hold's cargo?
+          description: You may pay some of the cost, or all of it, with cargo instead of supply.
+      do:
+        hardship: { say: 'You are already unprepared: envision how this loss causes you hardship.' }
+    out-of-supply:
+      name: Unprepared
+      description: When your supply is exhausted (reduced to 0), all of you mark unprepared.
+    face-death:
+      name: Face Death
+      description: 'If death is immediate and unavoidable, you are dead. When you are brought to the brink of death with a chance for recovery or redemption: +heart. Strong hit: you are cast back into the mortal world. Weak hit: a noble sacrifice, or an extreme quest in exchange for your life (doomed). Miss: you are dead.'
+      params:
+        eleccion:
+          name: You choose
+          choices:
+            mision: 'There is more to be done: Swear an Iron Vow (extreme) and return, doomed'
+            sacrificio: You die, but not before making a noble sacrifice
+        hora:
+          name: Is it not yet your time?
+          description: 'By Fated II, with your background vow unfulfilled: instead of rolling, an automatic strong hit. If you do, the asset counts as an impact (and no longer protects you) until you next Reach a Milestone on your background vow.'
+          choices: { no: 'No: you roll', si: 'Yes: an automatic strong hit' }
+      do:
+        not-yet: { say: 'It is not yet your time: an automatic strong hit.' }
+        back: { say: You are cast back into the mortal world. }
+        quest:
+          say: Envision what is revealed or asked of you at death's door, and Swear an Iron Vow to complete an extreme quest. When you complete it, clear doomed.
+        sacrifice: { say: Envision your final moments. }
+    face-desolation:
+      name: Face Desolation
+      description: 'When you are brought to the brink of desolation: +heart. Strong hit: you resist and press on. Weak hit: a noble sacrifice, or a vision you swear to prevent through an extreme quest (tormented). Miss: you succumb to despair or horror and are lost.'
+      params:
+        eleccion:
+          name: You choose
+          choices:
+            vision: 'You see a dreaded future: Swear an Iron Vow (extreme) to prevent it and return to your senses, tormented'
+            sacrificio: Your spirit breaks, but not before you make a noble sacrifice
+        hora:
+          name: Is it not yet your time?
+          description: 'By Fated II, with your background vow unfulfilled: instead of rolling, an automatic strong hit. If you do, the asset counts as an impact (and no longer protects you) until you next Reach a Milestone on your background vow.'
+          choices: { no: 'No: you roll', si: 'Yes: an automatic strong hit' }
+      do:
+        not-yet: { say: 'It is not yet your time: an automatic strong hit.' }
+        resist: { say: You resist and press on. }
+        vision:
+          say: Envision that dark future, and Swear an Iron Vow to prevent it through an extreme quest. When you complete it, clear tormented.
+        sacrifice: { say: Envision your final moments. }
+    overcome-destruction:
+      name: Overcome Destruction
+      description: 'When your starship is destroyed or irrevocably lost, and you survive: your connections may replace some of what was lost. A progress move against your bonds legacy. Strong hit: a favor, without conditions. Weak hit: you owe someone (indebted, and an extreme quest in their service). Miss: as above, but that quest is against your nature, forces you to forsake another vow, or serves an enemy.'
+      do:
+        discard:
+          { say: "Discard your starship's asset, with its modules and docked support vehicles." }
+        favor: { say: You may call in a favor. This comes without conditions. }
+        owe:
+          say: You owe someone. Swear an Iron Vow to complete an extreme quest in their service. When you complete it, clear indebted.
+        owe-worse:
+          say: You owe someone. Swear an Iron Vow to complete an extreme quest in their service, one against your nature, that forces you to Forsake Your Vow on another quest, or in the service of an enemy. When you complete it, clear indebted.
+        experience:
+          say: If you accept the cost, take 1 experience for every marked ability on the discarded assets (3 at least), to spend only on a new starship, modules, and support vehicles.
+    sojourn:
+      name: Sojourn
+      description: 'When you spend time recovering within a community: +heart. Strong hit: a safe refuge; you and each ally take two recover moves (Heal, Hearten, Repair, or Resupply) as automatic strong hits. Weak hit: one each, three at most among the group. Miss: the community asks something of you, or Pay the Price.'
+      params:
+        fallo:
+          name: You choose
+          choices:
+            ayuda: The community needs your help, or makes a costly demand in exchange for safe harbor
+            precio: 'You find no relief and the situation grows worse: Pay the Price'
+      do:
+        refuge: { say: This is a safe refuge. }
+        short:
+          say: 'Time is short or resources are strained: one recover move each, three at most among the group.'
+        allies: { say: 'If you have allies, each takes theirs with Recover on a sojourn, acting.' }
+        help:
+          say: 'Envision what they ask of you. If you do it, or Swear an Iron Vow to see it done, the sojourn is a strong hit: take your recover moves with Recover on a sojourn.'
+    sojourn-recover:
+      name: Recover on a sojourn
+      description: 'After a Sojourn that went well: your recover moves, each an automatic strong hit (two on a strong hit, one on a weak hit).'
+      params:
+        uno:
+          name: First recover move
+          choices: { heal: Heal, hearten: Hearten, repair: Repair, resupply: Resupply }
+        dos:
+          name: Second recover move
+          description: It may be the same again.
+          choices: { heal: Heal, hearten: Hearten, repair: Repair, resupply: Resupply }
+    heal:
+      name: Heal
+      description: 'When you receive medical care or provide treatment: +iron treated by someone not an ally, the lower of iron and wits mending your own wounds, +wits providing care. Strong hit: if wounded, clear it and +2 health; otherwise +3 health. Weak hit: as above, but Lose Momentum (-2) or Sacrifice Resources (-2). Miss: Pay the Price.'
+      params:
+        quien: { name: Who is treated? }
+        como:
+          name: How?
+          choices:
+            recibir: Receive treatment from someone (not an ally) (+iron)
+            propias: Mend your own wounds (+iron or +wits, the lower)
+            cuidar: Provide care (+wits)
+            acompanante: Obtain treatment for a companion (+heart)
+        acompanante: { name: Which companion? }
+        stat: { name: Stat }
+        coste:
+          name: It costs extra time or resources
+          choices: { impulso: Lose Momentum (-2), suministros: Sacrifice Resources (-2) }
+        auto: { name: Without rolling }
+    hearten:
+      name: Hearten
+      description: 'When you socialize, share intimacy, or find a moment of peace: +heart. Strong hit: if shaken, clear it and +1 spirit; otherwise +2 spirit (+1 more as you Sojourn). Weak hit: as above, but Lose Momentum (-1). Miss: Pay the Price.'
+      params:
+        auto: { name: Without rolling }
+      do:
+        fleeting:
+          {
+            say: 'This indulgence is fleeting: envision an interruption, complication, or inner conflict.',
+          }
+    resupply:
+      name: Resupply
+      description: 'When you attempt to bolster your readiness: +heart to barter or appeal, +iron to threaten or seize, +shadow to steal or swindle, +wits to scavenge or craft. Strong hit: if unprepared, clear it and +1 supply; otherwise +2 supply; or acquire a specific item and +1 momentum. Weak hit: as above, after a cost or complication. Miss: Pay the Price.'
+      params:
+        stat:
+          name: How do you do it?
+          choices:
+            corazon: Barter or make an appeal (+heart)
+            hierro: Threaten or seize (+iron)
+            sombra: Steal or swindle (+shadow)
+            ingenio: Scavenge or craft (+wits)
+        opcion:
+          name: You choose
+          choices:
+            suministros: 'Supply: +2 (if unprepared, clear it and +1)'
+            objeto: 'You acquire a specific item or resource you need: +1 momentum'
+        auto: { name: Without rolling }
+        municion:
+          name: Do you exchange supply for missile ammo?
+          description: If you Resupply in a place where your missiles can be replenished, you may exchange the supply you earn for ammo.
+      do:
+        obstacle:
+          {
+            say: 'First you must deal with a cost, complication, or demand: envision the obstacle.',
+          }
+    repair:
+      name: Repair
+      description: 'When you make repairs to your vehicles, modules, mechanical companions, or other devices: +wits making your own repairs, +supply obtaining them from someone not an ally. On a hit, repair points per the situation (at a facility 5/3, in the field 3/1, under fire 2/0), and up to 3 more by sacrificing supply. Clear battered on a vehicle, 2; fix a broken module, 2; +1 integrity on a vehicle, 1; +1 health for a mechanical companion, 1; another device, 3 (2 with a complication or malfunction). Miss: Pay the Price.'
+      params:
+        stat:
+          name: Who makes the repairs?
+          choices:
+            ingenio: You, or a companion you direct (+wits)
+            suministros: Someone not an ally (+supply)
+        donde:
+          name: Where?
+          choices:
+            instalacion: At a well-equipped facility (5 points, 3 on a weak hit)
+            terreno: In the field, on your own (3 points, 1 on a weak hit)
+            fuego: Under fire, in a crisis (2 points, 0 on a weak hit)
+        extra:
+          name: Do you sacrifice supply for points?
+          description: Each -1 supply, 1 extra point (3 at most).
+        maltrecha:
+          name: Clear battered from your starship? (2 points)
+          choices: { no: No, si: 'Yes' }
+        integridad: { name: How much integrity do you give your starship? (1 point each) }
+        apoyo: { name: Which support vehicle do you repair? }
+        apoyo-maltrecho:
+          name: Clear battered from it? (2 points, 1 with a VEHICLE BAY)
+          choices: { no: No, si: 'Yes' }
+        apoyo-integridad: { name: How much integrity do you give it? (1 point each) }
+        acompanante: { name: Which mechanical companion do you repair? }
+        acompanante-salud: { name: How much health do you give it? (1 point each) }
+        senda: { name: What do you fix of what you have broken? }
+        senda-arreglar:
+          name: Do you fix it?
+          choices: { no: No, si: 'Yes' }
+        modulos: { name: Which broken modules do you fix? (2 points each) }
+        aparato:
+          name: Do you repair another device?
+          choices:
+            no: No
+            arreglado: Yes (3 points)
+            complicado: Yes, with a complication or malfunction (2 points)
+        auto: { name: Without rolling }
+      do:
+        device: { say: The device is repaired. }
+        device-flawed:
+          { say: 'The device works, but with a complication or malfunction: envision which.' }
+        miss: { say: The repairs are not made and the situation worsens. }
+    pay-the-price:
+      name: Pay the Price
+      description: "When you suffer the outcome of an action: the most obvious, the Oracle's inspiration, or the table; then, if it costs something that counts, a suffer move."
+      params:
+        como:
+          name: How do you know what happens?
+          choices:
+            tabla: Roll on the table
+            obvio: The most obvious negative outcome
+            oraculo: Ask the Oracle for inspiration
+        coste:
+          name: Does it cost something that counts?
+          choices:
+            sufrir: 'Yes: a suffer move'
+            reloj: 'You resolve it by filling a tension clock'
+            nada: 'No: only what the story tells'
+        reloj: { name: Which tension clock? }
+        segmentos:
+          name: How many segments?
+          choices: { '1': One, '2': 'Two: a dramatic failure (a miss with a match)' }
+        cuanto:
+          name: How much?
+          description: "Don't drop the hammer after one bad roll: start with lesser complications and escalate if the failures stack up."
+          choices:
+            { '1': '-1: something minor', '2': '-2: something serious', '3': '-3: something major' }
+      do:
+        obvious: { say: Make the most obvious negative outcome happen. }
+        oracle:
+          say: Ask the Oracle and interpret the answer as a hardship or complication appropriate to the situation.
+        time-up:
+          {
+            say: 'Time is up: the threat or deadline triggers, with harrowing problems for your character. Remove the clock once it no longer matters.',
+          }
+    set-tension-clock:
+      name: Set a Tension Clock
+      description: 'When a looming threat or deadline hangs over a scene, or a danger escalates across scenes: name it and give it segments (4 or 6 if imminent, 8 or 10 if longer-term). It fills as you Pay the Price (two segments with a dramatic failure); full, time is up.'
+      params:
+        segmentos:
+          name: How many segments?
+          choices:
+            {
+              '4': 'Four: imminent',
+              '6': 'Six: imminent',
+              '8': 'Eight: longer-term',
+              '10': 'Ten: longer-term',
+            }
+      do:
+        write: { say: 'Write the threat or deadline as its name, under Tension clocks.' }
+    stop-tension-clock:
+      name: Stop a Tension Clock
+      description: 'When you escape the looming threat or deadline, or it is no longer relevant: remove its clock.'
+      params:
+        reloj: { name: Which clock? }
+    ask-the-oracle:
+      name: Ask the Oracle
+      description: 'When you seek to resolve a question, reveal details, or trigger events: draw a conclusion, use an oracle, or choose the odds of a yes and roll (a match, an extreme result or a twist).'
+      params:
+        odds:
+          name: How likely is a yes?
+          choices:
+            fifty-fifty: 50/50
+            almost-certain: Almost certain
+            likely: Likely
+            unlikely: Unlikely
+            small-chance: Small chance
+    swear-vow:
+      name: Swear an Iron Vow
+      description: 'When you swear upon iron to complete a quest: write your vow, give it a rank and roll +heart (+1 if you swear it to a connection, +2 if you share a bond). Strong hit: +2 momentum. Weak hit: +1 momentum. Miss: you must overcome a significant obstacle before you begin.'
+      params:
+        desde: { name: Lowest rank }
+        rango:
+          name: What rank is the quest?
+          choices:
+            '1': 'Troublesome: 3 boxes a milestone'
+            '2': 'Dangerous: 2 boxes a milestone'
+            '3': 'Formidable: 1 box a milestone'
+            '4': 'Extreme: 2 ticks a milestone'
+            '5': 'Epic: 1 tick a milestone'
+        a-quien:
+          name: Whom do you swear it to?
+          choices:
+            nadie: No one in particular
+            contacto: A connection (+1)
+            vinculo: Someone you share a bond with (+2)
+        mision:
+          name: What kind of quest is it?
+          description: 'Some of your assets do something with certain quests: as you Reach a Milestone, Fulfill it or Forsake it.'
+          choices:
+            '0': None your assets read
+            '1': 'Transport and protect something precious (Courier): safety set to 5'
+            '2': 'Recover valuable knowledge or a relic (Lore Hunter)'
+            '3': 'Wage war, or defend others from it, for payment (Mercenary)'
+            '4': 'A bounty contract (Bounty Hunter)'
+            '5': 'Resolve a dispute, negotiate an agreement or gather support (Diplomat)'
+            '6': 'In service to your faith (Devotant II)'
+            '7': 'Slay an inhuman foe in service to a community (Slayer II)'
+            '8': 'In service to your home (Homesteader)'
+            '9': 'Redeem yourself: the marked vow (Oathbreaker, one time only)'
+            '10': 'In service to the spirit (Haunted)'
+            '11': 'Clear your name or defeat the power who hunts you (Fugitive)'
+      do:
+        write: { say: 'Write your vow: name its card, under Vows.' }
+        strong: { say: You are emboldened and it is clear what you must do next. }
+        weak:
+          {
+            say: 'You are determined but begin your quest with more questions than answers: envision what you do to find a path forward.',
+          }
+        miss:
+          {
+            say: 'You must overcome a significant obstacle before you begin your quest: envision what stands in your way.',
+          }
+    reach-milestone:
+      name: Reach a Milestone
+      description: 'When you make headway in your quest (overcoming a critical obstacle, gaining meaningful insight, completing a perilous expedition, acquiring a crucial item or resource, earning vital support, defeating a notable foe): mark progress per the rank of the vow.'
+      params:
+        voto: { name: On which vow? }
+      do:
+        momentum: { say: 'By your asset: +2 momentum.' }
+        fated: { say: 'Fated II no longer counts as an impact, and protects you again.' }
+    mark-progress:
+      name: Mark progress
+      params:
+        voto: { name: Track }
+      do:
+        fated:
+          {
+            say: 'By Fated: you fill a box on your background vow, and mark 1 tick on your quests legacy track.',
+          }
+    fulfill-vow:
+      name: Fulfill Your Vow
+      description: 'Progress move: when you reach the end of your quest, your filled boxes against the challenge dice. Strong hit: fulfilled; mark a reward on your quests legacy track per its rank (troublesome 1 tick, dangerous 2, formidable 1 box, extreme 2, epic 3), and so do the allies who shared it. Weak hit: as above, but there is more to be done: if you swear to set things right, the full reward; otherwise one rank lower. Miss: forsake it, or recommit.'
+      params:
+        voto: { name: Which vow? }
+        aliados:
+          name: Which allies shared this vow?
+          description: They mark the same reward on their quests legacy track.
+        arreglar:
+          name: There is more to be done
+          choices:
+            si: 'You Swear an Iron Vow to set things right: the full reward'
+            'no': 'No: the reward one rank lower'
+        fallo:
+          name: Your vow is undone through an unexpected complication
+          choices:
+            renunciar: 'You give up on the quest: Forsake Your Vow'
+            recomprometerse: 'You recommit: clear as many boxes as the lowest of both challenge dice, and raise its rank by one (if not epic)'
+        relacion:
+          name: Which connection was the courier mission for?
+          description: 'By Courier II: with a connection you share no bond with, mark progress twice on the relationship.'
+        stat:
+          name: Which stat do you improve?
+          description: 'By Oathbreaker III: you find redemption; improve one of your stats by +1 and discard the asset.'
+        espiritu:
+          name: What do you do with the spirit?
+          choices:
+            soltar: 'Let them go: 2 ticks on your bonds legacy track for each marked ability, and discard the asset'
+            reforzar: 'Bolster your link: when you use a Haunted ability, take +1 momentum on a hit'
+      do:
+        fated:
+          {
+            say: 'By Fated, your fate is at hand: an automatic strong hit. Envision the final sacrifice that brings your story to an end.',
+          }
+        higher: { say: 'By your asset, the legacy reward is one rank higher.' }
+        kind: { say: 'By your asset: 2 more ticks on your legacy track.' }
+        fugitive:
+          {
+            say: 'You are a fugitive no more: you gain Fugitive III at no cost. If you wish, exchange this asset for another with the same number of marked abilities (by hand).',
+          }
+        redeemed:
+          {
+            say: 'You find redemption: you gain Oathbreaker III, improve a stat and discard Oathbreaker, which you may not take again.',
+          }
+        done: { say: Your vow is fulfilled. }
+        more:
+          {
+            say: 'Your vow is fulfilled, but there is more to be done, or you realize the truth of your quest.',
+          }
+    forsake-vow:
+      name: Forsake Your Vow
+      description: 'When you renounce your quest, betray your promise, or the goal is lost to you: clear the vow and envision the impact of this failure (Endure Stress, a connection losing faith, an asset abandoned, someone else paying a price or taking advantage, your reputation).'
+      params:
+        voto: { name: Which vow do you forsake? }
+        estres:
+          name: Are you demoralized or dispirited?
+          choices:
+            'no': 'No'
+            '1': 'Yes: Endure Stress (-1)'
+            '2': 'Yes: Endure Stress (-2)'
+            '3': 'Yes: Endure Stress (-3)'
+      do:
+        cost:
+          {
+            say: 'Envision the impact of this failure and choose what fits the vow: a connection loses faith (Test Your Relationship when you next interact); you abandon a path or asset (discard it); someone else pays a price; an enemy takes advantage; your reputation suffers. Any allies who shared this vow may also envision a cost.',
+          }
+        oathbreaker:
+          {
+            say: 'You forsake the vow by which you sought redemption: discard Oathbreaker, but retain the impact.',
+          }
+    make-connection:
+      name: Make a Connection
+      description: "When you search out a new relationship or give focus to an existing one (not an ally or companion): +heart. Strong hit: a new connection, with a role and rank; whenever they aid you on a move closely associated with their role, +1 and +1 momentum on a hit. Weak hit: as above, but it comes with a complication or cost. Miss: you don't make the connection and the situation worsens; Pay the Price."
+      params:
+        rango:
+          name: What rank is the connection?
+          description: How much progress each development of your relationship marks, and what forging a bond gives.
+          choices:
+            '1': 'Troublesome: 3 boxes each time'
+            '2': 'Dangerous: 2 boxes each time'
+            '3': 'Formidable: 1 box each time'
+            '4': 'Extreme: 2 ticks each time'
+            '5': 'Epic: 1 tick each time'
+      do:
+        made:
+          {
+            say: 'You have a new connection: write their name and role on their card, under Connections. When they aid you on a move closely associated with their role, Connection Aids You.',
+          }
+        weak:
+          {
+            say: 'This connection comes with a complication or cost: envision what they reveal or demand.',
+          }
+        miss: { say: "You don't make a connection and the situation worsens." }
+    connection-aid:
+      name: Connection Aids You
+      description: 'When a connection aids you on a move closely associated with their role (or their second role): +1 to your next roll (+2 if you bolstered their influence) and +1 momentum on a hit. Not while you are proving your loyalty.'
+      params:
+        contacto: { name: Which connection aids you? }
+      do:
+        aid: { say: Your connection aids you on your next move. }
+    develop-relationship:
+      name: Develop Your Relationship
+      description: 'When you reinforce your relationship with a connection (swearing a vow to undertake a perilous quest in their service, completing a quest to their benefit, leveraging their help in desperate circumstances, giving them something of worth, sharing a profound moment, standing with them against hardship, overcoming a test of your relationship): mark progress per their rank. If you already share a bond, roll +their rank instead (troublesome +1 … epic +5). Strong hit: 2 ticks on your bonds legacy track, and with a match their rank may rise. Weak hit: +2 momentum. Miss: no lasting benefit.'
+      params:
+        contacto: { name: With which connection? }
+        subir:
+          name: Did recent events bolster their standing?
+          choices: { si: 'Yes: raise their rank by one', 'no': 'No' }
+      do:
+        raised:
+          {
+            say: "Envision how recent events bolstered your connection's standing: their rank rises by one.",
+          }
+        miss: { say: You take no lasting benefit. }
+    test-relationship:
+      name: Test Your Relationship
+      description: 'When your relationship with a connection is tested through conflict, betrayal, or circumstance: +heart (+1 if you share a bond). Strong hit: Develop Your Relationship. Weak hit: as above, with a demand or complication. Miss: lose the connection (Pay the Price), or prove your loyalty with a vow of formidable rank or greater, taking no benefit from the connection until you complete it; if you refuse or fail, the connection is permanently undone.'
+      params:
+        contacto: { name: With which connection? }
+        fallo:
+          name: What do you do?
+          choices:
+            perder: 'Lose the connection: envision how this impacts you and Pay the Price'
+            lealtad: 'Prove your loyalty: envision what you offer or what they demand, and Swear an Iron Vow (formidable or greater)'
+      do:
+        weak: { say: Envision a demand or complication as a fallout of this test. }
+        loyalty:
+          {
+            say: 'Until you complete this quest, take no benefit for the connection. If you refuse or fail, the connection is permanently undone.',
+          }
+    forge-bond:
+      name: Forge a Bond
+      description: 'Progress move: when your relationship with a connection is ready to evolve, their filled boxes against the challenge dice. Strong hit: you share a bond; a reward on your bonds legacy track per their rank (troublesome 1 tick, dangerous 2, formidable 1 box, extreme 2, epic 3), and so do the allies who share this connection; then bolster their influence (+2 when they aid you) or expand it (a second role). Weak hit: as above, but they ask something more of you first: do it, or swear to. Miss: they reveal a motivation or background that puts you at odds; if you recommit, clear as many boxes as the lowest of both challenge dice, and raise their rank by one.'
+      params:
+        contacto: { name: With which connection? }
+        peticion:
+          name: They ask something more of you first
+          choices:
+            hecho: 'You do it: the bond and the reward'
+            jurar: 'You swear to: Swear an Iron Vow, and the bond once you fulfill it'
+        fallo:
+          name: They reveal something that puts you at odds
+          choices:
+            recomprometerse: 'You recommit: clear as many boxes as the lowest of both challenge dice, and raise their rank by one (if not epic)'
+            dejar: You let it be
+      do:
+        request: { say: 'They ask something more of you first: envision what it is.' }
+        odds: { say: They reveal a motivation or background that puts you at odds. }
+    bond-forged:
+      name: You share a bond
+      params:
+        contacto: { name: Connection }
+        aliados:
+          name: Which allies share this connection?
+          description: They mark the same reward on their bonds legacy track.
+        influencia:
+          name: What do you choose?
+          choices:
+            reforzar: 'Bolster their influence: +2 instead of +1 when they aid you'
+            ampliar: 'Expand their influence: a second role, in which they also aid you with +1 and +1 momentum'
+      do:
+        bond: { say: You now share a bond. }
+        role: { say: Write their second role on their card. }
+    vow-for-connection:
+      name: A vow for a connection
+      params:
+        cumplido: { name: Fulfilled }
+        contacto:
+          name: Was it a vow for a connection?
+          description: One proving your loyalty, or what they asked of you before forging a bond.
+      do:
+        proven: { say: 'You proved your loyalty: your connection aids you again.' }
+        undone: { say: 'You did not prove your loyalty: the connection is permanently undone.' }
+        nobond: { say: 'You did not do what they asked: you share no bond.' }
+    mark-legacy:
+      name: Mark your legacy
+      params:
+        legado: { name: Legacy track }
+        completo: { name: Times completed }
+        rayas: { name: Ticks }
+      do:
+        completed:
+          {
+            say: 'You fill the tenth box of a legacy track: clear it and start again. From now on each box earns 1 experience, and a progress roll against it counts 10.',
+          }
+    legacy-full-quests:
+      name: Quests legacy completed
+      description: 'When the tenth box of the quests legacy track fills, it is cleared and starts again: from then on each box earns 1 experience.'
+    legacy-full-bonds:
+      name: Bonds legacy completed
+      description: 'When the tenth box of the bonds legacy track fills, it is cleared and starts again: from then on each box earns 1 experience.'
+    legacy-full-discoveries:
+      name: Discoveries legacy completed
+      description: 'When the tenth box of the discoveries legacy track fills, it is cleared and starts again: from then on each box earns 1 experience.'
+    advance:
+      name: Advance
+      description: 'When you develop your abilities, improve your resources, gain a reward, or boost your influence: 3 experience for a new asset, or 2 for another ability of one you have (1 less for a support vehicle with a vehicle bay). Module, support vehicle, path, companion or deed, as fits your focus and opportunities.'
+      params:
+        que:
+          name: What do you take?
+          choices:
+            nueva: A new asset (3 experience)
+            mejora: Another ability of an asset you have (2 experience)
+        tipo:
+          name: Of what kind?
+          choices:
+            modulo: 'Module: upgrade your command vehicle'
+            apoyo: 'Support vehicle: acquire or improve a secondary vehicle'
+            senda: 'Path: bolster your personal capabilities or follow a new calling'
+            acompanante: 'Companion: gain or improve a trusted helper'
+            hazana: 'Deed: learn from your experiences or build a legacy'
+            nave: 'Your starship: another ability of your command vehicle'
+        baza: { name: Which asset? }
+        capacidad: { name: Which ability? }
+      do:
+        none: { say: There is none you can take now with your experience. }
+    continue-legacy:
+      name: Continue a Legacy
+      description: "Progress move: when you retire from your life as Ironsworn, or succumb to death or desolation, you may create a new character in your established setting. Roll against each of the former character's legacy tracks: quests, bonds and discoveries. For each strong hit, weak hit or miss, choose what the new one inherits."
+      do:
+        quests: { say: Against the quests legacy track. }
+        bonds: { say: Against the bonds legacy track. }
+        discoveries: { say: Against the discoveries legacy track. }
+        strong:
+          {
+            say: 'For each strong hit, one of these (or one of the weak hit or miss options): **Follow their path**, one path or companion asset of the former character, at no cost, with its marked abilities; **Share a connection**, one of their connections, with its progress and bond benefits; **Accept an inheritance**, their command vehicle and one module or support vehicle, at no cost, with their abilities.',
+          }
+        weak:
+          {
+            say: 'For each weak hit, one of these (or one of the miss options): **See it through**, one of their unfinished quests, with Swear an Iron Vow as an automatic strong hit and up to half their progress marked; **Rebuild a connection**, one of theirs changed by time: when you Make a Connection with them, an automatic strong hit and two ticks on your bonds legacy track; **Explore familiar ground**, a place meaningful to them: when you first visit it, envision how it has changed or is endangered, and two ticks on your discoveries legacy track.',
+          }
+        miss:
+          {
+            say: "For each miss, one of these: **Deal with the aftermath**, one of their foes has gained power or influence; **Switch loyalties**, you begin in opposition to their beliefs, goals, or allegiances; **Open Pandora's Box**, an advancement or discovery has unleashed unexpectedly dire consequences.",
+          }
+    undertake-expedition:
+      name: Undertake an Expedition
+      description: 'When you trailblaze a route through perilous space, journey over hazardous terrain, or survey a mysterious site: give the expedition a name and rank. For each segment, +edge if you move at speed, +shadow if you keep under the radar, +wits if you stay vigilant. Strong hit: you reach a waypoint and mark progress per its rank. Weak hit: as above, but this progress costs you: a suffer move (-2) or two (-1) en route, or a peril at the waypoint. Miss: a crisis, or an immediate hardship or threat at a waypoint; no progress, and Pay the Price.'
+      params:
+        rango:
+          name: What rank is the expedition?
+          choices:
+            '1': 'Troublesome: 3 boxes a waypoint'
+            '2': 'Dangerous: 2 boxes a waypoint'
+            '3': 'Formidable: 1 box a waypoint'
+            '4': 'Extreme: 2 ticks a waypoint'
+            '5': 'Epic: 1 tick a waypoint'
+        enfoque:
+          name: How do you approach this segment?
+          choices:
+            filo: Move at speed (+edge)
+            sombra: Keep under the radar (+shadow)
+            ingenio: Stay vigilant (+wits)
+        coste:
+          name: This progress costs you
+          choices:
+            uno: 'Suffer costs en route: a suffer move (-2)'
+            dos: 'Suffer costs en route: two suffer moves (-1)'
+            peligro: 'Face a peril at the waypoint: envision what you encounter'
+            seguridad: 'The safety of what you carry: -1 (a courier mission)'
+        seguridad:
+          name: Do you pay it with the safety of what you carry?
+          description: 'On a courier mission: -1 safety as the cost instead of Pay the Price (-2 with a match).'
+          choices: { no: 'No: Pay the Price', si: 'Yes: -1 safety (-2 with a match)' }
+        trazar:
+          name: Do you plot an alternate path?
+          description: 'By Navigator III, once per expedition: you ignore the result, plot an alternate path, and make it an automatic strong hit.'
+          choices: { no: No, si: 'Yes: an automatic strong hit' }
+      do:
+        alternate: { say: 'You plot an alternate path: an automatic strong hit.' }
+        name: { say: 'Name the expedition: where you are going, or what you survey.' }
+        waypoint:
+          {
+            say: 'You reach a waypoint: envision the location (the location theme, space or planet oracles inspire you).',
+          }
+        peril: { say: 'You face a peril at the waypoint: envision what you encounter.' }
+        miss:
+          {
+            say: 'You are waylaid by a crisis, or arrive at a waypoint to confront an immediate hardship or threat. You mark no progress.',
+          }
+    expedition-progress:
+      name: Expedition progress
+    explore-waypoint:
+      name: Explore a Waypoint
+      description: 'When you divert from an expedition to examine a notable location: +wits. Strong hit: an opportunity (+2 momentum) or progress on your expedition; with a match, you may Make a Discovery instead. Weak hit: something interesting, but bound up in a peril or revealing an ominous aspect; +1 momentum. Miss: an immediate hardship or threat, Pay the Price; with a match, you may Confront Chaos instead.'
+      params:
+        descubrir:
+          name: Something wondrous
+          choices:
+            'no': 'No: an opportunity or progress'
+            si: Make a Discovery instead
+        opcion:
+          name: You choose
+          choices:
+            oportunidad: 'Find an opportunity: a favorable insight, situation, resource, or encounter, and +2 momentum'
+            progreso: 'Gain progress on your expedition, per its rank'
+        caos:
+          name: Something dreadful
+          choices:
+            'no': 'No: an immediate hardship or threat, and Pay the Price'
+            si: Confront Chaos instead
+      do:
+        opportunity:
+          { say: 'Envision the favorable insight, situation, resource, or encounter you find.' }
+        weak:
+          {
+            say: 'You uncover something interesting, but it is bound up in a peril or reveals an ominous aspect of this place: envision what you encounter.',
+          }
+        miss: { say: You encounter an immediate hardship or threat. }
+    make-discovery:
+      name: Make a Discovery
+      description: 'When your exploration of a waypoint uncovers something wondrous: roll on the table or choose, and envision its nature and how it is revealed. When you first experience or engage with it, you and your allies mark two ticks on your discoveries legacy track.'
+      params:
+        como:
+          name: What do you discover?
+          choices:
+            tirar: Roll on the table
+            elegir: Choose it on the table (in the Oracle)
+        aliados:
+          name: Which allies discover it with you?
+          description: They also mark two ticks on their discoveries legacy track.
+      do:
+        chosen: { say: Choose one on the Make a Discovery table. }
+        envision: { say: Envision the nature of the discovery and how it is revealed. }
+    confront-chaos:
+      name: Confront Chaos
+      description: 'When your exploration of a waypoint uncovers something dreadful: decide how many aspects it has (one, two or three), roll or choose them on the table, and envision how the encounter begins. For each, when you first confront it, you and your allies mark one tick on your discoveries legacy track.'
+      params:
+        aspectos:
+          name: How many aspects does it have?
+          choices: { '1': One, '2': Two, '3': Three }
+        como:
+          name: Which ones?
+          choices:
+            tirar: Roll them on the table
+            elegir: Choose them on the table (in the Oracle)
+        aliados:
+          name: Which allies confront it with you?
+          description: They also mark one tick an aspect on their discoveries legacy track.
+      do:
+        chosen: { say: Choose that many aspects on the Confront Chaos table. }
+        envision: { say: Envision how the encounter begins. }
+    finish-expedition:
+      name: Finish an Expedition
+      description: 'Progress move: when your expedition comes to an end, its filled boxes against the challenge dice. Strong hit: you reach your destination or complete your survey; mark a reward on your discoveries legacy track per its rank (troublesome 1 tick, dangerous 2, formidable 1 box, extreme 2, epic 3), and so do the allies who shared it. Weak hit: as above, but you face an unforeseen complication at the end, and the reward is one rank lower (none for a troublesome one). Miss: your destination is lost to you, or you understand its true nature or cost: abandon it, or return to it.'
+      params:
+        aliados:
+          name: Which allies shared this expedition?
+          description: They mark the same reward on their discoveries legacy track.
+        fallo:
+          name: Your destination is lost to you
+          choices:
+            abandonar: 'Abandon the expedition: envision the cost of this setback and Pay the Price'
+            volver: 'Return to the expedition: clear as many boxes as the lowest of both challenge dice, and raise its rank by one (if not epic)'
+      do:
+        done: { say: You reach your destination or complete your survey. }
+        complication:
+          {
+            say: 'You reach your destination or complete your survey, but face an unforeseen complication at the end of your expedition: envision what you encounter.',
+          }
+    set-course:
+      name: Set a Course
+      description: 'When you follow a known route through perilous space, across hazardous terrain, or within a mysterious site: +supply. Strong hit: you reach your destination and the situation there favors you, +1 momentum. Weak hit: you arrive, but face a cost or complication: a suffer move (-2) or two (-1) en route, or a complication at the destination. Miss: you are waylaid by a significant threat, Pay the Price; if you overcome it, you push on safely to your destination.'
+      params:
+        coste:
+          name: You arrive, but…
+          choices:
+            uno: 'Suffer costs en route: a suffer move (-2)'
+            dos: 'Suffer costs en route: two suffer moves (-1)'
+            complicacion: 'Face a complication at the destination: envision what you encounter'
+            seguridad: 'The safety of what you carry: -1 (a courier mission)'
+        seguridad:
+          name: Do you pay it with the safety of what you carry?
+          description: 'On a courier mission: -1 safety as the cost instead of Pay the Price (-2 with a match).'
+          choices: { no: 'No: Pay the Price', si: 'Yes: -1 safety (-2 with a match)' }
+        superas:
+          name: Do you overcome this obstacle?
+          choices:
+            'no': 'Not yet: you stay where you are'
+            si: 'Yes: you push on safely to your destination'
+      do:
+        strong: { say: You reach your destination and the situation there favors you. }
+        complication:
+          {
+            say: 'You arrive, but face a complication at your destination: envision what you encounter.',
+          }
+        miss: { say: You are waylaid by a significant threat en route. }
+    enter-fray:
+      name: Enter the Fray
+      description: 'When you initiate combat or are forced into a fight: envision your objective and give it a rank (one for each phase or discrete challenge). Roll +edge on the move, +heart facing off against your foe, +iron in the thick of it at close quarters, +shadow preparing to act against an unaware foe, +wits caught in a trap or sizing up the situation. Strong hit: +2 momentum and in control. Weak hit: one of them. Miss: the fight begins with you in a bad spot.'
+      params:
+        contra:
+          name: Whom do you fight?
+          choices:
+            enemigo: 'A foe: one here, or someone new'
+            nadie: 'Nobody in particular: escaping, protecting someone, reaching something'
+        foe: { name: Against whom? }
+        oraculo:
+          name: Do you ask the Oracle what it is?
+          choices:
+            'no': 'No: I envision it, or already know'
+            criatura: 'A creature (the Oracle)'
+            personaje: 'A character (the Oracle)'
+            nave: 'A starship (the Oracle)'
+        rango:
+          name: What rank is your objective?
+          choices:
+            '1': 'Troublesome: 3 boxes each time'
+            '2': 'Dangerous: 2 boxes each time'
+            '3': 'Formidable: 1 box each time'
+            '4': 'Extreme: 2 ticks each time'
+            '5': 'Epic: 1 tick each time'
+        stat:
+          name: How do you enter?
+          choices:
+            filo: 'On the move (+edge)'
+            corazon: 'Facing off against your foe (+heart)'
+            hierro: 'In the thick of it at close quarters (+iron)'
+            sombra: 'Preparing to act against an unaware foe (+shadow)'
+            ingenio: 'Caught in a trap or sizing up the situation (+wits)'
+        opcion:
+          name: Choose one
+          choices:
+            impulso: '+2 momentum'
+            control: You are in control
+        escudos:
+          name: Do you raise your shields to 3 without rolling?
+          description: 'With Shields III: shields at 3 and +1 momentum.'
+          choices: { no: No, si: 'Yes: shields at 3, +1 momentum' }
+      do:
+        write:
+          {
+            say: 'Write your objective on its card, under Objectives. If the combat includes discrete challenges or phases, Set an Objective for each.',
+          }
+        sniped: { say: 'You already took one out from afar: mark progress on this objective.' }
+        miss: { say: The fight begins with you in a bad spot. }
+    set-objective:
+      name: Set an Objective
+      description: "When the combat includes discrete challenges or phases, or the situation changes: envision another objective and give it a rank. It doesn't change your position."
+      params:
+        contra:
+          name: Against whom?
+          choices:
+            enemigo: 'A foe: one here, or someone new'
+            nadie: 'Nobody in particular: escaping, protecting someone, reaching something'
+        foe: { name: Against whom? }
+        rango:
+          name: What rank is the objective?
+          choices:
+            '1': 'Troublesome: 3 boxes each time'
+            '2': 'Dangerous: 2 boxes each time'
+            '3': 'Formidable: 1 box each time'
+            '4': 'Extreme: 2 ticks each time'
+            '5': 'Epic: 1 tick each time'
+      do:
+        write: { say: 'Write your objective on its card, under Objectives.' }
+    gain-ground:
+      name: Gain Ground
+      description: 'In control, when you take action to reinforce your position or move toward an objective: +edge in pursuit, fleeing, or maneuvering; +heart charging boldly, aiding others, negotiating, or commanding; +iron with force, powering through, or making a threat; +shadow hiding, preparing an ambush, or misdirecting; +wits coordinating a plan or studying a situation. On a hit you stay in control: strong, two of mark progress, +2 momentum or +1 on your next move; weak, one. Miss: your foe gains the upper hand, the fight moves, or a new peril appears; in a bad spot, Pay the Price.'
+      params:
+        stat:
+          name: How do you do it?
+          choices:
+            filo: 'In pursuit, fleeing, or maneuvering (+edge)'
+            corazon: 'Charging boldly into action, aiding others, negotiating, or commanding (+heart)'
+            hierro: 'Gaining leverage with force, powering through, or making a threat (+iron)'
+            sombra: 'Hiding, preparing an ambush, or misdirecting (+shadow)'
+            ingenio: 'Coordinating a plan, studying a situation, or cleverly gaining leverage (+wits)'
+        deja:
+          name: Choose two; which do you leave?
+          choices:
+            mas: 'I take mark progress and +2 momentum'
+            impulso: 'I take mark progress and +1 on my next move'
+            progreso: 'I take +2 momentum and +1 on my next move'
+        elige:
+          name: Choose one
+          choices:
+            progreso: Mark progress
+            impulso: '+2 momentum'
+            mas: '+1 on your next move (not a progress move)'
+        objetivo: { name: On which objective? }
+      do:
+        miss:
+          {
+            say: 'Your foe gains the upper hand, the fight moves to a new location, or you encounter a new peril.',
+          }
+    react-under-fire:
+      name: React Under Fire
+      description: 'In a bad spot, when you take action in a fight to avoid danger or overcome an obstacle: +edge in pursuit, fleeing, dodging, getting back into position, or taking cover; +heart remaining stalwart against fear or temptation; +iron blocking or diverting with force, or taking the hit; +shadow moving into hiding or creating a distraction; +wits changing the plan or finding a way out. Strong hit: you succeed and are in control, +1 momentum. Weak hit: you avoid the worst, at a cost: a suffer move (-1); you stay in a bad spot. Miss: the situation worsens; you stay in a bad spot, Pay the Price.'
+      params:
+        stat:
+          name: How do you react?
+          choices:
+            filo: 'In pursuit, fleeing, dodging, getting back into position, or taking cover (+edge)'
+            corazon: 'Remaining stalwart against fear or temptation (+heart)'
+            hierro: 'Blocking or diverting with force, or taking the hit (+iron)'
+            sombra: 'Moving into hiding or creating a distraction (+shadow)'
+            ingenio: 'Changing the plan, finding a way out, or cleverly bypassing an obstacle (+wits)'
+      do:
+        weak:
+          {
+            say: 'You avoid the worst of the danger or overcome the obstacle, but not without a cost.',
+          }
+        miss: { say: The situation worsens. }
+    strike:
+      name: Strike
+      description: 'In control, when you assault a foe at close quarters: +iron; when you attack at a distance: +edge. Strong hit: mark progress twice; you dominate your foe and stay in control. Weak hit: mark progress twice, but you expose yourself to danger: you are in a bad spot. Miss: the fight turns against you; in a bad spot, Pay the Price.'
+      params:
+        objetivo: { name: On which objective? }
+        stat:
+          name: How do you attack?
+          choices:
+            hierro: 'At close quarters (+iron)'
+            filo: 'At a distance (+edge)'
+      do:
+        weak: { say: You expose yourself to danger. }
+        miss: { say: The fight turns against you. }
+    clash:
+      name: Clash
+      description: 'In a bad spot, when you fight back against a foe at close quarters: +iron; when you exchange fire at a distance: +edge. Strong hit: mark progress twice; you overwhelm your foe and are in control. Weak hit: mark progress, but you are dealt a counterblow or setback; you stay in a bad spot, Pay the Price. Miss: your foe dominates this exchange; you stay in a bad spot, Pay the Price.'
+      params:
+        objetivo: { name: On which objective? }
+        stat:
+          name: How do you fight back?
+          choices:
+            hierro: 'At close quarters (+iron)'
+            filo: 'Exchanging fire at a distance (+edge)'
+      do:
+        weak: { say: You are dealt a counterblow or setback. }
+        miss: { say: Your foe dominates this exchange. }
+    take-decisive-action:
+      name: Take Decisive Action
+      description: 'Progress move: when you seize an objective in a fight, envision how you take decisive action; its filled boxes against the two challenge dice. In a bad spot, a strong hit without a match counts as a weak hit, and a weak hit as a miss. Strong hit: you prevail, +1 momentum; if the fight continues, you are in control. Weak hit: you achieve your objective at a cost (roll on the table or choose); if the fight continues, you are in a bad spot. Miss: you are defeated or your objective is lost; Pay the Price.'
+      params:
+        objetivo: { name: Which objective do you seize? }
+        coste:
+          name: What does it cost?
+          choices:
+            tirar: Roll on the table
+            peor: "It's worse than you thought: a suffer move (-2)"
+            breve: 'Victory is short-lived: a new peril or foe appears'
+            colateral: 'You face collateral damage: something is lost, damaged, or broken'
+            otros: 'Others pay the price: someone else suffers the cost'
+            venganza: "Others won't forget: you are marked for vengeance"
+            complicado: 'It gets complicated: the true nature of a foe or objective is revealed'
+      do:
+        bad-spot: { say: 'You are in a bad spot: it counts as a worse outcome.' }
+        strong: { say: You prevail. }
+        weak: { say: 'You achieve your objective, but not without cost.' }
+        miss: { say: 'You are defeated, or your objective is lost.' }
+        over: { say: The fight is over. }
+    face-defeat:
+      name: Face Defeat
+      description: 'When you abandon or are deprived of an objective: envision the consequence of this failure, clear the objective, and Pay the Price. If the fight continues, you may create a new objective with a rank. If any objectives remain, the fight continues and you are in a bad spot.'
+      params:
+        objetivo: { name: Which objective do you lose? }
+        nuevo:
+          name: A new objective, for the changing situation?
+          choices:
+            'no': 'No'
+            '1': 'Troublesome: 3 boxes each time'
+            '2': 'Dangerous: 2 boxes each time'
+            '3': 'Formidable: 1 box each time'
+            '4': 'Extreme: 2 ticks each time'
+            '5': 'Epic: 1 tick each time'
+      do:
+        lost: { say: Envision the consequence of this failure. }
+        write: { say: 'Write your new objective on its card, under Objectives.' }
+        over: { say: The fight is over. }
+    battle:
+      name: Battle
+      description: 'When you fight a battle and it happens in a blur: envision your objective and roll +edge at range or using your speed and the environment, +heart with your courage, leadership, or companions, +iron in close to overpower your foe, +shadow with trickery, +wits with careful tactics. Strong hit: you achieve your objective unconditionally; you and any allies who joined, +2 momentum. Weak hit: you achieve it at a cost; Pay the Price. Miss: you are defeated or the objective is lost; Pay the Price.'
+      params:
+        stat:
+          name: How do you primarily fight?
+          choices:
+            filo: 'At range, or using your speed and the environment (+edge)'
+            corazon: 'Depending on your courage, leadership, or companions (+heart)'
+            hierro: 'In close to overpower your foe (+iron)'
+            sombra: 'Using trickery to befuddle your foe (+shadow)'
+            ingenio: 'Using careful tactics to outsmart your foe (+wits)'
+        aliados:
+          name: Which allies joined the battle?
+          description: They take +2 momentum too.
+      do:
+        won: { say: You achieve your objective unconditionally. }
+        cost: { say: 'You achieve your objective, but not without cost.' }
+        lost: { say: 'You are defeated, or the objective is lost.' }
+    raise-shields:
+      name: Raise your shields
+      description: "With the Shields module: roll +your vehicle's integrity or +wits. Strong hit: shields at 4. Weak hit: at 3. Miss: at 2, and Lose Momentum (-1). They last for a few minutes; if reduced to 0, they can't be raised again for an hour or so."
+      params:
+        stat:
+          name: What do you roll?
+          choices:
+            {
+              integridad: "Your vehicle's integrity (+integrity)",
+              ingenio: 'Your expertise (+wits)',
+            }
+      do:
+        broken: { say: "The shields module is broken: you can't raise them until you Repair it." }
+    lower-shields:
+      name: The shields fall
+      description: 'Raised shields last for a few minutes: once past, to 0.'
+    gather-fire:
+      name: Gather fire
+      description: 'With the Firebrand path, when you rest and meditate to gather this energy: roll +spirit. Strong hit: +3 fire. Weak hit: +2. Miss: +2 fire, but Endure Harm (-2). Your max fire is 5.'
+    craft-ammo:
+      name: Craft projectiles
+      description: 'With the Archer path, to replenish your ammo by crafting projectiles: roll +wits. Strong hit: +6 ammo. Weak hit: +4 ammo and Sacrifice Resources (-1). Miss: Sacrifice Resources (-1). At most 6 ammo.'
+    stow-cargo:
+      name: Stow supply in the hold
+      description: 'With the Expanded Hold module, when you gain supply you may convert it to cargo: -supply, +cargo. At most 3 cargo.'
+      params:
+        cuanto: { name: How much do you stow? }
+    courier-cost:
+      name: The safety of what you carry
+      params:
+        cuanto: { name: How much? }
+      do:
+        zero:
+          {
+            say: "The safety of what you carry falls to 0: envision a major complication related to this mission. If you overcome the threat, Overcome the courier's complication.",
+          }
+    ready-grappler:
+      name: Ready the grappler
+      description: 'With the Grappler module, you take a minute or so to ready it: roll +integrity or +wits. Strong hit: charged (with Grappler II, you may Sacrifice Resources (-1) to overcharge it). Weak hit: charged, but Lose Momentum (-1). Miss: charging fails, and Withstand Damage (-2). Firing it to attack a foe or overcome an obstacle, leveraging it in the move, is an automatic strong hit.'
+      params:
+        stat:
+          name: What do you roll?
+          choices:
+            {
+              integridad: "Your vehicle's integrity (+integrity)",
+              ingenio: 'Your expertise (+wits)',
+            }
+        sobrecargar:
+          name: Do you overcharge it?
+          description: 'Sacrifice Resources (-1): as you fire it, +2 momentum, and in a fight, mark progress.'
+          choices: { no: No, si: 'Yes: Sacrifice Resources (-1)' }
+      do:
+        broken: { say: "The grappler is broken: you can't ready it until you Repair it." }
+    read-being:
+      name: Read a being
+      description: 'With the Empath path, when you read the intent, emotions, or memories of a nearby being: roll +heart. Strong hit: you glimpse a helpful aspect of their inner self; +2 momentum, and +1 when you interact with them in this scene. Weak hit: the visions are murky; +1 momentum. Miss: you reveal a troubling motive or secret; Pay the Price. With Empath II and a hit, you may subtly influence their attitude: another +1 momentum, and in a fight, mark progress.'
+      params:
+        influir:
+          name: Do you influence their attitude?
+          description: 'Subtly, such as making a hostile being hesitate: +1 momentum, and in a fight, mark progress.'
+          choices: { no: No, si: 'Yes' }
+      do:
+        glimpse:
+          {
+            say: 'You glimpse a helpful aspect of their inner self: the +1 goes to your next roll; for the rest of the scene, add it yourself as you interact with them.',
+          }
+    snipe:
+      name: Take out a minor foe
+      description: 'With the Sniper path, when you target a minor foe from a distance (outside of a fight): roll +wits. Strong hit: they are out of action; if other foes remain and you Enter the Fray against them, mark progress. Weak hit: as above, but you sacrifice time or position: Lose Momentum (-1). Miss: you draw attention or face a reprisal; Pay the Price.'
+      do:
+        down: { say: 'They are out of action.' }
+    expand-veil:
+      name: Expand your veil
+      description: 'With Shade II, when you expand your veil to immerse your surroundings in darkness: roll +shadow. Strong hit: the darkness extends to all adjacent spaces. Weak hit: only your immediate surroundings. Miss: you fail and draw unwanted attention.'
+      do:
+        wide: { say: 'The darkness extends to all adjacent spaces.' }
+        near: { say: 'Only your immediate surroundings are made dark.' }
+        seen: { say: 'You fail and draw unwanted attention.' }
+    memorial:
+      name: A memorial work
+      description: "With Artist III, when you create or perform a significant artistic work as a public memorial or tribute: roll +the stat which best represents the work's nature. Strong hit: it will stand the test of time; 2 ticks on your bonds legacy track. Weak hit: its impact is short-lived; 1 tick. Miss: the work is ignored, misunderstood, or co-opted; Pay the Price."
+      params:
+        stat:
+          name: What best represents it?
+          choices:
+            filo: 'Its grace or precision (+edge)'
+            corazon: 'Its feeling (+heart)'
+            hierro: 'Its strength (+iron)'
+            sombra: 'Its mystery (+shadow)'
+            ingenio: 'Its wit (+wits)'
+    seek-haven:
+      name: Seek a haven
+      description: 'With the Vanguard deed, when you seek a safe location in a remote environment: a progress roll against your discoveries legacy track. Strong hit: you establish a haven; +2 whenever you make a recovery move there. Weak hit: as above, but +1. Miss: you are drawn into a bad situation; Pay the Price. A miss on a recovery move there makes it no longer safe.'
+    basic-care:
+      name: Basic care
+      description: 'With Healer III, once every day or so, in a safe place with plenty of time on your hands: Sacrifice Resources (-1) and provide basic medical care for yourself, companions, or allies without risk. Roll only your action die: on a 1-4, +1 health to everyone whose health is greater than 0; on a 5-6, +2.'
+      params:
+        aliados: { name: Which allies do you tend? }
+        acompanantes: { name: Which of your companions? }
+    create-link:
+      name: Create a time link
+      description: "With Looper II, you create a link to the current point in time: your health and the supply are noted (your allies', note them yourself). You can retain only one active link."
+      do:
+        linked:
+          {
+            say: 'Link created: health {{acting.values.salud}}, supply {{party.values.suministros}}.',
+          }
+    loop-back:
+      name: Loop back
+      description: 'With Looper II, when you loop back to the linked moment: roll +the gap in time (+4 minutes, +3 hours, +2 days), without burning momentum. Strong hit: return to the linked point, retain any progress, and your condition meters (except spirit) go back to what they were. Weak hit: as above, but Endure Stress (-2). Miss: as with a strong hit, but you find the timeline corrupted; Pay the Price.'
+      params:
+        hueco:
+          name: How much time has passed?
+          choices: { '4': 'Minutes (+4)', '3': 'Hours (+3)', '2': 'Days (+2)' }
+      do:
+        back:
+          {
+            say: "You return to the linked point: you retain any progress; your allies' condition meters (except spirit), set them back yourself.",
+          }
+        corrupted: { say: 'The timeline is corrupted.' }
+    launch-missiles:
+      name: Unleash all your missiles
+      description: 'With Missile Array III and at least 3 ammo, before you Take Decisive Action by unleashing all your missiles: roll an action die. If it is equal to or less than ammo, you may reroll the challenge dice you choose of that decisive action. Then, set ammo to 0.'
+    courier-complication:
+      name: "Overcome the courier's complication"
+      description: "With the Courier path, when you overcome the complication that safety at 0 brought: mark progress twice on the mission's vow, and set safety to 3."
+      params:
+        voto: { name: Which mission? }
+    escape-hunters:
+      name: Shake off the hunters
+      description: "With the Fugitive path, when the hunters' clock is filled and you overcome or escape the foe who tracked you down: reset the clock and mark 1 tick on your quests legacy track."
+    victory-mark:
+      name: A victory mark
+      description: 'With Snub Fighter III, when you personally defeat a notable foe in your snub fighter: envision the victory mark you make on the fuselage. For every five victories, 2 ticks on your quests legacy track.'
+      do:
+        five: { say: 'Five victories: mark 2 ticks on your quests legacy track.' }
+    planetside:
+      name: Go planetside
+      description: 'With the Voidborn path, when you enter a planetside or high gravity environment: Lose Momentum (-1).'
+armor-hit:
+  name: The armor takes the hit
+  entries:
+    breaks: 'You ignore the harm, but your armor is now broken: you must Repair and spend 5 repair points to bring it back to working condition'
+    holds: 'Your armor holds: you ignore the harm'
+hoverbike-burn:
+  name: Burning momentum on the hoverbike
+  entries:
+    reset: Your momentum is reset
+    kept: Your momentum is not reset
+basic-care:
+  name: Basic care
+  entries:
+    one: '+1 health to everyone whose health is greater than 0'
+    two: '+2 health to everyone whose health is greater than 0'
+missiles-die:
+  name: Unleash all your missiles
+  entries:
+    salvo: 'A true salvo: you may reroll the challenge dice you choose of your Take Decisive Action'
+    wide: "The salvo isn't enough: your Take Decisive Action is rolled as ever"
+expedition-roll:
+  name: Expedition progress roll
+  description: "**The filled boxes** of the crew's expedition against **two d10**; momentum doesn't count."
+  labels:
+    desafio1: Challenge die 1
+    desafio2: Challenge die 2
+legacy-roll:
+  name: Legacy progress roll
+  description: "**The filled boxes** of a legacy track (10 once you completed it) against **two d10**; momentum doesn't count."
+  labels:
+    desafio1: Challenge die 1
+    desafio2: Challenge die 2
+begin-session:
+  name: Begin a Session
+  entries:
+    flashback-you: Flashback reveals an aspect of your background or nature.
+    flashback-other: Flashback reveals an aspect of another character, place, or faction.
+    influential: Influential character or faction is introduced or given new detail.
+    connected: Seemingly unrelated situations are shown to be connected.
+    external: External factors create new danger, urgency, or importance for a quest.
+    important: Important character is put in danger or suffers a misadventure.
+    location: Key location is made unsafe or becomes mired in conflict.
+    return: Unexpected return of an enemy or threat.
+    peril: Peril lies ahead or lurks just out of view.
+    aid: Unforeseen aid is on the way or within reach.
+pay-the-price:
+  name: Pay the Price
+  entries:
+    trusted: A trusted individual or community acts against you.
+    exposed: An individual or community you care about is exposed to danger.
+    signs: You encounter signs of a looming threat.
+    opportunity: You create an opportunity for an enemy.
+    choice: You face a tough choice.
+    earlier: You face the consequences of an earlier choice.
+    surprise: A surprising development complicates your quest.
+    separated: You are separated from something or someone.
+    collateral: Your action causes collateral damage or has an unintended effect.
+    lost: Something of value is lost or destroyed.
+    hazard: The environment or terrain introduces a new hazard.
+    enemy: A new enemy is revealed.
+    ally: A friend, companion, or ally is in harm's way (or you are, if alone).
+    malfunction: Your equipment or vehicle malfunctions.
+    vehicle: Your vehicle suffers damage.
+    waste: You waste resources.
+    harmed: You are harmed.
+    stressed: You are stressed.
+    delayed: You are delayed or put at a disadvantage.
+    twice: 'Two things at once. {{result}}'
+endure-harm:
+  name: Endure Harm
+  entries:
+    mortal: 'You suffer mortal harm: Face Death.'
+    dying: 'You are dying: within an hour or two, Heal and raise your health above 0, or Face Death.'
+    unconscious: You are unconscious and out of action. If left alone, you come back to your senses in an hour or two; if you are vulnerable to ongoing harm, Face Death.
+    reeling: You are reeling. If you engage in any vigorous activity before taking a breather, roll on this table again (before resolving the other move).
+    standing: You are still standing.
+endure-stress:
+  name: Endure Stress
+  entries:
+    overwhelmed: 'You are overwhelmed: Face Desolation.'
+    give-up: 'You give up: Forsake Your Vow.'
+    give-in: You give in to fear or compulsion, and act against your better instincts.
+    persevere: You persevere.
+withstand-damage:
+  name: Withstand Damage
+  entries:
+    catastrophic: Immediate catastrophic destruction. All aboard must Endure Harm or Face Death, as appropriate.
+    imminent: Destruction is imminent and unavoidable. If you do not have the means or intention to get clear, Endure Harm or Face Death, as appropriate.
+    averted: Destruction is imminent, but can be averted if you Repair your vehicle and raise its integrity above 0. If you fail, destruction is imminent and unavoidable.
+    part: You cannot Repair this vehicle until you Resupply and obtain a crucial replacement part. If you roll this result again before that, destruction is imminent and unavoidable.
+    crippled: The vehicle is crippled or out of your control. To get it back in action, you must Repair and raise its integrity above 0.
+    rough: "It's a rough ride: all aboard suffer a serious (-2) cost."
+    cargo: "You've lost fuel, energy, or cargo: Sacrifice Resources (-2)."
+    holds: Against all odds, the vehicle holds together.
+recommit:
+  name: Recommit
+  entries:
+    clear: 'You clear {{roll}} progress boxes.'
+make-discovery:
+  name: Make a Discovery
+  entries:
+    technology: Advanced technology waiting to be harnessed or salvaged
+    archive: Ancient archive or message
+    consciousness: Artificial consciousness evolved to a higher state
+    clues: Clues to a crucial resource or uncharted domain
+    envoy: Envoy from another time or reality
+    phenomenon: Extraordinary natural phenomenon
+    contact: First contact with intelligent life
+    gateway: Gateway to another time or alternate reality
+    key: Key to unlocking a language or method of communication
+    people: Lost or hidden people
+    lifeforms: Majestic or unusual lifeforms
+    engineering: Marvel of ancient engineering
+    preserved: Miraculously preserved artifact or specimen
+    architecture: Monumental architecture or artistry of an ancient civilization
+    device: Mysterious device or artifact of potential value
+    mystery: New understanding of an enduring mystery
+    pathway: Pathway or means of travel to a distant location
+    abilities: Person or lifeform with phenomenal abilities
+    beauty: Place of awe-inspiring beauty
+    resource: Rare and valuable resource
+    idyllic: Safeguarded or idyllic location
+    visions: Visions or prophesies of the future
+    twice: 'Roll twice: {{result}}'
+confront-chaos:
+  name: Confront Chaos
+  entries:
+    weapon: Baneful weapon of mass destruction
+    cataclysm: Cataclysmic environmental effects
+    dead: Dead given unnatural life
+    monstrous: Destructive lifeform of monstrous proportions
+    hallucinations: Dread hallucinations or illusions
+    invasion: Harbingers of an imminent invasion
+    horde: Horde of insatiable hunger or fury
+    horrific: Horrific lifeforms of inscrutable purpose
+    impostors: Impostors in human form
+    machines: Machines made enemy
+    contagion: Malignant contagion or parasite
+    warning: Messenger or signal with a dire warning
+    passage: Passage to a grim alternate reality
+    corrupted: People corrupted by chaos
+    distortions: Powerful distortions of time or space
+    catastrophe: Signs of an impending catastrophe
+    disappearance: Site of a baffling disappearance
+    disaster: Site of a horrible disaster
+    carnage: Site of terrible carnage
+    nullified: Technology nullified or made unstable
+    warped: Technology warped for dark purpose
+    vault: Vault of dread technology or power
+    worshipers: Worshipers of great and malevolent powers
+decisive-cost:
+  name: Take Decisive Action
+  entries:
+    worse: "It's worse than you thought: make a suffer move (-2)."
+    short-lived: 'Victory is short-lived: a new peril or foe appears.'
+    collateral: 'You face collateral damage: something is lost, damaged, or broken.'
+    others: 'Others pay the price: someone else suffers the cost.'
+    vengeance: "Others won't forget: you are marked for vengeance."
+    complicated: 'It gets complicated: the true nature of a foe or objective is revealed.'

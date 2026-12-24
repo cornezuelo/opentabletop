@@ -1,0 +1,19 @@
+# Connections (Reference Guide, p. 13): each a card in the sheet's _Contactos_, with its rank and
+# progress track like a vow, whether you share a bond and what Forge a Bond chose (sheet.yaml);
+# its name and role are written on the card.
+kind: items
+id: contactos
+name: Contactos
+description: |-
+  Las personas con las que tienes una relación: cada uno con su rango y su marcador de progreso, y si compartís un vínculo. Escribe su nombre y su rol como su nombre.
+items:
+  contacto:
+    name: Contacto
+    description: 'Alguien con quien tienes una relación. Escribe su nombre y su rol como su nombre (y su segundo rol, si lo tiene). Cuando te ayuda en algo ligado a su rol: Te Ayuda un Contacto.'
+    tags: [contacto]
+    fits: { place.tags: contactos }
+    rango: 1
+    progreso: 0
+    vinculo: 0
+    influencia: 0
+    pendiente: 0

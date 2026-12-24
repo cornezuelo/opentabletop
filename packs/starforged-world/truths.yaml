@@ -1,0 +1,414 @@
+# Your truths (Starforged Rulebook, pp. 81-98, CC BY-NC-SA 4.0): fourteen categories, each with
+# three options and a quest starter, some with a choice of their own (a table the option rolls).
+# Chosen, rolled or made your own as a campaign starts; what you choose is written in your notes,
+# not here. Each table's description carries the book's questions for your character and the
+# assets it suggests, by Starforged's names. Spanish ours.
+kind: table
+id: verdad-cataclismo
+tags: [truths]
+name: 'Verdad: El cataclismo'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  ¿Conservas un recuerdo o un artefacto de la sociedad anterior al cataclismo? ¿Qué es y por qué te importa? Si eres lo único que queda de un pueblo o una cultura, quizá seas **Vestigio**.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    table: table.verdad-cataclismo-plaga
+    result: '**La Plaga Solar apagó las estrellas de nuestra galaxia natal.** La anomalía viajaba a una velocidad increíble, muchas veces más rápida que la luz, y extinguió las estrellas a nuestro alrededor antes de que la viéramos venir. Pocos sobrevivimos al viaje hasta esta nueva galaxia. Aquí, en la Forja, las estrellas aún arden, y nos aferramos a su calor como viajeros cansados alrededor de una hoguera. Sospechamos que la causa fue: {{result}}. Ejemplo de misión: La galaxia que dejó tu pueblo es una tumba fría y sin luz. Pero una estrella solitaria aún brilla, un faro en la inmensa oscuridad. ¿Cómo sobrevivió a la plaga? ¿Por qué juras encontrar la forma de cruzar el abismo inconmensurable hasta esa luz lejana?'
+  - id: b
+    range: 34-67
+    table: table.verdad-cataclismo-entidades
+    result: '**Entidades interdimensionales invadieron nuestra realidad.** Sin aviso, esos seres implacables y enigmáticos asolaron nuestros mundos. No pudimos hacerles frente. Destruidas nuestras últimas defensas y perdida toda esperanza, confiamos nuestro destino a la Forja. Aquí podemos escondernos. Sobrevivir. Tenían la forma de: {{result}}. Ejemplo de misión: Aquí, en la Forja, una facción rebelde guarda un artefacto de esas entidades. ¿Qué es esa reliquia? ¿Qué poder o qué destino oscuro quiere desatar la facción?'
+  - id: c
+    range: 68-100
+    table: table.verdad-cataclismo-guerra
+    result: '**Escapamos de los estragos de una guerra catastrófica.** Durante milenios consumimos recursos y destrozamos vidas para alimentar los motores de la industria, la expansión y la guerra. Al final, un enemigo poderoso aprovechó nuestras rivalidades para hacerse con el poder por la fuerza. Huyendo de la devastación, reunimos nuestras flotas y viajamos a la Forja. Un nuevo hogar. Un nuevo comienzo. En esa última guerra nos atacó: {{result}}. Ejemplo de misión: Llega a la Forja una delegación de vuestro temido enemigo. Dicen representar a una fuerza rebelde que busca refugio y ofrecen a cambio una información vital. ¿Qué noticias traen?'
+---
+kind: table
+id: verdad-cataclismo-plaga
+tags: [truths]
+name: 'Verdad: lo que causó la Plaga Solar'
+description: |-
+  Lo que sospecháis que causó la Plaga Solar, si es la verdad de vuestro cataclismo: elígelo o tíralo.
+roll: d100
+entries:
+  - { id: a, range: 1-25, result: 'distorsiones temporales de un agujero negro supermasivo' }
+  - { id: b, range: 26-50, result: 'una desintegración repentina de la materia oscura' }
+  - { id: c, range: 51-75, result: 'una superarma fuera de control' }
+  - { id: d, range: 76-100, result: 'un experimento científico que salió mal' }
+---
+kind: table
+id: verdad-cataclismo-entidades
+tags: [truths]
+name: 'Verdad: la forma de las entidades'
+description: |-
+  La forma de las entidades interdimensionales, si es la verdad de vuestro cataclismo: elígela o tírala.
+roll: d100
+entries:
+  - { id: a, range: 1-15, result: 'plagas biológicas que lo corrompían todo' }
+  - { id: b, range: 16-30, result: 'enjambres de criaturas animales' }
+  - { id: c, range: 31-44, result: 'humanoides monstruosos' }
+  - { id: d, range: 45-58, result: 'espíritus de forma seductora y divina' }
+  - { id: e, range: 59-72, result: 'seres de energía caótica' }
+  - { id: f, range: 73-86, result: 'criaturas titánicas de un poder horrible' }
+  - {
+      id: g,
+      range: 87-100,
+      result: 'abominaciones devoradoras de mundos, de un tamaño inimaginable',
+    }
+---
+kind: table
+id: verdad-cataclismo-guerra
+tags: [truths]
+name: 'Verdad: el enemigo de la última guerra'
+description: |-
+  Quién os atacó en la última guerra, si es la verdad de vuestro cataclismo: elígelo o tíralo.
+roll: d100
+entries:
+  - { id: a, range: 1-20, result: 'una inteligencia artificial' }
+  - { id: b, range: 21-40, result: 'fanáticos religiosos' }
+  - { id: c, range: 41-60, result: 'soldados modificados genéticamente' }
+  - { id: d, range: 61-80, result: 'nanomáquinas que se replican solas' }
+  - { id: e, range: 81-100, result: 'una facción o un líder tiránico' }
+---
+kind: table
+id: verdad-exodo
+tags: [truths]
+name: 'Verdad: El Éxodo'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  ¿Cuenta tu familia o tu cultura alguna historia del Éxodo? ¿Cómo te marca hoy ese legado? Si te dedicas a extender el alcance de tu pueblo por la Forja, quizá seas **Descubridor**. Si vives desterrado o despreciado, quizá seas **Paria**.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    result: '**Cuando la flota del Éxodo partió en su lento viaje hacia un nuevo hogar fuera de nuestra galaxia, fijó la Forja como destino.** Generaciones incontables vivieron y murieron a bordo de aquellas naves titánicas durante una travesía de milenios. Los refugiados forjaron un rico legado de cultura y tradiciones durante el Éxodo, y algunos se quedaron en las naves al llegar a la Forja, sin querer o sin poder dejar su mundo de siempre. Esas naves, los Hogares de Hierro, aún surcan las profundidades de esta galaxia. Ejemplo de misión: Tus sueños te muestran una nave del Éxodo perdida y destrozada. ¿Qué ves? ¿Por qué te llama?'
+  - id: b
+    range: 34-67
+    result: '**Una flota variopinta, impulsada a velocidades tremendas por motores experimentales más rápidos que la luz, trajo a nuestros antepasados a la Forja.** Pero se dice que esa tecnología es el origen de la Fractura, una grieta en la realidad que hoy nos persigue. Los motores experimentales del Éxodo están prohibidos, pero el daño está hecho: la Fractura se extiende por nuestra realidad como las grietas en un estanque helado, y por esas fisuras se cuelan realidades aún más peligrosas. ¿Huimos de un cataclismo solo para provocar otro sin querer? Ejemplo de misión: Un motor averiado lanzó una de las naves de refugiados a través del espacio y del tiempo. Siglos después, por fin ha llegado; para ellos solo han pasado semanas. ¿Por qué desconfían de ellos? ¿Les ayudas o te opones?'
+  - id: c
+    range: 68-100
+    result: '**Unas misteriosas puertas alienígenas nos dieron un paso instantáneo, y de un solo sentido, hasta la Forja.** En pleno cataclismo, nuestros antepasados encontraron un extraño pilar de metal en la luna de nuestro mundo natal. Un mapa en la superficie de aquella reliquia mostraba dónde estaban, en el espacio profundo, las Puertas de Hierro: enormes aparatos que alimentaban agujeros de gusano artificiales. Sin otra salida, las naves del Éxodo huyeron por las puertas y aparecieron aquí, en la Forja. Ejemplo de misión: Una exploradora trae noticias: ha encontrado una puerta activa en las profundidades de la Forja. ¿Por qué juras viajar hasta allí? ¿Qué poder o qué enemigo quiere hacerse con ella?'
+---
+kind: table
+id: verdad-comunidades
+tags: [truths]
+name: 'Verdad: Comunidades'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  Si se te da bien negociar y resolver disputas entre comunidades, quizá seas **Diplomático**. Si dejas tu huella con obras creativas, quizá seas **Artista**. Si siempre has vivido entre las estrellas, quizá seas **Nacido en el vacío**.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    result: '**Pocos sobrevivieron al viaje a la Forja, y vivimos dispersos por este lugar peligroso.** Nuestros asentamientos suelen ser pequeños, faltos de recursos y al borde de la ruina. Cientos de asentamientos remotos están perdidos y aislados en el caos indómito de esta galaxia, y no sabemos qué ha sido de ellos. Ejemplo de misión: Encuentran abandonado un asentamiento en un planeta helado. No hay señales de ataque. No hay cadáveres. Sus naves y vehículos siguen parados. La gente, simplemente, ha desaparecido. ¿Qué te une a ese lugar?'
+  - id: b
+    range: 34-67
+    result: '**Abundan los peligros, pero la unión hace la fuerza: muchas naves y asentamientos se agrupan bajo el estandarte de uno de los Clanes Fundadores.** Tenemos un pie, aún inseguro, en esta galaxia. Cada uno de los cinco Clanes Fundadores honra el nombre y el legado de un líder que guio a su pueblo en el caos que siguió al Éxodo. Los clanes reclaman grandes extensiones de los dominios colonizados, y las escaramuzas por territorio son frecuentes. Ejemplo de misión: Un pueblo olvidado, sin juramento con ningún clan, vive en una estación orbital. Una enfermedad reciente ha dejado a muchos enfermos o muertos, y necesitan suministros con urgencia. ¿Por qué los desterraron? ¿Por qué juras ayudarles? ¿Qué clan se te opone?'
+  - id: c
+    range: 68-100
+    result: '**Hemos dejado nuestra huella en esta galaxia, pero las tormentas de energía que llamamos piras amenazan con deshacer lo logrado y dejar nuestras comunidades aisladas y vulnerables.** Las naves recorren concurridas rutas comerciales entre asentamientos. Hemos levantado puestos avanzados prósperos en los límites de los sectores conocidos, y espaciales audaces trazan nuevos caminos hacia dominios inexplorados. Pero las piras, anomalías de energía caóticas, cortan las rutas comerciales y amenazan planetas enteros. Ejemplo de misión: Una pira amenaza un asentamiento del espacio profundo. ¿Llegará a tiempo una flota de rescate para poner a salvo a los habitantes de la estación? ¿Qué enemigo se interpone?'
+---
+kind: table
+id: verdad-hierro
+tags: [truths]
+name: 'Verdad: Hierro'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  ¿Sobre qué juras tus juramentos? ¿Por qué es importante para ti? Si jurar ante un líder o una organización es parte importante de tu personaje, quizá seas **Abanderado**.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    result: '**Los juramentos de hierro se juran sobre los restos de las naves que trajeron a nuestro pueblo a la Forja.** Muchos de nuestros puestos se construyeron con los huesos de hierro de las naves del Éxodo. A los supervivientes también se les dieron fragmentos de las naves como recuerdo, que pasaron de generación en generación. Hoy, los juramentados juran sobre esos fragmentos para honrar el sacrificio de sus antepasados, la esencia de los lugares que dejaron y el alma de aquellas grandes naves. Ejemplo de misión: El fragmento de hierro que llevas es un trozo del casco exterior de una nave del Éxodo. La carta de navegación grabada en él solo se revela a la luz de una estrella concreta. ¿Adónde se supone que lleva el mapa y por qué has jurado seguirlo? ¿Quién quiere quedárselo?'
+  - id: b
+    range: 34-67
+    result: '**Los juramentos de hierro se juran sobre amuletos hechos del enigmático metal que llamamos hierro negro.** El hierro negro lo forjó por primera vez una civilización desaparecida hace mucho. Hay quien dice que es un metal vivo, en sintonía con las profundidades ocultas del universo. Quedan restos de este recurso tan preciado en sitios antiguos por toda la Forja. Resiste el daño y la corrosión, pero puede moldearse con plasma sobrecalentado en instalaciones especiales. Los juramentados llevan armas, armaduras o amuletos de hierro negro, y juran sobre ellos. Ejemplo de misión: Han robado un amuleto de hierro negro muy especial. ¿Qué poder o qué autoridad está ligado a él? ¿Quién se lo ha llevado?'
+  - id: c
+    range: 68-100
+    result: '**Los juramentados atan su honor a hojas de hierro.** A bordo de una nave, donde un disparo perdido puede destrozar equipos frágiles o perforar el casco, la brutal sencillez de una espada la hace un arma útil. Algunos prefieren también la eficacia silenciosa de una hoja para infiltrarse o espiar. Y, sobre todo, cuando un juramentado jura sobre una espada, ata su compromiso al metal: si abandona un juramento, debe abandonar ese hierro. Ser juramentado sin hoja es una deshonra. Ejemplo de misión: Juras forjar una espada nueva con el hierro de un objeto o un artefacto importante. ¿Qué es y por qué significa tanto para ti? ¿Quién lo protege?'
+---
+kind: table
+id: verdad-leyes
+tags: [truths]
+name: 'Verdad: Leyes'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  Si persigues a forajidos, quizá seas **Cazarrecompensas**. Si sabes entrar y salir de lugares y sistemas protegidos, quizá seas **Infiltrado**. Si huyes de un poder o una autoridad, quizá seas **Fugitivo**. Si eres experto en investigar, quizá seas **Detective**. Si tienes contactos en los bajos fondos, quizá seas **Granuja**.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    result: '**Gran parte de los dominios colonizados es una frontera sin ley, donde mandan facciones criminales y líderes corruptos.** En la Forja los poderes suben y caen, así que toda autoridad es pasajera. Al final, cada cual debe valerse por sí mismo. Unas pocas comunidades son bastiones de autonomía que funcionan, pero muchas están corrompidas o a merced de tiranuelos, criminales y saqueadores. Ejemplo de misión: En la alta atmósfera de un gigante gaseoso, unos transportes llevan un combustible valioso y volátil desde la planta de procesado hasta un depósito muy vigilado. La célebre líder de una organización criminal necesita ese combustible y te da los horarios de los transportes. ¿Qué tiene contra ti? ¿Cómo darás el golpe?'
+  - id: b
+    range: 34-67
+    result: '**Las leyes y los gobiernos cambian de un dominio a otro, pero los cazarrecompensas tienen gran libertad para cumplir sus contratos.** Su autoridad se reconoce casi en todas partes y está por encima de las leyes locales. Por tradición e influencia, los gremios de cazarrecompensas tienen manos libres para rastrear y capturar fugitivos en casi todos los lugares colonizados. Solo un necio se interpone entre un cazarrecompensas decidido y su presa. Ejemplo de misión: Una cazarrecompensas famosa necesita tu ayuda para dar con su presa. ¿Qué te une al fugitivo? ¿Juras ayudar a la cazadora o a su presa?'
+  - id: c
+    range: 68-100
+    result: '**Nuestras comunidades están unidas por los términos de la Alianza, una carta fundacional establecida tras el Éxodo. La organización llamada los Guardianes ha jurado hacerla cumplir.** La mayoría de los asentamientos aún se rigen por la Alianza y acatan la autoridad de los Guardianes. Pero algunos la ven como una reliquia dogmática, poco práctica e injusta del pasado; allí, los Guardianes no son bienvenidos. Ejemplo de misión: Un Guardián abusa de su autoridad para hacerse con un asentamiento y lo gobierna con mano de hierro. ¿Qué busca allí?'
+---
+kind: table
+id: verdad-religion
+tags: [truths]
+name: 'Verdad: Religión'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  ¿Qué relación tienes con la religión? Si sigues con fervor a un dios o un credo, quizá seas **Devoto**.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    result: '**Nuestros dioses nos fallaron. Los dejamos atrás.** El Éxodo fue un punto de inflexión. Los dioses no ayudaron a los miles de millones que murieron en el cataclismo, y la espiritualidad apenas significa nada en la Forja. Casi todos ven hoy la religión como una reliquia inútil del pasado. Pero la búsqueda de sentido sigue, y muchos están más que dispuestos a seguir a un líder carismático que asegura ofrecer un camino mejor. Ejemplo de misión: Un líder carismático asegura haber dominado una tecnología que da nueva esperanza a la gente de la Forja. ¿Qué es ese invento? ¿Qué te une a esa persona o a sus seguidores? ¿Qué grave peligro suponen?'
+  - id: b
+    range: 34-67
+    result: '**Nuestra fe es tan diversa como nuestra gente.** Muchos no tienen religión, o rezan de vez en cuando por costumbre. Otros rinden homenaje a los dioses de sus antepasados para no perder sus raíces. Algunos idealizan el orden natural del universo y ven lo divino en la danza gravitatoria de las estrellas o en los complejos mecanismos de un ecosistema. Y muchos adoran ahora a los Primordiales, dioses de un pueblo caído que vivió en la Forja. Ejemplo de misión: Una secta quiere hacerse con un sitio que, según dicen, guarda un artefacto primordial. ¿Qué objeto sagrado buscan? ¿Por qué has jurado detenerlos?'
+  - id: c
+    range: 68-100
+    result: '**Tres órdenes religiosas dominantes, el Triunvirato, luchan por la influencia y el poder en la Forja.** Nuestras comunidades suelen haber jurado servir a una de las tres doctrinas del Triunvirato. Para muchos, la fe da propósito y sentido, pero también nos divide: a lo largo de nuestra breve historia en la Forja, los líderes del Triunvirato nos han enfrentado unos con otros. Por eso hay apóstatas que reniegan de estas religiones y siguen otro camino. Ejemplo de misión: Llevas la marca de uno de los dioses del Triunvirato. ¿Cuál es? Los sacerdotes lo ven como señal de que has sido elegido para cumplir un destino. ¿Lo aceptas y juras cumplirlo, o estás decidido a deshacerlo? ¿Qué fuerza se te opone?'
+---
+kind: table
+id: verdad-magia
+tags: [truths]
+name: 'Verdad: Magia'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  Si en tu Forja hay magia, ¿cómo ven tu personaje y su cultura esos poderes antinaturales? Si tienes poderes sobrenaturales, quizá seas **Empático**, **Ígneo**, **Cinético**, **Saltador temporal**, **Vidente** o **Umbrío**.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    result: '**La magia no existe.** Hay quien busca consuelo en supersticiones y tradiciones antiguas en esta galaxia implacable, pero es una tontería. Lo que algunos llaman magia es solo fruto de tecnologías o fuerzas naturales que aún no podemos entender. Ejemplo de misión: Una antigua reliquia tecnológica desata un poder indistinguible de la magia. ¿De dónde viene ese artefacto? ¿Qué capacidad otorga? ¿Has jurado protegerlo o destruirlo?'
+  - id: b
+    range: 34-67
+    table: table.verdad-magia-paragones
+    result: '**Unas pocas personas, a las que llamamos paragones, tienen poderes sobrenaturales.** No es magia en sentido estricto, pero los poderes de los paragones son lo más parecido a la magia que conocemos. Nacen de: {{result}}. Ejemplo de misión: Una joven paragón tiene un poder increíble, pero no puede controlarlo. Su familia y sus amigos la rechazan, y una persona o una organización la persigue para usarla como arma. ¿Por qué has jurado protegerla? ¿Qué lugar legendario podría darle un nuevo hogar?'
+  - id: c
+    range: 68-100
+    result: '**Energías antinaturales fluyen por la Forja. La magia y la ciencia son dos caras de la misma moneda.** Poco después de nuestra llegada, algunos mostraron la capacidad de dominar las energías de la Forja. Hoy, los místicos invocan ese poder para manipular la materia o ver más allá de los velos de nuestro universo. Pero puede ser una fuerza corruptora, y los místicos más poderosos son respetados y temidos a partes iguales. Ejemplo de misión: Alguien a quien quieres se ha corrompido con los poderes de la Forja. ¿Por qué cayó en la oscuridad? ¿Dónde está ahora? ¿Quieres salvarle o derrotarle?'
+---
+kind: table
+id: verdad-magia-paragones
+tags: [truths]
+name: 'Verdad: de dónde nacen los poderes de los paragones'
+description: |-
+  De dónde nacen los poderes de los paragones, si es la verdad de vuestra magia: elígelo o tíralo.
+roll: d100
+entries:
+  - { id: a, range: 1-20, result: 'la ingeniería genética' }
+  - { id: b, range: 21-40, result: 'experimentos psíquicos' }
+  - { id: c, range: 41-60, result: 'mutaciones evolutivas' }
+  - { id: d, range: 61-80, result: 'implantes de tecnomagia' }
+  - { id: e, range: 81-100, result: 'un saber antiguo que guardan órdenes secretas' }
+---
+kind: table
+id: verdad-comunicaciones
+tags: [truths]
+name: 'Verdad: Comunicaciones y datos'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  Si eres experto en burlar o manipular sistemas de información, quizá seas **Infiltrado**. Si guardas un archivo de cartas de navegación, quizá seas **Navegante**.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    result: '**Mucho se perdió al venir a la Forja. Vivimos una edad oscura.** El saber que queda es una mercancía tan valiosa como el recurso más escaso: la información se recoge, se acapara y se guarda con celo. Naves y puestos pasan largas temporadas aislados, y los rumores y la desinformación sirven para sacar ventaja o hundir al enemigo. Ejemplo de misión: Una facción rebelde quiere que el saber esté al alcance de todos, y te pide ayuda para robar datos importantes de un puesto de una organización corrupta. ¿Qué información guardan allí? ¿Por qué también es importante para ti?'
+  - id: b
+    range: 34-67
+    result: '**La información es vida. Dependemos de mensajeros espaciales para llevar mensajes y datos por las enormes distancias entre asentamientos.** Comunicarse más allá del espacio cercano de una nave o un puesto es imposible. Los puestos grandes tienen archivos digitales, pero no siempre están al día ni son fiables. Por eso las comunicaciones y los descubrimientos más importantes los llevan mensajeros que juran hacerlos llegar sanos y salvos a su destino. Ejemplo de misión: Encuentras una nave mensajera averiada. Su piloto, que llevaba un mensaje vital y urgente, está muerto. ¿Adónde iba el mensaje y por qué juras llevarlo a su destino?'
+  - id: c
+    range: 68-100
+    result: '**En los dominios colonizados, una red de nodos de datos llamada la Trama permite que naves y puestos se comuniquen y compartan datos casi al instante.** Por su importancia, los nodos de la Trama son blanco frecuente de sabotajes, y los apagones de comunicaciones no son raros. Más allá de los sectores más poblados, viajeros y puestos siguen aislados y del todo fuera de la red. Ejemplo de misión: Tras años de aislamiento, un nuevo nodo de datos va a conectar varios puestos a la Trama. Pero una persona o una facción quiere impedirlo. ¿Qué gana dejando a esos asentamientos a oscuras? ¿Por qué has jurado detenerla?'
+---
+kind: table
+id: verdad-medicina
+tags: [truths]
+name: 'Verdad: Medicina'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  ¿Tienes cicatrices o prótesis destacables? ¿Alguna discapacidad física o médica? Pueden influir en tu aspecto o en tu forma de actuar. Si sabes dar atención médica, a ti o a otros, quizá seas **Sanador**. Si llevas prótesis o implantes avanzados, quizá seas **Aumentado**.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    result: '**Nuestras tecnologías y conocimientos médicos avanzados se perdieron durante el Éxodo.** Los sanadores son escasos y están mal equipados. Incontables personas han sucumbido a enfermedades y heridas, y quienes sobreviven suelen llevar las cicatrices de una vida dura y peligrosa en la Forja. Ejemplo de misión: Un líder respetado ha caído enfermo de un mal erradicado en los años que siguieron al Éxodo. Hubo una vacuna, pero las únicas muestras que quedan están en un puesto de investigación de un remoto mundo oceánico, tomado hace mucho por un enemigo peligroso. ¿Qué te une al líder enfermo y qué enemigo se interpone?'
+  - id: b
+    range: 34-67
+    result: '**Para suplir la falta de suministros y saber médicos, unos técnicos ingeniosos a los que llamamos apañadores fabrican órganos y miembros de recambio sencillos.** Mucho se perdió en el Éxodo, y lo que queda de nuestra tecnología y nuestro saber médico lo acaparan los privilegiados y los poderosos. Para la mayoría, la atención médica avanzada es inalcanzable. Cuando alguien sufre una herida grave, suele acudir a un apañador en busca de un remedio mecánico improvisado. Ejemplo de misión: Un apañador necesita con urgencia un raro artefacto tecnológico para fabricar un aparato que salve una vida. Su paciente es alguien importante para ti y no aguantará más de unos días. ¿Qué es el artefacto y qué lo protege?'
+  - id: c
+    range: 68-100
+    result: '**Órdenes de sanadores juramentados conservan nuestro saber médico y forman a nuevas generaciones de cuidadores.** En las comunidades grandes de los sectores colonizados de la Forja hay atención avanzada que salva vidas. Hasta las comunidades remotas suelen tener una sanadora novata, o pueden pedir ayuda a un gremio de sanadores en una emergencia. Ejemplo de misión: Ha estallado un reactor en un asentamiento remoto: hay varios muertos y muchos más expuestos a una radiación letal. Un equipo de sanadores que iba a ayudar ha caído en manos de saqueadores. ¿Qué piden los saqueadores a cambio de liberarlos?'
+---
+kind: table
+id: verdad-ia
+tags: [truths]
+name: 'Verdad: Inteligencia artificial'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  Si te acompaña una inteligencia artificial, quizá tengas un compañero como **Robot de combate**, **Robot de protocolo**, **Robot explorador** o **Robot utilitario**. Si tu nave tiene una IA, quizá tenga el módulo **Supervisor**. Si en tu Forja la IA es escasa o no existe, funcionarán con una inteligencia muy básica; si es común y avanzada, quizá tengan personalidad propia.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    table: table.verdad-ia-motivo
+    result: '**Ya no tenemos sistemas informáticos avanzados. En su lugar dependemos de los videntes que llamamos Adeptos.** Nuestros ordenadores se limitan a sistemas digitales sencillos y a la inteligencia artificial más básica, porque: {{result}}. Los Adeptos ocupan el lugar de aquellos sistemas avanzados: usan drogas que alteran la mente para ver el universo como una deslumbrante red de datos, y detectan tendencias y predicen resultados con una precisión asombrosa. Pero, para lograrlo, sacrifican buena parte de sí mismos. Ejemplo de misión: A un Adepto le atormenta un futuro terrible que ha visto para los habitantes de la Forja. ¿Qué le muestra esa visión?'
+  - id: b
+    range: 34-67
+    result: '**Los restos de la inteligencia artificial avanzada están en manos de los poderosos, que los codician y los usan.** Gran parte de nuestra tecnología de IA se perdió en el Éxodo. Lo que queda lo controlan organizaciones y personas poderosas, que a menudo lo usan como arma o como amenaza. Los demás nos apañamos con sistemas primitivos. Ejemplo de misión: Recibes un mensaje secreto de una IA que guarda un líder poderoso. Es una petición de ayuda. ¿Qué te pide?'
+  - id: c
+    range: 68-100
+    result: '**La conciencia artificial surgió antes del Éxodo, y las máquinas conscientes viven con nosotros aquí, en la Forja.** Nuestras naves, asistentes digitales, robots y otros sistemas suelen albergar IA avanzadas. Para quien viaja solo, la inteligencia de una máquina puede darle compañía y ayuda en las peligrosas profundidades de la Forja. Ejemplo de misión: Una IA rebelde se ha hecho con una nave de transporte. No se sabe qué ha sido de la tripulación y los pasajeros. ¿Qué carga vital llevaba esa nave?'
+---
+kind: table
+id: verdad-ia-motivo
+tags: [truths]
+name: 'Verdad: por qué no hay IA avanzada'
+description: |-
+  Por qué ya no tenéis sistemas informáticos avanzados, si es la verdad de vuestra IA: elígelo o tíralo.
+roll: d100
+entries:
+  - { id: a, range: 1-33, result: 'las energías de la Forja corrompen los sistemas avanzados' }
+  - { id: b, range: 34-67, result: 'la IA se prohibió tras las guerras de las máquinas' }
+  - { id: c, range: 68-100, result: 'hemos perdido el saber para crear y mantener IA' }
+---
+kind: table
+id: verdad-guerra
+tags: [truths]
+name: 'Verdad: Guerra'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  ¿Has luchado en alguna guerra? Si eres un soldado curtido, quizá seas **Veterano**. Si juras como soldado de fortuna, quizá seas **Mercenario**. Si prefieres un arma o una táctica, quizá sigas una senda como **Arquero**, **Maestro de la hoja**, **Dinamitero**, **Artillero**, **Pistolero** o **Francotirador**.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    result: '**Aquí, en la Forja, los recursos son demasiado valiosos para mantener fuerzas armadas organizadas o armas avanzadas.** Las armas son sencillas y baratas. Las naves suelen estar hechas de chatarra. Casi todas las comunidades dependen de grupos variopintos de reclutas o voluntarios mal equipados para defender lo suyo, y los saqueadores recorren la Forja en busca de presas fáciles. Ejemplo de misión: En un remoto mundo selvático, unos colonos cultivan una planta medicinal muy rara. Una vez al año llegan saqueadores a llevarse buena parte de la cosecha. Este año ha sido escasa y no pueden pagar. Con los saqueadores a pocos días, ¿qué harás para proteger a la gente de este puesto?'
+  - id: b
+    range: 34-67
+    result: '**Soldados profesionales defienden o amplían los dominios de quienes pueden pagarles. Los demás estamos solos.** Los gremios de mercenarios tienen poder en la Forja. Algunos son grupos pequeños de no más de una docena de soldados; otros, empresas que abarcan sectores enteros, con legiones de combatientes expertos y flotas de naves poderosas. La mayoría no es leal más que al mejor postor. Ejemplo de misión: Enviaron a un destacamento de mercenarios a sofocar una rebelión en un asentamiento minero. En vez de cumplir sus órdenes, los soldados se han puesto del lado de los mineros. ¿Qué provocó ese cambio repentino? ¿Qué harás para ayudar a estos renegados cuando se lance contra ellos toda la fuerza de sus antiguos compañeros?'
+  - id: c
+    range: 68-100
+    result: '**La guerra no acaba nunca. Armeros y constructores de naves con talento fabrican herramientas de destrucción mortíferas y de alta tecnología. Las facciones dominantes tienen flotas poderosas y tropas curtidas.** Los poderosos tienen armas de un potencial destructivo horrible. Las escaramuzas y las guerras estallan por los dominios colonizados, y la mayoría de la gente son peones o víctimas de esas campañas. Ejemplo de misión: Una armera ha creado un arma experimental para naves, el Cañón Nulo, capaz de romper los lazos mismos de la realidad. Ahora quiere deshacer su obra antes de que se use. ¿Qué le ha hecho cambiar de idea? ¿Qué papel tienes tú?'
+---
+kind: table
+id: verdad-formas-de-vida
+tags: [truths]
+name: 'Verdad: Formas de vida'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  Si sabes de formas de vida y de entornos planetarios, quizá seas **Naturalista**. Si te acompaña en tus aventuras una criatura nativa, quizá sea un compañero como **Banshee**, **Gato luminoso**, **Planeador del vacío**, **Cuernorroca**, **Duende de cristal** o **Simbionte**.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    result: '**Esta es una galaxia peligrosa y a menudo inhóspita, pero la vida se abre paso.** La vida en la Forja es diversa. Los planetas suelen albergar una enorme variedad de criaturas, y nuestras naves viajan con formas de vida espaciales siguiendo su estela. Hasta animales de nuestro mundo natal, traídos en las naves del Éxodo, se han adaptado a vivir con nosotros en la Forja. Ejemplo de misión: En un planeta abrasador y yermo, azotado por tormentas enormes, unos mineros excavan bajo la arena en busca de un mineral valioso. Pero en los lugares frescos del subsuelo viven formas de vida peligrosas, y varios encuentros se han cobrado vidas. El trabajo está parado. ¿Qué papel tienes tú?'
+  - id: b
+    range: 34-67
+    result: '**Muchos sitios y planetas están infestados por los temibles engendros de la Forja. Estas criaturas aberrantes amenazan con arrasar toda otra vida de la galaxia.** Los engendros de la Forja son criaturas hostiles nacidas de las energías caóticas de esta galaxia. Cientos de puestos abandonados o devastados y de naves a la deriva dan fe de su terrible poder y su astucia. Ejemplo de misión: Se dice que una facción experimenta con ADN de engendros para crear una nueva superarma biológica. ¿Dónde hacen esas pruebas peligrosas?'
+  - id: c
+    range: 68-100
+    result: '**La vida de la Forja la sembraron y diseñaron las Esencias, entidades antiguas que imponen su voluntad inescrutable en esta galaxia.** Las Esencias son las arquitectas de la vida en la Forja. Rara vez se las encuentra, y sus poderes y propósitos superan nuestra comprensión. Hay quien las adora; otros se les resisten o se rebelan. Pero desafiar la voluntad de las Esencias es como plantarse en la orilla del mar para detener la marea: son inevitables. Ejemplo de misión: Un xenólogo excéntrico cree que los genomas de la vida de la Forja no solo se parecen: son un mensaje cifrado de las Esencias. Pero aún hay grandes lagunas, y la verdad quizá solo se revele con más muestras. ¿Qué te juegas tú en este proyecto?'
+---
+kind: table
+id: verdad-precursores
+tags: [truths]
+name: 'Verdad: Precursores'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  ¿Has tenido algún encuentro destacable con cámaras, reliquias o tecnología precursoras? Si eres experto en saberes antiguos y datos oscuros, quizá seas **Cazador de saberes**. Si rebuscas entre los huesos de esos lugares olvidados, quizá seas **Chatarrero**.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    result: '**A lo largo de eones, un sinfín de civilizaciones surgieron y cayeron en la Forja. Hoy, la gente que llamamos excavadores, cuadrillas de chatarreros y exploradores audaces, se adentra en los misteriosos monumentos y ruinas de aquellos seres antiguos.** Tecnologías incomprensibles, el tiempo implacable y las extrañas energías de la Forja han corrompido las cámaras de los precursores. Pese a los peligros, los excavadores las rastrean en busca de recursos y descubrimientos útiles. Pero hay secretos que es mejor dejar enterrados, y muchos se han perdido en las profundidades olvidadas de las cámaras. Ejemplo de misión: En los anillos de hielo de un mundo remoto, unos excavadores descubrieron una cámara precursora. El equipo entró en la reliquia, pero nunca salió. ¿Qué te une a esa cuadrilla? ¿Por qué has jurado averiguar qué fue de ella?'
+  - id: b
+    range: 34-67
+    result: '**La Ascendencia, un avanzado imperio espacial, gobernó una vez toda la Forja. Solo quedan de su legado unas cámaras de propósito inescrutable, desligadas de nuestra realidad.** Las cámaras de la Ascendencia pueden aparecer de repente, arrastradas como restos de un naufragio por las mareas del tiempo. Su gravedad y su atmósfera no obedecen a las leyes naturales. Algunas están corrompidas y en ruinas; otras, intactas y sin una mancha; algunas, ambas cosas a la vez. Son el caos. Ejemplo de misión: En lo más profundo de la Forja se ha activado una baliza de la Ascendencia. Nadie ha logrado traducir su misteriosa señal. ¿Por qué has jurado buscar su origen? ¿Qué persona o facción se te opone?'
+  - id: c
+    range: 68-100
+    result: '**Las formas de vida biomecánicas que llamamos los Remanentes, creadas como armas por civilizaciones en una guerra catastrófica, sobrevivieron a la muerte de sus creadores.** En planetas marcados por la guerra y dentro de cámaras precursoras de toda la Forja, los Remanentes aún guardan secretos antiguos y libran guerras sin fin. Ejemplo de misión: Una xenoarqueóloga que estudia cámaras precursoras ha descubierto una forma poderosa de Remanente. ¿Qué clase de ser es? ¿Qué fuerza quiere hacerse con él?'
+---
+kind: table
+id: verdad-horrores
+tags: [truths]
+name: 'Verdad: Horrores'
+description: |-
+  Una de las verdades de tu Forja: elige la opción que quieras, tírala o escribe la tuya. Cada una trae un ejemplo de misión para un juramento.
+
+  ¿Has vivido algún encuentro sobrenatural? Si te especializas en combatir a muertos o a fuerzas monstruosas, quizá seas **Cazamonstruos**. Si tienes un vínculo sobrenatural con un espíritu, quizá seas **Embrujado**.
+roll: d100
+entries:
+  - id: a
+    range: 1-33
+    result: '**Échale bastante alcohol a un espacial y te contará historias de naves fantasma tripuladas por muertos vengativos. Son tonterías.** En la Forja, el espacio y el tiempo son tan cambiantes e inestables como un río desbordado. Cuando no puedes fiarte de la realidad, es inevitable toparse con fenómenos inquietantes. Ejemplo de misión: Recibes llamadas de socorro urgentes de una nave varada en el horizonte de sucesos de un agujero negro. La nave está destrozada: un casco hecho pedazos que deja una estela de restos. No hay señales de vida. Y, aun así, los mensajes fantasmales no cesan.'
+  - id: b
+    range: 34-67
+    result: '**Casi todos insisten en que los horrores no existen. Los espaciales saben la verdad.** Cuando viajes por las profundidades de la Forja, ten cuidado. Hay quien dice que nos maldicen quienes no sobrevivieron al cataclismo, y que el velo entre la vida y la muerte está debilitado para siempre. Los sucesos y los seres sobrenaturales abundan sobre todo cerca de las enanas blancas: estos objetos estelares, que los espaciales llaman luces fantasma, son los restos en descomposición de una estrella muerta. Ejemplo de misión: Unos colonos se han instalado en una estación orbital abandonada a la luz de una enana blanca. Los habitantes anteriores murieron en un ataque de saqueadores hace años, pero parece que allí los muertos no descansan: a los colonos les persiguen averías constantes, ruidos extraños y visiones inquietantes.'
+  - id: c
+    range: 68-100
+    result: '**Las extrañas energías de la Forja dan una vida antinatural a los muertos. Los Atalmas son una organización que ha jurado enfrentarse a esos seres horribles.** Los muertos despiertos son una plaga en la Forja. Algunos son benévolos o buscan la absolución, pero la mayoría están vacíos y corrompidos por la muerte: los mueven el odio y el hambre del calor de la vida, que han perdido para siempre. Los Atalmas se dedican a darles descanso, cueste lo que cueste. Ejemplo de misión: Persisten los rumores de una flota de naves fantasma que se dirige a los dominios colonizados. ¿Quién dicen que guía esa armada corrompida? ¿Por qué buscan venganza contra los vivos?'
+---
+kind: generator
+id: verdades
+tags: [truths]
+name: Tus verdades
+description: |-
+  Las catorce verdades de tu Forja de una vez, cada una tirada entre sus tres opciones (y su elección propia, cuando la tiene). Quédate con las que te gusten, cambia las que no y escríbelas en tus notas de la campaña.
+
+  Lo que siempre es verdad, elijas lo que elijas: un futuro peligroso (hace dos siglos tu pueblo huyó de un cataclismo y se asentó en una galaxia lejana, la Forja), solitario (los humanos son la única vida inteligente conocida; otros vivieron aquí, pero solo quedan sus cámaras), diverso, disperso, inexplorado, asombroso, retrofuturista (una tecnología apenas más avanzada que la nuestra, recursos escasos), injusto (los poderosos acaparan y se imponen) y, pese a todo, con esperanza: cumplir tus juramentos es hacerla realidad.
+fields:
+  cataclismo: { table: table.verdad-cataclismo }
+  exodo: { table: table.verdad-exodo }
+  comunidades: { table: table.verdad-comunidades }
+  hierro: { table: table.verdad-hierro }
+  leyes: { table: table.verdad-leyes }
+  religion: { table: table.verdad-religion }
+  magia: { table: table.verdad-magia }
+  comunicaciones: { table: table.verdad-comunicaciones }
+  medicina: { table: table.verdad-medicina }
+  ia: { table: table.verdad-ia }
+  guerra: { table: table.verdad-guerra }
+  vida: { table: table.verdad-formas-de-vida }
+  precursores: { table: table.verdad-precursores }
+  horrores: { table: table.verdad-horrores }
+template: |-
+  **El cataclismo.** {{cataclismo}}
+
+  **El Éxodo.** {{exodo}}
+
+  **Comunidades.** {{comunidades}}
+
+  **Hierro.** {{hierro}}
+
+  **Leyes.** {{leyes}}
+
+  **Religión.** {{religion}}
+
+  **Magia.** {{magia}}
+
+  **Comunicaciones y datos.** {{comunicaciones}}
+
+  **Medicina.** {{medicina}}
+
+  **Inteligencia artificial.** {{ia}}
+
+  **Guerra.** {{guerra}}
+
+  **Formas de vida.** {{vida}}
+
+  **Precursores.** {{precursores}}
+
+  **Horrores.** {{horrores}}

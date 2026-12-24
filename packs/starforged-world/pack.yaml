@@ -1,0 +1,12 @@
+# Starforged's chapter "Launching your campaign" (the Rulebook): your truths, your character's
+# start and starship, a starting sector made step by step and an inciting incident. Its
+# licence (CC BY-NC-SA) is the Rulebook's, not the Reference Guide's, so it's a pack apart from
+# Starforged's (CC BY), as Ironsworn's "Your world" is.
+id: starforged-world
+name: 'Starforged — Lanzar tu campaña'
+version: 0.1.0
+format: 15
+locale: es
+license: CC BY-NC-SA 4.0
+attribution: 'Ironsworn: Starforged Rulebook ©2022 Shawn Tomkin (ironswornrpg.com), CC BY-NC-SA 4.0; translated into Spanish by us'
+dependencies: { starforged: '>=0.1.0' }

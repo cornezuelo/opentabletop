@@ -1,0 +1,421 @@
+# Starforged's space oracles (Reference Guide, CC BY 4.0). Spanish ours; ranges as the
+# book has them.
+kind: table
+id: space-stellar-object
+tags: [space]
+name: 'Espacio: objeto estelar'
+description: |-
+  Para lo que encuentras viajando por el espacio.
+roll: d100
+entries:
+  - { id: r1, range: 1-15, result: 'Una estrella roja que arde sin llama' }
+  - { id: r16, range: 16-30, result: 'Una estrella naranja incandescente' }
+  - { id: r31, range: 31-45, result: 'Una estrella amarilla ardiente' }
+  - { id: r46, range: 46-50, result: 'Una estrella azul llameante' }
+  - { id: r51, range: 51-60, result: 'Una estrella joven que se incuba en una nube molecular' }
+  - { id: r61, range: 61-70, result: 'Una enana blanca que brilla con una luz espectral' }
+  - { id: r71, range: 71-75, result: 'Una estrella corrompida que irradia una luz antinatural' }
+  - {
+      id: r76,
+      range: 76-80,
+      result: 'Una estrella de neutrones rodeada de intensos campos magnéticos',
+    }
+  - {
+      id: r81,
+      range: 81-85,
+      result: 'Dos estrellas en órbita cercana unidas por zarcillos de energía ardiente',
+    }
+  - { id: r86, range: 86-90, result: 'Un agujero negro del que nada escapa, ni siquiera la luz' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Una estrella hipergigante que genera vientos solares turbulentos',
+    }
+  - {
+      id: r99,
+      range: 99,
+      result: 'Una estrella artificial construida por una civilización desaparecida hace mucho',
+    }
+  - {
+      id: r100,
+      range: 100,
+      result: 'Una estrella inestable con señales de una supernova inminente',
+    }
+---
+kind: table
+id: space-peril
+tags: [space]
+name: 'Espacio: peligro'
+description: |-
+  Para lo que encuentras viajando por el espacio.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Falla el generador de gravedad artificial' }
+  - { id: r4, range: 4-6, result: 'Defensas automáticas o minas protegen esta zona' }
+  - { id: r7, range: 7-9, result: 'Un compartimento se incendia o se perfora' }
+  - { id: r10, range: 10-12, result: 'Un contagio o una enfermedad amenaza con extenderse' }
+  - { id: r13, range: 13-15, result: 'Nubes de polvo dificultan la navegación u ocultan enemigos' }
+  - { id: r16, range: 16-18, result: 'Se cierne una tormenta de energía' }
+  - { id: r19, range: 19-21, result: 'Aparece un enemigo conocido o envía un mensaje ominoso' }
+  - { id: r22, range: 22-24, result: 'Te atrapa un pozo gravitatorio o un vórtice' }
+  - { id: r25, range: 25-27, result: 'Una nave en peligro pide ayuda' }
+  - { id: r28, range: 28-30, result: 'Falla o se avería un dispositivo importante' }
+  - { id: r31, range: 31-33, result: 'Se descubre una infestación' }
+  - { id: r34, range: 34-36, result: 'Un intruso o un polizón causa problemas' }
+  - { id: r37, range: 37-39, result: 'El aislamiento o el miedo aprietan' }
+  - { id: r40, range: 40-42, result: 'Falla el soporte vital' }
+  - { id: r43, range: 43-45, result: 'Una tormenta de meteoroides llena el cielo' }
+  - { id: r46, range: 46-48, result: 'Unos restos misteriosos auguran una nueva amenaza' }
+  - { id: r49, range: 49-51, result: 'Un asentamiento cercano pide ayuda' }
+  - { id: r52, range: 52-54, result: 'Falla una reparación o un parche antiguo' }
+  - {
+      id: r55,
+      range: 55-57,
+      result: 'Una disputa a bordo o un conflicto interior causa un trastorno',
+    }
+  - { id: r58, range: 58-60, result: 'Otros te cortan el paso o forman un bloqueo' }
+  - { id: r61, range: 61-63, result: 'Señales fantasma sugieren un enemigo al acecho' }
+  - { id: r64, range: 64-66, result: 'Piratas a la caza de presas' }
+  - { id: r67, range: 67-69, result: 'Falla la energía' }
+  - { id: r70, range: 70-72, result: 'Falla el motor principal o el generador' }
+  - { id: r73, range: 73-75, result: 'Se descubre un sabotaje' }
+  - { id: r76, range: 76-78, result: 'Se acerca una onda de choque o una onda gravitatoria' }
+  - { id: r79, range: 79-81, result: 'Alguien pone en duda tu presencia aquí' }
+  - { id: r82, range: 82-84, result: 'Una anomalía estelar emite energías peligrosas' }
+  - { id: r85, range: 85-87, result: 'Se acerca una forma de vida amenazadora' }
+  - { id: r88, range: 88-90, result: 'Visiones o apariciones inquietantes' }
+  - {
+      id: r91,
+      range: 91-93,
+      result: 'Se revela la verdadera naturaleza de una carga, un ocupante o un pasajero',
+    }
+  - { id: r94, range: 94-96, result: 'Ruidos o perturbaciones inquietantes' }
+  - {
+      id: r97,
+      range: 97-99,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r100, range: 100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: space-opportunity
+tags: [space]
+name: 'Espacio: oportunidad'
+description: |-
+  Para lo que encuentras viajando por el espacio.
+roll: d100
+entries:
+  - { id: r1, range: 1-4, result: 'Aviso a tiempo de una amenaza del entorno' }
+  - { id: r5, range: 5-8, result: 'Una señal automática da un mensaje o un aviso útil' }
+  - { id: r9, range: 9-12, result: 'Un alijo de carga o suministros' }
+  - { id: r13, range: 13-16, result: 'Ocasión de camaradería o un momento de paz interior' }
+  - { id: r17, range: 17-20, result: 'Un camino despejado por un espacio por lo demás peligroso' }
+  - {
+      id: r21,
+      range: 21-24,
+      result: 'Una pista arroja luz sobre una misión o un misterio en curso',
+    }
+  - {
+      id: r25,
+      range: 25-28,
+      result: 'Una pista de la naturaleza o los puntos débiles de una forma de vida',
+    }
+  - { id: r29, range: 29-32, result: 'Un pecio listo para saquear' }
+  - { id: r33, range: 33-36, result: 'Un enemigo se delata o enseña sus cartas sin querer' }
+  - { id: r37, range: 37-40, result: 'Un trato amistoso con una forma de vida inofensiva' }
+  - { id: r41, range: 41-44, result: 'Un asentamiento amistoso al alcance' }
+  - { id: r45, range: 45-48, result: 'Astronautas amistosos trabajando aquí' }
+  - { id: r49, range: 49-52, result: 'Una nave amistosa se cruza en tu camino' }
+  - { id: r53, range: 53-56, result: 'Un mensaje útil o alentador de un conocido' }
+  - { id: r57, range: 57-60, result: 'Una vista impresionante reconforta o inspira' }
+  - { id: r61, range: 61-64, result: 'Un lugar interesante ofrece ocasiones de explorar' }
+  - { id: r65, range: 65-68, result: 'Se detecta un recurso mineral o energético' }
+  - { id: r69, range: 69-72, result: 'Dejas atrás un peligro de navegación o del entorno' }
+  - { id: r73, range: 73-76, result: 'Ocasión de escapar o evitar a los enemigos' }
+  - { id: r77, range: 77-80, result: 'Petición de ayuda de un posible benefactor' }
+  - { id: r81, range: 81-84, result: 'Una sonda o una baliza con datos útiles' }
+  - { id: r85, range: 85-88, result: 'Un refugio ofrece dónde esconderse, planear o recuperarse' }
+  - { id: r89, range: 89-92, result: 'Los sensores localizan a un enemigo al acecho' }
+  - {
+      id: r93,
+      range: 93-96,
+      result: 'Los sensores revelan datos útiles o interesantes del entorno',
+    }
+  - { id: r97, range: 97-100, result: 'Un vehículo o un equipo rinde más de lo esperado' }
+---
+kind: table
+id: space-sector-name-prefix
+tags: [space]
+name: 'Principio del nombre de un sector'
+description: |-
+  Para lo que encuentras viajando por el espacio.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'de la Maldición' }
+  - { id: r3, range: 3-4, result: 'de Ceniza' }
+  - { id: r5, range: 5-6, result: 'de Asteria' }
+  - { id: r7, range: 7-8, result: 'de la Amargura' }
+  - { id: r9, range: 9-10, result: 'de la Plaga' }
+  - { id: r11, range: 11-12, result: 'de Sangre' }
+  - { id: r13, range: 13-14, result: 'Sin Límites' }
+  - { id: r15, range: 15-16, result: 'Ardiente' }
+  - { id: r17, range: 17-18, result: 'de Cortana' }
+  - { id: r19, range: 19-20, result: 'de Corvus' }
+  - { id: r21, range: 21-22, result: 'Carmesí' }
+  - { id: r23, range: 23-24, result: 'de Cygnus' }
+  - { id: r25, range: 25-26, result: 'de Delfos' }
+  - { id: r27, range: 27-28, result: 'del Oráculo' }
+  - { id: r29, range: 29-30, result: 'del Diablo' }
+  - { id: r31, range: 31-32, result: 'de Ébano' }
+  - { id: r33, range: 33-34, result: 'de Essus' }
+  - { id: r35, range: 35-36, result: 'de los Caídos' }
+  - { id: r37, range: 37-38, result: 'de Herrumbre' }
+  - { id: r39, range: 39-40, result: 'del Necio' }
+  - { id: r41, range: 41-42, result: 'del Olvido' }
+  - { id: r43, range: 43-44, result: 'de los Espectros' }
+  - { id: r45, range: 45-46, result: 'de lo Oculto' }
+  - { id: r47, range: 47-48, result: 'de las Oquedades' }
+  - { id: r49, range: 49-50, result: 'de Fuego' }
+  - { id: r51, range: 51-52, result: 'Infernal' }
+  - { id: r53, range: 53-54, result: 'de Invidia' }
+  - { id: r55, range: 55-56, result: 'de Hierro' }
+  - { id: r57, range: 57-58, result: 'de Kalidas' }
+  - { id: r59, range: 59-60, result: 'de Cronos' }
+  - { id: r61, range: 61-62, result: 'de Lacuna' }
+  - { id: r63, range: 63-64, result: 'de Lumen' }
+  - { id: r65, range: 65-66, result: 'de Möbius' }
+  - { id: r67, range: 67-68, result: 'de Morien' }
+  - { id: r69, range: 69-70, result: 'de Ónice' }
+  - { id: r71, range: 71-72, result: 'Exterior' }
+  - { id: r73, range: 73-74, result: 'de Sanguis' }
+  - { id: r75, range: 75-76, result: 'de las Cicatrices' }
+  - { id: r77, range: 77-78, result: 'de las Brasas' }
+  - { id: r79, range: 79-80, result: 'de los Añicos' }
+  - { id: r81, range: 81-82, result: 'de las Brumas' }
+  - { id: r83, range: 83-84, result: 'de Sindri' }
+  - { id: r85, range: 85-86, result: 'de Solana' }
+  - { id: r87, range: 87-88, result: 'de la Estigia' }
+  - { id: r89, range: 89-90, result: 'de Sulaco' }
+  - { id: r91, range: 91-92, result: 'de la Escisión' }
+  - { id: r93, range: 93-94, result: 'de Thunor' }
+  - { id: r95, range: 95-96, result: 'de Vanguardia' }
+  - { id: r97, range: 97-98, result: 'del Velo' }
+  - { id: r99, range: 99-100, result: 'de los Yermos' }
+---
+kind: table
+id: space-sector-name-suffix
+tags: [space]
+name: 'Final del nombre de un sector'
+description: |-
+  Para lo que encuentras viajando por el espacio.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'Abismo' }
+  - { id: r3, range: 3-4, result: 'Yunque' }
+  - { id: r5, range: 5-6, result: 'Arco' }
+  - { id: r7, range: 7-8, result: 'Brecha' }
+  - { id: r9, range: 9-10, result: 'Cadena' }
+  - { id: r11, range: 11-12, result: 'Canal' }
+  - { id: r13, range: 13-14, result: 'Sima' }
+  - { id: r15, range: 15-16, result: 'Diadema' }
+  - { id: r17, range: 17-18, result: 'Cúmulo' }
+  - { id: r19, range: 19-20, result: 'Encrucijada' }
+  - { id: r21, range: 21-22, result: 'Corona' }
+  - { id: r23, range: 23-24, result: 'Corrientes' }
+  - { id: r25, range: 25-26, result: 'Hondura' }
+  - { id: r27, range: 27-28, result: 'Desolación' }
+  - { id: r29, range: 29-30, result: 'Deriva' }
+  - { id: r31, range: 31-32, result: 'Flujo' }
+  - { id: r33, range: 33-34, result: 'Vaivén' }
+  - { id: r35, range: 35-36, result: 'Hueco' }
+  - { id: r37, range: 37-38, result: 'Puerta' }
+  - { id: r39, range: 39-40, result: 'Remolino' }
+  - { id: r41, range: 41-42, result: 'Corazón' }
+  - { id: r43, range: 43-44, result: 'Hélice' }
+  - { id: r45, range: 45-46, result: 'Confluencia' }
+  - { id: r47, range: 47-48, result: 'Límites' }
+  - { id: r49, range: 49-50, result: 'Locus' }
+  - { id: r51, range: 51-52, result: 'Vorágine' }
+  - { id: r53, range: 53-54, result: 'Margen' }
+  - { id: r55, range: 55-56, result: 'Fauces' }
+  - { id: r57, range: 57-58, result: 'Laberinto' }
+  - { id: r59, range: 59-60, result: 'Nexo' }
+  - { id: r61, range: 61-62, result: 'Oasis' }
+  - { id: r63, range: 63-64, result: 'Paso' }
+  - { id: r65, range: 65-66, result: 'Pozo' }
+  - { id: r67, range: 67-68, result: 'Pira' }
+  - { id: r69, range: 69-70, result: 'Alcance' }
+  - { id: r71, range: 71-72, result: 'Reposo' }
+  - { id: r73, range: 73-74, result: 'Grieta' }
+  - { id: r75, range: 75-76, result: 'Santuario' }
+  - { id: r77, range: 77-78, result: 'Bajíos' }
+  - { id: r79, range: 79-80, result: 'Banco' }
+  - { id: r81, range: 81-82, result: 'Espina' }
+  - { id: r83, range: 83-84, result: 'Estrechos' }
+  - { id: r85, range: 85-86, result: 'Umbral' }
+  - { id: r87, range: 87-88, result: 'Marea' }
+  - { id: r89, range: 89-90, result: 'Linde' }
+  - { id: r91, range: 91-92, result: 'Vértice' }
+  - { id: r93, range: 93-94, result: 'Vigilia' }
+  - { id: r95, range: 95-96, result: 'Vacío' }
+  - { id: r97, range: 97-98, result: 'Red' }
+  - { id: r99, range: 99-100, result: 'Cénit' }
+---
+kind: oracle
+id: space-sighting
+tags: [space]
+name: 'Espacio: avistamiento'
+description: |-
+  Para lo que encuentras viajando por el espacio.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - {
+          id: r1,
+          range: 1-15,
+          result: 'Objeto estelar: {{result}}',
+          table: table.space-stellar-object,
+        }
+      - { id: r16, range: 16-35, result: 'Planeta: {{result}}', table: table.planets-class }
+      - {
+          id: r36,
+          range: 36-40,
+          result: 'Asentamiento: {{result}}',
+          generator: generator.settlement,
+        }
+      - { id: r41, range: 41-47, result: 'Nave: {{result}}', generator: generator.starship }
+      - { id: r48, range: 48-51, result: 'Pecio: {{result}}', generator: generator.derelict }
+      - {
+          id: r52,
+          range: 52-53,
+          result: 'Cámara precursora: {{result}}',
+          generator: generator.vault,
+        }
+      - { id: r54, range: 54-55, result: 'Criatura: {{result}}', generator: generator.creature }
+      - {
+          id: r56,
+          range: 56-60,
+          result: 'Descriptor + Enfoque: {{result}}',
+          generator: generator.descriptor-focus,
+        }
+      - { id: r61, range: 61-65, result: 'Campo de escombros: asteroides minerales' }
+      - { id: r66, range: 66-68, result: 'Campo de escombros: asteroides helados' }
+      - { id: r69, range: 69-70, result: 'Campo de escombros: asteroides cristalinos' }
+      - { id: r71, range: 71-72, result: 'Campo de escombros: cementerio de criaturas' }
+      - { id: r73, range: 73-74, result: 'Campo de escombros: restos metálicos' }
+      - { id: r75, range: 75-76, result: 'Un gran asteroide errante' }
+      - { id: r77, range: 77-78, result: 'Un cometa con una cola de gas ionizado' }
+      - { id: r79, range: 79-81, result: 'Una tormenta de energía ardiente' }
+      - { id: r82, range: 82-83, result: 'Una tormenta caótica de meteoroides' }
+      - { id: r84, range: 84-85, result: 'Una onda gravitatoria turbulenta' }
+      - { id: r86, range: 86-93, result: 'Una nube densa de nebulosa' }
+      - { id: r94, range: 94-98, result: 'Tira dos veces: {{result}}', again: 2 }
+      - { id: r99, range: 99-100, result: 'Tira tres veces: {{result}}', again: 3 }
+  outlands:
+    entries:
+      - {
+          id: r1,
+          range: 1-15,
+          result: 'Objeto estelar: {{result}}',
+          table: table.space-stellar-object,
+        }
+      - { id: r16, range: 16-35, result: 'Planeta: {{result}}', table: table.planets-class }
+      - {
+          id: r36,
+          range: 36-38,
+          result: 'Asentamiento: {{result}}',
+          generator: generator.settlement,
+        }
+      - { id: r39, range: 39-43, result: 'Nave: {{result}}', generator: generator.starship }
+      - { id: r44, range: 44-46, result: 'Pecio: {{result}}', generator: generator.derelict }
+      - {
+          id: r47,
+          range: 47-49,
+          result: 'Cámara precursora: {{result}}',
+          generator: generator.vault,
+        }
+      - { id: r50, range: 50-52, result: 'Criatura: {{result}}', generator: generator.creature }
+      - {
+          id: r53,
+          range: 53-58,
+          result: 'Descriptor + Enfoque: {{result}}',
+          generator: generator.descriptor-focus,
+        }
+      - { id: r59, range: 59-63, result: 'Campo de escombros: asteroides minerales' }
+      - { id: r64, range: 64-66, result: 'Campo de escombros: asteroides helados' }
+      - { id: r67, range: 67-68, result: 'Campo de escombros: asteroides cristalinos' }
+      - { id: r69, range: 69-70, result: 'Campo de escombros: cementerio de criaturas' }
+      - { id: r71, range: 71-72, result: 'Campo de escombros: restos metálicos' }
+      - { id: r73, range: 73-74, result: 'Un gran asteroide errante' }
+      - { id: r75, range: 75-76, result: 'Un cometa con una cola de gas ionizado' }
+      - { id: r77, range: 77-80, result: 'Una tormenta de energía ardiente' }
+      - { id: r81, range: 81-82, result: 'Una tormenta caótica de meteoroides' }
+      - { id: r83, range: 83-85, result: 'Una onda gravitatoria turbulenta' }
+      - { id: r86, range: 86-93, result: 'Una nube densa de nebulosa' }
+      - { id: r94, range: 94-98, result: 'Tira dos veces: {{result}}', again: 2 }
+      - { id: r99, range: 99-100, result: 'Tira tres veces: {{result}}', again: 3 }
+  expanse:
+    entries:
+      - {
+          id: r1,
+          range: 1-15,
+          result: 'Objeto estelar: {{result}}',
+          table: table.space-stellar-object,
+        }
+      - { id: r16, range: 16-35, result: 'Planeta: {{result}}', table: table.planets-class }
+      - {
+          id: r36,
+          range: 36-37,
+          result: 'Asentamiento: {{result}}',
+          generator: generator.settlement,
+        }
+      - { id: r38, range: 38-39, result: 'Nave: {{result}}', generator: generator.starship }
+      - { id: r40, range: 40-41, result: 'Pecio: {{result}}', generator: generator.derelict }
+      - {
+          id: r42,
+          range: 42-45,
+          result: 'Cámara precursora: {{result}}',
+          generator: generator.vault,
+        }
+      - { id: r46, range: 46-49, result: 'Criatura: {{result}}', generator: generator.creature }
+      - {
+          id: r50,
+          range: 50-56,
+          result: 'Descriptor + Enfoque: {{result}}',
+          generator: generator.descriptor-focus,
+        }
+      - { id: r57, range: 57-61, result: 'Campo de escombros: asteroides minerales' }
+      - { id: r62, range: 62-64, result: 'Campo de escombros: asteroides helados' }
+      - { id: r65, range: 65-66, result: 'Campo de escombros: asteroides cristalinos' }
+      - { id: r67, range: 67-68, result: 'Campo de escombros: cementerio de criaturas' }
+      - { id: r69, range: 69-70, result: 'Campo de escombros: restos metálicos' }
+      - { id: r71, range: 71-72, result: 'Un gran asteroide errante' }
+      - { id: r73, range: 73-74, result: 'Un cometa con una cola de gas ionizado' }
+      - { id: r75, range: 75-79, result: 'Una tormenta de energía ardiente' }
+      - { id: r80, range: 80-81, result: 'Una tormenta caótica de meteoroides' }
+      - { id: r82, range: 82-85, result: 'Una onda gravitatoria turbulenta' }
+      - { id: r86, range: 86-93, result: 'Una nube densa de nebulosa' }
+      - { id: r94, range: 94-98, result: 'Tira dos veces: {{result}}', again: 2 }
+      - { id: r99, range: 99-100, result: 'Tira tres veces: {{result}}', again: 3 }
+---
+kind: generator
+id: sector-name
+tags: [space]
+name: 'Nombre de un sector'
+description: |-
+  Un principio y un final juntos: _de Ceniza_ y _Abismo_ dan _Abismo de Ceniza_.
+fields:
+  prefix: { table: table.space-sector-name-prefix }
+  suffix: { table: table.space-sector-name-suffix }
+template: '{{suffix.text}} {{prefix.text}}'

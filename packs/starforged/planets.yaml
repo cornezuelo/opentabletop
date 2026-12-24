@@ -1,0 +1,2250 @@
+# Starforged's planets oracles (Reference Guide, CC BY 4.0). Spanish ours; ranges as the
+# book has them.
+kind: table
+id: planets-class
+tags: [planets]
+name: 'Planeta: clase'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - {
+      id: r1,
+      range: 1-15,
+      result: 'Mundo desértico: {{result}}',
+      generator: generator.planet-desert,
+    }
+  - {
+      id: r16,
+      range: 16-30,
+      result: 'Mundo horno: {{result}}',
+      generator: generator.planet-furnace,
+    }
+  - { id: r31, range: 31-35, result: 'Mundo tumba: {{result}}', generator: generator.planet-grave }
+  - { id: r36, range: 36-50, result: 'Mundo helado: {{result}}', generator: generator.planet-ice }
+  - {
+      id: r51,
+      range: 51-65,
+      result: 'Mundo joviano: {{result}}',
+      generator: generator.planet-jovian,
+    }
+  - {
+      id: r66,
+      range: 66-70,
+      result: 'Mundo selvático: {{result}}',
+      generator: generator.planet-jungle,
+    }
+  - {
+      id: r71,
+      range: 71-75,
+      result: 'Mundo oceánico: {{result}}',
+      generator: generator.planet-ocean,
+    }
+  - { id: r76, range: 76-90, result: 'Mundo rocoso: {{result}}', generator: generator.planet-rocky }
+  - {
+      id: r91,
+      range: 91-92,
+      result: 'Mundo destrozado: {{result}}',
+      generator: generator.planet-shattered,
+    }
+  - {
+      id: r93,
+      range: 93-98,
+      result: 'Mundo contaminado: {{result}}',
+      generator: generator.planet-tainted,
+    }
+  - { id: r99, range: 99-100, result: 'Mundo vital: {{result}}', generator: generator.planet-vital }
+---
+kind: table
+id: planets-desert-name
+tags: [planets]
+name: 'Mundo desértico: nombre'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: 1d20
+entries:
+  - { id: r1, range: 1, result: 'Abalos' }
+  - { id: r2, range: 2, result: 'Audun' }
+  - { id: r3, range: 3, result: 'Bishop' }
+  - { id: r4, range: 4, result: 'Desolación' }
+  - { id: r5, range: 5, result: 'Dykuma' }
+  - { id: r6, range: 6, result: 'Barbecho' }
+  - { id: r7, range: 7, result: 'Helios' }
+  - { id: r8, range: 8, result: 'Espejismo' }
+  - { id: r9, range: 9, result: 'Morricone' }
+  - { id: r10, range: 10, result: 'Nux' }
+  - { id: r11, range: 11, result: 'Ordos' }
+  - { id: r12, range: 12, result: 'Petra' }
+  - { id: r13, range: 13, result: 'Pyla' }
+  - { id: r14, range: 14, result: 'Sabulo' }
+  - { id: r15, range: 15, result: 'Azafrán' }
+  - { id: r16, range: 16, result: 'Siroco' }
+  - { id: r17, range: 17, result: 'Sulis' }
+  - { id: r18, range: 18, result: 'Tórrido' }
+  - { id: r19, range: 19, result: 'Umbra Tostada' }
+  - { id: r20, range: 20, result: 'Bermellón' }
+---
+kind: table
+id: planets-desert-atmosphere
+tags: [planets]
+name: 'Mundo desértico: atmósfera'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Ninguna / tenue' }
+  - { id: r11, range: 11-25, result: 'Tóxica' }
+  - { id: r26, range: 26-40, result: 'Corrosiva' }
+  - { id: r41, range: 41-70, result: 'Apenas respirable' }
+  - { id: r71, range: 71-95, result: 'Respirable' }
+  - { id: r96, range: 96-100, result: 'Ideal' }
+---
+kind: table
+id: planets-desert-observed-from-space
+tags: [planets]
+name: 'Mundo desértico: visto desde el espacio'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-11, result: 'Lechos marinos secos' }
+  - { id: r12, range: 12-22, result: 'Extensos mares de dunas' }
+  - { id: r23, range: 23-33, result: 'Cañones inmensos' }
+  - { id: r34, range: 34-44, result: 'Día perpetuo' }
+  - { id: r45, range: 45-55, result: 'Montañas escarpadas' }
+  - { id: r56, range: 56-66, result: 'Salinas extensas' }
+  - { id: r67, range: 67-77, result: 'Vastas mesetas' }
+  - { id: r78, range: 78-88, result: 'Terreno de colores vivos' }
+  - {
+      id: r89,
+      range: 89-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en órbita): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-desert-feature
+tags: [planets]
+name: 'Mundo desértico: rasgo'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-7, result: 'Dolinas cavernosas' }
+  - { id: r8, range: 8-14, result: 'Tormentas de arena que lo engullen todo' }
+  - { id: r15, range: 15-21, result: 'Tormentas fugaces y riadas repentinas' }
+  - { id: r22, range: 22-28, result: 'Grutas inundadas' }
+  - { id: r29, range: 29-35, result: 'Un bosque petrificado' }
+  - { id: r36, range: 36-42, result: 'Torbellinos desatados' }
+  - { id: r43, range: 43-49, result: 'Llanuras de vidrio calcinado' }
+  - { id: r50, range: 50-56, result: 'Cambios bruscos de temperatura' }
+  - { id: r57, range: 57-63, result: 'Huesos resecos de criaturas titánicas' }
+  - { id: r64, range: 64-70, result: 'Cuevas en acantilados gastadas por el tiempo' }
+  - { id: r71, range: 71-77, result: 'Formaciones rocosas imponentes' }
+  - { id: r78, range: 78-84, result: 'Tormentas eléctricas violentas' }
+  - { id: r85, range: 85-91, result: 'Arena metálica que lleva el viento' }
+  - {
+      id: r92,
+      range: 92-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en el planeta): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-desert-life
+tags: [planets]
+name: 'Mundo desértico: vida'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Ninguna' }
+  - { id: r21, range: 21-40, result: 'Extinta' }
+  - { id: r41, range: 41-70, result: 'Escasa' }
+  - { id: r71, range: 71-90, result: 'Diversa' }
+  - { id: r91, range: 91-97, result: 'Abundante' }
+  - { id: r98, range: 98-100, result: 'Desbordada' }
+---
+kind: table
+id: planets-furnace-name
+tags: [planets]
+name: 'Mundo horno: nombre'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: 1d20
+entries:
+  - { id: r1, range: 1, result: 'Ceniza' }
+  - { id: r2, range: 2, result: 'Azula' }
+  - { id: r3, range: 3, result: 'Rescoldo' }
+  - { id: r4, range: 4, result: 'Cyrus' }
+  - { id: r5, range: 5, result: 'Draconus' }
+  - { id: r6, range: 6, result: 'Efigie' }
+  - { id: r7, range: 7, result: 'Ascua' }
+  - { id: r8, range: 8, result: 'Pedernal' }
+  - { id: r9, range: 9, result: 'Hades' }
+  - { id: r10, range: 10, result: 'Hera' }
+  - { id: r11, range: 11, result: 'Ignis' }
+  - { id: r12, range: 12, result: 'Infierno' }
+  - { id: r13, range: 13, result: 'Ishum' }
+  - { id: r14, range: 14, result: 'Kresnik' }
+  - { id: r15, range: 15, result: 'Némesis' }
+  - { id: r16, range: 16, result: 'Obsidiana' }
+  - { id: r17, range: 17, result: 'Abrasador' }
+  - { id: r18, range: 18, result: 'Tana' }
+  - { id: r19, range: 19, result: 'Vesta' }
+  - { id: r20, range: 20, result: 'Vesubio' }
+---
+kind: table
+id: planets-furnace-atmosphere
+tags: [planets]
+name: 'Mundo horno: atmósfera'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Ninguna / tenue' }
+  - { id: r11, range: 11-50, result: 'Tóxica' }
+  - { id: r51, range: 51-65, result: 'Corrosiva' }
+  - { id: r66, range: 66-90, result: 'Apenas respirable' }
+  - { id: r91, range: 91-100, result: 'Respirable' }
+---
+kind: table
+id: planets-furnace-observed-from-space
+tags: [planets]
+name: 'Mundo horno: visto desde el espacio'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-11, result: 'Simas ardientes que recorren el mundo' }
+  - { id: r12, range: 12-22, result: 'Ríos de lava incandescente' }
+  - { id: r23, range: 23-33, result: 'Nubes de ceniza azotadas por rayos' }
+  - { id: r34, range: 34-44, result: 'Mares de magma' }
+  - { id: r45, range: 45-55, result: 'Un supervolcán inmenso' }
+  - { id: r56, range: 56-66, result: 'Un terreno antaño verde' }
+  - { id: r67, range: 67-77, result: 'Cordilleras altísimas' }
+  - { id: r78, range: 78-88, result: 'Fisuras que recorren el mundo' }
+  - {
+      id: r89,
+      range: 89-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en órbita): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-furnace-feature
+tags: [planets]
+name: 'Mundo horno: rasgo'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-7, result: 'Tormentas de ceniza cegadoras' }
+  - { id: r8, range: 8-14, result: 'Terremotos catastróficos' }
+  - { id: r15, range: 15-21, result: 'Fuentes geotérmicas de colores' }
+  - { id: r22, range: 22-28, result: 'Intrincadas formaciones de roca volcánica' }
+  - { id: r29, range: 29-35, result: 'Redes de túneles de lava' }
+  - { id: r36, range: 36-42, result: 'Montones de huesos calcinados' }
+  - { id: r43, range: 43-49, result: 'Llanuras de vidrio volcánico' }
+  - { id: r50, range: 50-56, result: 'Charcas de metal líquido' }
+  - { id: r57, range: 57-63, result: 'Islas rocosas a la deriva sobre el magma' }
+  - { id: r64, range: 64-70, result: 'Nubes turbulentas de gas sobrecalentado' }
+  - { id: r71, range: 71-77, result: 'Géiseres abrasadores' }
+  - { id: r78, range: 78-84, result: 'Tormentas de sílice o de metal' }
+  - { id: r85, range: 85-91, result: 'Lodazales humeantes' }
+  - {
+      id: r92,
+      range: 92-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en el planeta): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-furnace-life
+tags: [planets]
+name: 'Mundo horno: vida'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-35, result: 'Ninguna' }
+  - { id: r36, range: 36-60, result: 'Extinta' }
+  - { id: r61, range: 61-85, result: 'Escasa' }
+  - { id: r86, range: 86-95, result: 'Diversa' }
+  - { id: r96, range: 96-98, result: 'Abundante' }
+  - { id: r99, range: 99-100, result: 'Desbordada' }
+---
+kind: table
+id: planets-grave-name
+tags: [planets]
+name: 'Mundo tumba: nombre'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: 1d20
+entries:
+  - { id: r1, range: 1, result: 'Anubis' }
+  - { id: r2, range: 2, result: 'Banshee' }
+  - { id: r3, range: 3, result: 'Túmulo' }
+  - { id: r4, range: 4, result: 'Mojón' }
+  - { id: r5, range: 5, result: 'Cerbero' }
+  - { id: r6, range: 6, result: 'Caronte' }
+  - { id: r7, range: 7, result: 'Elysia' }
+  - { id: r8, range: 8, result: 'Plañido' }
+  - { id: r9, range: 9, result: 'Kur' }
+  - { id: r10, range: 10, result: 'Lamento' }
+  - { id: r11, range: 11, result: 'Mantus' }
+  - { id: r12, range: 12, result: 'Morrigan' }
+  - { id: r13, range: 13, result: 'Duelo' }
+  - { id: r14, range: 14, result: 'Necrópolis' }
+  - { id: r15, range: 15, result: 'Orcus' }
+  - { id: r16, range: 16, result: 'Osiris' }
+  - { id: r17, range: 17, result: 'Réquiem' }
+  - { id: r18, range: 18, result: 'Estigia' }
+  - { id: r19, range: 19, result: 'Tártaro' }
+  - { id: r20, range: 20, result: 'Tracia' }
+---
+kind: table
+id: planets-grave-atmosphere
+tags: [planets]
+name: 'Mundo tumba: atmósfera'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Ninguna / tenue' }
+  - { id: r11, range: 11-45, result: 'Tóxica' }
+  - { id: r46, range: 46-70, result: 'Corrosiva' }
+  - { id: r71, range: 71-90, result: 'Apenas respirable' }
+  - { id: r91, range: 91-100, result: 'Respirable' }
+---
+kind: table
+id: planets-grave-observed-from-space
+tags: [planets]
+name: 'Mundo tumba: visto desde el espacio'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-11, result: 'Una luna rota' }
+  - { id: r12, range: 12-22, result: 'Siempre nublado' }
+  - { id: r23, range: 23-33, result: 'Superficie llena de cráteres' }
+  - { id: r34, range: 34-44, result: 'Ruinas que se alzan hasta el cielo' }
+  - { id: r45, range: 45-55, result: 'Lechos marinos secos' }
+  - { id: r56, range: 56-66, result: 'Vastos páramos' }
+  - { id: r67, range: 67-77, result: 'Atmósfera irradiada' }
+  - { id: r78, range: 78-88, result: 'Un cementerio de naves en órbita' }
+  - {
+      id: r89,
+      range: 89-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en órbita): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-grave-feature
+tags: [planets]
+name: 'Mundo tumba: rasgo'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-7, result: 'Charcas de ácido' }
+  - { id: r8, range: 8-14, result: 'Dunas de ceniza' }
+  - { id: r15, range: 15-21, result: 'Lluvias corrosivas' }
+  - { id: r22, range: 22-28, result: 'Bosques muertos' }
+  - { id: r29, range: 29-35, result: 'Lodazales fétidos' }
+  - { id: r36, range: 36-42, result: 'Fosas comunes' }
+  - { id: r43, range: 43-49, result: 'Huesos que se pudren' }
+  - { id: r50, range: 50-56, result: 'Niebla nociva' }
+  - { id: r57, range: 57-63, result: 'Focos radiactivos' }
+  - { id: r64, range: 64-70, result: 'Ciudades arrasadas' }
+  - { id: r71, range: 71-77, result: 'Campos de batalla devastados' }
+  - { id: r78, range: 78-84, result: 'Cementerios de naves' }
+  - { id: r85, range: 85-91, result: 'Susurros de los muertos' }
+  - {
+      id: r92,
+      range: 92-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en el planeta): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-grave-life
+tags: [planets]
+name: 'Mundo tumba: vida'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-25, result: 'Ninguna' }
+  - { id: r26, range: 26-75, result: 'Extinta' }
+  - { id: r76, range: 76-95, result: 'Escasa' }
+  - { id: r96, range: 96-100, result: 'Diversa' }
+---
+kind: table
+id: planets-ice-name
+tags: [planets]
+name: 'Mundo helado: nombre'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: 1d20
+entries:
+  - { id: r1, range: 1, result: 'Beira' }
+  - { id: r2, range: 2, result: 'Bóreas' }
+  - { id: r3, range: 3, result: 'Caradhras' }
+  - { id: r4, range: 4, result: 'Cicero' }
+  - { id: r5, range: 5, result: 'Demetria' }
+  - { id: r6, range: 6, result: 'Enten' }
+  - { id: r7, range: 7, result: 'Fisura' }
+  - { id: r8, range: 8, result: 'Escarcha' }
+  - { id: r9, range: 9, result: 'Gélida' }
+  - { id: r10, range: 10, result: 'Jotunn' }
+  - { id: r11, range: 11, result: 'Kanna' }
+  - { id: r12, range: 12, result: 'Karn' }
+  - { id: r13, range: 13, result: 'Kheimon' }
+  - { id: r14, range: 14, result: 'Moroz' }
+  - { id: r15, range: 15, result: 'Nix' }
+  - { id: r16, range: 16, result: 'Olwen' }
+  - { id: r17, range: 17, result: 'Osolok' }
+  - { id: r18, range: 18, result: 'Taiga' }
+  - { id: r19, range: 19, result: 'Thule' }
+  - { id: r20, range: 20, result: 'Varnholme' }
+---
+kind: table
+id: planets-ice-atmosphere
+tags: [planets]
+name: 'Mundo helado: atmósfera'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-15, result: 'Ninguna / tenue' }
+  - { id: r16, range: 16-35, result: 'Tóxica' }
+  - { id: r36, range: 36-40, result: 'Corrosiva' }
+  - { id: r41, range: 41-70, result: 'Apenas respirable' }
+  - { id: r71, range: 71-95, result: 'Respirable' }
+  - { id: r96, range: 96-100, result: 'Ideal' }
+---
+kind: table
+id: planets-ice-observed-from-space
+tags: [planets]
+name: 'Mundo helado: visto desde el espacio'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-11, result: 'Una luz solar débil' }
+  - { id: r12, range: 12-22, result: 'Un volcán de hielo descomunal' }
+  - { id: r23, range: 23-33, result: 'Océanos helados' }
+  - { id: r34, range: 34-44, result: 'Hielo de colores vivos' }
+  - { id: r45, range: 45-55, result: 'Islas glaciares rocosas' }
+  - { id: r56, range: 56-66, result: 'Un cañón de hielo que recorre el mundo' }
+  - { id: r67, range: 67-77, result: 'Montañas nevadas' }
+  - { id: r78, range: 78-88, result: 'Géiseres que llegan al cielo' }
+  - {
+      id: r89,
+      range: 89-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en órbita): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-ice-feature
+tags: [planets]
+name: 'Mundo helado: rasgo'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-7, result: 'Grietas abisales en el hielo' }
+  - { id: r8, range: 8-14, result: 'Ventiscas cegadoras' }
+  - { id: r15, range: 15-21, result: 'Grupos de púas de hielo' }
+  - { id: r22, range: 22-28, result: 'Cuevas de hielo colosales' }
+  - { id: r29, range: 29-35, result: 'Agujas de hielo relucientes' }
+  - { id: r36, range: 36-42, result: 'Enormes ventisqueros' }
+  - { id: r43, range: 43-49, result: 'Cadáveres conservados' }
+  - { id: r50, range: 50-56, result: 'Islas rocosas entre páramos helados' }
+  - { id: r57, range: 57-63, result: 'Llanuras rotas de banquisa' }
+  - { id: r64, range: 64-70, result: 'Fuentes termales humeantes' }
+  - { id: r71, range: 71-77, result: 'Océanos líquidos bajo la superficie' }
+  - { id: r78, range: 78-84, result: 'Auroras vivas' }
+  - { id: r85, range: 85-91, result: 'Formaciones de hielo talladas por el viento' }
+  - {
+      id: r92,
+      range: 92-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en el planeta): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-ice-life
+tags: [planets]
+name: 'Mundo helado: vida'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Ninguna' }
+  - { id: r21, range: 21-40, result: 'Extinta' }
+  - { id: r41, range: 41-70, result: 'Escasa' }
+  - { id: r71, range: 71-90, result: 'Diversa' }
+  - { id: r91, range: 91-97, result: 'Abundante' }
+  - { id: r98, range: 98-100, result: 'Desbordada' }
+---
+kind: table
+id: planets-jovian-name
+tags: [planets]
+name: 'Mundo joviano: nombre'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: 1d20
+entries:
+  - { id: r1, range: 1, result: 'Éter' }
+  - { id: r2, range: 2, result: 'Arrokoth' }
+  - { id: r3, range: 3, result: 'Esen' }
+  - { id: r4, range: 4, result: 'Hanish' }
+  - { id: r5, range: 5, result: 'Magnus' }
+  - { id: r6, range: 6, result: 'Magonia' }
+  - { id: r7, range: 7, result: 'Mistral' }
+  - { id: r8, range: 8, result: 'Néfele' }
+  - { id: r9, range: 9, result: 'Nimbo' }
+  - { id: r10, range: 10, result: 'Nuada' }
+  - { id: r11, range: 11, result: 'Nubium' }
+  - { id: r12, range: 12, result: 'Serein' }
+  - { id: r13, range: 13, result: 'Estrato' }
+  - { id: r14, range: 14, result: 'Taranis' }
+  - { id: r15, range: 15, result: 'Tempestad' }
+  - { id: r16, range: 16, result: 'Tenzin' }
+  - { id: r17, range: 17, result: 'Tyr' }
+  - { id: r18, range: 18, result: 'Velo' }
+  - { id: r19, range: 19, result: 'Velum' }
+  - { id: r20, range: 20, result: 'Céfiro' }
+---
+kind: table
+id: planets-jovian-atmosphere
+tags: [planets]
+name: 'Mundo joviano: atmósfera'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-50, result: 'Tóxica' }
+  - { id: r51, range: 51-65, result: 'Corrosiva' }
+  - { id: r66, range: 66-85, result: 'Apenas respirable' }
+  - { id: r86, range: 86-100, result: 'Respirable' }
+---
+kind: table
+id: planets-jovian-observed-from-space
+tags: [planets]
+name: 'Mundo joviano: visto desde el espacio'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-11, result: 'Un sistema de anillos complejo' }
+  - { id: r12, range: 12-22, result: 'Un pozo gravitatorio intenso' }
+  - { id: r23, range: 23-33, result: 'Numerosas lunas' }
+  - { id: r34, range: 34-44, result: 'Una supertormenta perpetua' }
+  - { id: r45, range: 45-55, result: 'Un campo magnético poderoso' }
+  - { id: r56, range: 56-66, result: 'Tormentas eléctricas violentas' }
+  - { id: r67, range: 67-77, result: 'Atmósfera sobrecalentada' }
+  - { id: r78, range: 78-88, result: 'Colores atmosféricos insólitos' }
+  - {
+      id: r89,
+      range: 89-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en órbita): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-jovian-feature
+tags: [planets]
+name: 'Mundo joviano: rasgo'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-7, result: 'Nubes de partículas metálicas' }
+  - { id: r8, range: 8-14, result: 'Lluvias cristalinas' }
+  - { id: r15, range: 15-21, result: 'Glaciares flotantes' }
+  - { id: r22, range: 22-28, result: 'Islas flotantes' }
+  - { id: r29, range: 29-35, result: 'Una capa de líquido en suspensión' }
+  - { id: r36, range: 36-42, result: 'Bolsas de gases explosivos' }
+  - { id: r43, range: 43-49, result: 'Vórtices poderosos' }
+  - { id: r50, range: 50-56, result: 'Campos de radiación' }
+  - { id: r57, range: 57-63, result: 'Escombros rocosos azotados por tormentas' }
+  - { id: r64, range: 64-70, result: 'Lluvias torrenciales' }
+  - { id: r71, range: 71-77, result: 'Cumulonimbos altísimos' }
+  - { id: r78, range: 78-84, result: 'Turbulencias violentas' }
+  - { id: r85, range: 85-91, result: 'Zonas de atmósfera localizada' }
+  - {
+      id: r92,
+      range: 92-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en el planeta): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-jovian-life
+tags: [planets]
+name: 'Mundo joviano: vida'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-35, result: 'Ninguna' }
+  - { id: r36, range: 36-60, result: 'Extinta' }
+  - { id: r61, range: 61-85, result: 'Escasa' }
+  - { id: r86, range: 86-95, result: 'Diversa' }
+  - { id: r96, range: 96-98, result: 'Abundante' }
+  - { id: r99, range: 99-100, result: 'Desbordada' }
+---
+kind: table
+id: planets-jungle-name
+tags: [planets]
+name: 'Mundo selvático: nombre'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: 1d20
+entries:
+  - { id: r1, range: 1, result: 'Acacia' }
+  - { id: r2, range: 2, result: 'Áster' }
+  - { id: r3, range: 3, result: 'Berilo' }
+  - { id: r4, range: 4, result: 'Celadón' }
+  - { id: r5, range: 5, result: 'Ceres' }
+  - { id: r6, range: 6, result: 'Damu' }
+  - { id: r7, range: 7, result: 'Dríade' }
+  - { id: r8, range: 8, result: 'Flora' }
+  - { id: r9, range: 9, result: 'Iridum' }
+  - { id: r10, range: 10, result: 'Iris' }
+  - { id: r11, range: 11, result: 'Kishar' }
+  - { id: r12, range: 12, result: 'Penumbra' }
+  - { id: r13, range: 13, result: 'Roris' }
+  - { id: r14, range: 14, result: 'Sylva' }
+  - { id: r15, range: 15, result: 'Maraña' }
+  - { id: r16, range: 16, result: 'Espina' }
+  - { id: r17, range: 17, result: 'Veneno' }
+  - { id: r18, range: 18, result: 'Verdor' }
+  - { id: r19, range: 19, result: 'Veris' }
+  - { id: r20, range: 20, result: 'Viridián' }
+---
+kind: table
+id: planets-jungle-atmosphere
+tags: [planets]
+name: 'Mundo selvático: atmósfera'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-25, result: 'Tóxica' }
+  - { id: r26, range: 26-30, result: 'Corrosiva' }
+  - { id: r31, range: 31-60, result: 'Apenas respirable' }
+  - { id: r61, range: 61-90, result: 'Respirable' }
+  - { id: r91, range: 91-100, result: 'Ideal' }
+---
+kind: table
+id: planets-jungle-observed-from-space
+tags: [planets]
+name: 'Mundo selvático: visto desde el espacio'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-11, result: 'Árboles que atraviesan las nubes' }
+  - { id: r12, range: 12-22, result: 'Montañas altísimas' }
+  - { id: r23, range: 23-33, result: 'Ríos o humedales extensos' }
+  - { id: r34, range: 34-44, result: 'Un dosel ininterrumpido' }
+  - { id: r45, range: 45-55, result: 'Mares interiores' }
+  - { id: r56, range: 56-66, result: 'Vegetación de un color insólito' }
+  - { id: r67, range: 67-77, result: 'Cañones inmensos' }
+  - { id: r78, range: 78-88, result: 'Nubes persistentes' }
+  - {
+      id: r89,
+      range: 89-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en órbita): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-jungle-feature
+tags: [planets]
+name: 'Mundo selvático: rasgo'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-7, result: 'Flora bioluminiscente' }
+  - { id: r8, range: 8-14, result: 'Gargantas fluviales profundas' }
+  - { id: r15, range: 15-21, result: 'Extensas redes de raíces al aire' }
+  - { id: r22, range: 22-28, result: 'Inmensas cascadas escalonadas' }
+  - { id: r29, range: 29-35, result: 'Ríos lentos' }
+  - { id: r36, range: 36-42, result: 'Niebla baja' }
+  - { id: r43, range: 43-49, result: 'Dolinas que se hunden' }
+  - { id: r50, range: 50-56, result: 'Claros devastados' }
+  - { id: r57, range: 57-63, result: 'Tremedales que se tragan lo que pisa' }
+  - { id: r64, range: 64-70, result: 'Ríos desbordados' }
+  - { id: r71, range: 71-77, result: 'Lluvias torrenciales' }
+  - { id: r78, range: 78-84, result: 'Tormentas eléctricas violentas' }
+  - { id: r85, range: 85-91, result: 'Cuevas anegadas' }
+  - {
+      id: r92,
+      range: 92-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en el planeta): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-jungle-life
+tags: [planets]
+name: 'Mundo selvático: vida'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Escasa' }
+  - { id: r6, range: 6-35, result: 'Diversa' }
+  - { id: r36, range: 36-75, result: 'Abundante' }
+  - { id: r76, range: 76-100, result: 'Desbordada' }
+---
+kind: table
+id: planets-ocean-name
+tags: [planets]
+name: 'Mundo oceánico: nombre'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: 1d20
+entries:
+  - { id: r1, range: 1, result: 'Aegir' }
+  - { id: r2, range: 2, result: 'Alon' }
+  - { id: r3, range: 3, result: 'Clarín' }
+  - { id: r4, range: 4, result: 'Darya' }
+  - { id: r5, range: 5, result: 'Eldoris' }
+  - { id: r6, range: 6, result: 'Horizonte' }
+  - { id: r7, range: 7, result: 'Hidra' }
+  - { id: r8, range: 8, result: 'Kai' }
+  - { id: r9, range: 9, result: 'Larimar' }
+  - { id: r10, range: 10, result: 'Lotan' }
+  - { id: r11, range: 11, result: 'Mira' }
+  - { id: r12, range: 12, result: 'Navini' }
+  - { id: r13, range: 13, result: 'Nerida' }
+  - { id: r14, range: 14, result: 'Océano' }
+  - { id: r15, range: 15, result: 'Pelágica' }
+  - { id: r16, range: 16, result: 'Proteo' }
+  - { id: r17, range: 17, result: 'Rusalka' }
+  - { id: r18, range: 18, result: 'Sirena' }
+  - { id: r19, range: 19, result: 'Thalassa' }
+  - { id: r20, range: 20, result: 'Tritón' }
+---
+kind: table
+id: planets-ocean-atmosphere
+tags: [planets]
+name: 'Mundo oceánico: atmósfera'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Ninguna / tenue' }
+  - { id: r6, range: 6-20, result: 'Tóxica' }
+  - { id: r21, range: 21-25, result: 'Corrosiva' }
+  - { id: r26, range: 26-60, result: 'Apenas respirable' }
+  - { id: r61, range: 61-90, result: 'Respirable' }
+  - { id: r91, range: 91-100, result: 'Ideal' }
+---
+kind: table
+id: planets-ocean-observed-from-space
+tags: [planets]
+name: 'Mundo oceánico: visto desde el espacio'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-11, result: 'Sistemas de arrecifes complejos' }
+  - { id: r12, range: 12-22, result: 'Volcanes que emergen' }
+  - { id: r23, range: 23-33, result: 'Bosques flotantes' }
+  - { id: r34, range: 34-44, result: 'Huracanes globales' }
+  - { id: r45, range: 45-55, result: 'Una luna grande y mareas fuertes' }
+  - { id: r56, range: 56-66, result: 'Islas dispersas' }
+  - { id: r67, range: 67-77, result: 'Océanos medio helados' }
+  - { id: r78, range: 78-88, result: 'Agua de un color insólito' }
+  - {
+      id: r89,
+      range: 89-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en órbita): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-ocean-feature
+tags: [planets]
+name: 'Mundo oceánico: rasgo'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-7, result: 'Fosas abisales' }
+  - { id: r8, range: 8-14, result: 'Islas vivas' }
+  - { id: r15, range: 15-21, result: 'Mares luminiscentes' }
+  - { id: r22, range: 22-28, result: 'Icebergs errantes' }
+  - { id: r29, range: 29-35, result: 'Llanuras de aguas someras' }
+  - { id: r36, range: 36-42, result: 'Volcanes submarinos' }
+  - { id: r43, range: 43-49, result: 'Olas titánicas' }
+  - { id: r50, range: 50-56, result: 'Bolsas de aire submarinas' }
+  - { id: r57, range: 57-63, result: 'Cuevas submarinas' }
+  - { id: r64, range: 64-70, result: 'Bosques submarinos' }
+  - { id: r71, range: 71-77, result: 'Lluvia incesante' }
+  - { id: r78, range: 78-84, result: 'Corrientes violentas' }
+  - { id: r85, range: 85-91, result: 'Trombas marinas que arrastra el viento' }
+  - {
+      id: r92,
+      range: 92-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en el planeta): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-ocean-life
+tags: [planets]
+name: 'Mundo oceánico: vida'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Ninguna' }
+  - { id: r6, range: 6-15, result: 'Extinta' }
+  - { id: r16, range: 16-30, result: 'Escasa' }
+  - { id: r31, range: 31-60, result: 'Diversa' }
+  - { id: r61, range: 61-90, result: 'Abundante' }
+  - { id: r91, range: 91-100, result: 'Desbordada' }
+---
+kind: table
+id: planets-rocky-name
+tags: [planets]
+name: 'Mundo rocoso: nombre'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: 1d20
+entries:
+  - { id: r1, range: 1, result: 'Afelio' }
+  - { id: r2, range: 2, result: 'Artemisa' }
+  - { id: r3, range: 3, result: 'Capella' }
+  - { id: r4, range: 4, result: 'Cobalto' }
+  - { id: r5, range: 5, result: 'Risco' }
+  - { id: r6, range: 6, result: 'Crepúsculo' }
+  - { id: r7, range: 7, result: 'Eos' }
+  - { id: r8, range: 8, result: 'Hécate' }
+  - { id: r9, range: 9, result: 'Imbrium' }
+  - { id: r10, range: 10, result: 'Latona' }
+  - { id: r11, range: 11, result: 'Losna' }
+  - { id: r12, range: 12, result: 'Orfeo' }
+  - { id: r13, range: 13, result: 'Ory' }
+  - { id: r14, range: 14, result: 'Quietus' }
+  - { id: r15, range: 15, result: 'Selene' }
+  - { id: r16, range: 16, result: 'Silas' }
+  - { id: r17, range: 17, result: 'Sílex' }
+  - { id: r18, range: 18, result: 'Pizarra' }
+  - { id: r19, range: 19, result: 'Temis' }
+  - { id: r20, range: 20, result: 'Umbra' }
+---
+kind: table
+id: planets-rocky-atmosphere
+tags: [planets]
+name: 'Mundo rocoso: atmósfera'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-65, result: 'Ninguna / tenue' }
+  - { id: r66, range: 66-85, result: 'Tóxica' }
+  - { id: r86, range: 86-90, result: 'Corrosiva' }
+  - { id: r91, range: 91-100, result: 'Apenas respirable' }
+---
+kind: table
+id: planets-rocky-observed-from-space
+tags: [planets]
+name: 'Mundo rocoso: visto desde el espacio'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-11, result: 'Llanuras yermas' }
+  - { id: r12, range: 12-22, result: 'Impactos constantes de asteroides' }
+  - { id: r23, range: 23-33, result: 'Un sistema de anillos denso' }
+  - { id: r34, range: 34-44, result: 'Montañas dentadas' }
+  - { id: r45, range: 45-55, result: 'Un cráter de impacto inmenso' }
+  - { id: r56, range: 56-66, result: 'Forma deforme (gravedad baja)' }
+  - { id: r67, range: 67-77, result: 'Noche perpetua' }
+  - { id: r78, range: 78-88, result: 'Mesetas altísimas' }
+  - {
+      id: r89,
+      range: 89-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en órbita): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-rocky-feature
+tags: [planets]
+name: 'Mundo rocoso: rasgo'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-7, result: 'Formaciones cristalinas' }
+  - { id: r8, range: 8-14, result: 'Cuevas cristalinas' }
+  - { id: r15, range: 15-21, result: 'Yacimientos minerales al descubierto' }
+  - { id: r22, range: 22-28, result: 'Accidentes del terreno geométricos' }
+  - { id: r29, range: 29-35, result: 'Fumarolas geotérmicas' }
+  - { id: r36, range: 36-42, result: 'Cráteres de impacto vidriosos' }
+  - { id: r43, range: 43-49, result: 'Enormes dunas de polvo' }
+  - { id: r50, range: 50-56, result: 'Campos magnéticos poderosos' }
+  - { id: r57, range: 57-63, result: 'Campos de lava sembrados de cascotes' }
+  - { id: r64, range: 64-70, result: 'Cuevas calentadas por el vapor' }
+  - { id: r71, range: 71-77, result: 'Corrientes de magma bajo la superficie' }
+  - { id: r78, range: 78-84, result: 'Gases bajos que se arremolinan' }
+  - { id: r85, range: 85-91, result: 'Agujas rocosas altísimas' }
+  - {
+      id: r92,
+      range: 92-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en el planeta): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-rocky-life
+tags: [planets]
+name: 'Mundo rocoso: vida'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-65, result: 'Ninguna' }
+  - { id: r66, range: 66-80, result: 'Extinta' }
+  - { id: r81, range: 81-90, result: 'Escasa' }
+  - { id: r91, range: 91-95, result: 'Diversa' }
+  - { id: r96, range: 96-98, result: 'Abundante' }
+  - { id: r99, range: 99-100, result: 'Desbordada' }
+---
+kind: table
+id: planets-shattered-name
+tags: [planets]
+name: 'Mundo destrozado: nombre'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: 1d20
+entries:
+  - { id: r1, range: 1, result: 'Cavus' }
+  - { id: r2, range: 2, result: 'Crisálida' }
+  - { id: r3, range: 3, result: 'Fragmento' }
+  - { id: r4, range: 4, result: 'Estrago' }
+  - { id: r5, range: 5, result: 'Keres' }
+  - { id: r6, range: 6, result: 'Lux' }
+  - { id: r7, range: 7, result: 'Nemain' }
+  - { id: r8, range: 8, result: 'Praxis' }
+  - { id: r9, range: 9, result: 'Hendido' }
+  - { id: r10, range: 10, result: 'Cisma' }
+  - { id: r11, range: 11, result: 'Cáscara' }
+  - { id: r12, range: 12, result: 'Escoria' }
+  - { id: r13, range: 13, result: 'Astilla' }
+  - { id: r14, range: 14, result: 'Quiebra' }
+  - { id: r15, range: 15, result: 'Tormento' }
+  - { id: r16, range: 16, result: 'Vestigio' }
+  - { id: r17, range: 17, result: 'Vigrid' }
+  - { id: r18, range: 18, result: 'Vórtice' }
+  - { id: r19, range: 19, result: 'Cólera' }
+  - { id: r20, range: 20, result: 'Zix' }
+---
+kind: table
+id: planets-shattered-atmosphere
+tags: [planets]
+name: 'Mundo destrozado: atmósfera'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-93, result: 'Ninguna / tenue' }
+  - { id: r94, range: 94-95, result: 'Tóxica' }
+  - { id: r96, range: 96-97, result: 'Corrosiva' }
+  - { id: r98, range: 98-99, result: 'Apenas respirable' }
+  - { id: r100, range: 100, result: 'Respirable' }
+---
+kind: table
+id: planets-shattered-observed-from-space
+tags: [planets]
+name: 'Mundo destrozado: visto desde el espacio'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-11, result: 'Una flota espacial destruida' }
+  - { id: r12, range: 12-22, result: 'Un fragmento planetario conservado' }
+  - { id: r23, range: 23-33, result: 'Un sistema de anillos denso' }
+  - { id: r34, range: 34-44, result: 'Un campo de escombros arremolinado' }
+  - { id: r45, range: 45-55, result: 'Un núcleo planetario ardiente' }
+  - { id: r56, range: 56-66, result: 'Una luna intacta' }
+  - { id: r67, range: 67-77, result: 'Tormentas geomagnéticas' }
+  - { id: r78, range: 78-88, result: 'Radiación solar intensa' }
+  - {
+      id: r89,
+      range: 89-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en órbita): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-shattered-feature
+tags: [planets]
+name: 'Mundo destrozado: rasgo'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-7, result: 'Ciudades rotas' }
+  - { id: r8, range: 8-14, result: 'Fragmentos que chocan' }
+  - { id: r15, range: 15-21, result: 'Tormentas de energía' }
+  - { id: r22, range: 22-28, result: 'Cavernas al descubierto' }
+  - { id: r29, range: 29-35, result: 'Gravedad fluctuante' }
+  - { id: r36, range: 36-42, result: 'Perturbaciones magnéticas' }
+  - { id: r43, range: 43-49, result: 'Fisuras de roca fundida' }
+  - { id: r50, range: 50-56, result: 'Visiones fantasmales del pasado' }
+  - { id: r57, range: 57-63, result: 'Una bolsa de atmósfera' }
+  - { id: r64, range: 64-70, result: 'Tormentas de energía residual' }
+  - { id: r71, range: 71-77, result: 'Gases corrosivos que se arremolinan' }
+  - { id: r78, range: 78-84, result: 'Terreno inestable que se resquebraja' }
+  - { id: r85, range: 85-91, result: 'Magma que brota' }
+  - {
+      id: r92,
+      range: 92-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en el planeta): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-shattered-life
+tags: [planets]
+name: 'Mundo destrozado: vida'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-30, result: 'Ninguna' }
+  - { id: r31, range: 31-85, result: 'Extinta' }
+  - { id: r86, range: 86-95, result: 'Escasa' }
+  - { id: r96, range: 96-100, result: 'Diversa' }
+---
+kind: table
+id: planets-tainted-name
+tags: [planets]
+name: 'Mundo contaminado: nombre'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: 1d20
+entries:
+  - { id: r1, range: 1, result: 'Achlys' }
+  - { id: r2, range: 2, result: 'Animus' }
+  - { id: r3, range: 3, result: 'Perdición' }
+  - { id: r4, range: 4, result: 'Plaga' }
+  - { id: r5, range: 5, result: 'Carroña' }
+  - { id: r6, range: 6, result: 'Quitina' }
+  - { id: r7, range: 7, result: 'Datura' }
+  - { id: r8, range: 8, result: 'Inmundicia' }
+  - { id: r9, range: 9, result: 'Erra' }
+  - { id: r10, range: 10, result: 'Febris' }
+  - { id: r11, range: 11, result: 'Malacia' }
+  - { id: r12, range: 12, result: 'Miasma' }
+  - { id: r13, range: 13, result: 'Morbus' }
+  - { id: r14, range: 14, result: 'Pathosis' }
+  - { id: r15, range: 15, result: 'Pestis' }
+  - { id: r16, range: 16, result: 'Azote' }
+  - { id: r17, range: 17, result: 'Telium' }
+  - { id: r18, range: 18, result: 'Timoris' }
+  - { id: r19, range: 19, result: 'Verus' }
+  - { id: r20, range: 20, result: 'Xanthous' }
+---
+kind: table
+id: planets-tainted-atmosphere
+tags: [planets]
+name: 'Mundo contaminado: atmósfera'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-65, result: 'Tóxica' }
+  - { id: r66, range: 66-85, result: 'Corrosiva' }
+  - { id: r86, range: 86-95, result: 'Apenas respirable' }
+  - { id: r96, range: 96-100, result: 'Respirable' }
+---
+kind: table
+id: planets-tainted-observed-from-space
+tags: [planets]
+name: 'Mundo contaminado: visto desde el espacio'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-11, result: 'Extensas llanuras de hongos' }
+  - { id: r12, range: 12-22, result: 'Nubes estancadas' }
+  - { id: r23, range: 23-33, result: 'Bosques de hongos' }
+  - { id: r34, range: 34-44, result: 'Una atmósfera densa y turbia' }
+  - { id: r45, range: 45-55, result: 'Terreno costroso e infectado' }
+  - { id: r56, range: 56-66, result: 'Mares tóxicos' }
+  - { id: r67, range: 67-77, result: 'Hongos que llegan al cielo' }
+  - { id: r78, range: 78-88, result: 'Redes de ríos llenos de lodo' }
+  - {
+      id: r89,
+      range: 89-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en órbita): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-tainted-feature
+tags: [planets]
+name: 'Mundo contaminado: rasgo'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-7, result: 'Tormentas de gas cáustico' }
+  - { id: r8, range: 8-14, result: 'Niebla baja y corrosiva' }
+  - { id: r15, range: 15-21, result: 'Cuevas incrustadas de hongos' }
+  - { id: r22, range: 22-28, result: 'Charcas gelatinosas' }
+  - { id: r29, range: 29-35, result: 'Toxinas alucinógenas' }
+  - { id: r36, range: 36-42, result: 'Capas de liquen de crecimiento rápido' }
+  - { id: r43, range: 43-49, result: 'Huesos que se pudren' }
+  - { id: r50, range: 50-56, result: 'Flora mutada' }
+  - { id: r57, range: 57-63, result: 'Fumarolas de gas venenoso' }
+  - { id: r64, range: 64-70, result: 'Nubes de esporas' }
+  - { id: r71, range: 71-77, result: 'Terreno plagado de pústulas carnosas' }
+  - { id: r78, range: 78-84, result: 'Lluvia tóxica' }
+  - { id: r85, range: 85-91, result: 'Infestaciones virulentas de hongos' }
+  - {
+      id: r92,
+      range: 92-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en el planeta): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-tainted-life
+tags: [planets]
+name: 'Mundo contaminado: vida'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Escasa' }
+  - { id: r11, range: 11-35, result: 'Diversa' }
+  - { id: r36, range: 36-65, result: 'Abundante' }
+  - { id: r66, range: 66-100, result: 'Desbordada' }
+---
+kind: table
+id: planets-vital-name
+tags: [planets]
+name: 'Mundo vital: nombre'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: 1d20
+entries:
+  - { id: r1, range: 1, result: 'Quirón' }
+  - { id: r2, range: 2, result: 'Deméter' }
+  - { id: r3, range: 3, result: 'Erebos' }
+  - { id: r4, range: 4, result: 'Erembour' }
+  - { id: r5, range: 5, result: 'Feronia' }
+  - { id: r6, range: 6, result: 'Fortuna' }
+  - { id: r7, range: 7, result: 'Gaia' }
+  - { id: r8, range: 8, result: 'Presagio' }
+  - { id: r9, range: 9, result: 'Refugio' }
+  - { id: r10, range: 10, result: 'Esperanza' }
+  - { id: r11, range: 11, result: 'Morfeo' }
+  - { id: r12, range: 12, result: 'Nemus' }
+  - { id: r13, range: 13, result: 'Zafiro' }
+  - { id: r14, range: 14, result: 'Serenidad' }
+  - { id: r15, range: 15, result: 'Sif' }
+  - { id: r16, range: 16, result: 'Silva' }
+  - { id: r17, range: 17, result: 'Sirona' }
+  - { id: r18, range: 18, result: 'Solsticio' }
+  - { id: r19, range: 19, result: 'Valle' }
+  - { id: r20, range: 20, result: 'Valinor' }
+---
+kind: table
+id: planets-vital-atmosphere
+tags: [planets]
+name: 'Mundo vital: atmósfera'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Apenas respirable' }
+  - { id: r21, range: 21-50, result: 'Respirable' }
+  - { id: r51, range: 51-100, result: 'Ideal' }
+---
+kind: table
+id: planets-vital-observed-from-space
+tags: [planets]
+name: 'Mundo vital: visto desde el espacio'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-11, result: 'Un sistema de anillos complejo' }
+  - { id: r12, range: 12-22, result: 'Numerosas lunas pequeñas' }
+  - { id: r23, range: 23-33, result: 'Estaciones muy marcadas' }
+  - { id: r34, range: 34-44, result: 'Un ciclo de día y noche insólito' }
+  - { id: r45, range: 45-55, result: 'Gravedad alta' }
+  - { id: r56, range: 56-66, result: 'Paisajes de colores vivos' }
+  - { id: r67, range: 67-77, result: 'Una luna grande' }
+  - { id: r78, range: 78-88, result: 'Una franja habitable estrecha' }
+  - {
+      id: r89,
+      range: 89-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en órbita): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-vital-feature
+tags: [planets]
+name: 'Mundo vital: rasgo'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-7, result: 'Radiación de fondo' }
+  - { id: r8, range: 8-14, result: 'Biomas yuxtapuestos de forma caótica' }
+  - { id: r15, range: 15-21, result: 'Cementerios de criaturas' }
+  - { id: r22, range: 22-28, result: 'Guaridas o abrevaderos de criaturas' }
+  - { id: r29, range: 29-35, result: 'Formaciones cristalinas' }
+  - { id: r36, range: 36-42, result: 'Tormentas eléctricas feroces' }
+  - { id: r43, range: 43-49, result: 'Terreno flotante' }
+  - { id: r50, range: 50-56, result: 'Actividad sísmica frecuente' }
+  - { id: r57, range: 57-63, result: 'Perturbaciones magnéticas' }
+  - { id: r64, range: 64-70, result: 'Terreno devastado o excavado' }
+  - { id: r71, range: 71-77, result: 'Señales de una biosfera diseñada' }
+  - { id: r78, range: 78-84, result: 'Cambios repentinos del tiempo' }
+  - { id: r85, range: 85-91, result: 'Formaciones geológicas altísimas' }
+  - {
+      id: r92,
+      range: 92-98,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - {
+      id: r99,
+      range: 99-100,
+      result: 'Cámara precursora (en el planeta): {{result}}',
+      generator: generator.vault,
+    }
+---
+kind: table
+id: planets-vital-life
+tags: [planets]
+name: 'Mundo vital: vida'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Escasa' }
+  - { id: r11, range: 11-45, result: 'Diversa' }
+  - { id: r46, range: 46-85, result: 'Abundante' }
+  - { id: r86, range: 86-100, result: 'Desbordada' }
+---
+kind: table
+id: planets-vital-diversity
+tags: [planets]
+name: 'Mundo vital: diversidad'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - {
+      id: r1,
+      range: 1-20,
+      result: 'Simple (dos biomas): {{result}}',
+      generator: generator.vital-biomes-2,
+    }
+  - {
+      id: r21,
+      range: 21-70,
+      result: 'Diverso (tres biomas): {{result}}',
+      generator: generator.vital-biomes-3,
+    }
+  - {
+      id: r71,
+      range: 71-90,
+      result: 'Complejo (cuatro biomas): {{result}}',
+      generator: generator.vital-biomes-4,
+    }
+  - {
+      id: r91,
+      range: 91-100,
+      result: 'Mundo jardín (cinco biomas o más): {{result}}',
+      generator: generator.vital-biomes-5,
+    }
+---
+kind: table
+id: planets-vital-biomes
+tags: [planets]
+name: 'Mundo vital: biomas'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Cuevas' }
+  - { id: r6, range: 6-10, result: 'Bosque frío' }
+  - { id: r11, range: 11-15, result: 'Hongos' }
+  - { id: r16, range: 16-20, result: 'Glaciar o nieve' }
+  - { id: r21, range: 21-25, result: 'Pradera' }
+  - { id: r26, range: 26-30, result: 'Islas' }
+  - { id: r31, range: 31-35, result: 'Selva' }
+  - { id: r36, range: 36-40, result: 'Montañas' }
+  - { id: r41, range: 41-45, result: 'Océano' }
+  - { id: r46, range: 46-50, result: 'Desierto rocoso' }
+  - { id: r51, range: 51-55, result: 'Desierto de arena' }
+  - { id: r56, range: 56-60, result: 'Sabana' }
+  - { id: r61, range: 61-65, result: 'Mares someros' }
+  - { id: r66, range: 66-70, result: 'Matorral' }
+  - { id: r71, range: 71-75, result: 'Selva templada' }
+  - { id: r76, range: 76-80, result: 'Bosque templado' }
+  - { id: r81, range: 81-85, result: 'Tundra' }
+  - { id: r86, range: 86-90, result: 'Volcánico' }
+  - { id: r91, range: 91-95, result: 'Cursos de agua' }
+  - { id: r96, range: 96-100, result: 'Humedal' }
+---
+kind: oracle
+id: planets-desert-settlements
+tags: [planets]
+name: 'Mundo desértico: asentamientos'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - { id: r1, range: 1-50, result: 'Ninguno' }
+      - { id: r51, range: 51-60, result: 'Asentamiento en órbita' }
+      - { id: r61, range: 61-80, result: 'Asentamiento en el planeta' }
+      - { id: r81, range: 81-92, result: 'Varios asentamientos' }
+      - { id: r93, range: 93-100, result: 'Asentamientos en conflicto' }
+  outlands:
+    entries:
+      - { id: r1, range: 1-75, result: 'Ninguno' }
+      - { id: r76, range: 76-83, result: 'Asentamiento en órbita' }
+      - { id: r84, range: 84-95, result: 'Asentamiento en el planeta' }
+      - { id: r96, range: 96-98, result: 'Varios asentamientos' }
+      - { id: r99, range: 99-100, result: 'Asentamientos en conflicto' }
+  expanse:
+    entries:
+      - { id: r1, range: 1-90, result: 'Ninguno' }
+      - { id: r91, range: 91-96, result: 'Asentamiento en órbita' }
+      - { id: r97, range: 97-100, result: 'Asentamiento en el planeta' }
+---
+kind: oracle
+id: planets-furnace-settlements
+tags: [planets]
+name: 'Mundo horno: asentamientos'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - { id: r1, range: 1-60, result: 'Ninguno' }
+      - { id: r61, range: 61-75, result: 'Asentamiento en órbita' }
+      - { id: r76, range: 76-87, result: 'Asentamiento en el planeta' }
+      - { id: r88, range: 88-96, result: 'Varios asentamientos' }
+      - { id: r97, range: 97-100, result: 'Asentamientos en conflicto' }
+  outlands:
+    entries:
+      - { id: r1, range: 1-85, result: 'Ninguno' }
+      - { id: r86, range: 86-92, result: 'Asentamiento en órbita' }
+      - { id: r93, range: 93-97, result: 'Asentamiento en el planeta' }
+      - { id: r98, range: 98-99, result: 'Varios asentamientos' }
+      - { id: r100, range: 100, result: 'Asentamientos en conflicto' }
+  expanse:
+    entries:
+      - { id: r1, range: 1-95, result: 'Ninguno' }
+      - { id: r96, range: 96-98, result: 'Asentamiento en órbita' }
+      - { id: r99, range: 99-100, result: 'Asentamiento en el planeta' }
+---
+kind: oracle
+id: planets-grave-settlements
+tags: [planets]
+name: 'Mundo tumba: asentamientos'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - { id: r1, range: 1-80, result: 'Ninguno' }
+      - { id: r81, range: 81-90, result: 'Asentamiento en órbita' }
+      - { id: r91, range: 91-95, result: 'Asentamiento en el planeta' }
+      - { id: r96, range: 96-98, result: 'Varios asentamientos' }
+      - { id: r99, range: 99-100, result: 'Asentamientos en conflicto' }
+  outlands:
+    entries:
+      - { id: r1, range: 1-90, result: 'Ninguno' }
+      - { id: r91, range: 91-97, result: 'Asentamiento en órbita' }
+      - { id: r98, range: 98-100, result: 'Asentamiento en el planeta' }
+  expanse:
+    entries:
+      - { id: r1, range: 1-95, result: 'Ninguno' }
+      - { id: r96, range: 96-98, result: 'Asentamiento en órbita' }
+      - { id: r99, range: 99-100, result: 'Asentamiento en el planeta' }
+---
+kind: oracle
+id: planets-ice-settlements
+tags: [planets]
+name: 'Mundo helado: asentamientos'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - { id: r1, range: 1-50, result: 'Ninguno' }
+      - { id: r51, range: 51-60, result: 'Asentamiento en órbita' }
+      - { id: r61, range: 61-80, result: 'Asentamiento en el planeta' }
+      - { id: r81, range: 81-92, result: 'Varios asentamientos' }
+      - { id: r93, range: 93-100, result: 'Asentamientos en conflicto' }
+  outlands:
+    entries:
+      - { id: r1, range: 1-75, result: 'Ninguno' }
+      - { id: r76, range: 76-83, result: 'Asentamiento en órbita' }
+      - { id: r84, range: 84-95, result: 'Asentamiento en el planeta' }
+      - { id: r96, range: 96-98, result: 'Varios asentamientos' }
+      - { id: r99, range: 99-100, result: 'Asentamientos en conflicto' }
+  expanse:
+    entries:
+      - { id: r1, range: 1-90, result: 'Ninguno' }
+      - { id: r91, range: 91-96, result: 'Asentamiento en órbita' }
+      - { id: r97, range: 97-100, result: 'Asentamiento en el planeta' }
+---
+kind: oracle
+id: planets-jovian-settlements
+tags: [planets]
+name: 'Mundo joviano: asentamientos'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - { id: r1, range: 1-50, result: 'Ninguno' }
+      - { id: r51, range: 51-70, result: 'Asentamiento en órbita' }
+      - { id: r71, range: 71-85, result: 'Asentamiento en el planeta' }
+      - { id: r86, range: 86-95, result: 'Varios asentamientos' }
+      - { id: r96, range: 96-100, result: 'Asentamientos en conflicto' }
+  outlands:
+    entries:
+      - { id: r1, range: 1-75, result: 'Ninguno' }
+      - { id: r76, range: 76-87, result: 'Asentamiento en órbita' }
+      - { id: r88, range: 88-95, result: 'Asentamiento en el planeta' }
+      - { id: r96, range: 96-98, result: 'Varios asentamientos' }
+      - { id: r99, range: 99-100, result: 'Asentamientos en conflicto' }
+  expanse:
+    entries:
+      - { id: r1, range: 1-90, result: 'Ninguno' }
+      - { id: r91, range: 91-96, result: 'Asentamiento en órbita' }
+      - { id: r97, range: 97-100, result: 'Asentamiento en el planeta' }
+---
+kind: oracle
+id: planets-jungle-settlements
+tags: [planets]
+name: 'Mundo selvático: asentamientos'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - { id: r1, range: 1-40, result: 'Ninguno' }
+      - { id: r41, range: 41-55, result: 'Asentamiento en órbita' }
+      - { id: r56, range: 56-80, result: 'Asentamiento en el planeta' }
+      - { id: r81, range: 81-92, result: 'Varios asentamientos' }
+      - { id: r93, range: 93-100, result: 'Asentamientos en conflicto' }
+  outlands:
+    entries:
+      - { id: r1, range: 1-65, result: 'Ninguno' }
+      - { id: r66, range: 66-75, result: 'Asentamiento en órbita' }
+      - { id: r76, range: 76-92, result: 'Asentamiento en el planeta' }
+      - { id: r93, range: 93-97, result: 'Varios asentamientos' }
+      - { id: r98, range: 98-100, result: 'Asentamientos en conflicto' }
+  expanse:
+    entries:
+      - { id: r1, range: 1-85, result: 'Ninguno' }
+      - { id: r86, range: 86-90, result: 'Asentamiento en órbita' }
+      - { id: r91, range: 91-97, result: 'Asentamiento en el planeta' }
+      - { id: r98, range: 98-99, result: 'Varios asentamientos' }
+      - { id: r100, range: 100, result: 'Asentamientos en conflicto' }
+---
+kind: oracle
+id: planets-ocean-settlements
+tags: [planets]
+name: 'Mundo oceánico: asentamientos'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - { id: r1, range: 1-40, result: 'Ninguno' }
+      - { id: r41, range: 41-55, result: 'Asentamiento en órbita' }
+      - { id: r56, range: 56-80, result: 'Asentamiento en el planeta' }
+      - { id: r81, range: 81-92, result: 'Varios asentamientos' }
+      - { id: r93, range: 93-100, result: 'Asentamientos en conflicto' }
+  outlands:
+    entries:
+      - { id: r1, range: 1-65, result: 'Ninguno' }
+      - { id: r66, range: 66-75, result: 'Asentamiento en órbita' }
+      - { id: r76, range: 76-92, result: 'Asentamiento en el planeta' }
+      - { id: r93, range: 93-97, result: 'Varios asentamientos' }
+      - { id: r98, range: 98-100, result: 'Asentamientos en conflicto' }
+  expanse:
+    entries:
+      - { id: r1, range: 1-85, result: 'Ninguno' }
+      - { id: r86, range: 86-90, result: 'Asentamiento en órbita' }
+      - { id: r91, range: 91-97, result: 'Asentamiento en el planeta' }
+      - { id: r98, range: 98-99, result: 'Varios asentamientos' }
+      - { id: r100, range: 100, result: 'Asentamientos en conflicto' }
+---
+kind: oracle
+id: planets-rocky-settlements
+tags: [planets]
+name: 'Mundo rocoso: asentamientos'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - { id: r1, range: 1-50, result: 'Ninguno' }
+      - { id: r51, range: 51-70, result: 'Asentamiento en órbita' }
+      - { id: r71, range: 71-85, result: 'Asentamiento en el planeta' }
+      - { id: r86, range: 86-95, result: 'Varios asentamientos' }
+      - { id: r96, range: 96-100, result: 'Asentamientos en conflicto' }
+  outlands:
+    entries:
+      - { id: r1, range: 1-75, result: 'Ninguno' }
+      - { id: r76, range: 76-87, result: 'Asentamiento en órbita' }
+      - { id: r88, range: 88-95, result: 'Asentamiento en el planeta' }
+      - { id: r96, range: 96-98, result: 'Varios asentamientos' }
+      - { id: r99, range: 99-100, result: 'Asentamientos en conflicto' }
+  expanse:
+    entries:
+      - { id: r1, range: 1-90, result: 'Ninguno' }
+      - { id: r91, range: 91-96, result: 'Asentamiento en órbita' }
+      - { id: r97, range: 97-100, result: 'Asentamiento en el planeta' }
+---
+kind: oracle
+id: planets-shattered-settlements
+tags: [planets]
+name: 'Mundo destrozado: asentamientos'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - { id: r1, range: 1-70, result: 'Ninguno' }
+      - { id: r71, range: 71-90, result: 'Asentamiento en órbita' }
+      - { id: r91, range: 91-95, result: 'Asentamiento en el planeta' }
+      - { id: r96, range: 96-98, result: 'Varios asentamientos' }
+      - { id: r99, range: 99-100, result: 'Asentamientos en conflicto' }
+  outlands:
+    entries:
+      - { id: r1, range: 1-85, result: 'Ninguno' }
+      - { id: r86, range: 86-96, result: 'Asentamiento en órbita' }
+      - { id: r97, range: 97-99, result: 'Asentamiento en el planeta' }
+      - { id: r100, range: 100, result: 'Varios asentamientos' }
+  expanse:
+    entries:
+      - { id: r1, range: 1-95, result: 'Ninguno' }
+      - { id: r96, range: 96-99, result: 'Asentamiento en órbita' }
+      - { id: r100, range: 100, result: 'Asentamiento en el planeta' }
+---
+kind: oracle
+id: planets-tainted-settlements
+tags: [planets]
+name: 'Mundo contaminado: asentamientos'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - { id: r1, range: 1-80, result: 'Ninguno' }
+      - { id: r81, range: 81-90, result: 'Asentamiento en órbita' }
+      - { id: r91, range: 91-95, result: 'Asentamiento en el planeta' }
+      - { id: r96, range: 96-98, result: 'Varios asentamientos' }
+      - { id: r99, range: 99-100, result: 'Asentamientos en conflicto' }
+  outlands:
+    entries:
+      - { id: r1, range: 1-90, result: 'Ninguno' }
+      - { id: r91, range: 91-97, result: 'Asentamiento en órbita' }
+      - { id: r98, range: 98-100, result: 'Asentamiento en el planeta' }
+  expanse:
+    entries:
+      - { id: r1, range: 1-95, result: 'Ninguno' }
+      - { id: r96, range: 96-98, result: 'Asentamiento en órbita' }
+      - { id: r99, range: 99-100, result: 'Asentamiento en el planeta' }
+---
+kind: oracle
+id: planets-vital-settlements
+tags: [planets]
+name: 'Mundo vital: asentamientos'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - { id: r1, range: 1-20, result: 'Ninguno' }
+      - { id: r21, range: 21-30, result: 'Asentamiento en órbita' }
+      - { id: r31, range: 31-70, result: 'Asentamiento en el planeta' }
+      - { id: r71, range: 71-90, result: 'Varios asentamientos' }
+      - { id: r91, range: 91-100, result: 'Asentamientos en conflicto' }
+  outlands:
+    entries:
+      - { id: r1, range: 1-50, result: 'Ninguno' }
+      - { id: r51, range: 51-55, result: 'Asentamiento en órbita' }
+      - { id: r56, range: 56-85, result: 'Asentamiento en el planeta' }
+      - { id: r86, range: 86-95, result: 'Varios asentamientos' }
+      - { id: r96, range: 96-100, result: 'Asentamientos en conflicto' }
+  expanse:
+    entries:
+      - { id: r1, range: 1-80, result: 'Ninguno' }
+      - { id: r81, range: 81-83, result: 'Asentamiento en órbita' }
+      - { id: r84, range: 84-93, result: 'Asentamiento en el planeta' }
+      - { id: r94, range: 94-98, result: 'Varios asentamientos' }
+      - { id: r99, range: 99-100, result: 'Asentamientos en conflicto' }
+---
+kind: oracle
+id: planets-peril
+tags: [planets]
+name: 'Planeta: peligro'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+inputs:
+  life:
+    label: Vida
+    options: [lifebearing, lifeless]
+    labels:
+      lifebearing: 'Con vida'
+      lifeless: 'Sin vida'
+    default: lifebearing
+roll: d100
+variants:
+  lifebearing:
+    entries:
+      - { id: r1, range: 1-3, result: 'Una forma de vida corrompida o mutada' }
+      - { id: r4, range: 4-6, result: 'Señales del poder o la astucia de una forma de vida' }
+      - { id: r7, range: 7-9, result: 'Plantas peligrosas o esporas malignas' }
+      - { id: r10, range: 10-12, result: 'Una forma de vida busca presas' }
+      - { id: r13, range: 13-15, result: 'Una forma de vida tiene aquí su guarida' }
+      - { id: r16, range: 16-18, result: 'Formas de vida guiadas por una amenaza mayor' }
+      - { id: r19, range: 19-21, result: 'Formas de vida asustadas o en estampida' }
+      - { id: r22, range: 22-24, result: 'Se acerca una forma de vida amenazadora' }
+      - { id: r25, range: 25-27, result: 'La vida se revela o adopta una forma inesperada' }
+      - { id: r28, range: 28-30, result: 'Un camino bloqueado o intransitable' }
+      - { id: r31, range: 31-33, result: 'Una sustancia o un entorno corrosivo' }
+      - { id: r34, range: 34-36, result: 'Restos perturbadores o pruebas de muerte' }
+      - { id: r37, range: 37-39, result: 'Un cambio drástico del entorno' }
+      - { id: r40, range: 40-42, result: 'Un enemigo controla esta zona' }
+      - { id: r43, range: 43-45, result: 'Un peligro que enreda o engulle' }
+      - { id: r46, range: 46-48, result: 'El equipo falla o se avería' }
+      - { id: r49, range: 49-51, result: 'Un camino vigilado o patrullado' }
+      - { id: r52, range: 52-54, result: 'Te extravías' }
+      - { id: r55, range: 55-57, result: 'Pierdes el camino' }
+      - { id: r58, range: 58-60, result: 'Caen meteoritos del cielo' }
+      - { id: r61, range: 61-63, result: 'Una zona o un objeto irradiado' }
+      - { id: r64, range: 64-66, result: 'Te das cuenta de que te dejaste algo' }
+      - { id: r67, range: 67-69, result: 'Un sacudida sísmica o volcánica' }
+      - { id: r70, range: 70-72, result: 'Señales de un enemigo que acecha o te sigue' }
+      - { id: r73, range: 73-75, result: 'Una tormenta o una perturbación atmosférica' }
+      - { id: r76, range: 76-78, result: 'Un entorno tóxico o insalubre' }
+      - { id: r79, range: 79-81, result: 'Una trampa o una alarma' }
+      - { id: r82, range: 82-84, result: 'Un camino traicionero o arduo' }
+      - { id: r85, range: 85-87, result: 'Visiones o apariciones inquietantes' }
+      - { id: r88, range: 88-90, result: 'La atmósfera dificulta la visibilidad' }
+      - { id: r91, range: 91-93, result: 'La llegada preocupante de una nave o un vehículo' }
+      - { id: r94, range: 94-96, result: 'Restos o ruinas auguran una nueva amenaza' }
+      - {
+          id: r97,
+          range: 97-99,
+          result: 'Acción + Tema: {{result}}',
+          generator: generator.action-theme,
+        }
+      - { id: r100, range: 100, result: 'Tira dos veces: {{result}}', again: 2 }
+  lifeless:
+    entries:
+      - { id: r1, range: 1-3, result: 'La vida se revela o adopta una forma inesperada' }
+      - { id: r4, range: 4-7, result: 'Un camino bloqueado o intransitable' }
+      - { id: r8, range: 8-11, result: 'Una sustancia o un entorno corrosivo' }
+      - { id: r12, range: 12-15, result: 'Restos perturbadores o pruebas de muerte' }
+      - { id: r16, range: 16-19, result: 'Un cambio drástico del entorno' }
+      - { id: r20, range: 20-23, result: 'Un enemigo controla esta zona' }
+      - { id: r24, range: 24-27, result: 'Un peligro que enreda o engulle' }
+      - { id: r28, range: 28-31, result: 'El equipo falla o se avería' }
+      - { id: r32, range: 32-35, result: 'Un camino vigilado o patrullado' }
+      - { id: r36, range: 36-39, result: 'Te extravías' }
+      - { id: r40, range: 40-43, result: 'Pierdes el camino' }
+      - { id: r44, range: 44-47, result: 'Caen meteoritos del cielo' }
+      - { id: r48, range: 48-51, result: 'Una zona o un objeto irradiado' }
+      - { id: r52, range: 52-55, result: 'Te das cuenta de que te dejaste algo' }
+      - { id: r56, range: 56-59, result: 'Un sacudida sísmica o volcánica' }
+      - { id: r60, range: 60-63, result: 'Señales de un enemigo que acecha o te sigue' }
+      - { id: r64, range: 64-67, result: 'Una tormenta o una perturbación atmosférica' }
+      - { id: r68, range: 68-71, result: 'Un entorno tóxico o insalubre' }
+      - { id: r72, range: 72-75, result: 'Una trampa o una alarma' }
+      - { id: r76, range: 76-79, result: 'Un camino traicionero o arduo' }
+      - { id: r80, range: 80-83, result: 'Visiones o apariciones inquietantes' }
+      - { id: r84, range: 84-87, result: 'La atmósfera dificulta la visibilidad' }
+      - { id: r88, range: 88-91, result: 'La llegada preocupante de una nave o un vehículo' }
+      - { id: r92, range: 92-95, result: 'Restos o ruinas auguran una nueva amenaza' }
+      - {
+          id: r96,
+          range: 96-99,
+          result: 'Acción + Tema: {{result}}',
+          generator: generator.action-theme,
+        }
+      - { id: r100, range: 100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: oracle
+id: planets-opportunity
+tags: [planets]
+name: 'Planeta: oportunidad'
+description: |-
+  Para dar forma a un planeta: lo que se ve desde el espacio y lo que hay en su superficie.
+inputs:
+  life:
+    label: Vida
+    options: [lifebearing, lifeless]
+    labels:
+      lifebearing: 'Con vida'
+      lifeless: 'Sin vida'
+    default: lifebearing
+roll: d100
+variants:
+  lifebearing:
+    entries:
+      - {
+          id: r1,
+          range: 1-4,
+          result: 'Una pista de la naturaleza o los puntos débiles de una forma de vida',
+        }
+      - { id: r5, range: 5-8, result: 'Un trato amistoso con una forma de vida inofensiva' }
+      - { id: r9, range: 9-12, result: 'Abundan las ocasiones de cazar o recolectar' }
+      - { id: r13, range: 13-16, result: 'Un aspecto interesante o útil de criaturas inofensivas' }
+      - { id: r17, range: 17-20, result: 'Un aspecto interesante o útil de las plantas del lugar' }
+      - {
+          id: r21,
+          range: 21-24,
+          result: 'Un encuentro revela formas de vida inofensivas inesperadas',
+        }
+      - { id: r25, range: 25-28, result: 'Un campamento o un vehículo abandonado' }
+      - { id: r29, range: 29-32, result: 'Aviso a tiempo de una amenaza del entorno' }
+      - {
+          id: r33,
+          range: 33-36,
+          result: 'Un camino despejado por un terreno por lo demás peligroso',
+        }
+      - {
+          id: r37,
+          range: 37-40,
+          result: 'Una pista arroja luz sobre una misión o un misterio en curso',
+        }
+      - { id: r41, range: 41-44, result: 'Una pista de la historia o la naturaleza de este lugar' }
+      - { id: r45, range: 45-48, result: 'Pruebas de que otros pasaron por aquí' }
+      - { id: r49, range: 49-52, result: 'Un enemigo se delata o enseña sus cartas' }
+      - { id: r53, range: 53-56, result: 'Un cambio afortunado del tiempo o de la atmósfera' }
+      - { id: r57, range: 57-60, result: 'Un viajero amistoso se cruza en tu camino' }
+      - { id: r61, range: 61-64, result: 'Abunda un recurso útil' }
+      - { id: r65, range: 65-68, result: 'Una vista impresionante reconforta o inspira' }
+      - { id: r69, range: 69-72, result: 'Un artefacto o un dispositivo interesante' }
+      - { id: r73, range: 73-76, result: 'Un lugar interesante ofrece ocasiones de explorar' }
+      - { id: r77, range: 77-80, result: 'Un momento de camaradería o de paz interior' }
+      - { id: r81, range: 81-84, result: 'Ocasión de distraer, escapar o evitar a los enemigos' }
+      - { id: r85, range: 85-88, result: 'Ocasión de pillar desprevenido a un enemigo' }
+      - { id: r89, range: 89-92, result: 'Petición de ayuda de un posible benefactor' }
+      - {
+          id: r93,
+          range: 93-96,
+          result: 'Un refugio ofrece dónde esconderse, planear o recuperarse',
+        }
+      - { id: r97, range: 97-100, result: 'Un punto elevado revela cómo es el terreno' }
+  lifeless:
+    entries:
+      - { id: r1, range: 1-5, result: 'Un encuentro revela formas de vida inofensivas inesperadas' }
+      - { id: r6, range: 6-10, result: 'Un campamento o un vehículo abandonado' }
+      - { id: r11, range: 11-15, result: 'Aviso a tiempo de una amenaza del entorno' }
+      - {
+          id: r16,
+          range: 16-20,
+          result: 'Un camino despejado por un terreno por lo demás peligroso',
+        }
+      - {
+          id: r21,
+          range: 21-25,
+          result: 'Una pista arroja luz sobre una misión o un misterio en curso',
+        }
+      - { id: r26, range: 26-30, result: 'Una pista de la historia o la naturaleza de este lugar' }
+      - { id: r31, range: 31-35, result: 'Pruebas de que otros pasaron por aquí' }
+      - { id: r36, range: 36-40, result: 'Un enemigo se delata o enseña sus cartas' }
+      - { id: r41, range: 41-45, result: 'Un cambio afortunado del tiempo o de la atmósfera' }
+      - { id: r46, range: 46-50, result: 'Un viajero amistoso se cruza en tu camino' }
+      - { id: r51, range: 51-55, result: 'Abunda un recurso útil' }
+      - { id: r56, range: 56-60, result: 'Una vista impresionante reconforta o inspira' }
+      - { id: r61, range: 61-65, result: 'Un artefacto o un dispositivo interesante' }
+      - { id: r66, range: 66-70, result: 'Un lugar interesante ofrece ocasiones de explorar' }
+      - { id: r71, range: 71-75, result: 'Un momento de camaradería o de paz interior' }
+      - { id: r76, range: 76-80, result: 'Ocasión de distraer, escapar o evitar a los enemigos' }
+      - { id: r81, range: 81-85, result: 'Ocasión de pillar desprevenido a un enemigo' }
+      - { id: r86, range: 86-90, result: 'Petición de ayuda de un posible benefactor' }
+      - {
+          id: r91,
+          range: 91-95,
+          result: 'Un refugio ofrece dónde esconderse, planear o recuperarse',
+        }
+      - { id: r96, range: 96-100, result: 'Un punto elevado revela cómo es el terreno' }
+---
+kind: generator
+id: planet-desert
+tags: [planets]
+name: 'Un mundo desértico'
+description: |-
+  Un mundo desértico: su nombre, su atmósfera, lo que se ve desde el espacio, un rasgo de su superficie, su vida y sus asentamientos (según la región: `region`).
+fields:
+  name: { table: table.planets-desert-name }
+  atmosphere: { table: table.planets-desert-atmosphere }
+  observed: { table: table.planets-desert-observed-from-space }
+  feature: { table: table.planets-desert-feature }
+  life: { table: table.planets-desert-life }
+  settlements: { table: oracle.planets-desert-settlements }
+template: '{{name.text}}. Atmósfera: {{atmosphere.text}}. Desde el espacio: {{observed.text}}. En la superficie: {{feature.text}}. Vida: {{life.text}}. Asentamientos: {{settlements.text}}.'
+---
+kind: generator
+id: planet-furnace
+tags: [planets]
+name: 'Un mundo horno'
+description: |-
+  Un mundo horno: su nombre, su atmósfera, lo que se ve desde el espacio, un rasgo de su superficie, su vida y sus asentamientos (según la región: `region`).
+fields:
+  name: { table: table.planets-furnace-name }
+  atmosphere: { table: table.planets-furnace-atmosphere }
+  observed: { table: table.planets-furnace-observed-from-space }
+  feature: { table: table.planets-furnace-feature }
+  life: { table: table.planets-furnace-life }
+  settlements: { table: oracle.planets-furnace-settlements }
+template: '{{name.text}}. Atmósfera: {{atmosphere.text}}. Desde el espacio: {{observed.text}}. En la superficie: {{feature.text}}. Vida: {{life.text}}. Asentamientos: {{settlements.text}}.'
+---
+kind: generator
+id: planet-grave
+tags: [planets]
+name: 'Un mundo tumba'
+description: |-
+  Un mundo tumba: su nombre, su atmósfera, lo que se ve desde el espacio, un rasgo de su superficie, su vida y sus asentamientos (según la región: `region`).
+fields:
+  name: { table: table.planets-grave-name }
+  atmosphere: { table: table.planets-grave-atmosphere }
+  observed: { table: table.planets-grave-observed-from-space }
+  feature: { table: table.planets-grave-feature }
+  life: { table: table.planets-grave-life }
+  settlements: { table: oracle.planets-grave-settlements }
+template: '{{name.text}}. Atmósfera: {{atmosphere.text}}. Desde el espacio: {{observed.text}}. En la superficie: {{feature.text}}. Vida: {{life.text}}. Asentamientos: {{settlements.text}}.'
+---
+kind: generator
+id: planet-ice
+tags: [planets]
+name: 'Un mundo helado'
+description: |-
+  Un mundo helado: su nombre, su atmósfera, lo que se ve desde el espacio, un rasgo de su superficie, su vida y sus asentamientos (según la región: `region`).
+fields:
+  name: { table: table.planets-ice-name }
+  atmosphere: { table: table.planets-ice-atmosphere }
+  observed: { table: table.planets-ice-observed-from-space }
+  feature: { table: table.planets-ice-feature }
+  life: { table: table.planets-ice-life }
+  settlements: { table: oracle.planets-ice-settlements }
+template: '{{name.text}}. Atmósfera: {{atmosphere.text}}. Desde el espacio: {{observed.text}}. En la superficie: {{feature.text}}. Vida: {{life.text}}. Asentamientos: {{settlements.text}}.'
+---
+kind: generator
+id: planet-jovian
+tags: [planets]
+name: 'Un mundo joviano'
+description: |-
+  Un mundo joviano: su nombre, su atmósfera, lo que se ve desde el espacio, un rasgo de su superficie, su vida y sus asentamientos (según la región: `region`).
+fields:
+  name: { table: table.planets-jovian-name }
+  atmosphere: { table: table.planets-jovian-atmosphere }
+  observed: { table: table.planets-jovian-observed-from-space }
+  feature: { table: table.planets-jovian-feature }
+  life: { table: table.planets-jovian-life }
+  settlements: { table: oracle.planets-jovian-settlements }
+template: '{{name.text}}. Atmósfera: {{atmosphere.text}}. Desde el espacio: {{observed.text}}. En la superficie: {{feature.text}}. Vida: {{life.text}}. Asentamientos: {{settlements.text}}.'
+---
+kind: generator
+id: planet-jungle
+tags: [planets]
+name: 'Un mundo selvático'
+description: |-
+  Un mundo selvático: su nombre, su atmósfera, lo que se ve desde el espacio, un rasgo de su superficie, su vida y sus asentamientos (según la región: `region`).
+fields:
+  name: { table: table.planets-jungle-name }
+  atmosphere: { table: table.planets-jungle-atmosphere }
+  observed: { table: table.planets-jungle-observed-from-space }
+  feature: { table: table.planets-jungle-feature }
+  life: { table: table.planets-jungle-life }
+  settlements: { table: oracle.planets-jungle-settlements }
+template: '{{name.text}}. Atmósfera: {{atmosphere.text}}. Desde el espacio: {{observed.text}}. En la superficie: {{feature.text}}. Vida: {{life.text}}. Asentamientos: {{settlements.text}}.'
+---
+kind: generator
+id: planet-ocean
+tags: [planets]
+name: 'Un mundo oceánico'
+description: |-
+  Un mundo oceánico: su nombre, su atmósfera, lo que se ve desde el espacio, un rasgo de su superficie, su vida y sus asentamientos (según la región: `region`).
+fields:
+  name: { table: table.planets-ocean-name }
+  atmosphere: { table: table.planets-ocean-atmosphere }
+  observed: { table: table.planets-ocean-observed-from-space }
+  feature: { table: table.planets-ocean-feature }
+  life: { table: table.planets-ocean-life }
+  settlements: { table: oracle.planets-ocean-settlements }
+template: '{{name.text}}. Atmósfera: {{atmosphere.text}}. Desde el espacio: {{observed.text}}. En la superficie: {{feature.text}}. Vida: {{life.text}}. Asentamientos: {{settlements.text}}.'
+---
+kind: generator
+id: planet-rocky
+tags: [planets]
+name: 'Un mundo rocoso'
+description: |-
+  Un mundo rocoso: su nombre, su atmósfera, lo que se ve desde el espacio, un rasgo de su superficie, su vida y sus asentamientos (según la región: `region`).
+fields:
+  name: { table: table.planets-rocky-name }
+  atmosphere: { table: table.planets-rocky-atmosphere }
+  observed: { table: table.planets-rocky-observed-from-space }
+  feature: { table: table.planets-rocky-feature }
+  life: { table: table.planets-rocky-life }
+  settlements: { table: oracle.planets-rocky-settlements }
+template: '{{name.text}}. Atmósfera: {{atmosphere.text}}. Desde el espacio: {{observed.text}}. En la superficie: {{feature.text}}. Vida: {{life.text}}. Asentamientos: {{settlements.text}}.'
+---
+kind: generator
+id: planet-shattered
+tags: [planets]
+name: 'Un mundo destrozado'
+description: |-
+  Un mundo destrozado: su nombre, su atmósfera, lo que se ve desde el espacio, un rasgo de su superficie, su vida y sus asentamientos (según la región: `region`).
+fields:
+  name: { table: table.planets-shattered-name }
+  atmosphere: { table: table.planets-shattered-atmosphere }
+  observed: { table: table.planets-shattered-observed-from-space }
+  feature: { table: table.planets-shattered-feature }
+  life: { table: table.planets-shattered-life }
+  settlements: { table: oracle.planets-shattered-settlements }
+template: '{{name.text}}. Atmósfera: {{atmosphere.text}}. Desde el espacio: {{observed.text}}. En la superficie: {{feature.text}}. Vida: {{life.text}}. Asentamientos: {{settlements.text}}.'
+---
+kind: generator
+id: planet-tainted
+tags: [planets]
+name: 'Un mundo contaminado'
+description: |-
+  Un mundo contaminado: su nombre, su atmósfera, lo que se ve desde el espacio, un rasgo de su superficie, su vida y sus asentamientos (según la región: `region`).
+fields:
+  name: { table: table.planets-tainted-name }
+  atmosphere: { table: table.planets-tainted-atmosphere }
+  observed: { table: table.planets-tainted-observed-from-space }
+  feature: { table: table.planets-tainted-feature }
+  life: { table: table.planets-tainted-life }
+  settlements: { table: oracle.planets-tainted-settlements }
+template: '{{name.text}}. Atmósfera: {{atmosphere.text}}. Desde el espacio: {{observed.text}}. En la superficie: {{feature.text}}. Vida: {{life.text}}. Asentamientos: {{settlements.text}}.'
+---
+kind: generator
+id: planet-vital
+tags: [planets]
+name: 'Un mundo vital'
+description: |-
+  Un mundo vital: su nombre, su atmósfera, lo que se ve desde el espacio, un rasgo de su superficie, su vida y sus asentamientos (según la región: `region`).
+fields:
+  name: { table: table.planets-vital-name }
+  atmosphere: { table: table.planets-vital-atmosphere }
+  observed: { table: table.planets-vital-observed-from-space }
+  feature: { table: table.planets-vital-feature }
+  life: { table: table.planets-vital-life }
+  settlements: { table: oracle.planets-vital-settlements }
+  diversity: { table: table.planets-vital-diversity }
+template: '{{name.text}}. Atmósfera: {{atmosphere.text}}. Desde el espacio: {{observed.text}}. En la superficie: {{feature.text}}. Vida: {{life.text}}. Asentamientos: {{settlements.text}}. Diversidad: {{diversity.text}}.'
+---
+kind: generator
+id: vital-biomes-2
+tags: [planets]
+name: '2 biomas'
+description: |-
+  Los 2 biomas de un mundo vital.
+fields:
+  b1: { table: table.planets-vital-biomes }
+  b2: { table: table.planets-vital-biomes }
+template: '{{b1.text}}, {{b2.text}}'
+---
+kind: generator
+id: vital-biomes-3
+tags: [planets]
+name: '3 biomas'
+description: |-
+  Los 3 biomas de un mundo vital.
+fields:
+  b1: { table: table.planets-vital-biomes }
+  b2: { table: table.planets-vital-biomes }
+  b3: { table: table.planets-vital-biomes }
+template: '{{b1.text}}, {{b2.text}}, {{b3.text}}'
+---
+kind: generator
+id: vital-biomes-4
+tags: [planets]
+name: '4 biomas'
+description: |-
+  Los 4 biomas de un mundo vital.
+fields:
+  b1: { table: table.planets-vital-biomes }
+  b2: { table: table.planets-vital-biomes }
+  b3: { table: table.planets-vital-biomes }
+  b4: { table: table.planets-vital-biomes }
+template: '{{b1.text}}, {{b2.text}}, {{b3.text}}, {{b4.text}}'
+---
+kind: generator
+id: vital-biomes-5
+tags: [planets]
+name: '5 biomas'
+description: |-
+  Los 5 biomas de un mundo vital.
+fields:
+  b1: { table: table.planets-vital-biomes }
+  b2: { table: table.planets-vital-biomes }
+  b3: { table: table.planets-vital-biomes }
+  b4: { table: table.planets-vital-biomes }
+  b5: { table: table.planets-vital-biomes }
+template: '{{b1.text}}, {{b2.text}}, {{b3.text}}, {{b4.text}}, {{b5.text}}'

@@ -1,0 +1,364 @@
+# Starforged's starships oracles (Reference Guide, CC BY 4.0). Spanish ours; ranges as the
+# book has them.
+kind: table
+id: starships-type
+tags: [starships]
+name: 'Nave: tipo'
+description: |-
+  Para dar forma a una nave que te encuentras: qué es, cómo es y qué hace.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'Portanaves: lanza cazas' }
+  - { id: r3, range: 3-6, result: 'Corbeta: nave de ataque ligera' }
+  - { id: r7, range: 7-11, result: 'Correo: transporte rápido' }
+  - { id: r12, range: 12-14, result: 'Crucero: nave de ataque mediana' }
+  - { id: r15, range: 15-16, result: 'Acorazado: nave de ataque pesada' }
+  - { id: r17, range: 17-19, result: 'Cápsula de escape: nave de supervivencia' }
+  - { id: r20, range: 20-22, result: 'Fundición: plataforma de construcción móvil' }
+  - { id: r23, range: 23-27, result: 'Cosechadora: extrae combustible o energía' }
+  - { id: r28, range: 28-33, result: 'Carguero: transporte pesado' }
+  - { id: r34, range: 34-36, result: 'Cazadora: nave de ataque sigilosa' }
+  - { id: r37, range: 37-38, result: 'Hogar de Hierro: hábitat' }
+  - { id: r39, range: 39-42, result: 'Remendadora: servicio o reparaciones' }
+  - { id: r43, range: 43-47, result: 'Exploradora lejana: reconocimiento remoto o investigación' }
+  - { id: r48, range: 48-50, result: 'Insignia: nave de mando' }
+  - { id: r51, range: 51-56, result: 'Prospectora: extrae minerales' }
+  - { id: r57, range: 57-61, result: 'Recuperadora: salvamento o rescate' }
+  - { id: r62, range: 62-64, result: 'Lanzadera: transporte de corto alcance' }
+  - { id: r65, range: 65-67, result: 'Caza: nave de ataque pequeña' }
+  - { id: r68, range: 68-82, result: 'Polivalente: {{result}}', table: oracle.starships-mission }
+  - { id: r83, range: 83-84, result: 'Insólita o desconocida' }
+  - { id: r85, range: 85-94, result: 'Flota: {{result}}', table: table.starships-fleet }
+  - { id: r95, range: 95-100, result: 'Naves en conflicto (tira dos veces): {{result}}', again: 2 }
+---
+kind: table
+id: starships-fleet
+tags: [starships]
+name: 'Nave: flota'
+description: |-
+  Para dar forma a una nave que te encuentras: qué es, cómo es y qué hace.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Flota de batalla' }
+  - { id: r11, range: 11-25, result: 'Ala pirata' }
+  - { id: r26, range: 26-35, result: 'Horda de saqueadores' }
+  - { id: r36, range: 36-50, result: 'Colmena de chatarreros' }
+  - { id: r51, range: 51-60, result: 'Caravana de colonos' }
+  - { id: r61, range: 61-70, result: 'Caravana comercial' }
+  - { id: r71, range: 71-90, result: 'Transporte y escoltas' }
+  - { id: r91, range: 91-100, result: 'Misión: {{result}}', table: oracle.starships-mission }
+---
+kind: table
+id: starships-initial-contact
+tags: [starships]
+name: 'Nave: primer contacto'
+description: |-
+  Para dar forma a una nave que te encuentras: qué es, cómo es y qué hace.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Conocida' }
+  - { id: r4, range: 4-15, result: 'Amistosa' }
+  - { id: r16, range: 16-25, result: 'Neutral / automática' }
+  - { id: r26, range: 26-35, result: 'Recelosa' }
+  - { id: r36, range: 36-40, result: 'Desdeñosa' }
+  - { id: r41, range: 41-50, result: 'Poco dispuesta a colaborar' }
+  - { id: r51, range: 51-65, result: 'Hostil' }
+  - { id: r66, range: 66-80, result: 'Pide ayuda' }
+  - { id: r81, range: 81-85, result: 'En combate' }
+  - { id: r86, range: 86-90, result: 'No responde' }
+  - { id: r91, range: 91-95, result: 'Destruida' }
+  - { id: r96, range: 96-100, result: 'Pecio: {{result}}', generator: generator.derelict }
+---
+kind: table
+id: starships-first-look
+tags: [starships]
+name: 'Nave: primera impresión'
+description: |-
+  Para dar forma a una nave que te encuentras: qué es, cómo es y qué hace.
+roll: d100
+entries:
+  - { id: r1, range: 1-4, result: 'Lecturas anómalas de los sensores' }
+  - { id: r5, range: 5-8, result: 'Pintada de colores vivos' }
+  - { id: r9, range: 9-13, result: 'Erizada de armas' }
+  - { id: r14, range: 14-18, result: 'Oscura o sigilosa' }
+  - { id: r19, range: 19-23, result: 'Blindaje pesado' }
+  - { id: r24, range: 24-28, result: 'Inmóvil' }
+  - { id: r29, range: 29-33, result: 'Perfil intimidante' }
+  - { id: r34, range: 34-37, result: 'Grandes antenas de sensores' }
+  - { id: r38, range: 38-41, result: 'Pierde radiación' }
+  - { id: r42, range: 42-45, result: 'Discreta o disfrazada' }
+  - { id: r46, range: 46-49, result: 'Diseño moderno o avanzado' }
+  - { id: r50, range: 50-54, result: 'Diseño anticuado' }
+  - { id: r55, range: 55-59, result: 'Daños evidentes' }
+  - { id: r60, range: 60-63, result: 'Componentes biológicos' }
+  - { id: r64, range: 64-67, result: 'Marcas ornamentadas' }
+  - { id: r68, range: 68-71, result: 'Motores descomunales' }
+  - { id: r72, range: 72-75, result: 'Un emblema de gremio bien visible' }
+  - { id: r76, range: 76-80, result: 'Casco reacondicionado o reutilizado' }
+  - { id: r81, range: 81-85, result: 'Casco lleno de marcas' }
+  - { id: r86, range: 86-90, result: 'Hecha de chatarra' }
+  - { id: r91, range: 91-94, result: 'Remolca o va enganchada' }
+  - {
+      id: r95,
+      range: 95-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: starships-starship-name
+tags: [starships]
+name: 'Nave: nombre'
+description: |-
+  Para dar forma a una nave que te encuentras: qué es, cómo es y qué hace.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Arcoluz' }
+  - { id: r2, range: 2, result: 'Flecha de Plata' }
+  - { id: r3, range: 3, result: 'Artemisa' }
+  - { id: r4, range: 4, result: 'Explorador Astral' }
+  - { id: r5, range: 5, result: 'Atlas' }
+  - { id: r6, range: 6, result: 'Aurora' }
+  - { id: r7, range: 7, result: 'Estela de Avari' }
+  - { id: r8, range: 8, result: 'Grito de la Banshee' }
+  - { id: r9, range: 9, result: 'Beowulf' }
+  - { id: r10, range: 10, result: 'Mandíbula Sangrienta' }
+  - { id: r11, range: 11, result: 'Espada Rota' }
+  - { id: r12, range: 12, result: 'Bucanero' }
+  - { id: r13, range: 13, result: 'Cerelis Nueve' }
+  - { id: r14, range: 14, result: 'Toque de Clarín' }
+  - { id: r15, range: 15, result: 'Heraldo del Alba' }
+  - { id: r16, range: 16, result: 'Navegación a Estima' }
+  - { id: r17, range: 17, result: 'Corredora de la Deriva' }
+  - { id: r18, range: 18, result: 'Eclipse' }
+  - { id: r19, range: 19, result: 'Elara Cinco' }
+  - { id: r20, range: 20, result: 'Hechicera' }
+  - { id: r21, range: 21, result: 'Resistencia' }
+  - { id: r22, range: 22, result: 'Excalibur' }
+  - { id: r23, range: 23, result: 'Ojo del Vacío' }
+  - { id: r24, range: 24, result: 'Caída de Ícaro' }
+  - { id: r25, range: 25, result: 'Luz Caída' }
+  - { id: r26, range: 26, result: 'Falsa Esperanza' }
+  - { id: r27, range: 27, result: 'Cortafuegos' }
+  - { id: r28, range: 28, result: 'Primera Luz' }
+  - { id: r29, range: 29, result: 'Voladora de la Forja' }
+  - { id: r30, range: 30, result: 'Favor de la Fortuna' }
+  - { id: r31, range: 31, result: 'Ira de Freya' }
+  - { id: r32, range: 32, result: 'Fantasma' }
+  - { id: r33, range: 33, result: 'Estrella Guía' }
+  - { id: r34, range: 34, result: 'Mano del Destino' }
+  - { id: r35, range: 35, result: 'Heraldo de la Perdición' }
+  - { id: r36, range: 36, result: 'Implacable' }
+  - { id: r37, range: 37, result: 'Implícita' }
+  - { id: r38, range: 38, result: 'Infierno' }
+  - { id: r39, range: 39, result: 'Invictus' }
+  - { id: r40, range: 40, result: 'Túmulo de Hierro' }
+  - { id: r41, range: 41, result: 'Ensueño de Karena' }
+  - { id: r42, range: 42, result: 'Kraken' }
+  - { id: r43, range: 43, result: 'Martillo de Kuno' }
+  - { id: r44, range: 44, result: 'Línea de Luz' }
+  - { id: r45, range: 45, result: 'Estrella Polar' }
+  - { id: r46, range: 46, result: 'Largo Recorrido' }
+  - { id: r47, range: 47, result: 'Fortuna Perdida' }
+  - { id: r48, range: 48, result: 'Pesar Luminoso' }
+  - { id: r49, range: 49, result: 'Manta' }
+  - { id: r50, range: 50, result: 'Misericordia' }
+  - { id: r51, range: 51, result: 'Mutara' }
+  - { id: r52, range: 52, result: 'Merodeadora de la Nebulosa' }
+  - { id: r53, range: 53, result: 'Locura de Newton' }
+  - { id: r54, range: 54, result: 'Anochecer' }
+  - { id: r55, range: 55, result: 'Nómada' }
+  - { id: r56, range: 56, result: 'Tridente de Obsidiana' }
+  - { id: r57, range: 57, result: 'Embestida' }
+  - { id: r58, range: 58, result: 'Orca' }
+  - { id: r59, range: 59, result: 'Rumbo a lo Lejos' }
+  - { id: r60, range: 60, result: 'Espectro' }
+  - { id: r61, range: 61, result: 'Fotón' }
+  - { id: r62, range: 62, result: 'Poltergeist' }
+  - { id: r63, range: 63, result: 'Margen de Beneficio' }
+  - { id: r64, range: 64, result: 'Llamada del Cuervo' }
+  - { id: r65, range: 65, result: 'Promesa de Raya' }
+  - { id: r66, range: 66, result: 'Segadora' }
+  - { id: r67, range: 67, result: 'Esperanza Reforjada' }
+  - { id: r68, range: 68, result: 'Incansable' }
+  - { id: r69, range: 69, result: 'Sello Real' }
+  - { id: r70, range: 70, result: 'Rubicón' }
+  - { id: r71, range: 71, result: 'Tributo de Sareea' }
+  - { id: r72, range: 72, result: 'Segunda Oportunidad' }
+  - { id: r73, range: 73, result: 'Esquirla del Sol' }
+  - { id: r74, range: 74, result: 'Asedio Roto' }
+  - { id: r75, range: 75, result: 'Estrella Rota' }
+  - { id: r76, range: 76, result: 'Garra de Plata' }
+  - { id: r77, range: 77, result: 'Llama sin Fuego' }
+  - { id: r78, range: 78, result: 'Cielos Soberanos' }
+  - { id: r79, range: 79, result: 'Gavilán' }
+  - { id: r80, range: 80, result: 'Polvo de Estrellas' }
+  - { id: r81, range: 81, result: 'Estrella Fugaz' }
+  - { id: r82, range: 82, result: 'Halcón Estelar' }
+  - { id: r83, range: 83, result: 'Barrida por la Tormenta' }
+  - { id: r84, range: 84, result: 'Égida Hendida' }
+  - { id: r85, range: 85, result: 'Ocaso' }
+  - { id: r86, range: 86, result: 'Tiro Certero' }
+  - { id: r87, range: 87, result: 'Clíper de Terminus' }
+  - { id: r88, range: 88, result: 'Terrapene' }
+  - { id: r89, range: 89, result: 'Lobo Gris' }
+  - { id: r90, range: 90, result: 'Punta de Lanza' }
+  - { id: r91, range: 91, result: 'Titán' }
+  - { id: r92, range: 92, result: 'Atormentadora' }
+  - { id: r93, range: 93, result: 'Trithia Seis' }
+  - { id: r94, range: 94, result: 'Ultravioleta' }
+  - { id: r95, range: 95, result: 'Cometa de Valora' }
+  - { id: r96, range: 96, result: 'Venganza' }
+  - { id: r97, range: 97, result: 'Aventura' }
+  - { id: r98, range: 98, result: 'Vigilante' }
+  - { id: r99, range: 99, result: 'Caminante del Vacío' }
+  - { id: r100, range: 100, result: 'Buitre' }
+---
+kind: oracle
+id: starships-mission
+tags: [starships]
+name: 'Nave: misión'
+description: |-
+  Para dar forma a una nave que te encuentras: qué es, cómo es y qué hace.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - { id: r1, range: 1-3, result: 'Bloquear un lugar' }
+      - { id: r4, range: 4-6, result: 'Romper un bloqueo' }
+      - { id: r7, range: 7-9, result: 'Recoger un recurso' }
+      - { id: r10, range: 10-11, result: 'Mandar a otros' }
+      - { id: r12, range: 12-14, result: 'Ejercer la diplomacia' }
+      - { id: r15, range: 15-17, result: 'Hacer espionaje' }
+      - { id: r18, range: 18-20, result: 'Practicar la piratería' }
+      - { id: r21, range: 21-23, result: 'Investigar' }
+      - { id: r24, range: 24-26, result: 'Defenderse de un ataque' }
+      - { id: r27, range: 27-29, result: 'Llevar mensajes o datos' }
+      - { id: r30, range: 30-32, result: 'Fundar un asentamiento' }
+      - { id: r33, range: 33-35, result: 'Evacuar un lugar' }
+      - { id: r36, range: 36-37, result: 'Explorar una región' }
+      - { id: r38, range: 38-39, result: 'Retener prisioneros' }
+      - { id: r40, range: 40-42, result: 'Dar caza a otra nave' }
+      - { id: r43, range: 43-45, result: 'Lanzar un ataque' }
+      - { id: r46, range: 46-48, result: 'Patrullar una zona' }
+      - { id: r49, range: 49-51, result: 'Prestar atención médica' }
+      - { id: r52, range: 52-54, result: 'Hacer reparaciones' }
+      - { id: r55, range: 55-57, result: 'Dar refugio' }
+      - { id: r58, range: 58-59, result: 'Poner en cuarentena un peligro' }
+      - { id: r60, range: 60-62, result: 'Asaltar un asentamiento' }
+      - { id: r63, range: 63-65, result: 'Reabastecer un asentamiento' }
+      - { id: r66, range: 66-68, result: 'Recuperar chatarra' }
+      - { id: r69, range: 69-71, result: 'Buscar y rescatar' }
+      - { id: r72, range: 72-74, result: 'Pasar carga de contrabando' }
+      - { id: r75, range: 75-77, result: 'Inspeccionar un lugar' }
+      - { id: r78, range: 78-79, result: 'Probar una tecnología' }
+      - { id: r80, range: 80-82, result: 'Transportar carga' }
+      - { id: r83, range: 83-85, result: 'Transportar pasajeros' }
+      - {
+          id: r86,
+          range: 86-90,
+          result: 'Acción + Tema: {{result}}',
+          generator: generator.action-theme,
+        }
+      - { id: r91, range: 91-100, result: 'Tira dos veces: {{result}}', again: 2 }
+  outlands:
+    entries:
+      - { id: r1, range: 1-2, result: 'Bloquear un lugar' }
+      - { id: r3, range: 3-4, result: 'Romper un bloqueo' }
+      - { id: r5, range: 5-7, result: 'Recoger un recurso' }
+      - { id: r8, range: 8-9, result: 'Mandar a otros' }
+      - { id: r10, range: 10-11, result: 'Ejercer la diplomacia' }
+      - { id: r12, range: 12-13, result: 'Hacer espionaje' }
+      - { id: r14, range: 14-16, result: 'Practicar la piratería' }
+      - { id: r17, range: 17-20, result: 'Investigar' }
+      - { id: r21, range: 21-24, result: 'Defenderse de un ataque' }
+      - { id: r25, range: 25-28, result: 'Llevar mensajes o datos' }
+      - { id: r29, range: 29-32, result: 'Fundar un asentamiento' }
+      - { id: r33, range: 33-36, result: 'Evacuar un lugar' }
+      - { id: r37, range: 37-40, result: 'Explorar una región' }
+      - { id: r41, range: 41-42, result: 'Retener prisioneros' }
+      - { id: r43, range: 43-45, result: 'Dar caza a otra nave' }
+      - { id: r46, range: 46-48, result: 'Lanzar un ataque' }
+      - { id: r49, range: 49-50, result: 'Patrullar una zona' }
+      - { id: r51, range: 51-53, result: 'Prestar atención médica' }
+      - { id: r54, range: 54-56, result: 'Hacer reparaciones' }
+      - { id: r57, range: 57-59, result: 'Dar refugio' }
+      - { id: r60, range: 60-61, result: 'Poner en cuarentena un peligro' }
+      - { id: r62, range: 62-64, result: 'Asaltar un asentamiento' }
+      - { id: r65, range: 65-68, result: 'Reabastecer un asentamiento' }
+      - { id: r69, range: 69-71, result: 'Recuperar chatarra' }
+      - { id: r72, range: 72-73, result: 'Buscar y rescatar' }
+      - { id: r74, range: 74-75, result: 'Pasar carga de contrabando' }
+      - { id: r76, range: 76-78, result: 'Inspeccionar un lugar' }
+      - { id: r79, range: 79-80, result: 'Probar una tecnología' }
+      - { id: r81, range: 81-83, result: 'Transportar carga' }
+      - { id: r84, range: 84-85, result: 'Transportar pasajeros' }
+      - {
+          id: r86,
+          range: 86-90,
+          result: 'Acción + Tema: {{result}}',
+          generator: generator.action-theme,
+        }
+      - { id: r91, range: 91-100, result: 'Tira dos veces: {{result}}', again: 2 }
+  expanse:
+    entries:
+      - { id: r1, range: 1-2, result: 'Bloquear un lugar' }
+      - { id: r3, range: 3-4, result: 'Romper un bloqueo' }
+      - { id: r5, range: 5-8, result: 'Recoger un recurso' }
+      - { id: r9, range: 9-10, result: 'Mandar a otros' }
+      - { id: r11, range: 11-12, result: 'Ejercer la diplomacia' }
+      - { id: r13, range: 13-14, result: 'Hacer espionaje' }
+      - { id: r15, range: 15-16, result: 'Practicar la piratería' }
+      - { id: r17, range: 17-22, result: 'Investigar' }
+      - { id: r23, range: 23-25, result: 'Defenderse de un ataque' }
+      - { id: r26, range: 26-29, result: 'Llevar mensajes o datos' }
+      - { id: r30, range: 30-35, result: 'Fundar un asentamiento' }
+      - { id: r36, range: 36-39, result: 'Evacuar un lugar' }
+      - { id: r40, range: 40-45, result: 'Explorar una región' }
+      - { id: r46, range: 46-47, result: 'Retener prisioneros' }
+      - { id: r48, range: 48-49, result: 'Dar caza a otra nave' }
+      - { id: r50, range: 50-51, result: 'Lanzar un ataque' }
+      - { id: r52, range: 52-53, result: 'Patrullar una zona' }
+      - { id: r54, range: 54-55, result: 'Prestar atención médica' }
+      - { id: r56, range: 56-57, result: 'Hacer reparaciones' }
+      - { id: r58, range: 58-61, result: 'Dar refugio' }
+      - { id: r62, range: 62-63, result: 'Poner en cuarentena un peligro' }
+      - { id: r64, range: 64-65, result: 'Asaltar un asentamiento' }
+      - { id: r66, range: 66-69, result: 'Reabastecer un asentamiento' }
+      - { id: r70, range: 70-71, result: 'Recuperar chatarra' }
+      - { id: r72, range: 72-73, result: 'Buscar y rescatar' }
+      - { id: r74, range: 74-75, result: 'Pasar carga de contrabando' }
+      - { id: r76, range: 76-77, result: 'Inspeccionar un lugar' }
+      - { id: r78, range: 78-79, result: 'Probar una tecnología' }
+      - { id: r80, range: 80-83, result: 'Transportar carga' }
+      - { id: r84, range: 84-85, result: 'Transportar pasajeros' }
+      - {
+          id: r86,
+          range: 86-90,
+          result: 'Acción + Tema: {{result}}',
+          generator: generator.action-theme,
+        }
+      - { id: r91, range: 91-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: generator
+id: starship
+tags: [starships]
+name: 'Una nave'
+description: |-
+  Una nave que te encuentras: su nombre, qué es, cómo responde, lo primero que ves y su misión (según la región: `region`).
+fields:
+  name: { table: table.starships-starship-name }
+  type: { table: table.starships-type }
+  contact: { table: table.starships-initial-contact }
+  look: { table: table.starships-first-look }
+  mission: { table: oracle.starships-mission }
+template: '«{{name.text}}», {{type.text}}. Primer contacto: {{contact.text}}. {{look.text}}. Misión: {{mission.text}}.'

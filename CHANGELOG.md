@@ -14,6 +14,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Packs
 
+- **Ironsworn: Starforged**, bundled: Shawn Tomkin's game of science fiction as a whole system on Ironsworn's rolls (the character, every move, vows, connections, expeditions, fights for objectives, scene challenges, campaign and tension clocks, the 87 assets), every oracle of its Reference Guide and an example sector map, in Spanish and English (CC BY 4.0); and **Starforged — Launching your campaign**, the Rulebook's truths, your character's start and starship, an inciting incident and a starting sector made step by step (CC BY-NC-SA 4.0), a pack of its own. See the manual's _Bundled packs_ → _Ironsworn: Starforged_.
 - **Core's contest** (_A contest_: **Challenge**, **Push**, **Give in**, the party's **Lead**) and **the Grey Marches' chase** (_A chase_: **Run for it**, **Sprint**, **Drop a ration**, **Go to ground**, **Turn and fight**; caught, it becomes a fight).
 - **Core's _Take stock_**: every progress clock of the campaign in turn, asking whether it moves on. **The Grey Marches' _Hear the news_**: at Ashford's market or an inn, word of each threat that has begun to stir, and 2 silver to spread the warning and hold it back a segment.
 

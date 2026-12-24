@@ -1,0 +1,494 @@
+# Starforged's vaults oracles (Reference Guide, CC BY 4.0). Spanish ours; ranges as the
+# book has them.
+kind: table
+id: vaults-location
+tags: [places]
+name: 'Cámara precursora: dónde está'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-50, result: 'En un planeta', set: { location: planetside } }
+  - { id: r51, range: 51-75, result: 'En órbita', set: { location: orbital } }
+  - { id: r76, range: 76-100, result: 'En el espacio profundo', set: { location: deep-space } }
+---
+kind: table
+id: vaults-scale
+tags: [places]
+name: 'Cámara precursora: escala'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-30, result: 'Un lugar pequeño y reducido' }
+  - { id: r31, range: 31-65, result: 'Un lugar corriente de alcance limitado' }
+  - { id: r66, range: 66-90, result: 'Un lugar grande y complejo' }
+  - { id: r91, range: 91-99, result: 'Un lugar inmenso de una complejidad insondable' }
+  - { id: r100, range: 100, result: 'Un lugar o una megaestructura que abarca un mundo' }
+---
+kind: table
+id: vaults-form
+tags: [places]
+name: 'Cámara precursora: forma'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-35, result: 'Estructura' }
+  - { id: r36, range: 36-60, result: 'Nave' }
+  - { id: r61, range: 61-80, result: 'Monumento' }
+  - { id: r81, range: 81-95, result: 'Máquina' }
+  - { id: r96, range: 96-100, result: 'Incomprensible' }
+---
+kind: table
+id: vaults-shape
+tags: [places]
+name: 'Cámara precursora: figura'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-15, result: 'Práctica o funcional' }
+  - { id: r16, range: 16-20, result: 'Geométrica (forma compleja)' }
+  - { id: r21, range: 21-25, result: 'Geométrica (cubo)' }
+  - { id: r26, range: 26-30, result: 'Geométrica (obelisco)' }
+  - { id: r31, range: 31-35, result: 'Geométrica (pirámide)' }
+  - { id: r36, range: 36-40, result: 'Geométrica (anillo o toro)' }
+  - { id: r41, range: 41-45, result: 'Geométrica (esfera)' }
+  - { id: r46, range: 46-55, result: 'Orgánica o curva' }
+  - { id: r56, range: 56-60, result: 'Plataforma o disco' }
+  - { id: r61, range: 61-65, result: 'Agujas o torres' }
+  - { id: r66, range: 66-68, result: 'Con cúpula' }
+  - { id: r69, range: 69-73, result: 'Erizada de púas' }
+  - { id: r74, range: 74-76, result: 'Escultórica o efigie' }
+  - { id: r77, range: 77-79, result: 'Amorfa' }
+  - { id: r80, range: 80-85, result: 'Cambiante' }
+  - { id: r86, range: 86-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: vaults-material
+tags: [places]
+name: 'Cámara precursora: material'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-30, result: 'Metálico (industrial)' }
+  - { id: r31, range: 31-60, result: 'Metálico (liso)' }
+  - { id: r61, range: 61-70, result: 'Rocoso o como piedra' }
+  - { id: r71, range: 71-74, result: 'Cristalino o como vidrio' }
+  - { id: r75, range: 75-78, result: 'Como hueso' }
+  - { id: r79, range: 79-82, result: 'Como carne' }
+  - { id: r83, range: 83-86, result: 'Como planta' }
+  - { id: r87, range: 87-88, result: 'Energía' }
+  - { id: r89, range: 89-90, result: 'Líquido' }
+  - { id: r91, range: 91-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: vaults-outer-first-look
+tags: [places]
+name: 'Cámara precursora: primera impresión por fuera'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Corrompe su entorno' }
+  - { id: r4, range: 4-7, result: 'Defensas automáticas' }
+  - { id: r8, range: 8-10, result: 'Exterior perforado' }
+  - { id: r11, range: 11-14, result: 'Rota o fragmentada' }
+  - { id: r15, range: 15-17, result: 'Camuflada u oculta' }
+  - { id: r18, range: 18-20, result: 'Una abertura cavernosa' }
+  - { id: r21, range: 21-23, result: 'Estructuras dispersas' }
+  - { id: r24, range: 24-26, result: 'Premoniciones terribles' }
+  - { id: r27, range: 27-30, result: 'Campo electromagnético' }
+  - { id: r31, range: 31-33, result: 'Incrustada en el terreno' }
+  - { id: r34, range: 34-36, result: 'Envuelta en un campo de energía' }
+  - { id: r37, range: 37-40, result: 'Núcleo o conducto de energía' }
+  - { id: r41, range: 41-43, result: 'Patrones fractales' }
+  - { id: r44, range: 44-47, result: 'Glifos o símbolos' }
+  - { id: r48, range: 48-51, result: 'Lecturas peligrosas' }
+  - { id: r52, range: 52-54, result: 'Levita o se mueve' }
+  - { id: r55, range: 55-58, result: 'Encendida o iluminada' }
+  - { id: r59, range: 59-61, result: 'Ninguna entrada evidente' }
+  - { id: r62, range: 62-64, result: 'Cubierta de vegetación o enredada' }
+  - { id: r65, range: 65-67, result: 'Perfectamente conservada' }
+  - { id: r68, range: 68-70, result: 'Entra y sale de la realidad' }
+  - { id: r71, range: 71-73, result: 'Una barrera física' }
+  - { id: r74, range: 74-76, result: 'Picada o llena de marcas' }
+  - { id: r77, range: 77-79, result: 'A la escala de seres descomunales' }
+  - { id: r80, range: 80-82, result: 'Envuelta en niebla o bruma' }
+  - { id: r83, range: 83-85, result: 'Señales de invasores' }
+  - { id: r86, range: 86-89, result: 'Un sonido o una señal' }
+  - { id: r90, range: 90-92, result: 'Un fuerte pozo gravitatorio' }
+  - { id: r93, range: 93-95, result: 'Rodeada de destrucción' }
+  - {
+      id: r96,
+      range: 96-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: vaults-interior-first-look
+tags: [places]
+name: 'Cámara precursora, interior: primera impresión'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Gravedad anómala' }
+  - { id: r4, range: 4-6, result: 'Defensas automáticas' }
+  - { id: r7, range: 7-9, result: 'Infestación biológica' }
+  - { id: r10, range: 10-12, result: 'La tecnología que llevas falla' }
+  - { id: r13, range: 13-15, result: 'Texturas o patrones complejos' }
+  - { id: r16, range: 16-18, result: 'Cadáveres de intrusos' }
+  - { id: r19, range: 19-21, result: 'Daños y escombros' }
+  - { id: r22, range: 22-24, result: 'Espacios que se deterioran' }
+  - { id: r25, range: 25-27, result: 'Tonos o música disonantes' }
+  - { id: r28, range: 28-30, result: 'Picos de energía' }
+  - { id: r31, range: 31-33, result: 'El entorno reacciona a tu presencia' }
+  - { id: r34, range: 34-36, result: 'Rastros de saqueo o rapiña' }
+  - { id: r37, range: 37-39, result: 'Un frío excesivo' }
+  - { id: r40, range: 40-42, result: 'Un calor excesivo' }
+  - { id: r43, range: 43-45, result: 'Una luz ambiental tenue' }
+  - { id: r46, range: 46-48, result: 'Una oscuridad impenetrable' }
+  - { id: r49, range: 49-51, result: 'Un olor intenso' }
+  - { id: r52, range: 52-54, result: 'Superficies magnéticas' }
+  - { id: r55, range: 55-57, result: 'El material no coincide con el exterior' }
+  - { id: r58, range: 58-60, result: 'Marcas o símbolos ornamentados' }
+  - { id: r61, range: 61-63, result: 'Una luz que responde a tu presencia' }
+  - { id: r64, range: 64-66, result: 'La escala no coincide con el exterior' }
+  - { id: r67, range: 67-69, result: 'Señales de formas de vida invasoras' }
+  - { id: r70, range: 70-72, result: 'Las superficies responden al tacto' }
+  - { id: r73, range: 73-75, result: 'Neblina o humo espesos' }
+  - { id: r76, range: 76-78, result: 'Una atmósfera densa o fluida' }
+  - { id: r79, range: 79-81, result: 'Un zumbido o un runrún' }
+  - { id: r82, range: 82-84, result: 'Atmósfera tóxica' }
+  - { id: r85, range: 85-87, result: 'Residuos tóxicos' }
+  - { id: r88, range: 88-90, result: 'Bien conservado' }
+  - { id: r91, range: 91-93, result: 'Mojado o húmedo' }
+  - {
+      id: r94,
+      range: 94-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: vaults-interior-feature
+tags: [places]
+name: 'Cámara precursora, interior: rasgo'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Un camino que sube o baja' }
+  - { id: r4, range: 4-6, result: 'Crecimientos biológicos' }
+  - { id: r7, range: 7-8, result: 'Rastro de sangre' }
+  - { id: r9, range: 9-10, result: 'Una zona perforada o reventada' }
+  - { id: r11, range: 11-13, result: 'Maquinaria rota o inactiva' }
+  - { id: r14, range: 14-15, result: 'Una niebla pegajosa' }
+  - { id: r16, range: 16-18, result: 'Daños o escombros' }
+  - { id: r19, range: 19-20, result: 'Ruidos que resuenan' }
+  - { id: r21, range: 21-22, result: 'Un camino elevado sobre una sima o un pozo' }
+  - { id: r23, range: 23-25, result: 'Descargas de energía' }
+  - { id: r26, range: 26-28, result: 'Mandos o terminal enigmáticos' }
+  - { id: r29, range: 29-30, result: 'Un jardín o plantas invasoras' }
+  - { id: r31, range: 31-32, result: 'Un objeto inescrutable yace oscuro y en silencio' }
+  - { id: r33, range: 33-35, result: 'Intersección o nudo' }
+  - { id: r36, range: 36-38, result: 'Símbolos o pictogramas intrincados' }
+  - { id: r39, range: 39-41, result: 'Tecnología saqueada o desmontada' }
+  - { id: r42, range: 42-44, result: 'Contenedores saqueados o vacíos' }
+  - { id: r45, range: 45-47, result: 'Pasadizos laberínticos' }
+  - { id: r48, range: 48-49, result: 'Plataforma móvil o elevador' }
+  - { id: r50, range: 50-52, result: 'Cadáveres momificados o descompuestos' }
+  - { id: r53, range: 53-55, result: 'Un camino que se estrecha o se ensancha' }
+  - { id: r56, range: 56-58, result: 'Un charco de líquido' }
+  - { id: r59, range: 59-61, result: 'Restos de intrusos' }
+  - { id: r62, range: 62-63, result: 'Huesos esparcidos' }
+  - { id: r64, range: 64-66, result: 'Marcas garabateadas' }
+  - { id: r67, range: 67-68, result: 'Señales de un ataque o una batalla' }
+  - { id: r69, range: 69-71, result: 'Señales de criaturas invasoras' }
+  - { id: r72, range: 72-73, result: 'Superficies acribilladas de aberturas' }
+  - { id: r74, range: 74-76, result: 'Un mensaje grabado ininteligible' }
+  - { id: r77, range: 77-79, result: 'Susurros ininteligibles' }
+  - { id: r80, range: 80-82, result: 'Una cámara abovedada' }
+  - { id: r83, range: 83-85, result: 'Un pozo vertical' }
+  - {
+      id: r86,
+      range: 86-90,
+      result: 'Paso al santuario: {{result}}',
+      generator: generator.vault-sanctum,
+    }
+  - {
+      id: r91,
+      range: 91-95,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - { id: r96, range: 96-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: vaults-interior-peril
+tags: [places]
+name: 'Cámara precursora, interior: peligro'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Un camino roto' }
+  - { id: r6, range: 6-10, result: 'Un cambio en la atmósfera o el entorno' }
+  - { id: r11, range: 11-15, result: 'Un entorno corrosivo' }
+  - { id: r16, range: 16-20, result: 'Una advertencia terrible que dejaron otros exploradores' }
+  - { id: r21, range: 21-25, result: 'Los enemigos se acercan' }
+  - { id: r26, range: 26-30, result: 'Una estructura frágil' }
+  - {
+      id: r31,
+      range: 31-35,
+      result: 'Un camino peligroso pensado para que lo recorran otros seres',
+    }
+  - { id: r36, range: 36-40, result: 'Falla un equipo importante' }
+  - { id: r41, range: 41-45, result: 'El aislamiento o el miedo aprietan' }
+  - { id: r46, range: 46-50, result: 'Una trampa mecánica' }
+  - { id: r51, range: 51-55, result: 'La niebla o la oscuridad ocultan peligros' }
+  - { id: r56, range: 56-60, result: 'Un misterio desconcertante cierra el paso' }
+  - { id: r61, range: 61-65, result: 'Un foco radiactivo' }
+  - { id: r66, range: 66-70, result: 'Rivales buscan lo que hay dentro' }
+  - { id: r71, range: 71-75, result: 'Señales de un contagio' }
+  - { id: r76, range: 76-80, result: 'Señales de un enemigo al acecho' }
+  - { id: r81, range: 81-85, result: 'Un lugar o un objeto tentador esconde peligros' }
+  - { id: r86, range: 86-90, result: 'Atmósfera tóxica' }
+  - { id: r91, range: 91-95, result: 'Un sonido o una sensación inquietantes' }
+  - {
+      id: r96,
+      range: 96-99,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r100, range: 100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: vaults-interior-opportunity
+tags: [places]
+name: 'Cámara precursora, interior: oportunidad'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Una pista indica el camino a tu destino u objetivo' }
+  - {
+      id: r11,
+      range: 11-20,
+      result: 'Una pista de la naturaleza o los puntos débiles de una forma de vida',
+    }
+  - { id: r21, range: 21-30, result: 'Equipo útil que dejó otro explorador' }
+  - { id: r31, range: 31-40, result: 'Comprendes la naturaleza o la historia de este lugar' }
+  - { id: r41, range: 41-50, result: 'Un dispositivo o un artefacto intrigante' }
+  - { id: r51, range: 51-60, result: 'Ocasión de pillar desprevenido a un enemigo' }
+  - { id: r61, range: 61-70, result: 'Ocasión de burlar o escapar de una amenaza o un enemigo' }
+  - { id: r71, range: 71-80, result: 'Un recurso aprovechable' }
+  - { id: r81, range: 81-90, result: 'Una zona segura ofrece un momento de paz' }
+  - { id: r91, range: 91-100, result: 'Un atajo o un camino menos peligroso acelera tu marcha' }
+---
+kind: table
+id: vaults-sanctum-purpose
+tags: [places]
+name: 'Cámara precursora, santuario: propósito'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Capturar o controlar a otros seres' }
+  - { id: r4, range: 4-6, result: 'Retransmitir órdenes o comunicaciones' }
+  - { id: r7, range: 7-9, result: 'Conmemorar un acontecimiento' }
+  - { id: r10, range: 10-12, result: 'Ser un conducto a poderes místicos' }
+  - { id: r13, range: 13-16, result: 'Conservar especímenes vivos' }
+  - { id: r17, range: 17-20, result: 'Contener a un ser poderoso' }
+  - { id: r21, range: 21-24, result: 'Contener criaturas peligrosas' }
+  - { id: r25, range: 25-27, result: 'Contener armas' }
+  - { id: r28, range: 28-31, result: 'Controlar un arma destructiva' }
+  - { id: r32, range: 32-34, result: 'Generar defensas o barreras' }
+  - { id: r35, range: 35-38, result: 'Generar o transformar energía' }
+  - { id: r39, range: 39-41, result: 'Cosechar recursos' }
+  - { id: r42, range: 42-44, result: 'Dar sepultura a los muertos' }
+  - { id: r45, range: 45-47, result: 'Manipular el espaciotiempo' }
+  - { id: r48, range: 48-50, result: 'Fabricar formas de vida' }
+  - { id: r51, range: 51-53, result: 'Fabricar máquinas o dispositivos' }
+  - { id: r54, range: 54-56, result: 'Ser un paso a otro lugar' }
+  - { id: r57, range: 57-59, result: 'Preservar una inteligencia antigua' }
+  - { id: r60, range: 60-62, result: 'Preservar mapas o datos de navegación' }
+  - { id: r63, range: 63-66, result: 'Proteger un artefacto sagrado' }
+  - { id: r67, range: 67-69, result: 'Investigar ciencia o tecnología' }
+  - { id: r70, range: 70-73, result: 'Custodiar registros o memorias culturales' }
+  - { id: r74, range: 74-77, result: 'Dar cobijo a sus habitantes' }
+  - { id: r78, range: 78-80, result: 'Acopiar recursos' }
+  - { id: r81, range: 81-83, result: 'Inspeccionar o vigilar un lugar' }
+  - { id: r84, range: 84-87, result: 'Transformar terrenos o entornos' }
+  - { id: r88, range: 88-90, result: 'Adorar a un dios o a un ser' }
+  - {
+      id: r91,
+      range: 91-95,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r96, range: 96-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: vaults-sanctum-feature
+tags: [places]
+name: 'Cámara precursora, santuario: rasgo'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'Un pozo o una sima abisales' }
+  - { id: r3, range: 3-5, result: 'Gravedad alterada' }
+  - { id: r6, range: 6-7, result: 'Una zona llena de un líquido extraño' }
+  - { id: r8, range: 8-10, result: 'Una zona que zumba con una energía aberrante' }
+  - { id: r11, range: 11-13, result: 'Una zona arrasada o destrozada' }
+  - { id: r14, range: 14-16, result: 'Una cámara central de proporciones o grandeza inmensas' }
+  - { id: r17, range: 17-19, result: 'Una máquina colosal' }
+  - { id: r20, range: 20-21, result: 'Plantas corrompidas' }
+  - { id: r22, range: 22-24, result: 'Mecanismos enigmáticos cobran vida' }
+  - { id: r25, range: 25-26, result: 'Una bruma de esporas o nanomáquinas' }
+  - { id: r27, range: 27-28, result: 'Arquitectura o geometría incomprensibles' }
+  - { id: r29, range: 29-31, result: 'Un espacio incongruente contradice la naturaleza del lugar' }
+  - { id: r32, range: 32-34, result: 'Un objeto inescrutable emite sonido y energía' }
+  - { id: r35, range: 35-37, result: 'Maquinaria fundida con crecimientos orgánicos' }
+  - { id: r38, range: 38-40, result: 'Una cámara o un pasadizo que se mueve' }
+  - { id: r41, range: 41-43, result: 'Restos mutados de los muertos' }
+  - { id: r44, range: 44-46, result: 'Un nido de criaturas invasoras' }
+  - { id: r47, range: 47-49, result: 'Bolsas o capas de atmósfera alterada' }
+  - { id: r50, range: 50-51, result: 'Cápsulas o cámaras con cadáveres conservados' }
+  - { id: r52, range: 52-54, result: 'Charcos de un líquido extraño' }
+  - { id: r55, range: 55-57, result: 'Superficies que palpitan' }
+  - { id: r58, range: 58-60, result: 'Una infestación biológica desbocada' }
+  - { id: r61, range: 61-63, result: 'Un depósito de especímenes biológicos' }
+  - { id: r64, range: 64-66, result: 'Una cámara sellada' }
+  - { id: r67, range: 67-69, result: 'Contenedores sellados de propósito inescrutable' }
+  - { id: r70, range: 70-72, result: 'Un entorno simulado o ilusorio' }
+  - { id: r73, range: 73-74, result: 'Superficies cubiertas de limo o de hongos' }
+  - { id: r75, range: 75-76, result: 'Distorsiones temporales' }
+  - { id: r77, range: 77-79, result: 'Espacios que se transforman' }
+  - { id: r80, range: 80-82, result: 'Visiones de este lugar en otro tiempo' }
+  - { id: r83, range: 83-85, result: 'Visiones o reflejos de otra realidad' }
+  - { id: r86, range: 86-88, result: 'Espacios deformados o retorcidos' }
+  - { id: r89, range: 89-90, result: 'Voces que susurran te hablan' }
+  - {
+      id: r91,
+      range: 91-95,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+  - { id: r96, range: 96-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: vaults-sanctum-peril
+tags: [places]
+name: 'Cámara precursora, santuario: peligro'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Un enemigo camuflado o cambiante se revela' }
+  - { id: r6, range: 6-10, result: 'Distorsiones desconcertantes del flujo del tiempo' }
+  - { id: r11, range: 11-15, result: 'Una perturbación destructiva del entorno' }
+  - { id: r16, range: 16-20, result: 'El destino horrible de un intruso anterior' }
+  - { id: r21, range: 21-25, result: 'Un equipo importante queda inutilizado' }
+  - {
+      id: r26,
+      range: 26-30,
+      result: 'Una manifestación o una ilusión te extravía o te atrae al peligro',
+    }
+  - { id: r31, range: 31-35, result: 'Te pierdes o te separas de los demás' }
+  - {
+      id: r36,
+      range: 36-40,
+      result: 'Unas manifestaciones se ceban en tus debilidades o preocupaciones',
+    }
+  - {
+      id: r41,
+      range: 41-45,
+      result: 'Otros intrusos han sido corrompidos o mutados por este lugar',
+    }
+  - { id: r46, range: 46-50, result: 'Se apoderan de ti la paranoia o la sospecha' }
+  - { id: r51, range: 51-55, result: 'El camino a tu espalda se sella' }
+  - { id: r56, range: 56-60, result: 'Un enemigo poderoso ataca sin avisar' }
+  - { id: r61, range: 61-65, result: 'Despiertan los muertos inquietos' }
+  - { id: r66, range: 66-70, result: 'Una escena de violencia o muerte espantosas' }
+  - { id: r71, range: 71-75, result: 'Atrapado en una trampa antinatural' }
+  - { id: r76, range: 76-80, result: 'Enemigos que surgen o pululan te rodean' }
+  - { id: r81, range: 81-85, result: 'Un derrumbe o un fallo estructural repentino' }
+  - { id: r86, range: 86-90, result: 'La tentación de quedarte en este lugar' }
+  - { id: r91, range: 91-95, result: 'Una corrupción o una mutación física te marca' }
+  - {
+      id: r96,
+      range: 96-99,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r100, range: 100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: vaults-sanctum-opportunity
+tags: [places]
+name: 'Cámara precursora, santuario: oportunidad'
+description: |-
+  Para explorar una cámara precursora, por fuera y por dentro, hasta su santuario.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Acceso a una zona secreta o protegida' }
+  - { id: r11, range: 11-20, result: 'Una pista indica el camino a tu destino u objetivo' }
+  - { id: r21, range: 21-30, result: 'Una ilusión o una visión reconfortante' }
+  - {
+      id: r31,
+      range: 31-40,
+      result: 'Unos mandos o un terminal se ajustan para aceptar tus órdenes',
+    }
+  - { id: r41, range: 41-50, result: 'Comprendes mejor la historia o la naturaleza de este lugar' }
+  - { id: r51, range: 51-60, result: 'Un dispositivo o un artefacto revela su propósito' }
+  - { id: r61, range: 61-70, result: 'El entorno se ajusta para adecuarse a ti' }
+  - { id: r71, range: 71-80, result: 'Los enemigos se retiran o ceden' }
+  - {
+      id: r81,
+      range: 81-90,
+      result: 'Una llave da el control de una función o un aspecto del lugar',
+    }
+  - { id: r91, range: 91-100, result: 'Un atajo o un camino menos peligroso acelera tu marcha' }
+---
+kind: generator
+id: vault
+tags: [places]
+name: 'Una cámara precursora'
+description: |-
+  Una cámara precursora vista desde fuera: dónde está, su escala, su forma, su figura, su material y lo primero que ves.
+fields:
+  location: { table: table.vaults-location }
+  scale: { table: table.vaults-scale }
+  form: { table: table.vaults-form }
+  shape: { table: table.vaults-shape }
+  material: { table: table.vaults-material }
+  look: { table: table.vaults-outer-first-look }
+template: '{{form.text}} ({{location.text}}); {{scale.text}}; {{shape.text}}, {{material.text}}. Por fuera: {{look.text}}.'
+---
+kind: generator
+id: vault-interior
+tags: [places]
+name: 'Cámara precursora: el interior'
+description: |-
+  Al entrar en una cámara precursora: lo primero que ves y un rasgo.
+fields:
+  look: { table: table.vaults-interior-first-look }
+  feature: { table: table.vaults-interior-feature }
+template: '{{look.text}}. {{feature.text}}.'
+---
+kind: generator
+id: vault-sanctum
+tags: [places]
+name: 'Cámara precursora: el santuario'
+description: |-
+  El corazón de una cámara precursora: para qué era y un rasgo.
+fields:
+  purpose: { table: table.vaults-sanctum-purpose }
+  feature: { table: table.vaults-sanctum-feature }
+template: 'Propósito: {{purpose.text}}. {{feature.text}}.'

@@ -1,0 +1,3131 @@
+# Starforged's assets (Ironsworn: Starforged Assets, whose text is CC BY 4.0, Shawn Tomkin),
+# translated by us, with an English overlay of the cards' own words. Each asset is a card with
+# its first ability; each further ability bought with Advance is another card beside it
+# (`<asset>-2`, `<asset>-3`), which needs the asset. The STARSHIP is every character's from the
+# start (sheet.yaml); its integrity is the crew's (the party's sheet). The starship, its modules
+# and support vehicles are shared (`compartida`): whoever bought one holds the card, and anyone
+# may leverage it.
+#
+# What an ability does in a roll is said by its tags, and done by the action roll (rules.yaml,
+# `tirada`) if you choose it as you roll:
+#   ayuda-<move>                  which moves it helps (with any stat)
+#   ayuda-<move>-<stat>           which moves it helps, only rolling that stat
+#   ayuda-movimiento              any move, if what you do fits what the card says
+#   ayuda-movimiento-<stat>       any move rolling that stat
+#   opciones                      the card has two choices, asked before rolling: the tags
+#                                 below written `a-…` hold for the first, `b-…` for the second
+# Before rolling:
+#   mas-1, mas-2                  adds to the roll
+#   mas-salud, mas-integridad, mas-marcador, mas-corazon
+#                                 adds the companion's health, the vehicle's integrity, the
+#                                 card's meter, your heart
+#   tira-<stat>                   you roll that stat instead of the move's (supply too)
+#   tira-salud, tira-marcador     you roll the companion's health, the card's meter
+#   tira-integridad               you roll the vehicle's integrity (a support vehicle's own; the
+#                                 starship's for the starship and its modules)
+#   cuesta-impulso-1, -2          -momentum to use it
+#   suministros-1                 Sacrifice Resources (-1) to use it
+#   gasta-marcador-1, -2          -1 or -2 on the card's meter (ammo, fire); not offered help
+#                                 with less on it
+#   necesita-marcador-1, -3       helps only with at least that much on the card's meter
+#                                 (`necesita-marcador-1-<move>`: only in that move)
+#   dado-marcador[-<move>]        the action die preset to the card's meter (a firing position)
+#   carga                         asks the charge (1-3): a challenge die at or under it makes a
+#                                 weak hit strong; if not, the action die at or under it a miss
+#   suelta-marcador               asks how much of the meter you drop (cargo): -that, +that
+#   fuerte-auto                   an automatic strong hit: no dice
+#   debil-auto                    an automatic weak hit: no dice
+#   necesita-impulso-max          helps only with your momentum at its max
+#   reinicia-impulso              momentum reset to use it
+# After rolling:
+#   impulso-1, impulso-2          momentum on a hit
+#   impulso-fuerte-1, -2          momentum on a strong hit
+#   impulso-coincidencia-1, -2    more momentum on a strong hit with a match
+#   impulso-coincidencia-salud, impulso-coincidencia-sombra
+#                                 as much momentum as the companion's health, your shadow
+#   impulso-fuerte-integridad     on a strong hit, as much momentum as the starship's integrity
+#   impulso-seis-1                one more on a strong hit with a 6 on the action die
+#   impulso-siempre-2             momentum, whatever the outcome
+#   debil-es-fuerte, debil-es-fallo, fallo-es-debil, fuerte-es-debil
+#                                 an outcome counts as another
+#   progreso, progreso-fuerte, progreso-coincidencia
+#                                 mark progress (a vow's, a connection's, an objective's) on a
+#                                 hit, a strong hit, a strong hit with a match
+#   expedicion-acierto, expedicion-coincidencia
+#                                 mark progress on the expedition on a hit, a strong hit with a
+#                                 match
+#   vinculos-acierto-1, vinculos-fuerte-2, vinculos-coincidencia-1, -2,
+#   misiones-coincidencia-2, descubrimientos-coincidencia-1, -2
+#                                 ticks on a legacy track on a hit, a strong hit, a strong hit
+#                                 with a match
+#   descubrimientos-coincidencia-cualquiera-1
+#                                 a tick on the discoveries legacy track on any match
+#   suministros-acierto-1         +1 supply on a hit
+#   suministros-despues-1         then, Sacrifice Resources (-1)
+#   estres-debil-1, estres-debil-fallo-1
+#                                 then, Endure Stress (-1) on a weak hit (or a miss)
+#   rompe-fallo, rompe-fallo-coincidencia
+#                                 the card is broken on a miss (with a match)
+#   control-debil                 in control after a weak hit
+#   fuerte-marcador-o-impulso     on a strong hit, +1 on the card's meter or +1 momentum
+#   marcador-acierto[-<move>]     on a hit, the card's meter (its box) filled: a device ready, a
+#                                 vow bound to a blade
+#   progreso-pelea                in a fight, mark progress (on an automatic strong hit too)
+#   danos-despues-2               then, Withstand Damage (-2) on the vehicle (said)
+#   vacia-marcador                then, the card's meter to 0
+#   vacia-marcador-fallo          on a miss, the card's meter to 0 (a haven no longer safe)
+#   impulso-marcador-2, progreso-marcador-2
+#                                 with the card's meter at 2 (overcharged): +2 momentum, and in
+#                                 a fight, mark progress
+#   posicion-tiro-<move>          on a strong hit with 4 or more on the action die, asks whether
+#                                 to keep it on the card's meter (cleared on any lesser outcome)
+# An effect followed by `-<move>` (`impulso-1-clash`) holds only in that move.
+# Rolling again, offered under the roll (rules.yaml, _Volver a tirar con una baza_):
+#   repite, repite-<move>         reroll any dice (in that move)
+#   repite-fallo[-<move>]         after a miss
+#   repite-impulso-2, repite-fallo-impulso-2-<move>
+#                                 at -2 momentum
+#   repite-suministros-1          then, Sacrifice Resources (-1)
+#   repite-estres-2               then, Endure Stress (-2)
+#   repite-motores                then, Withstand Damage (-2), a weak hit counting as strong
+# The action die alone, offered under the roll (rules.yaml, _Volver a tirar el dado de acción_):
+#   repite-dado-espiritu[-<move>], repite-dado-espiritu-sin-salud-<move>
+#                                 while it's lower than your spirit (at 0 health)
+#   repite-dado-suministros-<move>
+#                                 while it's lower than your supply
+#   repite-dado-integridad-compartida[-<move>]
+#                                 while it's lower than the starship's integrity
+#   repite-dado-salud[-…]         while it's lower than the companion's health (each
+#                                 companion's card by its own id in that action)
+#   repite-dado-fallo             after a miss
+#   repite-dado-compartida-<move>
+#                                 in that move (rolling the stat its card says)
+#   repite-uno-combate            a 1 in a combat move
+# One challenge die (rules.yaml, _Volver a tirar un dado de desafío_):
+#   repite-desafio-<move>, repite-desafio-compartida-<move>, repite-desafio-progreso (any
+#   progress move), repite-desafio-diez-progreso (a 10, in a progress move),
+#   repite-desafio-suministros-1-<move> (then, Sacrifice Resources (-1))
+# A preset action die (rules.yaml's `tirada`, the move roll's `preset`): dado-4, dado-5,
+# dado-6, dado-integridad (the starship's integrity).
+# Tags with `compartida` belong to a shared card (a module, a support vehicle): whoever holds it,
+# anyone in the crew may use it.
+# What holds by itself, by the card held (sheet.yaml's conditions): VETERAN's and VOIDBORN's
+# reset, SURVIVOR III's lasting effect, FATED II's impact (its meter at 1), OATHBREAKER's impact.
+# Read by the rules by the card held: FUGITIVE (a result improved to a strong hit, its meter the
+# hunters' clock), FATED (the background vow), NAVIGATOR III (its meter: used this expedition),
+# MARKED II (its meter, the stain on your reputation), BLADEMASTER III (its box, a reroll),
+# SNUB FIGHTER III (its meter, the victories since the last ticks), HAUNTED III (its meter:
+# bolstered), and the kind of quest a vow is (its `mision`, asked as it's sworn: a courier
+# mission, knowledge, war, a bounty, diplomacy, faith, an inhuman foe, your home, redemption,
+# the spirit, your name), which Reach a Milestone, Fulfill Your Vow and Forsake Your Vow read.
+# Whether what you do fits what the card says is the player's to judge. A meter's card says
+# its most (`marcador-max`); the moves of the cards with a meter are rules.yaml's group
+# _Bazas_ (raise the shields, gather fire, craft ammo, stow supply as cargo, a courier's
+# complication), and others read them (Withstand Damage the shields, Sacrifice Resources the
+# cargo, Resupply the missiles, a vow sworn as a courier mission its safety). The rest of each
+# card (its other own moves and choices) is played by hand, from its text.
+#
+# Other tags: baza (the card), capacidad (an upgrade), de-<asset> (whose card it is),
+# compartida (shared), nave, modulo, apoyo, senda, acompanante, hazana and de-<kind> (an
+# upgrade of one: a VEHICLE BAY's discount reads de-apoyo); requisito (a deed: not chosen as
+# the character is made, and only once what it needs has happened).
+# Harm and repair: mecanico (a companion Repair mends, 1 point a health), reparar-3, reparar-5
+# (what fixing the broken card costs, if not a module's 2). A companion's `salud-max` and a
+# support vehicle's `integridad-max` are its card's number, what heals and repairs raise to.
+kind: items
+id: bazas
+name: Bazas
+description: |-
+  Las bazas de Starforged: tu nave, sus módulos y vehículos de apoyo, sendas, acompañantes y hazañas. Cada una con tres capacidades: la primera al tomarla, las otras al Mejorar.
+items:
+  nave:
+    name: 'Nave espacial'
+    description: |-
+      Vehículo de mando, compartido: su integridad es la de la tripulación. Ponle nombre.
+
+      Tu nave armada y polivalente sirve para el vuelo interestelar y atmosférico. Lleva cómodamente a varias personas, tiene sitio para carga y puede llevar y lanzar vehículos de apoyo. Al Mejorar, puedes gastar experiencia en equiparla con bazas de módulo.
+
+      Mejoras: _Nave espacial II_, _Nave espacial III_.
+    tags: [baza, nave, de-nave, compartida]
+    needs: { not: { self.items.nave.count: { gte: 1 } } }
+  nave-2:
+    name: 'Nave espacial II'
+    description: 'Cuando Terminas una Expedición (peligrosa o más) en tu nave y aciertas, el viaje ha estrechado tus lazos con la nave y con quienes viajan contigo: tú y tus aliados podéis marcar 1 raya en vuestro legado de vínculos.'
+    tags: [capacidad, de-nave, compartida]
+    needs: { self.items.nave.count: { gte: 1 }, not: { self.items.nave-2.count: { gte: 1 } } }
+  nave-3:
+    name: 'Nave espacial III'
+    description: 'Cuando Recibes Daños, puedes tirar +corazón. Si lo haces, Resistir el Estrés (-1) con un acierto débil o un fallo.'
+    tags:
+      [capacidad, de-nave, compartida, ayuda-withstand-damage, tira-corazon, estres-debil-fallo-1]
+    needs: { self.items.nave.count: { gte: 1 }, not: { self.items.nave-3.count: { gte: 1 } } }
+  banshee:
+    name: 'Banshee'
+    description: |-
+      Acompañante (salud 4): ponle nombre.
+
+      Tu banshee te acompaña en las misiones en superficie y te guía con su ecolocalización. Cuando la montas al Emprender una Expedición o Establecer una Ruta, puedes tirar +su salud.
+
+      Mejoras: _Banshee II_, _Banshee III_.
+    tags: [baza, acompanante, de-banshee, ayuda-undertake-expedition, ayuda-set-course, tira-salud]
+    salud: 4
+    salud-max: 4
+    needs: { not: { self.items.banshee.count: { gte: 1 } } }
+  banshee-2:
+    name: 'Banshee II'
+    description: 'Cuando haces un movimiento a lomos de la banshee para detectar una amenaza o evitar una pelea, suma +1 y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, desapareces en un instante: toma otro +1 impulso.'
+    tags:
+      [
+        capacidad,
+        de-acompanante,
+        de-banshee,
+        ayuda-movimiento,
+        mas-1,
+        impulso-1,
+        impulso-coincidencia-1,
+      ]
+    needs: { self.items.banshee.count: { gte: 1 }, not: { self.items.banshee-2.count: { gte: 1 } } }
+  banshee-3:
+    name: 'Banshee III'
+    description: 'Cuando haces un movimiento de combate y sacas un 1 en el dado de acción, la banshee presiente el peligro y lanza un chillido que te alerta o distrae a tus enemigos: puedes volver a tirar ese dado.'
+    tags: [capacidad, de-acompanante, de-banshee, repite-uno-combate]
+    needs: { self.items.banshee.count: { gte: 1 }, not: { self.items.banshee-3.count: { gte: 1 } } }
+  robot-combate:
+    name: 'Robot de combate'
+    description: |-
+      Acompañante (salud 5): ponle nombre.
+
+      Tu robot de combate lucha a tu lado. Cuando Atacas con su ayuda, suma +1; si Contraatacas, toma +1 impulso con un acierto.
+
+      Mejoras: _Robot de combate II_, _Robot de combate III_.
+    tags:
+      [
+        baza,
+        acompanante,
+        mecanico,
+        de-robot-combate,
+        ayuda-strike,
+        ayuda-clash,
+        mas-1-strike,
+        impulso-1-clash,
+      ]
+    salud: 5
+    salud-max: 5
+    needs: { not: { self.items.robot-combate.count: { gte: 1 } } }
+  robot-combate-2:
+    name: 'Robot de combate II'
+    description: 'Cuando usas la amenaza de la violencia para Forzar o Ganar Terreno mientras el robot apunta sus armas, puedes tirar +su salud. Si lo haces, toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, su exhibición es especialmente persuasiva: toma otro +1 impulso.'
+    tags:
+      [
+        capacidad,
+        de-acompanante,
+        de-robot-combate,
+        ayuda-compel,
+        ayuda-gain-ground,
+        tira-salud,
+        impulso-1,
+        impulso-coincidencia-1,
+      ]
+    needs:
+      {
+        self.items.robot-combate.count: { gte: 1 },
+        not: { self.items.robot-combate-2.count: { gte: 1 } },
+      }
+  robot-combate-3:
+    name: 'Robot de combate III'
+    description: 'Una vez por pelea, cuando Reaccionas Bajo el Fuego usando al robot para atraer el fuego o crear una distracción, tira +su salud. Con un acierto fuerte, marca progreso. Con un acierto débil, afronta el coste como siempre, pero luego estás en control.'
+    tags:
+      [
+        capacidad,
+        de-acompanante,
+        de-robot-combate,
+        ayuda-react-under-fire,
+        tira-salud,
+        progreso-fuerte,
+        control-debil,
+      ]
+    needs:
+      {
+        self.items.robot-combate.count: { gte: 1 },
+        not: { self.items.robot-combate-3.count: { gte: 1 } },
+      }
+  gato-luminoso:
+    name: 'Gato luminoso'
+    description: |-
+      Acompañante (salud 3): ponle nombre.
+
+      Tu gato luminoso percibe las emociones e intenciones de las personas y criaturas que lo rodean, y las muestra en los colores y la intensidad de su pelaje luminoso. Cuando Aseguras una Ventaja estudiando sus reacciones en una situación tensa, suma +su salud.
+
+      Mejoras: _Gato luminoso II_, _Gato luminoso III_.
+    tags: [baza, acompanante, de-gato-luminoso, ayuda-secure-advantage, mas-salud]
+    salud: 3
+    salud-max: 3
+    needs: { not: { self.items.gato-luminoso.count: { gte: 1 } } }
+  gato-luminoso-2:
+    name: 'Gato luminoso II'
+    description: 'Cuando Fuerzas, las reacciones del gato guían tu forma de actuar: puedes volver a tirar tu dado de acción si es menor que su salud.'
+    tags: [capacidad, de-acompanante, de-gato-luminoso, repite-dado-salud-compel]
+    needs:
+      {
+        self.items.gato-luminoso.count: { gte: 1 },
+        not: { self.items.gato-luminoso-2.count: { gte: 1 } },
+      }
+  gato-luminoso-3:
+    name: 'Gato luminoso III'
+    description: 'Cuando Resistes el Estrés en compañía del gato, suma +1. Con un acierto fuerte con coincidencia, toma tanto +impulso como su salud.'
+    tags:
+      [
+        capacidad,
+        de-acompanante,
+        de-gato-luminoso,
+        ayuda-endure-stress,
+        mas-1,
+        impulso-coincidencia-salud,
+      ]
+    needs:
+      {
+        self.items.gato-luminoso.count: { gte: 1 },
+        not: { self.items.gato-luminoso-3.count: { gte: 1 } },
+      }
+  robot-protocolo:
+    name: 'Robot de protocolo'
+    description: |-
+      Acompañante (salud 3): ponle nombre.
+
+      Tu robot de protocolo está programado con conocimientos de culturas, idiomas y costumbres. Cuando te ayuda en un movimiento en una situación social formal, suma +1. Con un acierto fuerte con coincidencia, aprendes algo que crea comprensión o empatía: marca también 1 raya en tu legado de vínculos.
+
+      Mejoras: _Robot de protocolo II_, _Robot de protocolo III_.
+    tags:
+      [
+        baza,
+        acompanante,
+        mecanico,
+        de-robot-protocolo,
+        ayuda-movimiento,
+        mas-1,
+        vinculos-coincidencia-1,
+      ]
+    salud: 3
+    salud-max: 3
+    needs: { not: { self.items.robot-protocolo.count: { gte: 1 } } }
+  robot-protocolo-2:
+    name: 'Robot de protocolo II'
+    description: 'Cuando visitas o tratas por primera vez con una comunidad o cultura nueva, puedes pedirle su opinión al robot. Si lo haces, imagina lo que aprendes y toma +1 impulso.'
+    tags: [capacidad, de-acompanante, de-robot-protocolo]
+    needs:
+      {
+        self.items.robot-protocolo.count: { gte: 1 },
+        not: { self.items.robot-protocolo-2.count: { gte: 1 } },
+      }
+  robot-protocolo-3:
+    name: 'Robot de protocolo III'
+    description: 'Si haces un movimiento en una situación tensa y tu dado de acción es menor que la salud del robot, puedes volver a tirarlo mientras el robot interviene con sus comentarios o consejos.'
+    tags: [capacidad, de-acompanante, de-robot-protocolo, repite-dado-salud]
+    needs:
+      {
+        self.items.robot-protocolo.count: { gte: 1 },
+        not: { self.items.robot-protocolo-3.count: { gte: 1 } },
+      }
+  cuernorroca:
+    name: 'Cuernorroca'
+    description: |-
+      Acompañante (salud 5): ponle nombre.
+
+      Tu cuernorroca usa su piel dura como la piedra y su fuerza bruta para superar amenazas. Cuando haces un movimiento mandándolo a atacar directamente a un enemigo o a derribar un obstáculo, tira +su salud.
+
+      Mejoras: _Cuernorroca II_, _Cuernorroca III_.
+    tags: [baza, acompanante, de-cuernorroca, ayuda-movimiento, tira-salud]
+    salud: 5
+    salud-max: 5
+    needs: { not: { self.items.cuernorroca.count: { gte: 1 } } }
+  cuernorroca-2:
+    name: 'Cuernorroca II'
+    description: 'Cuando haces Un Acompañante Recibe un Golpe por el cuernorroca, un acierto débil cuenta como fuerte. Con un acierto fuerte con coincidencia, su rápida curación lo hace imparable: dale otro +1 salud o toma +1 impulso.'
+    tags:
+      [
+        capacidad,
+        de-acompanante,
+        de-cuernorroca,
+        ayuda-companion-hit,
+        debil-es-fuerte,
+        impulso-coincidencia-1,
+      ]
+    needs:
+      {
+        self.items.cuernorroca.count: { gte: 1 },
+        not: { self.items.cuernorroca-2.count: { gte: 1 } },
+      }
+  cuernorroca-3:
+    name: 'Cuernorroca III'
+    description: 'El cuernorroca acude en tu ayuda en tus momentos más vulnerables. Cuando Resistes Daño o Resistes el Estrés y fallas, puedes volver a tirar tu dado de acción si es menor que su salud.'
+    tags:
+      [
+        capacidad,
+        de-acompanante,
+        de-cuernorroca,
+        repite-dado-salud-fallo-endure-harm,
+        repite-dado-salud-fallo-endure-stress,
+      ]
+    needs:
+      {
+        self.items.cuernorroca.count: { gte: 1 },
+        not: { self.items.cuernorroca-3.count: { gte: 1 } },
+      }
+  compinche:
+    name: 'Compinche'
+    description: |-
+      Acompañante (salud 4): ponle nombre y escribe su especialidad.
+
+      Tu compinche tiene una especialidad útil. Cuando haces un movimiento fuera de una pelea con la ayuda directa de su especialidad, puedes volver a tirar tu dado de acción si es menor que su salud. Si luego sacas un acierto fuerte con coincidencia, marca 1 raya en tu legado de vínculos.
+
+      Mejoras: _Compinche II_, _Compinche III_.
+    tags: [baza, acompanante, de-compinche, repite-dado-salud]
+    salud: 4
+    salud-max: 4
+    needs: { not: { self.items.compinche.count: { gte: 1 } } }
+  compinche-2:
+    name: 'Compinche II'
+    description: 'Cuando Entras en la Refriega con el apoyo de tu compinche, toma +2 impulso con un acierto. Cuando Contraatacáis juntos, suma +1.'
+    tags:
+      [
+        capacidad,
+        de-acompanante,
+        de-compinche,
+        ayuda-enter-fray,
+        ayuda-clash,
+        impulso-2-enter-fray,
+        mas-1-clash,
+      ]
+    needs:
+      { self.items.compinche.count: { gte: 1 }, not: { self.items.compinche-2.count: { gte: 1 } } }
+  compinche-3:
+    name: 'Compinche III'
+    description: 'Cuando tu compinche actúa para sacarte de un aprieto, puedes Enfrentar el Peligro o Reaccionar Bajo el Fuego y tirar +su salud (en vez de tu estadística). Con un acierto, toma +1 impulso.'
+    tags:
+      [
+        capacidad,
+        de-acompanante,
+        de-compinche,
+        ayuda-face-danger,
+        ayuda-react-under-fire,
+        tira-salud,
+        impulso-1,
+      ]
+    needs:
+      { self.items.compinche.count: { gte: 1 }, not: { self.items.compinche-3.count: { gte: 1 } } }
+  duende:
+    name: 'Duende de cristal'
+    description: |-
+      Acompañante (salud 2): ponle nombre.
+
+      Tu duende cambia su delicada forma cristalina para volar, nadar o corretear, y se mueve sin ser visto hasta por los entornos más duros. Cuando haces un movimiento mandándolo a hacer una treta (crear una distracción, colarse en un lugar protegido, robar un objeto), suma +su salud.
+
+      Mejoras: _Duende de cristal II_, _Duende de cristal III_.
+    tags: [baza, acompanante, de-duende, ayuda-movimiento, mas-salud]
+    salud: 2
+    salud-max: 2
+    needs: { not: { self.items.duende.count: { gte: 1 } } }
+  duende-2:
+    name: 'Duende de cristal II'
+    description: 'Estás en sintonía con la resonancia de su estructura cristalina: puedes comunicarte con él a distancia y percibir a través de sus sentidos. Cuando Aseguras una Ventaja observando una situación desde su perspectiva, o Reúnes Información a distancia, suma +su salud.'
+    tags:
+      [
+        capacidad,
+        de-acompanante,
+        de-duende,
+        ayuda-secure-advantage,
+        ayuda-gather-information,
+        mas-salud,
+      ]
+    needs: { self.items.duende.count: { gte: 1 }, not: { self.items.duende-2.count: { gte: 1 } } }
+  duende-3:
+    name: 'Duende de cristal III'
+    description: 'Con un momento de descanso, el duende recompone su forma y vuelve automáticamente a su salud máxima.'
+    tags: [capacidad, de-acompanante, de-duende]
+    needs: { self.items.duende.count: { gte: 1 }, not: { self.items.duende-3.count: { gte: 1 } } }
+  robot-explorador:
+    name: 'Robot explorador'
+    description: |-
+      Acompañante (salud 3): ponle nombre.
+
+      Tu robot explorador examina el camino que tienes por delante. Cuando Emprendes una Expedición (+ingenio) por tierra o dentro de un lugar, suma +1.
+
+      Mejoras: _Robot explorador II_, _Robot explorador III_.
+    tags:
+      [baza, acompanante, mecanico, de-robot-explorador, ayuda-undertake-expedition-ingenio, mas-1]
+    salud: 3
+    salud-max: 3
+    needs: { not: { self.items.robot-explorador.count: { gte: 1 } } }
+  robot-explorador-2:
+    name: 'Robot explorador II'
+    description: 'Una vez por expedición, cuando Aseguras una Ventaja mandando al robot por delante, tira +su salud. Con un acierto, marca también progreso en la expedición. Con un acierto fuerte con coincidencia, descubre algo inesperado: imagina lo que revela y marca 1 raya en tu legado de descubrimientos.'
+    tags:
+      [
+        capacidad,
+        de-acompanante,
+        de-robot-explorador,
+        ayuda-secure-advantage,
+        tira-salud,
+        expedicion-acierto,
+        descubrimientos-coincidencia-1,
+      ]
+    needs:
+      {
+        self.items.robot-explorador.count: { gte: 1 },
+        not: { self.items.robot-explorador-2.count: { gte: 1 } },
+      }
+  robot-explorador-3:
+    name: 'Robot explorador III'
+    description: 'Cuando Exploras un Punto de Interés con la ayuda de sus sensores, o Enfrentas el Peligro para detectar una amenaza, tira +su salud y toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-acompanante,
+        de-robot-explorador,
+        ayuda-explore-waypoint,
+        ayuda-face-danger,
+        tira-salud,
+        impulso-1,
+      ]
+    needs:
+      {
+        self.items.robot-explorador.count: { gte: 1 },
+        not: { self.items.robot-explorador-3.count: { gte: 1 } },
+      }
+  simbionte:
+    name: 'Simbionte'
+    description: |-
+      Acompañante (salud 2, 3 con su tercera capacidad): ponle nombre.
+
+      Estás unido físicamente a un ser con 2 de salud. Cuando haces movimientos agresivos entregándote a su poder, suma +su salud. Si te enfrentas a un daño físico, elige Resistir Daño o Un Acompañante Recibe un Golpe. Para devolverle salud, debes Resistir el Estrés y darle tanta +salud como el -espíritu al que te enfrentas. Si haces un movimiento con su ayuda y sacas un 1 en el dado de acción, vuestro frágil vínculo se rompe durante varias horas.
+
+      Mejoras: _Simbionte II_, _Simbionte III_.
+    tags: [baza, acompanante, de-simbionte, ayuda-movimiento, mas-salud]
+    salud: 2
+    salud-max: 2
+    needs: { not: { self.items.simbionte.count: { gte: 1 } } }
+  simbionte-2:
+    name: 'Simbionte II'
+    description: 'Cuando haces un movimiento y sigues el consejo del simbionte (decídelo después de tirar), puedes volver a tirar los dados que quieras. Luego, Resistir el Estrés (-2).'
+    tags: [capacidad, de-acompanante, de-simbionte, repite-estres-2]
+    needs:
+      { self.items.simbionte.count: { gte: 1 }, not: { self.items.simbionte-2.count: { gte: 1 } } }
+  simbionte-3:
+    name: 'Simbionte III'
+    description: 'El simbionte gana poder y tiene 3 de salud.'
+    tags: [capacidad, de-acompanante, de-simbionte]
+    needs:
+      { self.items.simbionte.count: { gte: 1 }, not: { self.items.simbionte-3.count: { gte: 1 } } }
+  robot-utilitario:
+    name: 'Robot utilitario'
+    description: |-
+      Acompañante (salud 4): ponle nombre.
+
+      Tu robot utilitario tiene herramientas a mano. Cuando haces un movimiento ordenándole acceder a un sistema, abrirse paso a través de un obstáculo, analizar un problema mecánico o montar o desmontar un aparato, tira +su salud y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, revela una ventaja o una idea inesperada: toma otro +1 impulso.
+
+      Mejoras: _Robot utilitario II_, _Robot utilitario III_.
+    tags:
+      [
+        baza,
+        acompanante,
+        mecanico,
+        de-robot-utilitario,
+        ayuda-movimiento,
+        tira-salud,
+        impulso-1,
+        impulso-coincidencia-1,
+      ]
+    salud: 4
+    salud-max: 4
+    needs: { not: { self.items.robot-utilitario.count: { gte: 1 } } }
+  robot-utilitario-2:
+    name: 'Robot utilitario II'
+    description: 'Cuando Reparas con la ayuda del robot, suma +1. Con un fallo, te muestra otra forma de hacerlo que llevará más tiempo: puedes volver a tirar los dados que quieras, pero antes Perder Impulso (-2).'
+    tags:
+      [
+        capacidad,
+        de-acompanante,
+        de-robot-utilitario,
+        ayuda-repair,
+        mas-1,
+        repite-fallo-impulso-2-repair,
+      ]
+    needs:
+      {
+        self.items.robot-utilitario.count: { gte: 1 },
+        not: { self.items.robot-utilitario-2.count: { gte: 1 } },
+      }
+  robot-utilitario-3:
+    name: 'Robot utilitario III'
+    description: 'Cuando Revisas tu Equipo para ver si el robot tiene una herramienta o técnica concreta, tira +su salud y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-acompanante, de-robot-utilitario, ayuda-check-gear, tira-salud, impulso-1]
+    needs:
+      {
+        self.items.robot-utilitario.count: { gte: 1 },
+        not: { self.items.robot-utilitario-3.count: { gte: 1 } },
+      }
+  planeador:
+    name: 'Planeador del vacío'
+    description: |-
+      Acompañante (salud 4): ponle nombre.
+
+      Tu planeador del vacío surca la estela de energía de tu nave y te ayuda a guiarte en los viajes por el espacio. Cuando Emprendes una Expedición, suma +1.
+
+      Mejoras: _Planeador del vacío II_, _Planeador del vacío III_.
+    tags: [baza, acompanante, de-planeador, ayuda-undertake-expedition, mas-1]
+    salud: 4
+    salud-max: 4
+    needs: { not: { self.items.planeador.count: { gte: 1 } } }
+  planeador-2:
+    name: 'Planeador del vacío II'
+    description: 'El planeador lleva arnés y está adiestrado como montura: puedes montarlo para desplazarte por el espacio a corta distancia. Cuando lo montas y haces un movimiento para detectar o eludir una amenaza fiándote de su instinto, tira +su salud.'
+    tags: [capacidad, de-acompanante, de-planeador, ayuda-movimiento, tira-salud]
+    needs:
+      { self.items.planeador.count: { gte: 1 }, not: { self.items.planeador-2.count: { gte: 1 } } }
+  planeador-3:
+    name: 'Planeador del vacío III'
+    description: 'Cuando haces un movimiento indicándole al planeador que distraiga o ataque a un enemigo en el espacio, tira +su salud y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-acompanante, de-planeador, ayuda-movimiento, tira-salud, impulso-1]
+    needs:
+      { self.items.planeador.count: { gte: 1 }, not: { self.items.planeador-3.count: { gte: 1 } } }
+  vinculado:
+    name: 'Vinculado'
+    description: |-
+      Hazaña. Requisito: una sola vez, cuando Forjas un Vínculo con alguien especial. Escribe su nombre: tu compañero de vínculo.
+
+      Esta persona es tu compañero de vínculo. Cuando Realizas una Estancia en su hogar, te Relajas en su presencia, o Pones a Prueba o Desarrollas tu Relación con él, vuelve a tirar los dados que quieras. Con un acierto fuerte, toma +1 impulso.
+
+      Mejoras: _Vinculado II_, _Vinculado III_.
+    tags:
+      [
+        baza,
+        hazana,
+        de-vinculado,
+        requisito,
+        repite-sojourn,
+        repite-hearten,
+        repite-test-relationship,
+        repite-develop-relationship,
+        ayuda-sojourn,
+        ayuda-hearten,
+        ayuda-test-relationship,
+        ayuda-develop-relationship,
+        impulso-fuerte-1,
+      ]
+    needs:
+      {
+        any:
+          [
+            { self.values.legado-vinculos: { gte: 1 } },
+            { self.values.completo-vinculos: { gte: 1 } },
+          ],
+        not: { self.items.vinculado.count: { gte: 1 } },
+      }
+  vinculado-2:
+    name: 'Vinculado II'
+    description: 'Cuando Estableces una Ruta de vuelta a donde está tu compañero de vínculo, suma +corazón. Con un acierto fuerte con coincidencia, imagina un reencuentro especial y marca 2 rayas en tu legado de vínculos.'
+    tags:
+      [capacidad, de-hazana, de-vinculado, ayuda-set-course, mas-corazon, vinculos-coincidencia-2]
+    needs:
+      { self.items.vinculado.count: { gte: 1 }, not: { self.items.vinculado-2.count: { gte: 1 } } }
+  vinculado-3:
+    name: 'Vinculado III'
+    description: 'Cuando haces un movimiento en un momento crucial y fallas, puedes aferrarte al recuerdo de tu compañero de vínculo. Si lo haces, vuelve a tirar los dados que quieras. Si vuelves a fallar, además de lo que diga el movimiento, debes marcar en desasosiego o traumatizado; si ya tienes los dos, Enfrentar la Desolación.'
+    tags: [capacidad, de-hazana, de-vinculado, repite-fallo]
+    needs:
+      { self.items.vinculado.count: { gte: 1 }, not: { self.items.vinculado-3.count: { gte: 1 } } }
+  arraigado:
+    name: 'Arraigado'
+    description: |-
+      Hazaña. Requisito: cuando llenas 4 casillas de tu legado de vínculos. Escribe el nombre de tu hogar.
+
+      Has elegido o fundado una comunidad como tu hogar. Cuando Haces un Juramento de Hierro (formidable o más) al servicio de tu hogar, vuelve a tirar los dados que quieras; con un acierto, marca 1 raya en tu legado de vínculos. Cuando Cumples tu Juramento y aciertas, marca también 2 rayas en tu legado de vínculos.
+
+      Mejoras: _Arraigado II_, _Arraigado III_.
+    tags:
+      [baza, hazana, de-arraigado, requisito, repite-swear-vow, ayuda-swear-vow, vinculos-acierto-1]
+    needs:
+      {
+        any:
+          [
+            { self.values.legado-vinculos: { gte: 16 } },
+            { self.values.completo-vinculos: { gte: 1 } },
+          ],
+        not: { self.items.arraigado.count: { gte: 1 } },
+      }
+  arraigado-2:
+    name: 'Arraigado II'
+    description: 'Cuando Realizas una Estancia en tu hogar, elige una. **No te entretengas:** un acierto débil automático. **Quédate un poco:** suma +1 y toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-hazana,
+        de-arraigado,
+        ayuda-sojourn,
+        opciones,
+        a-debil-auto,
+        b-mas-1,
+        b-impulso-1,
+      ]
+    needs:
+      { self.items.arraigado.count: { gte: 1 }, not: { self.items.arraigado-2.count: { gte: 1 } } }
+  arraigado-3:
+    name: 'Arraigado III'
+    description: 'Cuando Estableces una Ruta hacia tu hogar, puedes volver a tirar tu dado de acción si es menor que tu espíritu.'
+    tags: [capacidad, de-hazana, de-arraigado, repite-dado-espiritu-set-course]
+    needs:
+      { self.items.arraigado.count: { gte: 1 }, not: { self.items.arraigado-3.count: { gte: 1 } } }
+  condecorado:
+    name: 'Condecorado'
+    description: |-
+      Hazaña. Requisito: cuando llenas 5 casillas de tu legado de misiones. Escribe tu distintivo.
+
+      Imagina el título, el emblema, el uniforme o el tatuaje que llevas en reconocimiento de tus logros. Cuando Fuerzas o Estableces un Contacto entre quienes conocerían tu reputación, suma +1. Con un acierto fuerte con coincidencia, tu fama crece: marca 2 rayas en tu legado de vínculos.
+
+      Mejoras: _Condecorado II_, _Condecorado III_.
+    tags:
+      [
+        baza,
+        hazana,
+        de-condecorado,
+        requisito,
+        ayuda-compel,
+        ayuda-make-connection,
+        mas-1,
+        vinculos-coincidencia-2,
+      ]
+    needs:
+      {
+        any:
+          [
+            { self.values.legado-misiones: { gte: 20 } },
+            { self.values.completo-misiones: { gte: 1 } },
+          ],
+        not: { self.items.condecorado.count: { gte: 1 } },
+      }
+  condecorado-2:
+    name: 'Condecorado II'
+    description: 'Cuando arriesgas tu reputación para superar un fallo, vuelve a tirar los dados que quieras. Si vuelves a fallar, llena un segmento de un reloj de seis: la mancha en tu reputación. Cuando se llena, descarta esta baza.'
+    tags: [capacidad, de-hazana, de-condecorado]
+    marcador: 0
+    marcador-max: 6
+    needs:
+      {
+        self.items.condecorado.count: { gte: 1 },
+        not: { self.items.condecorado-2.count: { gte: 1 } },
+      }
+  condecorado-3:
+    name: 'Condecorado III'
+    description: 'Una vez por pelea, cuando Ganas Terreno mediante la intimidación o el mando, vuelve a tirar los dados que quieras y marca progreso con un acierto.'
+    tags: [capacidad, de-hazana, de-condecorado, ayuda-gain-ground, repite-gain-ground, progreso]
+    needs:
+      {
+        self.items.condecorado.count: { gte: 1 },
+        not: { self.items.condecorado-3.count: { gte: 1 } },
+      }
+  perjuro:
+    name: 'Perjuro'
+    description: |-
+      Hazaña. Requisito: cuando Renuncias a tu Juramento. Cuenta como un impacto.
+
+      Esta baza cuenta como un impacto. Una sola vez, cuando Haces un Juramento de Hierro (extremo o más) para redimirte, dale una marca especial a ese juramento. Cuando Alcanzas un Hito en el juramento marcado, toma +2 impulso. Si Renuncias a tu Juramento en esa misión, descarta esta baza y conserva el impacto.
+
+      Mejoras: _Perjuro II_, _Perjuro III_.
+    tags: [baza, hazana, de-perjuro, requisito]
+    marcador: 0
+    marcador-max: 1
+    needs:
+      {
+        self.values.renuncias: { gte: 1 },
+        not:
+          { any: [{ self.items.perjuro.count: { gte: 1 } }, { self.values.redimido: { gte: 1 } }] },
+      }
+  perjuro-2:
+    name: 'Perjuro II'
+    description: 'Cuando Aseguras una Ventaja o Fuerzas reafirmando tu compromiso con tu juramento marcado, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-hazana, de-perjuro, ayuda-secure-advantage, ayuda-compel, mas-1, impulso-1]
+    needs: { self.items.perjuro.count: { gte: 1 }, not: { self.items.perjuro-2.count: { gte: 1 } } }
+  perjuro-3:
+    name: 'Perjuro III'
+    description: 'Cuando Cumples tu Juramento en la misión marcada y aciertas, encuentras la redención y obtienes esta capacidad automáticamente, sin coste. Luego puedes mejorar una de tus estadísticas en +1 y descartar esta baza. Una vez descartada, no puedes volver a tomarla.'
+    tags: [capacidad, de-hazana, de-perjuro]
+    needs: { self.items.perjuro.count: { gte: 1 }, not: { self.items.perjuro-3.count: { gte: 1 } } }
+  retornado:
+    name: 'Retornado'
+    description: |-
+      Hazaña. Requisito: cuando Enfrentas la Muerte.
+
+      Cuando estás a 0 de salud y Resistes Daño o Enfrentas la Muerte, suma +1. Luego puedes volver a tirar tu dado de acción si es menor que tu espíritu.
+
+      Mejoras: _Retornado II_, _Retornado III_.
+    tags:
+      [
+        baza,
+        hazana,
+        de-retornado,
+        requisito,
+        ayuda-endure-harm,
+        ayuda-face-death,
+        mas-1,
+        repite-dado-espiritu-sin-salud-endure-harm,
+        repite-dado-espiritu-sin-salud-face-death,
+      ]
+    needs:
+      { self.values.ante-la-muerte: { gte: 1 }, not: { self.items.retornado.count: { gte: 1 } } }
+  retornado-2:
+    name: 'Retornado II'
+    description: 'Cuando Tomas una Acción Decisiva trayendo la muerte a un enemigo, puedes quemar el impulso para dejar a cero uno (no los dos) de los dados de desafío, si tu impulso es mayor que su valor. Si lo haces, Resistir el Estrés (-2).'
+    tags: [capacidad, de-hazana, de-retornado]
+    needs:
+      { self.items.retornado.count: { gte: 1 }, not: { self.items.retornado-2.count: { gte: 1 } } }
+  retornado-3:
+    name: 'Retornado III'
+    description: 'Cuando Reúnes Información estudiando un lugar donde la muerte dejó su huella, puedes tirar +corazón. Si lo haces, toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, tienes una visión detallada o una revelación de lo que pasó aquí: toma otro +1 impulso.'
+    tags:
+      [
+        capacidad,
+        de-hazana,
+        de-retornado,
+        ayuda-gather-information,
+        tira-corazon,
+        impulso-1,
+        impulso-coincidencia-1,
+      ]
+    needs:
+      { self.items.retornado.count: { gte: 1 }, not: { self.items.retornado-3.count: { gte: 1 } } }
+  superviviente:
+    name: 'Superviviente'
+    description: |-
+      Hazaña. Requisito: cuando marcas traumatizado o daño permanente.
+
+      Cuando te persiguen experiencias pasadas y debes Resistir el Estrés, puedes Perder Impulso (-1) antes de tirar intentando concentrarte o calmarte. Si lo haces, vuelve a tirar los dados que quieras. Con un acierto fuerte, toma +1 impulso.
+
+      Mejoras: _Superviviente II_, _Superviviente III_.
+    tags:
+      [
+        baza,
+        hazana,
+        de-superviviente,
+        requisito,
+        ayuda-endure-stress,
+        cuesta-impulso-1,
+        repite-endure-stress,
+        impulso-fuerte-1,
+      ]
+    needs:
+      {
+        self.conditions: [traumatizado, danado],
+        not: { self.items.superviviente.count: { gte: 1 } },
+      }
+  superviviente-2:
+    name: 'Superviviente II'
+    description: 'Cuando haces un movimiento en el que un efecto duradero (traumatizado o daño permanente) pesa en la escena o en tu forma de actuar, y quemas el impulso para mejorar el resultado, puedes imaginar qué te sostiene o te motiva en ese momento. Si lo haces, marca 1 raya en tu legado de misiones o de vínculos. Con un acierto fuerte con coincidencia, marca 2.'
+    tags: [capacidad, de-hazana, de-superviviente]
+    needs:
+      {
+        self.items.superviviente.count: { gte: 1 },
+        not: { self.items.superviviente-2.count: { gte: 1 } },
+      }
+  superviviente-3:
+    name: 'Superviviente III'
+    description: 'Estás aprendiendo a vivir con este impacto. El efecto duradero (traumatizado o daño permanente, no los dos) sigue marcado, pero ya no reduce tu impulso máximo ni tu reinicio.'
+    tags: [capacidad, de-hazana, de-superviviente]
+    needs:
+      {
+        self.items.superviviente.count: { gte: 1 },
+        not: { self.items.superviviente-3.count: { gte: 1 } },
+      }
+  vanguardia:
+    name: 'Vanguardia'
+    description: |-
+      Hazaña. Requisito: cuando llenas 6 casillas de tu legado de descubrimientos. Su marcador: lo que suma tu refugio (2, 1, o 0 sin refugio).
+
+      Cuando buscas un lugar seguro en un entorno remoto, haz una tirada de progreso contra tu legado de descubrimientos. Con un acierto fuerte, estableces un refugio: suma +2 siempre que hagas un movimiento de recuperación allí. Con un acierto débil, igual, pero suma +1. Con un fallo, te ves arrastrado a una mala situación y debes Pagar el Precio. Si estableces un refugio pero fallas un movimiento de recuperación, el lugar deja de ser seguro.
+
+      Mejoras: _Vanguardia II_, _Vanguardia III_.
+    # Its meter: the haven's bonus (2, 1, or 0 with none or no longer safe), added by leveraging
+    # it in a recovery move there.
+    tags:
+      [
+        baza,
+        hazana,
+        de-vanguardia,
+        requisito,
+        ayuda-heal,
+        ayuda-hearten,
+        ayuda-sojourn,
+        ayuda-repair,
+        ayuda-resupply,
+        mas-marcador,
+        necesita-marcador-1,
+        vacia-marcador-fallo,
+      ]
+    marcador: 0
+    marcador-max: 2
+    needs:
+      {
+        any:
+          [
+            { self.values.legado-descubrimientos: { gte: 24 } },
+            { self.values.completo-descubrimientos: { gte: 1 } },
+          ],
+        not: { self.items.vanguardia.count: { gte: 1 } },
+      }
+  vanguardia-2:
+    name: 'Vanguardia II'
+    description: 'Cuando haces un movimiento +ingenio y sacas un acierto fuerte con coincidencia, tu experiencia te da una idea: toma +1 impulso.'
+    tags: [capacidad, de-hazana, de-vanguardia, ayuda-movimiento-ingenio, impulso-coincidencia-1]
+    needs:
+      {
+        self.items.vanguardia.count: { gte: 1 },
+        not: { self.items.vanguardia-2.count: { gte: 1 } },
+      }
+  vanguardia-3:
+    name: 'Vanguardia III'
+    description: 'Cuando Resistes el Estrés, puedes tirar +ingenio. Si lo haces, toma +1 impulso con un acierto.'
+    tags: [capacidad, de-hazana, de-vanguardia, ayuda-endure-stress, tira-ingenio, impulso-1]
+    needs:
+      {
+        self.items.vanguardia.count: { gte: 1 },
+        not: { self.items.vanguardia-3.count: { gte: 1 } },
+      }
+  motores:
+    name: 'Motores mejorados'
+    description: |-
+      Módulo de tu nave.
+
+      Los motores afinados de tu nave aceleran tus viajes. Cuando Emprendes una Expedición (+filo) y sacas un acierto fuerte, toma +1 impulso; con un acierto fuerte y un 6 en el dado de acción, toma +2 impulso en vez de +1.
+
+      Mejoras: _Motores mejorados II_, _Motores mejorados III_.
+    tags:
+      [
+        baza,
+        modulo,
+        de-motores,
+        compartida,
+        ayuda-undertake-expedition-filo,
+        impulso-fuerte-1,
+        impulso-seis-1,
+      ]
+    rota: 0
+    needs: { not: { self.items.motores.count: { gte: 1 } } }
+  motores-2:
+    name: 'Motores mejorados II'
+    description: 'Cuando Entras en la Refriega, elige una (antes de tirar). **Maniobra:** suma +1 y toma +1 impulso con un acierto fuerte. **Impulso:** toma +2 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-modulo,
+        de-motores,
+        compartida,
+        ayuda-enter-fray,
+        opciones,
+        a-mas-1,
+        a-impulso-fuerte-1,
+        b-impulso-2,
+      ]
+    needs: { self.items.motores.count: { gte: 1 }, not: { self.items.motores-2.count: { gte: 1 } } }
+  motores-3:
+    name: 'Motores mejorados III'
+    description: 'Cuando haces un movimiento desesperado para perseguir a un enemigo, escapar de una amenaza o ponerte a tiro, puedes llevar los motores al límite. Si lo haces (decídelo después de tirar), vuelve a tirar los dados que quieras y un acierto débil cuenta como fuerte. Luego, Recibir Daños (-2).'
+    tags: [capacidad, de-modulo, de-motores, compartida, repite-motores]
+    needs: { self.items.motores.count: { gte: 1 }, not: { self.items.motores-3.count: { gte: 1 } } }
+  bodega:
+    name: 'Bodega ampliada'
+    description: |-
+      Módulo de tu nave. Su marcador, la carga: de 0 a 3.
+
+      Tu nave lleva hasta 3 de carga. Cuando ganas +suministros, puedes convertirlos en +carga. Cuando haces un movimiento +suministros, puedes sumar +carga. Cuando Sacrificas Suministros, puedes sufrir -carga en vez de una parte del coste.
+
+      Mejoras: _Bodega ampliada II_, _Bodega ampliada III_.
+    tags: [baza, modulo, de-bodega, compartida, ayuda-movimiento-suministros, mas-marcador]
+    marcador: 0
+    marcador-max: 3
+    rota: 0
+    needs: { not: { self.items.bodega.count: { gte: 1 } } }
+  bodega-2:
+    name: 'Bodega ampliada II'
+    description: 'Cuando fallas o sacas un acierto débil al hacer un movimiento para regatear o negociar, y tienes al menos 1 de carga, puedes endulzar el trato. Si lo haces, vuelve a tirar todos los dados y suma +carga. Luego, sufre -1 de carga.'
+    tags: [capacidad, de-modulo, de-bodega, compartida]
+    needs: { self.items.bodega.count: { gte: 1 }, not: { self.items.bodega-2.count: { gte: 1 } } }
+  bodega-3:
+    name: 'Bodega ampliada III'
+    description: 'Cuando haces un movimiento para dejar atrás una amenaza y tienes al menos 1 de carga, puedes antes aligerar la nave soltando carga. Si lo haces, sufre -carga por lo que sueltas, suma +esa cantidad y toma +2 impulso con un acierto.'
+    tags:
+      [capacidad, de-modulo, de-bodega, compartida, ayuda-movimiento, suelta-marcador, impulso-2]
+    needs: { self.items.bodega.count: { gte: 1 }, not: { self.items.bodega-3.count: { gte: 1 } } }
+  arpon:
+    name: 'Arpón magnético'
+    description: |-
+      Módulo de tu nave. Su marcador: 1 cargado, 2 sobrecargado (con Arpón magnético II).
+
+      Tu arpón puede alterar sistemas y atrapar máquinas y vehículos con un cable magnético. Cuando tardas un minuto o así en prepararlo, tira +integridad o +ingenio. Con un acierto fuerte, está cargado y puedes dispararlo. Con un acierto débil, cargarlo pide más tiempo o concentración: Perder Impulso (-1). Con un fallo, la carga falla y debes Recibir Daños (-2). Si haces un movimiento para atacar a un enemigo o superar un obstáculo disparando el arpón, toma un acierto fuerte automático.
+
+      Mejoras: _Arpón magnético II_, _Arpón magnético III_.
+    # Its meter: 0 not ready, 1 charged, 2 overcharged (GRAPPLER II). Fired by leveraging it.
+    tags:
+      [
+        baza,
+        modulo,
+        de-arpon,
+        compartida,
+        ayuda-movimiento,
+        necesita-marcador-1,
+        fuerte-auto,
+        vacia-marcador,
+        impulso-marcador-2,
+        progreso-marcador-2,
+      ]
+    marcador: 0
+    marcador-max: 2
+    rota: 0
+    needs: { not: { self.items.arpon.count: { gte: 1 } } }
+  arpon-2:
+    name: 'Arpón magnético II'
+    description: 'Si sacas un acierto fuerte al preparar el arpón, puedes Sacrificar Suministros (-1) para sobrecargarlo. Cuando disparas un arpón sobrecargado, toma +2 impulso; si estás en una pelea, marca también progreso.'
+    tags: [capacidad, de-modulo, de-arpon, compartida]
+    needs: { self.items.arpon.count: { gte: 1 }, not: { self.items.arpon-2.count: { gte: 1 } } }
+  arpon-3:
+    name: 'Arpón magnético III'
+    description: 'Cuando Tomas una Acción Decisiva disparando el arpón, puedes volver a tirar un dado de desafío.'
+    tags:
+      [capacidad, de-modulo, de-arpon, compartida, repite-desafio-compartida-take-decisive-action]
+    needs: { self.items.arpon.count: { gte: 1 }, not: { self.items.arpon-3.count: { gte: 1 } } }
+  canones:
+    name: 'Cañones pesados'
+    description: |-
+      Módulo de tu nave.
+
+      Cuando apuntas tus cañones y los usas para Atacar, elige una. **Pasada de ametrallamiento:** suma +1 y toma +1 impulso con un acierto. **Fuego concentrado:** marca progreso con un acierto, pero Perder Impulso (-1).
+
+      Mejoras: _Cañones pesados II_, _Cañones pesados III_.
+    tags:
+      [
+        baza,
+        modulo,
+        de-canones,
+        compartida,
+        ayuda-strike,
+        opciones,
+        a-mas-1,
+        a-impulso-1,
+        b-progreso,
+        b-cuesta-impulso-1,
+      ]
+    rota: 0
+    needs: { not: { self.items.canones.count: { gte: 1 } } }
+  canones-2:
+    name: 'Cañones pesados II'
+    description: 'Una vez por pelea, cuando Contraatacas lanzándote a un intercambio de fuego a todo o nada, suma +1, un acierto débil cuenta como fuerte y marca progreso con un acierto. Con un fallo, debes sufrir un resultado terrible.'
+    tags:
+      [capacidad, de-modulo, de-canones, compartida, ayuda-clash, mas-1, debil-es-fuerte, progreso]
+    needs: { self.items.canones.count: { gte: 1 }, not: { self.items.canones-2.count: { gte: 1 } } }
+  canones-3:
+    name: 'Cañones pesados III'
+    description: 'Cuando Fuerzas, Entras en la Refriega o Ganas Terreno apuntando tus cañones y enviando a tu enemigo una promesa de violencia por los canales de comunicación, suma +1 y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, toma otro +1 impulso.'
+    tags:
+      [
+        capacidad,
+        de-modulo,
+        de-canones,
+        compartida,
+        ayuda-compel,
+        ayuda-enter-fray,
+        ayuda-gain-ground,
+        mas-1,
+        impulso-1,
+        impulso-coincidencia-1,
+      ]
+    needs: { self.items.canones.count: { gte: 1 }, not: { self.items.canones-3.count: { gte: 1 } } }
+  reforma:
+    name: 'Reforma interior'
+    description: |-
+      Módulo de tu nave.
+
+      Has adaptado los camarotes, las zonas comunes y el ambiente de la nave a tus necesidades. Cuando Emprendes una Expedición (peligrosa o más), vuelve a tirar los dados que quieras en el primer tramo del viaje. Con un acierto, tú y tus aliados podéis imaginar cómo os sentís en casa; si lo hacéis, tomad +2 impulso o +1 espíritu.
+
+      Mejoras: _Reforma interior II_, _Reforma interior III_.
+    tags: [baza, modulo, de-reforma, compartida, repite-undertake-expedition]
+    rota: 0
+    needs: { not: { self.items.reforma.count: { gte: 1 } } }
+  reforma-2:
+    name: 'Reforma interior II'
+    description: 'Tu nave tiene reservas. Cuando Sacrificas Suministros y tus suministros bajan a 0, tira antes +integridad en vez de marcar sin suministros. Con un acierto fuerte, toma +1 suministros. Si no, marca sin suministros.'
+    tags: [capacidad, de-modulo, de-reforma, compartida]
+    needs: { self.items.reforma.count: { gte: 1 }, not: { self.items.reforma-2.count: { gte: 1 } } }
+  reforma-3:
+    name: 'Reforma interior III'
+    description: 'Cuando Entras en la Refriega para hacer frente a un intruso en tu nave, vuelve a tirar los dados que quieras. Con un acierto fuerte, toma tanto +impulso como la integridad. Con un acierto fuerte con coincidencia, marca también progreso.'
+    tags:
+      [
+        capacidad,
+        de-modulo,
+        de-reforma,
+        compartida,
+        repite-enter-fray,
+        ayuda-enter-fray,
+        impulso-fuerte-integridad,
+        progreso-coincidencia,
+      ]
+    needs: { self.items.reforma.count: { gte: 1 }, not: { self.items.reforma-3.count: { gte: 1 } } }
+  enfermeria:
+    name: 'Enfermería'
+    description: |-
+      Módulo de tu nave.
+
+      Cuando usas tu enfermería para Curarte a ti o a otro paciente, puedes volver a tirar tu dado de acción si es menor que la integridad de la nave.
+
+      Mejoras: _Enfermería II_, _Enfermería III_.
+    tags: [baza, modulo, de-enfermeria, compartida, repite-dado-integridad-compartida-heal]
+    rota: 0
+    needs: { not: { self.items.enfermeria.count: { gte: 1 } } }
+  enfermeria-2:
+    name: 'Enfermería II'
+    description: 'Cuando tú o un aliado marcáis el impacto daño permanente y llegáis a la enfermería sin demora (en menos de una hora o así), tenéis una oportunidad de arreglarlo. Si Curas y sacas un acierto fuerte, quita el impacto (además de lo demás que dé el movimiento). Luego, imagina la cicatriz que te lo recuerda.'
+    tags: [capacidad, de-modulo, de-enfermeria, compartida]
+    needs:
+      {
+        self.items.enfermeria.count: { gte: 1 },
+        not: { self.items.enfermeria-2.count: { gte: 1 } },
+      }
+  enfermeria-3:
+    name: 'Enfermería III'
+    description: 'Cuando Enfrentas el Peligro haciendo un procedimiento médico arriesgado, o Reúnes Información con una autopsia o un examen médico, vuelve a tirar los dados que quieras y toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-modulo,
+        de-enfermeria,
+        compartida,
+        repite-face-danger,
+        repite-gather-information,
+        ayuda-face-danger,
+        ayuda-gather-information,
+        impulso-1,
+      ]
+    needs:
+      {
+        self.items.enfermeria.count: { gte: 1 },
+        not: { self.items.enfermeria-3.count: { gte: 1 } },
+      }
+  misiles:
+    name: 'Batería de misiles'
+    description: |-
+      Módulo de tu nave. Su marcador, la munición: de 0 a 5.
+
+      Tu batería de misiles está armada con 5 de munición. Cuando Atacas o Contraatacas con misiles, sufre -1 de munición y marca progreso con un acierto. Si Reabasteces en un lugar donde se pueden reponer, puedes cambiar los +suministros que ganes por +munición.
+
+      Mejoras: _Batería de misiles II_, _Batería de misiles III_.
+    tags:
+      [baza, modulo, de-misiles, compartida, ayuda-strike, ayuda-clash, gasta-marcador-1, progreso]
+    marcador: 5
+    marcador-max: 5
+    rota: 0
+    needs: { not: { self.items.misiles.count: { gte: 1 } } }
+  misiles-2:
+    name: 'Batería de misiles II'
+    description: 'Cuando tienes al menos 1 de munición y Ganas Terreno fijando un misil en el blanco, suma +1 y toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-modulo,
+        de-misiles,
+        compartida,
+        ayuda-gain-ground,
+        necesita-marcador-1,
+        mas-1,
+        impulso-1,
+      ]
+    needs: { self.items.misiles.count: { gte: 1 }, not: { self.items.misiles-2.count: { gte: 1 } } }
+  misiles-3:
+    name: 'Batería de misiles III'
+    description: 'Cuando tienes al menos 3 de munición y Tomas una Acción Decisiva lanzando todos tus misiles, tira un dado de acción antes de la tirada de progreso. Si es igual o menor que la munición, puedes volver a tirar los dados de desafío que quieras. Luego, la munición a 0.'
+    tags: [capacidad, de-modulo, de-misiles, compartida]
+    needs: { self.items.misiles.count: { gte: 1 }, not: { self.items.misiles-3.count: { gte: 1 } } }
+  supervisor:
+    name: 'Supervisor'
+    description: |-
+      Módulo de tu nave: una IA. Ponle nombre.
+
+      Tu módulo de IA vigila los sistemas y los sensores de la nave. Cuando Aseguras una Ventaja o Ganas Terreno comentando la situación con el supervisor, puedes tirar +integridad. Si lo haces, toma +1 impulso con un acierto.
+
+      Mejoras: _Supervisor II_, _Supervisor III_.
+    tags:
+      [
+        baza,
+        modulo,
+        de-supervisor,
+        compartida,
+        ayuda-secure-advantage,
+        ayuda-gain-ground,
+        tira-integridad,
+        impulso-1,
+      ]
+    rota: 0
+    needs: { not: { self.items.supervisor.count: { gte: 1 } } }
+  supervisor-2:
+    name: 'Supervisor II'
+    description: 'Cuando Recibes Daños y tiras en la tabla de fallo, el supervisor hará lo que pueda por ayudar: tira dos veces en la tabla y elige el resultado.'
+    tags: [capacidad, de-modulo, de-supervisor, compartida]
+    needs:
+      {
+        self.items.supervisor.count: { gte: 1 },
+        not: { self.items.supervisor-2.count: { gte: 1 } },
+      }
+  supervisor-3:
+    name: 'Supervisor III'
+    description: 'El supervisor puede pilotar la nave por su cuenta. Cuando Enfrentas el Peligro cediéndole el control a la IA en una emergencia, o para llamar a la nave a distancia en una situación peligrosa, puedes tirar +integridad. Si lo haces, toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-modulo,
+        de-supervisor,
+        compartida,
+        ayuda-face-danger,
+        tira-integridad,
+        impulso-1,
+      ]
+    needs:
+      {
+        self.items.supervisor.count: { gte: 1 },
+        not: { self.items.supervisor-3.count: { gte: 1 } },
+      }
+  casco:
+    name: 'Casco reforzado'
+    description: |-
+      Módulo de tu nave.
+
+      Tu nave está forrada de hierro. Cuando Recibes Daños, suma +1. Con un acierto fuerte, toma +1 impulso.
+
+      Mejoras: _Casco reforzado II_, _Casco reforzado III_.
+    tags: [baza, modulo, de-casco, compartida, ayuda-withstand-damage, mas-1, impulso-fuerte-1]
+    rota: 0
+    needs: { not: { self.items.casco.count: { gte: 1 } } }
+  casco-2:
+    name: 'Casco reforzado II'
+    description: 'Tu casco reforzado lleva un color o un diseño fiero e inconfundible. Cuando llegas a un lugar donde tu reputación cuenta, toma +1 impulso. Cuando Entras en la Refriega contra un enemigo que conoce tu reputación, toma tanto +impulso como la integridad de la nave con un acierto fuerte.'
+    tags: [capacidad, de-modulo, de-casco, compartida, ayuda-enter-fray, impulso-fuerte-integridad]
+    needs: { self.items.casco.count: { gte: 1 }, not: { self.items.casco-2.count: { gte: 1 } } }
+  casco-3:
+    name: 'Casco reforzado III'
+    description: 'Cuando Reaccionas Bajo el Fuego dejando que el casco reciba el golpe, suma +1 y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, toma otro +1 impulso: atraviesas el caos y te pones en la posición perfecta. Con un fallo, Paga el Precio marcando este módulo como roto.'
+    tags:
+      [
+        capacidad,
+        de-modulo,
+        de-casco,
+        compartida,
+        ayuda-react-under-fire,
+        mas-1,
+        impulso-1,
+        impulso-coincidencia-1,
+        rompe-fallo,
+      ]
+    needs: { self.items.casco.count: { gte: 1 }, not: { self.items.casco-3.count: { gte: 1 } } }
+  laboratorio:
+    name: 'Laboratorio'
+    description: |-
+      Módulo de tu nave.
+
+      Cuando usas tu laboratorio para Asegurar una Ventaja o Reunir Información con un análisis o un experimento cuidadoso, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _Laboratorio II_, _Laboratorio III_.
+    tags:
+      [
+        baza,
+        modulo,
+        de-laboratorio,
+        compartida,
+        ayuda-secure-advantage,
+        ayuda-gather-information,
+        mas-1,
+        impulso-1,
+      ]
+    rota: 0
+    needs: { not: { self.items.laboratorio.count: { gte: 1 } } }
+  laboratorio-2:
+    name: 'Laboratorio II'
+    description: 'Cuando Enfrentas el Peligro para aislar o asegurar una muestra peligrosa, vuelve a tirar los dados que quieras.'
+    tags: [capacidad, de-modulo, de-laboratorio, compartida, repite-face-danger]
+    needs:
+      {
+        self.items.laboratorio.count: { gte: 1 },
+        not: { self.items.laboratorio-2.count: { gte: 1 } },
+      }
+  laboratorio-3:
+    name: 'Laboratorio III'
+    description: 'Cuando Haces un Juramento de Hierro para emprender un proyecto de investigación a largo plazo (extremo o más), vuelve a tirar los dados que quieras. Cuando consigues muestras, equipo o datos cruciales, marca progreso en la misión y toma +2 impulso. Cuando dedicas mucho tiempo al proyecto en tu laboratorio, Enfrenta el Peligro y suma +1: con un acierto, marca progreso; con un acierto fuerte con coincidencia, marca progreso dos veces. Cuando Cumples tu Juramento y aciertas, marca también una casilla en tu legado de descubrimientos.'
+    tags: [capacidad, de-modulo, de-laboratorio, compartida, repite-swear-vow]
+    needs:
+      {
+        self.items.laboratorio.count: { gte: 1 },
+        not: { self.items.laboratorio-3.count: { gte: 1 } },
+      }
+  sensores:
+    name: 'Sensores'
+    description: |-
+      Módulo de tu nave.
+
+      Tus sensores avanzados examinan el camino para ayudarte a ver los peligros. Cuando Emprendes una Expedición (+ingenio), puedes volver a tirar un dado de desafío.
+
+      Mejoras: _Sensores II_, _Sensores III_.
+    tags: [baza, modulo, de-sensores, compartida, repite-desafio-compartida-undertake-expedition]
+    rota: 0
+    needs: { not: { self.items.sensores.count: { gte: 1 } } }
+  sensores-2:
+    name: 'Sensores II'
+    description: 'Cuando Aseguras una Ventaja o Reúnes Información escaneando los alrededores de la nave o analizando un objeto cercano, elige una y toma +1 impulso con un acierto. **Escaneo manual:** suma +1. **Escaneo automático:** en vez de tirar el dado de acción, su valor es la integridad de la nave.'
+    tags:
+      [
+        capacidad,
+        de-modulo,
+        de-sensores,
+        compartida,
+        ayuda-secure-advantage,
+        ayuda-gather-information,
+        opciones,
+        impulso-1,
+        a-mas-1,
+        b-dado-integridad,
+      ]
+    needs:
+      { self.items.sensores.count: { gte: 1 }, not: { self.items.sensores-2.count: { gte: 1 } } }
+  sensores-3:
+    name: 'Sensores III'
+    description: 'Cuando Entras en la Refriega contra una emboscada, o Enfrentas el Peligro para detectar una amenaza oculta, puedes tirar +integridad. Si lo haces, vuelve a tirar los dados que quieras y toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-modulo,
+        de-sensores,
+        compartida,
+        ayuda-enter-fray,
+        ayuda-face-danger,
+        tira-integridad,
+        impulso-1,
+        repite-enter-fray,
+        repite-face-danger,
+      ]
+    needs:
+      { self.items.sensores.count: { gte: 1 }, not: { self.items.sensores-3.count: { gte: 1 } } }
+  escudos:
+    name: 'Escudos'
+    description: |-
+      Módulo de tu nave. Su marcador, los escudos: de 0 a 4.
+
+      Cuando levantas tus escudos, tira +la integridad de la nave o +ingenio. Con un acierto fuerte, los escudos a 4. Con un acierto débil, a 3. Con un fallo, a 2, pero Perder Impulso (-1). Luego, si Recibes Daños, ignora el daño hasta el valor de los escudos y sufre -1 escudos. Los escudos levantados duran unos minutos. Si bajan a 0, no puedes volver a levantarlos en una hora o así.
+
+      Mejoras: _Escudos II_, _Escudos III_.
+    tags: [baza, modulo, de-escudos, compartida]
+    marcador: 0
+    marcador-max: 4
+    rota: 0
+    needs: { not: { self.items.escudos.count: { gte: 1 } } }
+  escudos-2:
+    name: 'Escudos II'
+    description: 'Puedes Reaccionar Bajo el Fuego dejando que los escudos reciban el golpe. Si lo haces, tira +escudos y toma +2 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-modulo,
+        de-escudos,
+        compartida,
+        ayuda-react-under-fire,
+        tira-marcador,
+        impulso-2,
+      ]
+    needs: { self.items.escudos.count: { gte: 1 }, not: { self.items.escudos-2.count: { gte: 1 } } }
+  escudos-3:
+    name: 'Escudos III'
+    description: 'Cuando Entras en la Refriega y sacas un acierto fuerte, puedes levantar los escudos a 3 sin tirar. Si lo haces, toma +1 impulso.'
+    tags: [capacidad, de-modulo, de-escudos, compartida]
+    needs: { self.items.escudos.count: { gte: 1 }, not: { self.items.escudos-3.count: { gte: 1 } } }
+  furtiva:
+    name: 'Tecnología furtiva'
+    description: |-
+      Módulo de tu nave.
+
+      Tu nave está preparada para navegar en silencio. Cuando haces un movimiento contra un enemigo o una amenaza concretos para evitar que te detecten, suma +1. Si Entras en la Refriega emboscando a un enemigo desprevenido, suma +1 y marca progreso con un acierto fuerte.
+
+      Mejoras: _Tecnología furtiva II_, _Tecnología furtiva III_.
+    tags:
+      [
+        baza,
+        modulo,
+        de-furtiva,
+        compartida,
+        ayuda-movimiento,
+        ayuda-enter-fray,
+        mas-1,
+        progreso-fuerte-enter-fray,
+      ]
+    rota: 0
+    needs: { not: { self.items.furtiva.count: { gte: 1 } } }
+  furtiva-2:
+    name: 'Tecnología furtiva II'
+    description: 'Cuando viajas con sigilo al Emprender una Expedición (+sombra), puedes volver a tirar tu dado de acción.'
+    tags:
+      [capacidad, de-modulo, de-furtiva, compartida, repite-dado-compartida-undertake-expedition]
+    needs: { self.items.furtiva.count: { gte: 1 }, not: { self.items.furtiva-2.count: { gte: 1 } } }
+  furtiva-3:
+    name: 'Tecnología furtiva III'
+    description: 'Cuando estás listo para Atacar desde tu escondite, puedes tirar +sombra. Si lo haces, elige una (antes de tirar). **Golpe certero:** vuelve a tirar los dados que quieras. **Golpe duro:** marca progreso con un acierto. Con un acierto fuerte con coincidencia, además sigues sin ser detectado: toma +2 impulso y suma +1 a tu próximo Ataque.'
+    tags:
+      [
+        capacidad,
+        de-modulo,
+        de-furtiva,
+        compartida,
+        ayuda-strike,
+        tira-sombra,
+        opciones,
+        a-repite,
+        b-progreso,
+        impulso-coincidencia-2,
+      ]
+    needs: { self.items.furtiva.count: { gte: 1 }, not: { self.items.furtiva-3.count: { gte: 1 } } }
+  hangar:
+    name: 'Hangar'
+    description: |-
+      Módulo de tu nave.
+
+      Puedes comprar o mejorar un vehículo de apoyo por 1 de experiencia menos. Cuando Reparas un vehículo de apoyo maltrecho, gasta 1 punto de reparación (en vez de 2).
+
+      Mejoras: _Hangar II_, _Hangar III_.
+    tags: [baza, modulo, de-hangar, compartida]
+    rota: 0
+    needs: { not: { self.items.hangar.count: { gte: 1 } } }
+  hangar-2:
+    name: 'Hangar II'
+    description: 'Cuando un vehículo de apoyo queda destruido y puedes recuperar sus restos, puedes Preguntar al Oráculo, al 50%, si se puede salvar algo. Si sí, gasta 1 de experiencia para recuperar la baza con todas las capacidades que tenía. Hasta que lo Repares y vuelva a funcionar del todo, el vehículo está maltrecho con 0 de integridad.'
+    tags: [capacidad, de-modulo, de-hangar, compartida]
+    needs: { self.items.hangar.count: { gte: 1 }, not: { self.items.hangar-2.count: { gte: 1 } } }
+  hangar-3:
+    name: 'Hangar III'
+    description: 'Cuando haces un movimiento para despegar de tu nave o aterrizar en ella en una situación o un entorno peligroso, vuelve a tirar los dados que quieras y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-modulo, de-hangar, compartida, ayuda-movimiento, repite, impulso-1]
+    needs: { self.items.hangar.count: { gte: 1 }, not: { self.items.hangar-3.count: { gte: 1 } } }
+  taller:
+    name: 'Taller'
+    description: |-
+      Módulo de tu nave.
+
+      Cuando Reparas sobre el terreno, suma +1.
+
+      Mejoras: _Taller II_, _Taller III_.
+    tags: [baza, modulo, de-taller, compartida, ayuda-repair, mas-1]
+    rota: 0
+    needs: { not: { self.items.taller.count: { gte: 1 } } }
+  taller-2:
+    name: 'Taller II'
+    description: 'Cuando haces un movimiento en tu taller para fabricar, modificar, desactivar o desmontar un aparato o una máquina, puedes volver a tirar tu dado de acción si es menor que la integridad de la nave.'
+    tags: [capacidad, de-modulo, de-taller, compartida, repite-dado-integridad-compartida]
+    needs: { self.items.taller.count: { gte: 1 }, not: { self.items.taller-2.count: { gte: 1 } } }
+  taller-3:
+    name: 'Taller III'
+    description: 'Cuando Haces un Juramento de Hierro para emprender un proyecto de ingeniería a largo plazo (extremo o más), vuelve a tirar los dados que quieras. Cuando consigues una pieza o un recurso crucial, marca progreso en la misión y toma +2 impulso. Cuando dedicas mucho tiempo al proyecto en tu taller, Enfrenta el Peligro y suma +1: con un acierto, marca progreso; con un acierto fuerte con coincidencia, marca progreso dos veces. Cuando Cumples tu Juramento y aciertas, marca una casilla más en tu legado de misiones.'
+    tags: [capacidad, de-modulo, de-taller, compartida, repite-swear-vow]
+    needs: { self.items.taller.count: { gte: 1 }, not: { self.items.taller-3.count: { gte: 1 } } }
+  as:
+    name: 'As del pilotaje'
+    description: |-
+      Senda. Su marcador: tu posición de tiro (el dado de acción que guarda As II).
+
+      Cuando Enfrentas el Peligro o Reaccionas Bajo el Fuego guiando tu vehículo a través de un peligro o fuera de su alcance, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _As del pilotaje II_, _As del pilotaje III_.
+    marcador: 0
+    marcador-max: 6
+    tags: [baza, senda, de-as, ayuda-face-danger, ayuda-react-under-fire, mas-1, impulso-1]
+    needs: { not: { self.items.as.count: { gte: 1 } } }
+  as-2:
+    name: 'As del pilotaje II'
+    description: 'Cuando Ganas Terreno maniobrando tu vehículo contra un enemigo, suma +1. Si sacas un acierto fuerte con un 4, 5 o 6 en el dado de acción, puedes ponerte en posición de tiro: aparta el dado o apunta su valor. Si tú o un aliado Atacáis con las armas del vehículo, fija tu dado de acción en ese valor. Dura hasta que no saques un acierto fuerte en ese movimiento, o hasta que hagas otro movimiento que cambie la posición del vehículo.'
+    # Its firing position kept on ACE's meter (the action die), the Strikes' die preset to it.
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-as,
+        ayuda-gain-ground,
+        mas-1-gain-ground,
+        posicion-tiro-gain-ground,
+        ayuda-strike,
+        necesita-marcador-1-strike,
+        dado-marcador-strike,
+      ]
+    needs: { self.items.as.count: { gte: 1 }, not: { self.items.as-2.count: { gte: 1 } } }
+  as-3:
+    name: 'As del pilotaje III'
+    description: 'Cuando debes Resistir el Estrés mientras pilotas un vehículo, puedes tirar +integridad. Si lo haces, toma +1 impulso con un acierto fuerte.'
+    tags: [capacidad, de-senda, de-as, ayuda-endure-stress, tira-integridad, impulso-fuerte-1]
+    needs: { self.items.as.count: { gte: 1 }, not: { self.items.as-3.count: { gte: 1 } } }
+  arquero:
+    name: 'Arquero'
+    description: |-
+      Senda. Requisito: si empuñas un arco de energía. Su marcador, la munición: de 0 a 6.
+
+      Llevas 6 de munición. Cuando Atacas o Contraatacas, puedes sumar +1 o +2 y sufrir esa cantidad como -munición. Para reponer munición fabricando proyectiles, tira +ingenio. Con un acierto fuerte, toma hasta +6 de munición. Con un acierto débil, hasta +4 y Sacrificar Suministros (-1). Con un fallo, Sacrificar Suministros (-1).
+
+      Mejoras: _Arquero II_, _Arquero III_.
+    tags:
+      [
+        baza,
+        senda,
+        de-arquero,
+        ayuda-strike,
+        ayuda-clash,
+        opciones,
+        a-mas-1,
+        a-gasta-marcador-1,
+        b-mas-2,
+        b-gasta-marcador-2,
+      ]
+    marcador: 6
+    marcador-max: 6
+    needs: { not: { self.items.arquero.count: { gte: 1 } } }
+  arquero-2:
+    name: 'Arquero II'
+    description: 'Puedes Entrar en la Refriega soltando una andanada de flechas. Si lo haces, tira +munición y sufre -1 de munición. Con un acierto, marca progreso.'
+    tags:
+      [capacidad, de-senda, de-arquero, ayuda-enter-fray, tira-marcador, gasta-marcador-1, progreso]
+    needs: { self.items.arquero.count: { gte: 1 }, not: { self.items.arquero-2.count: { gte: 1 } } }
+  arquero-3:
+    name: 'Arquero III'
+    description: 'Cuando cargas un proyectil especial (una tirolina, un explosivo, un disruptor electromagnético), sufre -1 de munición. Si luego disparas haciendo un movimiento, puedes fijar tu dado de acción en 5. Con un acierto, imagina sus efectos y toma +1 impulso.'
+    tags: [capacidad, de-senda, de-arquero, ayuda-movimiento, gasta-marcador-1, dado-5, impulso-1]
+    needs: { self.items.arquero.count: { gte: 1 }, not: { self.items.arquero-3.count: { gte: 1 } } }
+  acorazado:
+    name: 'Acorazado'
+    description: |-
+      Senda. Requisito: si llevas tu armadura personal de buena factura.
+
+      Cuando Enfrentas el Peligro, Reaccionas Bajo el Fuego o Contraatacas contra ataques o golpes físicos, puedes confiar en la fuerza de tu armadura. Si lo haces, fija tu dado de acción en 4. Con un acierto fuerte con coincidencia, toma +2 impulso: ganas confianza, impresionas a tus enemigos o mejoras tu posición.
+
+      Mejoras: _Acorazado II_, _Acorazado III_.
+    tags:
+      [
+        baza,
+        senda,
+        reparar-5,
+        de-acorazado,
+        ayuda-face-danger,
+        ayuda-react-under-fire,
+        ayuda-clash,
+        dado-4,
+        impulso-coincidencia-2,
+      ]
+    rota: 0
+    needs: { not: { self.items.acorazado.count: { gte: 1 } } }
+  acorazado-2:
+    name: 'Acorazado II'
+    description: 'Añades una pieza importante a tu armadura, o mejoras sus materiales. Como arriba, pero fija tu dado de acción en 5 en vez de 4.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-acorazado,
+        ayuda-face-danger,
+        ayuda-react-under-fire,
+        ayuda-clash,
+        dado-5,
+        impulso-coincidencia-2,
+      ]
+    needs:
+      { self.items.acorazado.count: { gte: 1 }, not: { self.items.acorazado-2.count: { gte: 1 } } }
+  acorazado-3:
+    name: 'Acorazado III'
+    description: 'Cuando debes Resistir Daño, puedes dejar que la armadura reciba el golpe. Si lo haces, tira tu dado de acción. Con 4 o más, ignora el daño. Con 1-3, ignora el daño pero la armadura queda rota: debes Reparar y gastar 5 puntos de reparación para que vuelva a funcionar.'
+    tags: [capacidad, de-senda, de-acorazado]
+    needs:
+      { self.items.acorazado.count: { gte: 1 }, not: { self.items.acorazado-3.count: { gte: 1 } } }
+  artista:
+    name: 'Artista'
+    description: |-
+      Senda.
+
+      Cuando haces un movimiento para crear una obra artística, ofrecer un regalo o una actuación artística, o dejar tu huella artística en un objeto o un lugar, puedes volver a tirar tu dado de acción si es menor que tu espíritu. Con un acierto fuerte, toma +1 impulso o +1 espíritu.
+
+      Mejoras: _Artista II_, _Artista III_.
+    tags: [baza, senda, de-artista, repite-dado-espiritu]
+    needs: { not: { self.items.artista.count: { gte: 1 } } }
+  artista-2:
+    name: 'Artista II'
+    description: 'Cuando Reúnes Información o Aseguras una Ventaja estudiando la estética de un ser o una cultura, suma +2.'
+    tags: [capacidad, de-senda, de-artista, ayuda-gather-information, ayuda-secure-advantage, mas-2]
+    needs: { self.items.artista.count: { gte: 1 }, not: { self.items.artista-2.count: { gte: 1 } } }
+  artista-3:
+    name: 'Artista III'
+    description: 'Cuando creas o interpretas una obra importante como homenaje o monumento público, tira +la estadística que mejor represente su naturaleza. Con un acierto fuerte, la obra resistirá el paso del tiempo: marca 2 rayas en tu legado de vínculos. Con un acierto débil, su efecto dura poco: marca 1 raya en vez de 2. Con un fallo, la obra se ignora, se malinterpreta o se la apropian otros, y debes Pagar el Precio.'
+    tags: [capacidad, de-senda, de-artista]
+    needs: { self.items.artista.count: { gte: 1 }, not: { self.items.artista-3.count: { gte: 1 } } }
+  aumentado:
+    name: 'Aumentado'
+    description: |-
+      Senda. Escribe tus aumentos.
+
+      Llevas una prótesis, un implante o una mejora mecánica avanzada. Cuando haces un movimiento con la ayuda directa del aumento, imagina cómo te da capacidades excepcionales y suma +1. Con un acierto fuerte con coincidencia, tu aumento supera lo esperado: toma +2 impulso. Con un fallo con coincidencia, el aumento se rompe: debes Reparar y gastar 3 puntos de reparación para que vuelva a funcionar.
+
+      Mejoras: _Aumentado II_, _Aumentado III_.
+    tags:
+      [
+        baza,
+        senda,
+        reparar-3,
+        de-aumentado,
+        ayuda-movimiento,
+        mas-1,
+        impulso-coincidencia-2,
+        rompe-fallo-coincidencia,
+      ]
+    rota: 0
+    needs: { not: { self.items.aumentado.count: { gte: 1 } } }
+  aumentado-2:
+    name: 'Aumentado II'
+    description: 'Llevas un segundo aumento. Funciona como el anterior, pero lo que te dan los dos no se suma.'
+    tags: [capacidad, de-senda, de-aumentado]
+    needs:
+      { self.items.aumentado.count: { gte: 1 }, not: { self.items.aumentado-2.count: { gte: 1 } } }
+  aumentado-3:
+    name: 'Aumentado III'
+    description: 'Cuando debes Resistir Daño o Enfrentar la Muerte, puedes marcar en su lugar un aumento como roto. Repáralo como se dice arriba.'
+    tags: [capacidad, de-senda, de-aumentado]
+    needs:
+      { self.items.aumentado.count: { gte: 1 }, not: { self.items.aumentado-3.count: { gte: 1 } } }
+  abanderado:
+    name: 'Abanderado'
+    description: |-
+      Senda. Escribe tu ideología: tu clan, tu facción o tu credo.
+
+      Estás ligado a un clan, una facción o un credo. Cuando Haces un Juramento de Hierro al servicio de esa ideología, vuelve a tirar los dados que quieras. Con un acierto, marca 1 raya en tu legado de vínculos.
+
+      Mejoras: _Abanderado II_, _Abanderado III_.
+    tags: [baza, senda, de-abanderado, repite-swear-vow, ayuda-swear-vow, vinculos-acierto-1]
+    needs: { not: { self.items.abanderado.count: { gte: 1 } } }
+  abanderado-2:
+    name: 'Abanderado II'
+    description: 'Cuando tú o un aliado Realizáis una Estancia y sacáis un acierto fuerte con coincidencia, puedes imaginar que conoces a alguien de tu misma ideología. Si Estableces un Contacto con él y aciertas, marca 1 raya en tu legado de vínculos. Cuando Forjas un Vínculo con cualquiera de tu ideología, la recompensa de legado es de un rango más (1 casilla más si ya es épica).'
+    tags: [capacidad, de-senda, de-abanderado]
+    needs:
+      {
+        self.items.abanderado.count: { gte: 1 },
+        not: { self.items.abanderado-2.count: { gte: 1 } },
+      }
+  abanderado-3:
+    name: 'Abanderado III'
+    description: 'Cuando haces un movimiento de progreso al servicio directo de tu ideología, puedes volver a tirar un dado de desafío. Si sacas un acierto fuerte con coincidencia, tu reputación crece entre quienes comparten tu ideología: marca 1 raya en tu legado de vínculos.'
+    tags: [capacidad, de-senda, de-abanderado, repite-desafio-progreso]
+    needs:
+      {
+        self.items.abanderado.count: { gte: 1 },
+        not: { self.items.abanderado-3.count: { gte: 1 } },
+      }
+  maestro-hoja:
+    name: 'Maestro de la hoja'
+    description: |-
+      Senda. Requisito: si empuñas un arma de filo.
+
+      Cuando Contraatacas o Atacas cuerpo a cuerpo, suma +1. Con un acierto fuerte con coincidencia, eres imparable: marca progreso.
+
+      Mejoras: _Maestro de la hoja II_, _Maestro de la hoja III_.
+    tags: [baza, senda, de-maestro-hoja, ayuda-clash, ayuda-strike, mas-1, progreso-coincidencia]
+    marcador: 0
+    marcador-max: 1
+    needs: { not: { self.items.maestro-hoja.count: { gte: 1 } } }
+  maestro-hoja-2:
+    name: 'Maestro de la hoja II'
+    description: 'Si Ganas Terreno acercándote al cuerpo a cuerpo con tu enemigo, elige cómo. **Carga:** tira +corazón, y marca progreso con un acierto. **Esquiva:** tira +filo, y toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-maestro-hoja,
+        ayuda-gain-ground,
+        opciones,
+        a-tira-corazon,
+        a-progreso,
+        b-tira-filo,
+        b-impulso-1,
+      ]
+    needs:
+      {
+        self.items.maestro-hoja.count: { gte: 1 },
+        not: { self.items.maestro-hoja-2.count: { gte: 1 } },
+      }
+  maestro-hoja-3:
+    name: 'Maestro de la hoja III'
+    description: 'Empuñas una hoja legendaria: ponle nombre. Cuando Haces un Juramento de Hierro atando tu promesa a la hoja, suma +1; con un acierto, llena la casilla de abajo. Si haces un movimiento (también de progreso) con esta hoja juramentada y fallas, puedes vaciar la casilla para volver a tirar los dados que quieras.'
+    tags: [capacidad, de-senda, de-maestro-hoja, ayuda-swear-vow, mas-1, marcador-acierto-swear-vow]
+    needs:
+      {
+        self.items.maestro-hoja.count: { gte: 1 },
+        not: { self.items.maestro-hoja-3.count: { gte: 1 } },
+      }
+  cazarrecompensas:
+    name: 'Cazarrecompensas'
+    description: |-
+      Senda.
+
+      Cuando aceptas un contrato de recompensa y Haces un Juramento de Hierro para cumplirlo, suma +1. Con un acierto fuerte, tienes una buena pista y puedes marcar progreso en la misión. Cuando Cumples tu Juramento en una cacería, la recompensa de legado es de un rango más (1 casilla más si ya es épica).
+
+      Mejoras: _Cazarrecompensas II_, _Cazarrecompensas III_.
+    tags: [baza, senda, de-cazarrecompensas, ayuda-swear-vow, mas-1, progreso-fuerte]
+    needs: { not: { self.items.cazarrecompensas.count: { gte: 1 } } }
+  cazarrecompensas-2:
+    name: 'Cazarrecompensas II'
+    description: 'Cuando Reúnes Información sobre una recompensa, suma +1. Con una coincidencia, descubres un aspecto sorprendente o siniestro del contrato: imagina qué es, y elige una. **Seguir adelante:** marca progreso en la misión; con un acierto fuerte con coincidencia, toma también +2 impulso. **Cambiar de bando:** Renuncia a tu Juramento y marca 2 rayas en tu legado de vínculos.'
+    tags: [capacidad, de-senda, de-cazarrecompensas, ayuda-gather-information, mas-1]
+    needs:
+      {
+        self.items.cazarrecompensas.count: { gte: 1 },
+        not: { self.items.cazarrecompensas-2.count: { gte: 1 } },
+      }
+  cazarrecompensas-3:
+    name: 'Cazarrecompensas III'
+    description: 'Cuando Tomas una Acción Decisiva en una pelea contra el objetivo de una recompensa o sus agentes, puedes volver a tirar un dado de desafío.'
+    tags: [capacidad, de-senda, de-cazarrecompensas, repite-desafio-take-decisive-action]
+    needs:
+      {
+        self.items.cazarrecompensas.count: { gte: 1 },
+        not: { self.items.cazarrecompensas-3.count: { gte: 1 } },
+      }
+  camorrista:
+    name: 'Camorrista'
+    description: |-
+      Senda. Requisito: si peleas sin armas o con un arma cuerpo a cuerpo.
+
+      Cuando Ganas Terreno intentando desarmar, derribar, empujar, agarrar o aturdir a tu enemigo, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _Camorrista II_, _Camorrista III_.
+    tags: [baza, senda, de-camorrista, ayuda-gain-ground, mas-1, impulso-1]
+    needs: { not: { self.items.camorrista.count: { gte: 1 } } }
+  camorrista-2:
+    name: 'Camorrista II'
+    description: 'Cuando Contraatacas cuerpo a cuerpo, puedes apoyarte en tu impulso para sacar ventaja. Si lo haces, Perder Impulso (-2) y elige una (antes de tirar). **Agresivo:** un acierto débil cuenta como fuerte. **Defensivo:** un fallo cuenta como acierto débil.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-camorrista,
+        ayuda-clash,
+        cuesta-impulso-2,
+        opciones,
+        a-debil-es-fuerte,
+        b-fallo-es-debil,
+      ]
+    needs:
+      {
+        self.items.camorrista.count: { gte: 1 },
+        not: { self.items.camorrista-2.count: { gte: 1 } },
+      }
+  camorrista-3:
+    name: 'Camorrista III'
+    description: 'Cuando Entras en la Refriega ya cuerpo a cuerpo con tu enemigo, marca progreso con un acierto. Con un acierto fuerte con coincidencia, tu primer asalto lo deja aturdido: toma también +2 impulso.'
+    tags: [capacidad, de-senda, de-camorrista, ayuda-enter-fray, progreso, impulso-coincidencia-2]
+    needs:
+      {
+        self.items.camorrista.count: { gte: 1 },
+        not: { self.items.camorrista-3.count: { gte: 1 } },
+      }
+  mensajero:
+    name: 'Mensajero'
+    description: |-
+      Senda. Su marcador, la seguridad de lo que llevas: de 0 a 5.
+
+      Cuando Haces un Juramento de Hierro para transportar y proteger algo valioso, pon su seguridad a 5. Cuando Emprendes una Expedición o Estableces una Ruta y sacas un acierto débil o un fallo, puedes sufrir -1 de seguridad como coste. Con un fallo con coincidencia, debes sufrir -2 de seguridad como coste. Cuando la seguridad baja a 0, imagina una complicación grave de la misión. Si superas la amenaza, marca progreso dos veces en esa misión. Luego, pon la seguridad a 3.
+
+      Mejoras: _Mensajero II_, _Mensajero III_.
+    tags: [baza, senda, de-mensajero]
+    marcador: 0
+    marcador-max: 5
+    needs: { not: { self.items.mensajero.count: { gte: 1 } } }
+  mensajero-2:
+    name: 'Mensajero II'
+    description: 'Cuando Cumples tu Juramento con un contacto sin vínculo completando un encargo de mensajero, marca progreso dos veces en vuestra relación.'
+    tags: [capacidad, de-senda, de-mensajero]
+    needs:
+      { self.items.mensajero.count: { gte: 1 }, not: { self.items.mensajero-2.count: { gte: 1 } } }
+  mensajero-3:
+    name: 'Mensajero III'
+    description: 'Cuando Realizas una Estancia durante un encargo de mensajero, puedes tirar +seguridad. Con un acierto fuerte, toma +1 de seguridad o +1 impulso.'
+    tags:
+      [capacidad, de-senda, de-mensajero, ayuda-sojourn, tira-marcador, fuerte-marcador-o-impulso]
+    needs:
+      { self.items.mensajero.count: { gte: 1 }, not: { self.items.mensajero-3.count: { gte: 1 } } }
+  dinamitero:
+    name: 'Dinamitero'
+    description: |-
+      Senda.
+
+      Cuando haces un movimiento para atacar, destruir o sabotear colocando o activando un explosivo, elige el valor de la carga antes de tirar: normal=1, alta=2 o sobrecargada=3. Si un dado de desafío es igual o menor que la carga, un acierto débil cuenta como fuerte. Si no, y tu dado de acción es igual o menor que la carga, la destrucción te alcanza o provocas un efecto no deseado: un acierto débil cuenta como fallo.
+
+      Mejoras: _Dinamitero II_, _Dinamitero III_.
+    tags: [baza, senda, de-dinamitero, ayuda-movimiento, carga]
+    needs: { not: { self.items.dinamitero.count: { gte: 1 } } }
+  dinamitero-2:
+    name: 'Dinamitero II'
+    description: 'Cuando haces un movimiento para fabricar, modificar o desactivar un explosivo, o amenazas o provocas armando un explosivo, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-senda, de-dinamitero, ayuda-movimiento, mas-1, impulso-1]
+    needs:
+      {
+        self.items.dinamitero.count: { gte: 1 },
+        not: { self.items.dinamitero-2.count: { gte: 1 } },
+      }
+  dinamitero-3:
+    name: 'Dinamitero III'
+    description: 'Cuando tu impulso está al máximo, puedes reiniciarlo (antes de tirar) para activar un explosivo al Tomar una Acción Decisiva. Si lo haces, vuelve a tirar los dados de desafío que quieras.'
+    tags: [capacidad, de-senda, de-dinamitero]
+    needs:
+      {
+        self.items.dinamitero.count: { gte: 1 },
+        not: { self.items.dinamitero-3.count: { gte: 1 } },
+      }
+  devoto:
+    name: 'Devoto'
+    description: |-
+      Senda. Escribe el nombre de tu dios, poder o entidad, y la estadística que representa su naturaleza.
+
+      Adoras a un dios, un poder o una entidad. Ponle nombre y elige una de tus estadísticas para representar su naturaleza. Cuando Aseguras una Ventaja o Ganas Terreno pidiéndole guía o ayuda, tira +esa estadística. Con un acierto, toma +1 impulso o +1 espíritu. Con un acierto fuerte con coincidencia, se manifiesta un milagro o una señal: toma otro +1 impulso o +1 espíritu.
+
+      Mejoras: _Devoto II_, _Devoto III_.
+    tags:
+      [
+        baza,
+        senda,
+        de-devoto,
+        ayuda-secure-advantage,
+        ayuda-gain-ground,
+        impulso-1,
+        impulso-coincidencia-1,
+      ]
+    needs: { not: { self.items.devoto.count: { gte: 1 } } }
+  devoto-2:
+    name: 'Devoto II'
+    description: 'Cuando Haces un Juramento de Hierro al servicio de tu fe, tira +esa estadística y toma +2 impulso o +2 espíritu con un acierto. Cuando Cumples tu Juramento en una misión divina (formidable o más) y aciertas, marca también 2 rayas en tu legado de vínculos.'
+    tags: [capacidad, de-senda, de-devoto, ayuda-swear-vow, impulso-2]
+    needs: { self.items.devoto.count: { gte: 1 }, not: { self.items.devoto-2.count: { gte: 1 } } }
+  devoto-3:
+    name: 'Devoto III'
+    description: 'Cuando te Relajas contemplando o compartiendo tu fe, puedes tirar +esa estadística. Si lo haces, toma +1 espíritu o +1 impulso con un acierto fuerte.'
+    tags: [capacidad, de-senda, de-devoto, ayuda-hearten, impulso-fuerte-1]
+    needs: { self.items.devoto.count: { gte: 1 }, not: { self.items.devoto-3.count: { gte: 1 } } }
+  diplomatico:
+    name: 'Diplomático'
+    description: |-
+      Senda.
+
+      Cuando Haces un Juramento de Hierro para resolver una disputa, negociar un acuerdo o reunir apoyos, suma +1. Con un acierto fuerte, marca progreso en la misión. Cuando Cumples tu Juramento en una misión diplomática (formidable o más) y aciertas, marca también 2 rayas en tu legado de vínculos.
+
+      Mejoras: _Diplomático II_, _Diplomático III_.
+    tags: [baza, senda, de-diplomatico, ayuda-swear-vow, mas-1, progreso-fuerte]
+    needs: { not: { self.items.diplomatico.count: { gte: 1 } } }
+  diplomatico-2:
+    name: 'Diplomático II'
+    description: 'Cuando haces un movimiento para calmar, razonar o negociar, suma +1. Con un fallo, puedes cambiar de táctica: imagina el nuevo enfoque, vuelve a tirar todos los dados y suma +2. Si vuelves a fallar, te enfrentas a una complicación terrible o a un golpe a tu reputación al Pagar el Precio.'
+    tags: [capacidad, de-senda, de-diplomatico, ayuda-movimiento, mas-1, repite-fallo]
+    needs:
+      {
+        self.items.diplomatico.count: { gte: 1 },
+        not: { self.items.diplomatico-2.count: { gte: 1 } },
+      }
+  diplomatico-3:
+    name: 'Diplomático III'
+    description: 'Cuando Estableces un Contacto o Realizas una Estancia, suma +1. Si Realizas una Estancia y sacas un acierto fuerte con coincidencia, te tratan con gran amabilidad o respeto: toma +2 impulso o haz un movimiento de recuperación más con un acierto fuerte automático.'
+    tags: [capacidad, de-senda, de-diplomatico, ayuda-make-connection, ayuda-sojourn, mas-1]
+    needs:
+      {
+        self.items.diplomatico.count: { gte: 1 },
+        not: { self.items.diplomatico-3.count: { gte: 1 } },
+      }
+  empatico:
+    name: 'Empático'
+    description: |-
+      Senda.
+
+      Cuando lees las intenciones, las emociones o los recuerdos de un ser cercano, tira +corazón. Con un acierto fuerte, vislumbras un aspecto útil de su interior: imagina lo que aprendes, toma +2 impulso y suma +1 a los movimientos para tratar con él en esta escena. Con un acierto débil, las visiones son turbias: toma +1 impulso. Con un fallo, descubres un motivo o un secreto inquietante: Paga el Precio.
+
+      Mejoras: _Empático II_, _Empático III_.
+    tags: [baza, senda, de-empatico]
+    needs: { not: { self.items.empatico.count: { gte: 1 } } }
+  empatico-2:
+    name: 'Empático II'
+    description: 'Como arriba, y si aciertas al leerlo, puedes influir sutilmente en su actitud o sus actos, como hacer dudar a un ser hostil. Toma otro +1 impulso. Si estás en una pelea, marca progreso.'
+    tags: [capacidad, de-senda, de-empatico]
+    needs:
+      { self.items.empatico.count: { gte: 1 }, not: { self.items.empatico-2.count: { gte: 1 } } }
+  empatico-3:
+    name: 'Empático III'
+    description: 'Cuando Enfrentas el Peligro para calmar la angustia de un ser creando un vínculo empático, tira +espíritu y toma +1 impulso con un acierto. Si es un aliado, dale también +2 espíritu con un acierto.'
+    tags: [capacidad, de-senda, de-empatico, ayuda-face-danger, tira-espiritu, impulso-1]
+    needs:
+      { self.items.empatico.count: { gte: 1 }, not: { self.items.empatico-3.count: { gte: 1 } } }
+  descubridor:
+    name: 'Descubridor'
+    description: |-
+      Senda.
+
+      Cuando Exploras un Punto de Interés, toma +1 impulso con un acierto. Cuando Terminas una Expedición y aciertas, marca 1 raya más en tu legado de descubrimientos.
+
+      Mejoras: _Descubridor II_, _Descubridor III_.
+    tags: [baza, senda, de-descubridor, ayuda-explore-waypoint, impulso-1]
+    needs: { not: { self.items.descubridor.count: { gte: 1 } } }
+  descubridor-2:
+    name: 'Descubridor II'
+    description: 'Cuando te encuentras con una visión o un fenómeno maravilloso (un planeta extraordinario, una criatura majestuosa, un objeto estelar deslumbrante), elige una. **Inspirarte:** toma +1 impulso. **Empaparte de ello:** Relajarte; suma +1, y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-senda, de-descubridor, ayuda-hearten, mas-1, impulso-1]
+    needs:
+      {
+        self.items.descubridor.count: { gte: 1 },
+        not: { self.items.descubridor-2.count: { gte: 1 } },
+      }
+  descubridor-3:
+    name: 'Descubridor III'
+    description: 'Cuando Aseguras una Ventaja estudiando un lugar recién descubierto desde una posición segura, suma +1 y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, toma otro +1 impulso e imagina un aspecto insólito del lugar.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-descubridor,
+        ayuda-secure-advantage,
+        mas-1,
+        impulso-1,
+        impulso-coincidencia-1,
+      ]
+    needs:
+      {
+        self.items.descubridor.count: { gte: 1 },
+        not: { self.items.descubridor-3.count: { gte: 1 } },
+      }
+  predestinado:
+    name: 'Predestinado'
+    description: |-
+      Senda.
+
+      Cuando llenas una casilla del marcador de tu juramento de trasfondo, marca también 1 raya en tu legado de misiones. Cuando Cumples tu Juramento de trasfondo, tu destino se cumple: toma un acierto fuerte automático e imagina el sacrificio final que pone fin a tu historia.
+
+      Mejoras: _Predestinado II_, _Predestinado III_.
+    tags: [baza, senda, de-predestinado]
+    needs: { not: { self.items.predestinado.count: { gte: 1 } } }
+  predestinado-2:
+    name: 'Predestinado II'
+    description: 'Cuando Enfrentas la Muerte o la Desolación con tu juramento de trasfondo sin cumplir, aún no ha llegado tu hora. En vez de tirar, puedes tomar un acierto fuerte automático. Si lo haces, esta baza cuenta como un impacto (y ya no te protege) hasta que vuelvas a Alcanzar un Hito en tu juramento de trasfondo.'
+    tags: [capacidad, de-senda, de-predestinado]
+    marcador: 0
+    marcador-max: 1
+    needs:
+      {
+        self.items.predestinado.count: { gte: 1 },
+        not: { self.items.predestinado-2.count: { gte: 1 } },
+      }
+  predestinado-3:
+    name: 'Predestinado III'
+    description: 'Cuando haces un movimiento de progreso ligado directamente a tu juramento de trasfondo y sacas un 10 en un dado de desafío, puedes volver a tirar ese dado. Con un acierto fuerte, toma +2 impulso.'
+    tags: [capacidad, de-senda, de-predestinado, repite-desafio-diez-progreso]
+    needs:
+      {
+        self.items.predestinado.count: { gte: 1 },
+        not: { self.items.predestinado-3.count: { gte: 1 } },
+      }
+  igneo:
+    name: 'Ígneo'
+    description: |-
+      Senda. Su marcador, el fuego: de 0 a 5.
+
+      Manejas una energía ígnea. Cuando descansas y meditas para reunirla, tira +espíritu. Con un acierto fuerte, toma hasta +3 de fuego. Con un acierto débil, +2. Con un fallo, +2 de fuego pero Resistir Daño (-2). Tu fuego máximo es +5. Cuando haces movimientos con la ayuda de esta energía para atacar o superar obstáculos, suma +2 y sufre -1 de fuego.
+
+      Mejoras: _Ígneo II_, _Ígneo III_.
+    tags: [baza, senda, de-igneo, ayuda-movimiento, mas-2, gasta-marcador-1]
+    marcador: 0
+    marcador-max: 5
+    needs: { not: { self.items.igneo.count: { gte: 1 } } }
+  igneo-2:
+    name: 'Ígneo II'
+    description: 'Cuando Resistes Daño y sacas un acierto fuerte con coincidencia, puedes ignorar el daño y tomar tanto +fuego como el daño al que te enfrentabas (+1, +2 o +3).'
+    tags: [capacidad, de-senda, de-igneo]
+    needs: { self.items.igneo.count: { gte: 1 }, not: { self.items.igneo-2.count: { gte: 1 } } }
+  igneo-3:
+    name: 'Ígneo III'
+    description: 'Cuando tienes al menos +3 de fuego, puedes Ganar Terreno o Atacar desatando el infierno. Si lo haces, toma un acierto fuerte automático y marca progreso. Luego, el fuego a 0.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-igneo,
+        ayuda-gain-ground,
+        ayuda-strike,
+        necesita-marcador-3,
+        fuerte-auto,
+        progreso,
+        vacia-marcador,
+      ]
+    needs: { self.items.igneo.count: { gte: 1 }, not: { self.items.igneo-3.count: { gte: 1 } } }
+  fugitivo:
+    name: 'Fugitivo'
+    description: |-
+      Senda.
+
+      Te persigue un poder o una autoridad. Cuando haces un movimiento, puedes mejorar el resultado a un acierto fuerte. Si lo haces, llena un segmento de un reloj de cuatro: los cazadores se acercan. Cuando se llena, un enemigo o una fuerza notable te ha encontrado. Si lo superas o escapas, reinicia el reloj y marca 1 raya en tu legado de misiones.
+
+      Mejoras: _Fugitivo II_, _Fugitivo III_.
+    tags: [baza, senda, de-fugitivo]
+    marcador: 0
+    marcador-max: 4
+    needs: { not: { self.items.fugitivo.count: { gte: 1 } } }
+  fugitivo-2:
+    name: 'Fugitivo II'
+    description: 'Cuando haces un movimiento escondiéndote, ocultando tu identidad o huyendo de un perseguidor, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-senda, de-fugitivo, ayuda-movimiento, mas-1, impulso-1]
+    needs:
+      { self.items.fugitivo.count: { gte: 1 }, not: { self.items.fugitivo-2.count: { gte: 1 } } }
+  fugitivo-3:
+    name: 'Fugitivo III'
+    description: 'Cuando Cumples tu Juramento (extremo o más) limpiando tu nombre o derrotando al poder o la autoridad que te convirtió en fugitivo, obtienes esta capacidad sin coste. Luego puedes cambiar esta baza por otra con el mismo número de capacidades marcadas.'
+    tags: [capacidad, de-senda, de-fugitivo]
+    needs:
+      { self.items.fugitivo.count: { gte: 1 }, not: { self.items.fugitivo-3.count: { gte: 1 } } }
+  manitas:
+    name: 'Manitas'
+    description: |-
+      Senda.
+
+      Cuando haces un movimiento para fabricar, reparar, reutilizar o modificar equipo o tecnología, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _Manitas II_, _Manitas III_.
+    tags: [baza, senda, de-manitas, ayuda-movimiento, ayuda-repair, mas-1, impulso-1]
+    marcador: 0
+    marcador-max: 1
+    needs: { not: { self.items.manitas.count: { gte: 1 } } }
+  manitas-2:
+    name: 'Manitas II'
+    description: 'Cuando Reúnes Información estudiando o desmontando una máquina o un aparato, vuelve a tirar los dados que quieras. Con una coincidencia, descubres una función, una capacidad o un peligro inesperado: marca 1 raya en tu legado de descubrimientos.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-manitas,
+        repite-gather-information,
+        ayuda-gather-information,
+        descubrimientos-coincidencia-cualquiera-1,
+      ]
+    needs: { self.items.manitas.count: { gte: 1 }, not: { self.items.manitas-2.count: { gte: 1 } } }
+  manitas-3:
+    name: 'Manitas III'
+    description: 'Con tiempo suficiente (un par de horas o más), puedes Asegurar una Ventaja para montar o mejorar un aparato con una función poderosa pero limitada. Con un acierto, el aparato está listo. Una sola vez, cuando tú o un aliado hacéis un movimiento con su ayuda, tomad un acierto fuerte automático. Si estáis en una pelea, marcad también progreso.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-manitas,
+        ayuda-movimiento,
+        opciones,
+        a-marcador-acierto,
+        b-gasta-marcador-1,
+        b-fuerte-auto,
+        b-progreso-pelea,
+      ]
+    needs: { self.items.manitas.count: { gte: 1 }, not: { self.items.manitas-3.count: { gte: 1 } } }
+  artillero:
+    name: 'Artillero'
+    description: |-
+      Senda. Requisito: si empuñas un arma pesada personal a distancia.
+
+      Cuando Atacas, elige una (antes de tirar). **Inmovilizarlos:** suma +1 y toma +1 impulso con un acierto. **Hacerles daño:** marca progreso con un acierto.
+
+      Mejoras: _Artillero II_, _Artillero III_.
+    tags: [baza, senda, de-artillero, ayuda-strike, opciones, a-mas-1, a-impulso-1, b-progreso]
+    needs: { not: { self.items.artillero.count: { gte: 1 } } }
+  artillero-2:
+    name: 'Artillero II'
+    description: 'Cuando Tomas una Acción Decisiva vaciando el cargador (decídelo antes de tirar), puedes Sacrificar Suministros (-1) y volver a tirar un dado de desafío. Si la pelea sigue o te ves metido en otra, Revisa tu Equipo para ver si tienes más munición a mano.'
+    tags: [capacidad, de-senda, de-artillero, repite-desafio-suministros-1-take-decisive-action]
+    needs:
+      { self.items.artillero.count: { gte: 1 }, not: { self.items.artillero-2.count: { gte: 1 } } }
+  artillero-3:
+    name: 'Artillero III'
+    description: 'Ponle nombre a tu arma favorita. Cuando Contraatacas con ella, suma +1. Cuando Entras en la Refriega o Resistes el Estrés empuñándola, suma +1 y toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-artillero,
+        ayuda-clash,
+        ayuda-enter-fray,
+        ayuda-endure-stress,
+        mas-1,
+        impulso-1-enter-fray,
+        impulso-1-endure-stress,
+      ]
+    needs:
+      { self.items.artillero.count: { gte: 1 }, not: { self.items.artillero-3.count: { gte: 1 } } }
+  pistolero:
+    name: 'Pistolero'
+    description: |-
+      Senda. Requisito: si empuñas una pistola.
+
+      Cuando Entras en la Refriega encarándote con tu enemigo (+corazón), o preparándote para actuar sin que se dé cuenta (+sombra), suma +1 y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, puedes disparar de inmediato (sin hacer un movimiento) y marcar progreso dos veces.
+
+      Mejoras: _Pistolero II_, _Pistolero III_.
+    tags:
+      [
+        baza,
+        senda,
+        de-pistolero,
+        ayuda-enter-fray-corazon,
+        ayuda-enter-fray-sombra,
+        mas-1,
+        impulso-1,
+      ]
+    needs: { not: { self.items.pistolero.count: { gte: 1 } } }
+  pistolero-2:
+    name: 'Pistolero II'
+    description: 'Cuando Ganas Terreno o Reaccionas Bajo el Fuego poniéndote a cubierto, suma +1. Con un acierto fuerte, la cobertura te da ventaja: suma +1 cuando hagas un movimiento para atacar o defenderte a distancia. Si luego fallas, la cobertura se pierde o queda comprometida.'
+    tags: [capacidad, de-senda, de-pistolero, ayuda-gain-ground, ayuda-react-under-fire, mas-1]
+    needs:
+      { self.items.pistolero.count: { gte: 1 }, not: { self.items.pistolero-2.count: { gte: 1 } } }
+  pistolero-3:
+    name: 'Pistolero III'
+    description: 'Cuando Fuerzas o Ganas Terreno con la amenaza de la violencia apuntando a alguien con tu arma, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-senda, de-pistolero, ayuda-compel, ayuda-gain-ground, mas-1, impulso-1]
+    needs:
+      { self.items.pistolero.count: { gte: 1 }, not: { self.items.pistolero-3.count: { gte: 1 } } }
+  embrujado:
+    name: 'Embrujado'
+    description: |-
+      Senda.
+
+      Te persigue el espíritu de alguien cuya muerte causaste o lloras (o ambas cosas). Cuando haces un movimiento invocando su sabiduría, suma +1. Con un acierto débil, Resistir el Estrés (-1) también. Con un acierto fuerte con coincidencia, marca 1 raya en tu legado de vínculos.
+
+      Mejoras: _Embrujado II_, _Embrujado III_.
+    tags:
+      [baza, senda, de-embrujado, ayuda-movimiento, mas-1, estres-debil-1, vinculos-coincidencia-1]
+    needs: { not: { self.items.embrujado.count: { gte: 1 } } }
+  embrujado-2:
+    name: 'Embrujado II'
+    description: 'Cuando Enfrentas la Muerte guiado por el espíritu, suma +1. Con un acierto fuerte, imagina lo que aprendes de él o sobre él, y marca 2 rayas en tu legado de vínculos.'
+    tags: [capacidad, de-senda, de-embrujado, ayuda-face-death, mas-1, vinculos-fuerte-2]
+    needs:
+      { self.items.embrujado.count: { gte: 1 }, not: { self.items.embrujado-2.count: { gte: 1 } } }
+  embrujado-3:
+    name: 'Embrujado III'
+    description: 'Una sola vez, cuando Cumples tu Juramento (extremo o más) al servicio del espíritu, toma esta capacidad sin coste y elige una. **Dejarlo ir:** marca 2 rayas en tu legado de vínculos por cada capacidad marcada, y descarta esta baza. **Reforzar el lazo:** cuando uses una capacidad de esta baza, toma +1 impulso con un acierto.'
+    tags: [capacidad, de-senda, de-embrujado]
+    marcador: 0
+    marcador-max: 1
+    needs:
+      { self.items.embrujado.count: { gte: 1 }, not: { self.items.embrujado-3.count: { gte: 1 } } }
+  sanador:
+    name: 'Sanador'
+    description: |-
+      Senda.
+
+      Cuando das atención médica para Curarte a ti o a otro, suma +1. Si tratas a alguien que no eres tú, toma +1 espíritu o +1 impulso con un acierto.
+
+      Mejoras: _Sanador II_, _Sanador III_.
+    tags: [baza, senda, de-sanador, ayuda-heal, mas-1]
+    needs: { not: { self.items.sanador.count: { gte: 1 } } }
+  sanador-2:
+    name: 'Sanador II'
+    description: 'Cuando Reúnes Información estudiando pruebas médicas o restos biológicos, suma +1 y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, descubres también una anomalía médica inesperada: marca 1 raya en tu legado de descubrimientos.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-sanador,
+        ayuda-gather-information,
+        mas-1,
+        impulso-1,
+        descubrimientos-coincidencia-1,
+      ]
+    needs: { self.items.sanador.count: { gte: 1 }, not: { self.items.sanador-2.count: { gte: 1 } } }
+  sanador-3:
+    name: 'Sanador III'
+    description: 'Una vez al día o así, cuando estás en un lugar seguro y con mucho tiempo, puedes Sacrificar Suministros (-1) y dar atención médica básica, sin riesgo, a ti mismo, a tus acompañantes o a tus aliados. Si lo haces, tira solo el dado de acción. Con 1-4, da automáticamente +1 salud a todos los que tengan más de 0. Con 5-6, +2.'
+    tags: [capacidad, de-senda, de-sanador]
+    needs: { self.items.sanador.count: { gte: 1 }, not: { self.items.sanador-3.count: { gte: 1 } } }
+  infiltrado:
+    name: 'Infiltrado'
+    description: |-
+      Senda.
+
+      Cuando haces un movimiento para entrar en un lugar seguro, infiltrarte en una zona protegida, o piratear o manipular un sistema seguro, suma +1 y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, entrar es más fácil de lo esperado: toma otro +1 impulso.
+
+      Mejoras: _Infiltrado II_, _Infiltrado III_.
+    tags: [baza, senda, de-infiltrado, ayuda-movimiento, mas-1, impulso-1, impulso-coincidencia-1]
+    needs: { not: { self.items.infiltrado.count: { gte: 1 } } }
+  infiltrado-2:
+    name: 'Infiltrado II'
+    description: 'Cuando Enfrentas el Peligro o Aseguras una Ventaja para crearte una identidad falsa, suma +1. Con un acierto, puedes sumar +1 cuando uses esa identidad para engañar o influir en otros. Si fallas con coincidencia usando esa identidad, tu engaño se viene abajo por completo y de forma espectacular.'
+    tags: [capacidad, de-senda, de-infiltrado, ayuda-face-danger, ayuda-secure-advantage, mas-1]
+    needs:
+      {
+        self.items.infiltrado.count: { gte: 1 },
+        not: { self.items.infiltrado-2.count: { gte: 1 } },
+      }
+  infiltrado-3:
+    name: 'Infiltrado III'
+    description: 'Cuando Revisas tu Equipo buscando un aparato con una función concreta que ayude a infiltrarte, espiar o sabotear, suma +1. Con un acierto, vuelve a tirar los dados que quieras la primera vez que hagas un movimiento con su ayuda.'
+    tags: [capacidad, de-senda, de-infiltrado, ayuda-check-gear, mas-1]
+    needs:
+      {
+        self.items.infiltrado.count: { gte: 1 },
+        not: { self.items.infiltrado-3.count: { gte: 1 } },
+      }
+  cinetico:
+    name: 'Cinético'
+    description: |-
+      Senda.
+
+      Tienes poderes cinéticos. Concentrándote, puedes empujar, atraer, levantar o apretar a distancia objetos y seres de tu tamaño o más pequeños. Cuando estás en una situación arriesgada y recurres a tus poderes para hacer un movimiento, suma +2 y Perder Impulso (-2).
+
+      Mejoras: _Cinético II_, _Cinético III_.
+    tags: [baza, senda, de-cinetico, ayuda-movimiento, mas-2, cuesta-impulso-2]
+    needs: { not: { self.items.cinetico.count: { gte: 1 } } }
+  cinetico-2:
+    name: 'Cinético II'
+    description: 'Como arriba, pero puedes recurrir a tus poderes en un esfuerzo desesperado por cambiar el resultado de una acción. Si lo haces, suma +2 (después de tirar) y Perder Impulso (-3).'
+    tags: [capacidad, de-senda, de-cinetico]
+    needs:
+      { self.items.cinetico.count: { gte: 1 }, not: { self.items.cinetico-2.count: { gte: 1 } } }
+  cinetico-3:
+    name: 'Cinético III'
+    description: 'Cuando tu impulso está al máximo, puedes intentar grandes hazañas cinéticas, como mover objetos enormes o lanzar ráfagas de fuerza destructora. Para hacerlo, reinicia tu impulso. Luego, al hacer un solo movimiento impulsado por tus poderes, toma un acierto fuerte automático. Si estás en una pelea, marca progreso.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-cinetico,
+        ayuda-movimiento,
+        necesita-impulso-max,
+        reinicia-impulso,
+        fuerte-auto,
+        progreso-pelea,
+      ]
+    needs:
+      { self.items.cinetico.count: { gte: 1 }, not: { self.items.cinetico-3.count: { gte: 1 } } }
+  lider:
+    name: 'Líder'
+    description: |-
+      Senda.
+
+      Cuando Ayudas a tu Aliado con tu liderazgo, tu coordinación o tus planes, suma +1. Con un acierto fuerte, todos los aliados presentes toman +1 impulso.
+
+      Mejoras: _Líder II_, _Líder III_.
+    tags: [baza, senda, de-lider, ayuda-secure-advantage, mas-1]
+    needs: { not: { self.items.lider.count: { gte: 1 } } }
+  lider-2:
+    name: 'Líder II'
+    description: 'Cuando Entras en la Refriega (+corazón) coordinándote con tu equipo mientras se lanzan a la pelea, haz tu movimiento antes de que actúen tus aliados. Con un acierto fuerte, todos tus aliados pueden tomar un acierto fuerte automático. Con un acierto fuerte con coincidencia, marca también progreso en todos los objetivos de esta pelea.'
+    tags: [capacidad, de-senda, de-lider]
+    needs: { self.items.lider.count: { gte: 1 }, not: { self.items.lider-2.count: { gte: 1 } } }
+  lider-3:
+    name: 'Líder III'
+    description: 'Cuando haces un movimiento para influir en alguien (no un aliado) con tu liderazgo, suma +1 y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, tu mando lo empuja a actuar de forma inesperada: toma otro +1 impulso, y marca 1 raya en tu legado de vínculos.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-lider,
+        ayuda-movimiento,
+        mas-1,
+        impulso-1,
+        impulso-coincidencia-1,
+        vinculos-coincidencia-1,
+      ]
+    needs: { self.items.lider.count: { gte: 1 }, not: { self.items.lider-3.count: { gte: 1 } } }
+  bucle:
+    name: 'Saltador temporal'
+    description: |-
+      Senda.
+
+      Cuando fallas un movimiento de sufrimiento (no Resistir el Estrés), puedes volver atrás un segundo o dos. Si lo haces, Perder Impulso (-2), vuelve a tirar los dados que quieras y toma +1 impulso con un acierto fuerte.
+
+      Mejoras: _Saltador temporal II_, _Saltador temporal III_.
+    tags: [baza, senda, de-bucle]
+    needs: { not: { self.items.bucle.count: { gte: 1 } } }
+  bucle-2:
+    name: 'Saltador temporal II'
+    description: 'Cuando creas un enlace con el momento actual, apunta el valor de los indicadores tuyos y de tus aliados. Solo puedes tener un enlace activo. Si más tarde vuelves a ese momento, tira +el salto en el tiempo: +4 si son minutos, +3 si son horas, +2 si son días. No puedes quemar el impulso en esta tirada. Con un acierto fuerte, vuelves al momento enlazado, conservas el progreso y los indicadores (menos el espíritu) vuelven a sus valores de entonces. Con un acierto débil, igual, pero Resistir el Estrés (-2). Con un fallo, como con un acierto fuerte, pero la línea temporal se corrompe: Paga el Precio.'
+    tags: [capacidad, de-senda, de-bucle]
+    # The link: whether there's one, and your health and the supply when it was made.
+    enlace: 0
+    enlace-salud: 0
+    enlace-suministros: 0
+    needs: { self.items.bucle.count: { gte: 1 }, not: { self.items.bucle-2.count: { gte: 1 } } }
+  bucle-3:
+    name: 'Saltador temporal III'
+    description: 'Cuando vuelves a tirar por una capacidad de una baza en una tirada de acción, suma también +1.'
+    tags: [capacidad, de-senda, de-bucle]
+    needs: { self.items.bucle.count: { gte: 1 }, not: { self.items.bucle-3.count: { gte: 1 } } }
+  cazador-saberes:
+    name: 'Cazador de saberes'
+    description: |-
+      Senda.
+
+      Cuando Haces un Juramento de Hierro (formidable o más) para recuperar un conocimiento valioso o una reliquia extraordinaria, vuelve a tirar los dados que quieras. Cuando Alcanzas un Hito en esa misión, toma +2 impulso. Cuando Cumples tu Juramento y aciertas, marca también 2 rayas en tu legado de descubrimientos.
+
+      Mejoras: _Cazador de saberes II_, _Cazador de saberes III_.
+    tags: [baza, senda, de-cazador-saberes, repite-swear-vow]
+    needs: { not: { self.items.cazador-saberes.count: { gte: 1 } } }
+  cazador-saberes-2:
+    name: 'Cazador de saberes II'
+    description: 'Cuando haces un movimiento para investigar o estudiar a fondo, vuelve a tirar los dados de desafío que quieras. Con una coincidencia, juntas las piezas de una teoría nueva, extraordinaria o estremecedora: imagina esa revelación y marca 1 raya en tu legado de descubrimientos.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-cazador-saberes,
+        ayuda-movimiento,
+        repite,
+        descubrimientos-coincidencia-cualquiera-1,
+      ]
+    needs:
+      {
+        self.items.cazador-saberes.count: { gte: 1 },
+        not: { self.items.cazador-saberes-2.count: { gte: 1 } },
+      }
+  cazador-saberes-3:
+    name: 'Cazador de saberes III'
+    description: 'Cuando recuerdas un saber esotérico para Asegurar una Ventaja o Ganar Terreno, suma +1. Con un acierto, imagina el dato, la teoría o la técnica oscura pero útil que usas, y toma +1 impulso.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-cazador-saberes,
+        ayuda-secure-advantage,
+        ayuda-gain-ground,
+        mas-1,
+        impulso-1,
+      ]
+    needs:
+      {
+        self.items.cazador-saberes.count: { gte: 1 },
+        not: { self.items.cazador-saberes-3.count: { gte: 1 } },
+      }
+  leal:
+    name: 'Leal'
+    description: |-
+      Senda.
+
+      Cuando Ayudas a tu Aliado, suma +1 y toma +1 impulso con un acierto, además de lo que tome tu aliado. Con un acierto fuerte con coincidencia, imagina cómo este momento marca un avance o un hito en vuestra relación: los dos podéis marcar 1 raya en vuestro legado de vínculos.
+
+      Mejoras: _Leal II_, _Leal III_.
+    tags: [baza, senda, de-leal, ayuda-secure-advantage, mas-1, impulso-1, vinculos-coincidencia-1]
+    needs: { not: { self.items.leal.count: { gte: 1 } } }
+  leal-2:
+    name: 'Leal II'
+    description: 'Puedes quemar el impulso en nombre de un aliado para mejorar el resultado de su movimiento. Si lo haces, tu aliado toma +1 impulso.'
+    tags: [capacidad, de-senda, de-leal]
+    needs: { self.items.leal.count: { gte: 1 }, not: { self.items.leal-2.count: { gte: 1 } } }
+  leal-3:
+    name: 'Leal III'
+    description: 'Cuando apoyas a tu aliado mientras hace un movimiento de progreso, imagina cómo lo apoyas. Luego, tira un dado de desafío. Con 1-9, tu aliado puede cambiar uno de sus dados de desafío por el tuyo. Con un 10, imagina cómo entorpeces su acción sin querer: tu aliado debe cambiar su dado de desafío más bajo por el tuyo.'
+    tags: [capacidad, de-senda, de-leal]
+    needs: { self.items.leal.count: { gte: 1 }, not: { self.items.leal-3.count: { gte: 1 } } }
+  mercenario:
+    name: 'Mercenario'
+    description: |-
+      Senda.
+
+      Cuando aceptas hacer la guerra, o defender a otros de ella, a cambio de una paga o de promesas, puedes Hacer un Juramento de Hierro para cumplir la misión. Si lo haces, vuelve a tirar los dados que quieras. Cuando Cumples tu Juramento, la recompensa de legado es de un rango más (1 casilla más si ya es épica).
+
+      Mejoras: _Mercenario II_, _Mercenario III_.
+    tags: [baza, senda, de-mercenario, repite-swear-vow]
+    needs: { not: { self.items.mercenario.count: { gte: 1 } } }
+  mercenario-2:
+    name: 'Mercenario II'
+    description: 'Cuando Estableces un Contacto buscando a alguien que necesite tus servicios, suma +1 y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, esta misión te enfrenta a algo sin resolver de tu pasado o a un enemigo odiado: marca 2 rayas en tu legado de misiones.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-mercenario,
+        ayuda-make-connection,
+        mas-1,
+        impulso-1,
+        misiones-coincidencia-2,
+      ]
+    needs:
+      {
+        self.items.mercenario.count: { gte: 1 },
+        not: { self.items.mercenario-2.count: { gte: 1 } },
+      }
+  mercenario-3:
+    name: 'Mercenario III'
+    description: 'Cuando Revisas tu Equipo en mitad de una pelea, o Reabasteces saqueando el campo de batalla después de una pelea, suma +2.'
+    tags: [capacidad, de-senda, de-mercenario, ayuda-check-gear, ayuda-resupply, mas-2]
+    needs:
+      {
+        self.items.mercenario.count: { gte: 1 },
+        not: { self.items.mercenario-3.count: { gte: 1 } },
+      }
+  naturalista:
+    name: 'Naturalista'
+    description: |-
+      Senda.
+
+      Cuando Aseguras una Ventaja o Reúnes Información usando lo que sabes de los seres vivos o de los ecosistemas planetarios, suma +1 y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, confirmas también una teoría poco conocida o descubres algo sorprendente del encuentro: marca 1 raya en tu legado de descubrimientos.
+
+      Mejoras: _Naturalista II_, _Naturalista III_.
+    tags:
+      [
+        baza,
+        senda,
+        de-naturalista,
+        ayuda-secure-advantage,
+        ayuda-gather-information,
+        mas-1,
+        impulso-1,
+        descubrimientos-coincidencia-1,
+      ]
+    needs: { not: { self.items.naturalista.count: { gte: 1 } } }
+  naturalista-2:
+    name: 'Naturalista II'
+    description: 'Cuando haces un movimiento arriesgado para calmar, evitar o burlar a una criatura (decídelo antes de tirar), puedes volver a tirar los dados que quieras, pero debes Perder Impulso (-2).'
+    tags: [capacidad, de-senda, de-naturalista, repite-impulso-2]
+    needs:
+      {
+        self.items.naturalista.count: { gte: 1 },
+        not: { self.items.naturalista-2.count: { gte: 1 } },
+      }
+  naturalista-3:
+    name: 'Naturalista III'
+    description: 'Sabes sobrevivir en la superficie de los planetas. Cuando Reabasteces rebuscando recursos en un entorno natural con vida, toma +1 suministros con un acierto. Cuando Enfrentas el Peligro contra una amenaza del entorno, suma +1 y toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-naturalista,
+        ayuda-resupply,
+        ayuda-face-danger,
+        mas-1-face-danger,
+        impulso-1-face-danger,
+        suministros-acierto-1,
+      ]
+    needs:
+      {
+        self.items.naturalista.count: { gte: 1 },
+        not: { self.items.naturalista-3.count: { gte: 1 } },
+      }
+  navegante:
+    name: 'Navegante'
+    description: |-
+      Senda.
+
+      Cuando Estableces una Ruta, elige una. **El camino más rápido:** toma +2 impulso con un acierto fuerte. **El camino más seguro:** suma +1. Con un acierto fuerte con coincidencia, trazaste una ruta nueva durante el viaje: marca 1 raya en tu legado de descubrimientos.
+
+      Mejoras: _Navegante II_, _Navegante III_.
+    tags:
+      [
+        baza,
+        senda,
+        de-navegante,
+        ayuda-set-course,
+        opciones,
+        a-impulso-fuerte-2,
+        b-mas-1,
+        descubrimientos-coincidencia-1,
+      ]
+    needs: { not: { self.items.navegante.count: { gte: 1 } } }
+  navegante-2:
+    name: 'Navegante II'
+    description: 'Cuando Aseguras una Ventaja trazando el camino, Enfrentas el Peligro para rodear un obstáculo o Reúnes Información sobre un lugar estudiando tus cartas de navegación, suma +1 y toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-navegante,
+        ayuda-secure-advantage,
+        ayuda-face-danger,
+        ayuda-gather-information,
+        mas-1,
+        impulso-1,
+      ]
+    needs:
+      { self.items.navegante.count: { gte: 1 }, not: { self.items.navegante-2.count: { gte: 1 } } }
+  navegante-3:
+    name: 'Navegante III'
+    description: 'Una vez por expedición, cuando tú o un aliado Emprendéis una Expedición y sacáis un acierto débil o un fallo, puedes ignorar el resultado, trazar otro camino y convertirlo en un acierto fuerte automático.'
+    tags: [capacidad, de-senda, de-navegante]
+    marcador: 0
+    marcador-max: 1
+    needs:
+      { self.items.navegante.count: { gte: 1 }, not: { self.items.navegante-3.count: { gte: 1 } } }
+  paria:
+    name: 'Paria'
+    description: |-
+      Senda.
+
+      Cuando te Relajas en soledad, puedes buscar consuelo en recuerdos felices o en un deseo esperanzado. Si lo haces (decídelo antes de tirar), vuelve a tirar los dados que quieras, pero un acierto fuerte cuenta como débil.
+
+      Mejoras: _Paria II_, _Paria III_.
+    tags: [baza, senda, de-paria, ayuda-hearten, repite-hearten, fuerte-es-debil]
+    needs: { not: { self.items.paria.count: { gte: 1 } } }
+  paria-2:
+    name: 'Paria II'
+    description: 'Cuando Sacrificas Suministros y tus suministros bajan a 0, tira +ingenio. Con un acierto fuerte, te las apañas y tomas +1 suministros. Con un acierto débil, puedes Perder Impulso (-1) a cambio de +1 suministros. Con un fallo, tus suministros siguen a 0 y Pierdes Impulso (-1).'
+    tags: [capacidad, de-senda, de-paria]
+    needs: { self.items.paria.count: { gte: 1 }, not: { self.items.paria-2.count: { gte: 1 } } }
+  paria-3:
+    name: 'Paria III'
+    description: 'Cuando tú o un aliado Realizáis una Estancia y sacáis un acierto fuerte con coincidencia, puedes imaginar que te encuentras con alguien que te conoce o te comprende. Si Estableces un Contacto con él, toma un acierto fuerte automático y marca 2 rayas en tu legado de vínculos.'
+    tags: [capacidad, de-senda, de-paria]
+    needs: { self.items.paria.count: { gte: 1 }, not: { self.items.paria-3.count: { gte: 1 } } }
+  chatarrero:
+    name: 'Chatarrero'
+    description: |-
+      Senda.
+
+      Cuando Reúnes Información o Reabasteces rebuscando en un pecio, unas ruinas o un lugar abandonado, suma +1 y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, encuentras también algo de valor, significado o función únicos: imagina qué es, toma +2 impulso y marca 2 rayas en tu legado de descubrimientos.
+
+      Mejoras: _Chatarrero II_, _Chatarrero III_.
+    tags:
+      [
+        baza,
+        senda,
+        de-chatarrero,
+        ayuda-gather-information,
+        ayuda-resupply,
+        mas-1,
+        impulso-1,
+        impulso-coincidencia-2,
+        descubrimientos-coincidencia-2,
+      ]
+    needs: { not: { self.items.chatarrero.count: { gte: 1 } } }
+  chatarrero-2:
+    name: 'Chatarrero II'
+    description: 'Cuando Aseguras una Ventaja para apañar una herramienta, un aparato o un arma improvisados, imagina lo que quieres crear. Con un acierto, puedes sumar +1 al hacer un movimiento con su ayuda. Si sacas un 1 en el dado de acción usándolo, se rompe, se pierde o se agota para siempre.'
+    tags: [capacidad, de-senda, de-chatarrero]
+    needs:
+      {
+        self.items.chatarrero.count: { gte: 1 },
+        not: { self.items.chatarrero-2.count: { gte: 1 } },
+      }
+  chatarrero-3:
+    name: 'Chatarrero III'
+    description: 'Cuando Revisas tu Equipo, tira +ingenio o +suministros (lo que sea más alto) y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-senda, de-chatarrero, ayuda-check-gear, tira-ingenio, impulso-1]
+    needs:
+      {
+        self.items.chatarrero.count: { gte: 1 },
+        not: { self.items.chatarrero-3.count: { gte: 1 } },
+      }
+  granuja:
+    name: 'Granuja'
+    description: |-
+      Senda.
+
+      Cuando haces un movimiento mintiendo, faroleando, robando o haciendo trampas, suma +2. Con un acierto fuerte con coincidencia, tu engaño crea una oportunidad inesperada: toma tanto +impulso como tu sombra.
+
+      Mejoras: _Granuja II_, _Granuja III_.
+    tags: [baza, senda, de-granuja, ayuda-movimiento, mas-2, impulso-coincidencia-sombra]
+    needs: { not: { self.items.granuja.count: { gte: 1 } } }
+  granuja-2:
+    name: 'Granuja II'
+    description: 'Cuando Estableces un Contacto buscando un contacto nuevo, puedes tirar +sombra. Si lo haces, vuelve a tirar los dados que quieras si fallas, e imagina cómo tu reputación o tus contactos en los bajos fondos te llevan a alguien de mala fama.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-granuja,
+        ayuda-make-connection,
+        tira-sombra,
+        repite-fallo-make-connection,
+      ]
+    needs: { self.items.granuja.count: { gte: 1 }, not: { self.items.granuja-2.count: { gte: 1 } } }
+  granuja-3:
+    name: 'Granuja III'
+    description: 'Cuando huyes rápido o sales de una situación con engaños y quemas el impulso para conseguir un acierto fuerte, toma +1 impulso después de reiniciarlo. Si imaginas cómo este éxito momentáneo te augura problemas, marca 2 rayas en tu legado de misiones.'
+    tags: [capacidad, de-senda, de-granuja]
+    needs: { self.items.granuja.count: { gte: 1 }, not: { self.items.granuja-3.count: { gte: 1 } } }
+  vidente:
+    name: 'Vidente'
+    description: |-
+      Senda.
+
+      Cuando imaginas que tienes un sueño profético, puedes Preguntar al Oráculo por sus detalles con un oráculo interpretativo como Acción y Tema o Descriptor y Foco. Si apuntas la respuesta, y más tarde te encuentras en una situación que hace realidad la visión, toma un acierto fuerte automático (una sola vez) al hacer un movimiento para actuar según tu premonición. Luego, borra la profecía. Solo puede haber una profecía activa a la vez.
+
+      Mejoras: _Vidente II_, _Vidente III_.
+    tags: [baza, senda, de-vidente]
+    needs: { not: { self.items.vidente.count: { gte: 1 } } }
+  vidente-2:
+    name: 'Vidente II'
+    description: 'Cuando te concentras o meditas para Reunir Información sobre un lugar, un ser o una situación (en persona o a distancia), tira +espíritu y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-senda, de-vidente, ayuda-gather-information, tira-espiritu, impulso-1]
+    needs: { self.items.vidente.count: { gte: 1 }, not: { self.items.vidente-2.count: { gte: 1 } } }
+  vidente-3:
+    name: 'Vidente III'
+    description: 'Cuando tú o un aliado sacáis una coincidencia al Realizar una Estancia en una comunidad o Emprender una Expedición dentro de un lugar, puedes imaginar que te llega de repente una revelación sobre ese lugar. Si lo haces, toma +2 impulso.'
+    tags: [capacidad, de-senda, de-vidente]
+    needs: { self.items.vidente.count: { gte: 1 }, not: { self.items.vidente-3.count: { gte: 1 } } }
+  umbrio:
+    name: 'Umbrío'
+    description: |-
+      Senda.
+
+      Recurriendo a energías esotéricas, puedes envolver tu cuerpo al instante en el velo de sombras del vacío. Cuando estás velado y haces un movimiento para emboscar, esconderte o moverte a hurtadillas, puedes fijar tu dado de acción en 5; en la oscuridad, en 6. Con un fallo, además del coste que haya, quedas al descubierto y no puedes volver a velarte hasta que se resuelva la situación.
+
+      Mejoras: _Umbrío II_, _Umbrío III_.
+    tags: [baza, senda, de-umbrio, ayuda-movimiento, opciones, a-dado-5, b-dado-6]
+    needs: { not: { self.items.umbrio.count: { gte: 1 } } }
+  umbrio-2:
+    name: 'Umbrío II'
+    description: 'Cuando extiendes tu velo para sumir en la oscuridad lo que te rodea, tira +sombra. Con un acierto fuerte, la oscuridad llega a todos los espacios cercanos. Con un acierto débil, solo a lo que te rodea. Con un fallo, no lo consigues y atraes una atención no deseada.'
+    tags: [capacidad, de-senda, de-umbrio]
+    needs: { self.items.umbrio.count: { gte: 1 }, not: { self.items.umbrio-2.count: { gte: 1 } } }
+  umbrio-3:
+    name: 'Umbrío III'
+    description: 'Cuando dejas caer tu velo a propósito para mostrarte por sorpresa o con dramatismo, renunciando a usarlo más en esta situación, toma +2 impulso.'
+    tags: [capacidad, de-senda, de-umbrio]
+    needs: { self.items.umbrio.count: { gte: 1 }, not: { self.items.umbrio-3.count: { gte: 1 } } }
+  cazamonstruos:
+    name: 'Cazamonstruos'
+    description: |-
+      Senda.
+
+      Cuando haces un movimiento para investigar, rastrear o acechar a un enemigo inhumano, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _Cazamonstruos II_, _Cazamonstruos III_.
+    tags: [baza, senda, de-cazamonstruos, ayuda-movimiento, mas-1, impulso-1]
+    needs: { not: { self.items.cazamonstruos.count: { gte: 1 } } }
+  cazamonstruos-2:
+    name: 'Cazamonstruos II'
+    description: 'Cuando Haces un Juramento de Hierro (formidable o más) para matar a un enemigo inhumano al servicio de una comunidad, vuelve a tirar los dados que quieras. Cuando Cumples tu Juramento y aciertas, marca también 2 rayas en tu legado de vínculos.'
+    tags: [capacidad, de-senda, de-cazamonstruos, repite-swear-vow]
+    needs:
+      {
+        self.items.cazamonstruos.count: { gte: 1 },
+        not: { self.items.cazamonstruos-2.count: { gte: 1 } },
+      }
+  cazamonstruos-3:
+    name: 'Cazamonstruos III'
+    description: 'Cuando Entras en la Refriega con el objetivo de matar a un enemigo inhumano, toma +2 impulso. Si eliges enfrentarte a la criatura en sus propios términos al empezar la pelea, imagina el arma, la protección o la ayuda crucial que dejas de lado, y sube el objetivo un rango. Si después de este sacrificio Tomas una Acción Decisiva y sacas un acierto fuerte, llévate un trofeo de tu victoria y marca 2 rayas en tu legado de misiones.'
+    tags: [capacidad, de-senda, de-cazamonstruos, ayuda-enter-fray, impulso-siempre-2]
+    needs:
+      {
+        self.items.cazamonstruos.count: { gte: 1 },
+        not: { self.items.cazamonstruos-3.count: { gte: 1 } },
+      }
+  detective:
+    name: 'Detective'
+    description: |-
+      Senda.
+
+      Cuando Haces un Juramento de Hierro para resolver un asesinato, una desaparición, un robo u otro misterio, el rango de la misión no puede ser más que formidable. Luego, cuando Reúnes Información durante la investigación, tira tres dados de desafío y elige dos. Si dos coinciden, debes usar esos. Con un fallo con coincidencia, imagina lo que descubres de una conspiración o una traición más profunda, sube un rango la misión (épica como mucho) y usa el nuevo rango al marcar progreso.
+
+      Mejoras: _Detective II_, _Detective III_.
+    tags: [baza, senda, de-detective]
+    needs: { not: { self.items.detective.count: { gte: 1 } } }
+  detective-2:
+    name: 'Detective II'
+    description: 'Cuando haces un movimiento para evitar que te detecten mientras vigilas a una persona o un lugar, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-senda, de-detective, ayuda-movimiento, mas-1, impulso-1]
+    needs:
+      { self.items.detective.count: { gte: 1 }, not: { self.items.detective-2.count: { gte: 1 } } }
+  detective-3:
+    name: 'Detective III'
+    description: 'Cuando Estableces un Contacto con un posible informante, puedes (en vez de tirar) tomar un acierto débil automático.'
+    tags: [capacidad, de-senda, de-detective, ayuda-make-connection, debil-auto]
+    needs:
+      { self.items.detective.count: { gte: 1 }, not: { self.items.detective-3.count: { gte: 1 } } }
+  francotirador:
+    name: 'Francotirador'
+    description: |-
+      Senda. Requisito: si empuñas un fusil.
+
+      Cuando apuntas a un enemigo menor desde lejos (fuera de una pelea), tira +ingenio. Con un acierto fuerte, queda fuera de combate; si quedan otros enemigos y Entras en la Refriega contra ellos, marca progreso. Con un acierto débil, igual, pero pierdes tiempo o posición: Perder Impulso (-1). Con un fallo, atraes la atención o te enfrentas a represalias: Paga el Precio.
+
+      Mejoras: _Francotirador II_, _Francotirador III_.
+    tags: [baza, senda, de-francotirador]
+    needs: { not: { self.items.francotirador.count: { gte: 1 } } }
+  francotirador-2:
+    name: 'Francotirador II'
+    description: 'Cuando Atacas desde lejos con tiempo para afinar el tiro, puedes tirar +ingenio. Si lo haces, marca progreso con un acierto fuerte.'
+    tags: [capacidad, de-senda, de-francotirador, ayuda-strike, tira-ingenio, progreso-fuerte]
+    needs:
+      {
+        self.items.francotirador.count: { gte: 1 },
+        not: { self.items.francotirador-2.count: { gte: 1 } },
+      }
+  francotirador-3:
+    name: 'Francotirador III'
+    description: 'Cuando Aseguras una Ventaja estudiando una situación lejana con la mira del fusil, o Ganas Terreno apuntando con cuidado, puedes sacrificar tiempo a cambio de más certeza. Si lo haces (decídelo antes de tirar), Perder Impulso (-1, -2 o -3) y suma esa cantidad. Luego, toma +1 impulso con un acierto fuerte.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-francotirador,
+        ayuda-secure-advantage,
+        ayuda-gain-ground,
+        opciones,
+        a-cuesta-impulso-1,
+        a-mas-1,
+        b-cuesta-impulso-2,
+        b-mas-2,
+        impulso-fuerte-1,
+      ]
+    needs:
+      {
+        self.items.francotirador.count: { gte: 1 },
+        not: { self.items.francotirador-3.count: { gte: 1 } },
+      }
+  tecnico:
+    name: 'Técnico'
+    description: |-
+      Senda.
+
+      Cuando haces un movimiento para configurar, optimizar, piratear o alterar un sistema electrónico, suma +1. Con un acierto débil, puedes tentar a la suerte: si lo haces, vuelve a tirar todos los dados y suma +2 (en vez de +1).
+
+      Mejoras: _Técnico II_, _Técnico III_.
+    tags: [baza, senda, de-tecnico, ayuda-movimiento, mas-1]
+    needs: { not: { self.items.tecnico.count: { gte: 1 } } }
+  tecnico-2:
+    name: 'Técnico II'
+    description: 'Cuando Recibes Daños y fallas, puedes intentar redirigir la energía o reiniciar los sistemas críticos. Si lo haces, antes Perder Impulso (-2). Luego, vuelve a tirar todos los dados, suma +ingenio en vez de +integridad, y un acierto débil cuenta como fallo.'
+    tags: [capacidad, de-senda, de-tecnico]
+    needs: { self.items.tecnico.count: { gte: 1 }, not: { self.items.tecnico-2.count: { gte: 1 } } }
+  tecnico-3:
+    name: 'Técnico III'
+    description: 'Cuando Enfrentas el Peligro o Aseguras una Ventaja creando un programa para una función concreta y compleja, suma +2 y toma +1 impulso con un acierto. Una sola vez, cuando activas el programa para que cumpla su función, vuelve a tirar los dados que quieras.'
+    tags:
+      [capacidad, de-senda, de-tecnico, ayuda-face-danger, ayuda-secure-advantage, mas-2, impulso-1]
+    needs: { self.items.tecnico.count: { gte: 1 }, not: { self.items.tecnico-3.count: { gte: 1 } } }
+  comerciante:
+    name: 'Comerciante'
+    description: |-
+      Senda.
+
+      Cuando Realizas una Estancia o Fuerzas, puedes tirar +suministros. Si lo haces, Sacrificar Suministros (-1).
+
+      Mejoras: _Comerciante II_, _Comerciante III_.
+    tags:
+      [baza, senda, de-comerciante, ayuda-sojourn, ayuda-compel, tira-suministros, suministros-1]
+    needs: { not: { self.items.comerciante.count: { gte: 1 } } }
+  comerciante-2:
+    name: 'Comerciante II'
+    description: 'Cuando Estableces un Contacto con un mercader o un proveedor, suma +1. Cuando Reabasteces comerciando con él, vuelve a tirar tu dado de acción si es menor que tus suministros. Con un acierto fuerte, toma +1 impulso o +1 suministros.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-comerciante,
+        ayuda-make-connection,
+        mas-1-make-connection,
+        repite-dado-suministros-resupply,
+      ]
+    needs:
+      {
+        self.items.comerciante.count: { gte: 1 },
+        not: { self.items.comerciante-2.count: { gte: 1 } },
+      }
+  comerciante-3:
+    name: 'Comerciante III'
+    description: 'Cuando tú o un aliado Realizáis una Estancia y sacáis un acierto fuerte con coincidencia, tienes la ocasión de hacerte con un objeto único o una carga valiosa. Imagina la oportunidad y el obstáculo que debes superar para conseguirla. Si lo logras, marca 2 rayas en tu legado de misiones. Una sola vez, puedes usar esta adquisición para tomar un acierto fuerte automático en un movimiento en el que cuenten tus recursos.'
+    tags: [capacidad, de-senda, de-comerciante]
+    needs:
+      {
+        self.items.comerciante.count: { gte: 1 },
+        not: { self.items.comerciante-3.count: { gte: 1 } },
+      }
+  vestigio:
+    name: 'Vestigio'
+    description: |-
+      Senda. Escribe de qué pueblo eres el último.
+
+      Eres todo lo que queda de un pueblo, una cultura o una tradición. Cuando Enfrentas la Muerte o la Desolación, las visiones de tu herencia te dan fuerzas para seguir. Imagina cómo se manifiesta, y vuelve a tirar los dados que quieras. Con un acierto fuerte con coincidencia, se revela un aspecto nuevo y sorprendente de tu herencia: toma +2 impulso y marca 2 rayas en tu legado de vínculos.
+
+      Mejoras: _Vestigio II_, _Vestigio III_.
+    tags:
+      [
+        baza,
+        senda,
+        de-vestigio,
+        repite-face-death,
+        repite-face-desolation,
+        ayuda-face-death,
+        ayuda-face-desolation,
+        impulso-coincidencia-2,
+        vinculos-coincidencia-2,
+      ]
+    needs: { not: { self.items.vestigio.count: { gte: 1 } } }
+  vestigio-2:
+    name: 'Vestigio II'
+    description: 'Cuando Aseguras una Ventaja o Fuerzas con un relato, una actuación o una ceremonia, imagina lo que revelas de tu herencia. Luego, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-senda, de-vestigio, ayuda-secure-advantage, ayuda-compel, mas-1, impulso-1]
+    needs:
+      { self.items.vestigio.count: { gte: 1 }, not: { self.items.vestigio-2.count: { gte: 1 } } }
+  vestigio-3:
+    name: 'Vestigio III'
+    description: 'Llevas una reliquia física de tu herencia: imagina sus poderes o su naturaleza. Cuando haces un movimiento con su ayuda directa y fallas, puedes volver a tirar tu dado de acción.'
+    tags: [capacidad, de-senda, de-vestigio, repite-dado-fallo]
+    needs:
+      { self.items.vestigio.count: { gte: 1 }, not: { self.items.vestigio-3.count: { gte: 1 } } }
+  veterano:
+    name: 'Veterano'
+    description: |-
+      Senda.
+
+      Cuando estás en una pelea, tu reinicio de impulso sube 1. Luego, si quemas el impulso para mejorar el resultado, suma +1 a tu próximo movimiento.
+
+      Mejoras: _Veterano II_, _Veterano III_.
+    tags: [baza, senda, de-veterano]
+    needs: { not: { self.items.veterano.count: { gte: 1 } } }
+  veterano-2:
+    name: 'Veterano II'
+    description: 'Cuando Estableces un Contacto, suma +1. Si sacas una coincidencia, tenéis un pasado en común. Con un acierto fuerte con coincidencia, una vez luchaste a su lado y te debe un favor: marca 1 raya en tu legado de vínculos y Desarrolla tu Relación ahora. Con un fallo con coincidencia, una vez luchaste contra él, y te guarda rencor.'
+    tags: [capacidad, de-senda, de-veterano, ayuda-make-connection, mas-1, vinculos-coincidencia-1]
+    needs:
+      { self.items.veterano.count: { gte: 1 }, not: { self.items.veterano-2.count: { gte: 1 } } }
+  veterano-3:
+    name: 'Veterano III'
+    description: 'Cuando Aseguras una Ventaja o Ganas Terreno contando o recordando una lección difícil de tus batallas, imagina el recuerdo y suma +1. Con un acierto, toma +1 impulso.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-veterano,
+        ayuda-secure-advantage,
+        ayuda-gain-ground,
+        mas-1,
+        impulso-1,
+      ]
+    needs:
+      { self.items.veterano.count: { gte: 1 }, not: { self.items.veterano-3.count: { gte: 1 } } }
+  nacido-vacio:
+    name: 'Nacido en el vacío'
+    description: |-
+      Senda.
+
+      Estás hecho para la vida en el vacío infinito. Cuando estás en el espacio (o en un vehículo o una estación espaciales), tu reinicio de impulso sube 1. Cuando entras en la superficie de un planeta o en un entorno de gravedad alta, Perder Impulso (-1).
+
+      Mejoras: _Nacido en el vacío II_, _Nacido en el vacío III_.
+    tags: [baza, senda, de-nacido-vacio]
+    needs: { not: { self.items.nacido-vacio.count: { gte: 1 } } }
+  nacido-vacio-2:
+    name: 'Nacido en el vacío II'
+    description: 'Cuando Realizas una Estancia o Estableces un Contacto en una comunidad espacial, suma +1. Si te Relajas allí y sacas un acierto fuerte, toma +1 espíritu o +1 impulso.'
+    tags: [capacidad, de-senda, de-nacido-vacio, ayuda-sojourn, ayuda-make-connection, mas-1]
+    needs:
+      {
+        self.items.nacido-vacio.count: { gte: 1 },
+        not: { self.items.nacido-vacio-2.count: { gte: 1 } },
+      }
+  nacido-vacio-3:
+    name: 'Nacido en el vacío III'
+    description: 'Cuando haces un movimiento para una maniobra física ágil (saltar, esquivar) en gravedad baja, suma +1 y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, ganas velocidad o te pones en la posición perfecta: toma otro +1 impulso.'
+    tags:
+      [
+        capacidad,
+        de-senda,
+        de-nacido-vacio,
+        ayuda-movimiento,
+        mas-1,
+        impulso-1,
+        impulso-coincidencia-1,
+      ]
+    needs:
+      {
+        self.items.nacido-vacio.count: { gte: 1 },
+        not: { self.items.nacido-vacio-3.count: { gte: 1 } },
+      }
+  maestro-armas:
+    name: 'Maestro de armas'
+    description: |-
+      Senda.
+
+      Eres un arsenal andante, con un arma para cada ocasión. Cuando Entras en la Refriega en un combate personal, suma +1 y toma +1 impulso con un acierto. Una vez por pelea, cuando Ganas Terreno cambiando de arma o de táctica, toma un acierto fuerte automático.
+
+      Mejoras: _Maestro de armas II_, _Maestro de armas III_.
+    tags: [baza, senda, de-maestro-armas, ayuda-enter-fray, mas-1, impulso-1]
+    needs: { not: { self.items.maestro-armas.count: { gte: 1 } } }
+  maestro-armas-2:
+    name: 'Maestro de armas II'
+    description: 'Cuando Atacas con un arma personal que tiene munición limitada o un modo de un solo uso, suma +1 y marca progreso con un acierto. Luego, Sacrificar Suministros (-1). Si sacas un acierto fuerte en este ataque y Tomas de inmediato una Acción Decisiva, puedes conservar el valor de uno de los dados de desafío de tu Ataque en vez de tirar ese dado.'
+    tags:
+      [capacidad, de-senda, de-maestro-armas, ayuda-strike, mas-1, progreso, suministros-despues-1]
+    needs:
+      {
+        self.items.maestro-armas.count: { gte: 1 },
+        not: { self.items.maestro-armas-2.count: { gte: 1 } },
+      }
+  maestro-armas-3:
+    name: 'Maestro de armas III'
+    description: 'Cuando Aseguras una Ventaja equipándote y reuniendo tu equipo para un encuentro o una misión peligrosa, puedes tirar +suministros. Si lo haces, toma +2 impulso con un acierto.'
+    tags:
+      [capacidad, de-senda, de-maestro-armas, ayuda-secure-advantage, tira-suministros, impulso-2]
+    needs:
+      {
+        self.items.maestro-armas.count: { gte: 1 },
+        not: { self.items.maestro-armas-3.count: { gte: 1 } },
+      }
+  exotraje:
+    name: 'Exotraje'
+    description: |-
+      Vehículo de apoyo (integridad 6): ponle nombre.
+
+      Tu pesado exotraje lleva a un piloto, está sellado contra entornos hostiles y lleva armas fijas o de mano. Cuando haces un movimiento de fuerza, destructivo o de resistencia, puedes (después de tirar) cambiar el valor de tu dado de acción por la integridad del traje; si lo haces, Perder Impulso (-1).
+
+      Mejoras: _Exotraje II_, _Exotraje III_.
+    tags: [baza, apoyo, de-exotraje, compartida]
+    integridad: 6
+    integridad-max: 6
+    maltrecho: 0
+    needs: { not: { self.items.exotraje.count: { gte: 1 } } }
+  exotraje-2:
+    name: 'Exotraje II'
+    description: 'Tu exotraje lleva propulsores: puedes maniobrar en gravedad cero, dar saltos impulsados y bajar a una superficie desde lo alto. Cuando gastas combustible para superar un obstáculo crítico (decídelo después de tirar), puedes volver a tirar los dados que quieras. Si lo haces, Sacrificar Suministros (-1).'
+    tags: [capacidad, de-apoyo, de-exotraje, compartida, repite-suministros-1]
+    needs:
+      { self.items.exotraje.count: { gte: 1 }, not: { self.items.exotraje-2.count: { gte: 1 } } }
+  exotraje-3:
+    name: 'Exotraje III'
+    description: 'Cuando Recibes Daños, puedes volver a tirar un dado de desafío.'
+    tags: [capacidad, de-apoyo, de-exotraje, compartida, repite-desafio-compartida-withstand-damage]
+    needs:
+      { self.items.exotraje.count: { gte: 1 }, not: { self.items.exotraje-3.count: { gte: 1 } } }
+  aeromoto:
+    name: 'Aeromoto'
+    description: |-
+      Vehículo de apoyo (integridad 3): ponle nombre.
+
+      Tu aeromoto desarmada es un transporte terrestre rápido en la superficie de los planetas, para dos personas y su equipo. Cuando Emprendes una Expedición (+filo), toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, además te adelantas o encuentras un camino nuevo: marca progreso.
+
+      Mejoras: _Aeromoto II_, _Aeromoto III_.
+    tags:
+      [
+        baza,
+        apoyo,
+        de-aeromoto,
+        compartida,
+        ayuda-undertake-expedition-filo,
+        impulso-1,
+        expedicion-coincidencia,
+      ]
+    integridad: 3
+    integridad-max: 3
+    maltrecho: 0
+    needs: { not: { self.items.aeromoto.count: { gte: 1 } } }
+  aeromoto-2:
+    name: 'Aeromoto II'
+    description: 'Cuando enciendes el postcombustor de la moto y haces un movimiento para una maniobra arriesgada, puedes sumar +integridad y tomar +2 impulso con un acierto fuerte. Si lo haces, un acierto débil cuenta como fallo.'
+    tags:
+      [
+        capacidad,
+        de-apoyo,
+        de-aeromoto,
+        compartida,
+        ayuda-movimiento,
+        mas-integridad,
+        impulso-fuerte-2,
+        debil-es-fallo,
+      ]
+    needs:
+      { self.items.aeromoto.count: { gte: 1 }, not: { self.items.aeromoto-2.count: { gte: 1 } } }
+  aeromoto-3:
+    name: 'Aeromoto III'
+    description: 'Cuando haces un movimiento maniobrando con la moto y quemas el impulso para mejorar el resultado, tira tu dado de acción. Con 5 o 6, no reinicies el impulso.'
+    tags: [capacidad, de-apoyo, de-aeromoto, compartida]
+    needs:
+      { self.items.aeromoto.count: { gte: 1 }, not: { self.items.aeromoto-3.count: { gte: 1 } } }
+  todoterreno:
+    name: 'Todoterreno'
+    description: |-
+      Vehículo de apoyo (integridad 5): ponle nombre.
+
+      Tu todoterreno desarmado es un transporte protegido en la superficie de los planetas. Cuando Emprendes una Expedición o Estableces una Ruta, suma +1. Cuando Terminas una Expedición en tu todoterreno, puedes volver a tirar un dado de desafío.
+
+      Mejoras: _Todoterreno II_, _Todoterreno III_.
+    tags:
+      [
+        baza,
+        apoyo,
+        de-todoterreno,
+        compartida,
+        ayuda-undertake-expedition,
+        ayuda-set-course,
+        mas-1,
+        repite-desafio-compartida-finish-expedition,
+      ]
+    integridad: 5
+    integridad-max: 5
+    maltrecho: 0
+    needs: { not: { self.items.todoterreno.count: { gte: 1 } } }
+  todoterreno-2:
+    name: 'Todoterreno II'
+    description: 'Puedes equipar tu todoterreno con una baza de módulo sin coste extra. Cuando Recibes Daños, el módulo puede romperse o destruirse como en un vehículo de mando. Si reconfiguras tu todoterreno, gasta 1 de experiencia, descarta el módulo y equipa otro con el mismo número de capacidades marcadas.'
+    tags: [capacidad, de-apoyo, de-todoterreno, compartida]
+    needs:
+      {
+        self.items.todoterreno.count: { gte: 1 },
+        not: { self.items.todoterreno-2.count: { gte: 1 } },
+      }
+  todoterreno-3:
+    name: 'Todoterreno III'
+    description: 'Cuando Enfrentas el Peligro o Reaccionas Bajo el Fuego recibiendo un golpe o atravesando un obstáculo, puedes tirar +integridad. Si lo haces, toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-apoyo,
+        de-todoterreno,
+        compartida,
+        ayuda-face-danger,
+        ayuda-react-under-fire,
+        tira-integridad,
+        impulso-1,
+      ]
+    needs:
+      {
+        self.items.todoterreno.count: { gte: 1 },
+        not: { self.items.todoterreno-3.count: { gte: 1 } },
+      }
+  capsula:
+    name: 'Cápsula de servicio'
+    description: |-
+      Vehículo de apoyo (integridad 4): ponle nombre.
+
+      Tu vehículo utilitario desarmado lleva a un piloto para operaciones de corto alcance en gravedad baja. Cuando haces un movimiento usando sus brazos manipuladores para una tarea delicada o de fuerza, suma +1 y toma +1 impulso con un acierto.
+
+      Mejoras: _Cápsula de servicio II_, _Cápsula de servicio III_.
+    tags: [baza, apoyo, de-capsula, compartida, ayuda-movimiento, mas-1, impulso-1]
+    integridad: 4
+    integridad-max: 4
+    maltrecho: 0
+    needs: { not: { self.items.capsula.count: { gte: 1 } } }
+  capsula-2:
+    name: 'Cápsula de servicio II'
+    description: 'Cuando Enfrentas el Peligro, Ganas Terreno o Reaccionas Bajo el Fuego maniobrando la cápsula por una zona peligrosa u obstruida, elige cómo y tira +integridad. **Con cuidado:** suma +2 y Perder Impulso (-1). **Sin miedo:** toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-apoyo,
+        de-capsula,
+        compartida,
+        ayuda-face-danger,
+        ayuda-gain-ground,
+        ayuda-react-under-fire,
+        tira-integridad,
+        opciones,
+        a-mas-2,
+        a-cuesta-impulso-1,
+        b-impulso-1,
+      ]
+    needs: { self.items.capsula.count: { gte: 1 }, not: { self.items.capsula-2.count: { gte: 1 } } }
+  capsula-3:
+    name: 'Cápsula de servicio III'
+    description: 'Cuando haces un movimiento pilotando la cápsula y la llevas al límite de sus capacidades, puedes tomar un acierto fuerte automático. Si lo haces, Recibir Daños (-2).'
+    tags:
+      [capacidad, de-apoyo, de-capsula, compartida, ayuda-movimiento, fuerte-auto, danos-despues-2]
+    needs: { self.items.capsula.count: { gte: 1 }, not: { self.items.capsula-3.count: { gte: 1 } } }
+  lanzadera:
+    name: 'Lanzadera'
+    description: |-
+      Vehículo de apoyo (integridad 4): ponle nombre.
+
+      Tu lanzadera desarmada es un transporte de corto alcance para varias personas y su equipo por el espacio o la atmósfera. Cuando viajas a un lugar (que no sea tu vehículo de mando), tú y tus aliados podéis tomar +1 impulso al llegar.
+
+      Mejoras: _Lanzadera II_, _Lanzadera III_.
+    tags: [baza, apoyo, de-lanzadera, compartida]
+    integridad: 4
+    integridad-max: 4
+    maltrecho: 0
+    needs: { not: { self.items.lanzadera.count: { gte: 1 } } }
+  lanzadera-2:
+    name: 'Lanzadera II'
+    description: 'Cuando Enfrentas el Peligro o Reaccionas Bajo el Fuego para atravesar cielos peligrosos, esquivar obstáculos o eludir un ataque, suma +1 y toma +1 impulso con un acierto.'
+    tags:
+      [
+        capacidad,
+        de-apoyo,
+        de-lanzadera,
+        compartida,
+        ayuda-face-danger,
+        ayuda-react-under-fire,
+        mas-1,
+        impulso-1,
+      ]
+    needs:
+      { self.items.lanzadera.count: { gte: 1 }, not: { self.items.lanzadera-2.count: { gte: 1 } } }
+  lanzadera-3:
+    name: 'Lanzadera III'
+    description: 'Tu lanzadera está sellada contra entornos de alta presión, puede viajar bajo el agua y resiste mejor el daño: cuando Recibes Daños, suma +1.'
+    tags: [capacidad, de-apoyo, de-lanzadera, compartida, ayuda-withstand-damage, mas-1]
+    needs:
+      { self.items.lanzadera.count: { gte: 1 }, not: { self.items.lanzadera-3.count: { gte: 1 } } }
+  esquife:
+    name: 'Esquife'
+    description: |-
+      Vehículo de apoyo (integridad 4): ponle nombre.
+
+      Tu esquife desarmado es una plataforma flotante que lleva a varias personas, equipo y carga sobre tierra o agua. Cuando Emprendes una Expedición o Estableces una Ruta, puedes fiarte de su sencilla resistencia y tirar +integridad. Si lo haces, toma +1 impulso con un acierto.
+
+      Mejoras: _Esquife II_, _Esquife III_.
+    tags:
+      [
+        baza,
+        apoyo,
+        de-esquife,
+        compartida,
+        ayuda-undertake-expedition,
+        ayuda-set-course,
+        tira-integridad,
+        impulso-1,
+      ]
+    integridad: 4
+    integridad-max: 4
+    maltrecho: 0
+    needs: { not: { self.items.esquife.count: { gte: 1 } } }
+  esquife-2:
+    name: 'Esquife II'
+    description: 'Tu esquife lleva un cañón en torreta. Cuando Atacas o Contraatacas disparándolo, tira +integridad y toma +1 impulso con un acierto. Con un acierto fuerte con coincidencia, tus disparos causan destrozos o siembran el caos: marca progreso.'
+    tags:
+      [
+        capacidad,
+        de-apoyo,
+        de-esquife,
+        compartida,
+        ayuda-strike,
+        ayuda-clash,
+        tira-integridad,
+        impulso-1,
+        progreso-coincidencia,
+      ]
+    needs: { self.items.esquife.count: { gte: 1 }, not: { self.items.esquife-2.count: { gte: 1 } } }
+  esquife-3:
+    name: 'Esquife III'
+    description: 'Tu esquife va bien abastecido. Cuando Revisas tu Equipo, suma +1 y toma +1 impulso con un acierto.'
+    tags: [capacidad, de-apoyo, de-esquife, compartida, ayuda-check-gear, mas-1, impulso-1]
+    needs: { self.items.esquife.count: { gte: 1 }, not: { self.items.esquife-3.count: { gte: 1 } } }
+  caza:
+    name: 'Caza ligero'
+    description: |-
+      Vehículo de apoyo (integridad 4): ponle nombre.
+
+      Tu caza ligero armado lleva a un solo piloto, para volar y combatir en el espacio o la atmósfera. Cuando Entras en la Refriega, puedes tirar +integridad; si lo haces, toma +2 impulso con un acierto.
+
+      Mejoras: _Caza ligero II_, _Caza ligero III_.
+    tags: [baza, apoyo, de-caza, compartida, ayuda-enter-fray, tira-integridad, impulso-2]
+    integridad: 4
+    integridad-max: 4
+    maltrecho: 0
+    needs: { not: { self.items.caza.count: { gte: 1 } } }
+  caza-2:
+    name: 'Caza ligero II'
+    description: 'Cuando Atacas o Contraatacas, suma +1. Con un acierto fuerte con coincidencia, marca progreso.'
+    tags:
+      [
+        capacidad,
+        de-apoyo,
+        de-caza,
+        compartida,
+        ayuda-strike,
+        ayuda-clash,
+        mas-1,
+        progreso-coincidencia,
+      ]
+    needs: { self.items.caza.count: { gte: 1 }, not: { self.items.caza-2.count: { gte: 1 } } }
+  caza-3:
+    name: 'Caza ligero III'
+    description: 'Cuando derrotas en persona a un enemigo notable con tu caza, imagina la marca de victoria que pintas en el fuselaje. Lleva la cuenta de tus victorias en esta casilla. Por cada cinco, marca 2 rayas en tu legado de misiones.'
+    tags: [capacidad, de-apoyo, de-caza, compartida]
+    marcador: 0
+    marcador-max: 5
+    needs: { self.items.caza.count: { gte: 1 }, not: { self.items.caza-3.count: { gte: 1 } } }

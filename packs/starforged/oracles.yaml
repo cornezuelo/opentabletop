@@ -1,0 +1,891 @@
+# Starforged's core oracles and the story's (Reference Guide, CC BY 4.0): Action, Theme, Descriptor, Focus
+# and what the fiction asks now and then. Spanish ours; ranges as the book has them.
+kind: table
+id: core-action
+tags: [ideas]
+name: 'Acción'
+description: |-
+  Un oráculo para interpretar: junto con su pareja da una idea para casi cualquier situación.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Abandonar' }
+  - { id: r2, range: 2, result: 'Adquirir' }
+  - { id: r3, range: 3, result: 'Avanzar' }
+  - { id: r4, range: 4, result: 'Afectar' }
+  - { id: r5, range: 5, result: 'Auxiliar' }
+  - { id: r6, range: 6, result: 'Llegar' }
+  - { id: r7, range: 7, result: 'Asaltar' }
+  - { id: r8, range: 8, result: 'Atacar' }
+  - { id: r9, range: 9, result: 'Vengar' }
+  - { id: r10, range: 10, result: 'Evitar' }
+  - { id: r11, range: 11, result: 'Aguardar' }
+  - { id: r12, range: 12, result: 'Comenzar' }
+  - { id: r13, range: 13, result: 'Traicionar' }
+  - { id: r14, range: 14, result: 'Reforzar' }
+  - { id: r15, range: 15, result: 'Abrir brecha' }
+  - { id: r16, range: 16, result: 'Romper' }
+  - { id: r17, range: 17, result: 'Capturar' }
+  - { id: r18, range: 18, result: 'Desafiar' }
+  - { id: r19, range: 19, result: 'Cambiar' }
+  - { id: r20, range: 20, result: 'Cargar' }
+  - { id: r21, range: 21, result: 'Chocar' }
+  - { id: r22, range: 22, result: 'Mandar' }
+  - { id: r23, range: 23, result: 'Comunicar' }
+  - { id: r24, range: 24, result: 'Construir' }
+  - { id: r25, range: 25, result: 'Controlar' }
+  - { id: r26, range: 26, result: 'Coordinar' }
+  - { id: r27, range: 27, result: 'Crear' }
+  - { id: r28, range: 28, result: 'Debatir' }
+  - { id: r29, range: 29, result: 'Derrotar' }
+  - { id: r30, range: 30, result: 'Defender' }
+  - { id: r31, range: 31, result: 'Desviar' }
+  - { id: r32, range: 32, result: 'Retar' }
+  - { id: r33, range: 33, result: 'Entregar' }
+  - { id: r34, range: 34, result: 'Exigir' }
+  - { id: r35, range: 35, result: 'Partir' }
+  - { id: r36, range: 36, result: 'Destruir' }
+  - { id: r37, range: 37, result: 'Distraer' }
+  - { id: r38, range: 38, result: 'Eliminar' }
+  - { id: r39, range: 39, result: 'Soportar' }
+  - { id: r40, range: 40, result: 'Escalar' }
+  - { id: r41, range: 41, result: 'Escoltar' }
+  - { id: r42, range: 42, result: 'Eludir' }
+  - { id: r43, range: 43, result: 'Explorar' }
+  - { id: r44, range: 44, result: 'Titubear' }
+  - { id: r45, range: 45, result: 'Encontrar' }
+  - { id: r46, range: 46, result: 'Terminar' }
+  - { id: r47, range: 47, result: 'Concentrar' }
+  - { id: r48, range: 48, result: 'Seguir' }
+  - { id: r49, range: 49, result: 'Fortificar' }
+  - { id: r50, range: 50, result: 'Reunir' }
+  - { id: r51, range: 51, result: 'Vigilar' }
+  - { id: r52, range: 52, result: 'Esconder' }
+  - { id: r53, range: 53, result: 'Retener' }
+  - { id: r54, range: 54, result: 'Cazar' }
+  - { id: r55, range: 55, result: 'Impresionar' }
+  - { id: r56, range: 56, result: 'Iniciar' }
+  - { id: r57, range: 57, result: 'Inspeccionar' }
+  - { id: r58, range: 58, result: 'Investigar' }
+  - { id: r59, range: 59, result: 'Viajar' }
+  - { id: r60, range: 60, result: 'Aprender' }
+  - { id: r61, range: 61, result: 'Dejar' }
+  - { id: r62, range: 62, result: 'Localizar' }
+  - { id: r63, range: 63, result: 'Perder' }
+  - { id: r64, range: 64, result: 'Manipular' }
+  - { id: r65, range: 65, result: 'Lamentar' }
+  - { id: r66, range: 66, result: 'Mover' }
+  - { id: r67, range: 67, result: 'Oponer' }
+  - { id: r68, range: 68, result: 'Abrumar' }
+  - { id: r69, range: 69, result: 'Perseverar' }
+  - { id: r70, range: 70, result: 'Preservar' }
+  - { id: r71, range: 71, result: 'Proteger' }
+  - { id: r72, range: 72, result: 'Incursionar' }
+  - { id: r73, range: 73, result: 'Reducir' }
+  - { id: r74, range: 74, result: 'Negarse' }
+  - { id: r75, range: 75, result: 'Rechazar' }
+  - { id: r76, range: 76, result: 'Liberar' }
+  - { id: r77, range: 77, result: 'Retirar' }
+  - { id: r78, range: 78, result: 'Indagar' }
+  - { id: r79, range: 79, result: 'Resistir' }
+  - { id: r80, range: 80, result: 'Restaurar' }
+  - { id: r81, range: 81, result: 'Revelar' }
+  - { id: r82, range: 82, result: 'Arriesgar' }
+  - { id: r83, range: 83, result: 'Maquinar' }
+  - { id: r84, range: 84, result: 'Buscar' }
+  - { id: r85, range: 85, result: 'Asegurar' }
+  - { id: r86, range: 86, result: 'Apoderarse' }
+  - { id: r87, range: 87, result: 'Servir' }
+  - { id: r88, range: 88, result: 'Compartir' }
+  - { id: r89, range: 89, result: 'Fortalecer' }
+  - { id: r90, range: 90, result: 'Convocar' }
+  - { id: r91, range: 91, result: 'Apoyar' }
+  - { id: r92, range: 92, result: 'Reprimir' }
+  - { id: r93, range: 93, result: 'Rendirse' }
+  - { id: r94, range: 94, result: 'Jurar' }
+  - { id: r95, range: 95, result: 'Amenazar' }
+  - { id: r96, range: 96, result: 'Transformar' }
+  - { id: r97, range: 97, result: 'Destapar' }
+  - { id: r98, range: 98, result: 'Sostener' }
+  - { id: r99, range: 99, result: 'Debilitar' }
+  - { id: r100, range: 100, result: 'Replegarse' }
+---
+kind: table
+id: core-theme
+tags: [ideas]
+name: 'Tema'
+description: |-
+  Un oráculo para interpretar: junto con su pareja da una idea para casi cualquier situación.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Capacidad' }
+  - { id: r2, range: 2, result: 'Ventaja' }
+  - { id: r3, range: 3, result: 'Alianza' }
+  - { id: r4, range: 4, result: 'Autoridad' }
+  - { id: r5, range: 5, result: 'Equilibrio' }
+  - { id: r6, range: 6, result: 'Barrera' }
+  - { id: r7, range: 7, result: 'Creencia' }
+  - { id: r8, range: 8, result: 'Sangre' }
+  - { id: r9, range: 9, result: 'Vínculo' }
+  - { id: r10, range: 10, result: 'Carga' }
+  - { id: r11, range: 11, result: 'Comercio' }
+  - { id: r12, range: 12, result: 'Comunidad' }
+  - { id: r13, range: 13, result: 'Corrupción' }
+  - { id: r14, range: 14, result: 'Creación' }
+  - { id: r15, range: 15, result: 'Crimen' }
+  - { id: r16, range: 16, result: 'Cultura' }
+  - { id: r17, range: 17, result: 'Cura' }
+  - { id: r18, range: 18, result: 'Peligro' }
+  - { id: r19, range: 19, result: 'Muerte' }
+  - { id: r20, range: 20, result: 'Deuda' }
+  - { id: r21, range: 21, result: 'Decadencia' }
+  - { id: r22, range: 22, result: 'Engaño' }
+  - { id: r23, range: 23, result: 'Defensa' }
+  - { id: r24, range: 24, result: 'Destino' }
+  - { id: r25, range: 25, result: 'Desastre' }
+  - { id: r26, range: 26, result: 'Descubrimiento' }
+  - { id: r27, range: 27, result: 'Enfermedad' }
+  - { id: r28, range: 28, result: 'Dominio' }
+  - { id: r29, range: 29, result: 'Sueño' }
+  - { id: r30, range: 30, result: 'Deber' }
+  - { id: r31, range: 31, result: 'Enemigo' }
+  - { id: r32, range: 32, result: 'Expedición' }
+  - { id: r33, range: 33, result: 'Facción' }
+  - { id: r34, range: 34, result: 'Fama' }
+  - { id: r35, range: 35, result: 'Familia' }
+  - { id: r36, range: 36, result: 'Miedo' }
+  - { id: r37, range: 37, result: 'Camaradería' }
+  - { id: r38, range: 38, result: 'Libertad' }
+  - { id: r39, range: 39, result: 'Codicia' }
+  - { id: r40, range: 40, result: 'Penuria' }
+  - { id: r41, range: 41, result: 'Odio' }
+  - { id: r42, range: 42, result: 'Salud' }
+  - { id: r43, range: 43, result: 'Historia' }
+  - { id: r44, range: 44, result: 'Hogar' }
+  - { id: r45, range: 45, result: 'Honor' }
+  - { id: r46, range: 46, result: 'Esperanza' }
+  - { id: r47, range: 47, result: 'Humanidad' }
+  - { id: r48, range: 48, result: 'Inocencia' }
+  - { id: r49, range: 49, result: 'Conocimiento' }
+  - { id: r50, range: 50, result: 'Trabajo' }
+  - { id: r51, range: 51, result: 'Lengua' }
+  - { id: r52, range: 52, result: 'Ley' }
+  - { id: r53, range: 53, result: 'Legado' }
+  - { id: r54, range: 54, result: 'Vida' }
+  - { id: r55, range: 55, result: 'Amor' }
+  - { id: r56, range: 56, result: 'Memoria' }
+  - { id: r57, range: 57, result: 'Naturaleza' }
+  - { id: r58, range: 58, result: 'Oportunidad' }
+  - { id: r59, range: 59, result: 'Paso' }
+  - { id: r60, range: 60, result: 'Paz' }
+  - { id: r61, range: 61, result: 'Fenómeno' }
+  - { id: r62, range: 62, result: 'Posesión' }
+  - { id: r63, range: 63, result: 'Poder' }
+  - { id: r64, range: 64, result: 'Precio' }
+  - { id: r65, range: 65, result: 'Orgullo' }
+  - { id: r66, range: 66, result: 'Premio' }
+  - { id: r67, range: 67, result: 'Profecía' }
+  - { id: r68, range: 68, result: 'Protección' }
+  - { id: r69, range: 69, result: 'Búsqueda' }
+  - { id: r70, range: 70, result: 'Relación' }
+  - { id: r71, range: 71, result: 'Religión' }
+  - { id: r72, range: 72, result: 'Reputación' }
+  - { id: r73, range: 73, result: 'Recurso' }
+  - { id: r74, range: 74, result: 'Revancha' }
+  - { id: r75, range: 75, result: 'Rival' }
+  - { id: r76, range: 76, result: 'Rumor' }
+  - { id: r77, range: 77, result: 'Seguridad' }
+  - { id: r78, range: 78, result: 'Santuario' }
+  - { id: r79, range: 79, result: 'Secreto' }
+  - { id: r80, range: 80, result: 'Solución' }
+  - { id: r81, range: 81, result: 'Espíritu' }
+  - { id: r82, range: 82, result: 'Extraño' }
+  - { id: r83, range: 83, result: 'Estrategia' }
+  - { id: r84, range: 84, result: 'Fuerza' }
+  - { id: r85, range: 85, result: 'Superstición' }
+  - { id: r86, range: 86, result: 'Suministro' }
+  - { id: r87, range: 87, result: 'Supervivencia' }
+  - { id: r88, range: 88, result: 'Tecnología' }
+  - { id: r89, range: 89, result: 'Tiempo' }
+  - { id: r90, range: 90, result: 'Herramienta' }
+  - { id: r91, range: 91, result: 'Intercambio' }
+  - { id: r92, range: 92, result: 'Verdad' }
+  - { id: r93, range: 93, result: 'Venganza' }
+  - { id: r94, range: 94, result: 'Juramento' }
+  - { id: r95, range: 95, result: 'Guerra' }
+  - { id: r96, range: 96, result: 'Advertencia' }
+  - { id: r97, range: 97, result: 'Debilidad' }
+  - { id: r98, range: 98, result: 'Riqueza' }
+  - { id: r99, range: 99, result: 'Arma' }
+  - { id: r100, range: 100, result: 'Mundo' }
+---
+kind: table
+id: core-descriptor
+tags: [ideas]
+name: 'Descriptor'
+description: |-
+  Un oráculo para interpretar: junto con su pareja da una idea para casi cualquier situación.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Abandonado' }
+  - { id: r2, range: 2, result: 'Abundante' }
+  - { id: r3, range: 3, result: 'Activo' }
+  - { id: r4, range: 4, result: 'Avanzado' }
+  - { id: r5, range: 5, result: 'Alienígena' }
+  - { id: r6, range: 6, result: 'Antiguo' }
+  - { id: r7, range: 7, result: 'Arcaico' }
+  - { id: r8, range: 8, result: 'Automatizado' }
+  - { id: r9, range: 9, result: 'Yermo' }
+  - { id: r10, range: 10, result: 'Biológico' }
+  - { id: r11, range: 11, result: 'Asolado' }
+  - { id: r12, range: 12, result: 'Bloqueado' }
+  - { id: r13, range: 13, result: 'Perforado' }
+  - { id: r14, range: 14, result: 'Roto' }
+  - { id: r15, range: 15, result: 'Capturado' }
+  - { id: r16, range: 16, result: 'Caótico' }
+  - { id: r17, range: 17, result: 'Civilizado' }
+  - { id: r18, range: 18, result: 'Derrumbado' }
+  - { id: r19, range: 19, result: 'Colosal' }
+  - { id: r20, range: 20, result: 'Confinado' }
+  - { id: r21, range: 21, result: 'Llamativo' }
+  - { id: r22, range: 22, result: 'Construido' }
+  - { id: r23, range: 23, result: 'Disputado' }
+  - { id: r24, range: 24, result: 'Corrompido' }
+  - { id: r25, range: 25, result: 'Creado' }
+  - { id: r26, range: 26, result: 'Dañado' }
+  - { id: r27, range: 27, result: 'Muerto' }
+  - { id: r28, range: 28, result: 'Mortífero' }
+  - { id: r29, range: 29, result: 'En descomposición' }
+  - { id: r30, range: 30, result: 'Defendido' }
+  - { id: r31, range: 31, result: 'Agotado' }
+  - { id: r32, range: 32, result: 'Desolado' }
+  - { id: r33, range: 33, result: 'Destruido' }
+  - { id: r34, range: 34, result: 'Diverso' }
+  - { id: r35, range: 35, result: 'Vacío' }
+  - { id: r36, range: 36, result: 'Engullido' }
+  - { id: r37, range: 37, result: 'Atrapante' }
+  - { id: r38, range: 38, result: 'Extenso' }
+  - { id: r39, range: 39, result: 'Expuesto' }
+  - { id: r40, range: 40, result: 'Ardiente' }
+  - { id: r41, range: 41, result: 'Ominoso' }
+  - { id: r42, range: 42, result: 'Olvidado' }
+  - { id: r43, range: 43, result: 'Desamparado' }
+  - { id: r44, range: 44, result: 'Fortificado' }
+  - { id: r45, range: 45, result: 'Inmundo' }
+  - { id: r46, range: 46, result: 'Frágil' }
+  - { id: r47, range: 47, result: 'Helado' }
+  - { id: r48, range: 48, result: 'En funcionamiento' }
+  - { id: r49, range: 49, result: 'Sombrío' }
+  - { id: r50, range: 50, result: 'Custodiado' }
+  - { id: r51, range: 51, result: 'Embrujado' }
+  - { id: r52, range: 52, result: 'Oculto' }
+  - { id: r53, range: 53, result: 'Acaparado' }
+  - { id: r54, range: 54, result: 'Hostil' }
+  - { id: r55, range: 55, result: 'Sumergido' }
+  - { id: r56, range: 56, result: 'Inaccesible' }
+  - { id: r57, range: 57, result: 'Infestado' }
+  - { id: r58, range: 58, result: 'Habitado' }
+  - { id: r59, range: 59, result: 'Aislado' }
+  - { id: r60, range: 60, result: 'Vivo' }
+  - { id: r61, range: 61, result: 'Perdido' }
+  - { id: r62, range: 62, result: 'Exuberante' }
+  - { id: r63, range: 63, result: 'Improvisado' }
+  - { id: r64, range: 64, result: 'Mecánico' }
+  - { id: r65, range: 65, result: 'Engañoso' }
+  - { id: r66, range: 66, result: 'En movimiento' }
+  - { id: r67, range: 67, result: 'Misterioso' }
+  - { id: r68, range: 68, result: 'Natural' }
+  - { id: r69, range: 69, result: 'Nuevo' }
+  - { id: r70, range: 70, result: 'Velado' }
+  - { id: r71, range: 71, result: 'Abierto' }
+  - { id: r72, range: 72, result: 'Apacible' }
+  - { id: r73, range: 73, result: 'Peligroso' }
+  - { id: r74, range: 74, result: 'Saqueado' }
+  - { id: r75, range: 75, result: 'Poderoso' }
+  - { id: r76, range: 76, result: 'Conservado' }
+  - { id: r77, range: 77, result: 'Prominente' }
+  - { id: r78, range: 78, result: 'Protegido' }
+  - { id: r79, range: 79, result: 'Radiante' }
+  - { id: r80, range: 80, result: 'Raro' }
+  - { id: r81, range: 81, result: 'Remoto' }
+  - { id: r82, range: 82, result: 'Rico' }
+  - { id: r83, range: 83, result: 'En ruinas' }
+  - { id: r84, range: 84, result: 'Sagrado' }
+  - { id: r85, range: 85, result: 'Seguro' }
+  - { id: r86, range: 86, result: 'Sellado' }
+  - { id: r87, range: 87, result: 'Secreto' }
+  - { id: r88, range: 88, result: 'Colonizado' }
+  - { id: r89, range: 89, result: 'Envuelto' }
+  - { id: r90, range: 90, result: 'Robado' }
+  - { id: r91, range: 91, result: 'Extraño' }
+  - { id: r92, range: 92, result: 'Subterráneo' }
+  - { id: r93, range: 93, result: 'Tóxico' }
+  - { id: r94, range: 94, result: 'Atrapado' }
+  - { id: r95, range: 95, result: 'Por descubrir' }
+  - { id: r96, range: 96, result: 'Antinatural' }
+  - { id: r97, range: 97, result: 'Inestable' }
+  - { id: r98, range: 98, result: 'Indómito' }
+  - { id: r99, range: 99, result: 'Valioso' }
+  - { id: r100, range: 100, result: 'Violento' }
+---
+kind: table
+id: core-focus
+tags: [ideas]
+name: 'Enfoque'
+description: |-
+  Un oráculo para interpretar: junto con su pareja da una idea para casi cualquier situación.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Alarma' }
+  - { id: r2, range: 2, result: 'Anomalía' }
+  - { id: r3, range: 3, result: 'Aparición' }
+  - { id: r4, range: 4, result: 'Archivo' }
+  - { id: r5, range: 5, result: 'Arte' }
+  - { id: r6, range: 6, result: 'Artefacto' }
+  - { id: r7, range: 7, result: 'Atmósfera' }
+  - { id: r8, range: 8, result: 'Campo de batalla' }
+  - { id: r9, range: 9, result: 'Baliza' }
+  - { id: r10, range: 10, result: 'Ser' }
+  - { id: r11, range: 11, result: 'Bloqueo' }
+  - { id: r12, range: 12, result: 'Frontera' }
+  - { id: r13, range: 13, result: 'Alijo' }
+  - { id: r14, range: 14, result: 'Carga' }
+  - { id: r15, range: 15, result: 'Mercancía' }
+  - { id: r16, range: 16, result: 'Encierro' }
+  - { id: r17, range: 17, result: 'Conexión' }
+  - { id: r18, range: 18, result: 'Contenedor' }
+  - { id: r19, range: 19, result: 'Creación' }
+  - { id: r20, range: 20, result: 'Criatura' }
+  - { id: r21, range: 21, result: 'Cruce' }
+  - { id: r22, range: 22, result: 'Datos' }
+  - { id: r23, range: 23, result: 'Escombros' }
+  - { id: r24, range: 24, result: 'Dispositivo' }
+  - { id: r25, range: 25, result: 'Dimensión' }
+  - { id: r26, range: 26, result: 'Descubrimiento' }
+  - { id: r27, range: 27, result: 'Ecosistema' }
+  - { id: r28, range: 28, result: 'Recinto' }
+  - { id: r29, range: 29, result: 'Energía' }
+  - { id: r30, range: 30, result: 'Entorno' }
+  - { id: r31, range: 31, result: 'Equipo' }
+  - { id: r32, range: 32, result: 'Experimento' }
+  - { id: r33, range: 33, result: 'Instalación' }
+  - { id: r34, range: 34, result: 'Facción' }
+  - { id: r35, range: 35, result: 'Flota' }
+  - { id: r36, range: 36, result: 'Fuerza' }
+  - { id: r37, range: 37, result: 'Fortificación' }
+  - { id: r38, range: 38, result: 'Gas' }
+  - { id: r39, range: 39, result: 'Tumba' }
+  - { id: r40, range: 40, result: 'Hábitat' }
+  - { id: r41, range: 41, result: 'Riesgo' }
+  - { id: r42, range: 42, result: 'Escondite' }
+  - { id: r43, range: 43, result: 'Hogar' }
+  - { id: r44, range: 44, result: 'Ilusión' }
+  - { id: r45, range: 45, result: 'Industria' }
+  - { id: r46, range: 46, result: 'Inteligencia' }
+  - { id: r47, range: 47, result: 'Guarida' }
+  - { id: r48, range: 48, result: 'Forma de vida' }
+  - { id: r49, range: 49, result: 'Líquido' }
+  - { id: r50, range: 50, result: 'Máquina' }
+  - { id: r51, range: 51, result: 'Material' }
+  - { id: r52, range: 52, result: 'Mecanismo' }
+  - { id: r53, range: 53, result: 'Mensaje' }
+  - { id: r54, range: 54, result: 'Mineral' }
+  - { id: r55, range: 55, result: 'Monumento' }
+  - { id: r56, range: 56, result: 'Obstáculo' }
+  - { id: r57, range: 57, result: 'Organismo' }
+  - { id: r58, range: 58, result: 'Brote' }
+  - { id: r59, range: 59, result: 'Puesto avanzado' }
+  - { id: r60, range: 60, result: 'Camino' }
+  - { id: r61, range: 61, result: 'Pueblo' }
+  - { id: r62, range: 62, result: 'Persona' }
+  - { id: r63, range: 63, result: 'Planta' }
+  - { id: r64, range: 64, result: 'Portal' }
+  - { id: r65, range: 65, result: 'Realidad' }
+  - { id: r66, range: 66, result: 'Refugio' }
+  - { id: r67, range: 67, result: 'Reliquia' }
+  - { id: r68, range: 68, result: 'Restos' }
+  - { id: r69, range: 69, result: 'Encuentro' }
+  - { id: r70, range: 70, result: 'Recurso' }
+  - { id: r71, range: 71, result: 'Ruta' }
+  - { id: r72, range: 72, result: 'Ruinas' }
+  - { id: r73, range: 73, result: 'Chatarra' }
+  - { id: r74, range: 74, result: 'Asentamiento' }
+  - { id: r75, range: 75, result: 'Cobijo' }
+  - { id: r76, range: 76, result: 'Nave' }
+  - { id: r77, range: 77, result: 'Atajo' }
+  - { id: r78, range: 78, result: 'Señal' }
+  - { id: r79, range: 79, result: 'Sonido' }
+  - { id: r80, range: 80, result: 'Almacén' }
+  - { id: r81, range: 81, result: 'Tormenta' }
+  - { id: r82, range: 82, result: 'Estructura' }
+  - { id: r83, range: 83, result: 'Suministro' }
+  - { id: r84, range: 84, result: 'Símbolo' }
+  - { id: r85, range: 85, result: 'Sistema' }
+  - { id: r86, range: 86, result: 'Tecnología' }
+  - { id: r87, range: 87, result: 'Terreno' }
+  - { id: r88, range: 88, result: 'Territorio' }
+  - { id: r89, range: 89, result: 'Umbral' }
+  - { id: r90, range: 90, result: 'Tiempo' }
+  - { id: r91, range: 91, result: 'Transporte' }
+  - { id: r92, range: 92, result: 'Trampa' }
+  - { id: r93, range: 93, result: 'Tesoro' }
+  - { id: r94, range: 94, result: 'Cámara' }
+  - { id: r95, range: 95, result: 'Vehículo' }
+  - { id: r96, range: 96, result: 'Mirador' }
+  - { id: r97, range: 97, result: 'Vacío' }
+  - { id: r98, range: 98, result: 'Arma' }
+  - { id: r99, range: 99, result: 'Mundo' }
+  - { id: r100, range: 100, result: 'Pecio' }
+---
+kind: table
+id: misc-story-complication
+tags: [ideas]
+name: 'Complicación de la historia'
+description: |-
+  Para inspirar la historia cuando lo pide la ficción.
+roll: d100
+entries:
+  - { id: r1, range: 1-4, result: 'Falla un equipo o un dispositivo crucial' }
+  - { id: r5, range: 5-7, result: 'Sabotean un equipo o un dispositivo crucial' }
+  - { id: r8, range: 8-10, result: 'Vence una deuda o una promesa' }
+  - {
+      id: r11,
+      range: 11-14,
+      result: 'Un enemigo revela poderes, habilidades o influencias inesperados',
+    }
+  - {
+      id: r15,
+      range: 15-17,
+      result: 'Un enemigo revela su verdadero propósito o su verdadera naturaleza',
+    }
+  - { id: r18, range: 18-20, result: 'Un enemigo se beneficia sin esperarlo de tus actos' }
+  - { id: r21, range: 21-23, result: 'Un lugar clave se vuelve inaccesible' }
+  - { id: r24, range: 24-26, result: 'Un lugar clave se ve amenazado o deja de ser seguro' }
+  - { id: r27, range: 27-29, result: 'Un desastre natural es inminente' }
+  - { id: r30, range: 30-33, result: 'Un objeto o un recurso necesario no está disponible' }
+  - { id: r34, range: 34-36, result: 'El objeto de una misión no es lo que creías' }
+  - { id: r37, range: 37-39, result: 'Reaparece un viejo enemigo' }
+  - { id: r40, range: 40-42, result: 'Problemas a la vez obligan a una decisión difícil' }
+  - { id: r43, range: 43-45, result: 'Alguien importante traiciona tu confianza' }
+  - { id: r46, range: 46-48, result: 'Alguien importante está amenazado o en peligro' }
+  - {
+      id: r49,
+      range: 49-51,
+      result: 'Alguien importante revela un secreto o un pasado problemático',
+    }
+  - { id: r52, range: 52-54, result: 'Desaparece algo importante' }
+  - {
+      id: r55,
+      range: 55-57,
+      result: 'Una tecnología o un dispositivo resulta tener efectos inesperados',
+    }
+  - { id: r58, range: 58-61, result: 'De pronto aprieta el tiempo' }
+  - { id: r62, range: 62-65, result: 'Salta una trampa' }
+  - {
+      id: r66,
+      range: 66-68,
+      result: 'Se revela el verdadero propósito de un contacto o un protector',
+    }
+  - { id: r69, range: 69-72, result: 'Una información de confianza resulta ser falsa' }
+  - {
+      id: r73,
+      range: 73-76,
+      result: 'Dos problemas en apariencia ajenos resultan estar relacionados',
+    }
+  - { id: r77, range: 77-80, result: 'Te socavan las dudas o tus puntos débiles' }
+  - { id: r81, range: 81-84, result: 'Aparecen enemigos inesperados' }
+  - { id: r85, range: 85-88, result: 'Un mensaje urgente te distrae de tu misión' }
+  - { id: r89, range: 89-92, result: 'Te rastrean o te siguen' }
+  - { id: r93, range: 93-95, result: 'Te desviaron de la verdadera crisis' }
+  - { id: r96, range: 96-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: misc-story-clue
+tags: [ideas]
+name: 'Pista de la historia'
+description: |-
+  Para inspirar la historia cuando lo pide la ficción.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Confirma un hecho o una pista que ya conocías' }
+  - { id: r4, range: 4-6, result: 'Se relaciona con un rumor o un escándalo conocido' }
+  - { id: r7, range: 7-9, result: 'Se relaciona con un misterio o una misión que parecían ajenos' }
+  - { id: r10, range: 10-12, result: 'Se relaciona con tus conocimientos o intereses' }
+  - { id: r13, range: 13-15, result: 'Contradice un hecho o una pista que ya conocías' }
+  - { id: r16, range: 16-18, result: 'Evoca un recuerdo personal' }
+  - { id: r19, range: 19-21, result: 'Evoca una anomalía o un fenómeno notable' }
+  - { id: r22, range: 22-24, result: 'Evoca una visión o una profecía' }
+  - { id: r25, range: 25-27, result: 'Tiene que ver con un referente cultural' }
+  - { id: r28, range: 28-30, result: 'Tiene que ver con una facción oculta o misteriosa' }
+  - { id: r31, range: 31-33, result: 'Tiene que ver con una persona oculta o misteriosa' }
+  - { id: r34, range: 34-36, result: 'Tiene que ver con una llave o un medio de acceso' }
+  - { id: r37, range: 37-39, result: 'Tiene que ver con una máquina o una tecnología' }
+  - { id: r40, range: 40-42, result: 'Tiene que ver con un ser o una criatura no humanos' }
+  - { id: r43, range: 43-45, result: 'Tiene que ver con una facción notable' }
+  - { id: r46, range: 46-48, result: 'Tiene que ver con una persona notable' }
+  - { id: r49, range: 49-51, result: 'Tiene que ver con una persona o una facción de tu pasado' }
+  - { id: r52, range: 52-54, result: 'Tiene que ver con un objeto personal' }
+  - { id: r55, range: 55-57, result: 'Tiene que ver con un enemigo o un rival' }
+  - { id: r58, range: 58-60, result: 'Tiene que ver con un organismo o una prueba biológica' }
+  - { id: r61, range: 61-63, result: 'Tiene que ver con una habilidad o un poder insólitos' }
+  - { id: r64, range: 64-66, result: 'Tiene que ver con alguien en quien confías' }
+  - { id: r67, range: 67-69, result: 'Tiene que ver con algo raro, caro o precioso' }
+  - { id: r70, range: 70-72, result: 'Lleva a un lugar lejano o desconocido' }
+  - { id: r73, range: 73-75, result: 'Lleva a un lugar oculto u olvidado' }
+  - { id: r76, range: 76-78, result: 'Lleva a un lugar cercano o conocido' }
+  - { id: r79, range: 79-81, result: 'Lleva a un lugar notable o central' }
+  - { id: r82, range: 82-84, result: 'Sugiere un historial de incidentes parecidos' }
+  - { id: r85, range: 85-87, result: 'Sugiere un acontecimiento o un plazo que se acerca' }
+  - { id: r88, range: 88-90, result: 'Sugiere un impostor o una falsificación' }
+  - {
+      id: r91,
+      range: 91-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: misc-anomaly-effect
+tags: [ideas]
+name: 'Efecto de una anomalía'
+description: |-
+  Para inspirar la historia cuando lo pide la ficción.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Altera o concentra la gravedad' }
+  - { id: r4, range: 4-6, result: 'Altera o remodela la materia inerte' }
+  - { id: r7, range: 7-9, result: 'Altera el aire o la atmósfera de alrededor' }
+  - { id: r10, range: 10-12, result: 'Altera los ecosistemas de alrededor' }
+  - { id: r13, range: 13-15, result: 'Despierta a los muertos' }
+  - { id: r16, range: 16-18, result: 'Provoca visiones o pesadillas angustiosas' }
+  - { id: r19, range: 19-21, result: 'Provoca un crecimiento biológico rápido o una infestación' }
+  - { id: r22, range: 22-24, result: 'Provoca enfermedad o debilidad' }
+  - { id: r25, range: 25-27, result: 'Corrompe la materia viva' }
+  - { id: r28, range: 28-30, result: 'Corrompe o infecta dispositivos u ordenadores' }
+  - { id: r31, range: 31-33, result: 'Crea manifestaciones o ilusiones' }
+  - {
+      id: r34,
+      range: 34-36,
+      result: 'Degrada o debilita el terreno o las estructuras de alrededor',
+    }
+  - { id: r37, range: 37-39, result: 'Agota la energía del equipo o de los dispositivos' }
+  - { id: r40, range: 40-42, result: 'Emite una energía violenta o destructiva' }
+  - { id: r43, range: 43-45, result: 'Emite radiación' }
+  - { id: r46, range: 46-48, result: 'Genera una barrera o una salvaguarda' }
+  - { id: r49, range: 49-51, result: 'Genera luces y sonidos intensos' }
+  - { id: r52, range: 52-54, result: 'Genera zarcillos de energía que reptan o agarran' }
+  - { id: r55, range: 55-57, result: 'Recolecta o destruye materia viva' }
+  - { id: r58, range: 58-60, result: 'Recolecta o destruye materia inerte' }
+  - { id: r61, range: 61-63, result: 'Anula o destruye equipo o dispositivos' }
+  - { id: r64, range: 64-66, result: 'Abre un camino a otro lugar' }
+  - { id: r67, range: 67-69, result: 'Replica la materia viva' }
+  - { id: r70, range: 70-72, result: 'Replica la materia inerte' }
+  - { id: r73, range: 73-75, result: 'Muestra atisbos del pasado remoto' }
+  - { id: r76, range: 76-78, result: 'Muestra atisbos del futuro lejano' }
+  - { id: r79, range: 79-81, result: 'Hace retroceder el tiempo unos momentos o minutos' }
+  - { id: r82, range: 82-84, result: 'Ralentiza o detiene el tiempo' }
+  - { id: r85, range: 85-87, result: 'Invoca o manifiesta un ser o una inteligencia antiguos' }
+  - { id: r88, range: 88-90, result: 'Invoca o manifiesta criaturas' }
+  - { id: r91, range: 91-93, result: 'Transporta a otro lugar' }
+  - { id: r94, range: 94-96, result: 'Desencadena una explosión catastrófica inminente' }
+  - { id: r97, range: 97-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: misc-combat-action
+tags: [ideas]
+name: 'Acción de combate'
+description: |-
+  Para inspirar la historia cuando lo pide la ficción.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Cortar el paso o aislar un objetivo' }
+  - { id: r4, range: 4-6, result: 'Causar daños temerarios' }
+  - { id: r7, range: 7-9, result: 'Cambiar de arma o de táctica' }
+  - { id: r10, range: 10-12, result: 'Forzar una rendición o una concesión' }
+  - { id: r13, range: 13-15, result: 'Coordinarse con aliados' }
+  - { id: r16, range: 16-18, result: 'Acorralar, atrapar o enredar' }
+  - { id: r19, range: 19-21, result: 'Contrarrestar o devolver un ataque' }
+  - { id: r22, range: 22-24, result: 'Crear una distracción' }
+  - { id: r25, range: 25-27, result: 'Destruir algo o inutilizarlo' }
+  - { id: r28, range: 28-30, result: 'Replegarse o mantener la distancia' }
+  - { id: r31, range: 31-33, result: 'Esconderse o colarse' }
+  - { id: r34, range: 34-36, result: 'Intimidar, provocar o asustar' }
+  - { id: r37, range: 37-39, result: 'Aprovechar la ventaja de un arma o una habilidad' }
+  - { id: r40, range: 40-42, result: 'Aprovechar el terreno o el entorno' }
+  - { id: r43, range: 43-45, result: 'Atraer a una posición vulnerable' }
+  - { id: r46, range: 46-48, result: 'Hacer un ataque cauto o de tanteo' }
+  - { id: r49, range: 49-51, result: 'Hacer un ataque feroz o poderoso' }
+  - { id: r52, range: 52-54, result: 'Hacer un ataque preciso o cuidadoso' }
+  - { id: r55, range: 55-57, result: 'Hacer un ataque suicida' }
+  - { id: r58, range: 58-60, result: 'Hacer un ataque indirecto' }
+  - { id: r61, range: 61-63, result: 'Acercarse o agarrar' }
+  - { id: r64, range: 64-66, result: 'Anular un sistema, un dispositivo o un arma' }
+  - { id: r67, range: 67-69, result: 'Arrollar una posición' }
+  - { id: r70, range: 70-72, result: 'Hacer una finta o un truco' }
+  - { id: r73, range: 73-75, result: 'Aprovechar una ventaja' }
+  - { id: r76, range: 76-78, result: 'Provocar una respuesta descuidada' }
+  - { id: r79, range: 79-81, result: 'Preparar una acción decisiva' }
+  - { id: r82, range: 82-84, result: 'Llevar la pelea a otra zona' }
+  - { id: r85, range: 85-87, result: 'Pedir ayuda o refuerzos' }
+  - { id: r88, range: 88-90, result: 'Ponerse a cubierto o reforzar las defensas' }
+  - { id: r91, range: 91-93, result: 'Usar un arma o una habilidad inesperada' }
+  - { id: r94, range: 94-96, result: 'Debilitar las defensas' }
+  - { id: r97, range: 97-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: generator
+id: action-theme
+tags: [ideas]
+name: 'Acción y tema'
+description: |-
+  Un verbo y un nombre juntos, para interpretar: un objetivo, una situación, un suceso.
+fields:
+  action: { table: table.core-action }
+  theme: { table: table.core-theme }
+template: '{{action.text}} + {{theme.text}}'
+---
+kind: generator
+id: descriptor-focus
+tags: [ideas]
+name: 'Descriptor y enfoque'
+description: |-
+  Un adjetivo y un nombre juntos, para interpretar: una persona, un lugar, una cosa.
+fields:
+  descriptor: { table: table.core-descriptor }
+  focus: { table: table.core-focus }
+template: '{{descriptor.text}} + {{focus.text}}'
+---
+# Ask the Oracle (Reference Guide, p. 24): yes on the number of the odds or less, the reverse of
+# Ironsworn's table. A match (11, 22… 00) is an extreme result or a twist.
+kind: oracle
+id: ask
+tags: [questions]
+name: Preguntar al Oráculo
+description: |-
+  Una pregunta de sí o no: elige la probabilidad de un «sí» y tira; sale sí con ese número o menos. Con una coincidencia en los dados (11, 22… 00), un resultado extremo o un giro.
+inputs:
+  odds:
+    label: Probabilidad
+    options: [almost-certain, likely, fifty-fifty, unlikely, small-chance]
+    labels:
+      almost-certain: 'Casi seguro (90 o menos)'
+      likely: 'Probable (75 o menos)'
+      fifty-fifty: '50/50 (50 o menos)'
+      unlikely: 'Improbable (25 o menos)'
+      small-chance: 'Pequeña posibilidad (10 o menos)'
+    default: fifty-fifty
+roll: d100
+variants:
+  almost-certain:
+    entries:
+      - {
+          id: yes-twist,
+          range: 1-90,
+          when: { dice.doubles: true },
+          result: 'Sí, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: 'yes', range: 1-90, result: 'Sí ({{roll}})' }
+      - {
+          id: no-twist,
+          range: 91-100,
+          when: { dice.doubles: true },
+          result: 'No, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: 'no', range: 91-100, result: 'No ({{roll}})' }
+  likely:
+    entries:
+      - {
+          id: yes-twist,
+          range: 1-75,
+          when: { dice.doubles: true },
+          result: 'Sí, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: 'yes', range: 1-75, result: 'Sí ({{roll}})' }
+      - {
+          id: no-twist,
+          range: 76-100,
+          when: { dice.doubles: true },
+          result: 'No, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: 'no', range: 76-100, result: 'No ({{roll}})' }
+  fifty-fifty:
+    entries:
+      - {
+          id: yes-twist,
+          range: 1-50,
+          when: { dice.doubles: true },
+          result: 'Sí, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: 'yes', range: 1-50, result: 'Sí ({{roll}})' }
+      - {
+          id: no-twist,
+          range: 51-100,
+          when: { dice.doubles: true },
+          result: 'No, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: 'no', range: 51-100, result: 'No ({{roll}})' }
+  unlikely:
+    entries:
+      - {
+          id: yes-twist,
+          range: 1-25,
+          when: { dice.doubles: true },
+          result: 'Sí, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: 'yes', range: 1-25, result: 'Sí ({{roll}})' }
+      - {
+          id: no-twist,
+          range: 26-100,
+          when: { dice.doubles: true },
+          result: 'No, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: 'no', range: 26-100, result: 'No ({{roll}})' }
+  small-chance:
+    entries:
+      - {
+          id: yes-twist,
+          range: 1-10,
+          when: { dice.doubles: true },
+          result: 'Sí, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: 'yes', range: 1-10, result: 'Sí ({{roll}})' }
+      - {
+          id: no-twist,
+          range: 11-100,
+          when: { dice.doubles: true },
+          result: 'No, y es extremo o hay un giro ({{roll}})',
+        }
+      - { id: 'no', range: 11-100, result: 'No ({{roll}})' }
+---
+# A campaign clock advancing (Reference Guide, p. 122): asked at Begin a Session for each
+# clock of the world whose advance is in doubt, at its odds (likely by default). Rolled with
+# the clock as `params.reloj` (Begin a Session's `do:` with `each:`), so its effects fill
+# that one in the campaign's world: a segment on a yes, two with a match; none on a no, a
+# turn of events with a match.
+kind: oracle
+id: campaign-clock
+tags: [questions, clocks]
+name: ¿Avanza el reloj de campaña?
+description: |-
+  Si un reloj de campaña avanza al Comenzar una Sesión, cuando hay dudas: elige la probabilidad (probable si nada influye mucho) y tira. Sí: un segmento; con coincidencia, ganan apoyo o inercia y son dos. No: se estanca; con coincidencia, un giro le enfrenta a fuerzas nuevas.
+inputs:
+  odds:
+    label: Probabilidad
+    options: [almost-certain, likely, fifty-fifty, unlikely, small-chance]
+    labels:
+      almost-certain: 'Casi seguro (90 o menos)'
+      likely: 'Probable (75 o menos)'
+      fifty-fifty: '50/50 (50 o menos)'
+      unlikely: 'Improbable (25 o menos)'
+      small-chance: 'Pequeña posibilidad (10 o menos)'
+    default: likely
+roll: d100
+variants:
+  almost-certain:
+    entries:
+      - {
+          id: yes-twist,
+          range: 1-90,
+          when: { dice.doubles: true },
+          result: 'Sí, y gana apoyo o inercia: dos segmentos ({{roll}})',
+          effects: { 'world.clocks[params.reloj]': 2 },
+        }
+      - {
+          id: 'yes',
+          range: 1-90,
+          result: 'Sí: un segmento ({{roll}})',
+          effects: { 'world.clocks[params.reloj]': 1 },
+        }
+      - {
+          id: no-twist,
+          range: 91-100,
+          when: { dice.doubles: true },
+          result: 'No, y un giro le enfrenta a fuerzas nuevas: imagina cuáles ({{roll}})',
+        }
+      - { id: 'no', range: 91-100, result: 'No: se estanca o encuentra resistencia ({{roll}})' }
+  likely:
+    entries:
+      - {
+          id: yes-twist,
+          range: 1-75,
+          when: { dice.doubles: true },
+          result: 'Sí, y gana apoyo o inercia: dos segmentos ({{roll}})',
+          effects: { 'world.clocks[params.reloj]': 2 },
+        }
+      - {
+          id: 'yes',
+          range: 1-75,
+          result: 'Sí: un segmento ({{roll}})',
+          effects: { 'world.clocks[params.reloj]': 1 },
+        }
+      - {
+          id: no-twist,
+          range: 76-100,
+          when: { dice.doubles: true },
+          result: 'No, y un giro le enfrenta a fuerzas nuevas: imagina cuáles ({{roll}})',
+        }
+      - { id: 'no', range: 76-100, result: 'No: se estanca o encuentra resistencia ({{roll}})' }
+  fifty-fifty:
+    entries:
+      - {
+          id: yes-twist,
+          range: 1-50,
+          when: { dice.doubles: true },
+          result: 'Sí, y gana apoyo o inercia: dos segmentos ({{roll}})',
+          effects: { 'world.clocks[params.reloj]': 2 },
+        }
+      - {
+          id: 'yes',
+          range: 1-50,
+          result: 'Sí: un segmento ({{roll}})',
+          effects: { 'world.clocks[params.reloj]': 1 },
+        }
+      - {
+          id: no-twist,
+          range: 51-100,
+          when: { dice.doubles: true },
+          result: 'No, y un giro le enfrenta a fuerzas nuevas: imagina cuáles ({{roll}})',
+        }
+      - { id: 'no', range: 51-100, result: 'No: se estanca o encuentra resistencia ({{roll}})' }
+  unlikely:
+    entries:
+      - {
+          id: yes-twist,
+          range: 1-25,
+          when: { dice.doubles: true },
+          result: 'Sí, y gana apoyo o inercia: dos segmentos ({{roll}})',
+          effects: { 'world.clocks[params.reloj]': 2 },
+        }
+      - {
+          id: 'yes',
+          range: 1-25,
+          result: 'Sí: un segmento ({{roll}})',
+          effects: { 'world.clocks[params.reloj]': 1 },
+        }
+      - {
+          id: no-twist,
+          range: 26-100,
+          when: { dice.doubles: true },
+          result: 'No, y un giro le enfrenta a fuerzas nuevas: imagina cuáles ({{roll}})',
+        }
+      - { id: 'no', range: 26-100, result: 'No: se estanca o encuentra resistencia ({{roll}})' }
+  small-chance:
+    entries:
+      - {
+          id: yes-twist,
+          range: 1-10,
+          when: { dice.doubles: true },
+          result: 'Sí, y gana apoyo o inercia: dos segmentos ({{roll}})',
+          effects: { 'world.clocks[params.reloj]': 2 },
+        }
+      - {
+          id: 'yes',
+          range: 1-10,
+          result: 'Sí: un segmento ({{roll}})',
+          effects: { 'world.clocks[params.reloj]': 1 },
+        }
+      - {
+          id: no-twist,
+          range: 11-100,
+          when: { dice.doubles: true },
+          result: 'No, y un giro le enfrenta a fuerzas nuevas: imagina cuáles ({{roll}})',
+        }
+      - { id: 'no', range: 11-100, result: 'No: se estanca o encuentra resistencia ({{roll}})' }

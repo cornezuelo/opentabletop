@@ -1,0 +1,827 @@
+{
+  "parties": [],
+  "factions": [],
+  "clocks": [],
+  "log": [],
+  "otd": "0.2.0",
+  "campaign": {
+    "id": "fauces-del-diablo",
+    "type": "campaign",
+    "name": "Las Fauces del Diablo",
+    "system": "starforged",
+    "ext": {
+      "map": {
+        "created": "2026-12-24T12:00:00.000Z",
+        "modified": "2026-12-24T12:00:00.000Z"
+      }
+    }
+  },
+  "characters": [],
+  "maps": [
+    {
+      "id": "faucesdeldiablo1",
+      "type": "map",
+      "name": "Las Fauces del Diablo",
+      "grid": {
+        "orientation": "flat",
+        "width": 16,
+        "height": 12,
+        "coordFormat": "CCRR"
+      },
+      "scale": {
+        "cellKm": 10
+      },
+      "terrains": [
+        {
+          "id": "space",
+          "color": "#121729",
+          "glyph": "game:ringed-planet"
+        },
+        {
+          "id": "nebula",
+          "color": "#3d2c5e",
+          "glyph": "game:vortex"
+        },
+        {
+          "id": "asteroid-field",
+          "color": "#4c4b54",
+          "glyph": "game:asteroid"
+        }
+      ],
+      "hexes": {
+        "0,0": {
+          "terrain": "space"
+        },
+        "0,1": {
+          "terrain": "space"
+        },
+        "0,2": {
+          "terrain": "space"
+        },
+        "0,3": {
+          "terrain": "space"
+        },
+        "0,4": {
+          "terrain": "space"
+        },
+        "0,5": {
+          "terrain": "space"
+        },
+        "0,6": {
+          "terrain": "space"
+        },
+        "0,7": {
+          "terrain": "space"
+        },
+        "0,8": {
+          "terrain": "space"
+        },
+        "0,9": {
+          "terrain": "space"
+        },
+        "0,10": {
+          "terrain": "space"
+        },
+        "0,11": {
+          "terrain": "space"
+        },
+        "1,0": {
+          "terrain": "space"
+        },
+        "1,1": {
+          "terrain": "space"
+        },
+        "1,2": {
+          "terrain": "space"
+        },
+        "1,3": {
+          "terrain": "space"
+        },
+        "1,4": {
+          "terrain": "space"
+        },
+        "1,5": {
+          "terrain": "space"
+        },
+        "1,6": {
+          "terrain": "space"
+        },
+        "1,7": {
+          "terrain": "space"
+        },
+        "1,8": {
+          "terrain": "space"
+        },
+        "1,9": {
+          "terrain": "space"
+        },
+        "1,10": {
+          "terrain": "space"
+        },
+        "1,11": {
+          "terrain": "space"
+        },
+        "2,0": {
+          "terrain": "space"
+        },
+        "2,1": {
+          "terrain": "nebula"
+        },
+        "2,2": {
+          "terrain": "nebula"
+        },
+        "2,3": {
+          "terrain": "space"
+        },
+        "2,4": {
+          "terrain": "space"
+        },
+        "2,5": {
+          "terrain": "space"
+        },
+        "2,6": {
+          "terrain": "space"
+        },
+        "2,7": {
+          "terrain": "space"
+        },
+        "2,8": {
+          "terrain": "space"
+        },
+        "2,9": {
+          "terrain": "space"
+        },
+        "2,10": {
+          "terrain": "space"
+        },
+        "2,11": {
+          "terrain": "space"
+        },
+        "3,0": {
+          "terrain": "space"
+        },
+        "3,1": {
+          "terrain": "nebula"
+        },
+        "3,2": {
+          "terrain": "nebula"
+        },
+        "3,3": {
+          "terrain": "nebula"
+        },
+        "3,4": {
+          "terrain": "space"
+        },
+        "3,5": {
+          "terrain": "space"
+        },
+        "3,6": {
+          "terrain": "space"
+        },
+        "3,7": {
+          "terrain": "space"
+        },
+        "3,8": {
+          "terrain": "space"
+        },
+        "3,9": {
+          "terrain": "space"
+        },
+        "3,10": {
+          "terrain": "space"
+        },
+        "3,11": {
+          "terrain": "space"
+        },
+        "4,0": {
+          "terrain": "space"
+        },
+        "4,1": {
+          "terrain": "space"
+        },
+        "4,2": {
+          "terrain": "nebula"
+        },
+        "4,3": {
+          "terrain": "space"
+        },
+        "4,4": {
+          "terrain": "space"
+        },
+        "4,5": {
+          "terrain": "space"
+        },
+        "4,6": {
+          "terrain": "space"
+        },
+        "4,7": {
+          "terrain": "space",
+          "name": "Bastión Amistad",
+          "notes": "Estación en órbita de Ascua, un mundo horno de mares de magma. Cientos de habitantes; autoridad opresiva; proyectos: minería y energía. Su estrella, una enana blanca de luz espectral. De cerca: construida dentro de una nave reaprovechada; su problema, tecnología que falla.",
+          "tags": ["asentamiento"]
+        },
+        "4,8": {
+          "terrain": "space"
+        },
+        "4,9": {
+          "terrain": "space"
+        },
+        "4,10": {
+          "terrain": "space"
+        },
+        "4,11": {
+          "terrain": "space"
+        },
+        "5,0": {
+          "terrain": "space"
+        },
+        "5,1": {
+          "terrain": "space"
+        },
+        "5,2": {
+          "terrain": "space"
+        },
+        "5,3": {
+          "terrain": "space"
+        },
+        "5,4": {
+          "terrain": "space"
+        },
+        "5,5": {
+          "terrain": "space"
+        },
+        "5,6": {
+          "terrain": "space"
+        },
+        "5,7": {
+          "terrain": "space"
+        },
+        "5,8": {
+          "terrain": "space"
+        },
+        "5,9": {
+          "terrain": "space"
+        },
+        "5,10": {
+          "terrain": "space"
+        },
+        "5,11": {
+          "terrain": "space"
+        },
+        "6,0": {
+          "terrain": "space"
+        },
+        "6,1": {
+          "terrain": "space"
+        },
+        "6,2": {
+          "terrain": "space"
+        },
+        "6,3": {
+          "terrain": "space"
+        },
+        "6,4": {
+          "terrain": "space"
+        },
+        "6,5": {
+          "terrain": "space"
+        },
+        "6,6": {
+          "terrain": "space"
+        },
+        "6,7": {
+          "terrain": "space"
+        },
+        "6,8": {
+          "terrain": "space"
+        },
+        "6,9": {
+          "terrain": "space"
+        },
+        "6,10": {
+          "terrain": "space"
+        },
+        "6,11": {
+          "terrain": "space"
+        },
+        "7,0": {
+          "terrain": "space"
+        },
+        "7,1": {
+          "terrain": "space"
+        },
+        "7,2": {
+          "terrain": "space"
+        },
+        "7,3": {
+          "terrain": "space"
+        },
+        "7,4": {
+          "terrain": "space"
+        },
+        "7,5": {
+          "terrain": "space"
+        },
+        "7,6": {
+          "terrain": "space"
+        },
+        "7,7": {
+          "terrain": "space"
+        },
+        "7,8": {
+          "terrain": "space"
+        },
+        "7,9": {
+          "terrain": "space"
+        },
+        "7,10": {
+          "terrain": "space"
+        },
+        "7,11": {
+          "terrain": "space"
+        },
+        "8,0": {
+          "terrain": "space"
+        },
+        "8,1": {
+          "terrain": "space"
+        },
+        "8,2": {
+          "terrain": "space"
+        },
+        "8,3": {
+          "terrain": "space"
+        },
+        "8,4": {
+          "terrain": "space"
+        },
+        "8,5": {
+          "terrain": "space"
+        },
+        "8,6": {
+          "terrain": "space"
+        },
+        "8,7": {
+          "terrain": "space"
+        },
+        "8,8": {
+          "terrain": "space"
+        },
+        "8,9": {
+          "terrain": "space"
+        },
+        "8,10": {
+          "terrain": "space"
+        },
+        "8,11": {
+          "terrain": "space"
+        },
+        "9,0": {
+          "terrain": "space"
+        },
+        "9,1": {
+          "terrain": "space"
+        },
+        "9,2": {
+          "terrain": "space"
+        },
+        "9,3": {
+          "terrain": "asteroid-field"
+        },
+        "9,4": {
+          "terrain": "asteroid-field"
+        },
+        "9,5": {
+          "terrain": "space"
+        },
+        "9,6": {
+          "terrain": "space",
+          "name": "Puerto Freya",
+          "notes": "Asentamiento en Hidra, un mundo oceánico. Miles de habitantes; autoridad ineficaz; proyectos: subsistencia y fiesta. Su estrella, una estrella amarilla ardiente.",
+          "tags": ["asentamiento"]
+        },
+        "9,7": {
+          "terrain": "space"
+        },
+        "9,8": {
+          "terrain": "space"
+        },
+        "9,9": {
+          "terrain": "space"
+        },
+        "9,10": {
+          "terrain": "space"
+        },
+        "9,11": {
+          "terrain": "space"
+        },
+        "10,0": {
+          "terrain": "space"
+        },
+        "10,1": {
+          "terrain": "space"
+        },
+        "10,2": {
+          "terrain": "space"
+        },
+        "10,3": {
+          "terrain": "asteroid-field"
+        },
+        "10,4": {
+          "terrain": "asteroid-field"
+        },
+        "10,5": {
+          "terrain": "space"
+        },
+        "10,6": {
+          "terrain": "space"
+        },
+        "10,7": {
+          "terrain": "space"
+        },
+        "10,8": {
+          "terrain": "space"
+        },
+        "10,9": {
+          "terrain": "space"
+        },
+        "10,10": {
+          "terrain": "space"
+        },
+        "10,11": {
+          "terrain": "space"
+        },
+        "11,0": {
+          "terrain": "space"
+        },
+        "11,1": {
+          "terrain": "space"
+        },
+        "11,2": {
+          "terrain": "space"
+        },
+        "11,3": {
+          "terrain": "space"
+        },
+        "11,4": {
+          "terrain": "asteroid-field"
+        },
+        "11,5": {
+          "terrain": "space"
+        },
+        "11,6": {
+          "terrain": "space"
+        },
+        "11,7": {
+          "terrain": "space"
+        },
+        "11,8": {
+          "terrain": "space"
+        },
+        "11,9": {
+          "terrain": "nebula"
+        },
+        "11,10": {
+          "terrain": "space"
+        },
+        "11,11": {
+          "terrain": "space"
+        },
+        "12,0": {
+          "terrain": "space"
+        },
+        "12,1": {
+          "terrain": "space"
+        },
+        "12,2": {
+          "terrain": "space"
+        },
+        "12,3": {
+          "terrain": "space"
+        },
+        "12,4": {
+          "terrain": "space"
+        },
+        "12,5": {
+          "terrain": "space"
+        },
+        "12,6": {
+          "terrain": "space"
+        },
+        "12,7": {
+          "terrain": "space"
+        },
+        "12,8": {
+          "terrain": "nebula"
+        },
+        "12,9": {
+          "terrain": "nebula"
+        },
+        "12,10": {
+          "terrain": "space"
+        },
+        "12,11": {
+          "terrain": "space"
+        },
+        "13,0": {
+          "terrain": "space"
+        },
+        "13,1": {
+          "terrain": "space"
+        },
+        "13,2": {
+          "terrain": "space"
+        },
+        "13,3": {
+          "terrain": "space",
+          "name": "Estación Véspero",
+          "notes": "En el espacio profundo, sin pasaje que lleve hasta ella: llegar exige abrir una ruta (Emprender una Expedición). Decenas de habitantes; autoridad tolerante; proyectos: fabricación y energía.",
+          "tags": ["asentamiento"]
+        },
+        "13,4": {
+          "terrain": "space"
+        },
+        "13,5": {
+          "terrain": "space"
+        },
+        "13,6": {
+          "terrain": "space"
+        },
+        "13,7": {
+          "terrain": "space"
+        },
+        "13,8": {
+          "terrain": "nebula"
+        },
+        "13,9": {
+          "terrain": "nebula"
+        },
+        "13,10": {
+          "terrain": "nebula"
+        },
+        "13,11": {
+          "terrain": "space"
+        },
+        "14,0": {
+          "terrain": "space"
+        },
+        "14,1": {
+          "terrain": "space"
+        },
+        "14,2": {
+          "terrain": "space"
+        },
+        "14,3": {
+          "terrain": "space"
+        },
+        "14,4": {
+          "terrain": "space"
+        },
+        "14,5": {
+          "terrain": "space"
+        },
+        "14,6": {
+          "terrain": "space"
+        },
+        "14,7": {
+          "terrain": "space"
+        },
+        "14,8": {
+          "terrain": "space"
+        },
+        "14,9": {
+          "terrain": "nebula"
+        },
+        "14,10": {
+          "terrain": "space"
+        },
+        "14,11": {
+          "terrain": "space"
+        },
+        "15,0": {
+          "terrain": "space"
+        },
+        "15,1": {
+          "terrain": "space"
+        },
+        "15,2": {
+          "terrain": "space"
+        },
+        "15,3": {
+          "terrain": "space"
+        },
+        "15,4": {
+          "terrain": "space"
+        },
+        "15,5": {
+          "terrain": "space"
+        },
+        "15,6": {
+          "terrain": "space"
+        },
+        "15,7": {
+          "terrain": "space"
+        },
+        "15,8": {
+          "terrain": "space"
+        },
+        "15,9": {
+          "terrain": "space"
+        },
+        "15,10": {
+          "terrain": "space"
+        },
+        "15,11": {
+          "terrain": "space"
+        }
+      },
+      "paths": [
+        {
+          "id": "pasajeamistadfreya",
+          "kind": "road",
+          "hexes": ["4,7", "5,7", "6,6", "7,6", "8,5", "9,6"],
+          "nodes": [0, 5]
+        },
+        {
+          "id": "pasajefreyaborde",
+          "kind": "road",
+          "hexes": ["9,6", "10,6", "11,7", "12,7", "13,8", "14,8", "15,9"],
+          "nodes": [0, 6]
+        }
+      ],
+      "ext": {
+        "map": {
+          "version": 40,
+          "created": "2026-12-24T12:00:00.000Z",
+          "modified": "2026-12-24T12:00:00.000Z",
+          "hexSize": 40,
+          "showCoords": false,
+          "glyphs": 0,
+          "print": {
+            "hexMm": 25,
+            "paper": null,
+            "landscape": false,
+            "marginMm": 10,
+            "customPaper": {
+              "width": 500,
+              "height": 700
+            }
+          },
+          "layers": {
+            "terrain": {
+              "visible": true,
+              "locked": false
+            },
+            "grid": {
+              "visible": true,
+              "locked": false
+            },
+            "walls": {
+              "visible": true,
+              "locked": false
+            },
+            "regions": {
+              "visible": true,
+              "locked": false
+            },
+            "factions": {
+              "visible": true,
+              "locked": false
+            },
+            "paths": {
+              "visible": true,
+              "locked": false
+            },
+            "roofs": {
+              "visible": true,
+              "locked": false
+            },
+            "connections": {
+              "visible": true,
+              "locked": false
+            },
+            "icons": {
+              "visible": true,
+              "locked": false
+            },
+            "coords": {
+              "visible": true,
+              "locked": false
+            },
+            "labels": {
+              "visible": true,
+              "locked": false
+            },
+            "party": {
+              "visible": true,
+              "locked": false
+            },
+            "relations": {
+              "visible": false,
+              "locked": false
+            },
+            "tokens": {
+              "visible": true,
+              "locked": false
+            },
+            "markers": {
+              "visible": true,
+              "locked": false
+            }
+          },
+          "labels": [
+            {
+              "id": "maplabel0",
+              "text": "Las Fauces del Diablo",
+              "x": 0.6,
+              "y": 20.2,
+              "style": {
+                "font": "fell",
+                "size": 0.55,
+                "color": "#f4eedd",
+                "rotation": 0,
+                "italic": true,
+                "halo": true,
+                "haloColor": "#121729",
+                "haloWidth": 0.18
+              }
+            },
+            {
+              "id": "maplabel1",
+              "text": "hacia otro sector",
+              "x": 19.6,
+              "y": 18.9,
+              "style": {
+                "font": "fell",
+                "size": 0.35,
+                "color": "#f4eedd",
+                "rotation": 0,
+                "italic": true,
+                "halo": true,
+                "haloColor": "#121729",
+                "haloWidth": 0.18
+              }
+            }
+          ],
+          "regions": [],
+          "captions": {
+            "hexNames": {
+              "show": true,
+              "font": "fell",
+              "size": 1.4,
+              "italic": false,
+              "halo": true,
+              "haloColor": "#121729",
+              "color": "#f4eedd"
+            },
+            "regionNames": {
+              "show": true,
+              "font": "fell",
+              "size": 1.4,
+              "italic": true,
+              "halo": true,
+              "haloColor": "#121729",
+              "color": "#f4eedd"
+            },
+            "tokenNames": {
+              "show": true,
+              "font": "fell",
+              "size": 1.4,
+              "italic": false,
+              "halo": true,
+              "haloColor": "#121729",
+              "color": "#f4eedd"
+            }
+          },
+          "regionStyle": {
+            "fill": 0.14,
+            "border": 0.09,
+            "dashed": false,
+            "borderOpacity": 0.85
+          },
+          "style": "core/schematic",
+          "assets": [],
+          "icons": {
+            "4,7": {
+              "id": "game:orbital",
+              "color": "#f4eedd",
+              "scale": 1.2
+            },
+            "9,6": {
+              "id": "game:planet-core",
+              "color": "#f4eedd",
+              "scale": 1.2
+            },
+            "13,3": {
+              "id": "game:satellite",
+              "color": "#f4eedd",
+              "scale": 1.2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "pois": [],
+  "state": {}
+}

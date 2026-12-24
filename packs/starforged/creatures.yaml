@@ -1,0 +1,354 @@
+# Starforged's creatures oracles (Reference Guide, CC BY 4.0). Spanish ours; ranges as the
+# book has them.
+kind: table
+id: creatures-environment
+tags: [creatures]
+name: 'Criatura: entorno'
+description: |-
+  Para dar forma a una criatura de la Forja: su entorno, su escala, su forma y lo que revela.
+roll: d100
+entries:
+  - {
+      id: r1,
+      range: 1-5,
+      result: 'Espacio: {{result}}',
+      table: oracle.creatures-basic-form,
+      set: { environment: space },
+    }
+  - {
+      id: r6,
+      range: 6-15,
+      result: 'Interior: {{result}}',
+      table: oracle.creatures-basic-form,
+      set: { environment: interior },
+    }
+  - {
+      id: r16,
+      range: 16-55,
+      result: 'Tierra: {{result}}',
+      table: oracle.creatures-basic-form,
+      set: { environment: land },
+    }
+  - {
+      id: r56,
+      range: 56-80,
+      result: 'Líquido: {{result}}',
+      table: oracle.creatures-basic-form,
+      set: { environment: liquid },
+    }
+  - {
+      id: r81,
+      range: 81-100,
+      result: 'Aire: {{result}}',
+      table: oracle.creatures-basic-form,
+      set: { environment: air },
+    }
+---
+kind: table
+id: creatures-scale
+tags: [creatures]
+name: 'Criatura: escala'
+description: |-
+  Para dar forma a una criatura de la Forja: su entorno, su escala, su forma y lo que revela.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Minúscula (como un bicho)' }
+  - { id: r4, range: 4-10, result: 'Diminuta (como un roedor)' }
+  - { id: r11, range: 11-25, result: 'Pequeña (como un perro)' }
+  - { id: r26, range: 26-60, result: 'Mediana (como una persona)' }
+  - { id: r61, range: 61-90, result: 'Grande (como un vehículo)' }
+  - { id: r91, range: 91-99, result: 'Enorme (como una ballena)' }
+  - { id: r100, range: 100, result: 'Ultraescala: {{result}}', table: table.creatures-ultra-scale }
+---
+kind: table
+id: creatures-ultra-scale
+tags: [creatures]
+name: 'Criatura: ultraescala'
+description: |-
+  Para dar forma a una criatura de la Forja: su entorno, su escala, su forma y lo que revela.
+roll: d100
+entries:
+  - { id: r1, range: 1-89, result: 'Titánica (como una colina)' }
+  - { id: r90, range: 90-99, result: 'Colosal (como una montaña)' }
+  - { id: r100, range: 100, result: 'Inmensa (como un planeta)' }
+---
+kind: table
+id: creatures-first-look
+tags: [creatures]
+name: 'Criatura: primera impresión'
+description: |-
+  Para dar forma a una criatura de la Forja: su entorno, su escala, su forma y lo que revela.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'Antenas u órganos sensoriales' }
+  - { id: r3, range: 3-4, result: 'Acorazada' }
+  - { id: r5, range: 5-6, result: 'Hermosa' }
+  - { id: r7, range: 7-8, result: 'Biotecnológica' }
+  - { id: r9, range: 9-10, result: 'Huesuda o esquelética' }
+  - { id: r11, range: 11-12, result: 'Bruta o musculosa' }
+  - { id: r13, range: 13-14, result: 'Camuflada' }
+  - { id: r15, range: 15-16, result: 'Garras o zarpas' }
+  - { id: r17, range: 17-18, result: 'Ojos compuestos' }
+  - { id: r19, range: 19-20, result: 'Formada por muchas criaturas' }
+  - { id: r21, range: 21-22, result: 'Corrompida' }
+  - { id: r23, range: 23-24, result: 'Cristalina' }
+  - { id: r25, range: 25-26, result: 'Muerta o no muerta' }
+  - { id: r27, range: 27-28, result: 'Marcas distintivas' }
+  - { id: r29, range: 29-30, result: 'Olor característico' }
+  - { id: r31, range: 31-32, result: 'Sonido característico' }
+  - { id: r33, range: 33-34, result: 'Rezuma mucosidad' }
+  - { id: r35, range: 35-36, result: 'Cuello alargado' }
+  - { id: r37, range: 37-38, result: 'Emite energía' }
+  - { id: r39, range: 39-40, result: 'Extremidades de más' }
+  - { id: r41, range: 41-42, result: 'Sin rostro o inexpresiva' }
+  - { id: r43, range: 43-44, result: 'Colmillos o hileras de dientes' }
+  - { id: r45, range: 45-46, result: 'Con plumas' }
+  - { id: r47, range: 47-48, result: 'Hongos que le crecen' }
+  - { id: r49, range: 49-50, result: 'Pelaje, pelo o filamentos' }
+  - { id: r51, range: 51-52, result: 'Grácil' }
+  - { id: r53, range: 53-54, result: 'Horrenda' }
+  - { id: r55, range: 55-56, result: 'Con capucha o cresta' }
+  - { id: r57, range: 57-58, result: 'Inmóvil o atrapada' }
+  - { id: r59, range: 59-60, result: 'Herida o con cicatrices' }
+  - { id: r61, range: 61-62, result: 'Iridiscente' }
+  - { id: r63, range: 63-64, result: 'De extremidades largas' }
+  - { id: r65, range: 65-66, result: 'Luminiscente' }
+  - { id: r67, range: 67-68, result: 'Mandíbulas o pinzas' }
+  - { id: r69, range: 69-70, result: 'Muchos ojos' }
+  - { id: r71, range: 71-72, result: 'Mineral o metálica' }
+  - { id: r73, range: 73-74, result: 'Con muchas articulaciones' }
+  - { id: r75, range: 75-76, result: 'Cuerpo de muchos segmentos' }
+  - { id: r77, range: 77-78, result: 'Adornada o colorida' }
+  - { id: r79, range: 79-80, result: 'Boca descomunal' }
+  - { id: r81, range: 81-82, result: 'Cola prominente' }
+  - { id: r83, range: 83-84, result: 'Alas o aletas prominentes' }
+  - { id: r85, range: 85-86, result: 'Crestas o placas' }
+  - { id: r87, range: 87-88, result: 'Escamosa' }
+  - { id: r89, range: 89-90, result: 'Un solo ojo u ojos enormes' }
+  - { id: r91, range: 91-92, result: 'Púas o espinas' }
+  - { id: r93, range: 93-94, result: 'Aguijón o lengüetas' }
+  - { id: r95, range: 95-96, result: 'Tentáculos o zarcillos' }
+  - { id: r97, range: 97-98, result: 'Translúcida' }
+  - { id: r99, range: 99-100, result: 'Simbionte visible' }
+---
+kind: table
+id: creatures-encountered-behavior
+tags: [creatures]
+name: 'Criatura: comportamiento'
+description: |-
+  Para dar forma a una criatura de la Forja: su entorno, su escala, su forma y lo que revela.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Emboscadora' }
+  - { id: r6, range: 6-10, result: 'Superdepredadora' }
+  - { id: r11, range: 11-14, result: 'Constructora' }
+  - { id: r15, range: 15-19, result: 'Se camufla' }
+  - { id: r20, range: 20-24, result: 'Recolectora' }
+  - { id: r25, range: 25-29, result: 'Herbívora que pasta' }
+  - { id: r30, range: 30-33, result: 'Vive en manada' }
+  - { id: r34, range: 34-37, result: 'Hiberna' }
+  - { id: r38, range: 38-41, result: 'Acaparadora' }
+  - { id: r42, range: 42-46, result: 'Cazadora' }
+  - { id: r47, range: 47-51, result: 'Atrae a sus presas' }
+  - { id: r52, range: 52-55, result: 'Migratoria' }
+  - { id: r56, range: 56-60, result: 'Imitadora' }
+  - { id: r61, range: 61-65, result: 'Anida' }
+  - { id: r66, range: 66-70, result: 'Caza en grupo' }
+  - { id: r71, range: 71-75, result: 'Presa' }
+  - { id: r76, range: 76-80, result: 'Protectora' }
+  - { id: r81, range: 81-85, result: 'Carroñera' }
+  - { id: r86, range: 86-90, result: 'Rastreadora' }
+  - { id: r91, range: 91-95, result: 'Tiende trampas' }
+  - { id: r96, range: 96-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: creatures-revealed-aspect
+tags: [creatures]
+name: 'Criatura: aspecto revelado'
+description: |-
+  Para dar forma a una criatura de la Forja: su entorno, su escala, su forma y lo que revela.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'Otro entorno' }
+  - { id: r3, range: 3-4, result: 'Otro modo de moverse' }
+  - { id: r5, range: 5-6, result: 'Otros sentidos' }
+  - { id: r7, range: 7-8, result: 'Excavadora' }
+  - { id: r9, range: 9-10, result: 'Camaleónica' }
+  - { id: r11, range: 11-12, result: 'Lista' }
+  - { id: r13, range: 13-14, result: 'Se alimenta de energía' }
+  - { id: r15, range: 15-16, result: 'Se alimenta de materia inorgánica' }
+  - { id: r17, range: 17-18, result: 'Controlada o manejada' }
+  - { id: r19, range: 19-20, result: 'Controla a criaturas menores' }
+  - { id: r21, range: 21-22, result: 'Excreción corrosiva' }
+  - { id: r23, range: 23-24, result: 'Aplasta o constriñe' }
+  - { id: r25, range: 25-26, result: 'Saco de huevos o lleva sus crías' }
+  - { id: r27, range: 27-28, result: 'Descarga eléctrica' }
+  - { id: r29, range: 29-30, result: 'Pulso electromagnético' }
+  - { id: r31, range: 31-32, result: 'Aliento de energía' }
+  - { id: r33, range: 33-34, result: 'Manipula la energía' }
+  - { id: r35, range: 35-36, result: 'Biología diseñada' }
+  - { id: r37, range: 37-38, result: 'Sentidos aguzados' }
+  - { id: r39, range: 39-40, result: 'Fuerza descomunal' }
+  - { id: r41, range: 41-42, result: 'Secreción que enreda' }
+  - { id: r43, range: 43-44, result: 'Extradimensional' }
+  - { id: r45, range: 45-46, result: 'Secreción alucinógena' }
+  - { id: r47, range: 47-48, result: 'Simbionte oculto' }
+  - { id: r49, range: 49-50, result: 'Mente colmena' }
+  - { id: r51, range: 51-52, result: 'Ilusoria' }
+  - { id: r53, range: 53-54, result: 'Contagiosa' }
+  - { id: r55, range: 55-56, result: 'Infestada de parásitos' }
+  - { id: r57, range: 57-58, result: 'Exhibición amenazadora' }
+  - { id: r59, range: 59-60, result: 'Un sentido limitado' }
+  - { id: r61, range: 61-62, result: 'Magnética' }
+  - { id: r63, range: 63-64, result: 'Influye en las mentes o las controla' }
+  - { id: r65, range: 65-66, result: 'Metamórfica' }
+  - { id: r67, range: 67-68, result: 'Nube nociva o esporas' }
+  - { id: r69, range: 69-70, result: 'Toxina paralizante' }
+  - { id: r71, range: 71-72, result: 'Parásita' }
+  - { id: r73, range: 73-74, result: 'Feromonas' }
+  - { id: r75, range: 75-76, result: 'Venenosa' }
+  - { id: r77, range: 77-78, result: 'Mordisco poderoso' }
+  - { id: r79, range: 79-80, result: 'Probóscide o mandíbula interior' }
+  - { id: r81, range: 81-82, result: 'Ataque a distancia' }
+  - { id: r83, range: 83-84, result: 'Radiactiva' }
+  - { id: r85, range: 85-86, result: 'Se regenera' }
+  - { id: r87, range: 87-88, result: 'Se replica' }
+  - { id: r89, range: 89-90, result: 'Defensa con sacrificio' }
+  - { id: r91, range: 91-92, result: 'Cambia de forma' }
+  - { id: r93, range: 93-94, result: 'Telequinética' }
+  - { id: r95, range: 95-96, result: 'Se teletransporta' }
+  - { id: r97, range: 97-98, result: 'Territorial' }
+  - { id: r99, range: 99-100, result: 'Escupe veneno' }
+---
+kind: oracle
+id: creatures-basic-form
+tags: [creatures]
+name: 'Criatura: forma básica'
+description: |-
+  Para dar forma a una criatura de la Forja: su entorno, su escala, su forma y lo que revela.
+inputs:
+  environment:
+    label: Entorno
+    options: [space, interior, land, liquid, air]
+    labels:
+      space: 'Espacio'
+      interior: 'Interior'
+      land: 'Tierra'
+      liquid: 'Líquido'
+      air: 'Aire'
+    default: space
+roll: d100
+variants:
+  space:
+    entries:
+      - { id: r1, range: 1-5, result: 'Ameba / pseudópodos' }
+      - { id: r6, range: 6-20, result: 'Amorfo / elemental' }
+      - { id: r21, range: 21-30, result: 'Ave / alado' }
+      - { id: r31, range: 31-32, result: 'Bestia / mamífero' }
+      - { id: r33, range: 33-34, result: 'Crustáceo / con caparazón' }
+      - { id: r35, range: 35-37, result: 'Pez / en forma de torpedo' }
+      - { id: r38, range: 38-39, result: 'Humanoide / bípedo' }
+      - { id: r40, range: 40-41, result: 'Insectoide / exoesqueleto' }
+      - { id: r42, range: 42-60, result: 'Medusa / bolsa de gas' }
+      - { id: r61, range: 61-62, result: 'Lagarto / reptil' }
+      - { id: r63, range: 63-67, result: 'Pulpo / con tentáculos' }
+      - { id: r68, range: 68-72, result: 'Planta / hongo' }
+      - { id: r73, range: 73-82, result: 'Raya / cuerpo plano' }
+      - { id: r83, range: 83-84, result: 'Serpiente / anguila' }
+      - { id: r85, range: 85-86, result: 'Araña / tejedora' }
+      - { id: r87, range: 87-88, result: 'Estrella de mar / simétrico' }
+      - { id: r89, range: 89-90, result: 'Gusano / babosa / larva' }
+      - { id: r91, range: 91-100, result: 'Tira dos veces: {{result}}', again: 2 }
+  interior:
+    entries:
+      - { id: r1, range: 1-3, result: 'Ameba / pseudópodos' }
+      - { id: r4, range: 4-6, result: 'Amorfo / elemental' }
+      - { id: r7, range: 7-12, result: 'Ave / alado' }
+      - { id: r13, range: 13-19, result: 'Bestia / mamífero' }
+      - { id: r20, range: 20-22, result: 'Crustáceo / con caparazón' }
+      - { id: r23, range: 23-24, result: 'Pez / en forma de torpedo' }
+      - { id: r25, range: 25-37, result: 'Humanoide / bípedo' }
+      - { id: r38, range: 38-49, result: 'Insectoide / exoesqueleto' }
+      - { id: r50, range: 50-51, result: 'Medusa / bolsa de gas' }
+      - { id: r52, range: 52-56, result: 'Lagarto / reptil' }
+      - { id: r57, range: 57-58, result: 'Pulpo / con tentáculos' }
+      - { id: r59, range: 59-63, result: 'Planta / hongo' }
+      - { id: r64, range: 64-65, result: 'Raya / cuerpo plano' }
+      - { id: r66, range: 66-68, result: 'Serpiente / anguila' }
+      - { id: r69, range: 69-83, result: 'Araña / tejedora' }
+      - { id: r84, range: 84-85, result: 'Estrella de mar / simétrico' }
+      - { id: r86, range: 86-90, result: 'Gusano / babosa / larva' }
+      - { id: r91, range: 91-100, result: 'Tira dos veces: {{result}}', again: 2 }
+  land:
+    entries:
+      - { id: r1, range: 1-2, result: 'Ameba / pseudópodos' }
+      - { id: r3, range: 3-5, result: 'Amorfo / elemental' }
+      - { id: r6, range: 6-10, result: 'Ave / alado' }
+      - { id: r11, range: 11-25, result: 'Bestia / mamífero' }
+      - { id: r26, range: 26-32, result: 'Crustáceo / con caparazón' }
+      - { id: r33, range: 33-34, result: 'Pez / en forma de torpedo' }
+      - { id: r35, range: 35-39, result: 'Humanoide / bípedo' }
+      - { id: r40, range: 40-49, result: 'Insectoide / exoesqueleto' }
+      - { id: r50, range: 50-51, result: 'Medusa / bolsa de gas' }
+      - { id: r52, range: 52-58, result: 'Lagarto / reptil' }
+      - { id: r59, range: 59-60, result: 'Pulpo / con tentáculos' }
+      - { id: r61, range: 61-65, result: 'Planta / hongo' }
+      - { id: r66, range: 66-67, result: 'Raya / cuerpo plano' }
+      - { id: r68, range: 68-74, result: 'Serpiente / anguila' }
+      - { id: r75, range: 75-81, result: 'Araña / tejedora' }
+      - { id: r82, range: 82-83, result: 'Estrella de mar / simétrico' }
+      - { id: r84, range: 84-90, result: 'Gusano / babosa / larva' }
+      - { id: r91, range: 91-100, result: 'Tira dos veces: {{result}}', again: 2 }
+  liquid:
+    entries:
+      - { id: r1, range: 1-5, result: 'Ameba / pseudópodos' }
+      - { id: r6, range: 6-8, result: 'Amorfo / elemental' }
+      - { id: r9, range: 9-11, result: 'Ave / alado' }
+      - { id: r12, range: 12-17, result: 'Bestia / mamífero' }
+      - { id: r18, range: 18-24, result: 'Crustáceo / con caparazón' }
+      - { id: r25, range: 25-39, result: 'Pez / en forma de torpedo' }
+      - { id: r40, range: 40-42, result: 'Humanoide / bípedo' }
+      - { id: r43, range: 43-45, result: 'Insectoide / exoesqueleto' }
+      - { id: r46, range: 46-53, result: 'Medusa / bolsa de gas' }
+      - { id: r54, range: 54-56, result: 'Lagarto / reptil' }
+      - { id: r57, range: 57-63, result: 'Pulpo / con tentáculos' }
+      - { id: r64, range: 64-68, result: 'Planta / hongo' }
+      - { id: r69, range: 69-75, result: 'Raya / cuerpo plano' }
+      - { id: r76, range: 76-80, result: 'Serpiente / anguila' }
+      - { id: r81, range: 81-82, result: 'Araña / tejedora' }
+      - { id: r83, range: 83-87, result: 'Estrella de mar / simétrico' }
+      - { id: r88, range: 88-90, result: 'Gusano / babosa / larva' }
+      - { id: r91, range: 91-100, result: 'Tira dos veces: {{result}}', again: 2 }
+  air:
+    entries:
+      - { id: r1, range: 1-2, result: 'Ameba / pseudópodos' }
+      - { id: r3, range: 3-12, result: 'Amorfo / elemental' }
+      - { id: r13, range: 13-37, result: 'Ave / alado' }
+      - { id: r38, range: 38-40, result: 'Bestia / mamífero' }
+      - { id: r41, range: 41-42, result: 'Crustáceo / con caparazón' }
+      - { id: r43, range: 43-47, result: 'Pez / en forma de torpedo' }
+      - { id: r48, range: 48-49, result: 'Humanoide / bípedo' }
+      - { id: r50, range: 50-51, result: 'Insectoide / exoesqueleto' }
+      - { id: r52, range: 52-66, result: 'Medusa / bolsa de gas' }
+      - { id: r67, range: 67-68, result: 'Lagarto / reptil' }
+      - { id: r69, range: 69-70, result: 'Pulpo / con tentáculos' }
+      - { id: r71, range: 71-72, result: 'Planta / hongo' }
+      - { id: r73, range: 73-82, result: 'Raya / cuerpo plano' }
+      - { id: r83, range: 83-84, result: 'Serpiente / anguila' }
+      - { id: r85, range: 85-86, result: 'Araña / tejedora' }
+      - { id: r87, range: 87-88, result: 'Estrella de mar / simétrico' }
+      - { id: r89, range: 89-90, result: 'Gusano / babosa / larva' }
+      - { id: r91, range: 91-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: generator
+id: creature
+tags: [creatures]
+name: 'Una criatura'
+description: |-
+  Una criatura de la Forja: su entorno y su forma básica, su escala, lo primero que ves y cómo se comporta. Lo que revela, más adelante (**Criatura: aspecto revelado**).
+fields:
+  environment: { table: table.creatures-environment }
+  scale: { table: table.creatures-scale }
+  look: { table: table.creatures-first-look }
+  behavior: { table: table.creatures-encountered-behavior }
+template: '{{environment.text}}. Escala: {{scale.text}}. Primera impresión: {{look.text}}. Comportamiento: {{behavior.text}}.'

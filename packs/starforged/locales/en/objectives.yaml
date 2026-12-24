@@ -1,0 +1,20 @@
+# English overlay for objectives.yaml, from the Reference Guide.
+items/objetivos:
+  name: Objectives
+  description: 'What you seek in a fight: each objective with its rank and progress track, which Strike, Clash and Gain Ground fill. Write your objective as its name.'
+  items:
+    objetivo:
+      {
+        name: Combat objective,
+        description: 'What you seek in this fight (defeat a foe, escape, protect someone, seize something). Write your objective as its name. When you seize it: Take Decisive Action.',
+      }
+    reto:
+      {
+        name: Scene challenge,
+        description: 'An extended or complex challenge that is no fight (sway a crowd, escape a collapse, open a vault before the patrol comes). Write your objective as its name. When its track or its tension clock is filled: Finish the Scene.',
+      }
+    reloj:
+      {
+        name: Tension clock,
+        description: 'A looming threat or deadline: write which as its name. It never moves by itself: it fills as you Pay the Price. Full, time is up.',
+      }

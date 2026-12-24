@@ -1,0 +1,573 @@
+# Starforged's factions oracles (Reference Guide, CC BY 4.0). Spanish ours; ranges as the
+# book has them.
+kind: table
+id: factions-type
+tags: [factions]
+name: 'Facción: tipo'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - {
+      id: r1,
+      range: 1-40,
+      result: 'Dominio: un poder que gobierna. {{result}}',
+      generator: generator.factions-type-r1,
+    }
+  - {
+      id: r41,
+      range: 41-70,
+      result: 'Gremio: una organización de especialistas. {{result}}',
+      table: table.factions-guild,
+    }
+  - {
+      id: r71,
+      range: 71-100,
+      result: 'Grupo marginal: una banda de forajidos, proscritos o granujas. {{result}}',
+      table: table.factions-fringe-group,
+    }
+---
+kind: table
+id: factions-influence
+tags: [factions]
+name: 'Facción: influencia'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Abandonada: desterrada u olvidada' }
+  - { id: r11, range: 11-30, result: 'Aislada: influencia limitada en un lugar remoto' }
+  - { id: r31, range: 31-50, result: 'Local: influencia marginal en un solo sector' }
+  - { id: r51, range: 51-70, result: 'Asentada: mucha influencia en un solo sector' }
+  - { id: r71, range: 71-85, result: 'Notable: influencia repartida por unos pocos sectores' }
+  - { id: r86, range: 86-95, result: 'Dominante: influencia de largo alcance por muchos sectores' }
+  - {
+      id: r96,
+      range: 96-100,
+      result: 'Ineludible: influencia omnipresente en todo el espacio habitado',
+    }
+---
+kind: table
+id: factions-dominion
+tags: [factions]
+name: 'Facción: dominio'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Agricultura' }
+  - { id: r6, range: 6-9, result: 'Arte' }
+  - { id: r10, range: 10-14, result: 'Comercio' }
+  - { id: r15, range: 15-18, result: 'Conquista' }
+  - { id: r19, range: 19-22, result: 'Construcción' }
+  - { id: r23, range: 23-26, result: 'Diplomacia' }
+  - { id: r27, range: 27-30, result: 'Educación' }
+  - { id: r31, range: 31-34, result: 'Ecologismo' }
+  - { id: r35, range: 35-38, result: 'Exploración' }
+  - { id: r39, range: 39-42, result: 'Fe' }
+  - { id: r43, range: 43-46, result: 'Historia' }
+  - { id: r47, range: 47-50, result: 'Honor' }
+  - { id: r51, range: 51-55, result: 'Industria' }
+  - { id: r56, range: 56-59, result: 'Aislacionismo' }
+  - { id: r60, range: 60-63, result: 'Ley' }
+  - { id: r64, range: 64-67, result: 'Misticismo' }
+  - { id: r68, range: 68-71, result: 'Pacifismo' }
+  - { id: r72, range: 72-75, result: 'Profecía' }
+  - { id: r76, range: 76-79, result: 'Ciencia' }
+  - { id: r80, range: 80-83, result: 'Secretismo' }
+  - { id: r84, range: 84-87, result: 'Tecnología' }
+  - { id: r88, range: 88-91, result: 'Traición' }
+  - { id: r92, range: 92-96, result: 'Guerra' }
+  - { id: r97, range: 97-100, result: 'Riqueza' }
+---
+kind: table
+id: factions-dominion-leadership
+tags: [factions]
+name: 'Facción: liderazgo de un dominio'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Anarquista' }
+  - { id: r6, range: 6-15, result: 'Liderazgo en disputa' }
+  - { id: r16, range: 16-30, result: 'Dictadura autoritaria' }
+  - { id: r31, range: 31-45, result: 'Élite oligárquica' }
+  - { id: r46, range: 46-60, result: 'Linaje dinástico' }
+  - { id: r61, range: 61-70, result: 'Líder predestinado o profetizado' }
+  - { id: r71, range: 71-80, result: 'Jefes de clan o ancianos' }
+  - { id: r81, range: 81-90, result: 'Representantes elegidos' }
+  - { id: r91, range: 91-95, result: 'Inteligencia artificial' }
+  - { id: r96, range: 96-100, result: 'Variado / descentralizado' }
+---
+kind: table
+id: factions-guild
+tags: [factions]
+name: 'Facción: gremio'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Asesinos' }
+  - { id: r6, range: 6-10, result: 'Cazarrecompensas' }
+  - { id: r11, range: 11-15, result: 'Mensajeros' }
+  - { id: r16, range: 16-20, result: 'Cortesanos' }
+  - { id: r21, range: 21-25, result: 'Ingenieros' }
+  - { id: r26, range: 26-30, result: 'Sanadores' }
+  - { id: r31, range: 31-40, result: 'Industriales' }
+  - { id: r41, range: 41-50, result: 'Mercenarios' }
+  - { id: r51, range: 51-60, result: 'Mercaderes' }
+  - { id: r61, range: 61-65, result: 'Místicos' }
+  - { id: r66, range: 66-75, result: 'Navegantes' }
+  - { id: r76, range: 76-80, result: 'Pacificadores' }
+  - { id: r81, range: 81-85, result: 'Investigadores' }
+  - { id: r86, range: 86-90, result: 'Espías' }
+  - { id: r91, range: 91-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: factions-fringe-group
+tags: [factions]
+name: 'Facción: grupo marginal'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Sectarios' }
+  - { id: r6, range: 6-15, result: 'Exiliados' }
+  - { id: r16, range: 16-25, result: 'Mafiosos' }
+  - { id: r26, range: 26-35, result: 'Piratas informáticos' }
+  - { id: r36, range: 36-40, result: 'Cazadores de monstruos' }
+  - { id: r41, range: 41-50, result: 'Piratas' }
+  - { id: r51, range: 51-60, result: 'Saqueadores' }
+  - { id: r61, range: 61-70, result: 'Rebeldes' }
+  - { id: r71, range: 71-75, result: 'IA descontrolada' }
+  - { id: r76, range: 76-85, result: 'Chatarreros' }
+  - { id: r86, range: 86-95, result: 'Contrabandistas' }
+  - { id: r96, range: 96-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: factions-projects
+tags: [factions]
+name: 'Facción: proyectos'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Ampliar el alcance de la facción con un nuevo propósito' }
+  - { id: r4, range: 4-6, result: 'Construir o hacerse con un dispositivo poderoso' }
+  - { id: r7, range: 7-9, result: 'Afianzar el control de un bien valioso' }
+  - { id: r10, range: 10-12, result: 'Destruir o derrotar a un rival' }
+  - { id: r13, range: 13-15, result: 'Entorpecer las operaciones de un rival' }
+  - { id: r16, range: 16-18, result: 'Escapar del control de otra facción o poder' }
+  - { id: r19, range: 19-21, result: 'Erigir un monumento o un memorial' }
+  - { id: r22, range: 22-24, result: 'Establecer un refugio seguro o un cuartel general' }
+  - { id: r25, range: 25-27, result: 'Extender sus operaciones a un nuevo lugar o sector' }
+  - { id: r28, range: 28-30, result: 'Sellar una alianza' }
+  - { id: r31, range: 31-33, result: 'Cumplir una profecía' }
+  - { id: r34, range: 34-36, result: 'Ayudar a una facción' }
+  - { id: r37, range: 37-39, result: 'Dominar un poder antinatural o prohibido' }
+  - { id: r40, range: 40-42, result: 'Dar caza a un activo que se ha descontrolado' }
+  - { id: r43, range: 43-45, result: 'Sembrar el conflicto entre rivales' }
+  - { id: r46, range: 46-48, result: 'Negociar un acuerdo' }
+  - { id: r49, range: 49-51, result: 'Conseguir un bien que necesita' }
+  - { id: r52, range: 52-54, result: 'Conseguir un artefacto cultural importante' }
+  - { id: r55, range: 55-57, result: 'Conseguir datos o información cruciales' }
+  - { id: r58, range: 58-60, result: 'Conseguir información comprometedora sobre un rival' }
+  - { id: r61, range: 61-63, result: 'Impedir una profecía' }
+  - { id: r64, range: 64-66, result: 'Sofocar una revuelta o una rebelión interna' }
+  - { id: r67, range: 67-69, result: 'Saldar una deuda' }
+  - { id: r70, range: 70-72, result: 'Rescatar o recuperar a un grupo o un activo' }
+  - { id: r73, range: 73-75, result: 'Investigar una innovación' }
+  - { id: r76, range: 76-78, result: 'Resolver un conflicto con otra facción' }
+  - { id: r79, range: 79-81, result: 'Reunir a las partes escindidas de la facción' }
+  - { id: r82, range: 82-84, result: 'Hacerse con un artefacto poderoso o un tesoro valioso' }
+  - { id: r85, range: 85-87, result: 'Apoderarse del territorio o las operaciones de un rival' }
+  - { id: r88, range: 88-90, result: 'Absorber a otra facción' }
+  - { id: r91, range: 91-93, result: 'Transportar un activo valioso' }
+  - { id: r94, range: 94-96, result: 'Usurpar el liderazgo de una facción rival' }
+  - {
+      id: r97,
+      range: 97-100,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+---
+kind: table
+id: factions-relationships
+tags: [factions]
+name: 'Facción: relaciones'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-4, result: 'Enfrentada a' }
+  - { id: r5, range: 5-8, result: 'Indiferente a, o ignora a' }
+  - { id: r9, range: 9-11, result: 'Traicionada por' }
+  - { id: r12, range: 12-14, result: 'Rompió su palabra con' }
+  - { id: r15, range: 15-18, result: 'Desconfía de' }
+  - { id: r19, range: 19-22, result: 'Hace negocios con' }
+  - { id: r23, range: 23-25, result: 'Extorsionada por' }
+  - { id: r26, range: 26-29, result: 'Desprecia a' }
+  - { id: r30, range: 30-33, result: 'Tiene ascendiente sobre' }
+  - { id: r34, range: 34-36, result: 'Controla a' }
+  - { id: r37, range: 37-40, result: 'Maniobra contra' }
+  - { id: r41, range: 41-44, result: 'Necesita la ayuda de' }
+  - { id: r45, range: 45-47, result: 'Negocia con' }
+  - { id: r48, range: 48-51, result: 'En alianza abierta con' }
+  - { id: r52, range: 52-54, result: 'Tiene una deuda con' }
+  - { id: r55, range: 55-58, result: 'Rivaliza con' }
+  - { id: r59, range: 59-61, result: 'Comparte el poder con' }
+  - { id: r62, range: 62-64, result: 'Respeta a' }
+  - { id: r65, range: 65-67, result: 'Escindida de' }
+  - { id: r68, range: 68-70, result: 'Subordinada a' }
+  - { id: r71, range: 71-74, result: 'Recibe recursos de' }
+  - { id: r75, range: 75-78, result: 'Proporciona recursos a' }
+  - { id: r79, range: 79-81, result: 'En alianza temporal con' }
+  - { id: r82, range: 82-85, result: 'Tolera a' }
+  - { id: r86, range: 86-89, result: 'Intercambia favores con' }
+  - { id: r90, range: 90-92, result: 'Acusada injustamente por' }
+  - { id: r93, range: 93-96, result: 'En guerra con' }
+  - { id: r97, range: 97-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: factions-quirks
+tags: [factions]
+name: 'Facción: peculiaridades'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Una lengua antigua o cifrada' }
+  - { id: r4, range: 4-6, result: 'Un animal o una criatura como símbolo de la facción' }
+  - { id: r7, range: 7-9, result: 'Destierra a los desleales' }
+  - { id: r10, range: 10-12, result: 'Respeta y valora los aumentos corporales' }
+  - { id: r13, range: 13-15, result: 'Los adornos corporales indican castas o funciones' }
+  - { id: r16, range: 16-18, result: 'Oculta la identidad de cada uno' }
+  - { id: r19, range: 19-21, result: 'Depende de una sustancia adictiva' }
+  - { id: r22, range: 22-24, result: 'Ropas características o elaboradas' }
+  - { id: r25, range: 25-27, result: 'Soldados de élite la defienden o hacen de escoltas' }
+  - { id: r28, range: 28-30, result: 'Prefiere un arma característica' }
+  - { id: r31, range: 31-33, result: 'Se guía por supersticiones o profecías' }
+  - { id: r34, range: 34-36, result: 'Una estructura social muy jerarquizada' }
+  - { id: r37, range: 37-39, result: 'Acapara artefactos precursores' }
+  - { id: r40, range: 40-42, result: 'Honra a los caídos con ritos funerarios insólitos' }
+  - { id: r43, range: 43-45, result: 'Idolatra a un fundador o un mártir muerto hace mucho' }
+  - { id: r46, range: 46-48, result: 'Guarda registros o archivos exhaustivos' }
+  - { id: r49, range: 49-51, result: 'Vive fuera de los planetas, en flotas espaciales' }
+  - { id: r52, range: 52-54, result: 'Sus miembros toman un nombre nuevo al unirse' }
+  - { id: r55, range: 55-57, result: 'Un pueblo nómada y operaciones móviles' }
+  - { id: r58, range: 58-60, result: 'Se rige por códigos o leyes estrictos' }
+  - { id: r61, range: 61-63, result: 'Se reconocen por un saludo o un gesto característico' }
+  - { id: r64, range: 64-66, result: 'Depende de inteligencias artificiales' }
+  - { id: r67, range: 67-69, result: 'Resuelve sus disputas con duelos formales' }
+  - { id: r70, range: 70-72, result: 'Ritos de paso a la edad adulta o de ascenso' }
+  - { id: r73, range: 73-75, result: 'Rehúye o desconfía de las inteligencias artificiales' }
+  - { id: r76, range: 76-78, result: 'Sus naves comparten un perfil característico y reconocible' }
+  - { id: r79, range: 79-81, result: 'Recela de los forasteros' }
+  - { id: r82, range: 82-84, result: 'Una relación simbiótica con un tipo de criatura' }
+  - { id: r85, range: 85-87, result: 'Comercia con una moneda o un bien únicos' }
+  - { id: r88, range: 88-90, result: 'Entrena una disciplina física o un arte marcial exigente' }
+  - { id: r91, range: 91-93, result: 'Usa habilidades antinaturales o tecnologías extrañas' }
+  - { id: r94, range: 94-96, result: 'Su trabajo o su entorno provoca mutaciones' }
+  - {
+      id: r97,
+      range: 97-100,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+---
+kind: table
+id: factions-rumors
+tags: [factions]
+name: 'Facción: rumores'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Atrapada en el fuego cruzado de facciones enfrentadas' }
+  - { id: r4, range: 4-6, result: 'Conchabada con una empresa criminal' }
+  - { id: r7, range: 7-9, result: 'Corrompida por un poder peligroso' }
+  - { id: r10, range: 10-12, result: 'Le escasea un recurso vital' }
+  - { id: r13, range: 13-15, result: 'Sus defensas no dan abasto' }
+  - { id: r16, range: 16-18, result: 'Desarrolla una tecnología revolucionaria' }
+  - { id: r19, range: 19-21, result: 'Sus sistemas digitales están corrompidos o infiltrados' }
+  - { id: r22, range: 22-24, result: 'Muy endeudada' }
+  - { id: r25, range: 25-27, result: 'Muy golpeada por un ataque o una calamidad reciente' }
+  - { id: r28, range: 28-30, result: 'Tiene un artefacto poderoso' }
+  - {
+      id: r31,
+      range: 31-33,
+      result: 'Tiene información comprometedora contra un líder o una facción',
+    }
+  - { id: r34, range: 34-36, result: 'Acapara un bien valioso' }
+  - { id: r37, range: 37-39, result: 'Infiltrada por una facción rival' }
+  - {
+      id: r40,
+      range: 40-42,
+      result: 'Sabe dónde está un tesoro legendario o una tecnología perdida',
+    }
+  - { id: r43, range: 43-45, result: 'A sus líderes les persigue una profecía oscura' }
+  - { id: r46, range: 46-48, result: 'Sus líderes son unos incompetentes' }
+  - { id: r49, range: 49-51, result: 'Sus líderes son títeres de otro poder o facción' }
+  - { id: r52, range: 52-54, result: 'Miembros menores de la cúpula traman un golpe' }
+  - { id: r55, range: 55-57, result: 'Una nueva creencia o religión divide a sus miembros' }
+  - { id: r58, range: 58-60, result: 'Sus operaciones son una tapadera de su verdadero propósito' }
+  - {
+      id: r61,
+      range: 61-63,
+      result: 'Depende demasiado de una tecnología que falla o es vulnerable',
+    }
+  - { id: r64, range: 64-66, result: 'Plagada de luchas internas y con la moral baja' }
+  - { id: r67, range: 67-69, result: 'Trama traicionar a una facción aliada' }
+  - { id: r70, range: 70-72, result: 'Prepara una gran ofensiva u operación' }
+  - { id: r73, range: 73-75, result: 'Mueve los hilos de un líder o una facción' }
+  - { id: r76, range: 76-78, result: 'Hace poco obtuvo una fortuna inesperada' }
+  - { id: r79, range: 79-81, result: 'Apoya en secreto a una facción aborrecida' }
+  - { id: r82, range: 82-84, result: 'Esconde a un fugitivo infame o peligroso' }
+  - { id: r85, range: 85-87, result: 'Ha sufrido un sabotaje destructivo desde dentro' }
+  - { id: r88, range: 88-90, result: 'Le faltan trabajadores o personal clave' }
+  - { id: r91, range: 91-93, result: 'Se fragua un levantamiento o una revuelta desde dentro' }
+  - { id: r94, range: 94-96, result: 'Vulnerable a un ataque o una agresión' }
+  - {
+      id: r97,
+      range: 97-100,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+---
+kind: table
+id: factions-name-template
+tags: [factions]
+name: 'Facción: forma del nombre'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-40, result: '{{result}}', generator: generator.faction-name-1 }
+  - { id: r41, range: 41-55, result: '{{result}}', generator: generator.faction-name-2 }
+  - { id: r56, range: 56-70, result: '{{result}}', generator: generator.faction-name-3 }
+  - { id: r71, range: 71-100, result: '{{result}}', generator: generator.faction-name-4 }
+---
+kind: table
+id: factions-name-legacy
+tags: [factions]
+name: 'Facción: legado del nombre'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'de Antaño' }
+  - { id: r3, range: 3-4, result: 'de Ceniza' }
+  - { id: r5, range: 5-6, result: 'del Despertar' }
+  - { id: r7, range: 7-8, result: 'Celeste' }
+  - { id: r9, range: 9-10, result: 'de la Bendición' }
+  - { id: r11, range: 11-12, result: 'de Sangre' }
+  - { id: r13, range: 13-14, result: 'de la Ruptura' }
+  - { id: r15, range: 15-16, result: 'Sin Fin' }
+  - { id: r17, range: 17-18, result: 'Carmesí' }
+  - { id: r19, range: 19-20, result: 'de la Maldición' }
+  - { id: r21, range: 21-22, result: 'del Alba' }
+  - { id: r23, range: 23-24, result: 'Disidente' }
+  - { id: r25, range: 25-26, result: 'de Ébano' }
+  - { id: r27, range: 27-28, result: 'de los Ancianos' }
+  - { id: r29, range: 29-30, result: 'Perdurable' }
+  - { id: r31, range: 31-32, result: 'de la Iluminación' }
+  - { id: r33, range: 33-34, result: 'de la Exaltación' }
+  - { id: r35, range: 35-36, result: 'de los Caídos' }
+  - { id: r37, range: 37-38, result: 'del Destino' }
+  - { id: r39, range: 39-40, result: 'de los Primeros' }
+  - { id: r41, range: 41-42, result: 'del Olvido' }
+  - { id: r43, range: 43-44, result: 'de los Desamparados' }
+  - { id: r45, range: 45-46, result: 'del Ocaso' }
+  - { id: r47, range: 47-48, result: 'de Oro' }
+  - { id: r49, range: 49-50, result: 'de lo Oculto' }
+  - { id: r51, range: 51-52, result: 'Infernal' }
+  - { id: r53, range: 53-54, result: 'del Infinito' }
+  - { id: r55, range: 55-56, result: 'de Hierro' }
+  - { id: r57, range: 57-58, result: 'de la Estirpe' }
+  - { id: r59, range: 59-60, result: 'de Obsidiana' }
+  - { id: r61, range: 61-62, result: 'Radiante' }
+  - { id: r63, range: 63-64, result: 'de los Alzados' }
+  - { id: r65, range: 65-66, result: 'de lo Sagrado' }
+  - { id: r67, range: 67-68, result: 'de Zafiro' }
+  - { id: r69, range: 69-70, result: 'Escarlata' }
+  - { id: r71, range: 71-72, result: 'de la Serenidad' }
+  - { id: r73, range: 73-74, result: 'de los Añicos' }
+  - { id: r75, range: 75-76, result: 'Refulgente' }
+  - { id: r77, range: 77-78, result: 'del Silencio' }
+  - { id: r79, range: 79-80, result: 'de Plata' }
+  - { id: r81, range: 81-82, result: 'de la Soberanía' }
+  - { id: r83, range: 83-84, result: 'Estelar' }
+  - { id: r85, range: 85-86, result: 'de la Escisión' }
+  - { id: r87, range: 87-88, result: 'de la Supremacía' }
+  - { id: r89, range: 89-90, result: 'Inmortal' }
+  - { id: r91, range: 91-92, result: 'de la Unidad' }
+  - { id: r93, range: 93-94, result: 'de la Unión' }
+  - { id: r95, range: 95-96, result: 'Universal' }
+  - { id: r97, range: 97-98, result: 'del Velo' }
+  - { id: r99, range: 99-100, result: 'Errante' }
+---
+kind: table
+id: factions-name-affiliation
+tags: [factions]
+name: 'Facción: afiliación del nombre'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-4, result: 'Concordia', set: { of: 'de la' } }
+  - { id: r5, range: 5-8, result: 'Alianza', set: { of: 'de la' } }
+  - { id: r9, range: 9-12, result: 'Ascendencia', set: { of: 'de la' } }
+  - { id: r13, range: 13-16, result: 'Círculo', set: { of: 'del' } }
+  - { id: r17, range: 17-20, result: 'Coalición', set: { of: 'de la' } }
+  - { id: r21, range: 21-24, result: 'Colectivo', set: { of: 'del' } }
+  - { id: r25, range: 25-28, result: 'Mancomunidad', set: { of: 'de la' } }
+  - { id: r29, range: 29-32, result: 'Confederación', set: { of: 'de la' } }
+  - { id: r33, range: 33-36, result: 'Consorcio', set: { of: 'del' } }
+  - { id: r37, range: 37-40, result: 'Consejo', set: { of: 'del' } }
+  - { id: r41, range: 41-44, result: 'Corte', set: { of: 'de la' } }
+  - { id: r45, range: 45-48, result: 'Convenio', set: { of: 'del' } }
+  - { id: r49, range: 49-52, result: 'Dominio', set: { of: 'del' } }
+  - { id: r53, range: 53-56, result: 'Imperio', set: { of: 'del' } }
+  - { id: r57, range: 57-60, result: 'Federación', set: { of: 'de la' } }
+  - { id: r61, range: 61-64, result: 'Imperium', set: { of: 'del' } }
+  - { id: r65, range: 65-68, result: 'Liga', set: { of: 'de la' } }
+  - { id: r69, range: 69-72, result: 'Legión', set: { of: 'de la' } }
+  - { id: r73, range: 73-76, result: 'Orden', set: { of: 'de la' } }
+  - { id: r77, range: 77-80, result: 'Pacto', set: { of: 'del' } }
+  - { id: r81, range: 81-84, result: 'Regimiento', set: { of: 'del' } }
+  - { id: r85, range: 85-88, result: 'República', set: { of: 'de la' } }
+  - { id: r89, range: 89-92, result: 'Esfera', set: { of: 'de la' } }
+  - { id: r93, range: 93-96, result: 'Sindicato', set: { of: 'del' } }
+  - { id: r97, range: 97-100, result: 'Unión', set: { of: 'de la' } }
+---
+kind: table
+id: factions-name-identity
+tags: [factions]
+name: 'Facción: identidad del nombre'
+description: |-
+  Para dar forma a una facción: lo que es, su alcance, su nombre, lo que hace y lo que se dice de ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'Hojas', set: { of: 'de las' } }
+  - { id: r3, range: 3-4, result: 'Constructores', set: { of: 'de los' } }
+  - { id: r5, range: 5-6, result: 'Dagas', set: { of: 'de las' } }
+  - { id: r7, range: 7-8, result: 'Defensores', set: { of: 'de los' } }
+  - { id: r9, range: 9-10, result: 'Discípulos', set: { of: 'de los' } }
+  - { id: r11, range: 11-12, result: 'Dominios', set: { of: 'de los' } }
+  - { id: r13, range: 13-14, result: 'Errantes', set: { of: 'de los' } }
+  - { id: r15, range: 15-16, result: 'Ascuas', set: { of: 'de las' } }
+  - { id: r17, range: 17-18, result: 'Llamas', set: { of: 'de las' } }
+  - { id: r19, range: 19-20, result: 'Flota', set: { of: 'de la' } }
+  - { id: r21, range: 21-22, result: 'Guardianes', set: { of: 'de los' } }
+  - { id: r23, range: 23-24, result: 'Martillos', set: { of: 'de los' } }
+  - { id: r25, range: 25-26, result: 'Precursores', set: { of: 'de los' } }
+  - { id: r27, range: 27-28, result: 'Heraldos', set: { of: 'de los' } }
+  - { id: r29, range: 29-30, result: 'Sabuesos', set: { of: 'de los' } }
+  - { id: r31, range: 31-32, result: 'Cazadores', set: { of: 'de los' } }
+  - { id: r33, range: 33-34, result: 'Chacales', set: { of: 'de los' } }
+  - { id: r35, range: 35-36, result: 'Custodios', set: { of: 'de los' } }
+  - { id: r37, range: 37-38, result: 'Caballeros', set: { of: 'de los' } }
+  - { id: r39, range: 39-40, result: 'Remendadores', set: { of: 'de los' } }
+  - { id: r41, range: 41-42, result: 'Proscritos', set: { of: 'de los' } }
+  - { id: r43, range: 43-44, result: 'Fantasmas', set: { of: 'de los' } }
+  - { id: r45, range: 45-46, result: 'Planetas', set: { of: 'de los' } }
+  - { id: r47, range: 47-48, result: 'Saqueadores', set: { of: 'de los' } }
+  - { id: r49, range: 49-50, result: 'Cuervos', set: { of: 'de los' } }
+  - { id: r51, range: 51-52, result: 'Reinos', set: { of: 'de los' } }
+  - { id: r53, range: 53-54, result: 'Despojadores', set: { of: 'de los' } }
+  - { id: r55, range: 55-56, result: 'Reliquias', set: { of: 'de las' } }
+  - { id: r57, range: 57-58, result: 'Buscadores', set: { of: 'de los' } }
+  - { id: r59, range: 59-60, result: 'Centinelas', set: { of: 'de los' } }
+  - { id: r61, range: 61-62, result: 'Serpientes', set: { of: 'de las' } }
+  - { id: r63, range: 63-64, result: 'Siervos', set: { of: 'de los' } }
+  - { id: r65, range: 65-66, result: 'Sombras', set: { of: 'de las' } }
+  - { id: r67, range: 67-68, result: 'Fragmentos', set: { of: 'de los' } }
+  - { id: r69, range: 69-70, result: 'Calaveras', set: { of: 'de las' } }
+  - { id: r71, range: 71-72, result: 'Almas', set: { of: 'de las' } }
+  - { id: r73, range: 73-74, result: 'Espectros', set: { of: 'de los' } }
+  - { id: r75, range: 75-76, result: 'Estrellas', set: { of: 'de las' } }
+  - { id: r77, range: 77-78, result: 'Soles', set: { of: 'de los' } }
+  - { id: r79, range: 79-80, result: 'Enjambre', set: { of: 'del' } }
+  - { id: r81, range: 81-82, result: 'Espadas', set: { of: 'de las' } }
+  - { id: r83, range: 83-84, result: 'Garras', set: { of: 'de las' } }
+  - { id: r85, range: 85-86, result: 'Vanguardias', set: { of: 'de las' } }
+  - { id: r87, range: 87-88, result: 'Celadores', set: { of: 'de los' } }
+  - { id: r89, range: 89-90, result: 'Vigías', set: { of: 'de los' } }
+  - { id: r91, range: 91-92, result: 'Lobos', set: { of: 'de los' } }
+  - { id: r93, range: 93-94, result: 'Mundos', set: { of: 'de los' } }
+  - { id: r95, range: 95-96, result: 'Aparecidos', set: { of: 'de los' } }
+  - { id: r97, range: 97-98, result: 'Destructores', set: { of: 'de los' } }
+  - { id: r99, range: 99-100, result: 'Artífices', set: { of: 'de los' } }
+---
+kind: generator
+id: factions-type-r1
+tags: [factions]
+name: 'Un dominio'
+description: |-
+  Un dominio: lo que domina y cómo se gobierna.
+fields:
+  dominion: { table: table.factions-dominion }
+  leadership: { table: table.factions-dominion-leadership }
+template: '{{dominion.text}}; {{leadership.text}}'
+---
+kind: generator
+id: faction-name-1
+tags: [factions]
+name: 'Nombre de una facción (1)'
+description: |-
+  Uno de los cuatro modos de nombrar una facción, que tira **Facción: forma del nombre**.
+fields:
+  legacy: { table: table.factions-name-legacy }
+  affiliation: { table: table.factions-name-affiliation }
+template: '{{affiliation.text}} {{legacy.text}}'
+---
+kind: generator
+id: faction-name-2
+tags: [factions]
+name: 'Nombre de una facción (2)'
+description: |-
+  Uno de los cuatro modos de nombrar una facción, que tira **Facción: forma del nombre**.
+fields:
+  legacy: { table: table.factions-name-legacy }
+  identity: { table: table.factions-name-identity }
+template: '{{identity.text}} {{legacy.text}}'
+---
+# "Of the" goes as the word after it takes it: each row of theirs sets `of` (del, de la, de los, de las).
+kind: generator
+id: faction-name-3
+tags: [factions]
+name: 'Nombre de una facción (3)'
+description: |-
+  Uno de los cuatro modos de nombrar una facción, que tira **Facción: forma del nombre**.
+fields:
+  legacy: { table: table.factions-name-legacy }
+  affiliation: { table: table.factions-name-affiliation }
+  identity: { table: table.factions-name-identity }
+template: '{{identity.text}} {{affiliation.of}} {{affiliation.text}} {{legacy.text}}'
+---
+# "Of the" goes as the word after it takes it: each row of theirs sets `of` (del, de la, de los, de las).
+kind: generator
+id: faction-name-4
+tags: [factions]
+name: 'Nombre de una facción (4)'
+description: |-
+  Uno de los cuatro modos de nombrar una facción, que tira **Facción: forma del nombre**.
+fields:
+  legacy: { table: table.factions-name-legacy }
+  affiliation: { table: table.factions-name-affiliation }
+  identity: { table: table.factions-name-identity }
+template: '{{affiliation.text}} {{identity.of}} {{identity.text}} {{legacy.text}}'
+---
+kind: generator
+id: faction
+tags: [factions]
+name: 'Una facción'
+description: |-
+  Una facción: su nombre, qué es, su alcance, un proyecto y una peculiaridad. Sus relaciones y los rumores, cuando hagan falta.
+fields:
+  name: { table: table.factions-name-template }
+  type: { table: table.factions-type }
+  influence: { table: table.factions-influence }
+  project: { table: table.factions-projects }
+  quirk: { table: table.factions-quirks }
+template: '{{name.text}}. {{type.text}}. Influencia: {{influence.text}}. Proyecto: {{project.text}}. Peculiaridad: {{quirk.text}}.'

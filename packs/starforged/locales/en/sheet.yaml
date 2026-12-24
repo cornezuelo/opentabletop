@@ -1,0 +1,374 @@
+# English overlay for sheet.yaml, from the Reference Guide and Rulebook.
+sheet/starforged:
+  name: Spacer
+  description: 'A Starforged character: their five stats, health, spirit and momentum, their impacts, legacy tracks and experience.'
+  build:
+    description: To start, arrange 3, 2, 2, 1, 1 across your five stats in any order.
+  texts:
+    juramento:
+      name: Your background vow
+      description: 'A nagging ambition, aching need, or sacred commitment that drives you, in your own words: "I vow to destroy the Iron Talon raider clan."'
+    apodo:
+      name: Your callsign
+      description: 'Spacers are known more by a callsign than by their "dirtside name": your reputation, or something you did. Leave it blank if you have not earned one yet.'
+    pronombres: { name: Your pronouns }
+    aspecto:
+      name: Your look
+      description: 'One or two facts for how you look, how you act and what you wear, one a line.'
+  groups:
+    stats: { name: Stats }
+    estado: { name: Condition meters }
+    impulso: { name: Momentum }
+    legado: { name: Legacy }
+    modulos: { name: Starship modules }
+  values:
+    filo:
+      { name: Edge, description: 'Quickness, agility, and prowess when fighting at a distance.' }
+    corazon: { name: Heart, description: 'Courage, willpower, empathy, sociability, and loyalty.' }
+    hierro:
+      {
+        name: Iron,
+        description: 'Physical strength, endurance, aggressiveness, and prowess when fighting at close quarters.',
+      }
+    sombra: { name: Shadow, description: 'Sneakiness, deceptiveness, and cunning.' }
+    ingenio: { name: Wits, description: 'Expertise, knowledge, and observation.' }
+    salud:
+      {
+        name: Health,
+        description: "Your physical condition and stamina, from 0 to +5. Wounded, it can't rise. At 0, a miss on Endure Harm may leave you wounded, permanently harmed or at death's door.",
+      }
+    espiritu:
+      {
+        name: Spirit,
+        description: "Your morale and mental state, from 0 to +5. Shaken, it can't rise. At 0, a miss on Endure Stress may leave you shaken, traumatized or facing desolation.",
+      }
+    impulso:
+      {
+        name: Momentum,
+        description: 'Your inertia, luck, and confidence, from -6 to your max momentum. +2 to start. You may burn it to replace your action score; then it resets.',
+      }
+    impulso-max: { name: Max momentum, description: '+10, less one for each impact marked.' }
+    reinicio:
+      {
+        name: Momentum reset,
+        description: 'What momentum returns to after you burn it: +2; +1 with one impact marked, 0 with more. Some assets raise it.',
+      }
+    mas:
+      {
+        name: Add to your next roll,
+        description: 'What adds to your next action roll; spent as you roll.',
+      }
+    legado-misiones:
+      {
+        name: Quests,
+        description: 'Your quests legacy: ticks for each vow fulfilled, by its rank. Each box filled earns 2 experience (1 once you have completed it).',
+      }
+    legado-vinculos:
+      {
+        name: Bonds,
+        description: 'Your bonds legacy: ticks for each bond forged, by its rank. Each box filled earns 2 experience (1 once you have completed it).',
+      }
+    legado-descubrimientos:
+      {
+        name: Discoveries,
+        description: 'Your discoveries legacy: ticks for each expedition finished and each discovery. Each box filled earns 2 experience (1 once you have completed it).',
+      }
+    completo-misiones:
+      {
+        name: Quests completed,
+        description: 'How many times you filled all ten boxes of your quests legacy and cleared it. A progress roll against it counts 10.',
+      }
+    completo-vinculos:
+      {
+        name: Bonds completed,
+        description: 'How many times you filled all ten boxes of your bonds legacy and cleared it. A progress roll against it counts 10.',
+      }
+    completo-descubrimientos:
+      {
+        name: Discoveries completed,
+        description: 'How many times you filled all ten boxes of your discoveries legacy and cleared it. A progress roll against it counts 10.',
+      }
+    experiencia-ganada:
+      {
+        name: Experience earned,
+        description: 'What your legacy tracks gave you: 2 for each box filled, 1 on a track you have completed.',
+      }
+    experiencia-gastada:
+      {
+        name: Experience spent,
+        description: 'What you spent to Advance: 3 for a new asset, 2 for another ability of one you have.',
+      }
+    experiencia: { name: Experience, description: 'What is left to spend: earned less spent.' }
+    renuncias:
+      {
+        name: Vows forsaken,
+        description: 'How many times you Forsook Your Vow: it opens the OATHBREAKER deed.',
+      }
+    redimido:
+      {
+        name: Redeemed,
+        description: 'Whether you found redemption fulfilling the marked vow of OATHBREAKER: you may not take that deed again.',
+      }
+    ante-la-muerte:
+      {
+        name: Times facing death,
+        description: 'How many times you Faced Death: it opens the REVENANT deed.',
+      }
+    modulos-funcionan:
+      { name: Working modules, description: "The starship's modules you hold that aren't broken." }
+    modulos-rotos:
+      {
+        name: Broken modules,
+        description: "The starship's modules you hold broken: they don't help until you Repair them.",
+      }
+    ayuda:
+      name: A connection aids you
+      description: 'On your next action roll, a connection aids you on something closely associated with their role: +1 momentum on a hit. Spent as you roll.'
+  items:
+    fields:
+      rango:
+        name: Rank
+        levels:
+          {
+            problematico: Troublesome,
+            peligroso: Dangerous,
+            formidable: Formidable,
+            extremo: Extreme,
+            epico: Epic,
+          }
+      progreso: { name: Progress }
+      mision:
+        name: Quest
+        levels:
+          {
+            ninguna: 'None in particular',
+            mensajero: 'A courier mission',
+            saber: 'Knowledge or a relic',
+            guerra: 'War for pay',
+            caceria: 'A bounty',
+            diplomatica: 'A diplomatic mission',
+            divina: 'A divine quest',
+            monstruo: 'Slaying an inhuman foe',
+            hogar: 'In service to your home',
+            redencion: 'Your redemption',
+            espiritu: 'In service to the spirit',
+            nombre: 'Clearing your name',
+          }
+      salud:
+        {
+          name: Companion health,
+          description: "A companion's, from 0 to what its card says. At 0 it's out of action and can't aid you.",
+        }
+      integridad:
+        {
+          name: Vehicle integrity,
+          description: "A support vehicle's, from 0 to what its card says.",
+        }
+      salud-max:
+        {
+          name: Companion's most health,
+          description: 'What its card says: healing or repairing it gives no more.',
+        }
+      integridad-max:
+        {
+          name: Vehicle's most integrity,
+          description: 'What its card says: repairing it gives no more.',
+        }
+      marcador:
+        {
+          name: Meter,
+          description: 'What an asset keeps count of: ammo, cargo, shields, fire, the safety of what you carry, the grappler charged, your haven, your firing position.',
+        }
+      marcador-max:
+        { name: Meter's most, description: 'What its card says: filling it gives no more.' }
+      segmentos: { name: Segments }
+      tension: { name: Tension }
+      enlace:
+        name: Time link
+        description: 'Whether you hold an active link to a moment to loop back to.'
+        levels: { sin-enlace: No link, enlazado: Linked }
+      enlace-salud:
+        {
+          name: Health at the link,
+          description: 'Yours when the link was made: back to it as you loop back.',
+        }
+      enlace-suministros:
+        {
+          name: Supply at the link,
+          description: "The crew's when the link was made: back to it as you loop back.",
+        }
+      rota:
+        name: Condition
+        description: "A broken module, armor or augment can't be used until you Repair it."
+        levels: { funciona: Working, rota: Broken }
+      maltrecho:
+        name: Vehicle condition
+        description: "A battered support vehicle can't raise its integrity until you Repair it."
+        levels: { bien: In good shape, maltrecho: Battered }
+      vinculo:
+        name: Bond
+        levels: { contacto: Only a connection, vinculo: You share a bond }
+      influencia:
+        name: Influence
+        levels:
+          {
+            sin: 'Aids you with +1',
+            reforzada: 'Bolstered: aids you with +2',
+            ampliada: 'Expanded: a second role',
+          }
+      pendiente:
+        name: Pending
+        levels:
+          {
+            nada: Nothing,
+            lealtad: 'Proving your loyalty: no aid until you fulfill your vow',
+            peticion: 'They asked something more: the bond, once you fulfill your vow',
+          }
+    places:
+      votos: { name: Vows }
+      contactos: { name: Connections }
+      objetivos: { name: Objectives }
+      relojes: { name: Tension clocks }
+      bazas: { name: Assets }
+    choose:
+      sendas:
+        {
+          name: Your two paths,
+          description: 'Choose two paths: your background, career, training, skills.',
+        }
+      ultima:
+        {
+          name: Your final asset,
+          description: 'Choose one more: a module for your starship, a support vehicle, a companion or another path.',
+        }
+  conditions:
+    herido:
+      {
+        name: Wounded,
+        description: "Impact (misfortune). Severely injured: you can't raise your health until a recover move clears it.",
+      }
+    desasosiego:
+      {
+        name: Shaken,
+        description: "Impact (misfortune). Despairing or distraught: you can't raise your spirit until a recover move clears it.",
+      }
+    desprovisto:
+      {
+        name: Unprepared,
+        description: "Impact (misfortune). Not properly equipped for the dangers of the Forge, with your allies: you can't raise supply until you Resupply.",
+      }
+    danado:
+      {
+        name: Permanently harmed,
+        description: 'Impact (lasting effect), for ever. A wound you must reckon with, such as the loss of an eye or hand, or scars that remind you of a harrowing incident.',
+      }
+    traumatizado:
+      {
+        name: Traumatized,
+        description: 'Impact (lasting effect), for ever. Your experiences have left you emotionally or mentally scarred.',
+      }
+    condenado:
+      {
+        name: Doomed,
+        description: "Impact (burden). You returned from death's door with a soulbound quest; cleared by resolving it.",
+      }
+    atormentado:
+      {
+        name: Tormented,
+        description: 'Impact (burden). You saw a distressing future and undertook a quest to prevent it; cleared by resolving it.',
+      }
+    endeudado:
+      {
+        name: Indebted,
+        description: 'Impact (burden). To replace what was lost and repay the debt, you took on a duty-bound quest; cleared by resolving it.',
+      }
+    perjuro:
+      {
+        name: Oathbreaker,
+        description: 'Impact, while you hold the OATHBREAKER deed: you forsook a vow and seek redemption.',
+      }
+    predestinado:
+      {
+        name: It is not yet your time,
+        description: 'Impact, by FATED II: you took an automatic strong hit facing death or desolation. Until you next Reach a Milestone on your background vow, it counts as an impact and no longer protects you.',
+      }
+    perjuro-conservado:
+      {
+        name: Oathbreaker unredeemed,
+        description: 'Impact: you forsook the vow by which you sought redemption and discarded the OATHBREAKER deed, but retain the impact.',
+      }
+    veterano-pelea:
+      {
+        name: Veteran in a fight,
+        description: 'By VETERAN: when you are in a fight, your momentum reset increases by 1.',
+      }
+    nacido-vacio-espacio:
+      {
+        name: In the void,
+        description: 'By VOIDBORN: in space (aboard the starship), your momentum reset increases by 1.',
+      }
+    superviviente-aprende:
+      {
+        name: Learning to live with it,
+        description: 'By SURVIVOR III: your lasting effect (traumatized or permanently harmed, but not both) remains marked, but no longer reduces your max momentum or reset.',
+      }
+    a-bordo-maltrecha:
+      {
+        name: Aboard a battered starship,
+        description: 'Impact (vehicle trouble), while you travel in the starship and it is battered.',
+      }
+    a-bordo-maldita:
+      {
+        name: Aboard a cursed starship,
+        description: 'Impact (vehicle trouble), while you travel in the starship, which is cursed.',
+      }
+    en-control:
+      {
+        name: In control,
+        description: 'In a fight, you have the initiative: you can Gain Ground and Strike. Without it you are in a bad spot, and must React Under Fire or Clash.',
+      }
+    mala-posicion:
+      {
+        name: In a bad spot,
+        description: 'Your foe has the initiative: React Under Fire or Clash to regain control.',
+      }
+    muerto: { name: Dead, description: 'Your story is over: Continue a Legacy.' }
+    perdido: { name: Lost, description: 'You succumb to despair or horror: your story is over.' }
+sheet/grupo:
+  name: Crew
+  description: 'What you share as you travel together: supply, the starship and the expedition under way.'
+  values:
+    suministros:
+      {
+        name: Supply,
+        description: 'Your overall preparedness (food, water, fuel, weapons, ammo, equipment, money), from 0 to +5, shared by all. +5 to start.',
+      }
+    integridad:
+      {
+        name: Starship integrity,
+        description: "Your starship's condition, from 0 to +5. Battered, it can't rise until you Repair. +5 to start.",
+      }
+    rango-expedicion:
+      name: Expedition rank
+      description: 'The rank of the expedition under way, which says how much progress each waypoint marks; none, with no expedition.'
+      levels:
+        ninguna: No expedition
+        problematica: Troublesome
+        peligrosa: Dangerous
+        formidable: Formidable
+        extrema: Extreme
+        epica: Epic
+    expedicion:
+      name: Expedition progress
+      description: 'The progress track of the expedition under way: ten boxes of four ticks. When it ends, Finish an Expedition rolls its filled boxes.'
+  conditions:
+    maltrecha:
+      {
+        name: Battered starship,
+        description: "Vehicle trouble. Barely holding together: its integrity can't rise until you Repair. An impact of whoever travels in it.",
+      }
+    maldita:
+      {
+        name: Cursed starship,
+        description: 'Vehicle trouble, for ever: it will never be quite right again. An impact of whoever travels in it.',
+      }

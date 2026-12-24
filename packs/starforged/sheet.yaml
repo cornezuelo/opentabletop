@@ -1,0 +1,672 @@
+# Starforged's character (Reference Guide, pp. 116-121; Rulebook, chapter 2, steps 4, 7, 8 and
+# 10): five stats, health and spirit, momentum with its max and reset, which impacts lower, the
+# three legacy tracks and the experience they earn. Supply and the starship are the party's
+# (its sheet, below): everyone aboard shares them. The ids of what the action roll reads are
+# Ironsworn's (filo… impulso, mas), as its rolls are read from that pack.
+kind: sheet
+id: starforged
+name: Explorador
+description: |-
+  Un personaje de Starforged: sus cinco estadísticas, su salud, su espíritu y su impulso, sus impactos, sus marcadores de legado y su experiencia.
+# "Arrange these values across your stats in any order: 3, 2, 2, 1, 1" (step 7).
+build:
+  array: [3, 2, 2, 1, 1]
+  values: [filo, corazon, hierro, sombra, ingenio]
+  description: Para empezar, reparte 3, 2, 2, 1, 1 entre tus cinco estadísticas, en el orden que quieras.
+# What the book asks you to write (steps 4, 9 and 10): the background vow is also an epic card
+# under _Juramentos_ (start, below), named after it.
+texts:
+  juramento:
+    name: Tu juramento de trasfondo
+    description: 'Una ambición, una necesidad o un compromiso sagrado que te empuja, en tus propias palabras: «Juro destruir al clan de saqueadores del Talón de Hierro».'
+  apodo:
+    name: Tu apodo
+    description: 'Los exploradores se conocen más por su apodo que por su nombre «de tierra firme»: tu reputación, o algo que hiciste. En blanco si aún no te lo has ganado.'
+    suggest: table.characters-name-callsign
+  pronombres:
+    name: Tus pronombres
+  aspecto:
+    name: Tu aspecto
+    description: 'Uno o dos rasgos de cómo eres (Aspecto), cómo actúas (Actitud) y qué llevas (Atuendo), uno por línea.'
+    suggest: table.characters-first-look
+    lines: 3
+main: salud
+groups:
+  stats: { name: Estadísticas }
+  estado: { name: Indicadores }
+  impulso: { name: Impulso }
+  legado: { name: Legado }
+  # Those seldom looked at, folded: only what isn't as it starts.
+  modulos: { name: Módulos de la nave, folded: true }
+values:
+  filo:
+    {
+      name: Filo,
+      description: 'Rapidez, agilidad y destreza en el combate a distancia.',
+      default: 1,
+      min: 1,
+      max: 3,
+      display: pips,
+      group: stats,
+    }
+  corazon:
+    {
+      name: Corazón,
+      description: 'Valor, voluntad, empatía, sociabilidad y lealtad.',
+      default: 1,
+      min: 1,
+      max: 3,
+      display: pips,
+      group: stats,
+    }
+  hierro:
+    {
+      name: Hierro,
+      description: 'Fuerza física, resistencia, agresividad y destreza en el combate cuerpo a cuerpo.',
+      default: 1,
+      min: 1,
+      max: 3,
+      display: pips,
+      group: stats,
+    }
+  sombra:
+    {
+      name: Sombra,
+      description: 'Sigilo, engaño y astucia.',
+      default: 1,
+      min: 1,
+      max: 3,
+      display: pips,
+      group: stats,
+    }
+  ingenio:
+    {
+      name: Ingenio,
+      description: 'Pericia, conocimiento y observación.',
+      default: 1,
+      min: 1,
+      max: 3,
+      display: pips,
+      group: stats,
+    }
+  salud:
+    name: Salud
+    description: 'Tu estado físico y tu aguante, de 0 a +5. Herido, no puede subir. A 0, un fallo al Resistir Daño puede dejarte herido, con daño permanente o a las puertas de la muerte.'
+    default: 5
+    min: 0
+    max: 5
+    display: pips
+    tones: { 0: danger, 2: warning, 4: good }
+    group: estado
+  espiritu:
+    name: Espíritu
+    description: 'Tu moral y tu estado mental, de 0 a +5. En desasosiego, no puede subir. A 0, un fallo al Resistir Estrés puede dejarte en desasosiego, traumatizado o desolado.'
+    default: 5
+    min: 0
+    max: 5
+    display: pips
+    tones: { 0: danger, 2: warning, 4: good }
+    group: estado
+  # Momentum, between -6 and its max: +10 less one for each impact marked (each one's `adds` to
+  # the max, which bounds it); its reset, +2, +1 with one impact and 0 with more.
+  impulso:
+    name: Impulso
+    description: 'Tu inercia, tu suerte y tu confianza, de -6 a tu impulso máximo. Para empezar, +2. Puedes quemarlo para cambiar tu acción por él; luego vuelve a tu reinicio.'
+    default: 2
+    min: -6
+    max: '{{self.values.impulso-max}}'
+    tones: { -6: danger, 0: warning, 1: good }
+    group: impulso
+  impulso-max:
+    name: Impulso máximo
+    description: '+10, menos uno por cada impacto marcado.'
+    default: 10
+    min: 0
+    max: 10
+    group: impulso
+  reinicio:
+    name: Reinicio del impulso
+    description: 'A lo que vuelve el impulso al quemarlo: +2; +1 con un impacto marcado, 0 con más de uno. Algunas bazas lo suben.'
+    default: 2
+    min: 0
+    max: 4
+    group: impulso
+  # +1 to your next move (Secure an Advantage), spent as you roll: Ironsworn's move roll reads it.
+  mas:
+    name: Bonificación a tu próxima tirada
+    description: 'Lo que suma a tu próxima tirada de acción; se gasta al tirar.'
+    default: 0
+    min: 0
+    group: impulso
+  # A connection's aid (Make a Connection): +1 momentum on a hit of the next action roll, which
+  # spends it.
+  ayuda:
+    name: Te ayuda un contacto
+    description: 'En tu próxima tirada de acción, un contacto te ayuda en algo ligado a su rol: +1 de impulso si aciertas. Se gasta al tirar.'
+    default: 0
+    min: 0
+    max: 1
+    group: impulso
+  # The three legacy tracks (pp. 118-119): ten boxes of four ticks, no rank. Each box filled
+  # earns 2 experience, 1 once the track has been filled whole and cleared.
+  legado-misiones:
+    name: Misiones
+    description: 'Tu legado de misiones: rayas por cada juramento cumplido, según su rango. Cada casilla llena te da 2 de experiencia (1 si ya lo completaste).'
+    default: 0
+    min: 0
+    max: 40
+    display: ticks
+    group: legado
+  legado-vinculos:
+    name: Vínculos
+    description: 'Tu legado de vínculos: rayas por cada vínculo forjado, según su rango. Cada casilla llena te da 2 de experiencia (1 si ya lo completaste).'
+    default: 0
+    min: 0
+    max: 40
+    display: ticks
+    group: legado
+  legado-descubrimientos:
+    name: Descubrimientos
+    description: 'Tu legado de descubrimientos: rayas por cada expedición terminada y cada descubrimiento. Cada casilla llena te da 2 de experiencia (1 si ya lo completaste).'
+    default: 0
+    min: 0
+    max: 40
+    display: ticks
+    group: legado
+  # How many times each track was filled whole and cleared (the "10" bubble, p. 119): a progress
+  # roll on it counts 10, and its boxes earn 1 experience from then on.
+  completo-misiones:
+    name: Misiones completadas
+    description: 'Las veces que llenaste las diez casillas de tu legado de misiones y volviste a empezar. Una tirada de progreso contra él cuenta 10.'
+    default: 0
+    min: 0
+    group: legado
+  completo-vinculos:
+    name: Vínculos completados
+    description: 'Las veces que llenaste las diez casillas de tu legado de vínculos y volviste a empezar. Una tirada de progreso contra él cuenta 10.'
+    default: 0
+    min: 0
+    group: legado
+  completo-descubrimientos:
+    name: Descubrimientos completados
+    description: 'Las veces que llenaste las diez casillas de tu legado de descubrimientos y volviste a empezar. Una tirada de progreso contra él cuenta 10.'
+    default: 0
+    min: 0
+    group: legado
+  # Earn Experience (p. 119), as boxes fill: 2 each, then 1 each once a track is cleared (its
+  # first fill earned 20, each later one 10). Made of the tracks, never written.
+  experiencia-ganada:
+    name: Experiencia ganada
+    description: 'La que te han dado tus marcadores de legado: 2 por cada casilla llena, 1 en un marcador que ya completaste.'
+    from: >-
+      {{2 * floor(self.values.legado-misiones / 4) + min(self.values.completo-misiones, 1) * (20 - floor(self.values.legado-misiones / 4)) + 10 * max(self.values.completo-misiones - 1, 0)
+      + 2 * floor(self.values.legado-vinculos / 4) + min(self.values.completo-vinculos, 1) * (20 - floor(self.values.legado-vinculos / 4)) + 10 * max(self.values.completo-vinculos - 1, 0)
+      + 2 * floor(self.values.legado-descubrimientos / 4) + min(self.values.completo-descubrimientos, 1) * (20 - floor(self.values.legado-descubrimientos / 4)) + 10 * max(self.values.completo-descubrimientos - 1, 0)}}
+    min: 0
+    group: legado
+  experiencia-gastada:
+    name: Experiencia gastada
+    description: 'La que has gastado al Mejorar: 3 por una baza nueva, 2 por otra capacidad de una que tienes.'
+    default: 0
+    min: 0
+    group: legado
+  experiencia:
+    name: Experiencia
+    description: 'La que te queda por gastar: la ganada menos la gastada.'
+    from: '{{self.values.experiencia-ganada - self.values.experiencia-gastada}}'
+    min: 0
+    group: legado
+  # What some deeds need to have happened (assets.yaml): a vow forsaken (OATHBREAKER), Face
+  # Death made (REVENANT). Counted by those moves.
+  renuncias:
+    name: Juramentos abandonados
+    description: 'Las veces que has Renunciado a tu Juramento: abre la hazaña Perjuro.'
+    default: 0
+    min: 0
+    group: legado
+  # OATHBREAKER III: redeemed, its card discarded for good (never taken again).
+  redimido:
+    name: Redimido
+    description: 'Si encontraste la redención cumpliendo el juramento marcado de Perjuro: no puedes volver a tomar esa hazaña.'
+    default: 0
+    min: 0
+    max: 1
+    group: legado
+  ante-la-muerte:
+    name: Veces ante la muerte
+    description: 'Las veces que has Enfrentado la Muerte: abre la hazaña Retornado.'
+    default: 0
+    min: 0
+    group: legado
+  # The starship's modules this character holds, working and broken (Withstand Damage marks
+  # one broken or destroys a broken one; Repair fixes them): read across the crew as
+  # `party.highest.values.*`.
+  modulos-funcionan:
+    name: Módulos que funcionan
+    description: 'Los módulos de la nave que tienes y no están rotos.'
+    from: { count: items, where: { item.tags: modulo, item.rota: 0 } }
+    group: modulos
+  modulos-rotos:
+    name: Módulos rotos
+    description: 'Los módulos de la nave que tienes rotos: no ayudan hasta Repararlos.'
+    from: { count: items, where: { item.tags: modulo, item.rota: 1 } }
+    group: modulos
+# The impacts (pp. 120-121): each takes one off max momentum and the reset (which doesn't go
+# below 0). Misfortunes keep their meter from rising (the moves look at them); lasting effects
+# are for ever; burdens are cleared by resolving their quest. Vehicle troubles are the
+# starship's (the party's sheet), and count only aboard: each character has them by itself
+# then.
+# Vows are cards (vows.yaml): their rank, Troublesome to Epic, and their progress track.
+items:
+  fields:
+    rango:
+      name: Rango
+      min: 1
+      max: 5
+      display: levels
+      levels:
+        - { id: problematico, name: Problemático }
+        - { id: peligroso, name: Peligroso }
+        - { id: formidable, name: Formidable }
+        - { id: extremo, name: Extremo }
+        - { id: epico, name: Épico }
+    progreso: { name: Progreso, min: 0, max: 40, display: ticks }
+    # A tension clock, a scene challenge's (objectives.yaml's _Desafío de escena_, four
+    # segments) or one of its own (_Reloj de tensión_, 4 to 10): as many as its `segmentos`.
+    segmentos: { name: Segmentos, min: 4, max: 10 }
+    tension:
+      {
+        name: Tensión,
+        min: 0,
+        max: '{{item.segmentos}}',
+        display: dial,
+        tones: { 0: good, 2: warning },
+      }
+    # The kind of quest a vow is, for the assets that read it (assets.yaml), asked as it's
+    # sworn: 1 a courier mission (COURIER: its safety is the card's meter), 2 knowledge or a
+    # relic (LORE HUNTER), 3 war for pay (MERCENARY), 4 a bounty (BOUNTY HUNTER), 5 diplomacy
+    # (DIPLOMAT), 6 your faith (DEVOTANT II), 7 slaying an inhuman foe (SLAYER II), 8 your home
+    # (HOMESTEADER), 9 redemption (OATHBREAKER's marked vow), 10 the spirit (HAUNTED III),
+    # 11 clearing your name (FUGITIVE III).
+    mision:
+      name: Misión
+      min: 0
+      max: 11
+      display: levels
+      levels:
+        - { id: ninguna, name: 'Ninguna en particular' }
+        - { id: mensajero, name: 'Un encargo de mensajero' }
+        - { id: saber, name: 'Un saber o una reliquia' }
+        - { id: guerra, name: 'Una guerra a sueldo' }
+        - { id: caceria, name: 'Una cacería' }
+        - { id: diplomatica, name: 'Una misión diplomática' }
+        - { id: divina, name: 'Una misión divina' }
+        - { id: monstruo, name: 'Matar a un enemigo inhumano' }
+        - { id: hogar, name: 'Al servicio de tu hogar' }
+        - { id: redencion, name: 'Tu redención' }
+        - { id: espiritu, name: 'Al servicio del espíritu' }
+        - { id: nombre, name: 'Limpiar tu nombre' }
+    # An asset's (assets.yaml): a companion's health, a support vehicle's integrity, a meter some
+    # cards keep (ammo, cargo, shields, fire, safety), whether a module (or armour, an augment) is
+    # broken and a support vehicle battered.
+    salud:
+      name: Salud del acompañante
+      description: 'La de un acompañante, de 0 a la que dice su carta. A 0 está fuera de combate y no puede ayudarte.'
+      min: 0
+      max: 5
+      display: pips
+      tones: { 0: danger, 2: warning, 4: good }
+    integridad:
+      name: Integridad del vehículo
+      description: 'La de un vehículo de apoyo, de 0 a la que dice su carta.'
+      min: 0
+      max: 6
+      display: pips
+      tones: { 0: danger, 2: warning, 4: good }
+    # The most each card's companion or vehicle has (its card's number): what heals and
+    # repairs raise them to.
+    salud-max:
+      name: Salud máxima del acompañante
+      description: 'La que dice su carta: curarlo o repararlo no le da más.'
+      min: 0
+      max: 5
+    integridad-max:
+      name: Integridad máxima del vehículo
+      description: 'La que dice su carta: repararlo no le da más.'
+      min: 0
+      max: 6
+    marcador:
+      name: Marcador
+      description: 'El de una baza que lleva la cuenta de algo: munición, carga, escudos, fuego, la seguridad de lo que llevas, el arpón cargado, tu refugio, tu posición de tiro.'
+      min: 0
+      max: 6
+      display: pips
+    # The most each card's meter holds (its card's number): what raising it reaches.
+    marcador-max:
+      name: Marcador máximo
+      description: 'El que dice su carta: llenarlo no le da más.'
+      min: 0
+      max: 6
+    # LOOPER II's link (the rules' Create a link): whether there's one, and your health and the
+    # supply when it was made.
+    enlace:
+      name: Enlace temporal
+      description: 'Si tienes un enlace activo con un momento al que volver.'
+      min: 0
+      max: 1
+      display: levels
+      levels:
+        - { id: sin-enlace, name: Sin enlace }
+        - { id: enlazado, name: Enlazado }
+    enlace-salud:
+      name: Salud en el enlace
+      description: 'La que tenías al crear el enlace: vuelve a ella al volver.'
+      min: 0
+      max: 5
+    enlace-suministros:
+      name: Suministros en el enlace
+      description: 'Los que tenía la tripulación al crear el enlace: vuelven a ellos al volver.'
+      min: 0
+      max: 5
+    rota:
+      name: Estado
+      description: 'Un módulo, una armadura o un aumento roto no puede usarse hasta Repararlo.'
+      min: 0
+      max: 1
+      display: levels
+      levels:
+        - { id: funciona, name: Funciona }
+        - { id: rota, name: Rota }
+    maltrecho:
+      name: Estado del vehículo
+      description: 'Un vehículo de apoyo maltrecho no puede subir su integridad hasta Repararlo.'
+      min: 0
+      max: 1
+      display: levels
+      levels:
+        - { id: bien, name: En buen estado }
+        - { id: maltrecho, name: Maltrecho }
+    # A connection's (connections.yaml): whether you share a bond, what Forge a Bond chose, and
+    # what it waits on (a vow proving your loyalty, or a request before the bond).
+    vinculo:
+      name: Vínculo
+      min: 0
+      max: 1
+      display: levels
+      levels:
+        - { id: contacto, name: Solo un contacto }
+        - { id: vinculo, name: Compartís un vínculo }
+    influencia:
+      name: Influencia
+      min: 0
+      max: 2
+      display: levels
+      levels:
+        - { id: sin, name: 'Te ayuda con +1' }
+        - { id: reforzada, name: 'Reforzada: te ayuda con +2' }
+        - { id: ampliada, name: 'Ampliada: un segundo rol' }
+    pendiente:
+      name: Pendiente
+      min: 0
+      max: 2
+      display: levels
+      levels:
+        - { id: nada, name: Nada }
+        - { id: lealtad, name: 'Pruebas tu lealtad: no te ayuda hasta cumplir tu juramento' }
+        - { id: peticion, name: 'Te pidió algo más: el vínculo, al cumplir tu juramento' }
+  places:
+    votos:
+      {
+        name: Juramentos,
+        tags: [votos],
+        carried: false,
+        display: cards,
+        takes: { item.tags: voto },
+      }
+    contactos:
+      {
+        name: Contactos,
+        tags: [contactos],
+        carried: false,
+        display: cards,
+        takes: { item.tags: contacto },
+      }
+    # Combat objectives and scene challenges (objectives.yaml): the fight, or the scene, lasts
+    # while one is left.
+    objetivos:
+      {
+        name: Objetivos,
+        tags: [objetivos],
+        carried: false,
+        display: cards,
+        takes: { item.tags: [objetivo, reto] },
+      }
+    # Tension clocks (objectives.yaml's _Reloj de tensión_): a looming threat or deadline each.
+    relojes:
+      {
+        name: Relojes de tensión,
+        tags: [relojes],
+        carried: false,
+        display: cards,
+        takes: { item.tags: reloj },
+      }
+    # The assets (assets.yaml): each a card with its first ability, and each further ability
+    # bought another card beside it.
+    bazas:
+      {
+        name: Bazas,
+        tags: [bazas],
+        carried: false,
+        display: cards,
+        takes: { item.tags: [baza, capacidad] },
+      }
+  # The background vow (step 4) and the STARSHIP (step 5), then two paths (step 2) and a final
+  # asset (step 6): a module, a support vehicle, a companion or another path. Deeds come later.
+  start: { trasfondo: 1, nave: 1 }
+  choose:
+    sendas:
+      name: Tus dos sendas
+      description: 'Elige dos sendas: tu trasfondo, tu oficio, tu formación, tus habilidades.'
+      from: items.bazas
+      where: { all: [{ item.tags: baza }, { item.tags: senda }] }
+      count: 2
+      default: [navegante, manitas]
+    ultima:
+      name: Tu última baza
+      description: 'Elige una más: un módulo para tu nave, un vehículo de apoyo, un acompañante u otra senda.'
+      from: items.bazas
+      where: { all: [{ item.tags: baza }, { item.tags: [modulo, apoyo, acompanante, senda] }] }
+      default: robot-utilitario
+conditions:
+  # Misfortunes.
+  herido:
+    {
+      name: Herido,
+      description: 'Impacto (desgracia). Gravemente herido: no puedes subir tu salud hasta que una jugada de recuperación lo quite.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  desasosiego:
+    {
+      name: En desasosiego,
+      description: 'Impacto (desgracia). Desesperado o angustiado: no puedes subir tu espíritu hasta que una jugada de recuperación lo quite.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  desprovisto:
+    {
+      name: Sin suministros,
+      description: 'Impacto (desgracia). Sin el equipo que piden los peligros de la Forja, junto a tus aliados: no podéis subir los suministros hasta Reabasteceros.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  # Lasting effects.
+  danado:
+    {
+      name: Daño permanente,
+      description: 'Impacto (efecto duradero), para siempre. Una herida con la que debes contar, como perder un ojo o una mano, o cicatrices que te recuerdan algo terrible.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  traumatizado:
+    {
+      name: Traumatizado,
+      description: 'Impacto (efecto duradero), para siempre. Tus experiencias te han dejado cicatrices emocionales o mentales.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  # Burdens.
+  condenado:
+    {
+      name: Condenado,
+      description: 'Impacto (carga). Volviste de las puertas de la muerte con una misión atada al alma; se quita al cumplirla.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  atormentado:
+    {
+      name: Atormentado,
+      description: 'Impacto (carga). Viste un futuro terrible y emprendiste una misión para evitarlo; se quita al cumplirla.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  endeudado:
+    {
+      name: Endeudado,
+      description: 'Impacto (carga). Para reponer lo perdido y saldar la deuda, emprendiste una misión obligada; se quita al cumplirla.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  # A deed that counts as an impact (assets.yaml's OATHBREAKER), while it's held.
+  perjuro:
+    {
+      name: Perjuro,
+      description: 'Impacto, mientras tengas la hazaña Perjuro: renunciaste a un juramento y buscas redimirte.',
+      when: { self.items.perjuro.count: { gte: 1 } },
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  # What some assets do by themselves, while held (assets.yaml): not impacts, but for FATED II.
+  predestinado:
+    {
+      name: Tu hora no ha llegado,
+      description: 'Impacto, por Predestinado II: tomaste un acierto fuerte automático ante la muerte o la desolación. Hasta que vuelvas a Alcanzar un Hito en tu juramento de trasfondo, cuenta como un impacto y ya no te protege.',
+      when: { self.items.predestinado-2.marcador: 1 },
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  # OATHBREAKER's impact kept as its card is discarded (its marked vow forsaken).
+  perjuro-conservado:
+    {
+      name: Perjuro sin redención,
+      description: 'Impacto: renunciaste al juramento con el que buscabas redimirte y descartaste la hazaña Perjuro, pero conservas el impacto.',
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  veterano-pelea:
+    {
+      name: Veterano en una pelea,
+      description: 'Por Veterano: en una pelea, tu reinicio de impulso sube 1.',
+      when: { self.items.veterano.count: { gte: 1 }, self.items.tags: objetivo },
+      adds: { reinicio: 1 },
+    }
+  nacido-vacio-espacio:
+    {
+      name: En el vacío,
+      description: 'Por Nacido en el vacío: en el espacio (a bordo de la nave), tu reinicio de impulso sube 1.',
+      when: { self.items.nacido-vacio.count: { gte: 1 }, trip.mode: nave },
+      adds: { reinicio: 1 },
+    }
+  superviviente-aprende:
+    {
+      name: Aprendes a vivir con ello,
+      description: 'Por Superviviente III: tu efecto duradero (traumatizado o daño permanente, no los dos) sigue marcado, pero ya no reduce tu impulso máximo ni tu reinicio.',
+      when:
+        { self.items.superviviente-3.count: { gte: 1 }, self.conditions: [danado, traumatizado] },
+      adds: { impulso-max: 1, reinicio: 1 },
+    }
+  # Vehicle troubles: the starship's (the party's sheet), an impact of whoever is aboard.
+  a-bordo-maltrecha:
+    {
+      name: A bordo de una nave maltrecha,
+      description: 'Impacto (problema del vehículo), mientras viajas en la nave y está maltrecha.',
+      when: { party.conditions: maltrecha, trip.mode: nave },
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  a-bordo-maldita:
+    {
+      name: A bordo de una nave maldita,
+      description: 'Impacto (problema del vehículo), mientras viajas en la nave, que está maldita.',
+      when: { party.conditions: maldita, trip.mode: nave },
+      adds: { impulso-max: -1, reinicio: -1 },
+    }
+  # A fight's position (p. 17): in control, or in a bad spot when not. The combat moves set it;
+  # any other roll in a fight sets it by its outcome (rules.yaml's `tirada`).
+  en-control:
+    {
+      name: En control,
+      description: 'En una pelea, llevas la iniciativa: puedes Ganar Terreno y Atacar. Sin ella estás en una mala posición, y debes Reaccionar Bajo el Fuego o Contraatacar.',
+    }
+  # Its other side, held by itself while a fight goes on (not in a scene challenge): the stage shows one or the other as
+  # where you stand (system.yaml's `position`).
+  mala-posicion:
+    {
+      name: En una mala posición,
+      description: 'Tu enemigo lleva la iniciativa: Reaccionar Bajo el Fuego o Contraatacar para recuperar el control.',
+      when: { encounter.scene: fight, not: { self.conditions: en-control } },
+    }
+  # Where the threshold moves end (Face Death, Face Desolation): not impacts.
+  muerto: { name: Muerto, description: 'Tu historia ha terminado: Continuar un Legado.' }
+  perdido:
+    {
+      name: Perdido,
+      description: 'Sucumbes a la desesperación o al horror: tu historia ha terminado.',
+    }
+---
+# The party's (pp. 119-121): supply, shared by all who travel together; and the STARSHIP, the
+# command vehicle every character starts with and allies share (Rulebook, step 5), with its
+# integrity and its troubles; and the expedition under way.
+kind: sheet
+id: grupo
+name: Tripulación
+description: 'Lo que compartís los que viajáis juntos: los suministros, la nave y la expedición en curso.'
+values:
+  suministros:
+    name: Suministros
+    description: 'Lo preparados que estáis (comida, agua, combustible, armas, munición, equipo, dinero), de 0 a +5, compartido por todos. Para empezar, +5.'
+    default: 5
+    min: 0
+    max: 5
+    display: pips
+    tones: { 0: danger, 2: warning, 4: good }
+  integridad:
+    name: Integridad de la nave
+    description: 'El estado de vuestra nave, de 0 a +5. Maltrecha, no puede subir hasta Reparar. Para empezar, +5.'
+    default: 5
+    min: 0
+    max: 5
+    display: pips
+    tones: { 0: danger, 2: warning, 4: good }
+  # The expedition under way (Undertake an Expedition): its rank, and its progress track, shared
+  # by all who go on it. 0, none.
+  rango-expedicion:
+    name: Rango de la expedición
+    description: 'El de la expedición en curso, que dice cuánto progreso marca cada punto de interés; ninguno, sin expedición.'
+    default: 0
+    min: 0
+    max: 5
+    display: levels
+    levels:
+      - { id: ninguna, name: Sin expedición }
+      - { id: problematica, name: Problemática }
+      - { id: peligrosa, name: Peligrosa }
+      - { id: formidable, name: Formidable }
+      - { id: extrema, name: Extrema }
+      - { id: epica, name: Épica }
+  expedicion:
+    name: Progreso de la expedición
+    description: 'El marcador de progreso de la expedición en curso: diez casillas de cuatro rayas. Al llegar, Terminar una Expedición tira sus casillas llenas.'
+    default: 0
+    min: 0
+    max: 40
+    display: ticks
+conditions:
+  maltrecha:
+    {
+      name: Nave maltrecha,
+      description: 'Problema del vehículo. Apenas se mantiene entera: su integridad no sube hasta Reparar. Un impacto de quien viaja en ella.',
+    }
+  maldita:
+    {
+      name: Nave maldita,
+      description: 'Problema del vehículo, para siempre: nunca volverá a ser la misma. Un impacto de quien viaja en ella.',
+    }

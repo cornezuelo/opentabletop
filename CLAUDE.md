@@ -72,6 +72,8 @@ packs/                      # open data packs
   azgaar-relief/            # images alone: Azgaar's relief icons (MIT), for map styles to draw with
   ironsworn/                # Ironsworn (CC BY 4.0): the whole system, its oracles and the Ironlands' map
   ironsworn-world/          # Ironsworn's "Your world" (CC BY-NC-SA 4.0): truths and regions' impressions
+  starforged/               # Ironsworn: Starforged (CC BY 4.0): the whole system on Ironsworn's rolls, its oracles and a sector's map
+  starforged-world/         # Starforged's "Launching your campaign" (CC BY-NC-SA 4.0): truths, your start, a starting sector
   kal-arath/                # README only (the pack is personal use: see below)
 packs-private/              # (git-ignored) checkout of the private packs repo
 docs/

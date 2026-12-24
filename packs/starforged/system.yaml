@@ -1,0 +1,52 @@
+# Ironsworn: Starforged (Reference Guide and asset cards, CC BY 4.0).
+kind: system
+id: default
+name: 'Ironsworn: Starforged'
+description: |-
+  Ciencia ficción en solitario: una exploradora en la Forja, juras votos de hierro y los cumples haciendo movimientos.
+travel: travel-rules.default
+calendar: core/calendar.default
+# A sector to start in, in Maps → Example maps: three settlements of the Outlands, rolled on the
+# settlement, planet and stellar object oracles, and two passages (roads), one to another sector.
+# A drawing of our own; the Rulebook's exercise makes yours (starforged-world).
+maps: [maps/sector.otd.json]
+sheet: sheet.starforged
+# Supply and the starship, the party's: everyone aboard shares them (sheet.yaml).
+partySheet: sheet.grupo
+items: [items.votos, items.contactos, items.objetivos, items.bazas]
+# Whom you fight (foes.yaml): a person, a creature or a starship, made as you enter the fray.
+bestiary: [bestiary.enemigos]
+# A fight in no turns (rules.yaml, combat moves): only you roll. What you fight for is an
+# objective (objectives.yaml), each a card of yours with its rank and track: on the stage, on the
+# card of the foe it's about, or a card of its own when it's about none (escaping, protecting
+# someone). Entering the fray starts it; over when no objective is left.
+encounter:
+  order: { by: none }
+  actions:
+    - actions.gain-ground
+    - actions.strike
+    - actions.react-under-fire
+    - actions.clash
+    - actions.take-decisive-action
+    - actions.face-defeat
+    - actions.set-objective
+  ends: { not: { party.items.tags: objetivo } }
+  position:
+    - { condition: en-control, tone: good }
+    - { condition: mala-posicion, tone: danger }
+  tracks: { where: { item.tags: objetivo }, main: progreso, glance: [rango] }
+# A scene challenge (Reference Guide, p. 123): another kind of scene on the fight's stage, in
+# no turns. Begin the Scene makes its card (objectives.yaml), with its rank, progress track and
+# a tension clock of four segments drawn beside it; Face Danger and Secure an Advantage in
+# their scene challenge versions mark the one or the other; Finish the Scene rolls the progress
+# and clears it. Over when no challenge is left.
+scenes:
+  reto:
+    name: Un desafío de escena
+    order: { by: none }
+    actions:
+      - actions.scene-face-danger
+      - actions.scene-secure-advantage
+      - actions.finish-scene
+    ends: { not: { party.items.tags: reto } }
+    tracks: { where: { item.tags: reto }, main: progreso, glance: [rango, tension] }

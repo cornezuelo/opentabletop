@@ -1,0 +1,41 @@
+# Foes (Reference Guide, p. 16): in Starforged a foe has no track of its own: what you fight for
+# is the objective (objectives.yaml), its rank and its track; a foe is whom an objective is
+# about (`about`), drawn with it on the fight's stage. Made in place as Enter the Fray asks
+# against whom: its name rolled on the Oracle's, what it is written in its notes.
+kind: sheet
+id: enemigo
+name: Enemigo
+description: 'Alguien o algo contra quien peleas: su nombre, su imagen, su equipo y tus notas. Lo que buscas contra él es tu objetivo, con su rango y su marcador.'
+texts:
+  notas:
+    name: Notas
+    description: 'Lo que es, lo que quiere y cómo pelea (el Oráculo te lo dice si se lo preguntas): lo que quieras recordar.'
+    lines: 3
+conditions:
+  vencido:
+    name: Fuera de la pelea
+    description: 'Muerto, fuera de combate, huido, rendido, o lo dejaste atrás.'
+    told: { gains: '{{name}} queda fuera de la pelea' }
+    leaves: true
+---
+kind: bestiary
+id: enemigos
+name: Enemigos
+description: |-
+  Contra quién peleas en la Forja: una persona, una criatura o una nave, cada una con su nombre del Oráculo. Su rango es el de tu objetivo contra ella.
+sheet: sheet.enemigo
+templates:
+  persona:
+    name: Una persona
+    description: 'Alguien de la Forja: pregunta al Oráculo por su papel, su objetivo y su aspecto (Personaje).'
+    names: generator.character-name
+    tags: [persona]
+  criatura:
+    name: Una criatura
+    description: 'Una forma de vida de la Forja: pregunta al Oráculo por su entorno, su forma y su comportamiento (Criatura).'
+    tags: [criatura]
+  nave:
+    name: Una nave
+    description: 'Una nave enemiga: pregunta al Oráculo por su tipo, su misión y su aspecto (Nave).'
+    names: table.starships-starship-name
+    tags: [nave]

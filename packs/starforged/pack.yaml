@@ -1,0 +1,11 @@
+id: starforged
+name: 'Ironsworn: Starforged'
+version: 0.1.0
+format: 15
+locale: es
+license: CC BY 4.0
+attribution: 'Ironsworn: Starforged by Shawn Tomkin (ironswornrpg.com), its Reference Guide and asset cards, CC BY 4.0; translated into Spanish by us'
+# The action roll, the progress roll and how they come out are Ironsworn's (rolls.yaml there):
+# the same dice read the same way, so this pack reads them and its values share their ids
+# (filo, corazon, hierro, sombra, ingenio, salud, espiritu, impulso, mas).
+dependencies: { core: '>=0.4.0', ironsworn: '>=0.1.0' }

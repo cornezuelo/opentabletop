@@ -1,0 +1,237 @@
+# Your character's start (Starforged Rulebook, pp. 105-109 and 130, CC BY-NC-SA 4.0): the two
+# paths of a background, a backstory, how you got your starship and what makes it yours, and an
+# inciting incident to begin. Each for inspiration: choose, roll, or write your own. The assets
+# by Starforged's names (assets.yaml there). Spanish ours.
+kind: table
+id: sendas-de-trasfondo
+tags: [character]
+name: 'Tus dos sendas'
+description: |-
+  Si quieres una idea para las dos sendas con las que empieza tu personaje: elige o tira un trasfondo y toma las dos bazas de senda que trae.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Médico de campaña: **Sanador** y **Veterano**' }
+  - { id: r6, range: 6-10, result: 'Delegado: **Abanderado** y **Diplomático**' }
+  - { id: r11, range: 11-15, result: 'Exobiólogo: **Cazador de saberes** y **Naturalista**' }
+  - {
+      id: r16,
+      range: 16-20,
+      result: 'Comerciante de largo recorrido: **Navegante** y **Comerciante**',
+    }
+  - { id: r21, range: 21-25, result: 'Cazador de fugitivos: **Acorazado** y **Cazarrecompensas**' }
+  - { id: r26, range: 26-30, result: 'Pirata informático: **Infiltrado** y **Técnico**' }
+  - { id: r31, range: 31-35, result: 'Piloto temerario: **As del pilotaje** y **Navegante**' }
+  - {
+      id: r36,
+      range: 36-40,
+      result: 'Explorador interestelar: **Descubridor** y **Nacido en el vacío**',
+    }
+  - { id: r41, range: 41-45, result: 'Cazador de monstruos: **Artillero** y **Cazamonstruos**' }
+  - { id: r46, range: 46-50, result: 'Ocultista: **Paria** y **Umbrío**' }
+  - { id: r51, range: 51-55, result: 'Agente: **Infiltrado** y **Maestro de la hoja**' }
+  - { id: r56, range: 56-60, result: 'Forajido: **Fugitivo** y **Pistolero**' }
+  - { id: r61, range: 61-65, result: 'Detective privado: **Camorrista** y **Detective**' }
+  - { id: r66, range: 66-70, result: 'Profeta: **Devoto** y **Vidente**' }
+  - { id: r71, range: 71-75, result: 'Psiónico: **Cinético** y **Vestigio**' }
+  - { id: r76, range: 76-80, result: 'Contrabandista: **Mensajero** y **Granuja**' }
+  - { id: r81, range: 81-85, result: 'Espiritista: **Embrujado** y **Empático**' }
+  - { id: r86, range: 86-90, result: 'Ingeniero de naves: **Manitas** y **Técnico**' }
+  - { id: r91, range: 91-95, result: 'Supersoldado: **Aumentado** y **Mercenario**' }
+  - { id: r96, range: 96-100, result: 'Saqueador de tumbas: **Chatarrero** y **Granuja**' }
+---
+kind: table
+id: trasfondo
+tags: [character]
+name: 'Tu trasfondo'
+description: |-
+  Qué te separó de tu hogar y de los tuyos al empezar: elige o tira una idea y desarróllala un poco, o déjala vaga y misteriosa; ya la descubrirás jugando.
+roll: d100
+entries:
+  - { id: r1, range: 1-7, result: 'Abandonaste a los tuyos al descubrir una verdad inquietante' }
+  - { id: r8, range: 8-13, result: 'Te guía una visión o una profecía' }
+  - { id: r14, range: 14-20, result: 'Te persiguen actos o fracasos del pasado' }
+  - { id: r21, range: 21-27, result: 'Huyes de un pasado criminal' }
+  - { id: r28, range: 28-34, result: 'Eres la única superviviente de un ataque o una catástrofe' }
+  - { id: r35, range: 35-40, result: 'Escapaste de una situación de abuso o de injusticia' }
+  - { id: r41, range: 41-46, result: 'No recuerdas tu vida anterior' }
+  - { id: r47, range: 47-53, result: 'Rechazaste un deber o un destino' }
+  - { id: r54, range: 54-60, result: 'Te desterraron de tu antiguo hogar' }
+  - { id: r61, range: 61-67, result: 'Te negaron un derecho de nacimiento' }
+  - { id: r68, range: 68-74, result: 'Te las has arreglado sola desde que tienes memoria' }
+  - { id: r75, range: 75-81, result: 'Te enviaron lejos en una larga misión' }
+  - { id: r82, range: 82-87, result: 'Alguien te llevó o te atrajo lejos de casa' }
+  - { id: r88, range: 88-94, result: 'Tus ambiciones quedaron grandes para tus humildes orígenes' }
+  - { id: r95, range: 95-100, result: 'Tus ganas de viajar te llevaron muy lejos' }
+---
+kind: table
+id: historia-nave
+tags: [character, starship]
+name: 'Cómo conseguiste tu nave'
+description: |-
+  La historia de tu nave: cómo la conseguiste o te la ganaste. Elige o tira una y piensa un momento en ella.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'A cambio de una preciada reliquia familiar' }
+  - { id: r9, range: 9-17, result: 'La construiste con chatarra reaprovechada' }
+  - { id: r18, range: 18-25, result: 'La tomaste como botín de guerra' }
+  - { id: r26, range: 26-34, result: 'La encontraste a la deriva y la remendaste' }
+  - { id: r35, range: 35-42, result: 'Te la dieron a cambio de una promesa o un juramento' }
+  - { id: r43, range: 43-50, result: 'La encontraste abandonada y en perfecto estado' }
+  - { id: r51, range: 51-58, result: 'Te la concedió una organización o una comunidad' }
+  - { id: r59, range: 59-67, result: 'La heredaste de un pariente o de tu mentora' }
+  - { id: r68, range: 68-75, result: 'La compraste a un precio sospechosamente bajo' }
+  - {
+      id: r76,
+      range: 76-84,
+      result: 'Se la robaste a un célebre capo o a una organización criminal',
+    }
+  - { id: r85, range: 85-92, result: 'Te la llevaste huyendo de un ataque o de una catástrofe' }
+  - { id: r93, range: 93-100, result: 'La ganaste en una apuesta' }
+---
+kind: table
+id: peculiaridad-nave
+tags: [character, starship]
+name: 'Una peculiaridad de tu nave'
+description: |-
+  Lo que hace tu nave interesante o única: tira una o dos veces, o piénsalo jugando.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'La sala de máquinas está llena de viejas quemaduras' }
+  - { id: r6, range: 6-10, result: 'El casco está cubierto de óxido y mugre' }
+  - {
+      id: r11,
+      range: 11-15,
+      result: 'A veces resuena por los pasillos una música tenue y fantasmal',
+    }
+  - { id: r16, range: 16-20, result: 'El generador de gravedad es famoso por lo caprichoso' }
+  - { id: r21, range: 21-25, result: 'El casco está fundido con crecimientos orgánicos' }
+  - { id: r26, range: 26-30, result: 'El casco traquetea y cruje al volar en atmósfera' }
+  - {
+      id: r31,
+      range: 31-35,
+      result: 'Los espacios interiores están atestados de cables y conductos a la vista',
+    }
+  - {
+      id: r36,
+      range: 36-40,
+      result: 'Parece indefensa, pero sus paneles se abren y muestran armas',
+    }
+  - {
+      id: r41,
+      range: 41-45,
+      result: 'Sus registros de navegación guardan coordenadas de lugares que no existen, o no deberían existir',
+    }
+  - {
+      id: r46,
+      range: 46-50,
+      result: 'Una vieja mancha de sangre en la esclusa reaparece aunque la pinten',
+    }
+  - { id: r51, range: 51-55, result: 'Fue una nave preciosa, hoy marcada por una batalla terrible' }
+  - { id: r56, range: 56-60, result: 'Un casco remendado tapa una brecha catastrófica reciente' }
+  - { id: r61, range: 61-65, result: 'Los rótulos y los mandos están en un idioma poco común' }
+  - { id: r66, range: 66-70, result: 'Unas placas del suelo se levantan y dan a un escondite' }
+  - {
+      id: r71,
+      range: 71-75,
+      result: 'El tren de aterrizaje se despliega en segmentos, como largas patas de araña',
+    }
+  - { id: r76, range: 76-80, result: 'La alimenta un antiguo aparato precursor' }
+  - {
+      id: r81,
+      range: 81-85,
+      result: 'Alguien le hizo una pintada en el casco en una escala reciente',
+    }
+  - {
+      id: r86,
+      range: 86-90,
+      result: 'Hay símbolos extraños garabateados en el suelo y los mamparos del pasillo principal',
+    }
+  - { id: r91, range: 91-95, result: 'Las cosas desaparecen sin motivo lógico' }
+  - {
+      id: r96,
+      range: 96-100,
+      result: 'Los temporizadores y los relojes siempre van un poco desajustados',
+    }
+---
+kind: generator
+id: comienzo
+tags: [character]
+name: Tu personaje y su nave
+description: |-
+  Ideas para crear a tu personaje de una vez: sus dos sendas, su trasfondo, cómo consiguió su nave y una peculiaridad de ella. Tu juramento de trasfondo, si no se te ocurre, de la Acción y el Tema, el objetivo de un personaje o los ejemplos de misión de tus verdades.
+fields:
+  sendas: { table: table.sendas-de-trasfondo }
+  trasfondo: { table: table.trasfondo }
+  historia: { table: table.historia-nave }
+  peculiaridad: { table: table.peculiaridad-nave }
+template: |-
+  **Sendas.** {{sendas.text}}.
+
+  **Trasfondo.** {{trasfondo.text}}.
+
+  **Tu nave.** {{historia.text}}. {{peculiaridad.text}}.
+---
+kind: table
+id: incidente
+tags: [character]
+name: 'Un incidente desencadenante'
+description: |-
+  El problema que pone en marcha tu campaña y que merece un juramento de hierro, si no se te ocurre ninguno: elige o tira uno y adáptalo a tu personaje y tu Forja. Hazlo personal, que no se resuelva solo, con prisa y abarcable en una o dos sesiones.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Ayudar a una nave atrapada en una fractura del espacio-tiempo' }
+  - { id: r6, range: 6-10, result: 'Negociar la paz entre dos asentamientos enfrentados' }
+  - { id: r11, range: 11-15, result: 'Trazar un nuevo pasaje entre asentamientos aislados' }
+  - {
+      id: r16,
+      range: 16-20,
+      result: 'Defender a la gente de un asentamiento asediado de los saqueadores',
+    }
+  - {
+      id: r21,
+      range: 21-25,
+      result: 'Descubrir quién saboteó los recicladores de aire de un asentamiento',
+    }
+  - { id: r26, range: 26-30, result: 'Escoltar a una nave mercante con una carga muy valiosa' }
+  - {
+      id: r31,
+      range: 31-35,
+      result: 'Llevar a un equipo de rescate al lugar de una catástrofe peligrosa',
+    }
+  - {
+      id: r36,
+      range: 36-40,
+      result: 'Infiltrarse en una base fortificada para robar datos cruciales',
+    }
+  - {
+      id: r41,
+      range: 41-45,
+      result: 'Investigar manifestaciones aterradoras en un asentamiento remoto',
+    }
+  - { id: r46, range: 46-50, result: 'Liberar a los presos de un cruel campo de trabajo' }
+  - { id: r51, range: 51-55, result: 'Encontrar a una espacial caída en un planeta deshabitado' }
+  - { id: r56, range: 56-60, result: 'Proteger a un fugitivo de un cazarrecompensas implacable' }
+  - {
+      id: r61,
+      range: 61-65,
+      result: 'Recuperar de manos enemigas un querido artefacto de antes del Éxodo',
+    }
+  - {
+      id: r66,
+      range: 66-70,
+      result: 'Rescatar a la tripulación de una nave retenida por amotinados',
+    }
+  - { id: r71, range: 71-75, result: 'Recuperar un alijo de armas robadas de una nave pirata' }
+  - { id: r76, range: 76-80, result: 'Sabotear una instalación enemiga' }
+  - {
+      id: r81,
+      range: 81-85,
+      result: 'Buscar a una expedición desaparecida en las profundidades de una cámara precursora',
+    }
+  - {
+      id: r86,
+      range: 86-90,
+      result: 'Proteger a una forma de vida asombrosa de quienes quieren destruirla',
+    }
+  - { id: r91, range: 91-95, result: 'Rastrear y matar a una bestia que siembra el caos' }
+  - { id: r96, range: 96-100, result: 'Llevar a un pueblo desplazado a su nuevo hogar' }

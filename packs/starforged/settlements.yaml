@@ -1,0 +1,379 @@
+# Starforged's settlements oracles (Reference Guide, CC BY 4.0). Spanish ours; ranges as the
+# book has them.
+kind: table
+id: settlements-location
+tags: [places]
+name: 'Asentamiento: dónde está'
+description: |-
+  Para dar forma a un asentamiento: dónde está, cómo es, quién manda y qué le pasa.
+roll: d100
+entries:
+  - { id: r1, range: 1-40, result: 'En un planeta', set: { location: planetside } }
+  - { id: r41, range: 41-75, result: 'En órbita', set: { location: orbital } }
+  - { id: r76, range: 76-100, result: 'En el espacio profundo', set: { location: deep-space } }
+---
+kind: table
+id: settlements-first-look
+tags: [places]
+name: 'Asentamiento: primera impresión'
+description: |-
+  Para dar forma a un asentamiento: dónde está, cómo es, quién manda y qué le pasa.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Arquitectura hermosa' }
+  - { id: r4, range: 4-9, result: 'Hecho de materiales orgánicos' }
+  - { id: r10, range: 10-15, result: 'Hecho de chatarra variada' }
+  - { id: r16, range: 16-21, result: 'Dentro de una nave reaprovechada' }
+  - { id: r22, range: 22-26, result: 'Dentro del terreno o de un asteroide' }
+  - { id: r27, range: 27-31, result: 'Un lugar fácil de defender' }
+  - { id: r32, range: 32-35, result: 'Construcción elevada o de varios niveles' }
+  - { id: r36, range: 36-40, result: 'Un lugar oculto o subterráneo' }
+  - { id: r41, range: 41-43, result: 'Construcción de alta tecnología' }
+  - { id: r44, range: 44-49, result: 'Arquitectura industrial' }
+  - { id: r50, range: 50-53, result: 'Defensas intimidantes' }
+  - { id: r54, range: 54-56, result: 'Se mueve o se transforma' }
+  - { id: r57, range: 57-61, result: 'Estratificación social evidente' }
+  - { id: r62, range: 62-66, result: 'Un lugar precario' }
+  - { id: r67, range: 67-72, result: 'Arquitectura rústica' }
+  - { id: r73, range: 73-76, result: 'Daños estructurales importantes' }
+  - { id: r77, range: 77-80, result: 'Estructuras extensas o dispersas' }
+  - { id: r81, range: 81-83, result: 'Un lugar temporal o de temporada' }
+  - { id: r84, range: 84-87, result: 'Un hábitat tóxico o contaminado' }
+  - {
+      id: r88,
+      range: 88-90,
+      result: 'Dentro o cerca de una cámara precursora: {{result}}',
+      generator: generator.vault,
+    }
+  - {
+      id: r91,
+      range: 91-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: settlements-initial-contact
+tags: [places]
+name: 'Asentamiento: primer contacto'
+description: |-
+  Para dar forma a un asentamiento: dónde está, cómo es, quién manda y qué le pasa.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Acogedor' }
+  - { id: r21, range: 21-30, result: 'Neutral / automático' }
+  - { id: r31, range: 31-50, result: 'Receloso' }
+  - { id: r51, range: 51-60, result: 'Poco dispuesto a colaborar' }
+  - { id: r61, range: 61-70, result: 'Hostil' }
+  - { id: r71, range: 71-83, result: 'Pide ayuda' }
+  - { id: r84, range: 84-86, result: 'En combate' }
+  - { id: r87, range: 87-89, result: 'Capturado' }
+  - { id: r90, range: 90-92, result: 'No responde' }
+  - { id: r93, range: 93-95, result: 'Destruido' }
+  - { id: r96, range: 96-100, result: 'Pecio: {{result}}', generator: generator.derelict }
+---
+kind: table
+id: settlements-authority
+tags: [places]
+name: 'Asentamiento: autoridad'
+description: |-
+  Para dar forma a un asentamiento: dónde está, cómo es, quién manda y qué le pasa.
+roll: d100
+entries:
+  - { id: r1, range: 1-15, result: 'Ninguna / sin ley' }
+  - { id: r16, range: 16-30, result: 'Ineficaz' }
+  - { id: r31, range: 31-45, result: 'Tolerante' }
+  - { id: r46, range: 46-55, result: 'Justa' }
+  - { id: r56, range: 56-70, result: 'Inflexible' }
+  - { id: r71, range: 71-85, result: 'Corrupta' }
+  - { id: r86, range: 86-100, result: 'Opresiva' }
+---
+kind: table
+id: settlements-projects
+tags: [places]
+name: 'Asentamiento: proyectos'
+description: |-
+  Para dar forma a un asentamiento: dónde está, cómo es, quién manda y qué le pasa.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Agricultura' }
+  - { id: r6, range: 6-7, result: 'Arqueología' }
+  - { id: r8, range: 8-9, result: 'Automatización' }
+  - { id: r10, range: 10-11, result: 'Mercado negro' }
+  - { id: r12, range: 12-13, result: 'Mando' }
+  - { id: r14, range: 14-17, result: 'Defensa' }
+  - { id: r18, range: 18-22, result: 'Energía' }
+  - { id: r23, range: 23-25, result: 'Ingeniería' }
+  - { id: r26, range: 26-27, result: 'Ocio' }
+  - { id: r28, range: 28-29, result: 'Ecologismo' }
+  - { id: r30, range: 30-31, result: 'Evacuación' }
+  - { id: r32, range: 32-33, result: 'Expansión' }
+  - { id: r34, range: 34-37, result: 'Exploración' }
+  - { id: r38, range: 38-39, result: 'Fiesta' }
+  - { id: r40, range: 40-41, result: 'Historia' }
+  - { id: r42, range: 42-43, result: 'Caza' }
+  - { id: r44, range: 44-46, result: 'Fabricación' }
+  - { id: r47, range: 47-49, result: 'Medicina' }
+  - { id: r50, range: 50-51, result: 'Migración' }
+  - { id: r52, range: 52-57, result: 'Minería' }
+  - { id: r58, range: 58-59, result: 'Pacifismo' }
+  - { id: r60, range: 60-62, result: 'Saqueo' }
+  - { id: r63, range: 63-65, result: 'Investigación' }
+  - { id: r66, range: 66-69, result: 'Chatarrería' }
+  - { id: r70, range: 70-72, result: 'Secretismo' }
+  - { id: r73, range: 73-75, result: 'Construcción naval' }
+  - { id: r76, range: 76-78, result: 'Espiritualidad' }
+  - { id: r79, range: 79-84, result: 'Subsistencia' }
+  - { id: r85, range: 85-86, result: 'Vigilancia' }
+  - { id: r87, range: 87-88, result: 'Terraformación' }
+  - { id: r89, range: 89-92, result: 'Comercio' }
+  - { id: r93, range: 93-95, result: 'Guerra' }
+  - {
+      id: r96,
+      range: 96-100,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+---
+kind: table
+id: settlements-trouble
+tags: [places]
+name: 'Asentamiento: problema'
+description: |-
+  Para dar forma a un asentamiento: dónde está, cómo es, quién manda y qué le pasa.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Lucha por el liderazgo' }
+  - { id: r4, range: 4-6, result: 'Traición desde dentro' }
+  - { id: r7, range: 7-8, result: 'Atrapado en el fuego cruzado' }
+  - { id: r9, range: 9-11, result: 'Un entorno que cambia' }
+  - { id: r12, range: 12-13, result: 'Choque de culturas' }
+  - { id: r14, range: 14-17, result: 'Un descubrimiento peligroso' }
+  - { id: r18, range: 18-21, result: 'Suministros agotados' }
+  - { id: r22, range: 22-24, result: 'Privado de un recurso' }
+  - { id: r25, range: 25-28, result: 'Tecnología que falla' }
+  - { id: r29, range: 29-32, result: 'Facciones enfrentadas' }
+  - { id: r33, range: 33-34, result: 'Visitas fantasmales' }
+  - { id: r35, range: 35-38, result: 'Un entorno peligroso' }
+  - { id: r39, range: 39-42, result: 'Formas de vida hostiles' }
+  - { id: r43, range: 43-45, result: 'Una ruta intransitable' }
+  - { id: r46, range: 46-48, result: 'Un ataque inminente' }
+  - { id: r49, range: 49-51, result: 'Un desastre natural inminente' }
+  - { id: r52, range: 52-53, result: 'Organismos invasores' }
+  - { id: r54, range: 54-55, result: 'Deudas que crecen' }
+  - { id: r56, range: 56-57, result: 'Muertes misteriosas' }
+  - { id: r58, range: 58-60, result: 'Una entrega que no llega' }
+  - { id: r61, range: 61-62, result: 'Asolado por la enfermedad' }
+  - { id: r63, range: 63-65, result: 'Presa de saqueadores' }
+  - { id: r66, range: 66-67, result: 'Revuelta contra los líderes' }
+  - { id: r68, range: 68-69, result: 'Tecnología saboteada' }
+  - { id: r70, range: 70-71, result: 'Rechazado por los demás' }
+  - { id: r72, range: 72-74, result: 'Conflicto social' }
+  - { id: r75, range: 75-76, result: 'Alguien está enfermo o herido' }
+  - { id: r77, range: 77-78, result: 'Alguien ha desaparecido' }
+  - { id: r79, range: 79-80, result: 'Robo de una tecnología o un objeto' }
+  - { id: r81, range: 81-83, result: 'Un fenómeno extraño' }
+  - { id: r84, range: 84-86, result: 'Residuos tóxicos o contaminación' }
+  - { id: r87, range: 87-88, result: 'Una fuente de energía inestable' }
+  - { id: r89, range: 89-90, result: 'Formas de vida vulnerables' }
+  - {
+      id: r91,
+      range: 91-100,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+---
+kind: table
+id: settlements-name
+tags: [places]
+name: 'Asentamiento: nombre'
+description: |-
+  Para dar forma a un asentamiento: dónde está, cómo es, quién manda y qué le pasa.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Égida' }
+  - { id: r2, range: 2, result: 'Altair' }
+  - { id: r3, range: 3, result: 'Altura' }
+  - { id: r4, range: 4, result: 'Amistad' }
+  - { id: r5, range: 5, result: 'Ápice' }
+  - { id: r6, range: 6, result: 'Apogeo' }
+  - { id: r7, range: 7, result: 'Argosy' }
+  - { id: r8, range: 8, result: 'Astra' }
+  - { id: r9, range: 9, result: 'Aurora' }
+  - { id: r10, range: 10, result: 'Faro' }
+  - { id: r11, range: 11, result: 'Borde' }
+  - { id: r12, range: 12, result: 'Baluarte' }
+  - { id: r13, range: 13, result: 'Burnell' }
+  - { id: r14, range: 14, result: 'Madriguera' }
+  - { id: r15, range: 15, result: 'Concordia' }
+  - { id: r16, range: 16, result: 'Crux' }
+  - { id: r17, range: 17, result: 'Roca Muerta' }
+  - { id: r18, range: 18, result: 'Engaño' }
+  - { id: r19, range: 19, result: 'Elíseo' }
+  - { id: r20, range: 20, result: 'Enigma' }
+  - { id: r21, range: 21, result: 'Érebo' }
+  - { id: r22, range: 22, result: 'Eris' }
+  - { id: r23, range: 23, result: 'Atardecer' }
+  - { id: r24, range: 24, result: 'Vísperas' }
+  - { id: r25, range: 25, result: 'Punta Lejana' }
+  - { id: r26, range: 26, result: 'Felicidad' }
+  - { id: r27, range: 27, result: 'Florín' }
+  - { id: r28, range: 28, result: 'Desamparo' }
+  - { id: r29, range: 29, result: 'Abandono' }
+  - { id: r30, range: 30, result: 'Freya' }
+  - { id: r31, range: 31, result: 'Destello' }
+  - { id: r32, range: 32, result: 'Penumbra' }
+  - { id: r33, range: 33, result: 'Hogar' }
+  - { id: r34, range: 34, result: 'Helia' }
+  - { id: r35, range: 35, result: 'Hipatia' }
+  - { id: r36, range: 36, result: 'Hiperión' }
+  - { id: r37, range: 37, result: 'Jano' }
+  - { id: r38, range: 38, result: 'Karma' }
+  - { id: r39, range: 39, result: 'Kepler' }
+  - { id: r40, range: 40, result: 'Koshiba' }
+  - { id: r41, range: 41, result: 'Lagrange' }
+  - { id: r42, range: 42, result: 'Larisa' }
+  - { id: r43, range: 43, result: 'Última Esperanza' }
+  - { id: r44, range: 44, result: 'Último Puerto' }
+  - { id: r45, range: 45, result: 'Legado' }
+  - { id: r46, range: 46, result: 'Estrella Polar' }
+  - { id: r47, range: 47, result: 'Luminus' }
+  - { id: r48, range: 48, result: 'Lyra' }
+  - { id: r49, range: 49, result: 'Médula' }
+  - { id: r50, range: 50, result: 'Meridiano' }
+  - { id: r51, range: 51, result: 'Moiras' }
+  - { id: r52, range: 52, result: 'Mudd' }
+  - { id: r53, range: 53, result: 'Neoma' }
+  - { id: r54, range: 54, result: 'Nerio' }
+  - { id: r55, range: 55, result: 'Nova' }
+  - { id: r56, range: 56, result: 'Nix' }
+  - { id: r57, range: 57, result: 'Osseus' }
+  - { id: r58, range: 58, result: 'Paradoja' }
+  - { id: r59, range: 59, result: 'Parangón' }
+  - { id: r60, range: 60, result: 'Paxton' }
+  - { id: r61, range: 61, result: 'Acaso' }
+  - { id: r62, range: 62, result: 'Pináculo' }
+  - { id: r63, range: 63, result: 'Polaris' }
+  - { id: r64, range: 64, result: 'Presagio' }
+  - { id: r65, range: 65, result: 'Prisma' }
+  - { id: r66, range: 66, result: 'Providencia' }
+  - { id: r67, range: 67, result: 'Purgatorio' }
+  - { id: r68, range: 68, result: 'Muralla' }
+  - { id: r69, range: 69, result: 'Destartalada' }
+  - { id: r70, range: 70, result: 'Redención' }
+  - { id: r71, range: 71, result: 'Puerto Rojo' }
+  - { id: r72, range: 72, result: 'Reliquia' }
+  - { id: r73, range: 73, result: 'Retorno' }
+  - { id: r74, range: 74, result: 'Ensueño' }
+  - { id: r75, range: 75, result: 'Rhiannon' }
+  - { id: r76, range: 76, result: 'Hogar de Roca' }
+  - { id: r77, range: 77, result: 'Herrumbre' }
+  - { id: r78, range: 78, result: 'Sagan' }
+  - { id: r79, range: 79, result: 'Santidad' }
+  - { id: r80, range: 80, result: 'Selena' }
+  - { id: r81, range: 81, result: 'Sepulcro' }
+  - { id: r82, range: 82, result: 'Sello' }
+  - { id: r83, range: 83, result: 'Silvana' }
+  - { id: r84, range: 84, result: 'Sirio' }
+  - { id: r85, range: 85, result: 'Sísifo' }
+  - { id: r86, range: 86, result: 'Soledad' }
+  - { id: r87, range: 87, result: 'Aguja' }
+  - { id: r88, range: 88, result: 'Estrella Fugaz' }
+  - { id: r89, range: 89, result: 'Cumbre' }
+  - { id: r90, range: 90, result: 'Tranquilidad' }
+  - { id: r91, range: 91, result: 'Tyson' }
+  - { id: r92, range: 92, result: 'Unidad' }
+  - { id: r93, range: 93, result: 'Utopía' }
+  - { id: r94, range: 94, result: 'Vega' }
+  - { id: r95, range: 95, result: 'Véspero' }
+  - { id: r96, range: 96, result: 'Descarriada' }
+  - { id: r97, range: 97, result: 'Firmamento' }
+  - { id: r98, range: 98, result: 'Manantial' }
+  - { id: r99, range: 99, result: 'Weyland' }
+  - { id: r100, range: 100, result: 'Naufragio' }
+---
+kind: table
+id: settlements-name-tags
+tags: [places]
+name: 'Asentamiento: etiqueta del nombre'
+description: |-
+  Para dar forma a un asentamiento: dónde está, cómo es, quién manda y qué le pasa.
+roll: 1d10
+entries:
+  - { id: r1, range: 1, result: 'Base' }
+  - { id: r2, range: 2, result: 'Ciudadela' }
+  - { id: r3, range: 3, result: 'Depósito' }
+  - { id: r4, range: 4, result: 'Fortaleza' }
+  - { id: r5, range: 5, result: 'Bastión' }
+  - { id: r6, range: 6, result: 'Desembarco' }
+  - { id: r7, range: 7, result: 'Puesto avanzado' }
+  - { id: r8, range: 8, result: 'Puerto' }
+  - { id: r9, range: 9, result: 'Estación' }
+  - { id: r10, range: 10, result: 'Terminal' }
+---
+kind: oracle
+id: settlements-population
+tags: [places]
+name: 'Asentamiento: población'
+description: |-
+  Para dar forma a un asentamiento: dónde está, cómo es, quién manda y qué le pasa.
+inputs:
+  region:
+    label: Región
+    options: [terminus, outlands, expanse]
+    labels:
+      terminus: 'Terminus'
+      outlands: 'Periferia'
+      expanse: 'Inmensidad'
+    default: terminus
+roll: d100
+variants:
+  terminus:
+    entries:
+      - { id: r1, range: 1-10, result: 'Pocos' }
+      - { id: r11, range: 11-25, result: 'Decenas' }
+      - { id: r26, range: 26-55, result: 'Cientos' }
+      - { id: r56, range: 56-85, result: 'Miles' }
+      - { id: r86, range: 86-100, result: 'Decenas de miles' }
+  outlands:
+    entries:
+      - { id: r1, range: 1-15, result: 'Pocos' }
+      - { id: r16, range: 16-35, result: 'Decenas' }
+      - { id: r36, range: 36-65, result: 'Cientos' }
+      - { id: r66, range: 66-90, result: 'Miles' }
+      - { id: r91, range: 91-100, result: 'Decenas de miles' }
+  expanse:
+    entries:
+      - { id: r1, range: 1-20, result: 'Pocos' }
+      - { id: r21, range: 21-50, result: 'Decenas' }
+      - { id: r51, range: 51-80, result: 'Cientos' }
+      - { id: r81, range: 81-95, result: 'Miles' }
+      - { id: r96, range: 96-100, result: 'Decenas de miles' }
+---
+kind: generator
+id: settlement-name
+tags: [places]
+name: 'Nombre de un asentamiento'
+description: |-
+  Un nombre y lo que es, tirados juntos: _Puerto_ y _Altair_ dan _Puerto Altair_.
+fields:
+  tag: { table: table.settlements-name-tags }
+  name: { table: table.settlements-name }
+template: '{{tag.text}} {{name.text}}'
+---
+kind: generator
+id: settlement
+tags: [places]
+name: 'Un asentamiento'
+description: |-
+  Un asentamiento: su nombre, dónde está, su población (según la región: `region`), cómo es, cómo te recibe, quién manda, en qué anda y qué problema tiene.
+fields:
+  name: { generator: generator.settlement-name }
+  location: { table: table.settlements-location }
+  population: { table: oracle.settlements-population }
+  look: { table: table.settlements-first-look }
+  contact: { table: table.settlements-initial-contact }
+  authority: { table: table.settlements-authority }
+  project: { table: table.settlements-projects }
+  trouble: { table: table.settlements-trouble }
+template: '{{name.text}}, {{location.text}}. Población: {{population.text}}. {{look.text}}. Primer contacto: {{contact.text}}. Autoridad: {{authority.text}}. Proyecto: {{project.text}}. Problema: {{trouble.text}}.'

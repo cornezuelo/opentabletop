@@ -1,0 +1,650 @@
+# Starforged's location themes oracles (Reference Guide, CC BY 4.0). Spanish ours; ranges as the
+# book has them.
+kind: table
+id: location-themes-type
+tags: [places]
+name: 'Tema de un lugar: tipo'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - {
+      id: r1,
+      range: 1-15,
+      result: 'Caótico: en este lugar la realidad está corrompida o deformada',
+    }
+  - {
+      id: r16,
+      range: 16-25,
+      result: 'Fortificado: unos enemigos defienden este lugar de los intrusos',
+    }
+  - {
+      id: r26,
+      range: 26-35,
+      result: 'Embrujado: unos espíritus inquietos están atados a este lugar',
+    }
+  - { id: r36, range: 36-50, result: 'Infestado: unas criaturas inmundas han invadido este lugar' }
+  - {
+      id: r51,
+      range: 51-60,
+      result: 'Habitado: unas gentes han formado una comunidad en este lugar',
+    }
+  - { id: r61, range: 61-75, result: 'Mecánico: las máquinas y la tecnología mandan en este lugar' }
+  - {
+      id: r76,
+      range: 76-90,
+      result: 'En ruinas: el tiempo, un desastre o la guerra han asolado este lugar',
+    }
+  - {
+      id: r91,
+      range: 91-100,
+      result: 'Sagrado: unos fieles glorifican poderes extraños en este lugar',
+    }
+---
+kind: table
+id: location-themes-chaotic-feature
+tags: [places]
+name: 'Tema de un lugar, caótico: rasgo'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Alteraciones en el flujo del tiempo' }
+  - { id: r9, range: 9-16, result: 'Portal, foco o conducto caótico' }
+  - { id: r17, range: 17-24, result: 'Arquitectura o terreno corrompidos o deformados' }
+  - { id: r25, range: 25-32, result: 'Entorno o ecosistema corrompido o deformado' }
+  - { id: r33, range: 33-40, result: 'Tecnología corrompida o deformada' }
+  - { id: r41, range: 41-48, result: 'Un dispositivo críptico aprovecha o alimenta el caos' }
+  - { id: r49, range: 49-56, result: 'Distorsiones de la gravedad u otras fuerzas naturales' }
+  - { id: r57, range: 57-64, result: 'Campo de energía o barrera' }
+  - { id: r65, range: 65-72, result: 'Atisbos de realidades alternativas' }
+  - { id: r73, range: 73-80, result: 'Formas de vida mutadas o alteradas por el caos' }
+  - { id: r81, range: 81-88, result: 'Formas de vida nacidas del caos' }
+  - { id: r89, range: 89-96, result: 'Visiones de tu pasado o tu futuro' }
+  - {
+      id: r97,
+      range: 97-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: location-themes-chaotic-peril
+tags: [places]
+name: 'Tema de un lugar, caótico: peligro'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-9, result: 'El caos deja su huella en ti' }
+  - { id: r10, range: 10-18, result: 'El caos se extiende o se intensifica' }
+  - { id: r19, range: 19-27, result: 'El caos te tienta o te atrae' }
+  - { id: r28, range: 28-36, result: 'Energías caóticas cierran el paso o te asaltan' }
+  - { id: r37, range: 37-45, result: 'Cambios desconcertantes de tiempo o de lugar' }
+  - { id: r46, range: 46-54, result: 'Escena terrible de quienes cayeron presa del caos' }
+  - { id: r55, range: 55-63, result: 'El equipo se vuelve inestable o peligroso' }
+  - { id: r64, range: 64-72, result: 'Los enemigos dominan o empuñan el caos' }
+  - { id: r73, range: 73-81, result: 'Cambios peligrosos del entorno' }
+  - { id: r82, range: 82-90, result: 'Formas de vida que el caos vuelve hostiles' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: location-themes-chaotic-opportunity
+tags: [places]
+name: 'Tema de un lugar, caótico: oportunidad'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'El caos mengua o se retira por un tiempo' }
+  - { id: r21, range: 21-40, result: 'El caos te da habilidades extrañas pero útiles' }
+  - {
+      id: r41,
+      range: 41-60,
+      result: 'El caos se manifiesta en visiones reconfortantes o inspiradoras',
+    }
+  - { id: r61, range: 61-80, result: 'Los cambios caóticos entorpecen a tus enemigos' }
+  - { id: r81, range: 81-100, result: 'Comprendes el origen o la naturaleza del caos' }
+---
+kind: table
+id: location-themes-fortified-feature
+tags: [places]
+name: 'Tema de un lugar, fortificado: rasgo'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Cautivos o prisioneros' }
+  - { id: r9, range: 9-16, result: 'Zona o terminal de control' }
+  - { id: r17, range: 17-24, result: 'Zona vacía o inactiva' }
+  - { id: r25, range: 25-32, result: 'Fuerzas enemigas reunidas para un acontecimiento' }
+  - { id: r33, range: 33-40, result: 'Fuerzas enemigas fuera de servicio o descansando' }
+  - { id: r41, range: 41-48, result: 'Fuerzas enemigas de guardia' }
+  - { id: r49, range: 49-56, result: 'Fuerzas enemigas de patrulla' }
+  - { id: r57, range: 57-64, result: 'Fuerzas enemigas transportando suministros o equipo' }
+  - { id: r65, range: 65-72, result: 'Un líder enemigo pasa revista' }
+  - { id: r73, range: 73-80, result: 'Tecnología o equipo prototipo' }
+  - { id: r81, range: 81-88, result: 'Asistente robótico o IA vigilante' }
+  - { id: r89, range: 89-96, result: 'Personal de apoyo trabajando' }
+  - {
+      id: r97,
+      range: 97-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: location-themes-fortified-peril
+tags: [places]
+name: 'Tema de un lugar, fortificado: peligro'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-9, result: 'Salta una alarma' }
+  - { id: r10, range: 10-18, result: 'La seguridad o las armas automáticas te apuntan' }
+  - { id: r19, range: 19-27, result: 'Un control o un camino de acceso restringido' }
+  - { id: r28, range: 28-36, result: 'Los enemigos convergen en esta zona' }
+  - { id: r37, range: 37-45, result: 'Los enemigos revelan nuevas capacidades o tecnología' }
+  - { id: r46, range: 46-54, result: 'Los enemigos te engañan o te atraen a una trampa' }
+  - { id: r55, range: 55-63, result: 'Aparece un enemigo poderoso' }
+  - { id: r64, range: 64-72, result: 'Se revela una alianza o afiliación problemática' }
+  - {
+      id: r73,
+      range: 73-81,
+      result: 'Los planes revelados de un líder enemigo crean una nueva urgencia',
+    }
+  - { id: r82, range: 82-90, result: 'Una complicación inesperada desbarata tu plan' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: location-themes-fortified-opportunity
+tags: [places]
+name: 'Tema de un lugar, fortificado: oportunidad'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Comprendes los planes o los métodos de las fuerzas enemigas' }
+  - { id: r21, range: 21-40, result: 'Ocasión de pillar desprevenido a un enemigo' }
+  - { id: r41, range: 41-60, result: 'Ocasión de burlar o escapar de los enemigos' }
+  - { id: r61, range: 61-80, result: 'Un posible colaborador o informante se da a conocer' }
+  - { id: r81, range: 81-100, result: 'Acceso a equipo o armas útiles' }
+---
+kind: table
+id: location-themes-haunted-feature
+tags: [places]
+name: 'Tema de un lugar, embrujado: rasgo'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Voces incorpóreas' }
+  - { id: r9, range: 9-16, result: 'Un frío sobrecogedor' }
+  - { id: r17, range: 17-24, result: 'Un augurio o un mensaje ominoso' }
+  - { id: r25, range: 25-32, result: 'Visiones fantasmales de este lugar en otro tiempo' }
+  - { id: r33, range: 33-40, result: 'Atisbos de movimientos entre las sombras' }
+  - { id: r41, range: 41-48, result: 'Los objetos se mueven solos' }
+  - { id: r49, range: 49-56, result: 'La sensación de que te observan' }
+  - { id: r57, range: 57-64, result: 'Señales de muerte o violencia' }
+  - { id: r65, range: 65-72, result: 'Sonidos espectrales' }
+  - { id: r73, range: 73-80, result: 'Arquitectura o terreno retorcidos o alterados' }
+  - { id: r81, range: 81-88, result: 'Una plaga, una decadencia o una ruina antinaturales' }
+  - { id: r89, range: 89-96, result: 'Nieblas u oscuridad antinaturales' }
+  - {
+      id: r97,
+      range: 97-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: location-themes-haunted-peril
+tags: [places]
+name: 'Tema de un lugar, embrujado: peligro'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-9, result: 'Te asalta un ser furioso o vengativo' }
+  - { id: r10, range: 10-18, result: 'Ilusiones seductoras te tientan a quedarte' }
+  - { id: r19, range: 19-27, result: 'Te asedian sensaciones aterradoras' }
+  - { id: r28, range: 28-36, result: 'El equipo sufre averías inexplicables' }
+  - {
+      id: r37,
+      range: 37-45,
+      result: 'Te sume en una oscuridad desconcertante o en un entorno ilusorio',
+    }
+  - { id: r46, range: 46-54, result: 'Manifestaciones espectrales de tus miedos' }
+  - {
+      id: r55,
+      range: 55-63,
+      result: 'Los espíritus o los no muertos revelan habilidades o motivos sorprendentes',
+    }
+  - {
+      id: r64,
+      range: 64-72,
+      result: 'La revelación súbita e impactante de una manifestación fantasmal o un no muerto',
+    }
+  - { id: r73, range: 73-81, result: 'Un engaño te lleva al peligro' }
+  - { id: r82, range: 82-90, result: 'Unas visiones revelan un aspecto horrible de este lugar' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: location-themes-haunted-opportunity
+tags: [places]
+name: 'Tema de un lugar, embrujado: oportunidad'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Encuentro con un espíritu o un ser benigno' }
+  - { id: r21, range: 21-40, result: 'Una visión útil de hechos pasados' }
+  - {
+      id: r41,
+      range: 41-60,
+      result: 'Un mensaje o una pista revela la naturaleza de esta presencia',
+    }
+  - { id: r61, range: 61-80, result: 'Se revela una zona o un camino secreto' }
+  - { id: r81, range: 81-100, result: 'Un artefacto o un dispositivo útil o interesante' }
+---
+kind: table
+id: location-themes-infested-feature
+tags: [places]
+name: 'Tema de un lugar, infestado: rasgo'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Cadáver de una víctima desafortunada' }
+  - { id: r9, range: 9-16, result: 'Huevos, capullos o un nido' }
+  - { id: r17, range: 17-24, result: 'Un entorno corrompido por la infestación' }
+  - { id: r25, range: 25-32, result: 'Indicios de una criatura al acecho' }
+  - { id: r33, range: 33-40, result: 'Indicios de una víctima desdichada' }
+  - { id: r41, range: 41-48, result: 'Comida acaparada' }
+  - { id: r49, range: 49-56, result: 'Movimientos o ruidos confusos' }
+  - { id: r57, range: 57-64, result: 'Guarida de criaturas menores' }
+  - { id: r65, range: 65-72, result: 'Suministros o equipo destrozados' }
+  - { id: r73, range: 73-80, result: 'Restos de una criatura o de una forma anterior' }
+  - { id: r81, range: 81-88, result: 'Marcas territoriales' }
+  - { id: r89, range: 89-96, result: 'Rastro o indicios del paso de una criatura' }
+  - {
+      id: r97,
+      range: 97-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: location-themes-infested-peril
+tags: [places]
+name: 'Tema de un lugar, infestado: peligro'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-9, result: 'Las criaturas atacan sin avisar' }
+  - { id: r10, range: 10-18, result: 'Una amenaza mayor guía o controla a las criaturas' }
+  - { id: r19, range: 19-27, result: 'Las criaturas revelan nuevos aspectos o habilidades' }
+  - { id: r28, range: 28-36, result: 'Las criaturas revelan una astucia sorprendente' }
+  - { id: r37, range: 37-45, result: 'Las criaturas se llevan o destruyen algo importante' }
+  - { id: r46, range: 46-54, result: 'Descubres a una víctima viva pero amenazada' }
+  - { id: r55, range: 55-63, result: 'Arquitectura o terreno peligrosos' }
+  - { id: r64, range: 64-72, result: 'Atraído o empujado a una trampa o un callejón sin salida' }
+  - { id: r73, range: 73-81, result: 'Se revela una criatura poderosa o dominante' }
+  - { id: r82, range: 82-90, result: 'Un entorno tóxico o insalubre' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: location-themes-infested-opportunity
+tags: [places]
+name: 'Tema de un lugar, infestado: oportunidad'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - {
+      id: r1,
+      range: 1-20,
+      result: 'Una pista de la naturaleza o los puntos débiles de estas criaturas',
+    }
+  - { id: r21, range: 21-40, result: 'Las criaturas se vuelven unas contra otras' }
+  - { id: r41, range: 41-60, result: 'Aviso a tiempo de un ataque o una emboscada' }
+  - { id: r61, range: 61-80, result: 'Un suceso externo ofrece una distracción útil' }
+  - { id: r81, range: 81-100, result: 'Un recurso o equipo útil' }
+---
+kind: table
+id: location-themes-inhabited-feature
+tags: [places]
+name: 'Tema de un lugar, habitado: rasgo'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Patrullas o vigilancia a la vista' }
+  - { id: r9, range: 9-16, result: 'Cuadrillas trabajando' }
+  - { id: r17, range: 17-24, result: 'Un expositor o un monumento honra un hecho cultural notable' }
+  - { id: r25, range: 25-32, result: 'Equipos de emergencia atienden un incidente o una crisis' }
+  - { id: r33, range: 33-40, result: 'Familias reunidas o niños jugando' }
+  - { id: r41, range: 41-48, result: 'Fiesta, celebración o festividad' }
+  - { id: r49, range: 49-56, result: 'Estalla una pelea' }
+  - { id: r57, range: 57-64, result: 'Una figura notable destaca entre la multitud' }
+  - { id: r65, range: 65-72, result: 'Una protesta o una huelga' }
+  - { id: r73, range: 73-80, result: 'Daños sin reparar' }
+  - { id: r81, range: 81-88, result: 'Una zona extrañamente vacía o tranquila' }
+  - { id: r89, range: 89-96, result: 'Un vendedor o un mercader pregona su mercancía' }
+  - {
+      id: r97,
+      range: 97-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: location-themes-inhabited-peril
+tags: [places]
+name: 'Tema de un lugar, habitado: peligro'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-9, result: 'Un anuncio o un aviso trae noticias angustiosas' }
+  - { id: r10, range: 10-18, result: 'Llega un enemigo o un rival' }
+  - {
+      id: r19,
+      range: 19-27,
+      result: 'Un bloqueo o un cordón de seguridad corta un acceso necesario',
+    }
+  - { id: r28, range: 28-36, result: 'Atrapado en el fuego cruzado de una disputa' }
+  - { id: r37, range: 37-45, result: 'Indicios perturbadores de condiciones abusivas' }
+  - { id: r46, range: 46-54, result: 'Atraído al peligro' }
+  - { id: r55, range: 55-63, result: 'Señales de enfermedad, infestación o entorno tóxico' }
+  - { id: r64, range: 64-72, result: 'Señales de descontento o rebelión' }
+  - { id: r73, range: 73-81, result: 'Señales de que te vigilan o te siguen' }
+  - { id: r82, range: 82-90, result: 'Atención indeseada de la autoridad o de enemigos' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: location-themes-inhabited-opportunity
+tags: [places]
+name: 'Tema de un lugar, habitado: oportunidad'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Una oferta intrigante de quien menos esperabas' }
+  - { id: r21, range: 21-40, result: 'Una fiesta animada o un lugar de reunión permite alternar' }
+  - { id: r41, range: 41-60, result: 'Los chismes locales resultan interesantes o útiles' }
+  - { id: r61, range: 61-80, result: 'Hay un objeto, un recurso o un comprador que necesitas' }
+  - { id: r81, range: 81-100, result: 'Reaparece un viejo amigo o contacto' }
+---
+kind: table
+id: location-themes-mechanical-feature
+tags: [places]
+name: 'Tema de un lugar, mecánico: rasgo'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Puesto de control o terminal' }
+  - { id: r9, range: 9-16, result: 'Un dispositivo o una tecnología de función misteriosa' }
+  - { id: r17, range: 17-24, result: 'Maquinaria o piezas desmontadas' }
+  - { id: r25, range: 25-32, result: 'Maquinaria pesada en marcha' }
+  - { id: r33, range: 33-40, result: 'Máquinas que fabrican o reparan' }
+  - { id: r41, range: 41-48, result: 'Máquinas que imitan la vida biológica o se funden con ella' }
+  - { id: r49, range: 49-56, result: 'Máquinas en estasis o apagadas' }
+  - {
+      id: r57,
+      range: 57-64,
+      result: 'Máquinas que ejecutan sin descanso una función o un programa',
+    }
+  - { id: r65, range: 65-72, result: 'Un gran proyecto en construcción' }
+  - { id: r73, range: 73-80, result: 'Un entorno mecánico que se mueve o se transforma' }
+  - { id: r81, range: 81-88, result: 'Restos o destrucción mecánicos' }
+  - { id: r89, range: 89-96, result: 'La fuente de energía de las máquinas' }
+  - {
+      id: r97,
+      range: 97-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: location-themes-mechanical-peril
+tags: [places]
+name: 'Tema de un lugar, mecánico: peligro'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-9, result: 'Salta una alarma o un aviso' }
+  - { id: r10, range: 10-18, result: 'Se activa un arma o una trampa automática' }
+  - { id: r19, range: 19-27, result: 'El entorno se vuelve inhóspito para la vida' }
+  - { id: r28, range: 28-36, result: 'Máquinas hostiles de patrulla' }
+  - { id: r37, range: 37-45, result: 'Las máquinas se transforman y revelan nuevas capacidades' }
+  - { id: r46, range: 46-54, result: 'Máquinas con la programación corrompida o pirateada' }
+  - { id: r55, range: 55-63, result: 'Máquinas o tecnología averiadas' }
+  - { id: r64, range: 64-72, result: 'Maquinaria en movimiento crea un peligro o un obstáculo' }
+  - { id: r73, range: 73-81, result: 'Vigilado por una inteligencia artificial central' }
+  - { id: r82, range: 82-90, result: 'Tecnología inestable' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: location-themes-mechanical-opportunity
+tags: [places]
+name: 'Tema de un lugar, mecánico: oportunidad'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Un dispositivo útil' }
+  - { id: r21, range: 21-40, result: 'Comprendes el funcionamiento o el propósito de las máquinas' }
+  - { id: r41, range: 41-60, result: 'Una máquina inteligente te ofrece ayuda' }
+  - { id: r61, range: 61-80, result: 'Un recurso aprovechable' }
+  - { id: r81, range: 81-100, result: 'Una tecnología maravillosa' }
+---
+kind: table
+id: location-themes-ruined-feature
+tags: [places]
+name: 'Tema de un lugar, en ruinas: rasgo'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Estructuras o terreno derrumbados o rotos' }
+  - { id: r9, range: 9-16, result: 'Un dispositivo o artefacto con energía o funciones residuales' }
+  - { id: r17, range: 17-24, result: 'El punto focal o el núcleo de la destrucción' }
+  - { id: r25, range: 25-32, result: 'Tumbas o cadáveres' }
+  - {
+      id: r33,
+      range: 33-40,
+      result: 'Espacios recónditos u ocultos al descubierto por la destrucción',
+    }
+  - { id: r41, range: 41-48, result: 'Un mensaje o una grabación de antes de la caída' }
+  - { id: r49, range: 49-56, result: 'Espacios cubiertos de vegetación o sepultados' }
+  - { id: r57, range: 57-64, result: 'Caminos sembrados de escombros' }
+  - { id: r65, range: 65-72, result: 'Un triste recuerdo de una vida perdida' }
+  - { id: r73, range: 73-80, result: 'Imágenes o sonidos de inestabilidad estructural' }
+  - { id: r81, range: 81-88, result: 'Señales de saqueo o rapiña' }
+  - { id: r89, range: 89-96, result: 'Supervivientes o guardianes viven entre las ruinas' }
+  - {
+      id: r97,
+      range: 97-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: location-themes-ruined-peril
+tags: [places]
+name: 'Tema de un lugar, en ruinas: peligro'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-9, result: 'Una atmósfera terrible de pérdida y destrucción pesa sobre ti' }
+  - {
+      id: r10,
+      range: 10-18,
+      result: 'Indicios de un destino horrible de otros que pasaron por aquí',
+    }
+  - { id: r19, range: 19-27, result: 'Atmósfera o entorno peligrosos' }
+  - { id: r28, range: 28-36, result: 'Una criatura hostil ha marcado su territorio' }
+  - { id: r37, range: 37-45, result: 'Derrumbe o destrucción inminentes' }
+  - {
+      id: r46,
+      range: 46-54,
+      result: 'Atraído a una trampa o tomado como objetivo por defensas automáticas',
+    }
+  - { id: r55, range: 55-63, result: 'El origen de la destrucción persiste o vuelve de nuevo' }
+  - { id: r64, range: 64-72, result: 'Secretos desenterrados que mejor seguirían enterrados' }
+  - { id: r73, range: 73-81, result: 'Un camino inestable o roto' }
+  - { id: r82, range: 82-90, result: 'Un dispositivo o artefacto inestable' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: location-themes-ruined-opportunity
+tags: [places]
+name: 'Tema de un lugar, en ruinas: oportunidad'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Acceso a una zona intacta o conservada' }
+  - { id: r21, range: 21-40, result: 'Comprendes qué llevó este lugar a la ruina' }
+  - { id: r41, range: 41-60, result: 'Un dispositivo o artefacto interesante o útil' }
+  - { id: r61, range: 61-80, result: 'Equipo o recursos aprovechables' }
+  - { id: r81, range: 81-100, result: 'Un atajo o un paso entre la destrucción' }
+---
+kind: table
+id: location-themes-sacred-feature
+tags: [places]
+name: 'Tema de un lugar, sagrado: rasgo'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Fieles que rinden culto o celebran rituales' }
+  - { id: r9, range: 9-16, result: 'Un altar o un templo' }
+  - { id: r17, range: 17-24, result: 'Viviendas de los fieles' }
+  - { id: r25, range: 25-32, result: 'Símbolos enigmáticos' }
+  - { id: r33, range: 33-40, result: 'Tumbas o restos de discípulos glorificados' }
+  - { id: r41, range: 41-48, result: 'Textos sagrados o archivos' }
+  - { id: r49, range: 49-56, result: 'Ofrendas o expiaciones' }
+  - { id: r57, range: 57-64, result: 'Llegan peregrinos a rendir homenaje' }
+  - { id: r65, range: 65-72, result: 'Un relicario protegido de un artefacto o una prenda' }
+  - { id: r73, range: 73-80, result: 'Arte religioso o ídolos' }
+  - { id: r81, range: 81-88, result: 'Manifestaciones sutiles de poder místico o visiones' }
+  - { id: r89, range: 89-96, result: 'Prendas o motivos que representan el dominio de la fe' }
+  - {
+      id: r97,
+      range: 97-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: location-themes-sacred-peril
+tags: [places]
+name: 'Tema de un lugar, sagrado: peligro'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-9, result: 'Un aspecto de la fe te seduce o te atrae al peligro' }
+  - { id: r10, range: 10-18, result: 'Se revelan aspectos o poderes terribles de la fe' }
+  - {
+      id: r19,
+      range: 19-27,
+      result: 'La encarnación de un dios o un poder adopta una forma o un propósito corrompidos',
+    }
+  - { id: r28, range: 28-36, result: 'Unos guardianes buscan el martirio en defensa de este lugar' }
+  - {
+      id: r37,
+      range: 37-45,
+      result: 'Los líderes corrompen o explotan a sus seguidores para enfrentarse a ti',
+    }
+  - { id: r46, range: 46-54, result: 'Las profecías auguran una amenaza terrible' }
+  - {
+      id: r55,
+      range: 55-63,
+      result: 'Una salvaguarda protectora o un acertijo enigmático cierra el paso',
+    }
+  - { id: r64, range: 64-72, result: 'Un artefacto religioso evoca un poder inquietante' }
+  - {
+      id: r73,
+      range: 73-81,
+      result: 'Una corrupción o una decadencia antinatural mancilla el entorno',
+    }
+  - {
+      id: r82,
+      range: 82-90,
+      result: 'Unos fanáticos celebran una ceremonia para liberar poderes prohibidos',
+    }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: location-themes-sacred-opportunity
+tags: [places]
+name: 'Tema de un lugar, sagrado: oportunidad'
+description: |-
+  Un tema de lugar da carácter a un sitio que exploras: sus rasgos, sus peligros y sus oportunidades.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Acceso a una zona oculta o sellada' }
+  - { id: r21, range: 21-40, result: 'Encuentro con un fiel o un hereje servicial' }
+  - { id: r41, range: 41-60, result: 'Comprendes la naturaleza o la historia de la fe' }
+  - {
+      id: r61,
+      range: 61-80,
+      result: 'Comprendes los planes o los métodos de los fanáticos religiosos',
+    }
+  - { id: r81, range: 81-100, result: 'Un artefacto o un dispositivo interesante o valioso' }

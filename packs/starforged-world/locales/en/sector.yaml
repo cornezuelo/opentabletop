@@ -1,0 +1,109 @@
+# A starting sector, in the Starforged Rulebook's words (CC BY-NC-SA 4.0).
+sector-problema:
+  name: A sector trouble
+  description: "A sector-wide peril, conflict or mystery you've heard rumors of: pick or roll one, or draw one from Action and Theme."
+  entries:
+    r1: Blockade prevents trade with other sectors
+    r6: Bounty hunters search for an infamous fugitive
+    r11: Chaotic breaches in spacetime spread like wildfire
+    r16: Criminal faction corrupts local authorities
+    r21: Devastating superweapon has fallen into the wrong hands
+    r26: Energy storms are rampant
+    r31: Magnetic disturbances disrupt communication
+    r36: Newly found resource lures greedy fortune hunters to the sector
+    r41: Notorious pirate clan preys on starships
+    r46: Parasitic lifeforms spread like a plague
+    r51: Precursor sites throughout the sector emit strange signals
+    r56: Prophecies foretell an imminent awakening of a dreadful power
+    r61: Raider clan emerges as a dominant threat under a new leader
+    r66: Religious zealots overrun the sector
+    r71: Rogue AI infiltrates systems throughout the sector
+    r76: Settlements or factions are on the brink of war
+    r81: Ships regularly go missing
+    r86: Sickness spreads among ships and settlements
+    r91: Supernova is imminent
+    r96: Titanic spaceborne lifeform stalks the spaceways
+sector-planeta:
+  name: "Sector: a settlement's planet"
+  description: 'The class of the planet a settlement lies on or orbits, and its name. The rest of the planet, when you visit it (Planet: class).'
+  entries:
+    r1: 'Its planet: {{result}}, a desert world.'
+    r16: 'Its planet: {{result}}, a furnace world.'
+    r31: 'Its planet: {{result}}, a grave world.'
+    r36: 'Its planet: {{result}}, an ice world.'
+    r51: 'Its planet: {{result}}, a jovian world.'
+    r66: 'Its planet: {{result}}, a jungle world.'
+    r71: 'Its planet: {{result}}, an ocean world.'
+    r76: 'Its planet: {{result}}, a rocky world.'
+    r91: 'Its planet: {{result}}, a shattered world.'
+    r93: 'Its planet: {{result}}, a tainted world.'
+    r99: 'Its planet: {{result}}, a vital world.'
+sector-dos-proyectos:
+  name: 'Sector: two projects'
+  description: Two projects of a settlement.
+  template: '{{a.text}} and {{b.text}}'
+sector-proyectos:
+  name: "Sector: a settlement's projects"
+  description: One or two projects of a settlement, as likely.
+sector-asentamiento:
+  name: 'Sector: a settlement'
+  description: 'A settlement of your starting sector, only what you need as you begin: its name, where it is, its population (by region: `region`), its authority, its projects, its planet if it lies on or around one, and its star. The rest, when you visit it.'
+  template: '**{{name.text}}** ({{location.text}}). Population: {{population.text}}. Authority: {{authority.text}}. Projects: {{projects.text}}. {{planet.text}} Its star: {{star.text}}.'
+sector-contacto:
+  name: 'Sector: your local connection'
+  description: 'Your first connection, someone in the sector you already have a relationship with: their role, their first look, their goal, an aspect they reveal and their name. Choose their rank (troublesome or dangerous, to begin) and their home among the settlements, and mark them as a connection on your sheet with no roll: you already have them.'
+  template: '**{{name.text}}**, {{role.text}}: {{look.text}}, {{aspect.text}}. Goal: {{goal.text}}.'
+sector-terminus:
+  name: A starting sector in the Terminus
+  description: |-
+    Your starting sector, step by step, in the Terminus, where the bulk of your people live: four settlements, three passages, the first settlement zoomed in on, your local connection, a sector trouble and its name.
+
+    Draw it on a map: the settlements wherever you like (the grid doesn't track literal distances, only whether places are clustered or remote) and each passage as a path that connects two settlements or leads from one to the map's edge, toward another sector.
+  template: |-
+    **{{name.text}}**, in the Terminus. Sector trouble: {{sector.text}}.
+
+    {{s1.text}} Zoomed in: {{look.text}}. Its trouble: {{trouble.text}}.
+
+    {{s2.text}}
+
+    {{s3.text}}
+
+    {{s4.text}}
+
+    **Three passages**: each connects two settlements or leads from one to the sector's edge.
+
+    **Your connection**: {{contact.text}}
+sector-outlands:
+  name: A starting sector in the Outlands
+  description: |-
+    Your starting sector, step by step, in the Outlands, an expanding frontier: three settlements, two passages, the first settlement zoomed in on, your local connection, a sector trouble and its name.
+
+    Draw it on a map: the settlements wherever you like (the grid doesn't track literal distances, only whether places are clustered or remote) and each passage as a path that connects two settlements or leads from one to the map's edge, toward another sector.
+  template: |-
+    **{{name.text}}**, in the Outlands. Sector trouble: {{sector.text}}.
+
+    {{s1.text}} Zoomed in: {{look.text}}. Its trouble: {{trouble.text}}.
+
+    {{s2.text}}
+
+    {{s3.text}}
+
+    **Two passages**: each connects two settlements or leads from one to the sector's edge.
+
+    **Your connection**: {{contact.text}}
+sector-expanse:
+  name: A starting sector in the Expanse
+  description: |-
+    Your starting sector, step by step, in the Expanse, where only a few bold pioneers have delved: two settlements, one passage, the first settlement zoomed in on, your local connection, a sector trouble and its name.
+
+    Draw it on a map: the settlements wherever you like (the grid doesn't track literal distances, only whether places are clustered or remote) and the passage as a path that connects the two settlements or leads from one to the map's edge, toward another sector.
+  template: |-
+    **{{name.text}}**, in the Expanse. Sector trouble: {{sector.text}}.
+
+    {{s1.text}} Zoomed in: {{look.text}}. Its trouble: {{trouble.text}}.
+
+    {{s2.text}}
+
+    **One passage**: connects the two settlements or leads from one to the sector's edge.
+
+    **Your connection**: {{contact.text}}

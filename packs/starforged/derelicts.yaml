@@ -1,0 +1,1071 @@
+# Starforged's derelicts oracles (Reference Guide, CC BY 4.0). Spanish ours; ranges as the
+# book has them.
+kind: table
+id: derelicts-location
+tags: [places]
+name: 'Pecio: dónde está'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-40, result: 'En un planeta', set: { location: planetside } }
+  - { id: r41, range: 41-60, result: 'En órbita', set: { location: orbital } }
+  - { id: r61, range: 61-100, result: 'En el espacio profundo', set: { location: deep-space } }
+---
+kind: table
+id: derelicts-condition
+tags: [places]
+name: 'Pecio: estado'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'En funcionamiento' }
+  - { id: r11, range: 11-30, result: 'Con poca energía' }
+  - { id: r31, range: 31-60, result: 'Frío y a oscuras' }
+  - { id: r61, range: 61-90, result: 'Dañado o perforado' }
+  - { id: r91, range: 91-98, result: 'Muy dañado' }
+  - { id: r99, range: 99-100, result: 'A punto de ser destruido' }
+---
+kind: table
+id: derelicts-outer-first-look
+tags: [places]
+name: 'Pecio: primera impresión por fuera'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-15, result: 'Acceso bloqueado' }
+  - { id: r16, range: 16-30, result: 'Cadáveres' }
+  - { id: r31, range: 31-45, result: 'Lecturas peligrosas' }
+  - { id: r46, range: 46-50, result: 'Estructura mutada' }
+  - { id: r51, range: 51-60, result: 'Orientación extraña' }
+  - { id: r61, range: 61-65, result: 'Cubierto de vegetación o enredado' }
+  - { id: r66, range: 66-80, result: 'Emite una señal o un mensaje' }
+  - { id: r81, range: 81-85, result: 'Señales de que hay otros aquí' }
+  - { id: r86, range: 86-95, result: 'Exterior desmantelado' }
+  - { id: r96, range: 96-100, result: 'Distorsiones del tiempo o de la realidad' }
+---
+kind: table
+id: derelicts-inner-first-look
+tags: [places]
+name: 'Pecio: primera impresión por dentro'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Gravedad anómala' }
+  - { id: r4, range: 4-6, result: 'Robots activos' }
+  - { id: r7, range: 7-9, result: 'Equipo arcaico' }
+  - { id: r10, range: 10-12, result: 'Avisos automáticos' }
+  - { id: r13, range: 13-15, result: 'Infestación biológica' }
+  - { id: r16, range: 16-18, result: 'Superficies calcinadas' }
+  - { id: r19, range: 19-21, result: 'Marcas de garras' }
+  - { id: r22, range: 22-24, result: 'Lleno de escombros' }
+  - { id: r25, range: 25-27, result: 'Superficies corroídas' }
+  - { id: r28, range: 28-30, result: 'Espacios angostos' }
+  - { id: r31, range: 31-33, result: 'El casco cruje' }
+  - { id: r34, range: 34-36, result: 'Escritura o símbolos esotéricos' }
+  - { id: r37, range: 37-39, result: 'Rastros de nuevos ocupantes' }
+  - { id: r40, range: 40-42, result: 'Cables o conductos al aire' }
+  - { id: r43, range: 43-45, result: 'Luces estroboscópicas' }
+  - { id: r46, range: 46-48, result: 'Energía intermitente' }
+  - { id: r49, range: 49-51, result: 'Visiones inquietantes de los muertos' }
+  - { id: r52, range: 52-54, result: 'Temperatura peligrosa' }
+  - { id: r55, range: 55-57, result: 'Mucho vapor o humedad' }
+  - { id: r58, range: 58-60, result: 'Sembrado de cadáveres' }
+  - { id: r61, range: 61-63, result: 'Criaturas que anidan o se alimentan' }
+  - { id: r64, range: 64-66, result: 'Mobiliario ornamentado' }
+  - { id: r67, range: 67-69, result: 'Marcado por disparos' }
+  - { id: r70, range: 70-72, result: 'Sellado contra intrusos' }
+  - { id: r73, range: 73-75, result: 'Señales de saqueo o rapiña' }
+  - { id: r76, range: 76-78, result: 'Olor a podredumbre' }
+  - { id: r79, range: 79-81, result: 'Salpicado de sangre' }
+  - { id: r82, range: 82-84, result: 'Distorsiones temporales' }
+  - { id: r85, range: 85-87, result: 'Neblina o humo espesos' }
+  - { id: r88, range: 88-90, result: 'Picos de energía inestables' }
+  - { id: r91, range: 91-93, result: 'Una IA vigilante' }
+  - {
+      id: r94,
+      range: 94-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: derelicts-access-area
+tags: [places]
+name: 'Pecio, acceso: zona'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-50, result: 'Pasillo' }
+  - { id: r51, range: 51-60, result: 'Escaleras' }
+  - { id: r61, range: 61-70, result: 'Montacargas o ascensor' }
+  - { id: r71, range: 71-80, result: 'Pasarela o puente' }
+  - { id: r81, range: 81-85, result: 'Pozo vertical o escalerilla' }
+  - { id: r86, range: 86-90, result: 'Nudo o intersección' }
+  - { id: r91, range: 91-95, result: 'Conducto o hueco angosto' }
+  - { id: r96, range: 96-100, result: 'Esclusa o exterior' }
+---
+kind: table
+id: derelicts-access-feature
+tags: [places]
+name: 'Pecio, acceso: rasgo'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-5, result: 'Equipo abandonado' }
+  - { id: r6, range: 6-10, result: 'Rastro de sangre' }
+  - { id: r11, range: 11-15, result: 'Puerta o escotilla forzada' }
+  - { id: r16, range: 16-20, result: 'Puesto de control o terminal' }
+  - { id: r21, range: 21-25, result: 'Cadáver' }
+  - { id: r26, range: 26-30, result: 'Equipo desmontado' }
+  - { id: r31, range: 31-35, result: 'Luces estroboscópicas' }
+  - { id: r36, range: 36-40, result: 'Tuberías con fugas' }
+  - { id: r41, range: 41-45, result: 'Barricada improvisada' }
+  - { id: r46, range: 46-50, result: 'Paneles abiertos o que faltan' }
+  - { id: r51, range: 51-55, result: 'Crecimientos orgánicos' }
+  - { id: r56, range: 56-60, result: 'Robot destrozado' }
+  - { id: r61, range: 61-65, result: 'Advertencia garabateada' }
+  - { id: r66, range: 66-70, result: 'Brecha sellada' }
+  - { id: r71, range: 71-75, result: 'Ruidos de movimiento' }
+  - { id: r76, range: 76-80, result: 'Vapor o humo' }
+  - { id: r81, range: 81-85, result: 'Robot errante' }
+  - { id: r86, range: 86-90, result: 'Ventanas o miradores' }
+  - { id: r91, range: 91-95, result: 'Paso destrozado o escombros' }
+  - {
+      id: r96,
+      range: 96-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: derelicts-access-peril
+tags: [places]
+name: 'Pecio, acceso: peligro'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Salta una alarma o un sistema de seguridad' }
+  - { id: r11, range: 11-20, result: 'Defensas automáticas' }
+  - { id: r21, range: 21-30, result: 'Camino bloqueado o sellado' }
+  - { id: r31, range: 31-40, result: 'Escena terrible de muerte o violencia' }
+  - { id: r41, range: 41-50, result: 'Un enemigo se acerca' }
+  - { id: r51, range: 51-60, result: 'El equipo falla o se rompe' }
+  - { id: r61, range: 61-70, result: 'Cambio peligroso del entorno' }
+  - { id: r71, range: 71-80, result: 'El camino tiene una trampa' }
+  - { id: r81, range: 81-90, result: 'Ruido o perturbación inquietante' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: derelicts-access-opportunity
+tags: [places]
+name: 'Pecio, acceso: oportunidad'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Indicaciones, un atajo o un camino alternativo' }
+  - {
+      id: r21,
+      range: 21-40,
+      result: 'Encuentro con un superviviente, explorador o habitante amistoso',
+    }
+  - { id: r41, range: 41-60, result: 'Señales esperanzadoras de vida' }
+  - { id: r61, range: 61-80, result: 'Ocasión de burlar o escapar de una amenaza o un enemigo' }
+  - { id: r81, range: 81-100, result: 'Equipo útil' }
+---
+kind: table
+id: derelicts-community-area
+tags: [places]
+name: 'Pecio, comunidad: zona'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Bar o club' }
+  - { id: r9, range: 9-16, result: 'Aula o centro de enseñanza' }
+  - { id: r17, range: 17-24, result: 'Vestíbulo o nudo central' }
+  - { id: r25, range: 25-32, result: 'Ocio' }
+  - { id: r33, range: 33-40, result: 'Gimnasio' }
+  - { id: r41, range: 41-48, result: 'Mercado o comercio' }
+  - { id: r49, range: 49-56, result: 'Parque o jardín' }
+  - { id: r57, range: 57-64, result: 'Paseo o mirador' }
+  - { id: r65, range: 65-72, result: 'Restaurante o comedor' }
+  - { id: r73, range: 73-80, result: 'Templo o capilla' }
+  - { id: r81, range: 81-85, result: 'Zona nueva' }
+  - {
+      id: r86,
+      range: 86-100,
+      result: 'Zona nueva a través de un Acceso: {{result}}',
+      generator: generator.derelict-zone-access,
+    }
+---
+kind: table
+id: derelicts-community-feature
+tags: [places]
+name: 'Pecio, comunidad: rasgo'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Memoriales improvisados' }
+  - { id: r9, range: 9-16, result: 'Arte que muestra un hecho histórico' }
+  - { id: r17, range: 17-24, result: 'Entorno artificial' }
+  - { id: r25, range: 25-32, result: 'Avisos automáticos' }
+  - { id: r33, range: 33-40, result: 'Zona atrincherada' }
+  - { id: r41, range: 41-48, result: 'Máquinas o interfaces de juego' }
+  - { id: r49, range: 49-56, result: 'Pintadas o vandalismo' }
+  - { id: r57, range: 57-64, result: 'Puesto de guardia o vigilancia' }
+  - { id: r65, range: 65-72, result: 'Fosa común o cadáveres' }
+  - { id: r73, range: 73-80, result: 'Mirador panorámico' }
+  - { id: r81, range: 81-88, result: 'Cascotes o escombros' }
+  - {
+      id: r89,
+      range: 89-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: derelicts-community-peril
+tags: [places]
+name: 'Pecio, comunidad: peligro'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Infestación biológica' }
+  - { id: r11, range: 11-20, result: 'Estructura perforada o rota' }
+  - { id: r21, range: 21-30, result: 'Señales angustiosas de violencia o muerte en masa' }
+  - { id: r31, range: 31-40, result: 'Entorno inundado' }
+  - { id: r41, range: 41-50, result: 'Un enemigo acecha escondido' }
+  - { id: r51, range: 51-60, result: 'Estructura frágil' }
+  - { id: r61, range: 61-70, result: 'Visión inquietante de la vida aquí antes de la caída' }
+  - { id: r71, range: 71-80, result: 'Cambio peligroso del entorno' }
+  - { id: r81, range: 81-90, result: 'Un recuerdo desgarrador de vidas perdidas' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: derelicts-community-opportunity
+tags: [places]
+name: 'Pecio, comunidad: oportunidad'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Objeto o artefacto de valor cultural' }
+  - { id: r21, range: 21-40, result: 'Bienes o recursos aprovechables' }
+  - { id: r41, range: 41-60, result: 'Una zona segura ofrece un momento de paz' }
+  - { id: r61, range: 61-80, result: 'Terminal con acceso a información del lugar' }
+  - { id: r81, range: 81-100, result: 'Objeto valioso' }
+---
+kind: table
+id: derelicts-engineering-area
+tags: [places]
+name: 'Pecio, ingeniería: zona'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Sala de control' }
+  - { id: r9, range: 9-16, result: 'Sala de máquinas o núcleo de energía' }
+  - { id: r17, range: 17-24, result: 'Oficinas de ingeniería' }
+  - { id: r25, range: 25-32, result: 'Almacén de equipo' }
+  - { id: r33, range: 33-40, result: 'Tanques de combustible o refrigerante' }
+  - { id: r41, range: 41-48, result: 'Soporte vital' }
+  - { id: r49, range: 49-56, result: 'Conducto de mantenimiento' }
+  - { id: r57, range: 57-64, result: 'Hangar de vehículos o garaje' }
+  - { id: r65, range: 65-72, result: 'Tratamiento de agua' }
+  - { id: r73, range: 73-80, result: 'Taller' }
+  - { id: r81, range: 81-85, result: 'Zona nueva' }
+  - {
+      id: r86,
+      range: 86-100,
+      result: 'Zona nueva a través de un Acceso: {{result}}',
+      generator: generator.derelict-zone-access,
+    }
+---
+kind: table
+id: derelicts-engineering-feature
+tags: [places]
+name: 'Pecio, ingeniería: rasgo'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Banco de trabajo atestado' }
+  - { id: r9, range: 9-16, result: 'Terminal de control' }
+  - { id: r17, range: 17-24, result: 'Grúa o elevador' }
+  - { id: r25, range: 25-32, result: 'Equipo desmontado' }
+  - { id: r33, range: 33-40, result: 'Monitores de estado parpadeantes' }
+  - { id: r41, range: 41-48, result: 'Equipo apañado' }
+  - { id: r49, range: 49-56, result: 'Varios niveles' }
+  - { id: r57, range: 57-64, result: 'Tuberías y válvulas' }
+  - { id: r65, range: 65-72, result: 'Fuerte olor a ozono' }
+  - { id: r73, range: 73-80, result: 'Proyecto a medio acabar' }
+  - { id: r81, range: 81-88, result: 'Robots de servicio' }
+  - {
+      id: r89,
+      range: 89-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: derelicts-engineering-peril
+tags: [places]
+name: 'Pecio, ingeniería: peligro'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Fuga corrosiva' }
+  - { id: r11, range: 11-20, result: 'Robots de servicio erráticos' }
+  - {
+      id: r21,
+      range: 21-30,
+      result: 'Un equipo que falla requiere una pieza o una habilidad concreta',
+    }
+  - { id: r31, range: 31-40, result: 'Fuego o subida de energía' }
+  - { id: r41, range: 41-50, result: 'Camino precario o roto' }
+  - { id: r51, range: 51-60, result: 'Foco radiactivo' }
+  - { id: r61, range: 61-70, result: 'Equipo saboteado' }
+  - { id: r71, range: 71-80, result: 'Una atmósfera turbia oculta a un enemigo al acecho' }
+  - { id: r81, range: 81-90, result: 'Núcleo de energía inestable o fallando' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: derelicts-engineering-opportunity
+tags: [places]
+name: 'Pecio, ingeniería: oportunidad'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Equipo avanzado o experimental' }
+  - { id: r21, range: 21-40, result: 'Ocasión de restaurar la energía o una función' }
+  - { id: r41, range: 41-60, result: 'Planos o esquemas útiles' }
+  - { id: r61, range: 61-80, result: 'Robot de servicio servicial' }
+  - { id: r81, range: 81-100, result: 'Herramienta o dispositivo útil' }
+---
+kind: table
+id: derelicts-living-area
+tags: [places]
+name: 'Pecio, vivienda: zona'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Despensa' }
+  - { id: r9, range: 9-16, result: 'Cocina' }
+  - { id: r17, range: 17-24, result: 'Lavandería' }
+  - { id: r25, range: 25-32, result: 'Vestuario o trastero' }
+  - { id: r33, range: 33-40, result: 'Comedor' }
+  - { id: r41, range: 41-48, result: 'Sala de observación' }
+  - { id: r49, range: 49-56, result: 'Dormitorio común' }
+  - { id: r57, range: 57-64, result: 'Camarote individual' }
+  - { id: r65, range: 65-72, result: 'Aseos o duchas' }
+  - { id: r73, range: 73-80, result: 'Cápsulas de sueño' }
+  - { id: r81, range: 81-85, result: 'Zona nueva' }
+  - {
+      id: r86,
+      range: 86-100,
+      result: 'Zona nueva a través de un Acceso: {{result}}',
+      generator: generator.derelict-zone-access,
+    }
+---
+kind: table
+id: derelicts-living-feature
+tags: [places]
+name: 'Pecio, vivienda: rasgo'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Mascota abandonada' }
+  - { id: r9, range: 9-16, result: 'Se oye música' }
+  - { id: r17, range: 17-24, result: 'Objeto personal querido' }
+  - { id: r25, range: 25-32, result: 'Barricada que no resistió' }
+  - { id: r33, range: 33-40, result: 'Comida a medio comer' }
+  - { id: r41, range: 41-48, result: 'Mensajes de seres queridos' }
+  - { id: r49, range: 49-56, result: 'Pertenencias revueltas' }
+  - { id: r57, range: 57-64, result: 'Restos de los muertos' }
+  - { id: r65, range: 65-72, result: 'Alimañas que corretean' }
+  - { id: r73, range: 73-80, result: 'Santuario o altar' }
+  - { id: r81, range: 81-88, result: 'Arte insólito' }
+  - {
+      id: r89,
+      range: 89-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: derelicts-living-peril
+tags: [places]
+name: 'Pecio, vivienda: peligro'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Trampa explosiva' }
+  - { id: r11, range: 11-20, result: 'Mensaje escrito angustioso' }
+  - { id: r21, range: 21-30, result: 'Indicios perturbadores de condiciones de vida abusivas' }
+  - { id: r31, range: 31-40, result: 'Escena terrible de muerte o violencia' }
+  - { id: r41, range: 41-50, result: 'Atraído al peligro por señales de vida' }
+  - { id: r51, range: 51-60, result: 'Un mensaje grabado revela una amenaza o una complicación' }
+  - { id: r61, range: 61-70, result: 'Una puerta o escotilla sellada impide el paso' }
+  - { id: r71, range: 71-80, result: 'Señales de invasores indeseados' }
+  - { id: r81, range: 81-90, result: 'Ruido o perturbación inquietante' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: derelicts-living-opportunity
+tags: [places]
+name: 'Pecio, vivienda: oportunidad'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Objeto o artefacto de valor cultural' }
+  - { id: r21, range: 21-40, result: 'Alijo escondido de contrabando valioso' }
+  - { id: r41, range: 41-60, result: 'Barricada intacta o zona protegida' }
+  - { id: r61, range: 61-80, result: 'Un mensaje grabado revela algo útil de este lugar' }
+  - { id: r81, range: 81-100, result: 'Equipo personal útil' }
+---
+kind: table
+id: derelicts-medical-area
+tags: [places]
+name: 'Pecio, medicina: zona'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Crematorio' }
+  - { id: r9, range: 9-16, result: 'Urgencias o triaje' }
+  - { id: r17, range: 17-24, result: 'Aislamiento o contención' }
+  - { id: r25, range: 25-32, result: 'Laboratorio médico' }
+  - { id: r33, range: 33-40, result: 'Consultas médicas' }
+  - { id: r41, range: 41-48, result: 'Depósito de cadáveres' }
+  - { id: r49, range: 49-56, result: 'Quirófano' }
+  - { id: r57, range: 57-64, result: 'Farmacia o armario de fármacos' }
+  - { id: r65, range: 65-72, result: 'Taller de prótesis' }
+  - { id: r73, range: 73-80, result: 'Planta o clínica' }
+  - { id: r81, range: 81-85, result: 'Zona nueva' }
+  - {
+      id: r86,
+      range: 86-100,
+      result: 'Zona nueva a través de un Acceso: {{result}}',
+      generator: generator.derelict-zone-access,
+    }
+---
+kind: table
+id: derelicts-medical-feature
+tags: [places]
+name: 'Pecio, medicina: rasgo'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Cadáver con la autopsia hecha' }
+  - { id: r9, range: 9-16, result: 'Muestras biológicas' }
+  - { id: r17, range: 17-24, result: 'Salpicaduras o charcos de sangre' }
+  - { id: r25, range: 25-32, result: 'Material médico ensangrentado' }
+  - { id: r33, range: 33-40, result: 'Prótesis rotas' }
+  - { id: r41, range: 41-48, result: 'Cadáver de un sanador' }
+  - { id: r49, range: 49-56, result: 'Espécimen diseccionado' }
+  - { id: r57, range: 57-64, result: 'Camas improvisadas de más' }
+  - { id: r65, range: 65-72, result: 'Monitores médicos' }
+  - { id: r73, range: 73-80, result: 'Historiales o escáneres médicos' }
+  - { id: r81, range: 81-88, result: 'Pilas de bolsas para cadáveres' }
+  - {
+      id: r89,
+      range: 89-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: derelicts-medical-peril
+tags: [places]
+name: 'Pecio, medicina: peligro'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Visión u olor repugnante' }
+  - { id: r11, range: 11-20, result: 'Indicios perturbadores de mala praxis médica' }
+  - { id: r21, range: 21-30, result: 'Robots médicos erráticos' }
+  - { id: r31, range: 31-40, result: 'Indicios de una enfermedad virulenta' }
+  - { id: r41, range: 41-50, result: 'Equipo médico averiado' }
+  - { id: r51, range: 51-60, result: 'Secuelas de un experimento médico' }
+  - { id: r61, range: 61-70, result: 'Muertos inquietos' }
+  - { id: r71, range: 71-80, result: 'Señales de una muerte horrible' }
+  - { id: r81, range: 81-90, result: 'Señales de una cuarentena rota' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: derelicts-medical-opportunity
+tags: [places]
+name: 'Pecio, medicina: oportunidad'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Alijo de medicinas' }
+  - { id: r21, range: 21-40, result: 'Pistas de un misterio médico' }
+  - { id: r41, range: 41-60, result: 'Robot médico servicial' }
+  - { id: r61, range: 61-80, result: 'Espécimen insólito o raro' }
+  - { id: r81, range: 81-100, result: 'Equipo médico útil' }
+---
+kind: table
+id: derelicts-operations-area
+tags: [places]
+name: 'Pecio, operaciones: zona'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Oficinas de administración o mando' }
+  - { id: r9, range: 9-16, result: 'Armería' }
+  - { id: r17, range: 17-24, result: 'Puente o centro de mando' }
+  - { id: r25, range: 25-32, result: 'Calabozo o celdas' }
+  - { id: r33, range: 33-40, result: 'Centro de comunicaciones' }
+  - { id: r41, range: 41-48, result: 'Núcleo informático' }
+  - { id: r49, range: 49-56, result: 'Sala de reuniones o de instrucciones' }
+  - { id: r57, range: 57-64, result: 'Hangar o muelle de aterrizaje' }
+  - { id: r65, range: 65-72, result: 'Sala de descanso' }
+  - { id: r73, range: 73-80, result: 'Seguridad' }
+  - { id: r81, range: 81-85, result: 'Zona nueva' }
+  - {
+      id: r86,
+      range: 86-100,
+      result: 'Zona nueva a través de un Acceso: {{result}}',
+      generator: generator.derelict-zone-access,
+    }
+---
+kind: table
+id: derelicts-operations-feature
+tags: [places]
+name: 'Pecio, operaciones: rasgo'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Advertencia automática' }
+  - { id: r9, range: 9-16, result: 'Compuertas blindadas combadas' }
+  - { id: r17, range: 17-24, result: 'Terminal de control' }
+  - { id: r25, range: 25-32, result: 'Luces de emergencia' }
+  - { id: r33, range: 33-40, result: 'Taquillas de trajes de vacío' }
+  - { id: r41, range: 41-48, result: 'Un canal de comunicaciones que sisea' }
+  - { id: r49, range: 49-56, result: 'Paneles de control complejos' }
+  - { id: r57, range: 57-64, result: 'Mapa del lugar' }
+  - { id: r65, range: 65-72, result: 'Mensaje grabado' }
+  - { id: r73, range: 73-80, result: 'Monitores de videovigilancia' }
+  - { id: r81, range: 81-88, result: 'Registros escritos' }
+  - {
+      id: r89,
+      range: 89-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: derelicts-operations-peril
+tags: [places]
+name: 'Pecio, operaciones: peligro'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Las defensas automáticas te toman como objetivo' }
+  - { id: r11, range: 11-20, result: 'Un equipo roto limita el control' }
+  - { id: r21, range: 21-30, result: 'Mensaje cifrado o dispositivo de seguridad desconcertante' }
+  - { id: r31, range: 31-40, result: 'Pruebas desalentadoras de planes o defensas fallidos' }
+  - {
+      id: r41,
+      range: 41-50,
+      result: 'Las pantallas revelan una nueva amenaza en otra parte del lugar',
+    }
+  - { id: r51, range: 51-60, result: 'La energía falla' }
+  - { id: r61, range: 61-70, result: 'IA hostil' }
+  - { id: r71, range: 71-80, result: 'Compuertas blindadas selladas impiden el paso' }
+  - { id: r81, range: 81-90, result: 'Los sensores indican la llegada de una amenaza externa' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: derelicts-operations-opportunity
+tags: [places]
+name: 'Pecio, operaciones: oportunidad'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Alijo de armas o munición' }
+  - { id: r21, range: 21-40, result: 'IA servicial' }
+  - { id: r41, range: 41-60, result: 'Tarjeta o código de acceso' }
+  - { id: r61, range: 61-80, result: 'Un registro revela cómo cayó este lugar' }
+  - { id: r81, range: 81-100, result: 'Una zona segura ofrece un momento de paz' }
+---
+kind: table
+id: derelicts-production-area
+tags: [places]
+name: 'Pecio, producción: zona'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Esclusa o zona de preparación' }
+  - { id: r9, range: 9-16, result: 'Montaje o procesado' }
+  - { id: r17, range: 17-24, result: 'Bodega de carga' }
+  - { id: r25, range: 25-32, result: 'Almacén de equipo' }
+  - { id: r33, range: 33-40, result: 'Hangar de exotrajes' }
+  - { id: r41, range: 41-48, result: 'Plataforma de cosecha o minería' }
+  - { id: r49, range: 49-56, result: 'Sala de supervisión o control' }
+  - { id: r57, range: 57-64, result: 'Almacén de productos acabados' }
+  - { id: r65, range: 65-72, result: 'Almacén de materias primas' }
+  - { id: r73, range: 73-80, result: 'Desguace' }
+  - { id: r81, range: 81-85, result: 'Zona nueva' }
+  - {
+      id: r86,
+      range: 86-100,
+      result: 'Zona nueva a través de un Acceso: {{result}}',
+      generator: generator.derelict-zone-access,
+    }
+---
+kind: table
+id: derelicts-production-feature
+tags: [places]
+name: 'Pecio, producción: rasgo'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Elevadores de carga' }
+  - { id: r9, range: 9-16, result: 'Paneles de control' }
+  - { id: r17, range: 17-24, result: 'Maquinaria desmontada' }
+  - { id: r25, range: 25-32, result: 'Pasarelas elevadas' }
+  - { id: r33, range: 33-40, result: 'Trajes ambientales' }
+  - { id: r41, range: 41-48, result: 'Trabajadores desafortunados' }
+  - { id: r49, range: 49-56, result: 'Maquinaria inmensa' }
+  - { id: r57, range: 57-64, result: 'Contenedores sellados o cerrados' }
+  - { id: r65, range: 65-72, result: 'Herramientas' }
+  - { id: r73, range: 73-80, result: 'Cubas de productos químicos o gas' }
+  - { id: r81, range: 81-88, result: 'Manifiesto escrito' }
+  - {
+      id: r89,
+      range: 89-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: derelicts-production-peril
+tags: [places]
+name: 'Pecio, producción: peligro'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Espacios claustrofóbicos' }
+  - { id: r11, range: 11-20, result: 'Maquinaria peligrosa' }
+  - { id: r21, range: 21-30, result: 'Indicios perturbadores de explotación laboral' }
+  - { id: r31, range: 31-40, result: 'Temperaturas extremas' }
+  - { id: r41, range: 41-50, result: 'Materiales peligrosos' }
+  - { id: r51, range: 51-60, result: 'Un desastre industrial inminente' }
+  - { id: r61, range: 61-70, result: 'Automatización averiada' }
+  - { id: r71, range: 71-80, result: 'Rivales quieren hacerse con estos recursos' }
+  - { id: r81, range: 81-90, result: 'Señales de una amenaza desenterrada o fabricada' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: derelicts-production-opportunity
+tags: [places]
+name: 'Pecio, producción: oportunidad'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Vehículo o transporte útil' }
+  - { id: r21, range: 21-40, result: 'Recurso raro o valioso' }
+  - { id: r41, range: 41-60, result: 'Materiales aprovechables' }
+  - { id: r61, range: 61-80, result: 'Equipo útil' }
+  - { id: r81, range: 81-100, result: 'Carga valiosa' }
+---
+kind: table
+id: derelicts-research-area
+tags: [places]
+name: 'Pecio, investigación: zona'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Sala limpia' }
+  - { id: r9, range: 9-16, result: 'Cámara frigorífica' }
+  - { id: r17, range: 17-24, result: 'Jaulas de criaturas o animales' }
+  - { id: r25, range: 25-32, result: 'Sala de descontaminación' }
+  - { id: r33, range: 33-40, result: 'Almacén de materiales peligrosos' }
+  - { id: r41, range: 41-48, result: 'Hidroponía o agricultura' }
+  - { id: r49, range: 49-56, result: 'Aislamiento o contención' }
+  - { id: r57, range: 57-64, result: 'Laboratorio' }
+  - { id: r65, range: 65-72, result: 'Biblioteca o archivo' }
+  - { id: r73, range: 73-80, result: 'Cámara acorazada' }
+  - { id: r81, range: 81-85, result: 'Zona nueva' }
+  - {
+      id: r86,
+      range: 86-100,
+      result: 'Zona nueva a través de un Acceso: {{result}}',
+      generator: generator.derelict-zone-access,
+    }
+---
+kind: table
+id: derelicts-research-feature
+tags: [places]
+name: 'Pecio, investigación: rasgo'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-8, result: 'Acuario o tanque' }
+  - { id: r9, range: 9-16, result: 'Muestras biológicas' }
+  - { id: r17, range: 17-24, result: 'Huesos o fósiles' }
+  - { id: r25, range: 25-32, result: 'Equipo roto' }
+  - { id: r33, range: 33-40, result: 'Notas de investigación crípticas' }
+  - { id: r41, range: 41-48, result: 'Datos destruidos a toda prisa' }
+  - { id: r49, range: 49-56, result: 'Trajes de protección' }
+  - { id: r57, range: 57-64, result: 'Artefacto inescrutable' }
+  - { id: r65, range: 65-72, result: 'Plantas invasoras' }
+  - { id: r73, range: 73-80, result: 'Diario de investigación grabado' }
+  - { id: r81, range: 81-88, result: 'Productos químicos derramados' }
+  - {
+      id: r89,
+      range: 89-100,
+      result: 'Descriptor + Enfoque: {{result}}',
+      generator: generator.descriptor-focus,
+    }
+---
+kind: table
+id: derelicts-research-peril
+tags: [places]
+name: 'Pecio, investigación: peligro'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-10, result: 'Se activan protocolos de contención automáticos' }
+  - { id: r11, range: 11-20, result: 'Infestación biológica' }
+  - { id: r21, range: 21-30, result: 'Espécimen peligroso' }
+  - { id: r31, range: 31-40, result: 'Resultado perturbador de un experimento fallido' }
+  - { id: r41, range: 41-50, result: 'Pruebas de experimentos siniestros' }
+  - { id: r51, range: 51-60, result: 'Una cámara frágil guarda una amenaza terrible' }
+  - { id: r61, range: 61-70, result: 'Señales de una contención rota' }
+  - { id: r71, range: 71-80, result: 'Entorno tóxico' }
+  - { id: r81, range: 81-90, result: 'Tecnología inestable' }
+  - {
+      id: r91,
+      range: 91-98,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r99, range: 99-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: derelicts-research-opportunity
+tags: [places]
+name: 'Pecio, investigación: oportunidad'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+roll: d100
+entries:
+  - { id: r1, range: 1-20, result: 'Datos de investigación útiles' }
+  - { id: r21, range: 21-40, result: 'Registros de un descubrimiento notable' }
+  - { id: r41, range: 41-60, result: 'Herramientas de investigación especializadas' }
+  - { id: r61, range: 61-80, result: 'Prototipo único' }
+  - { id: r81, range: 81-100, result: 'Datos de navegación útiles' }
+---
+kind: oracle
+id: derelicts-type
+tags: [places]
+name: 'Pecio: tipo'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+inputs:
+  location:
+    label: Dónde está
+    options: [planetside, orbital, deep-space]
+    labels:
+      planetside: 'En un planeta'
+      orbital: 'En órbita'
+      deep-space: 'En el espacio profundo'
+    default: planetside
+roll: d100
+variants:
+  planetside:
+    entries:
+      - { id: r1, range: 1-25, result: 'Nave', set: { kind: starship } }
+      - { id: r26, range: 26-100, result: 'Asentamiento', set: { kind: settlement } }
+  orbital:
+    entries:
+      - { id: r1, range: 1-40, result: 'Nave', set: { kind: starship } }
+      - { id: r41, range: 41-100, result: 'Asentamiento', set: { kind: settlement } }
+  deep-space:
+    entries:
+      - { id: r1, range: 1-75, result: 'Nave', set: { kind: starship } }
+      - { id: r76, range: 76-100, result: 'Asentamiento', set: { kind: settlement } }
+---
+kind: oracle
+id: derelicts-zones
+tags: [places]
+name: 'Pecio: zona'
+description: |-
+  Para explorar un pecio (una nave o un asentamiento abandonado), zona a zona.
+inputs:
+  kind:
+    label: Qué era
+    options: [starship, settlement]
+    labels:
+      starship: 'Nave'
+      settlement: 'Asentamiento'
+    default: starship
+roll: d100
+variants:
+  starship:
+    entries:
+      - {
+          id: r1,
+          range: 1-5,
+          result: 'Comunidad: {{result}}',
+          generator: generator.derelict-zone-community,
+        }
+      - {
+          id: r6,
+          range: 6-30,
+          result: 'Ingeniería: {{result}}',
+          generator: generator.derelict-zone-engineering,
+        }
+      - {
+          id: r31,
+          range: 31-55,
+          result: 'Vivienda: {{result}}',
+          generator: generator.derelict-zone-living,
+        }
+      - {
+          id: r56,
+          range: 56-65,
+          result: 'Medicina: {{result}}',
+          generator: generator.derelict-zone-medical,
+        }
+      - {
+          id: r66,
+          range: 66-85,
+          result: 'Operaciones: {{result}}',
+          generator: generator.derelict-zone-operations,
+        }
+      - {
+          id: r86,
+          range: 86-90,
+          result: 'Producción: {{result}}',
+          generator: generator.derelict-zone-production,
+        }
+      - {
+          id: r91,
+          range: 91-100,
+          result: 'Investigación: {{result}}',
+          generator: generator.derelict-zone-research,
+        }
+  settlement:
+    entries:
+      - {
+          id: r1,
+          range: 1-20,
+          result: 'Comunidad: {{result}}',
+          generator: generator.derelict-zone-community,
+        }
+      - {
+          id: r21,
+          range: 21-30,
+          result: 'Ingeniería: {{result}}',
+          generator: generator.derelict-zone-engineering,
+        }
+      - {
+          id: r31,
+          range: 31-50,
+          result: 'Vivienda: {{result}}',
+          generator: generator.derelict-zone-living,
+        }
+      - {
+          id: r51,
+          range: 51-60,
+          result: 'Medicina: {{result}}',
+          generator: generator.derelict-zone-medical,
+        }
+      - {
+          id: r61,
+          range: 61-70,
+          result: 'Operaciones: {{result}}',
+          generator: generator.derelict-zone-operations,
+        }
+      - {
+          id: r71,
+          range: 71-90,
+          result: 'Producción: {{result}}',
+          generator: generator.derelict-zone-production,
+        }
+      - {
+          id: r91,
+          range: 91-100,
+          result: 'Investigación: {{result}}',
+          generator: generator.derelict-zone-research,
+        }
+---
+# Its type and its zone read the rows before them: where it is (`location`), what it was (`kind`).
+kind: generator
+id: derelict
+tags: [places]
+name: 'Un pecio'
+description: |-
+  Un pecio, de fuera adentro: dónde está, qué era (una nave o un asentamiento), su estado, lo que ves por fuera y por dentro, y su primera zona.
+fields:
+  location: { table: table.derelicts-location }
+  type: { table: oracle.derelicts-type, context: { location: '{{location.location}}' } }
+  condition: { table: table.derelicts-condition }
+  outer: { table: table.derelicts-outer-first-look }
+  inner: { table: table.derelicts-inner-first-look }
+  zone: { table: oracle.derelicts-zones, context: { kind: '{{type.kind}}' } }
+template: '{{type.text}} ({{location.text}}), {{condition.text}}. Por fuera: {{outer.text}}. Por dentro: {{inner.text}}. Primera zona: {{zone.text}}.'
+---
+kind: generator
+id: derelict-zone-access
+tags: [places]
+name: 'Pecio, zona de acceso'
+description: |-
+  Una zona de acceso de un pecio: qué es y lo que tiene. Su peligro o su oportunidad, cuando la exploración lo pida.
+fields:
+  area: { table: table.derelicts-access-area }
+  feature: { table: table.derelicts-access-feature }
+template: '{{area.text}}: {{feature.text}}'
+---
+kind: generator
+id: derelict-zone-community
+tags: [places]
+name: 'Pecio, zona de comunidad'
+description: |-
+  Una zona de comunidad de un pecio: qué es y lo que tiene. Su peligro o su oportunidad, cuando la exploración lo pida.
+fields:
+  area: { table: table.derelicts-community-area }
+  feature: { table: table.derelicts-community-feature }
+template: '{{area.text}}: {{feature.text}}'
+---
+kind: generator
+id: derelict-zone-engineering
+tags: [places]
+name: 'Pecio, zona de ingeniería'
+description: |-
+  Una zona de ingeniería de un pecio: qué es y lo que tiene. Su peligro o su oportunidad, cuando la exploración lo pida.
+fields:
+  area: { table: table.derelicts-engineering-area }
+  feature: { table: table.derelicts-engineering-feature }
+template: '{{area.text}}: {{feature.text}}'
+---
+kind: generator
+id: derelict-zone-living
+tags: [places]
+name: 'Pecio, zona de vivienda'
+description: |-
+  Una zona de vivienda de un pecio: qué es y lo que tiene. Su peligro o su oportunidad, cuando la exploración lo pida.
+fields:
+  area: { table: table.derelicts-living-area }
+  feature: { table: table.derelicts-living-feature }
+template: '{{area.text}}: {{feature.text}}'
+---
+kind: generator
+id: derelict-zone-medical
+tags: [places]
+name: 'Pecio, zona de medicina'
+description: |-
+  Una zona de medicina de un pecio: qué es y lo que tiene. Su peligro o su oportunidad, cuando la exploración lo pida.
+fields:
+  area: { table: table.derelicts-medical-area }
+  feature: { table: table.derelicts-medical-feature }
+template: '{{area.text}}: {{feature.text}}'
+---
+kind: generator
+id: derelict-zone-operations
+tags: [places]
+name: 'Pecio, zona de operaciones'
+description: |-
+  Una zona de operaciones de un pecio: qué es y lo que tiene. Su peligro o su oportunidad, cuando la exploración lo pida.
+fields:
+  area: { table: table.derelicts-operations-area }
+  feature: { table: table.derelicts-operations-feature }
+template: '{{area.text}}: {{feature.text}}'
+---
+kind: generator
+id: derelict-zone-production
+tags: [places]
+name: 'Pecio, zona de producción'
+description: |-
+  Una zona de producción de un pecio: qué es y lo que tiene. Su peligro o su oportunidad, cuando la exploración lo pida.
+fields:
+  area: { table: table.derelicts-production-area }
+  feature: { table: table.derelicts-production-feature }
+template: '{{area.text}}: {{feature.text}}'
+---
+kind: generator
+id: derelict-zone-research
+tags: [places]
+name: 'Pecio, zona de investigación'
+description: |-
+  Una zona de investigación de un pecio: qué es y lo que tiene. Su peligro o su oportunidad, cuando la exploración lo pida.
+fields:
+  area: { table: table.derelicts-research-area }
+  feature: { table: table.derelicts-research-feature }
+template: '{{area.text}}: {{feature.text}}'

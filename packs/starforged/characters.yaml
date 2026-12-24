@@ -1,0 +1,648 @@
+# Starforged's characters oracles (Reference Guide, CC BY 4.0). Spanish ours; ranges as the
+# book has them.
+kind: table
+id: characters-first-look
+tags: [people]
+name: 'Personaje: primera impresión'
+description: |-
+  Para dar forma a alguien con quien te cruzas: tira lo que necesites, cuando lo necesites.
+roll: d100
+entries:
+  - { id: r1, range: 1-3, result: 'Con acento' }
+  - { id: r4, range: 4-6, result: 'Acompañado' }
+  - { id: r7, range: 7-8, result: 'Engalanado' }
+  - { id: r9, range: 9-11, result: 'Entrado en años' }
+  - { id: r12, range: 12-13, result: 'Seductor' }
+  - { id: r14, range: 14-15, result: 'Armado' }
+  - { id: r16, range: 16-17, result: 'Acorazado' }
+  - { id: r18, range: 18-20, result: 'Atlético' }
+  - { id: r21, range: 21-23, result: 'Atractivo' }
+  - { id: r24, range: 24-25, result: 'Aumentado' }
+  - { id: r26, range: 26-27, result: 'Encubierto' }
+  - { id: r28, range: 28-30, result: 'Distraído' }
+  - { id: r31, range: 31-33, result: 'Excéntrico' }
+  - { id: r34, range: 34-35, result: 'Enérgico' }
+  - { id: r36, range: 36-37, result: 'Llamativo' }
+  - { id: r38, range: 38-40, result: 'Elegante' }
+  - { id: r41, range: 41-43, result: 'Adusto' }
+  - { id: r44, range: 44-46, result: 'Demacrado' }
+  - { id: r47, range: 47-49, result: 'Mal equipado' }
+  - { id: r50, range: 50-52, result: 'Imponente' }
+  - { id: r53, range: 53-55, result: 'Corpulento' }
+  - { id: r56, range: 56-57, result: 'Mutado' }
+  - { id: r58, range: 58-60, result: 'Corriente' }
+  - { id: r61, range: 61-62, result: 'Sereno' }
+  - { id: r63, range: 63-65, result: 'Con cicatrices' }
+  - { id: r66, range: 66-68, result: 'Desaliñado' }
+  - { id: r69, range: 69-71, result: 'Furtivo' }
+  - { id: r72, range: 72-73, result: 'Enfermizo' }
+  - { id: r74, range: 74-76, result: 'Menudo' }
+  - { id: r77, range: 77-78, result: 'Fanfarrón' }
+  - { id: r79, range: 79-81, result: 'Tatuado' }
+  - { id: r82, range: 82-83, result: 'Amenazado' }
+  - { id: r84, range: 84-85, result: 'Inquietante' }
+  - { id: r86, range: 86-87, result: 'Con una discapacidad visible' }
+  - { id: r88, range: 88-90, result: 'Curtido' }
+  - { id: r91, range: 91-92, result: 'Bien equipado' }
+  - { id: r93, range: 93-95, result: 'Fibroso' }
+  - { id: r96, range: 96-97, result: 'Herido' }
+  - { id: r98, range: 98-100, result: 'Joven' }
+---
+kind: table
+id: characters-initial-disposition
+tags: [people]
+name: 'Personaje: disposición inicial'
+description: |-
+  Para dar forma a alguien con quien te cruzas: tira lo que necesites, cuando lo necesites.
+roll: d100
+entries:
+  - { id: r1, range: 1-6, result: 'Servicial' }
+  - { id: r7, range: 7-14, result: 'Amistoso' }
+  - { id: r15, range: 15-22, result: 'Dispuesto a colaborar' }
+  - { id: r23, range: 23-30, result: 'Curioso' }
+  - { id: r31, range: 31-40, result: 'Indiferente' }
+  - { id: r41, range: 41-50, result: 'Suspicaz' }
+  - { id: r51, range: 51-60, result: 'Necesitado' }
+  - { id: r61, range: 61-70, result: 'Desesperado' }
+  - { id: r71, range: 71-78, result: 'Exigente' }
+  - { id: r79, range: 79-86, result: 'Antipático' }
+  - { id: r87, range: 87-94, result: 'Amenazador' }
+  - { id: r95, range: 95-100, result: 'Hostil' }
+---
+kind: table
+id: characters-role
+tags: [people]
+name: 'Personaje: papel'
+description: |-
+  Para dar forma a alguien con quien te cruzas: tira lo que necesites, cuando lo necesites.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'Agente' }
+  - { id: r3, range: 3-4, result: 'IA' }
+  - { id: r5, range: 5-6, result: 'Artesano' }
+  - { id: r7, range: 7-8, result: 'Asesino' }
+  - { id: r9, range: 9-10, result: 'Cazarrecompensas' }
+  - { id: r11, range: 11-12, result: 'Mensajero' }
+  - { id: r13, range: 13-14, result: 'Tripulante' }
+  - { id: r15, range: 15-16, result: 'Criminal' }
+  - { id: r17, range: 17-18, result: 'Sectario' }
+  - { id: r19, range: 19-20, result: 'Diplomático' }
+  - { id: r21, range: 21-22, result: 'Ingeniero' }
+  - { id: r23, range: 23-24, result: 'Artista' }
+  - { id: r25, range: 25-26, result: 'Explorador' }
+  - { id: r27, range: 27-28, result: 'Granjero' }
+  - { id: r29, range: 29-30, result: 'Fugitivo' }
+  - { id: r31, range: 31-32, result: 'Guardia' }
+  - { id: r33, range: 33-34, result: 'Guía' }
+  - { id: r35, range: 35-36, result: 'Sanador' }
+  - { id: r37, range: 37-38, result: 'Historiador' }
+  - { id: r39, range: 39-40, result: 'Cazador' }
+  - { id: r41, range: 41-42, result: 'Investigador' }
+  - { id: r43, range: 43-44, result: 'Peón' }
+  - { id: r45, range: 45-46, result: 'Agente de la ley' }
+  - { id: r47, range: 47-48, result: 'Líder' }
+  - { id: r49, range: 49-50, result: 'Mercenario' }
+  - { id: r51, range: 51-52, result: 'Mercader' }
+  - { id: r53, range: 53-54, result: 'Minero' }
+  - { id: r55, range: 55-56, result: 'Místico' }
+  - { id: r57, range: 57-58, result: 'Navegante' }
+  - { id: r59, range: 59-60, result: 'Proscrito' }
+  - { id: r61, range: 61-62, result: 'Peregrino' }
+  - { id: r63, range: 63-64, result: 'Piloto' }
+  - { id: r65, range: 65-66, result: 'Pirata' }
+  - { id: r67, range: 67-68, result: 'Predicador' }
+  - { id: r69, range: 69-70, result: 'Profeta' }
+  - { id: r71, range: 71-72, result: 'Saqueador' }
+  - { id: r73, range: 73-74, result: 'Investigador científico' }
+  - { id: r75, range: 75-76, result: 'Chatarrero' }
+  - { id: r77, range: 77-78, result: 'Erudito' }
+  - { id: r79, range: 79-80, result: 'Batidor' }
+  - { id: r81, range: 81-82, result: 'Constructor de naves' }
+  - { id: r83, range: 83-84, result: 'Contrabandista' }
+  - { id: r85, range: 85-86, result: 'Soldado' }
+  - { id: r87, range: 87-88, result: 'Astronauta' }
+  - { id: r89, range: 89-90, result: 'Técnico' }
+  - { id: r91, range: 91-92, result: 'Ladrón' }
+  - {
+      id: r93,
+      range: 93-95,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r96, range: 96-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: characters-goal
+tags: [people]
+name: 'Personaje: objetivo'
+description: |-
+  Para dar forma a alguien con quien te cruzas: tira lo que necesites, cuando lo necesites.
+roll: d100
+entries:
+  - { id: r1, range: 1-2, result: 'Vengar un agravio' }
+  - { id: r3, range: 3-4, result: 'Construir un hogar' }
+  - { id: r5, range: 5-7, result: 'Forjar una relación' }
+  - { id: r8, range: 8-10, result: 'Reclamar un recurso' }
+  - { id: r11, range: 11-12, result: 'Cobrar una deuda' }
+  - { id: r13, range: 13-14, result: 'Fabricar un objeto' }
+  - { id: r15, range: 15-16, result: 'Curar un mal' }
+  - { id: r17, range: 17-18, result: 'Derrotar a un rival' }
+  - { id: r19, range: 19-20, result: 'Defender a una persona' }
+  - { id: r21, range: 21-23, result: 'Defender un lugar' }
+  - { id: r24, range: 24-25, result: 'Descubrir una verdad' }
+  - { id: r26, range: 26-27, result: 'Acabar con un conflicto' }
+  - { id: r28, range: 28-29, result: 'Escapar de un captor' }
+  - { id: r30, range: 30-31, result: 'Luchar contra la injusticia' }
+  - { id: r32, range: 32-33, result: 'Encontrar a una persona' }
+  - { id: r34, range: 34-35, result: 'Sellar una alianza' }
+  - { id: r36, range: 36-37, result: 'Adquirir conocimiento' }
+  - { id: r38, range: 38-39, result: 'Hacerse rico' }
+  - { id: r40, range: 40-41, result: 'Mantener el orden' }
+  - { id: r42, range: 42-43, result: 'Llegar a un acuerdo' }
+  - { id: r44, range: 44-45, result: 'Conseguir un objeto' }
+  - { id: r46, range: 46-47, result: 'Pagar una deuda' }
+  - { id: r48, range: 48-49, result: 'Proteger una forma de vida' }
+  - { id: r50, range: 50-51, result: 'Proteger un secreto' }
+  - { id: r52, range: 52-53, result: 'Demostrar su valía' }
+  - { id: r54, range: 54-55, result: 'Rebelarse contra el poder' }
+  - { id: r56, range: 56-57, result: 'Desmentir una falsedad' }
+  - { id: r58, range: 58-59, result: 'Reparar una tecnología' }
+  - { id: r60, range: 60-61, result: 'Resolver una disputa' }
+  - { id: r62, range: 62-63, result: 'Restaurar una relación' }
+  - { id: r64, range: 64-65, result: 'Sabotear una tecnología' }
+  - { id: r66, range: 66-68, result: 'Asegurar un recurso' }
+  - { id: r69, range: 69-70, result: 'Buscar la redención' }
+  - { id: r71, range: 71-72, result: 'Hacerse con el poder' }
+  - { id: r73, range: 73-74, result: 'Resolver un misterio' }
+  - { id: r75, range: 75-76, result: 'Difundir una fe' }
+  - { id: r77, range: 77-78, result: 'Viajar a un lugar' }
+  - { id: r79, range: 79-80, result: 'Socavar una relación' }
+  - {
+      id: r81,
+      range: 81-90,
+      result: 'Acción + Tema: {{result}}',
+      generator: generator.action-theme,
+    }
+  - { id: r91, range: 91-100, result: 'Tira dos veces: {{result}}', again: 2 }
+---
+kind: table
+id: characters-revealed-aspect
+tags: [people]
+name: 'Personaje: aspecto revelado'
+description: |-
+  Para dar forma a alguien con quien te cruzas: tira lo que necesites, cuando lo necesites.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Adicto' }
+  - { id: r2, range: 2, result: 'Aventurero' }
+  - { id: r3, range: 3, result: 'Afligido' }
+  - { id: r4, range: 4, result: 'Agresivo' }
+  - { id: r5, range: 5, result: 'Ambicioso' }
+  - { id: r6, range: 6, result: 'Furioso' }
+  - { id: r7, range: 7, result: 'Ansioso' }
+  - { id: r8, range: 8, result: 'Apático' }
+  - { id: r9, range: 9, result: 'Amargado' }
+  - { id: r10, range: 10, result: 'Jactancioso' }
+  - { id: r11, range: 11, result: 'Bullicioso' }
+  - { id: r12, range: 12, result: 'Audaz' }
+  - { id: r13, range: 13, result: 'Valiente' }
+  - { id: r14, range: 14, result: 'Descuidado' }
+  - { id: r15, range: 15, result: 'Cauto' }
+  - { id: r16, range: 16, result: 'Carismático' }
+  - { id: r17, range: 17, result: 'Listo' }
+  - { id: r18, range: 18, result: 'Engreído' }
+  - { id: r19, range: 19, result: 'Seguro de sí' }
+  - { id: r20, range: 20, result: 'Confundido' }
+  - { id: r21, range: 21, result: 'Bien relacionado' }
+  - { id: r22, range: 22, result: 'Corrompido' }
+  - { id: r23, range: 23, result: 'Cobarde' }
+  - { id: r24, range: 24, result: 'Creativo' }
+  - { id: r25, range: 25, result: 'Criticón' }
+  - { id: r26, range: 26, result: 'Cruel' }
+  - { id: r27, range: 27, result: 'Astuto' }
+  - { id: r28, range: 28, result: 'Peligroso' }
+  - { id: r29, range: 29, result: 'Mentiroso' }
+  - { id: r30, range: 30, result: 'Desafiante' }
+  - { id: r31, range: 31, result: 'Decidido' }
+  - { id: r32, range: 32, result: 'Discapacitado' }
+  - { id: r33, range: 33, result: 'Condenado' }
+  - { id: r34, range: 34, result: 'Motivado' }
+  - { id: r35, range: 35, result: 'Moribundo' }
+  - { id: r36, range: 36, result: 'Envidioso' }
+  - { id: r37, range: 37, result: 'Experimentado' }
+  - { id: r38, range: 38, result: 'Fiel' }
+  - { id: r39, range: 39, result: 'Generoso' }
+  - { id: r40, range: 40, result: 'Dotado' }
+  - { id: r41, range: 41, result: 'Codicioso' }
+  - { id: r42, range: 42, result: 'Afligido por el dolor' }
+  - { id: r43, range: 43, result: 'Mañoso' }
+  - { id: r44, range: 44, result: 'Despiadado' }
+  - { id: r45, range: 45, result: 'Atormentado' }
+  - { id: r46, range: 46, result: 'Honorable' }
+  - { id: r47, range: 47, result: 'Irascible' }
+  - { id: r48, range: 48, result: 'Impulsivo' }
+  - { id: r49, range: 49, result: 'Incompetente' }
+  - { id: r50, range: 50, result: 'Independiente' }
+  - { id: r51, range: 51, result: 'Infame' }
+  - { id: r52, range: 52, result: 'Influyente' }
+  - { id: r53, range: 53, result: 'Insensible' }
+  - { id: r54, range: 54, result: 'Perspicaz' }
+  - { id: r55, range: 55, result: 'Inteligente' }
+  - { id: r56, range: 56, result: 'Intolerante' }
+  - { id: r57, range: 57, result: 'Juramentado' }
+  - { id: r58, range: 58, result: 'Amable' }
+  - { id: r59, range: 59, result: 'Respetuoso de la ley' }
+  - { id: r60, range: 60, result: 'Solitario' }
+  - { id: r61, range: 61, result: 'Cariñoso' }
+  - { id: r62, range: 62, result: 'Leal' }
+  - { id: r63, range: 63, result: 'Manipulador' }
+  - { id: r64, range: 64, result: 'Despistado' }
+  - { id: r65, range: 65, result: 'Obsesionado' }
+  - { id: r66, range: 66, result: 'Oprimido' }
+  - { id: r67, range: 67, result: 'Pasivo' }
+  - { id: r68, range: 68, result: 'Poderoso' }
+  - { id: r69, range: 69, result: 'Orgulloso' }
+  - { id: r70, range: 70, result: 'Callado' }
+  - { id: r71, range: 71, result: 'Peculiar' }
+  - { id: r72, range: 72, result: 'Rebelde' }
+  - { id: r73, range: 73, result: 'Huraño' }
+  - { id: r74, range: 74, result: 'Relajado' }
+  - { id: r75, range: 75, result: 'Arrepentido' }
+  - { id: r76, range: 76, result: 'Ingenioso' }
+  - { id: r77, range: 77, result: 'Reservado' }
+  - { id: r78, range: 78, result: 'Egoísta' }
+  - { id: r79, range: 79, result: 'Sociable' }
+  - { id: r80, range: 80, result: 'Sigiloso' }
+  - { id: r81, range: 81, result: 'Severo' }
+  - { id: r82, range: 82, result: 'Tacaño' }
+  - { id: r83, range: 83, result: 'Estoico' }
+  - { id: r84, range: 84, result: 'Fuerte' }
+  - { id: r85, range: 85, result: 'Terco' }
+  - { id: r86, range: 86, result: 'Exitoso' }
+  - { id: r87, range: 87, result: 'Desconfiado' }
+  - { id: r88, range: 88, result: 'Talentoso' }
+  - { id: r89, range: 89, result: 'Técnico' }
+  - { id: r90, range: 90, result: 'Tímido' }
+  - { id: r91, range: 91, result: 'Tolerante' }
+  - { id: r92, range: 92, result: 'Duro' }
+  - { id: r93, range: 93, result: 'Vengativo' }
+  - { id: r94, range: 94, result: 'Violento' }
+  - { id: r95, range: 95, result: 'Receloso' }
+  - { id: r96, range: 96, result: 'Vigilante' }
+  - { id: r97, range: 97, result: 'Débil' }
+  - { id: r98, range: 98, result: 'Cansado' }
+  - { id: r99, range: 99, result: 'Salvaje' }
+  - { id: r100, range: 100, result: 'Sabio' }
+---
+kind: table
+id: characters-name-given
+tags: [people]
+name: 'Personaje: nombre de pila'
+description: |-
+  Para dar forma a alguien con quien te cruzas: tira lo que necesites, cuando lo necesites.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Akim' }
+  - { id: r2, range: 2, result: 'Alex' }
+  - { id: r3, range: 3, result: 'Alexis' }
+  - { id: r4, range: 4, result: 'Alisa' }
+  - { id: r5, range: 5, result: 'Althea' }
+  - { id: r6, range: 6, result: 'Amari' }
+  - { id: r7, range: 7, result: 'Aparna' }
+  - { id: r8, range: 8, result: 'Argus' }
+  - { id: r9, range: 9, result: 'Arnav' }
+  - { id: r10, range: 10, result: 'Ash' }
+  - { id: r11, range: 11, result: 'Asha' }
+  - { id: r12, range: 12, result: 'Astrid' }
+  - { id: r13, range: 13, result: 'Aurora' }
+  - { id: r14, range: 14, result: 'Ayako' }
+  - { id: r15, range: 15, result: 'Azriel' }
+  - { id: r16, range: 16, result: 'Blake' }
+  - { id: r17, range: 17, result: 'Brennan' }
+  - { id: r18, range: 18, result: 'Brianna' }
+  - { id: r19, range: 19, result: 'Bruna' }
+  - { id: r20, range: 20, result: 'Bruno' }
+  - { id: r21, range: 21, result: 'Cassidy' }
+  - { id: r22, range: 22, result: 'Christa' }
+  - { id: r23, range: 23, result: 'Cole' }
+  - { id: r24, range: 24, result: 'Corey' }
+  - { id: r25, range: 25, result: 'Creed' }
+  - { id: r26, range: 26, result: 'Derya' }
+  - { id: r27, range: 27, result: 'Dex' }
+  - { id: r28, range: 28, result: 'Doran' }
+  - { id: r29, range: 29, result: 'Echo' }
+  - { id: r30, range: 30, result: 'Eren' }
+  - { id: r31, range: 31, result: 'Erim' }
+  - { id: r32, range: 32, result: 'Esana' }
+  - { id: r33, range: 33, result: 'Eveline' }
+  - { id: r34, range: 34, result: 'Faye' }
+  - { id: r35, range: 35, result: 'Fletcher' }
+  - { id: r36, range: 36, result: 'Flint' }
+  - { id: r37, range: 37, result: 'Florian' }
+  - { id: r38, range: 38, result: 'Gavin' }
+  - { id: r39, range: 39, result: 'Halia' }
+  - { id: r40, range: 40, result: 'Ike' }
+  - { id: r41, range: 41, result: 'Isaac' }
+  - { id: r42, range: 42, result: 'James' }
+  - { id: r43, range: 43, result: 'Janya' }
+  - { id: r44, range: 44, result: 'Jihun' }
+  - { id: r45, range: 45, result: 'Jorunn' }
+  - { id: r46, range: 46, result: 'Juliana' }
+  - { id: r47, range: 47, result: 'Juro' }
+  - { id: r48, range: 48, result: 'Kaisa' }
+  - { id: r49, range: 49, result: 'Karthik' }
+  - { id: r50, range: 50, result: 'Kayla' }
+  - { id: r51, range: 51, result: 'Kei' }
+  - { id: r52, range: 52, result: 'Kiana' }
+  - { id: r53, range: 53, result: 'Kieran' }
+  - { id: r54, range: 54, result: 'Kierra' }
+  - { id: r55, range: 55, result: 'Kimora' }
+  - { id: r56, range: 56, result: 'Kiri' }
+  - { id: r57, range: 57, result: 'Kirsa' }
+  - { id: r58, range: 58, result: 'Kwan' }
+  - { id: r59, range: 59, result: 'Kylar' }
+  - { id: r60, range: 60, result: 'Landry' }
+  - { id: r61, range: 61, result: 'Logan' }
+  - { id: r62, range: 62, result: 'Lowell' }
+  - { id: r63, range: 63, result: 'Lucas' }
+  - { id: r64, range: 64, result: 'Curtis' }
+  - { id: r65, range: 65, result: 'Luna' }
+  - { id: r66, range: 66, result: 'Lux' }
+  - { id: r67, range: 67, result: 'Mae' }
+  - { id: r68, range: 68, result: 'Magnus' }
+  - { id: r69, range: 69, result: 'Mave' }
+  - { id: r70, range: 70, result: 'Merrick' }
+  - { id: r71, range: 71, result: 'Mina' }
+  - { id: r72, range: 72, result: 'Nashida' }
+  - { id: r73, range: 73, result: 'Nassar' }
+  - { id: r74, range: 74, result: 'Ostara' }
+  - { id: r75, range: 75, result: 'Qasira' }
+  - { id: r76, range: 76, result: 'Quinn' }
+  - { id: r77, range: 77, result: 'Ragnar' }
+  - { id: r78, range: 78, result: 'Raven' }
+  - { id: r79, range: 79, result: 'Ria' }
+  - { id: r80, range: 80, result: 'Rokuro' }
+  - { id: r81, range: 81, result: 'Roland' }
+  - { id: r82, range: 82, result: 'Rowena' }
+  - { id: r83, range: 83, result: 'Sage' }
+  - { id: r84, range: 84, result: 'Saren' }
+  - { id: r85, range: 85, result: 'Annora' }
+  - { id: r86, range: 86, result: 'Severinus' }
+  - { id: r87, range: 87, result: 'Shen' }
+  - { id: r88, range: 88, result: 'Talia' }
+  - { id: r89, range: 89, result: 'Tomiko' }
+  - { id: r90, range: 90, result: 'Ulan' }
+  - { id: r91, range: 91, result: 'Valda' }
+  - { id: r92, range: 92, result: 'Venri' }
+  - { id: r93, range: 93, result: 'Vesper' }
+  - { id: r94, range: 94, result: 'Vuldar' }
+  - { id: r95, range: 95, result: 'William' }
+  - { id: r96, range: 96, result: 'Yelena' }
+  - { id: r97, range: 97, result: 'Zakia' }
+  - { id: r98, range: 98, result: 'Zari' }
+  - { id: r99, range: 99, result: 'Zephyr' }
+  - { id: r100, range: 100, result: 'Zoya' }
+---
+kind: table
+id: characters-name-callsign
+tags: [people]
+name: 'Personaje: apodo'
+description: |-
+  Para dar forma a alguien con quien te cruzas: tira lo que necesites, cuando lo necesites.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Albatros' }
+  - { id: r2, range: 2, result: 'Pescador' }
+  - { id: r3, range: 3, result: 'Yunque' }
+  - { id: r4, range: 4, result: 'Tejón' }
+  - { id: r5, range: 5, result: 'Bandido' }
+  - { id: r6, range: 6, result: 'Porrazo' }
+  - { id: r7, range: 7, result: 'Basilisco' }
+  - { id: r8, range: 8, result: 'Bingo' }
+  - { id: r9, range: 9, result: 'Mirlo' }
+  - { id: r10, range: 10, result: 'Hoja' }
+  - { id: r11, range: 11, result: 'Ojo Rojo' }
+  - { id: r12, range: 12, result: 'Ala Azul' }
+  - { id: r13, range: 13, result: 'Hoguera' }
+  - { id: r14, range: 14, result: 'Libro' }
+  - { id: r15, range: 15, result: 'Rompedor' }
+  - { id: r16, range: 16, result: 'Ladrillo' }
+  - { id: r17, range: 17, result: 'Zumbido' }
+  - { id: r18, range: 18, result: 'Buitre' }
+  - { id: r19, range: 19, result: 'Centurión' }
+  - { id: r20, range: 20, result: 'Quimera' }
+  - { id: r21, range: 21, result: 'Circuito' }
+  - { id: r22, range: 22, result: 'Chatarra' }
+  - { id: r23, range: 23, result: 'Clérigo' }
+  - { id: r24, range: 24, result: 'Choque' }
+  - { id: r25, range: 25, result: 'Cúter' }
+  - { id: r26, range: 26, result: 'Degollador' }
+  - { id: r27, range: 27, result: 'Cifra' }
+  - { id: r28, range: 28, result: 'Daga' }
+  - { id: r29, range: 29, result: 'Bailarín' }
+  - { id: r30, range: 30, result: 'Raudo' }
+  - { id: r31, range: 31, result: 'Ojo de Halcón' }
+  - { id: r32, range: 32, result: 'Dos' }
+  - { id: r33, range: 33, result: 'Salvaguarda' }
+  - { id: r34, range: 34, result: 'Vidente' }
+  - { id: r35, range: 35, result: 'Inquieto' }
+  - { id: r36, range: 36, result: 'Incendiario' }
+  - { id: r37, range: 37, result: 'Apañador' }
+  - { id: r38, range: 38, result: 'Plano' }
+  - { id: r39, range: 39, result: 'Fantasma' }
+  - { id: r40, range: 40, result: 'Rencor' }
+  - { id: r41, range: 41, result: 'Tiro al Vientre' }
+  - { id: r42, range: 42, result: 'Grada' }
+  - { id: r43, range: 43, result: 'Estrago' }
+  - { id: r44, range: 44, result: 'Sabueso Infernal' }
+  - { id: r45, range: 45, result: 'Diablillo' }
+  - { id: r46, range: 46, result: 'Maleficio' }
+  - { id: r47, range: 47, result: 'Silencio' }
+  - { id: r48, range: 48, result: 'Acorazado' }
+  - { id: r49, range: 49, result: 'Chacal' }
+  - { id: r50, range: 50, result: 'Premio Gordo' }
+  - { id: r51, range: 51, result: 'Bufón' }
+  - { id: r52, range: 52, result: 'Enlace' }
+  - { id: r53, range: 53, result: 'Tiro Largo' }
+  - { id: r54, range: 54, result: 'Ordenador Central' }
+  - { id: r55, range: 55, result: 'Mantis' }
+  - { id: r56, range: 56, result: 'Mímico' }
+  - { id: r57, range: 57, result: 'Topo' }
+  - { id: r58, range: 58, result: 'Monarca' }
+  - { id: r59, range: 59, result: 'Mangosta' }
+  - { id: r60, range: 60, result: 'Clavos' }
+  - { id: r61, range: 61, result: 'Ogro' }
+  - { id: r62, range: 62, result: 'Omega' }
+  - { id: r63, range: 63, result: 'Sobrecarga' }
+  - { id: r64, range: 64, result: 'Trapero' }
+  - { id: r65, range: 65, result: 'Paladín' }
+  - { id: r66, range: 66, result: 'Espectro' }
+  - { id: r67, range: 67, result: 'Fénix' }
+  - { id: r68, range: 68, result: 'Pirómano' }
+  - { id: r69, range: 69, result: 'Desenfundador' }
+  - { id: r70, range: 70, result: 'Navaja' }
+  - { id: r71, range: 71, result: 'Pícaro' }
+  - { id: r72, range: 72, result: 'Grajo' }
+  - { id: r73, range: 73, result: 'Errante' }
+  - { id: r74, range: 74, result: 'Batidor' }
+  - { id: r75, range: 75, result: 'Sombra' }
+  - { id: r76, range: 76, result: 'Tiburón' }
+  - { id: r77, range: 77, result: 'Apagón' }
+  - { id: r78, range: 78, result: 'Flojo' }
+  - { id: r79, range: 79, result: 'Tajo' }
+  - { id: r80, range: 80, result: 'Francotirador' }
+  - { id: r81, range: 81, result: 'Araña' }
+  - { id: r82, range: 82, result: 'Astilla' }
+  - { id: r83, range: 83, result: 'Estática' }
+  - { id: r84, range: 84, result: 'Aguijón' }
+  - { id: r85, range: 85, result: 'Rezagado' }
+  - { id: r86, range: 86, result: 'Timo' }
+  - { id: r87, range: 87, result: 'Chapuzas' }
+  - { id: r88, range: 88, result: 'Aterrizaje' }
+  - { id: r89, range: 89, result: 'Magnate' }
+  - { id: r90, range: 90, result: 'Vagabundo' }
+  - { id: r91, range: 91, result: 'Valquiria' }
+  - { id: r92, range: 92, result: 'Vanguardia' }
+  - { id: r93, range: 93, result: 'Vértigo' }
+  - { id: r94, range: 94, result: 'Alcaide' }
+  - { id: r95, range: 95, result: 'Perro Guardián' }
+  - { id: r96, range: 96, result: 'Rastreador' }
+  - { id: r97, range: 97, result: 'Susurro' }
+  - { id: r98, range: 98, result: 'Aparecido' }
+  - { id: r99, range: 99, result: 'Despistado' }
+  - { id: r100, range: 100, result: 'Céfiro' }
+---
+kind: table
+id: characters-name-family-name
+tags: [people]
+name: 'Personaje: apellido'
+description: |-
+  Para dar forma a alguien con quien te cruzas: tira lo que necesites, cuando lo necesites.
+roll: d100
+entries:
+  - { id: r1, range: 1, result: 'Kuzmin' }
+  - { id: r2, range: 2, result: 'Durant' }
+  - { id: r3, range: 3, result: 'Jefferies' }
+  - { id: r4, range: 4, result: 'Velez' }
+  - { id: r5, range: 5, result: 'Lontoc' }
+  - { id: r6, range: 6, result: 'Wade' }
+  - { id: r7, range: 7, result: 'Kade' }
+  - { id: r8, range: 8, result: 'Thorn' }
+  - { id: r9, range: 9, result: 'Khosla' }
+  - { id: r10, range: 10, result: 'Hendrix' }
+  - { id: r11, range: 11, result: 'Okiro' }
+  - { id: r12, range: 12, result: 'Ripley' }
+  - { id: r13, range: 13, result: 'Talin' }
+  - { id: r14, range: 14, result: 'Jin' }
+  - { id: r15, range: 15, result: 'Finn' }
+  - { id: r16, range: 16, result: 'Solas' }
+  - { id: r17, range: 17, result: 'Quint' }
+  - { id: r18, range: 18, result: 'Keelan' }
+  - { id: r19, range: 19, result: 'Silva' }
+  - { id: r20, range: 20, result: 'Valk' }
+  - { id: r21, range: 21, result: "O'Brien" }
+  - { id: r22, range: 22, result: 'Ruiz' }
+  - { id: r23, range: 23, result: 'Stallard' }
+  - { id: r24, range: 24, result: 'Mackenson' }
+  - { id: r25, range: 25, result: 'Jensen' }
+  - { id: r26, range: 26, result: 'Sakir' }
+  - { id: r27, range: 27, result: 'Tolari' }
+  - { id: r28, range: 28, result: 'Kain' }
+  - { id: r29, range: 29, result: 'Carr' }
+  - { id: r30, range: 30, result: 'Valenus' }
+  - { id: r31, range: 31, result: 'Kaan' }
+  - { id: r32, range: 32, result: 'Taylan' }
+  - { id: r33, range: 33, result: 'Legrand' }
+  - { id: r34, range: 34, result: 'Jemison' }
+  - { id: r35, range: 35, result: 'Arden' }
+  - { id: r36, range: 36, result: 'Sayer' }
+  - { id: r37, range: 37, result: 'Kai' }
+  - { id: r38, range: 38, result: 'Slater' }
+  - { id: r39, range: 39, result: 'Edris' }
+  - { id: r40, range: 40, result: 'Sutton' }
+  - { id: r41, range: 41, result: 'Savarin' }
+  - { id: r42, range: 42, result: 'Bridger' }
+  - { id: r43, range: 43, result: 'Mital' }
+  - { id: r44, range: 44, result: 'Shin' }
+  - { id: r45, range: 45, result: 'Nadir' }
+  - { id: r46, range: 46, result: 'Santos' }
+  - { id: r47, range: 47, result: 'Mihara' }
+  - { id: r48, range: 48, result: 'Buhari' }
+  - { id: r49, range: 49, result: 'Salvi' }
+  - { id: r50, range: 50, result: 'Adler' }
+  - { id: r51, range: 51, result: 'Takara' }
+  - { id: r52, range: 52, result: 'Shelton' }
+  - { id: r53, range: 53, result: 'Vandu' }
+  - { id: r54, range: 54, result: 'Vega' }
+  - { id: r55, range: 55, result: 'Zhang' }
+  - { id: r56, range: 56, result: 'Savela' }
+  - { id: r57, range: 57, result: 'Hawking' }
+  - { id: r58, range: 58, result: 'Jen' }
+  - { id: r59, range: 59, result: 'Hobbs' }
+  - { id: r60, range: 60, result: 'Holland' }
+  - { id: r61, range: 61, result: 'Silvius' }
+  - { id: r62, range: 62, result: 'Freeman' }
+  - { id: r63, range: 63, result: 'Barbosa' }
+  - { id: r64, range: 64, result: 'Winter' }
+  - { id: r65, range: 65, result: 'Hammond' }
+  - { id: r66, range: 66, result: 'Archer' }
+  - { id: r67, range: 67, result: 'Barlowe' }
+  - { id: r68, range: 68, result: 'Shepherd' }
+  - { id: r69, range: 69, result: 'Griffin' }
+  - { id: r70, range: 70, result: 'Frost' }
+  - { id: r71, range: 71, result: 'Quon' }
+  - { id: r72, range: 72, result: 'Malek' }
+  - { id: r73, range: 73, result: 'Murad' }
+  - { id: r74, range: 74, result: 'Becker' }
+  - { id: r75, range: 75, result: 'Ammar' }
+  - { id: r76, range: 76, result: 'Braddock' }
+  - { id: r77, range: 77, result: 'Blackstone' }
+  - { id: r78, range: 78, result: 'Hadley' }
+  - { id: r79, range: 79, result: 'Farin' }
+  - { id: r80, range: 80, result: 'Kobayashi' }
+  - { id: r81, range: 81, result: 'Duval' }
+  - { id: r82, range: 82, result: 'Hunter' }
+  - { id: r83, range: 83, result: 'Beckett' }
+  - { id: r84, range: 84, result: 'Dykstra' }
+  - { id: r85, range: 85, result: 'Gray' }
+  - { id: r86, range: 86, result: 'Sedano' }
+  - { id: r87, range: 87, result: 'Bai' }
+  - { id: r88, range: 88, result: 'Booker' }
+  - { id: r89, range: 89, result: 'Sato' }
+  - { id: r90, range: 90, result: 'Vayan' }
+  - { id: r91, range: 91, result: 'Bond' }
+  - { id: r92, range: 92, result: 'Stark' }
+  - { id: r93, range: 93, result: 'Stirling' }
+  - { id: r94, range: 94, result: 'Wolfe' }
+  - { id: r95, range: 95, result: "O'Niel" }
+  - { id: r96, range: 96, result: 'Petrov' }
+  - { id: r97, range: 97, result: 'Nazari' }
+  - { id: r98, range: 98, result: 'Darwin' }
+  - { id: r99, range: 99, result: 'Pearson' }
+  - { id: r100, range: 100, result: 'Volkov' }
+---
+kind: generator
+id: character-name
+tags: [people]
+name: 'Nombre de un personaje'
+description: |-
+  Un nombre de pila, un apodo y un apellido, tirados juntos.
+fields:
+  given: { table: table.characters-name-given }
+  callsign: { table: table.characters-name-callsign }
+  family: { table: table.characters-name-family-name }
+template: '{{given.text}} «{{callsign.text}}» {{family.text}}'
+---
+kind: generator
+id: character
+tags: [people]
+name: 'Un personaje'
+description: |-
+  Alguien con quien te cruzas: su nombre, su papel, cómo se le ve, cómo te recibe y qué quiere. Lo que revela, más adelante (**Personaje: aspecto revelado**).
+fields:
+  name: { generator: generator.character-name }
+  role: { table: table.characters-role }
+  look: { table: table.characters-first-look }
+  disposition: { table: table.characters-initial-disposition }
+  goal: { table: table.characters-goal }
+template: '{{name.text}}: {{role.text}}; {{look.text}}, {{disposition.text}}. Quiere: {{goal.text}}.'

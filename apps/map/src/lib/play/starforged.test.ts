@@ -1,15 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { bundledPacks } from '@open-tabletop/pack-ui/bundled'
 import type { HexKey } from '@open-tabletop/map'
 import { editor } from '../store/editor.svelte'
 import { exampleMaps } from '../io/examples'
 import { parseMapFile } from '../io/otd'
 import { clickHex, partyLocation, sessionOf, setMode } from './play'
 
-/** Starforged lives in the private packs until it plays whole: this skips where it isn't. */
-const here = bundledPacks.some((p) => p.personal && p.root === 'starforged')
-
-describe.skipIf(!here)('Starforged: the example sector', () => {
+describe('Starforged: the example sector', () => {
   const example = () => exampleMaps().find((m) => m.id === 'faucesdeldiablo1')!
 
   it('comes with Starforged: three settlements, two passages, one of them to another sector', () => {

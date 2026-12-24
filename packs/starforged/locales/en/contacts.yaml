@@ -1,0 +1,10 @@
+# English overlay for contacts.yaml, from the Reference Guide.
+items/contactos:
+  name: Connections
+  description: 'The people you have a relationship with: each with their rank and progress track, and whether you share a bond. Write their name and role as its name.'
+  items:
+    contacto:
+      {
+        name: Connection,
+        description: 'Someone you have a relationship with. Write their name and role as its name (and their second role, if they have one). When they aid you on a move closely associated with their role: Connection Aids You.',
+      }
