@@ -16,6 +16,7 @@ export type SystemKind = (typeof SYSTEM_KINDS)[number]
 
 /** Parts of a system a pack may hold as many of as it wants. */
 export const PART_KINDS = [
+  'dice',
   'land',
   'items',
   'bestiary',
@@ -41,9 +42,21 @@ export const SYSTEM_TEMPLATES: Record<
   | 'bestiary'
   | 'places'
   | 'pieces'
-  | 'land',
+  | 'land'
+  | 'dice',
   (id: string, locale?: string) => Record<string, unknown>
 > = {
+  // A six-sided die whose 6 is a star, marked (`dice.marks.star`): change its faces at will.
+  dice: (id, locale) => {
+    const w = samplesIn(locale)
+    return {
+      kind: 'dice',
+      id,
+      name: w('ownDie'),
+      sides: 6,
+      faces: { 6: { marks: ['star'], show: '★', name: w('ownDieBest') } },
+    }
+  },
   // The usual pair; rename, add (e.g. 3 rolls keeping the middle one) or remove modes.
   'roll-modes': (id, locale) => {
     const w = samplesIn(locale)

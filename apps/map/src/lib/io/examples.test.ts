@@ -731,6 +731,7 @@ describe('example maps', () => {
       'forced-march': { condition: 'when' }, // fatigue 2
       'night-march': { condition: 'when' }, // by day
       rite: { condition: 'when' }, // no shrine here
+      'cast-bones': { condition: 'when' }, // no shrine here
       grumble: { condition: 'when' }, // nobody went hungry
       parley: { condition: 'when' }, // nobody refuses
       tale: { condition: 'when' }, // not 50 km yet
@@ -785,7 +786,7 @@ describe('example maps', () => {
       'hear-news': { condition: 'when' }, // no market or inn here
       'threat-news': { condition: 'when' }, // only taken by Hear the news
     })
-    expect(Object.keys(unavailable)).toHaveLength(68)
+    expect(Object.keys(unavailable)).toHaveLength(69)
   })
 
   it('the Grey Marches: delving a ruin rolls a generator from a step, no check around it', () => {

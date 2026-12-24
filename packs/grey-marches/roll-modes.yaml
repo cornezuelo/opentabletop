@@ -47,3 +47,11 @@ modes:
     keep: lowest
     when: { roller.conditions: terrified, rolled.tags: nerve }
     unless: { roller.values.nerve: { gte: 12 } }
+  # One bone more, the three that count most kept (`extra` on a die of the pack's own, kept by
+  # what its faces count): _Augury_ (travel-tables.yaml) takes it by itself when whoever casts
+  # has renown 2 or more.
+  devout:
+    name: Devout
+    description: 'Known on the road and in the shrines: one bone more is cast, and the three that count most are kept.'
+    extra: 1
+    keep: highest

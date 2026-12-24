@@ -13,6 +13,7 @@ export const KINDS = [
   'travel-rules',
   'bindings',
   'roll-modes',
+  'dice',
   'sheet',
   'items',
   'bestiary',

@@ -357,6 +357,7 @@ export const es: Messages<typeof en> = {
       clocks: 'Relojes',
       world: 'Reglas del mundo',
       'roll-modes': 'Modos de tirada',
+      dice: 'Un dado propio',
       'travel-rules': 'Reglas de viaje',
       bindings: 'Bindings',
       calendar: 'Calendario',
@@ -378,6 +379,7 @@ export const es: Messages<typeof en> = {
         'Clima con memoria: por estación, lo probable que es cada clima mañana. Átalo a una comprobación con weather:.',
       'roll-modes':
         'Formas de tirar sus tablas, como la ventaja: tirar varias veces y quedarse con un total.',
+      dice: 'Un dado con caras propias: lo que cuenta cada cara, sus marcas y lo que lleva dibujado.',
       'travel-rules':
         'Velocidades, terrenos, caminos, acciones y qué comprobaciones se tiran y cuándo.',
       bindings:
@@ -490,6 +492,8 @@ export const es: Messages<typeof en> = {
     secondCard: 'Segunda carta',
     advantage: 'Ventaja',
     disadvantage: 'Desventaja',
+    ownDie: 'Dado de fortuna',
+    ownDieBest: 'la estrella',
     calendar: 'El cómputo',
     partOfDay: 'Parte del día',
     morning: 'mañana',

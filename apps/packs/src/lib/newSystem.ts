@@ -468,6 +468,7 @@ export type PartTabKind =
   | 'weather'
   | 'land'
   | 'roll-modes'
+  | 'dice'
   | 'sheet'
   | 'items'
   | 'bestiary'
@@ -511,7 +512,7 @@ export function systemParts(system: TravelSystem, kind: PartTabKind): PartSource
       .map((e) => writeRef(kind, e.id ?? 'default', owner))
   const data = systemData(system)
   let refs: string[]
-  if (kind === 'roll-modes') refs = system.packs.flatMap(ownOfKind)
+  if (kind === 'roll-modes' || kind === 'dice') refs = system.packs.flatMap(ownOfKind)
   else if (kind === 'sheet') {
     // Its characters' sheet, the party's own, the map's, a place's, then its factions' (unless
     // it's one of those).
@@ -576,7 +577,9 @@ export function createSystemPart(
         ? 'gear'
         : kind === 'bestiary'
           ? 'creatures'
-          : 'default'
+          : kind === 'dice'
+            ? 'die'
+            : 'default'
   const id = freeId(base, taken)
   const file = `${kind}.yaml`
   const declared = systemFile(system)?.system
@@ -612,7 +615,7 @@ export function createSystemPart(
         file,
         appendDefinition(library.readFile(root, file) ?? '', FACTION_SHEET(locale)),
       )
-    if (!declared || kind === 'roll-modes') return
+    if (!declared || kind === 'roll-modes' || kind === 'dice') return
     const text = library.readFile(root, declared.path) ?? ''
     const selector = `@system/${declared.id}`
     const current = readDefinition(text, selector) ?? {}

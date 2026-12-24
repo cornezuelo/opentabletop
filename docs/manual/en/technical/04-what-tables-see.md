@@ -315,11 +315,12 @@ When the campaign has its world clock (Map's World panel, the Campaign app), on 
 | _the binding's context_                               | any                    | What the bindings add for that check only (Packs → **Checks** → each check's Context): `context: { timeOfDay: night }`; for an oracle, its input (`odds: even`, one of the oracle's own options).                  |
 | `roll`, `result`                                      | number, text           | Inside a table with a roll of its own: `roll` is its total, for its entries' conditions, texts, `set` and effects (`when: { party.stats.survival: { gte: '{{roll}}' } }`, a roll-under).                           |
 | `dice.doubles`, `dice.faces`                          | yes/no, list           | Beside `roll`, what its dice show: `dice.doubles` when two dice kept match, or a percentile die's tens and units (`33`, `00`); `dice.faces`, the dice kept (`[4, 4]`).                                             |
+| `dice.marks.<mark>`                                   | number                 | With [dice of their own](07-kinds.md#dice-of-their-own): how many of the dice kept show that mark (`dice.marks.star: { gte: 2 }`); a mark none shows isn't there.                                                  |
 | `against.success`, `against.margin`, `against.target` | yes/no, number, number | In a table rolled against a number (`against:`): whether it made it, by how much (negative when it failed) and the number ([Rolled against a number](../oracle/08-dice-and-templates.md#rolled-against-a-number)). |
 
 ## Discovering the map
 
-A table bound as `discover.piece` also sees `exit.kind` and `exit.tags`, the exit being crossed, and what has been laid on this map: `pieces.total` and `pieces.<id>`. See [Pieces](../packs/24-pieces.md).
+A table bound as `discover.piece` also sees `exit.kind` and `exit.tags`, the exit being crossed, and what has been laid on this map: `pieces.total` and `pieces.<id>`. See [Pieces](../packs/25-pieces.md).
 
 Checks at `trip.place-enter` read the place as discovered: what's laid or decided there comes first, as the party steps in, so `place.tags` or `place.floor` of a piece just laid hold at once.
 

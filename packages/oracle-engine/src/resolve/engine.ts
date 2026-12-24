@@ -1,7 +1,15 @@
 import { matches, resolvePath, type Condition } from '@open-tabletop/conditions'
 import {
   againstOutcome,
+  bindDice,
   diceFacts,
+  isGivenDice,
+  isOwnDie,
+  ownDiceOf,
+  rolledFrom,
+  withExtraDice,
+  type DieFace,
+  type GivenDice,
   parseDice,
   presetRoll,
   presetValue,
@@ -23,6 +31,7 @@ import {
   namedPath,
 } from '@open-tabletop/variables'
 import {
+  diceLookup,
   resolveRef,
   type CardFace,
   type RollMode,
@@ -117,7 +126,7 @@ export interface ResolveOptions {
    * resolution until the player has rolled (a host asks them, then resolves again with the
    * same `random`, giving the totals so far). A list by weight, a deck's draw: the engine's.
    */
-  yours?: (roll: WantedRoll) => number | undefined
+  yours?: (roll: WantedRoll) => number | GivenDice | undefined
   /**
    * The player's draws: each draw from a deck asks which card came out (`WantedDraw`), drawn
    * by their own hand (on screen, or a real deck: a card still in the draw pile) and, for a
@@ -156,6 +165,11 @@ export interface ResolveOptions {
 export interface WantedRoll {
   /** As rolled now, the values it reads filled in (`1d6 + 2`). */
   dice: string
+  /**
+   * Its dice of a pack's own (`d(dice.feat)`), by the name `dice` writes them with: their
+   * faces, so the player's dice can be rolled on screen or given face by face (`GivenDice`).
+   */
+  faces?: Record<string, { id: string; faces: DieFace[] }>
   /** The roll mode it's rolled with (full id): the player rolls with it too. */
   mode?: string
   /** How that mode rolls (`rollWith`), for rolling it on screen. */
@@ -1203,8 +1217,10 @@ class Run {
     const filled = typeof expression === 'string' ? expression : written
     const n = this.rolls++
     if (preset !== undefined) {
-      const parsed =
-        typeof expression === 'string' ? parseDice(filledRoll(expression, context)) : expression
+      const parsed = this.bound(
+        typeof expression === 'string' ? parseDice(filledRoll(expression, context)) : expression,
+        node,
+      )
       const result: DiceResult = { ...presetRoll(parsed, preset), ...kept, n }
       node?.rolls.push(result)
       return result
@@ -1213,8 +1229,10 @@ class Run {
       // Without what adds or takes nothing (`1d6 + 0`, a modifier missing today).
       const dice = filledRoll(filled, context).replace(/\s*[+-]\s*0(?![\d.])/g, '')
       const within = this.within.findLast(Boolean)
+      const faces = this.ownFaces(dice, node)
       const total = this.yours({
         dice,
+        ...(faces && { faces }),
         ...(mode && { mode: mode.id, how: howOf(mode) }),
         source: node?.source ?? '',
         ...(within && { within }),
@@ -1222,6 +1240,22 @@ class Run {
         ...(about?.label && { label: about.label }),
         ...(about?.by && { by: about.by }),
       })
+      if (isGivenDice(total)) {
+        // The player's dice one by one (a pack's own die by its face): the roll as they came
+        // out, its marks read as any roll's. A roll mode's extra dice are among them.
+        const parsed = this.bound(parseDice(dice), node)
+        const how = mode && howOf(mode)
+        const rolledAs =
+          how?.extra && how.keep !== 'middle' ? withExtraDice(parsed, how.extra, how.keep) : parsed
+        let result: DiceResult
+        try {
+          result = { ...rolledFrom(rolledAs, total), expression: dice, ...kept, n }
+        } catch (error) {
+          throw new OracleError((error as Error).message)
+        }
+        node?.rolls.push(result)
+        return result
+      }
       if (total !== undefined) {
         // The total the player rolled, kept as the roll (no dice of the engine's).
         const result: DiceResult = {
@@ -1236,13 +1270,48 @@ class Run {
         return result
       }
     }
-    const parsed =
-      typeof expression === 'string' ? parseDice(filledRoll(expression, context)) : expression
+    const parsed = this.bound(
+      typeof expression === 'string' ? parseDice(filledRoll(expression, context)) : expression,
+      node,
+    )
     const random = this.rolling?.(n) ?? this.random
     const rolled = rollWith(parsed, random, mode && howOf(mode))
     const result: DiceResult = { ...rolled, ...kept, n }
     node?.rolls.push(result)
     return result
+  }
+
+  /**
+   * A roll's dice of their own (`d(dice.feat)`) given their faces, read from the pack of the
+   * definition rolling it; a die nobody declares is an error, as any mistake in a roll.
+   */
+  /** The faces of a roll's dice of a pack's own, by the names it writes them with; none, undefined. */
+  private ownFaces(dice: string, node: Resolution | undefined): WantedRoll['faces'] | undefined {
+    let parsed: DiceExpression
+    try {
+      parsed = parseDice(dice)
+    } catch {
+      return undefined
+    }
+    const names = ownDiceOf(parsed)
+    if (names.length === 0) return undefined
+    const lookup = diceLookup(this.registry, node?.source.split('/')[0] ?? '', this.locale)
+    const out: NonNullable<WantedRoll['faces']> = {}
+    for (const name of names) {
+      const die = lookup(name)
+      if (die) out[name] = die
+    }
+    return out
+  }
+
+  private bound(parsed: DiceExpression, node: Resolution | undefined): DiceExpression {
+    if (!parsed.terms.some((t) => t.kind === 'dice' && isOwnDie(t.sides))) return parsed
+    const pack = node?.source.split('/')[0] ?? ''
+    try {
+      return bindDice(parsed, diceLookup(this.registry, pack, this.locale))
+    } catch (error) {
+      throw new OracleError((error as Error).message)
+    }
   }
 
   /** `{{field}}`, `{{field.sub}}`, inline dice `{{2d6}}` and arithmetic. No logic, ever. */

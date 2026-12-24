@@ -4,7 +4,7 @@ La pestaña **Editar** es un formulario sobre el fichero YAML: solo cambia lo qu
 
 ## Una tabla tuya
 
-**Nuevo ▾** en la cabecera hace una **Tabla**, un **Oráculo**, un **Generador** o un **Mazo**: ponle un nombre (una tabla también se puede hacer a partir de un texto pegado, una lista numerada copiada de un PDF, por ejemplo) y se abre en su pestaña **Editar**, lista para rellenarla y tirarla desde **Tirar**, con sus resultados de ejemplo (_Primer resultado_…) escritos en el idioma base del pack. Va al pack abierto, si es tuyo, o a otro tuyo que elijas. Si aún no tienes ningún pack, se crea uno para ella, _Mis tablas_, y lo siguiente que hagas irá ahí también; cámbiale el nombre, expórtalo o haz más en la [aplicación Packs](../packs/21-packs.md), donde se hacen los packs enteros y los sistemas.
+**Nuevo ▾** en la cabecera hace una **Tabla**, un **Oráculo**, un **Generador** o un **Mazo**: ponle un nombre (una tabla también se puede hacer a partir de un texto pegado, una lista numerada copiada de un PDF, por ejemplo) y se abre en su pestaña **Editar**, lista para rellenarla y tirarla desde **Tirar**, con sus resultados de ejemplo (_Primer resultado_…) escritos en el idioma base del pack. Va al pack abierto, si es tuyo, o a otro tuyo que elijas. Si aún no tienes ningún pack, se crea uno para ella, _Mis tablas_, y lo siguiente que hagas irá ahí también; cámbiale el nombre, expórtalo o haz más en la [aplicación Packs](../packs/22-packs.md), donde se hacen los packs enteros y los sistemas.
 
 **↶ ↷** en la cabecera (o <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>Z</kbd> o <kbd>Ctrl</kbd>+<kbd>Y</kbd> fuera de las cajas de texto) deshacen y rehacen cambios en tus packs: ediciones de formularios, definiciones nuevas y borradas, ficheros y packs. Escribir en el editor YAML cuenta como un cambio por pausa; dentro del editor, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace el propio texto. El historial dura mientras la página está abierta.
 
@@ -60,4 +60,4 @@ Los **campos** se tiran en orden (uno de una tabla, un generador o un mazo puede
 
 ## Lo que no editan los formularios
 
-Las condiciones anidadas (`any`, `all`, `not`), son más cómodos en el YAML. Consulta [Referencia YAML](../packs/23-yaml-reference.md).
+Las condiciones anidadas (`any`, `all`, `not`), son más cómodos en el YAML. Consulta [Referencia YAML](../packs/24-yaml-reference.md).

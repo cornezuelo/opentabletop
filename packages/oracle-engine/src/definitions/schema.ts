@@ -491,3 +491,40 @@ export const rollModesSchema = z
   .strict()
 
 export type RollModesDefinition = z.infer<typeof rollModesSchema>
+
+/** One face of a die of a pack's own: what it counts, its marks, what's drawn, its name. */
+const dieFace = z
+  .object({
+    /** What it adds to the total; absent, its number (face 4 counts 4). */
+    value: z.number().optional(),
+    /** What it shows besides its number, counted by `dice.marks` (`eye`, `tengwar`). */
+    marks: z.union([id, z.array(id)]).optional(),
+    /** What's drawn on it, if not its number: a short text or a symbol. */
+    show: z.string().min(1).max(8).optional(),
+    /** Its name, said where it's picked or told (_the Eye_). */
+    name: text.optional(),
+  })
+  .strict()
+
+/**
+ * `kind: dice`: a die of a pack's own, by its faces, rolled as `2d(dice.feat)kh1`. `sides`
+ * faces numbered from 1, each counting its number unless `faces` says otherwise (by number).
+ */
+export const diceSchema = z
+  .object({
+    kind: z.literal('dice'),
+    id,
+    name: text.optional(),
+    description: text.optional(),
+    tags: z.array(z.string()).optional(),
+    /** How many faces (2 to 100). */
+    sides: z.number().int().min(2).max(100),
+    /** The faces that differ from their number, by number (`11: { value: 0, marks: eye }`). */
+    faces: z.record(z.string().regex(/^[1-9][0-9]*$/), dieFace).optional(),
+  })
+  .strict()
+  .refine((d) => Object.keys(d.faces ?? {}).every((n) => Number(n) <= d.sides), {
+    message: "a face is numbered from 1 to the die's sides",
+  })
+
+export type DiceDefinition = z.infer<typeof diceSchema>

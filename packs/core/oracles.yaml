@@ -203,3 +203,17 @@ entries:
       result: 'A scholar: they start with 1 experience',
       effects: { self.values.xp: 1 },
     }
+---
+# A die of Core's own (dice.yaml): what its faces show, not its total, decides.
+kind: table
+id: twist-of-fate
+tags: [questions]
+name: A twist of fate
+description: |-
+  When something is about to happen and you wonder whether fate takes a hand, roll the **fate die**: a **★** brings a boon, a **✕** a snag, anything else nothing unusual.
+roll: 1d(dice.fate)
+entries:
+  # Whichever face: what it shows (its marks) decides, not its number.
+  - { id: boon, range: 1-6, when: { dice.marks.boon: 1 }, result: 'A boon: luck is on your side' }
+  - { id: snag, range: 1-6, when: { dice.marks.snag: 1 }, result: 'A snag: something goes wrong' }
+  - { id: nothing, range: 1-6, result: 'Nothing out of the ordinary' }

@@ -18,3 +18,6 @@ roll-modes/default:
     quailing:
       name: Acobardado
       description: 'Aterrado: su temple se tira dos veces y se queda el más bajo, salvo que sea un d12.'
+    devout:
+      name: Devoto
+      description: 'Conocido en el camino y en los santuarios: se echa una taba más y se quedan las tres que más cuentan.'

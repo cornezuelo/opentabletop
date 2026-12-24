@@ -1,3 +1,4 @@
+import { facesOf, isOwnDie } from './own'
 import { parseDice } from './parse'
 import type { DiceExpression, DiceTerm } from './types'
 
@@ -54,7 +55,7 @@ function termTotals(term: DiceTerm, limit: number): Set<number> | null {
     : faceValues(term.sides)
   if (Math.pow(faces.length, term.count) > limit) {
     // Without keep, sums of identical dice are contiguous between bounds.
-    if (!term.keep && term.sides !== 'd66' && !term.explode) {
+    if (!term.keep && term.sides !== 'd66' && !term.explode && !isOwnDie(term.sides)) {
       const [lo, hi] = faceRange(term.sides)
       const set = new Set<number>()
       for (let v = lo * term.count; v <= hi * term.count; v++) set.add(v)
@@ -91,6 +92,7 @@ function explodedFaces(sides: number, times: number): Map<number, number> {
 }
 
 function faceValues(sides: DiceTerm['sides']): number[] {
+  if (isOwnDie(sides)) return facesOf(sides).map((f) => f.value)
   if (sides === 'F') return [-1, 0, 1]
   if (sides === 'd66') {
     const values: number[] = []
@@ -102,6 +104,10 @@ function faceValues(sides: DiceTerm['sides']): number[] {
 }
 
 function faceRange(sides: DiceTerm['sides']): [number, number] {
+  if (isOwnDie(sides)) {
+    const values = faceValues(sides)
+    return [Math.min(...values), Math.max(...values)]
+  }
   if (sides === 'F') return [-1, 1]
   if (sides === 'd66') return [11, 66]
   return [1, sides]
@@ -160,9 +166,11 @@ export function distribution(
 function termDistribution(term: DiceTerm, limit: number): Map<number, number> | null {
   const faces = faceValues(term.sides)
   const one = 1 / faces.length
+  // Faces alike add up their chances (a die of a pack's own may have two faces worth 0).
   const die = term.explode
     ? explodedFaces(term.sides as number, term.explode)
-    : new Map(faces.map((face) => [face, one]))
+    : new Map<number, number>()
+  if (!term.explode) for (const face of faces) die.set(face, (die.get(face) ?? 0) + one)
   if (!term.keep) {
     let dist = new Map<number, number>([[0, 1]])
     for (let i = 0; i < term.count; i++) {

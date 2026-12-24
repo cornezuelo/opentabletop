@@ -23,6 +23,7 @@ export type Tab =
   | 'weather'
   | 'land'
   | 'modes'
+  | 'dice'
   | 'try'
   | 'yaml'
 /** A definition's tabs. */

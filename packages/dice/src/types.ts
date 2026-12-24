@@ -10,8 +10,11 @@ export interface DiceTerm {
   kind: 'dice'
   sign: 1 | -1
   count: number
-  /** Number of faces, or 'F' (Fudge: -1/0/+1) or 'd66' (tens and units on two d6). */
-  sides: number | 'F' | 'd66'
+  /**
+   * Number of faces, or 'F' (Fudge: -1/0/+1) or 'd66' (tens and units on two d6), or a die
+   * of a pack's own (`d(dice.feat)`), by its name; its faces once bound (`bindDice`).
+   */
+  sides: number | 'F' | 'd66' | OwnDie
   /** Keep the highest/lowest N dice, if any. */
   keep?: { mode: 'highest' | 'lowest'; count: number }
   /**
@@ -20,6 +23,31 @@ export interface DiceTerm {
    */
   explode?: number
 }
+
+/**
+ * A die a pack declares by its faces (`kind: dice`): `2d(dice.feat)` names it as written, and
+ * `faces` are there once the roll is bound to the dice its packs declare (`bindDice`).
+ */
+export interface OwnDie {
+  /** Its name: as written in the roll (`dice.feat`), its full id once bound (`tor/feat`). */
+  die: string
+  faces?: DieFace[]
+}
+
+/** One face of a die of a pack's own, in order (the first is face 1). */
+export interface DieFace {
+  /** What it adds to the total (the Eye of a feat die: 0). */
+  value: number
+  /** What it shows besides its number, counted by `dice.marks` (`eye`, `rune`, `tengwar`). */
+  marks?: string[]
+  /** What's drawn on it, if not its number: a short text or a symbol. */
+  show?: string
+  /** Its name, said where it's picked or told (_the Eye_). */
+  name?: string
+}
+
+/** The dice of a pack's own a roll may name, by the name it's written with (`dice.feat`). */
+export type DiceLookup = (name: string) => { id: string; faces: DieFace[] } | undefined
 
 export interface ConstTerm {
   kind: 'const'
@@ -38,6 +66,11 @@ export interface DiceTermResult {
   subtotal: number
   /** Exploding dice: each die's faces in the order rolled (`[6, 6, 2]` for a 14). */
   chains?: number[][]
+  /**
+   * Dice of a pack's own: which face each die showed, from 1 (`rolls` holds what each counts:
+   * the Eye, face 11, counts 0). Their marks and what's drawn are the die's (`sides.faces`).
+   */
+  faces?: number[]
 }
 
 export interface ConstTermResult {

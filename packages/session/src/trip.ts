@@ -93,7 +93,7 @@ import {
   type FollowsUnavailable,
 } from './encounter'
 import { definitionId } from './refs'
-import { handOf, Wanted, type Given } from './hand'
+import { handOf, totalOf, Wanted, type Given } from './hand'
 import { rollFacts, type StepRoll, type StepRolls } from './again'
 import { markBeats } from './journal'
 import {
@@ -1842,7 +1842,10 @@ export function stepTrip(
     const answers =
       (action.type === 'rolled' || action.type === 'resolveCheck') && action.id === inSteps.id
     if (!answers) return { state: session, entries: [], discovered: {}, laid: [] }
-    const given = [...(inSteps.given ?? []), action.type === 'rolled' ? action.total : null]
+    const given: Given[] = [
+      ...(inSteps.given ?? []),
+      action.type !== 'rolled' ? null : 'dice' in action ? { dice: action.dice } : action.total,
+    ]
     const rest = session.yours!.filter((y) => y !== inSteps)
     const s: SessionState = { ...session, yours: rest }
     if (!rest.length) delete s.yours
@@ -1872,7 +1875,7 @@ export function stepTrip(
     if (!session.yours?.some((y) => y.id === action.id))
       return { state: session, entries: [], discovered: {}, laid: [] }
     const s = copySession(session)
-    s.handTotal = action.total
+    s.handTotal = 'dice' in action ? { dice: action.dice } : action.total
     return stepTrip(options, s, { type: 'resolveCheck', id: action.id })
   }
   // A draw of the player's, its card given: its deck drawn with it (once).
@@ -2054,7 +2057,7 @@ function playStep(
   const hand = handOf(given, session.rollWay === 'all')
   const stepDice =
     session.rollWay === 'all' || given.length
-      ? (dice: string, id: string) => hand.next({ dice, source: `actions.${id}` })
+      ? (dice: string, id: string) => totalOf(hand.next({ dice, source: `actions.${id}` }))
       : undefined
   // The members' relations to the places they come to (`place.related`).
   const world = relatedWorld(options.world, session.members)
@@ -2220,7 +2223,9 @@ export type TripAction =
   | { type: 'encounter'; what: 'start' | 'end' | 'next' }
   /** A member uses one of their items (its catalogue entry's `use:`), by its key. */
   | { type: 'use'; who: string; item: string }
+  /** A roll of the player's waiting: its total, or its dice one by one (`GivenDice`). */
   | { type: 'rolled'; id: string; total: number }
+  | { type: 'rolled'; id: string; dice: number[][] }
   /** A draw of the player's waiting, the card they drew (and which way up). */
   | { type: 'drawn'; id: string; card: string; reversed?: boolean }
   | { type: 'chosen'; id: string; choice: string }

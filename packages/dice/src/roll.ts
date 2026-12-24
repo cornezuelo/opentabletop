@@ -1,4 +1,5 @@
 import { randomInt, type RandomSource } from '@open-tabletop/random'
+import { facesOf, isOwnDie } from './own'
 import { parseDice } from './parse'
 import type { DiceExpression, DiceResult, DiceTerm, DiceTermResult, TermResult } from './types'
 
@@ -87,9 +88,14 @@ function rollOnce(
           explodeDie(term.sides as number, term.explode!, random),
         )
       : undefined
+    // A die of a pack's own: which face it showed (from 1), and what that face counts.
+    const own = isOwnDie(term.sides) ? facesOf(term.sides) : undefined
+    const faces = own && Array.from({ length: term.count }, () => randomInt(random, 1, own.length))
     const rolls = chains
       ? chains.map((c) => c.reduce((a, b) => a + b, 0))
-      : Array.from({ length: term.count }, () => rollDie(term.sides, random))
+      : faces
+        ? faces.map((f) => own![f - 1].value)
+        : Array.from({ length: term.count }, () => rollDie(term.sides, random))
     const kept = keptIndices(rolls, term)
     const subtotal = kept.reduce((sum, i) => sum + rolls[i], 0)
     return {
@@ -100,6 +106,7 @@ function rollOnce(
       kept,
       subtotal,
       ...(chains && { chains }),
+      ...(faces && { faces }),
     }
   })
   const total = terms.reduce(
@@ -119,6 +126,7 @@ function explodeDie(sides: number, times: number, random: RandomSource): number[
 function rollDie(sides: DiceTerm['sides'], random: RandomSource): number {
   if (sides === 'F') return randomInt(random, -1, 1)
   if (sides === 'd66') return randomInt(random, 1, 6) * 10 + randomInt(random, 1, 6)
+  if (isOwnDie(sides)) throw new Error(`The die "${sides.die}" is a pack's own: roll its faces`)
   return randomInt(random, 1, sides)
 }
 
@@ -140,8 +148,9 @@ export function withExtraDice(
   extra: number,
   keep: 'highest' | 'lowest',
 ): DiceExpression {
+  // A die of a pack's own too: a favoured roll takes one more feat die, keeping the best.
   const at = expression.terms.findIndex(
-    (t) => t.kind === 'dice' && !t.keep && typeof t.sides === 'number',
+    (t) => t.kind === 'dice' && !t.keep && (typeof t.sides === 'number' || isOwnDie(t.sides)),
   )
   if (at < 0) return expression
   const terms = [...expression.terms]

@@ -1,6 +1,6 @@
 # Iconos de relieve de Azgaar
 
-**Iconos de relieve de Azgaar** es un pack incluido que solo tiene imágenes, sin definiciones: los iconos de relieve del [Fantasy Map Generator de Azgaar](https://github.com/Azgaar/Fantasy-Map-Generator), de Max Haniyeu, para que los [estilos de mapa](../packs/20-map-styles.md) dibujen terrenos con ellos. Tiene licencia MIT, que permite también los mapas e imágenes que se hagan con ellos. El estilo **Relieve** de Core y el **Atlas grabado** de las Marcas Grises dibujan con él, y los dos packs dependen de él.
+**Iconos de relieve de Azgaar** es un pack incluido que solo tiene imágenes, sin definiciones: los iconos de relieve del [Fantasy Map Generator de Azgaar](https://github.com/Azgaar/Fantasy-Map-Generator), de Max Haniyeu, para que los [estilos de mapa](../packs/21-map-styles.md) dibujen terrenos con ellos. Tiene licencia MIT, que permite también los mapas e imágenes que se hagan con ellos. El estilo **Relieve** de Core y el **Atlas grabado** de las Marcas Grises dibujan con él, y los dos packs dependen de él.
 
 ## Qué tiene
 
@@ -24,4 +24,4 @@ art:
     forest: { images: azgaar-relief/illustrated/conifer-1.svg, count: 3 }
 ```
 
-Tus propios dibujos van en un pack tuyo con el **+ Imagen** de la página de un pack ([Packs](../packs/21-packs.md)).
+Tus propios dibujos van en un pack tuyo con el **+ Imagen** de la página de un pack ([Packs](../packs/22-packs.md)).

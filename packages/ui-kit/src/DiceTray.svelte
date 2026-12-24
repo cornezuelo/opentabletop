@@ -92,10 +92,11 @@
     sides={d.sides}
     face={shown(d, face)}
     dropped={d.dropped}
+    marked={d.marked && !rolling}
     tumble={tumbles}
     delay={i * ROLL_STAGGER_MS}
     duration={ROLL_MS}
-    label={text.die.replace('{sides}', d.sides).replace('{face}', face || '0')}
+    label={d.name ?? text.die.replace('{sides}', d.sides).replace('{face}', face || '0')}
   />
 {/snippet}
 

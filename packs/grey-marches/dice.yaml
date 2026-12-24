@@ -1,0 +1,17 @@
+# The hedge-witches' knucklebones (`kind: dice`): six faces, two of them blank, a crescent
+# that counts nothing and is ill, a sun that is fair, an ember that is fair and the Ember
+# Moon's own. _Cast the bones_ (travel.yaml) throws three of them at a shrine (_Augury_,
+# travel-tables.yaml), four for one the road has made known (_Devout_, roll-modes.yaml).
+kind: dice
+id: bone
+name: Knucklebone
+description: |-
+  A hedge-witch's knucklebone: **☾** a crescent (counts nothing, ill), two blank faces (1 each), 3 and 4, **☼** a sun (5, fair) and **✦** an ember (6, fair and the Ember Moon's).
+
+  **Shows:** a die of a pack's own (`kind: dice`): faces counting other than their number (`value: 0`, a blank's `value: 1`), marks (`marks: [fair, ember]`, read as `dice.marks.fair`), what is drawn on a face (`show: '☾'`) and its name, said when the player gives their own bones face by face.
+sides: 6
+faces:
+  1: { value: 0, marks: ill, show: '☾', name: the crescent }
+  2: { value: 1, show: '·', name: a blank face }
+  5: { marks: fair, show: '☼', name: the sun }
+  6: { marks: [fair, ember], show: '✦', name: the ember }

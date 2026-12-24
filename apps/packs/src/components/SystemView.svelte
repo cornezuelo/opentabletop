@@ -68,6 +68,7 @@
         'weather',
         'land',
         'roll-modes',
+        'dice',
       ] as const)
         for (const part of systemParts(system, kind)) add(part.root, part.path)
     return out
@@ -151,7 +152,7 @@
           <TryTab {system} />
         {:else if tab === 'yaml' && files.length}
           <YamlTab {files} own={library.rootOf(system.pack ?? '')} />
-        {:else if (tab === 'sheet' || tab === 'items' || tab === 'bestiary' || tab === 'places' || tab === 'pieces' || tab === 'factions' || tab === 'clocks' || tab === 'world' || tab === 'calendar' || tab === 'weather' || tab === 'land' || tab === 'modes') && system.pack}
+        {:else if (tab === 'sheet' || tab === 'items' || tab === 'bestiary' || tab === 'places' || tab === 'pieces' || tab === 'factions' || tab === 'clocks' || tab === 'world' || tab === 'calendar' || tab === 'weather' || tab === 'land' || tab === 'modes' || tab === 'dice') && system.pack}
           <PartsTab {system} kind={tab === 'modes' ? 'roll-modes' : tab} {item} />
         {:else if (tab === 'rules' || tab === 'checks') && file}
           <div class="forms">

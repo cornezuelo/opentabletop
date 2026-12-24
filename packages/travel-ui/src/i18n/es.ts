@@ -151,9 +151,10 @@ export const es: Messages<typeof en> = {
     ask: '¿Quién tira los dados?',
   },
   yourRoll: {
+    die: 'Dado {n}',
     who: '{who}: tira {dice} para {what}',
     party: 'Te toca tirar: {dice} para {what}',
-    help: 'Una tirada tuya (**Quién tira los dados**, en Preferencias). Lo que salga ocurre como si lo hubiera tirado el ordenador. Un resultado con dados dentro (el daño de un golpe) los pide uno tras otro, diciendo qué ha salido y para quién es cada uno; con un modo de tirada (ventaja) se lanzan todos los dados que tira, y los que no se quedan se apagan. Una tabla corta enseña qué da cada total.\n• **Tirar** los lanza en pantalla; en un combate esperan en su mesa: púlsala, o arrástralos y suéltalos\n• **⋯ → He tirado mis dados**: escribe el total que has sacado (con un modo de tirada, el que se queda)\n• **⋯ → Tíramela**: esta la tira el ordenador\n• **⋯ → Que tire el ordenador desde ahora**: esta y todas las que vengan',
+    help: 'Una tirada tuya (**Quién tira los dados**, en Preferencias). Lo que salga ocurre como si lo hubiera tirado el ordenador. Un resultado con dados dentro (el daño de un golpe) los pide uno tras otro, diciendo qué ha salido y para quién es cada uno; con un modo de tirada (ventaja) se lanzan todos los dados que tira, y los que no se quedan se apagan. Una tabla corta enseña qué da cada total.\n• **Tirar** los lanza en pantalla; en un combate esperan en su mesa: púlsala, o arrástralos y suéltalos\n• **⋯ → He tirado mis dados**: escribe el total que has sacado (con un modo de tirada, el que se queda); los dados con caras propias (los de un sistema: un ojo, una runa) piden en su lugar la cara de cada dado, porque un total no puede decir lo que mostraron\n• **⋯ → Tíramela**: esta la tira el ordenador\n• **⋯ → Que tire el ordenador desde ahora**: esta y todas las que vengan',
     total: 'Total',
     apply: 'Aplicar',
     applyTip: 'Su fila ocurre como si el ordenador hubiera sacado este total.',

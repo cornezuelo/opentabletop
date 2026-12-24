@@ -269,3 +269,15 @@ taste:
   entries:
     known: 'Hierbas del Bosque Gris, y algo más áspero: el cordial de las brujas ({{roll}})'
     unknown: 'Hierbas, y nada que conozcan ({{roll}})'
+augury:
+  name: Augurio
+  description: |-
+    La tira _Echar las tabas_: tres tabas contra 9, cuatro quedándose con las tres mejores para quien tenga renombre 2 o más. Una ascua con la Luna Ascua llena es señal de la Luna (Fortuna y leyenda); dos lunas crecientes son aciagas (moral −1); dos caras propicias son propicias (moral +1); si no, 9 o más lee el camino que viene (fatiga −1).
+
+    **Enseña:** dados propios de un pack tirados por una tabla (`roll: 3d(dice.bone)`), lo que muestran sus caras leído como marcas (`dice.marks.ember`, `dice.marks.ill: { gte: 2 }`) antes que su total contra un número (`against: { gte: 9 }`); un modo de tirada que añade uno de esos dados y se queda con los tres que más cuentan (`roll-modes.devout`, `extra: 1`), ofrecido a mano y tomado por sí solo por quien echa las tabas (`modeWhen: { roll-modes.devout: { acting.values.renown: { gte: 2 } } }`); las tabas dibujadas en la bandeja de dados con sus caras (☾ ☼ ✦), y dadas cara a cara cuando tiras las tuyas.
+  entries:
+    ember-moon: 'Una ascua con la Luna Ascua llena: la Luna te ha oído'
+    ill: 'Dos lunas crecientes: las tabas son aciagas'
+    fair: 'Caras propicias: el camino será amable'
+    clear: 'Las tabas leen el camino que viene ({{roll}} contra {{against.target}})'
+    silent: 'Las tabas no dicen nada ({{roll}} contra {{against.target}})'

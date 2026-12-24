@@ -1,14 +1,21 @@
 <script lang="ts">
   import {
+    bindDice,
+    diceGiven,
+    hasOwnDice,
     parseDice,
     rollWith,
+    withExtraDice,
     type AgainstTarget,
     type DiceMode,
     type DiceResult,
+    type DieFace,
+    type GivenDice,
   } from '@open-tabletop/dice'
   import { mathRandom } from '@open-tabletop/random'
   import {
     againstNeeds,
+    DicePicker,
     DiceThrow,
     DiceTray,
     InfoTip,
@@ -32,6 +39,7 @@
    */
   let {
     dice,
+    faces,
     what,
     who = '',
     on = '',
@@ -49,6 +57,8 @@
   }: {
     /** The table's dice, as it writes them (`1d6`). */
     dice: string
+    /** Its dice of a pack's own (`d(dice.feat)`), by the names `dice` writes them with. */
+    faces?: Record<string, { id: string; faces: DieFace[] }>
     /** What it's rolled for: the check's or table's name. */
     what: string
     /** Who rolls it (whoever's turn it is in a fight); '' for the party. */
@@ -68,8 +78,11 @@
     /** On a fight's stage: thrown right here, its total taken as the dice stop. */
     staged?: boolean
     locale: string
-    /** The total the player rolled. */
-    ongive: (total: number) => void
+    /**
+     * What the player rolled: its total, or, with dice of a pack's own (whose faces say more
+     * than a total), its dice one by one.
+     */
+    ongive: (given: number | GivenDice) => void
     /** The computer rolls it. */
     onforme: () => void
     /** The computer rolls it, and every roll after it. */
@@ -98,11 +111,23 @@
   const parsed = $derived.by(() => {
     if (dice.includes('{{')) return undefined
     try {
-      return parseDice(dice)
+      return bindDice(parseDice(dice), (name) => faces?.[name])
     } catch {
       return undefined
     }
   })
+  /** Dice of a pack's own: given one by one (their faces' marks count), never as a total. */
+  const own = $derived(!!parsed && hasOwnDice(parsed))
+  /** The dice the player gives one by one: a roll mode's extra dice among them. */
+  const picking = $derived(
+    parsed && own && how?.extra && how.keep !== 'middle'
+      ? withExtraDice(parsed, how.extra, how.keep)
+      : parsed,
+  )
+  let picked = $state<GivenDice | undefined>()
+  /** A roll thrown here, given: its dice one by one when they're a pack's own, else its total. */
+  const give = (n: number, thrown: DiceResult | undefined) =>
+    ongive(own && thrown ? diceGiven(thrown) : n)
   // A new roll starts empty; on a stage its dice are made at once, waiting to be thrown.
   $effect(() => {
     void what
@@ -110,6 +135,7 @@
     void on
     void said
     total = undefined
+    picked = undefined
     byHand = false
     rolled = staged && parsed ? rollWith(parsed, mathRandom(), how) : undefined
   })
@@ -154,7 +180,8 @@
   class:staged
   onsubmit={(e) => {
     e.preventDefault()
-    if (given) ongive(total!)
+    if (own && picked) ongive(picked)
+    else if (given) ongive(total!)
   }}
 >
   {#if said}<p class="said">{said}</p>{/if}
@@ -202,7 +229,7 @@
         {locale}
         onuse={(n) => {
           total = n
-          ongive(n)
+          give(n, rolled)
         }}
       />
     {/key}
@@ -216,7 +243,7 @@
       onuse={(n) => {
         throwing = false
         total = n
-        ongive(n)
+        give(n, rolled)
       }}
       onclose={() => {
         // Put away unused: the total is written in, for Apply or another.
@@ -235,7 +262,22 @@
       onclick={rollHere}>{t('yourRoll.roll')}</button
     >
   {/if}
-  {#if byHand || !parsed}
+  {#if (byHand || !parsed) && own && picking}
+    <!-- Dice of a pack's own, rolled at the player's table: each die's face. -->
+    <div class="row">
+      <DicePicker
+        expression={picking}
+        bind:given={picked}
+        dieLabel={(n) => t('yourRoll.die', { n })}
+      />
+      <button
+        type="submit"
+        class:primary={!!picked}
+        disabled={!picked}
+        use:tooltip={t('yourRoll.applyTip')}>{t('yourRoll.apply')}</button
+      >
+    </div>
+  {:else if byHand || !parsed}
     <!-- Dice of the player's own (or dice that can't be rolled here): their total. -->
     <div class="row">
       <label

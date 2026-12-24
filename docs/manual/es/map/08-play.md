@@ -62,7 +62,7 @@ Con un sistema que sepa descubrir (las Marcas Grises saben; su mapa de ejemplo d
 
 **Qué se descubre**: _las casillas alrededor del grupo_ (lo que ve: su terreno se conoce antes de pisarlas, así que rutas y velocidades son reales) o _solo la casilla a la que entra el grupo_. El sistema elige uno; puedes cambiarlo para tu partida.
 
-Con un sistema que tiene [piezas](../packs/24-pieces.md), también _por las salidas, pieza a pieza_: el mapa crece una forma cada vez por donde va el grupo.
+Con un sistema que tiene [piezas](../packs/25-pieces.md), también _por las salidas, pieza a pieza_: el mapa crece una forma cada vez por donde va el grupo.
 
 Un mapa que se descubre y aún no tiene nada lo dice al abrirlo en Jugar, con **Empezar a jugar**: el grupo se coloca en el camino que lleva allí, o en el centro del mapa. Un mapa por piezas empieza con su primera pieza bajo el grupo, y una flecha marca cada salida que nadie ha cruzado aún. Una conexión o un [camino a otro mapa](13-sub-maps.md) en terreno aún sin descubrir no se dibuja ni se lista en Jugar hasta que lo esté alguna de sus casillas (en Editar se ve todo): un camino hacia abajo que dejó un viaje anterior espera a que este encuentre su suelo.
 

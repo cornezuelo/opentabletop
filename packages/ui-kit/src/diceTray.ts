@@ -1,4 +1,4 @@
-import type { DiceResult, DiceTermResult } from '@open-tabletop/dice'
+import { isOwnDie, type DiceResult, type DiceTermResult } from '@open-tabletop/dice'
 
 /**
  * A roll as a tray takes it: `inside` when it was rolled inside the result another roll came
@@ -31,6 +31,12 @@ export interface DrawnDie {
   more: string[]
   /** Its value, for words: `4`, `-1`. */
   value: number
+  /** A die of a pack's own whose face has marks (the Eye, a tengwar): drawn lit. */
+  marked?: boolean
+  /** That face's name, said in words where it has one (_the Eye_). */
+  name?: string
+  /** A die of a pack's own: what each of its faces shows, turned through as it rolls. */
+  faces?: string[]
 }
 
 /** A roll as drawn: each term its dice (or a number added), then the total. */
@@ -50,7 +56,12 @@ export interface DrawnRoll {
 
 const SHAPES = [4, 6, 8, 10, 12, 20] as const
 
+/** The solid a die of so many faces is drawn as (a d3 as a d6, a d5 as a d10, a d2 a coin). */
+export const dieShape = (sides: number): DieShape => shapeOf(sides)
+
 function shapeOf(sides: DiceTermResult['sides']): DieShape {
+  // A die of a pack's own is drawn as the real die with as many faces.
+  if (isOwnDie(sides)) return shapeOf(sides.faces?.length ?? 6)
   if (sides === 'F') return 'fudge'
   if (sides === 100) return 'percent'
   if (sides === 'd66') return 6
@@ -62,6 +73,7 @@ function shapeOf(sides: DiceTermResult['sides']): DieShape {
 
 /** A die's name, as written on it. */
 function sidesOf(sides: DiceTermResult['sides']): string {
+  if (isOwnDie(sides)) return ''
   if (sides === 'F') return 'F'
   if (sides === 100) return '%'
   if (sides === 'd66') return '6'
@@ -70,6 +82,7 @@ function sidesOf(sides: DiceTermResult['sides']): string {
 
 /** A face as the die shows it. */
 function faceOf(sides: DiceTermResult['sides'], value: number): string {
+  if (isOwnDie(sides)) return String(value)
   if (sides === 'F') return value > 0 ? '+' : value < 0 ? '−' : ''
   if (sides === 100) return value === 100 ? '00' : String(value).padStart(2, '0')
   return String(value)
@@ -90,6 +103,25 @@ function termDice(term: DiceTermResult): DrawnDie[] {
         value: v,
       }))
     }
+    // A die of a pack's own: what's drawn on the face it showed, lit when it has marks.
+    const own =
+      isOwnDie(term.sides) && term.faces ? term.sides.faces?.[term.faces[i]! - 1] : undefined
+    if (own)
+      return [
+        {
+          shape: shapeOf(term.sides),
+          sides: '',
+          face: own.show ?? String(own.value),
+          dropped,
+          more: [],
+          value,
+          ...(own.marks?.length && { marked: true }),
+          ...(own.name && { name: own.name }),
+          faces: (isOwnDie(term.sides) ? (term.sides.faces ?? []) : []).map(
+            (f) => f.show ?? String(f.value),
+          ),
+        },
+      ]
     const chain = term.chains?.[i]
     const faces = chain && chain.length > 1 ? chain : [value]
     return [
@@ -159,7 +191,8 @@ export const ROLL_STAGGER_MS = 120
  * A face that die may show while it rolls (`n` in [0, 1), from any randomness): only faces
  * it has, never an 8 on a d3.
  */
-export function rollingFace(die: Pick<DrawnDie, 'sides'>, n: number): string {
+export function rollingFace(die: Pick<DrawnDie, 'sides' | 'faces'>, n: number): string {
+  if (die.faces?.length) return die.faces[Math.floor(n * die.faces.length)]!
   if (die.sides === 'F') return ['−', '', '+'][Math.floor(n * 3)]!
   if (die.sides === '%')
     return String(Math.floor(n * 100) + 1)

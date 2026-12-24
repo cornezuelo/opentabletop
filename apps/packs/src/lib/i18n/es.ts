@@ -62,6 +62,7 @@ export const es: Messages<typeof en> = {
       'travel-rules': 'Reglas de viaje',
       bindings: 'Bindings',
       'roll-modes': 'Modos de tirada',
+      dice: 'Dados',
       sheet: 'Hojas',
       items: 'Catálogos de objetos',
       bestiary: 'Bestiarios',
@@ -131,6 +132,7 @@ export const es: Messages<typeof en> = {
     weather: 'Clima',
     land: 'Tierra',
     modes: 'Modos de tirada',
+    dice: 'Dados',
     try: 'Pruébalo',
     yaml: 'YAML',
   },
@@ -241,6 +243,14 @@ export const es: Messages<typeof en> = {
       help: 'Modos de tirada (`kind: roll-modes`) de los packs que trae el sistema, primero el suyo; los de otro pack (los de Core) son de solo lectura aquí, porque los comparten todos los sistemas que lo traen: para cambiarlos, haz los tuyos en el pack del sistema. Una tabla los usa:\n• `modes: [roll-modes.advantage, roll-modes.disadvantage]` — se ofrecen al tirar a mano\n• `modeWhen: { roll-modes.advantage: { party.stats.explorer: { gte: 1 } } }` — solo cuando se cumple',
       none: 'Los packs de este sistema no declaran modos de tirada.',
       create: 'Nuevos modos de tirada',
+    },
+    dice: {
+      title: 'Los dados de sus packs',
+      intro:
+        'Dados con caras propias (`kind: dice`): lo que cuenta cada cara, sus marcas y lo que lleva dibujado. Una tirada nombra uno entre paréntesis, `2d(dice.fortune)kh1`, y una tabla lee cuántas marcas de cada clase muestran sus dados como `dice.marks.<marca>`.',
+      help: "Dados propios (`kind: dice`) de los packs que trae el sistema, primero el suyo; los de otro pack son de solo lectura aquí. Una tabla, un oráculo o un generador los tiran:\n• `roll: '1d(dice.fortune) + 2d6'` — uno de ellos y dos d6 normales\n• `roll: '2d(dice.fortune)kh1'` — dos, quedándose con el que más cuenta\n• `when: { dice.marks.star: { gte: 1 } }` — una entrada cuando un dado que cuenta muestra una estrella\nUn modo de tirada con `extra` añade uno de ellos a la tirada y se queda con el que más (o menos) cuentan sus caras.",
+      none: 'Los packs de este sistema no declaran dados propios.',
+      create: 'Nuevo dado',
     },
   },
   itemsForm: {
@@ -893,6 +903,33 @@ export const es: Messages<typeof en> = {
     toWeightsConfirm: '¿Cambiar la flor hexagonal de esta estación por pesos?',
     newSeason: 'Estación',
     addSeason: 'Añadir una estación',
+  },
+  diceForm: {
+    name: 'Nombre',
+    nameHelp: 'Cómo se llama el dado donde se muestra (una tirada que te espera, el Oráculo).',
+    sides: 'Caras',
+    sidesHelp:
+      'Cuántas caras tiene, numeradas desde 1. Cada una cuenta su número salvo que una fila de abajo diga otra cosa.\n• `12` — un dado de doce caras\n• `6` — un dado de seis caras cuyas caras cambias abajo',
+    writtenHelp:
+      'Cómo lo nombra una tirada de su pack: `1d(dice.<id>)`; varios, `3d(dice.<id>)`; dos quedándose con el mejor, `2d(dice.<id>)kh1`; el de otro pack, `<pack>/dice.<id>`.',
+    faces: 'Caras que cambian',
+    facesHelp:
+      'Solo las caras que no son simplemente su número: lo que cuenta cada una, sus marcas, lo que lleva dibujado y su nombre.\n• **Cuenta** `0` — una cara que no suma nada al total\n• **Marcas** `star` — las leen las tablas como `dice.marks.star` (cuántos dados que cuentan la muestran)\n• **Dibujo** `★` — lo que muestra el dado en lugar de su número\n• **Nombre** — lo que se dice donde se elige la cara (una tirada en tu propia mesa) o se lee en voz alta',
+    face: 'Cara',
+    value: 'Cuenta',
+    valueHelp:
+      'Lo que suma la cara al total; vacío, su número. Quedarse con la más alta o la más baja va por esto.',
+    marks: 'Marcas',
+    marksHelp:
+      'Palabras que una tabla lee como `dice.marks.<marca>`: cuántos de los dados que cuentan la muestran.',
+    show: 'Dibujo',
+    showHelp:
+      'Lo que lleva dibujado la cara en lugar de su número: un texto corto o un símbolo (8 caracteres como mucho).',
+    faceName: 'Nombre',
+    faceNameHelp:
+      'La cara dicha con palabras: donde la eliges, habiendo tirado en tu propia mesa, y para quien no ve el dado.',
+    preview: 'Sus caras',
+    faceLabel: 'Cara {n}: {shown}',
   },
   modes: {
     title: 'Modos de tirada',

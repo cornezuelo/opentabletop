@@ -9,7 +9,7 @@ export interface TabGroup {
 /** A system's tabs, in groups and in the order they're shown. */
 export const TAB_GROUPS: TabGroup[] = [
   { tabs: ['overview'] },
-  { label: 'rules', tabs: ['rules', 'checks', 'modes'] },
+  { label: 'rules', tabs: ['rules', 'checks', 'modes', 'dice'] },
   { label: 'characters', tabs: ['sheet', 'items', 'bestiary'] },
   {
     label: 'world',
@@ -34,6 +34,7 @@ const PARTS = new Set<Tab>([
   'weather',
   'land',
   'modes',
+  'dice',
 ])
 
 /**

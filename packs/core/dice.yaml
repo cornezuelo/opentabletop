@@ -1,0 +1,11 @@
+# A die of Core's own (`kind: dice`): a d6 whose 1 is a snag and whose 6 is a boon, each
+# marked, so a table reads them as `dice.marks.snag` / `dice.marks.boon`. The smallest use of
+# dice of their own: _A twist of fate_ (oracles.yaml) rolls it.
+kind: dice
+id: fate
+name: Fate die
+description: A six-sided die whose 1 is a snag (✕) and whose 6 is a boon (★).
+sides: 6
+faces:
+  1: { marks: snag, show: '✕', name: a snag }
+  6: { marks: boon, show: '★', name: a boon }

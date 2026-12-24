@@ -42,17 +42,18 @@ Most boxes and most of the YAML are `key: value` pairs.
 
 In a table's or oracle's `roll`, a generator field's `roll`, and inside texts as `{{…}}`. More: [Dice, variables and context](../oracle/08-dice-and-templates.md).
 
-| Write                        | Rolls                                     |
-| ---------------------------- | ----------------------------------------- |
-| `1d6`, `3d8`, `d20`          | N dice of M sides, added (`dM` is `1dM`)  |
-| `d%`, `d100`                 | 1 to 100                                  |
-| `d66`                        | two d6 as tens and units: 11 … 66         |
-| `4dF`                        | Fudge dice, −4 to +4                      |
-| `2d6+1`, `1d6+1d4`, `1d20-2` | sums and differences                      |
-| `4d6kh3`, `2d20kl1`          | keep the highest 3, keep the lowest 1     |
-| `1d6!`, `1d6!1`              | exploding: a 6 rolls again (at most once) |
-| `1d6 + {{place.danger}}`     | plus a value (missing counts as 0)        |
-| `1d{{party.values.tension}}` | a die of the size a value says            |
+| Write                        | Rolls                                                                |
+| ---------------------------- | -------------------------------------------------------------------- |
+| `1d6`, `3d8`, `d20`          | N dice of M sides, added (`dM` is `1dM`)                             |
+| `d%`, `d100`                 | 1 to 100                                                             |
+| `d66`                        | two d6 as tens and units: 11 … 66                                    |
+| `4dF`                        | Fudge dice, −4 to +4                                                 |
+| `2d6+1`, `1d6+1d4`, `1d20-2` | sums and differences                                                 |
+| `4d6kh3`, `2d20kl1`          | keep the highest 3, keep the lowest 1                                |
+| `1d6!`, `1d6!1`              | exploding: a 6 rolls again (at most once)                            |
+| `1d6 + {{place.danger}}`     | plus a value (missing counts as 0)                                   |
+| `1d{{party.values.tension}}` | a die of the size a value says                                       |
+| `2d(dice.feat)kh1`           | dice of a pack's own ([`kind: dice`](07-kinds.md#dice-of-their-own)) |
 
 Without `roll`, a table picks by `weight` (1 if none): `{ weight: 3, result: pilgrim }`.
 
@@ -297,6 +298,6 @@ Where it shows: the Oracle's results and history, a trip's journal and its impor
 
 ## Translations
 
-Never inline: a pack's texts are written once in its base language, and translations go in `locales/<lang>/<file>` overlays, keyed by id. See [Translations](../packs/22-translations.md).
+Never inline: a pack's texts are written once in its base language, and translations go in `locales/<lang>/<file>` overlays, keyed by id. See [Translations](../packs/23-translations.md).
 
 Every kind of definition, with a whole example: [Kinds of definition](07-kinds.md).

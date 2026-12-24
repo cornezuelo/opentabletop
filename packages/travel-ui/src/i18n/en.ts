@@ -155,9 +155,10 @@ export const en = {
     ask: 'Who rolls the dice?',
   },
   yourRoll: {
+    die: 'Die {n}',
     who: '{who}: roll {dice} for {what}',
     party: 'Your roll: {dice} for {what}',
-    help: "A roll of yours (**Who rolls the dice**, in Preferences). Whatever falls happens as if the computer had rolled it. A result with dice inside (a blow's damage) asks for them in turn, saying what came up and whom each is for; with a roll mode (advantage) every die it rolls is thrown, those it doesn't keep fading. A short table shows what each total gives.\n• **Roll** throws them on screen; in a fight they wait on their table: click it, or drag them and let go\n• **⋯ → I rolled my own dice**: type the total you rolled (with a roll mode, the one it keeps)\n• **⋯ → Roll it for me**: the computer rolls this one\n• **⋯ → Let the computer roll from now on**: this one and every roll after it",
+    help: "A roll of yours (**Who rolls the dice**, in Preferences). Whatever falls happens as if the computer had rolled it. A result with dice inside (a blow's damage) asks for them in turn, saying what came up and whom each is for; with a roll mode (advantage) every die it rolls is thrown, those it doesn't keep fading. A short table shows what each total gives.\n• **Roll** throws them on screen; in a fight they wait on their table: click it, or drag them and let go\n• **⋯ → I rolled my own dice**: type the total you rolled (with a roll mode, the one it keeps); dice with faces of their own (a system's: an eye, a rune) ask for each die's face instead, since a total can't say what they showed\n• **⋯ → Roll it for me**: the computer rolls this one\n• **⋯ → Let the computer roll from now on**: this one and every roll after it",
     total: 'Total',
     apply: 'Apply',
     applyTip: 'Its row happens as if the computer had rolled this total.',

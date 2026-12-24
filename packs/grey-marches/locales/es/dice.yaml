@@ -1,0 +1,11 @@
+dice/bone:
+  name: Taba
+  description: |-
+    La taba de una bruja de los setos: **☾** una luna creciente (no cuenta nada, aciaga), dos caras lisas (1 cada una), 3 y 4, **☼** un sol (5, propicia) y **✦** una ascua (6, propicia y de la Luna Ascua).
+
+    **Enseña:** un dado propio de un pack (`kind: dice`): caras que cuentan otra cosa que su número (`value: 0`, la `value: 1` de una cara lisa), marcas (`marks: [fair, ember]`, leídas como `dice.marks.fair`), lo que lleva dibujado una cara (`show: '☾'`) y su nombre, que se dice cuando el jugador da sus propias tabas cara a cara.
+  faces:
+    1: { name: la luna creciente }
+    2: { name: una cara lisa }
+    5: { name: el sol }
+    6: { name: la ascua }

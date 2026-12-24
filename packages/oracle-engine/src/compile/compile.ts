@@ -1,6 +1,14 @@
 import { validateCondition, type Condition } from '@open-tabletop/conditions'
-import { parseDice, possibleTotals, type AgainstOp, type DiceExpression } from '@open-tabletop/dice'
 import {
+  bindDice,
+  parseDice,
+  possibleTotals,
+  type AgainstOp,
+  type DiceExpression,
+  type DiceLookup,
+} from '@open-tabletop/dice'
+import {
+  diceSchema,
   rollModesSchema,
   type CardDef,
   type Definition,
@@ -101,6 +109,24 @@ export interface RollMode {
   when?: Condition
   /** Unless this holds. */
   unless?: Condition
+}
+
+/** A die of a pack's own (`kind: dice`), rolled as `2d(dice.feat)kh1`: its faces in order. */
+export interface OwnDieDef {
+  /** Full id: `pack/die`. */
+  id: string
+  pack: string
+  localId: string
+  name?: LocalizedText
+  description?: LocalizedText
+  tags: string[]
+  /** Every face, from face 1: what it counts, its marks, what's drawn, its name. */
+  faces: {
+    value: number
+    marks?: string[]
+    show?: string
+    name?: LocalizedText
+  }[]
 }
 
 /** How a table or oracle may be rolled: modes offered by hand, and modes that apply alone. */
@@ -227,6 +253,8 @@ export interface Registry {
   extras: Map<string, LoadedPack['extras']>
   /** The roll modes packs declare (`kind: roll-modes`), by full id. */
   rollModes: Map<string, RollMode>
+  /** The dice of their own packs declare (`kind: dice`), by full id. */
+  dice: Map<string, OwnDieDef>
   diagnostics: Diagnostic[]
 }
 
@@ -240,6 +268,7 @@ export function compilePacks(loaded: LoadedPack[], diagnostics: Diagnostic[] = [
     overlays: new Map(),
     extras: new Map(),
     rollModes: new Map(),
+    dice: new Map(),
     diagnostics,
   }
   foldSystemTexts(loaded, diagnostics)
@@ -265,6 +294,7 @@ export function compilePacks(loaded: LoadedPack[], diagnostics: Diagnostic[] = [
   }
 
   compileRollModes(loaded, registry, diagnostics)
+  compileDice(loaded, registry, diagnostics)
 
   // First pass: register ids so references can be resolved in any order.
   const raw = new Map<string, { definition: Definition; pack: string; file: string }>()
@@ -564,7 +594,11 @@ class CompileContext {
     const probe = roll.replace(/\{\{[^}]*\}\}/g, '1')
     try {
       const parsed = parseDice(probe)
-      return TEMPLATE.test(roll) ? { roll } : { roll, parsedRoll: parsed }
+      // Dice of a pack's own (`d(dice.feat)`) are bound to their faces now, unless a
+      // template builds the roll: then when it's rolled.
+      return TEMPLATE.test(roll)
+        ? { roll }
+        : { roll, parsedRoll: bindDice(parsed, diceLookup(this.registry, this.pack)) }
     } catch (error) {
       this.error(at, (error as Error).message)
       return { roll }
@@ -735,6 +769,82 @@ function compileRollModes(loaded: LoadedPack[], registry: Registry, diagnostics:
           at: `roll-modes.modes.${mode.localId}.cancels`,
         })
     }
+}
+
+/** Reads every pack's `kind: dice` into the registry: each die's faces, from face 1. */
+function compileDice(loaded: LoadedPack[], registry: Registry, diagnostics: Diagnostic[]) {
+  for (const pack of loaded)
+    for (const extra of pack.extras) {
+      if (extra.kind !== 'dice') continue
+      const parsed = diceSchema.safeParse(extra.data)
+      const problem = (message: string, at?: string) =>
+        diagnostics.push({
+          severity: 'error',
+          message,
+          pack: pack.manifest.id,
+          file: extra.file,
+          ...(at && { at }),
+        })
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues)
+          problem(issue.message, ['dice', ...issue.path.map(String)].join('.'))
+        continue
+      }
+      const d = parsed.data
+      const id = `${pack.manifest.id}/${d.id}`
+      if (registry.dice.has(id)) problem(`Duplicate die "${d.id}"`)
+      const faces = Array.from({ length: d.sides }, (_, i) => {
+        const own = d.faces?.[String(i + 1)]
+        const marks = own?.marks === undefined ? [] : [own.marks].flat()
+        return {
+          value: own?.value ?? i + 1,
+          ...(marks.length > 0 && { marks }),
+          ...(own?.show && { show: own.show }),
+          ...(own?.name && { name: own.name }),
+        }
+      })
+      registry.dice.set(id, {
+        id,
+        pack: pack.manifest.id,
+        localId: d.id,
+        ...(d.name && { name: d.name }),
+        ...(d.description && { description: d.description }),
+        tags: d.tags ?? [],
+        faces,
+      })
+    }
+}
+
+/** Whether a die of a pack's own has this full id (`pack/id`), for `d(dice.feat)`. */
+const hasDie =
+  (registry: Registry): RefScope['has'] =>
+  (kind, id) =>
+    kind === 'dice' && registry.dice.has(id)
+
+/**
+ * The dice of their own a roll written in `pack` may name (`dice.feat`, `tor/dice.feat`), as
+ * its dice see them: the full id and the faces (names in the language asked, else the base).
+ */
+export function diceLookup(registry: Registry, pack: string, locale?: string): DiceLookup {
+  const scope = refScope(registry, pack, hasDie(registry))
+  return (name) => {
+    const target = findRef(scope, name)
+    const die = target ? registry.dice.get(target) : undefined
+    if (!die) return undefined
+    const named = (t: LocalizedText | undefined) =>
+      t === undefined
+        ? undefined
+        : typeof t === 'string'
+          ? t
+          : (t[locale ?? ''] ?? Object.values(t)[0])
+    return {
+      id: die.id,
+      faces: die.faces.map(({ name, ...face }) => {
+        const said = named(name)
+        return { ...face, ...(said && { name: said }) }
+      }),
+    }
+  }
 }
 
 /** Whether a roll mode has this full id (`pack/id`), for references to roll modes. */

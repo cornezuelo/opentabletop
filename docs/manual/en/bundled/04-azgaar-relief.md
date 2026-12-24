@@ -1,6 +1,6 @@
 # Azgaar's relief icons
 
-**Azgaar's relief icons** is a bundled pack of images alone, no definitions: the relief icons of [Azgaar's Fantasy Map Generator](https://github.com/Azgaar/Fantasy-Map-Generator), by Max Haniyeu, for [map styles](../packs/20-map-styles.md) to draw terrains with. It's MIT-licensed, which allows maps and pictures made with them too. Core's **Relief** style and the Grey Marches' **Engraved atlas** draw with it, and both packs depend on it.
+**Azgaar's relief icons** is a bundled pack of images alone, no definitions: the relief icons of [Azgaar's Fantasy Map Generator](https://github.com/Azgaar/Fantasy-Map-Generator), by Max Haniyeu, for [map styles](../packs/21-map-styles.md) to draw terrains with. It's MIT-licensed, which allows maps and pictures made with them too. Core's **Relief** style and the Grey Marches' **Engraved atlas** draw with it, and both packs depend on it.
 
 ## What's in it
 
@@ -24,4 +24,4 @@ art:
     forest: { images: azgaar-relief/illustrated/conifer-1.svg, count: 3 }
 ```
 
-Your own pictures go in a pack of yours with **+ Image** on a pack's page ([Packs](../packs/21-packs.md)).
+Your own pictures go in a pack of yours with **+ Image** on a pack's page ([Packs](../packs/22-packs.md)).

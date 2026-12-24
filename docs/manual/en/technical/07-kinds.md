@@ -11,6 +11,7 @@ The kinds are a **fixed set**: each one is read by an engine that knows it, and 
 | `generator`    | Several rolls joined in one text                                            | The Oracle; anything that rolls, when it names it (below)                     | Any               |
 | `deck`         | Cards drawn without putting them back                                       | The Oracle; anything that rolls, when it names it (it draws a card)           | Any               |
 | `roll-modes`   | Ways of rolling a table several times and keeping one total                 | The Oracle (every roll)                                                       | One               |
+| `dice`         | A die with faces of its own: what each counts, its marks, what's drawn      | The Oracle (rolls that name it: `2d(dice.feat)`)                              | Any               |
 | `travel-rules` | How a trip works: speeds, terrains, actions, checks                         | Map Play, the Travel app                                                      | One per system    |
 | `bindings`     | Which table answers each check of a trip, the party's stats                 | Map Play, the Travel app                                                      | One per system    |
 | `calendar`     | Months, seasons, weekdays, moons and holidays                               | Trips, the world clock (Map's World panel, the Campaign app)                  | One per system    |
@@ -28,7 +29,7 @@ The kinds are a **fixed set**: each one is read by an engine that knows it, and 
 
 **Who reads what.** Tables, oracles, generators and decks are all things you can roll, and anything that rolls can roll any of them: the Oracle by hand, a trip's check or discovery when a binding names it (`resolve: deck.omens` draws a card), an action's `roll:` step (`roll: table.ruins`), an entry or card that rolls another (`table:`), a generator's field, a progress clock as it fills (`resolve:`) and a faction's world turn (`turn:`). **How many:** one of a kind that describes the whole system (its roll modes, travel rules, bindings, calendar, sheet: a system has one way of doing each), any number of the rest. A pack with several [systems](#systems) has one set for each, told apart by their ids. Weather models are many because a system may have several climates (the coast and the mountains, each bound to its own check).
 
-Translations of names and texts go in `locales/<language>/` files with the same name, for every kind; the ones that aren't tables are keyed by kind and id (`calendar/marcher-reckoning:`): see [Translations](../packs/22-translations.md#rules-calendars-weather-and-roll-modes). The examples below are in the base language only.
+Translations of names and texts go in `locales/<language>/` files with the same name, for every kind; the ones that aren't tables are keyed by kind and id (`calendar/marcher-reckoning:`): see [Translations](../packs/23-translations.md#rules-calendars-weather-and-roll-modes). The examples below are in the base language only.
 
 ## Tables
 
@@ -43,7 +44,7 @@ entries:
   - { id: storm, range: 4-6, result: Storm, table: table.storm-damage }
 ```
 
-Entries have a `range` of totals (or a `weight`), a `result` text (which may be [styled](09-syntax.md#styled-texts): `'[**hostile**]{red}'`), and optionally `when` / `unless` (conditions), `set` (values the result gives), `table` / `generator` (roll another one), `once` / `maxOccurrences` (limits per session), `again` (rolls its own table that many more times, "roll twice": `again: 2`, the texts they give as `{{result}}`; a row that rolls again, or that came up already, is rolled anew, unless `again: { times: 2, repeats: true }`; not with `table` / `generator`), `effects` (changes to the party's values), `pause` (stop the trip when it comes up) and `notable` (`true`: an important moment of the trip, shown up front; `false`: never one, nor what it sets off: its pause, the fight it starts). The table may also have `against` (the number its roll is compared with, so its entries go by how it went: [Rolled against a number](../oracle/08-dice-and-templates.md#rolled-against-a-number)), `choose` (chosen by the player instead of rolled, and then no `roll`: `true`, or `{ by: '{{encounter.target}}', score: guard }`, who chooses and the value each entry sets that's shown beside it and taken highest by the computer: [Chosen, not rolled](../oracle/08-dice-and-templates.md#chosen-not-rolled)), `by` (whose roll it is, read as it's rolled, as a generator's rolled field says it: `by: '{{who}}'`; absent, whoever acts), `clamp`, `onExhausted`, `modes`, `modeWhen` and `modeUnless`, and, as every table, oracle, generator and deck, `tags`: words that sort it (`tags: [people, names]`), which the Oracle's and Map's **Filter** read; they mean nothing else, and `rules` is only our packs' habit for what their systems roll. Everything about them: [Editing](../oracle/04-editing.md) and [YAML](../packs/23-yaml-reference.md).
+Entries have a `range` of totals (or a `weight`), a `result` text (which may be [styled](09-syntax.md#styled-texts): `'[**hostile**]{red}'`), and optionally `when` / `unless` (conditions), `set` (values the result gives), `table` / `generator` (roll another one), `once` / `maxOccurrences` (limits per session), `again` (rolls its own table that many more times, "roll twice": `again: 2`, the texts they give as `{{result}}`; a row that rolls again, or that came up already, is rolled anew, unless `again: { times: 2, repeats: true }`; not with `table` / `generator`), `effects` (changes to the party's values), `pause` (stop the trip when it comes up) and `notable` (`true`: an important moment of the trip, shown up front; `false`: never one, nor what it sets off: its pause, the fight it starts). The table may also have `against` (the number its roll is compared with, so its entries go by how it went: [Rolled against a number](../oracle/08-dice-and-templates.md#rolled-against-a-number)), `choose` (chosen by the player instead of rolled, and then no `roll`: `true`, or `{ by: '{{encounter.target}}', score: guard }`, who chooses and the value each entry sets that's shown beside it and taken highest by the computer: [Chosen, not rolled](../oracle/08-dice-and-templates.md#chosen-not-rolled)), `by` (whose roll it is, read as it's rolled, as a generator's rolled field says it: `by: '{{who}}'`; absent, whoever acts), `clamp`, `onExhausted`, `modes`, `modeWhen` and `modeUnless`, and, as every table, oracle, generator and deck, `tags`: words that sort it (`tags: [people, names]`), which the Oracle's and Map's **Filter** read; they mean nothing else, and `rules` is only our packs' habit for what their systems roll. Everything about them: [Editing](../oracle/04-editing.md) and [YAML](../packs/24-yaml-reference.md).
 
 **What other tables see:** a table rolled from another (`table:`) gives its text as `{{result}}` and its `set` values to the trip and to later checks of the day (see [What tables see](04-what-tables-see.md)).
 
@@ -190,7 +191,7 @@ entries: # no dice: chosen among the rows that hold (here, one)
 
 **Its back.** `back:` gives a deck's cards a back of its own on the card table, where they lie face down before they're turned (an image of a pack, `back: my-pack/cards/back.webp`); without one, the table's own back.
 
-A pack's own pictures go in its folder (`cards/fool.webp`) and are named with its id (`my-pack/cards/fool.webp`); see [Packs](../packs/21-packs.md).
+A pack's own pictures go in its folder (`cards/fool.webp`) and are named with its id (`my-pack/cards/fool.webp`); see [Packs](../packs/22-packs.md).
 
 ## Oracle inputs
 
@@ -265,6 +266,28 @@ modes:
 When several apply (one chosen by hand plus some on their own), the ones that cancel each other drop out and the first of the rest is used (the one chosen by hand, then `modeWhen`'s order, then `modeUnless`', then the modes of every roll). Modes are referenced like tables, by their kind and id (`roll-modes.advantage`): the pack's own first, then its dependencies' (the Grey Marches use Core's `roll-modes.advantage`), or with the pack in front (`core/roll-modes.advantage`). Core declares advantage and disadvantage and the Grey Marches add _Carefully_ (three rolls, the middle one). The old `advantage: true` does nothing now and warns.
 
 **What tables see:** nothing: modes aren't values; a table uses them through `modes`, `modeWhen` and `modeUnless`, and a mode with its own `when` / `unless` takes every roll it fits.
+
+## Dice of their own
+
+A die with **faces of its own**, for games whose dice aren't numbered from 1 up: a face that counts 0 (an eye), one that wins whatever the total (a rune), a sign beside a number. One definition per die. In the Packs app, a system's **Dice** tab edits them ([Dice](../packs/16-dice.md)). A made-up example:
+
+```yaml
+kind: dice
+id: omen
+name: Omen die
+sides: 8 # faces numbered 1 to 8, each counting its number…
+faces: # …unless it says otherwise, by its number
+  1: { value: 0, marks: curse, show: '☠', name: the skull } # counts 0, marked
+  8: { marks: [blessing, crown], show: '♛', name: the crown } # counts 8, two marks
+```
+
+- `value`: what the face adds to the total (absent, its number); keeping the highest or lowest goes by it.
+- `marks`: a word or a list, counted by the tables that roll it as `dice.marks.<mark>` (how many of the dice kept show it).
+- `show`: what's drawn on the face instead of its number (8 characters at most); `name`: the face in words, said where the player picks it.
+
+A roll names it in brackets after the `d`, by its kind and id: `1d(dice.omen)`, `3d(dice.omen)kh2`, `1d(dice.omen) + 2d6`; another pack's with its pack in front (`d(other/dice.omen)`, a dependency). Tables, oracles and generators roll them (their `roll`, a generator's fields, texts' `{{…}}`); a die no pack declares is a problem of the pack. A roll mode with `extra` adds one of the first term's dice. Translations: `dice/omen: { name: …, faces: { 1: { name: … } } }`.
+
+**What tables see:** a table rolling them reads `roll` (their total), `dice.faces` (what the dice kept count) and `dice.marks.<mark>`.
 
 ## Travel rules
 
@@ -748,7 +771,7 @@ places:
 
 ## Pieces
 
-Shapes of cells drawn in text, laid on empty cells as the party comes to them (`pieces:` in its [system](#systems), a list). What each part does, in plain words: [Pieces](../packs/24-pieces.md).
+Shapes of cells drawn in text, laid on empty cells as the party comes to them (`pieces:` in its [system](#systems), a list). What each part does, in plain words: [Pieces](../packs/25-pieces.md).
 
 ```yaml
 kind: pieces
@@ -797,7 +820,7 @@ pieces:
 - A piece with no exits is laid from any side.
 - `exits` take `name`, `tags` and `fields` too: `C: { kind: hidden-path, fields: { state: hidden } }` is a way a check finds, and `B: { kind: door, fields: { state: barred } }` a door laid shut, kept so by its kind's `passable` until an action changes its state. Dice in a value are rolled as the piece is laid, each exit its own roll, kept on the map: `fields: { state: barred, bar: '{{1d3}}' }`.
 - `exits:` beside `pieces:` (the catalogue's own) says what every exit of a kind has, unless the exit says otherwise: `exits: { door: { fields: { lock: '{{min(max(1d20 - 11, 0), 1)}}' } } }` rolls a lock for every door laid; an exit's own `fields` win a key they share.
-- `newMap: true` (or `newMap: { name: … }`, the new map's name, translated like other texts): the exit leads into a map of its own, made when the piece is laid: a blank [sub-map](../map/13-sub-maps.md) drawn like the map, hanging from the piece's cell beside the letter, its way of the exit's `kind`; unnamed, it's called after the map above. It's never the way in, and leaves no connection beyond. [Pieces](../packs/24-pieces.md#an-exit-into-a-new-map).
+- `newMap: true` (or `newMap: { name: … }`, the new map's name, translated like other texts): the exit leads into a map of its own, made when the piece is laid: a blank [sub-map](../map/13-sub-maps.md) drawn like the map, hanging from the piece's cell beside the letter, its way of the exit's `kind`; unnamed, it's called after the map above. It's never the way in, and leaves no connection beyond. [Pieces](../packs/25-pieces.md#an-exit-into-a-new-map).
 - Bound as `discover.piece` in [bindings](#bindings): `piece: { resolve: table.next-piece, first: room, tries: 3, otherwise: dead-end, keepOpen: true }`, a table or deck whose results `set: { piece: <id> }`. `keepOpen` (`true`, or a condition on what the table sees, `{ pieces.total: { lt: 8 } }`, the map's own sheet too: `{ pieces.room: { lt: '{{map.values.rooms}}' } }`): while it holds, a piece that would leave no exit waiting anywhere on the map doesn't fit; `otherwise` is laid even so.
 - Translated keyed `pieces/<id>`, by piece (`pieces: { passage: { name: Pasillo } }`).
 
@@ -1096,5 +1119,5 @@ regions: { fill: 0.08, border: 0.05, dashed: true, borderOpacity: 0.6 }
 - `captions`, by kind (`hexNames`, `regionNames`, `tokenNames`): `show`, `font` (`fell`, `cinzel` or `sans`), `size` (1 the usual), `color` (absent: automatic), `italic`, `halo` and `haloColor`, as **Map settings → Map texts**.
 - `regions`: `fill` and `borderOpacity` (0 to 1), `border` (in cells' sizes, 0 for none) and `dashed`, as **Map settings → Regions**.
 - A map whose style isn't loaded is drawn in the Schematic one, and keeps naming its own.
-- Edited in forms in the Packs app ([Map styles](../packs/20-map-styles.md)) and beside the map in **Map settings → Style → Edit**; **Make a copy** there makes a style of yours (in the pack `my-styles`) from a bundled one.
+- Edited in forms in the Packs app ([Map styles](../packs/21-map-styles.md)) and beside the map in **Map settings → Style → Edit**; **Make a copy** there makes a style of yours (in the pack `my-styles`) from a bundled one.
 - Translated keyed `style/<id>` (`name`, `description`).

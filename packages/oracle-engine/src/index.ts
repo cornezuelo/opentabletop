@@ -1,7 +1,14 @@
 import { compilePacks, type Registry } from './compile/compile'
 import { loadPackFiles, type Diagnostic, type PackFile } from './loader/load'
 
-export { compilePacks, packImage, packImages, refScope, resolveRef } from './compile/compile'
+export {
+  compilePacks,
+  diceLookup,
+  packImage,
+  packImages,
+  refScope,
+  resolveRef,
+} from './compile/compile'
 export {
   dynamicKind,
   findRef,

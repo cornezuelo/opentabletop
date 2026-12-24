@@ -1,0 +1,6 @@
+dice/fate:
+  name: Dado del destino
+  description: Un dado de seis caras cuyo 1 es un tropiezo (✕) y cuyo 6 es una ventura (★).
+  faces:
+    1: { name: un tropiezo }
+    6: { name: una ventura }

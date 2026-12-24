@@ -672,3 +672,38 @@ entries:
     result: 'Herbs of the Greywood, and something sharper: the hedge-witches’ cordial ({{roll}})'
     effects: { acting.items.cordial.known: 1 }
   - { id: unknown, range: 2-7, result: 'Herbs, and nothing they know ({{roll}})' }
+---
+# Rolled by _Cast the bones_ (travel.yaml): three of the hedge-witches' knucklebones (dice.yaml)
+# against 9; what their faces show counts before their total.
+kind: table
+id: augury
+tags: [travel, rules]
+name: Augury
+description: |-
+  Rolled by _Cast the bones_: three knucklebones against 9, four and the best three kept for one with renown 2 or more. An ember under the full Ember Moon is a sign of the Moon (Fortune and legend); two crescents are ill (morale −1); two fair faces are fair (morale +1); else 9 or more reads the road ahead (fatigue −1).
+
+  **Shows:** dice of a pack's own rolled by a table (`roll: 3d(dice.bone)`), what their faces show read as marks (`dice.marks.ember`, `dice.marks.ill: { gte: 2 }`) before their total against a number (`against: { gte: 9 }`); a roll mode that adds one of those dice and keeps the three that count most (`roll-modes.devout`, `extra: 1`), offered by hand and taken by itself by whoever casts (`modeWhen: { roll-modes.devout: { acting.values.renown: { gte: 2 } } }`); the bones drawn on the dice tray with their faces (☾ ☼ ✦), and given face by face when you roll your own.
+roll: 3d(dice.bone)
+against: { gte: 9 }
+modes: [roll-modes.devout]
+modeWhen:
+  roll-modes.devout: { acting.values.renown: { gte: 2 } }
+entries:
+  - id: ember-moon
+    when: { all: [{ dice.marks.ember: { gte: 1 } }, { time.moons.ember: full }] }
+    result: 'An ember under the full Ember Moon: the Moon has heard you'
+    effects: { party.values.fortune: 1, party.values.legend: 1 }
+  - id: ill
+    when: { dice.marks.ill: { gte: 2 } }
+    result: 'Two crescents: the bones are ill-omened'
+    effects: { party.stats.morale: -1 }
+  - id: fair
+    when: { dice.marks.fair: { gte: 2 } }
+    result: 'Fair faces: the road will be kind'
+    effects: { party.stats.morale: 1 }
+  - id: clear
+    when: { against.success: true }
+    result: 'The bones read the road ahead ({{roll}} against {{against.target}})'
+    effects: { party.stats.fatigue: -1 }
+  - id: silent
+    result: 'The bones say nothing ({{roll}} against {{against.target}})'

@@ -72,6 +72,9 @@ travel-rules/default:
     rite:
       name: Rito de la Luna Ascua
       description: 'En un santuario del camino, solo con la Luna Ascua llena: dos horas de oración. Moral +2, fuera la fatiga, se vacía el pavor de cada compañero y su temple sube un dado; una marca de leyenda, y un renombre para cada uno.'
+    cast-bones:
+      name: Echar las tabas
+      description: 'En un santuario del camino, una vez al día: media hora echando tres tabas (cuatro, quedándose con las tres mejores, para quien tenga renombre 2 o más). Sus caras pueden traer Fortuna con la Luna Ascua llena, presagios aciagos o propicios; si no, 9 o más lee el camino que viene (fatiga −1).'
     grumble:
       name: Los mercenarios refunfuñan
       description: Tras un día sin comida suficiente, los mercenarios se niegan a marchar.

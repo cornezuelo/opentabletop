@@ -1,4 +1,4 @@
-import { bounds } from '@open-tabletop/dice'
+import { bounds, isGivenDice, type GivenDice } from '@open-tabletop/dice'
 import type { DrawnCard, WantedChoice, WantedDraw, WantedRoll } from '@open-tabletop/oracle-engine'
 import type { Roller } from '@open-tabletop/variables'
 
@@ -6,10 +6,11 @@ import type { Roller } from '@open-tabletop/variables'
 export type HandRoll = WantedRoll & { target?: string }
 
 /**
- * What the player gave for each of their rolls, draws and choices, in order: a total, a card,
- * the key of a row chosen, or `null` (a roll the computer's).
+ * What the player gave for each of their rolls, draws and choices, in order: a total, their
+ * dice one by one (a roll with dice of a pack's own: `{ dice: [[11], [6, 3]] }`), a card, the
+ * key of a row chosen, or `null` (a roll the computer's).
  */
-export type Given = number | DrawnCard | string | null
+export type Given = number | GivenDice | DrawnCard | string | null
 
 /**
  * A roll the player hasn't given yet: the step stops there until they roll it. A draw from a
@@ -52,7 +53,8 @@ export function hasChance(dice: string): boolean {
  * chance (`hasChance`) is never the player's: it's not asked for, nor counted among theirs.
  */
 export interface Hand {
-  next(roll: HandRoll): number | undefined
+  /** A roll: its total, or the player's dice one by one (`GivenDice`), or the computer's. */
+  next(roll: HandRoll): number | GivenDice | undefined
   /**
    * A row of a table chosen: the one the player chose, or a stop at it (`Wanted`) when the
    * choice is theirs, or the computer's (undefined).
@@ -89,7 +91,7 @@ export function handOf(
       if (typeof given[at] === 'string') return undefined
       if (at < given.length) {
         const total = given[at++]
-        return typeof total === 'number' ? total : undefined
+        return typeof total === 'number' || isGivenDice(total) ? total : undefined
       }
       if (asks) throw new Wanted(roll)
       return undefined
@@ -100,7 +102,7 @@ export function handOf(
       if (typeof given[at] === 'string') return undefined
       if (at < given.length) {
         const card = given[at++]
-        return card !== null && typeof card === 'object' ? card : undefined
+        return card !== null && typeof card === 'object' && !isGivenDice(card) ? card : undefined
       }
       if (asks) throw new Wanted({ dice: '', source: draw.deck }, draw)
       return undefined
@@ -123,5 +125,13 @@ export function handRoller(
   roll: Omit<HandRoll, 'dice'>,
   otherwise: Roller | undefined,
 ): Roller {
-  return (dice) => hand.next({ ...roll, dice: dice.trim() }) ?? otherwise?.(dice)
+  return (dice) => totalOf(hand.next({ ...roll, dice: dice.trim() })) ?? otherwise?.(dice)
+}
+
+/**
+ * A roll given as a total, for what reads only totals (an effect's dice): dice given one by
+ * one are only for rolls of the Oracle's, which read their faces; there, the computer's.
+ */
+export function totalOf(given: number | GivenDice | undefined): number | undefined {
+  return typeof given === 'number' ? given : undefined
 }

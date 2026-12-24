@@ -11,6 +11,7 @@ Los tipos son un **conjunto fijo**: cada uno lo lee un motor que lo conoce, y un
 | `generator`    | Varias tiradas unidas en un texto                                                         | El Oráculo; cualquier cosa que tira, si lo nombra (abajo)                                                   | Los que quieras  |
 | `deck`         | Cartas que se roban sin devolverlas                                                       | El Oráculo; cualquier cosa que tira, si lo nombra (roba una carta)                                          | Los que quieras  |
 | `roll-modes`   | Formas de tirar una tabla varias veces y quedarse con un total                            | El Oráculo (cada tirada)                                                                                    | Uno              |
+| `dice`         | Un dado con caras propias: lo que cuenta cada una, sus marcas, lo que lleva dibujado      | El Oráculo (las tiradas que lo nombran: `2d(dice.feat)`)                                                    | Cualquiera       |
 | `travel-rules` | Cómo funciona un viaje: velocidades, terrenos, acciones, comprobaciones…                  | Jugar de Mapa, la aplicación Viajes                                                                         | Uno por sistema  |
 | `bindings`     | Qué tabla responde a cada comprobación del viaje, las características                     | Jugar de Mapa, la aplicación Viajes                                                                         | Uno por sistema  |
 | `calendar`     | Meses, estaciones, días de la semana, lunas y fiestas                                     | Los viajes, el reloj del mundo (el panel Mundo de Mapa, la aplicación Campaña)                              | Uno por sistema  |
@@ -28,7 +29,7 @@ Los tipos son un **conjunto fijo**: cada uno lo lee un motor que lo conoce, y un
 
 **Quién lee qué.** Las tablas, oráculos, generadores y mazos son todo cosas que se tiran, y cualquier cosa que tira puede tirar cualquiera de ellas: el Oráculo a mano, una comprobación del viaje o el descubrimiento si un binding la nombra (`resolve: deck.omens` roba una carta), el paso `roll:` de una acción (`roll: table.ruins`), una entrada o carta que tira otra (`table:`), el campo de un generador, un reloj de progreso al llenarse (`resolve:`) y el turno del mundo de una facción (`turn:`). **Cuántos:** uno de los tipos que describen el sistema entero (sus modos de tirada, reglas de viaje, bindings, calendario, hoja: un sistema tiene una forma de hacer cada cosa), los que quieras del resto. Un pack con varios [sistemas](#sistemas) tiene un juego de ellos para cada uno, distinguidos por sus ids. Los modelos de clima pueden ser varios porque un sistema puede tener varios climas (la costa y las montañas, cada uno atado a su comprobación).
 
-Las traducciones de nombres y textos van en ficheros `locales/<idioma>/` con el mismo nombre, para todos los tipos; los que no son tablas, por tipo e id (`calendar/marcher-reckoning:`): mira [Traducciones](../packs/22-translations.md#reglas-calendarios-clima-y-modos-de-tirada). Los ejemplos de abajo van solo en el idioma base.
+Las traducciones de nombres y textos van en ficheros `locales/<idioma>/` con el mismo nombre, para todos los tipos; los que no son tablas, por tipo e id (`calendar/marcher-reckoning:`): mira [Traducciones](../packs/23-translations.md#reglas-calendarios-clima-y-modos-de-tirada). Los ejemplos de abajo van solo en el idioma base.
 
 ## Tablas
 
@@ -43,7 +44,7 @@ entries:
   - { id: storm, range: 4-6, result: Tormenta, table: table.storm-damage }
 ```
 
-Las entradas tienen un `range` de totales (o un `weight`), un texto `result` (que puede llevar [estilo](09-syntax.md#textos-con-estilo): `'[**hostiles**]{red}'`) y, si hace falta, `when` / `unless` (condiciones), `set` (valores que da el resultado), `table` / `generator` (tirar otra), `once` / `maxOccurrences` (límites por sesión), `again` (vuelve a tirar su propia tabla esas veces más, «tira dos veces»: `again: 2`, los textos que dan como `{{result}}`; una fila que vuelve a tirar, o que ya salió, se tira de nuevo, salvo con `again: { times: 2, repeats: true }`; no junto con `table` / `generator`), `effects` (cambios en los valores del grupo), `pause` (detener el viaje cuando sale) y `notable` (`true`: un momento importante del viaje, que se muestra delante; `false`: nunca lo es, ni lo que provoca: su pausa, el combate que empieza). La tabla puede tener además `against` (el número con el que se compara su tirada, para que sus entradas vayan por cómo fue: [Tirada contra un número](../oracle/08-dice-and-templates.md#tirada-contra-un-número)), `choose` (la elige el jugador en vez de tirarla, y entonces sin `roll`: `true`, o `{ by: '{{encounter.target}}', score: guard }`, quién elige y el valor que fija cada entrada, mostrado a su lado y el más alto el del ordenador: [Se elige, no se tira](../oracle/08-dice-and-templates.md#se-elige-no-se-tira)), `by` (de quién es la tirada, leído al tirarla, como lo dice el campo tirado de un generador: `by: '{{who}}'`; si no está, quien actúa), `clamp`, `onExhausted`, `modes`, `modeWhen` y `modeUnless`, y, como toda tabla, oráculo, generador y mazo, `tags`: palabras que la clasifican (`tags: [people, names]`), que lee el **Filtrar** del Oráculo y de Mapa; no significan nada más, y `rules` es solo la costumbre de nuestros packs para lo que tiran sus sistemas. Todo sobre ellas: [Editar](../oracle/04-editing.md) y [YAML](../packs/23-yaml-reference.md).
+Las entradas tienen un `range` de totales (o un `weight`), un texto `result` (que puede llevar [estilo](09-syntax.md#textos-con-estilo): `'[**hostiles**]{red}'`) y, si hace falta, `when` / `unless` (condiciones), `set` (valores que da el resultado), `table` / `generator` (tirar otra), `once` / `maxOccurrences` (límites por sesión), `again` (vuelve a tirar su propia tabla esas veces más, «tira dos veces»: `again: 2`, los textos que dan como `{{result}}`; una fila que vuelve a tirar, o que ya salió, se tira de nuevo, salvo con `again: { times: 2, repeats: true }`; no junto con `table` / `generator`), `effects` (cambios en los valores del grupo), `pause` (detener el viaje cuando sale) y `notable` (`true`: un momento importante del viaje, que se muestra delante; `false`: nunca lo es, ni lo que provoca: su pausa, el combate que empieza). La tabla puede tener además `against` (el número con el que se compara su tirada, para que sus entradas vayan por cómo fue: [Tirada contra un número](../oracle/08-dice-and-templates.md#tirada-contra-un-número)), `choose` (la elige el jugador en vez de tirarla, y entonces sin `roll`: `true`, o `{ by: '{{encounter.target}}', score: guard }`, quién elige y el valor que fija cada entrada, mostrado a su lado y el más alto el del ordenador: [Se elige, no se tira](../oracle/08-dice-and-templates.md#se-elige-no-se-tira)), `by` (de quién es la tirada, leído al tirarla, como lo dice el campo tirado de un generador: `by: '{{who}}'`; si no está, quien actúa), `clamp`, `onExhausted`, `modes`, `modeWhen` y `modeUnless`, y, como toda tabla, oráculo, generador y mazo, `tags`: palabras que la clasifican (`tags: [people, names]`), que lee el **Filtrar** del Oráculo y de Mapa; no significan nada más, y `rules` es solo la costumbre de nuestros packs para lo que tiran sus sistemas. Todo sobre ellas: [Editar](../oracle/04-editing.md) y [YAML](../packs/24-yaml-reference.md).
 
 **Qué ven otras tablas:** una tabla tirada desde otra (`table:`) da su texto como `{{result}}` y sus valores `set` al viaje y a las comprobaciones siguientes del día (mira [Qué ven las tablas](04-what-tables-see.md)).
 
@@ -189,7 +190,7 @@ entries: # sin dados: se elige entre las filas que se cumplen (aquí, una)
 
 **Su dorso.** `back:` da a las cartas de un mazo su propio dorso en la mesa de cartas, donde están boca abajo antes de darles la vuelta (una imagen de un pack, `back: my-pack/cards/back.webp`); sin él, el dorso de la mesa.
 
-Las imágenes propias de un pack van en su carpeta (`cards/fool.webp`) y se nombran con su id (`my-pack/cards/fool.webp`); ver [Packs](../packs/21-packs.md).
+Las imágenes propias de un pack van en su carpeta (`cards/fool.webp`) y se nombran con su id (`my-pack/cards/fool.webp`); ver [Packs](../packs/22-packs.md).
 
 ## Entradas de los oráculos
 
@@ -264,6 +265,28 @@ modes:
 Cuando se aplican varios (uno elegido a mano más otros por sí solos), los que se anulan entre sí se caen y se usa el primero de los demás (el elegido a mano, luego el orden de `modeWhen`, luego el de `modeUnless`, luego los modos de toda tirada). Los modos se referencian como las tablas, por su tipo e id (`roll-modes.advantage`): primero los del propio pack, luego los de sus dependencias (las Marcas Grises usan el `roll-modes.advantage` de Core), o con el pack delante (`core/roll-modes.advantage`). Core declara ventaja y desventaja y las Marcas Grises añaden _Con cuidado_ (tres tiradas, la del medio). El antiguo `advantage: true` ya no hace nada y avisa.
 
 **Qué ven las tablas:** nada: los modos no son valores; una tabla los usa con `modes`, `modeWhen` y `modeUnless`, y un modo con su propio `when` / `unless` se aplica a toda tirada a la que corresponda.
+
+## Dados propios
+
+Un dado con **caras propias**, para juegos cuyos dados no van numerados desde el 1: una cara que cuenta 0 (un ojo), otra que gana sea cual sea el total (una runa), un signo junto a un número. Una definición por dado. En la aplicación Packs, la pestaña **Dados** de un sistema los edita ([Dados](../packs/16-dice.md)). Un ejemplo inventado:
+
+```yaml
+kind: dice
+id: omen
+name: Dado de augurio
+sides: 8 # caras numeradas del 1 al 8, cada una cuenta su número…
+faces: # …salvo que diga otra cosa, por su número
+  1: { value: 0, marks: curse, show: '☠', name: la calavera } # cuenta 0, marcada
+  8: { marks: [blessing, crown], show: '♛', name: la corona } # cuenta 8, dos marcas
+```
+
+- `value`: lo que suma la cara al total (si falta, su número); quedarse con la más alta o la más baja va por esto.
+- `marks`: una palabra o una lista, que cuentan las tablas que lo tiran como `dice.marks.<marca>` (cuántos de los dados que se quedan la muestran).
+- `show`: lo que lleva dibujado la cara en lugar de su número (8 caracteres como mucho); `name`: la cara dicha con palabras, que se dice donde el jugador la elige.
+
+Una tirada lo nombra entre paréntesis después de la `d`, por su clase y su id: `1d(dice.omen)`, `3d(dice.omen)kh2`, `1d(dice.omen) + 2d6`; el de otro pack con su pack delante (`d(otro/dice.omen)`, una dependencia). Los tiran las tablas, los oráculos y los generadores (su `roll`, los campos de un generador, los `{{…}}` de los textos); un dado que no declara ningún pack es un problema del pack. Un modo de tirada con `extra` añade uno de los dados del primer término. Traducciones: `dice/omen: { name: …, faces: { 1: { name: … } } }`.
+
+**Lo que ven las tablas:** una tabla que los tira lee `roll` (su total), `dice.faces` (lo que cuentan los dados que se quedan) y `dice.marks.<marca>`.
 
 ## Reglas de viaje
 
@@ -749,7 +772,7 @@ places:
 
 ## Piezas
 
-Formas de casillas dibujadas en texto, colocadas en casillas vacías según llega el grupo (`pieces:` en su [sistema](#sistemas), una lista). Qué hace cada parte, en palabras sencillas: [Piezas](../packs/24-pieces.md).
+Formas de casillas dibujadas en texto, colocadas en casillas vacías según llega el grupo (`pieces:` en su [sistema](#sistemas), una lista). Qué hace cada parte, en palabras sencillas: [Piezas](../packs/25-pieces.md).
 
 ```yaml
 kind: pieces
@@ -798,7 +821,7 @@ pieces:
 - Una pieza sin salidas se coloca desde cualquier lado.
 - `exits` admite también `name`, `tags` y `fields`: `C: { kind: hidden-path, fields: { state: hidden } }` es un camino que encuentra una comprobación, y `B: { kind: door, fields: { state: barred } }` una puerta colocada cerrada, que el `passable` de su tipo mantiene así hasta que una acción cambia su estado. Los dados de un valor se tiran al colocar la pieza, cada salida su tirada, y quedan en el mapa: `fields: { state: barred, bar: '{{1d3}}' }`.
 - `exits:` junto a `pieces:` (el del catálogo) dice qué tiene cada salida de un tipo, salvo que la salida diga otra cosa: `exits: { door: { fields: { lock: '{{min(max(1d20 - 11, 0), 1)}}' } } }` tira una cerradura para cada puerta colocada; los `fields` propios de una salida ganan en una clave que compartan.
-- `newMap: true` (o `newMap: { name: … }`, el nombre del mapa nuevo, traducido como los demás textos): la salida lleva a un mapa propio, creado al colocar la pieza: un [submapa](../map/13-sub-maps.md) en blanco dibujado como el mapa, que cuelga de la casilla de la pieza junto a la letra, con un camino del `kind` de la salida; sin nombre, se llama como el mapa de arriba. Nunca es la entrada, y no deja conexión más allá. [Piezas](../packs/24-pieces.md#una-salida-a-un-mapa-nuevo).
+- `newMap: true` (o `newMap: { name: … }`, el nombre del mapa nuevo, traducido como los demás textos): la salida lleva a un mapa propio, creado al colocar la pieza: un [submapa](../map/13-sub-maps.md) en blanco dibujado como el mapa, que cuelga de la casilla de la pieza junto a la letra, con un camino del `kind` de la salida; sin nombre, se llama como el mapa de arriba. Nunca es la entrada, y no deja conexión más allá. [Piezas](../packs/25-pieces.md#una-salida-a-un-mapa-nuevo).
 - Se ata como `discover.piece` en los [bindings](#bindings): `piece: { resolve: table.next-piece, first: room, tries: 3, otherwise: dead-end, keepOpen: true }`, una tabla o un mazo cuyos resultados hacen `set: { piece: <id> }`. `keepOpen` (`true`, o una condición sobre lo que ve la tabla, `{ pieces.total: { lt: 8 } }`, también la hoja del propio mapa: `{ pieces.room: { lt: '{{map.values.rooms}}' } }`): mientras se cumple, una pieza que no dejaría ninguna salida por cruzar en todo el mapa no cabe; `otherwise` se coloca igualmente.
 - Se traduce con la clave `pieces/<id>`, por pieza (`pieces: { passage: { name: Pasillo } }`).
 
@@ -1097,5 +1120,5 @@ regions: { fill: 0.08, border: 0.05, dashed: true, borderOpacity: 0.6 }
 - `captions`, por clase (`hexNames`, `regionNames`, `tokenNames`): `show`, `font` (`fell`, `cinzel` o `sans`), `size` (1 el normal), `color` (sin él: automático), `italic`, `halo` y `haloColor`, como **Ajustes del mapa → Textos del mapa**.
 - `regions`: `fill` y `borderOpacity` (de 0 a 1), `border` (en tamaños de casilla, 0 para ninguno) y `dashed`, como **Ajustes del mapa → Regiones**.
 - Un mapa cuyo estilo no está cargado se dibuja en el Esquemático, y sigue nombrando el suyo.
-- Se edita en formularios en la aplicación Packs ([Estilos de mapa](../packs/20-map-styles.md)) y junto al mapa en **Ajustes del mapa → Estilo → Editar**; **Hacer una copia** crea allí un estilo tuyo (en el pack `my-styles`) a partir de uno incluido.
+- Se edita en formularios en la aplicación Packs ([Estilos de mapa](../packs/21-map-styles.md)) y junto al mapa en **Ajustes del mapa → Estilo → Editar**; **Hacer una copia** crea allí un estilo tuyo (en el pack `my-styles`) a partir de uno incluido.
 - Se traduce con la clave `style/<id>` (`name`, `description`).

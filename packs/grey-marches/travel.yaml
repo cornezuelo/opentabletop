@@ -352,6 +352,18 @@ actions:
             party.values.legend: 1,
             party.members.values.renown: 1,
           }
+  # At a shrine, once a day: half an hour, and three of the hedge-witches' knucklebones cast by
+  # whoever acts (_Augury_, travel-tables.yaml; dice of the pack's own, dice.yaml).
+  cast-bones:
+    group: groups.here
+    name: Cast the bones
+    description: 'At a wayside shrine, once a day: half an hour casting three knucklebones (four, the best three kept, for one with renown 2 or more). Their faces may bring Fortune under the full Ember Moon, ill or fair omens; else 9 or more reads the road ahead (fatigue −1).'
+    when: { place.tags: shrine }
+    hideWhenUnavailable: true
+    oncePerDay: true
+    do:
+      - { time: 30 }
+      - { roll: table.augury }
   # The system's own: at dawn after a hungry day, hirelings (if any) refuse to march
   # (a value that blocks travel) until someone talks them round.
   grumble:

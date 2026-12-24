@@ -90,3 +90,11 @@ past:
     wanderer: 'Vagabundo: cinco raciones en el morral'
     survivor: 'Superviviente: duro como una piedra'
     scholar: 'Erudito: empieza con 1 de experiencia'
+twist-of-fate:
+  name: Un giro del destino
+  description: |-
+    Cuando algo está a punto de pasar y te preguntas si el destino mete la mano, tira el **dado del destino**: una **★** trae una ventura, un **✕** un tropiezo, y lo demás nada fuera de lo corriente.
+  entries:
+    boon: 'Una ventura: la suerte está de tu parte'
+    snag: 'Un tropiezo: algo sale mal'
+    nothing: Nada fuera de lo corriente

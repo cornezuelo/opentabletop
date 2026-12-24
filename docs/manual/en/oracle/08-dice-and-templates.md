@@ -19,6 +19,7 @@ Dice go in a table's or oracle's **roll** (Dice in the form), in generator field
 | `1d6!`, `2d10!`              | **Exploding** dice: a die showing its highest face is rolled again and added, again and again (`6`, `6`, `2` is 14).                 |
 | `1d6!1`, `3d6!2kh2`          | Exploding at most that many times per die: `1d6!1` is 1 to 5, or a 6 and one more d6 (7 to 12).                                      |
 | `1d6 + {{place.danger}}`     | Add a value from the context (see below). If it's missing it counts as 0; if it isn't a number, the roll fails with a clear message. |
+| `2d(dice.feat)kh1`           | Dice of a pack's own, by their kind and id in brackets: faces counting what the pack says, with marks ([Dice](../packs/16-dice.md)). |
 
 **Roll modes** (advantage, disadvantage… whatever the system declares, see [Kinds of definition](../technical/07-kinds.md#roll-modes)) roll the whole expression several times and keep the highest, lowest or middle total, add a die and keep the best ones, or read a percentile die either way round (a `73` as `37`). The result card shows every die, with discarded ones crossed out, and each roll of an exploding die (`6+6+2`).
 
@@ -86,7 +87,7 @@ entries:
 
 Both entries cover every total; the first whose condition holds comes up. The Grey Marches' _Fishing_ works like this.
 
-Its entries also read what its **dice show**, as `dice.*`: `dice.doubles` holds when two of the dice kept show the same face (a `4` and a `4` on `2d6`) or a percentile die's tens and units match (`33`, `100` read as `00`), and `dice.faces` is the list of the dice kept. A made-up example, a critical on doubles:
+Its entries also read what its **dice show**, as `dice.*`: `dice.doubles` holds when two of the dice kept show the same face (a `4` and a `4` on `2d6`) or a percentile die's tens and units match (`33`, `100` read as `00`), and `dice.faces` is the list of the dice kept. With [dice of their own](../packs/16-dice.md), `dice.marks.<mark>` is how many of the dice kept show a mark (`dice.marks.star: { gte: 2 }`). A made-up example, a critical on doubles:
 
 ```yaml
 kind: table
@@ -173,7 +174,7 @@ When a definition is rolled it receives a **context**: a set of named values. Th
    - An entry's **set** values are passed to the table it rolls next (**then roll**), and become values of the result.
    - A generator's **fields** are rolled in order, and each one sees the ones before it; a field's `context: { … }` adds values just for that field.
 
-Conditions (`when`) read the same context, and so do variables. See [YAML reference](../packs/23-yaml-reference.md#conditions) for their syntax.
+Conditions (`when`) read the same context, and so do variables. See [YAML reference](../packs/24-yaml-reference.md#conditions) for their syntax.
 
 ## Putting it together
 

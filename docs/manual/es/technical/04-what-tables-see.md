@@ -315,11 +315,12 @@ Cuando la campaña tiene su reloj del mundo (el panel Mundo de Mapa, la aplicaci
 | _el contexto del binding_                             | cualquiera            | Lo que añaden los bindings solo para esa comprobación (Packs → **Comprobaciones** → el Contexto extra de cada una): `context: { timeOfDay: night }`; para un oráculo, su entrada (`odds: even`, una de las opciones del oráculo). |
 | `roll`, `result`                                      | número, texto         | Dentro de una tabla con tirada propia: `roll` es su total, para las condiciones, textos, `set` y efectos de sus entradas (`when: { party.stats.survival: { gte: '{{roll}}' } }`, una tirada por debajo).                          |
 | `dice.doubles`, `dice.faces`                          | sí/no, lista          | Junto a `roll`, lo que enseñan sus dados: `dice.doubles` cuando coinciden dos dados de los que se quedan, o las decenas y unidades de un dado de porcentaje (`33`, `00`); `dice.faces`, los dados que se quedan (`[4, 4]`).       |
+| `dice.marks.<marca>`                                  | número                | Con [dados propios](07-kinds.md#dados-propios): cuántos de los dados que se quedan muestran esa marca (`dice.marks.star: { gte: 2 }`); una marca que no muestra ninguno no está.                                                  |
 | `against.success`, `against.margin`, `against.target` | sí/no, número, número | En una tabla tirada contra un número (`against:`): si lo consiguió, por cuánto (negativo si falló) y el número ([Tirada contra un número](../oracle/08-dice-and-templates.md#tirada-contra-un-número)).                           |
 
 ## Descubrir el mapa
 
-Una tabla atada como `discover.piece` ve también `exit.kind` y `exit.tags`, la salida que se cruza, y lo colocado en este mapa: `pieces.total` y `pieces.<id>`. Mira [Piezas](../packs/24-pieces.md).
+Una tabla atada como `discover.piece` ve también `exit.kind` y `exit.tags`, la salida que se cruza, y lo colocado en este mapa: `pieces.total` y `pieces.<id>`. Mira [Piezas](../packs/25-pieces.md).
 
 Las comprobaciones en `trip.place-enter` leen el lugar ya descubierto: lo que se coloca o se decide allí va primero, al entrar el grupo, así que `place.tags` o `place.floor` de una pieza recién colocada valen de inmediato.
 

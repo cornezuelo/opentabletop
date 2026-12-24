@@ -17,9 +17,9 @@ Cada pestaña tiene su página:
 - [**Comprobaciones**](06-checks.md): qué se tira por el camino y cuándo, las características del grupo y los roles de viaje.
 - [**Hoja**](07-sheet.md): lo que tiene cada personaje, y el propio grupo.
 - [**Objetos**](08-items.md): lo que pueden llevar sus personajes, en catálogos.
-- [**Bestiario**](18-bestiary.md): las criaturas y clases de gente que puede crear, como plantillas.
-- [**Lugares**](19-places.md): los lugares que sus resultados pueden crear en el mapa, como plantillas.
-- [**Piezas**](24-pieces.md): las formas con las que crece un mapa según va el grupo.
+- [**Bestiario**](19-bestiary.md): las criaturas y clases de gente que puede crear, como plantillas.
+- [**Lugares**](20-places.md): los lugares que sus resultados pueden crear en el mapa, como plantillas.
+- [**Piezas**](25-pieces.md): las formas con las que crece un mapa según va el grupo.
 - [**Facciones**](09-factions.md): los poderes de su mundo y sus turnos.
 - [**Relojes**](10-clocks.md): los relojes de progreso con los que empieza su mundo, y qué es de cada uno una vez lleno.
 - [**Mundo**](11-world.md): lo que su mundo hace por sí solo: cuando se llena un reloj, tras cada turno del mundo, cuando algo pasa a cumplirse.
@@ -27,12 +27,13 @@ Cada pestaña tiene su página:
 - [**Clima**](13-weather.md): clima con inercia, estación a estación.
 - [**Tierra**](14-land.md): terreno con memoria, para generar y descubrir tierra.
 - [**Modos de tirada**](15-roll-modes.md): ventaja, desventaja y similares.
-- [**Pruébalo**](16-try-it.md): un viaje sin mapa, para probarlo mientras lo haces.
-- [**YAML**](17-yaml.md): los ficheros que escriben los formularios, para lo que estos no cubren.
+- [**Dados**](16-dice.md): dados con caras propias (una cara que cuenta 0, un signo, una marca).
+- [**Pruébalo**](17-try-it.md): un viaje sin mapa, para probarlo mientras lo haces.
+- [**YAML**](18-yaml.md): los ficheros que escriben los formularios, para lo que estos no cubren.
 
 ## Cambiar un sistema incluido
 
-Los sistemas incluidos son de solo lectura. **Duplicar**, junto al nombre del sistema (en todas sus pestañas, en cualquier sistema: incluido, las reglas genéricas o uno vuestro), crea a partir de él un sistema vuestro, independiente de él: un pack nuevo con todo lo que tiene el pack del original (sus reglas y bindings, cada parte que nombran, sus tablas, sus traducciones), llamado _… (copia)_ (se renombra en su **Resumen**), con todas las pestañas editables. El original nunca cambia. Sus mapas de ejemplo vienen con él, y juegan el duplicado en una campaña propia; lo que trae de otros packs (las tablas de Core, en las Marcas Grises) sigue siendo de ellos, compartido y no copiado. El duplicado de un pack de uso personal sigue siendo de uso personal. Lo que una pestaña muestra de otro pack que trae el sistema (los modos de tirada de Core) es de ese pack: de solo lectura, porque lo comparten todos los sistemas que lo traen. Una copia de un sistema incluido editada en su sitio (hecha con una versión anterior, o en la aplicación Oráculo) muestra en el mismo sitio **Volver a la versión incluida**, que descarta tus cambios y recupera el sistema incluido (pregunta antes; ↶ lo deshace), y avisa cuando una versión nueva cambia el sistema incluido, dejándote coger o conservar cada cambio: mira [Actualizaciones de los packs incluidos](../packs/21-packs.md).
+Los sistemas incluidos son de solo lectura. **Duplicar**, junto al nombre del sistema (en todas sus pestañas, en cualquier sistema: incluido, las reglas genéricas o uno vuestro), crea a partir de él un sistema vuestro, independiente de él: un pack nuevo con todo lo que tiene el pack del original (sus reglas y bindings, cada parte que nombran, sus tablas, sus traducciones), llamado _… (copia)_ (se renombra en su **Resumen**), con todas las pestañas editables. El original nunca cambia. Sus mapas de ejemplo vienen con él, y juegan el duplicado en una campaña propia; lo que trae de otros packs (las tablas de Core, en las Marcas Grises) sigue siendo de ellos, compartido y no copiado. El duplicado de un pack de uso personal sigue siendo de uso personal. Lo que una pestaña muestra de otro pack que trae el sistema (los modos de tirada de Core) es de ese pack: de solo lectura, porque lo comparten todos los sistemas que lo traen. Una copia de un sistema incluido editada en su sitio (hecha con una versión anterior, o en la aplicación Oráculo) muestra en el mismo sitio **Volver a la versión incluida**, que descarta tus cambios y recupera el sistema incluido (pregunta antes; ↶ lo deshace), y avisa cuando una versión nueva cambia el sistema incluido, dejándote coger o conservar cada cambio: mira [Actualizaciones de los packs incluidos](../packs/22-packs.md).
 
 **Borrar un sistema**: en un sistema vuestro (hecho o importado aquí), **⋯ → Borrar este sistema** junto a su nombre borra todo su pack, con cada tabla y parte que tenga (pregunta antes; ↶ lo deshace). Los mapas, viajes y campañas jugados con él conservan su estado, y se juegan sin él hasta que vuelva. Un sistema incluido no se puede borrar (duplicadlo en su lugar); una copia de uno editada en su sitio se revierte.
 

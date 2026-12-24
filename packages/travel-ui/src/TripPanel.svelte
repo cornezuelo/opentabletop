@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick, untrack, type Snippet } from 'svelte'
-  import type { AgainstTarget, DiceResult } from '@open-tabletop/dice'
+  import { diceGiven, hasOwnDice, type AgainstTarget, type DiceResult } from '@open-tabletop/dice'
   import {
     encounterView,
     sceneRules,
@@ -1143,7 +1143,13 @@
         : undefined}
       staged={!!fight}
       {locale}
-      ongive={(total) => onstep({ type: 'rolled', id: id, total })}
+      faces={yours.faces}
+      ongive={(given) =>
+        onstep(
+          typeof given === 'number'
+            ? { type: 'rolled', id: id, total: given }
+            : { type: 'rolled', id: id, dice: given.dice },
+        )}
       onthrow={(rolled, title, why, against) => (thrown = { id, rolled, title, why, against })}
       onforme={() => onstep({ type: 'resolveCheck', id: id })}
       oncomputer={() => {
@@ -1383,7 +1389,12 @@
     {outcome}
     onuse={(total) => {
       thrown = { ...now, from: session.nextEntry }
-      onstep({ type: 'rolled', id: now.id, total })
+      // Dice of a pack's own are given one by one: their faces' marks count.
+      onstep(
+        hasOwnDice(now.rolled)
+          ? { type: 'rolled', id: now.id, dice: diceGiven(now.rolled).dice }
+          : { type: 'rolled', id: now.id, total },
+      )
     }}
     onclose={() => (thrown = undefined)}
   />

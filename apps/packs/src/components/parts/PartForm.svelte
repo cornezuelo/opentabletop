@@ -7,6 +7,7 @@
   import { sheetScope } from '../../lib/usage'
   import BestiaryForm from './BestiaryForm.svelte'
   import CalendarForm from './CalendarForm.svelte'
+  import DiceForm from './DiceForm.svelte'
   import ClocksForm from './ClocksForm.svelte'
   import FactionsForm from './FactionsForm.svelte'
   import ItemsForm from './ItemsForm.svelte'
@@ -71,6 +72,8 @@
   <WeatherForm {doc} seasons={seasonsFor(system)} />
 {:else if kind === 'land'}
   <LandForm {doc} {system} />
+{:else if kind === 'dice'}
+  <DiceForm {doc} {system} />
 {:else}
   <RollModesForm {doc} {system} />
 {/if}

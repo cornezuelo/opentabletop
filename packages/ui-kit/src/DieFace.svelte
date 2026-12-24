@@ -16,6 +16,7 @@
     face,
     label,
     dropped = false,
+    marked = false,
     tumble = false,
     delay,
     duration,
@@ -28,6 +29,8 @@
     /** Its name for those who can't see it (_d6: 4_). */
     label: string
     dropped?: boolean
+    /** A face with marks (a die of a pack's own: the Eye, a tengwar): its face lit. */
+    marked?: boolean
     tumble?: boolean
     delay?: number
     duration?: number
@@ -83,7 +86,9 @@
   {:else}
     <polygon points={OUTLINES[shape]} fill="url(#{lit})" />
   {/if}
-  <text x="20" y={faceY} class:small={shown.length > 2} class:sides={!face}>{shown}</text>
+  <text x="20" y={faceY} class:small={shown.length > 2} class:sides={!face} class:marked
+    >{shown}</text
+  >
 </svg>
 
 <style>
@@ -126,6 +131,11 @@
     fill: var(--text);
     text-anchor: middle;
     dominant-baseline: middle;
+  }
+
+  /* A face with marks, lit. */
+  .die text.marked {
+    fill: var(--accent);
   }
 
   .die text.small {

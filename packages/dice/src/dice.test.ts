@@ -227,7 +227,11 @@ describe('telling dice from names', () => {
 
 describe('what the dice show', () => {
   it('doubles: two kept dice alike, or a percentile die whose digits match', () => {
-    expect(diceFacts(roll('2d6', faces(6, 4, 4)))).toEqual({ doubles: true, faces: [4, 4] })
+    expect(diceFacts(roll('2d6', faces(6, 4, 4)))).toEqual({
+      doubles: true,
+      faces: [4, 4],
+      marks: {},
+    })
     expect(diceFacts(roll('2d6', faces(6, 4, 5))).doubles).toBe(false)
     // Only the dice kept count.
     expect(diceFacts(roll('3d6kh2', faces(6, 2, 2, 5))).doubles).toBe(false)

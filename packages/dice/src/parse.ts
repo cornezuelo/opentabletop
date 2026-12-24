@@ -1,4 +1,4 @@
-import { DiceSyntaxError, type DiceExpression, type Term } from './types'
+import { DiceSyntaxError, type DiceExpression, type DiceTerm, type Term } from './types'
 
 const MAX_DICE = 1000
 const MAX_SIDES = 1_000_000
@@ -6,7 +6,7 @@ const MAX_SIDES = 1_000_000
 export const EXPLODE_MAX = 100
 
 /** One term of dice as written: `2d6`, `d20`, `4d6kh3`, `dF`, `d%`, `d66`, `1d6!`. */
-const DICE_TERM = /\d*d(?:\d+|%|f)(?:!\d*)?(?:k[hl]\d*)?/i.source
+const DICE_TERM = /\d*d(?:\d+|%|f|\([a-z0-9/._-]+\))(?:!\d*)?(?:k[hl]\d*)?/i.source
 const TERM = new RegExp(`^${DICE_TERM}$`, 'i')
 const ROLL = new RegExp(`^\\s*${DICE_TERM}(?:\\s*[+-]\\s*\\d+)?\\s*$`, 'i')
 
@@ -19,7 +19,7 @@ export const isDiceRoll = (text: string): boolean => ROLL.test(text)
 /**
  * Parses expressions like `2d6+1`, `d100`, `d%`, `d66`, `4dF`, `4d6kh3`, `2d20kl1 - 2`, `2d6!`.
  * Grammar: expr := term (('+'|'-') term)* ;
- * term := number | [count] 'd' sides ['!' [n]] [('kh'|'kl') n]
+ * term := number | [count] 'd' sides ['!' [n]] [('kh'|'kl') n] ; sides := n | '%' | 'f' | '(' name ')'
  */
 export function parseDice(source: string): DiceExpression {
   const text = source.toLowerCase()
@@ -51,8 +51,15 @@ export function parseDice(source: string): DiceExpression {
     const count = readInt()
     if (text[pos] === 'd') {
       pos++
-      let sides: number | 'F' | 'd66'
-      if (text[pos] === 'f') {
+      let sides: DiceTerm['sides']
+      if (text[pos] === '(') {
+        // A die of a pack's own, by its name: `d(dice.feat)`, `d(tor/dice.feat)`.
+        const end = text.indexOf(')', pos)
+        const name = end < 0 ? '' : text.slice(pos + 1, end).trim()
+        if (!/^[a-z0-9/._-]+$/.test(name)) fail('Expected the name of a die')
+        pos = end + 1
+        sides = { die: name }
+      } else if (text[pos] === 'f') {
         pos++
         sides = 'F'
       } else if (text[pos] === '%') {
@@ -70,7 +77,8 @@ export function parseDice(source: string): DiceExpression {
       const term: Term = { kind: 'dice', sign, count: dice, sides }
       if (text[pos] === '!') {
         pos++
-        if (typeof sides !== 'number' || sides < 2) fail('Only dice of 2 or more sides explode')
+        if (typeof sides !== 'number' || sides < 2)
+          fail('Only dice of 2 or more numbered sides explode')
         const times = readInt() ?? EXPLODE_MAX
         if (times < 1 || times > EXPLODE_MAX) fail('Invalid number of explosions')
         term.explode = times

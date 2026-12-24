@@ -60,6 +60,7 @@ export const en = {
       'travel-rules': 'Travel rules',
       bindings: 'Bindings',
       'roll-modes': 'Roll modes',
+      dice: 'Dice',
       sheet: 'Sheets',
       items: 'Item catalogues',
       bestiary: 'Bestiaries',
@@ -130,6 +131,7 @@ export const en = {
     weather: 'Weather',
     land: 'Land',
     modes: 'Roll modes',
+    dice: 'Dice',
     try: 'Try it',
     yaml: 'YAML',
   },
@@ -239,6 +241,14 @@ export const en = {
       help: "Roll modes (`kind: roll-modes`) of the packs the system brings, its own first; another pack's (Core's) are read-only here, shared by every system that brings it: make your own in the system's pack to change them. A table uses them:\n• `modes: [roll-modes.advantage, roll-modes.disadvantage]` — offered when rolling by hand\n• `modeWhen: { roll-modes.advantage: { party.stats.explorer: { gte: 1 } } }` — by itself when it holds",
       none: 'The packs of this system declare no roll modes.',
       create: 'New roll modes',
+    },
+    dice: {
+      title: 'Dice of its packs',
+      intro:
+        "Dice with faces of their own (`kind: dice`): what each face counts, its marks and what's drawn on it. A roll names one in brackets, `2d(dice.fortune)kh1`, and a table reads how many of each mark its dice show as `dice.marks.<mark>`.",
+      help: "Dice of their own (`kind: dice`) of the packs the system brings, its own first; another pack's are read-only here. A table, oracle or generator rolls them:\n• `roll: '1d(dice.fortune) + 2d6'` — one of them and two plain d6\n• `roll: '2d(dice.fortune)kh1'` — two, the one that counts most kept\n• `when: { dice.marks.star: { gte: 1 } }` — an entry when a die kept shows a star\nA roll mode with `extra` adds one of them to the roll and keeps by what the faces count.",
+      none: 'The packs of this system declare no dice of their own.',
+      create: 'New die',
     },
   },
   itemsForm: {
@@ -881,6 +891,32 @@ export const en = {
     toWeightsConfirm: 'Replace this season’s hex flower with weights?',
     newSeason: 'Season',
     addSeason: 'Add a season',
+  },
+  diceForm: {
+    name: 'Name',
+    nameHelp: 'What the die is called where it is shown (a roll waiting for you, the Oracle).',
+    sides: 'Faces',
+    sidesHelp:
+      'How many faces it has, numbered from 1. Each counts its number unless a row below says otherwise.\n• `12` — a twelve-sided die\n• `6` — a six-sided die whose faces you change below',
+    writtenHelp:
+      "How a roll of its pack names it: `1d(dice.<id>)`; several, `3d(dice.<id>)`; two keeping the best, `2d(dice.<id>)kh1`; another pack's, `<pack>/dice.<id>`.",
+    faces: 'Faces that differ',
+    facesHelp:
+      "Only the faces that aren't just their number: what each counts, its marks, what's drawn on it and its name.\n• **Counts** `0` — a face that adds nothing to the total\n• **Marks** `star` — read by tables as `dice.marks.star` (how many dice kept show it)\n• **Drawn** `★` — what the die shows instead of its number\n• **Name** — said where the face is picked (a roll at your own table) or read aloud",
+    face: 'Face',
+    value: 'Counts',
+    valueHelp:
+      'What the face adds to the total; empty, its number. Keeping the highest or lowest goes by it.',
+    marks: 'Marks',
+    marksHelp: 'Words a table reads as `dice.marks.<mark>`: how many of the dice kept show it.',
+    show: 'Drawn',
+    showHelp:
+      'What is drawn on the face instead of its number: a short text or a symbol (8 characters at most).',
+    faceName: 'Name',
+    faceNameHelp:
+      'The face said in words: where you pick it, having rolled at your own table, and for those who cannot see the die.',
+    preview: 'Its faces',
+    faceLabel: 'Face {n}: {shown}',
   },
   modes: {
     title: 'Roll modes',

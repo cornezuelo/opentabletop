@@ -1,4 +1,5 @@
 import { mathRandom, seeded, type RandomSource } from '@open-tabletop/random'
+import type { GivenDice } from '@open-tabletop/dice'
 import { nextWeather, type WeatherModel } from '@open-tabletop/weather-engine'
 import { matches, resolvePath, type Condition } from '@open-tabletop/conditions'
 import {
@@ -285,6 +286,8 @@ export interface YourRoll {
   table: string
   /** The roll asked now, the values it reads filled in (`1d20`, `2d6 + 2`). */
   dice: string
+  /** Its dice of a pack's own, by the names `dice` writes them with: their faces. */
+  faces?: WantedRoll['faces']
   /** The roll mode it's rolled with (full id): the player rolls with it too. */
   mode?: string
   /** How that mode rolls, for rolling it on screen (`rollWith`). */
@@ -443,7 +446,7 @@ export interface SessionState {
    * The total the player just rolled for their roll waiting (`{ type: 'rolled' }`), taken by
    * the step that rolls its check again; never kept between steps.
    */
-  handTotal?: number
+  handTotal?: number | GivenDice
   /** The card the player just drew for their draw waiting (`{ type: 'drawn' }`), as `handTotal`. */
   handCard?: DrawnCard
   /** The row the player just chose for their choice waiting (`{ type: 'chosen' }`), as `handTotal`. */
@@ -1749,13 +1752,14 @@ export function createSession(options: {
           const key = prior?.key ?? s.nextEntry
           /** The check waits for the player's next roll. */
           const waitFor = (wanted: Wanted, said?: string) => {
-            const { dice, mode, how, source, target, against, label } = wanted.roll
+            const { dice, faces, mode, how, source, target, against, label } = wanted.roll
             // What came up so far: the result once known, else the row it's rolled inside.
             const told = said ?? wanted.roll.within
             const yours: YourRoll = {
               id: event.check.id,
               table: binding.resolve!,
               dice,
+              ...(faces && { faces }),
               ...(mode && { mode }),
               ...(how && { how }),
               ...(against && { against }),

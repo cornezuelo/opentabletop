@@ -4,6 +4,15 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **Dice of their own**: a pack declares dice with faces of their own (`kind: dice`: what each face counts, its marks, what's drawn on it, its name), rolled by any table, oracle or generator as `2d(dice.feat)kh1 + 3d(dice.success)`; tables read how many dice kept show a mark (`dice.marks.<mark>`); roll modes with extra dice add one and keep by what the faces count. The dice tray draws them with their faces; rolling your own asks for each die's face. Packs has a **Dice** tab to make them.
+
+### Packs
+
+- **Core**: the _Fate die_ (a ✕ snag, a ★ boon) and _A twist of fate_, which reads it.
+- **The Grey Marches**: _Cast the bones_ at a shrine: three knucklebones (a crescent, a sun, an ember) read by their faces before their total, one more for the _Devout_ (renown 2 or more).
+
 ## [0.102.0] - 2026-12-24
 
 ### Apps

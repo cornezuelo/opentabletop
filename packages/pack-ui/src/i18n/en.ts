@@ -350,6 +350,7 @@ export const en = {
       clocks: 'Clocks',
       world: 'World rules',
       'roll-modes': 'Roll modes',
+      dice: 'A die of its own',
       'travel-rules': 'Travel rules',
       bindings: 'Bindings',
       calendar: 'Calendar',
@@ -367,6 +368,7 @@ export const en = {
       world: 'What the world does by itself.',
       'roll-modes':
         'Ways of rolling its tables, like advantage: roll several times and keep one total.',
+      dice: 'A die with faces of its own: what each face counts, its marks and what is drawn on it.',
       'travel-rules': 'Speeds, terrains, roads, actions and which checks are rolled when.',
       calendar:
         'Months and seasons, weekdays, moons and holidays for its trips and the world clock.',
@@ -483,6 +485,8 @@ export const en = {
     secondCard: 'Second card',
     advantage: 'Advantage',
     disadvantage: 'Disadvantage',
+    ownDie: 'Fortune die',
+    ownDieBest: 'the star',
     calendar: 'The reckoning',
     partOfDay: 'Part of the day',
     morning: 'morning',
