@@ -135,11 +135,11 @@ describe.skipIf(!here)('The One Ring (personal use)', () => {
   })
 
   /** The skill roll's table alone, rolled for a hero who is as given. */
-  const table = (seed: number, acting: { conditions?: string[]; tags?: string[] }) =>
+  const table = (seed: number, acting: { conditions?: string[]; items?: string[] }) =>
     createOracleEngine({ registry, random: seeded(seed) }).resolve('the-one-ring/prueba', {
       today: { dados: 2, dado: 'exito', no: 15 },
       params: { habilidad: 'alerta' },
-      acting: { conditions: acting.conditions ?? [], tags: acting.tags ?? [] },
+      acting: { conditions: acting.conditions ?? [], items: { tags: acting.items ?? [] } },
     }).resolution
 
   it('a Miserable hero fails on the Eye, whatever the total', () => {
@@ -156,8 +156,8 @@ describe.skipIf(!here)('The One Ring (personal use)', () => {
     expect(eyes).toBeGreaterThan(0)
   })
 
-  it('a favoured skill rolls two Feat dice and keeps the better, by itself', () => {
-    const r = table(3, { tags: ['favorecida-alerta'] })
+  it('a favoured skill (an item of the hero’s) rolls two Feat dice and keeps the better, by itself', () => {
+    const r = table(3, { items: ['favorecida', 'favorecida-alerta'] })
     const feat = r.rolls![0].terms.find((t) => t.kind === 'dice') as
       { rolls: number[]; kept: number[] } | undefined
     // The first term, the Feat die: two thrown, the better kept.
