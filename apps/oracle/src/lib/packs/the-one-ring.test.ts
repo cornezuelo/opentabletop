@@ -2008,6 +2008,36 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
       items?: { id: string; tags?: string[]; fields?: Record<string, number> }[]
     }) => (c.items ?? []).find((i) => i.id === 'espada' && i.tags?.includes('famosa'))!
 
+    it('Heritage of Arnor: once, an heirloom weapon with a single enchanted quality (or a blessed artefact)', () => {
+      const ranger = hero('aragorn', {}, ['herencia-de-arnor'])
+      const h = play(7, 'herencia-arnor', [ranger], {
+        tipo: ['famosa'],
+        pieza: ['espada'],
+        manufactura: ['numenoreana'],
+        perdicion: ['orco'],
+        perdicion2: ['trol'],
+        q1: ['cruel-mayor'],
+      })
+      const blade = sword(h.member('aragorn'))
+      expect(blade.tags).toEqual(expect.arrayContaining(['reliquia', 'numenoreana', 'cruel-mayor']))
+      expect(blade.tags).not.toContain('latente')
+      // Only enchanted qualities offered, and no second one asked.
+      expect(h.offered.q1).not.toContain('afilada')
+      expect(h.offered.q1).toContain('cruel-mayor')
+      expect(h.offered.q2).toBeUndefined()
+      expect(h.said).toContain('aragorn guarda la herencia de Arnor de su linaje.')
+      // Once: never again.
+      const again = play(8, 'herencia-arnor', [h.member('aragorn')], {}, {}, h.state)
+      expect(again.entries.some((e) => e.code === 'ACTION_TAKEN')).toBe(false)
+      // Or a marvellous artefact, blessing the skill chosen.
+      const a = play(9, 'herencia-arnor', [ranger], {
+        tipo: ['artefacto'],
+        habilidad: ['explorar'],
+      })
+      const relic = a.member('aragorn').items!.find((i) => i.id === 'artefacto')!
+      expect(relic.tags).toEqual(expect.arrayContaining(['bendicion-explorar', 'reliquia']))
+    })
+
     it('made with its make, its banes and three qualities, the first awake and the rest latent in order', () => {
       const f = forge()
       const blade = sword(f.member('aragorn'))
