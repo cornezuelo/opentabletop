@@ -1377,7 +1377,7 @@ describe('the Company: a party made of characters', () => {
     expect(toneOf(shown.tones, tobin.values.load, 10)).toBe('danger')
   })
 
-  it('wounds keep someone back, and whoever acts tends them', () => {
+  it('wounds keep someone back, and the one who can tends them, whoever acts', () => {
     grey()
     clickHex('7,7')
     // Kael is wounded: the party's Survival is the best of the others, and he can't force a march.
@@ -1388,13 +1388,20 @@ describe('the Company: a party made of characters', () => {
     expect(trip().stats).toMatchObject({ survival: 2, wounded: 1 })
     const why = tripAvailability({ system: activeSystem(), world: mapWorld(editor.map) }, trip())
     expect(why['forced-march']).toEqual({ value: 'wounded', who: 'kael' })
-    // Tending with Mara acting does nothing; with Old Tobin (Survival 2) acting, it heals.
+    // Mara acting: those with Survival 2 or more may tend them (Kael, Old Tobin): Old Tobin
+    // chosen does it (`by:`), whoever acts.
     editSession((s) => ({ ...s, acting: 'mara' }))
     step({ type: 'action', id: 'tend' })
-    expect(member('kael').conditions).toHaveProperty('wounded')
-    editSession((s) => ({ ...s, acting: 'tobin' }))
-    step({ type: 'action', id: 'tend' })
+    expect(trip().travel.waiting?.choices).toEqual(['kael', 'tobin'])
+    step({ type: 'resume', choice: 'tobin' })
     expect(member('kael').conditions).toEqual({})
+    expect(trip().acting).toBe('mara')
+    expect(trip().journal).toContainEqual(
+      expect.objectContaining({
+        code: 'ACTION_TAKEN',
+        data: expect.objectContaining({ action: 'bind-wounds', by: 'tobin' }),
+      }),
+    )
     expect(trip().stats.survival).toBe(3)
   })
 

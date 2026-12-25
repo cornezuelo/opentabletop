@@ -183,6 +183,7 @@
     checks: events.map((e) => ({ event: e, name: checkName(e) })),
     rollables,
     values: Object.keys((doc.rules.values ?? {}) as Raw),
+    roles: Object.keys((doc.bindings?.roles ?? {}) as Raw).map((r) => `roles.${r}`),
     effectKeys,
     times: ['60', '120', '180', '14:00', ...parts],
     conditions: {

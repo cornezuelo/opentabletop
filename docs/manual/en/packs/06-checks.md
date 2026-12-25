@@ -50,7 +50,7 @@ Each stat's **Used by** lists the tables, actions and checks that read or change
 
 ## Journey roles
 
-The jobs the player gives the characters in a trip (the Grey Marches' **Guide** and **Lookout**), each with a name and description. Checks and tables read the holder as `roles.<id>.…`.
+The jobs the player gives the characters in a trip (the Grey Marches' **Guide** and **Lookout**), each with a name and description. Checks and tables read the holder as `roles.<id>.…`, and an action's step can have the holder take an action (`{ do: actions.keep-watch, by: roles.lookout }`: [Taken by another](../technical/10-actions-and-steps.md#taken-by-another-by)).
 
 A role's **Used by** lists what reads its holder: the Grey Marches' guide is read by the table _Do we get lost?_, which no tab here shows otherwise.
 

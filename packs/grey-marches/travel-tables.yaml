@@ -475,6 +475,24 @@ entries:
   - id: nothing
     result: 'Nothing to be learnt out there ({{roll}} against {{against.target}})'
 ---
+kind: table
+id: night-watch
+tags: [travel, rules]
+name: The night watch
+description: |-
+  Rolled by _Keep the watch_, which the rules' _Camp_ has the lookout take: a d6 at or under the lookout's Stealth keeps a sharp watch; otherwise they nod off, and wake bleary-eyed (Pathfinding −1 for four hours).
+
+  **Shows:** an action taken by another than whoever acts (_Camp_'s step `do: actions.keep-watch, by: roles.lookout`): this table reads the lookout as `acting`, their roll is told as theirs and its effects land on them (`acting.conditions.bleary: 240`, a condition for four hours of the trip's time, `lasts: minutes`, that lowers a value while it lasts, `adds:`); with nobody on watch it isn't rolled, and the journal says nobody kept it.
+roll: 1d6
+against: { lte: '{{acting.values.stealth}}' }
+entries:
+  - id: sharp
+    when: { against.success: true }
+    result: '{{acting.name}} keeps a sharp watch all night ({{roll}} against {{against.target}})'
+  - id: nods-off
+    result: '{{acting.name}} nods off on watch, and wakes bleary-eyed ({{roll}} against {{against.target}})'
+    effects: { acting.conditions.bleary: 240 }
+---
 # Rolled by _Drive them off_: 2d6 and a Survival against the firmest foe's Morale (the
 # foes' own morale roll, bestiary.yaml: a 2d6 over it, it runs). The companion acting adds
 # theirs to the roll; a Company with none adds its own in the condition (`{{roll + …}}`).

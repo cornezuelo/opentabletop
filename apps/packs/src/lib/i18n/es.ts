@@ -1479,6 +1479,7 @@ export const es: Messages<typeof en> = {
       reroll: 'Qué dados',
       limit: 'Como mucho hasta',
       each: 'Por cada',
+      by: 'Lo hace',
     },
     help: {
       time: "Minutos que pasan, o hasta cuándo pasa el tiempo, viviendo todo lo que hay por el camino (las comprobaciones y acciones de cada momento, el final del día):\n• `180` — tres horas\n• `'14:00'` — hasta que el reloj vuelva a dar las 14:00\n• `time.part.morning` — hasta que vuelva a empezar esa parte del día del calendario",
@@ -1501,10 +1502,14 @@ export const es: Messages<typeof en> = {
       ask: 'El viaje espera a que el jugador elija uno de los **Parámetros** de esta acción, con un botón por opción; los pasos siguientes leen la respuesta, p. ej. **Solo si** `params.how` es `swim`.',
       wait: 'Pasa el tiempo hasta que se cumple esta condición, minuto a minuto, viviendo los momentos del camino. Si ya se cumple, no pasa el tiempo.\n• `today.ferry` es `true` — lo da una acción a mediodía\n• `time.part` es uno de `afternoon, evening`',
       each: "Lo hace (una tirada, un cambio u otra acción) una vez por cada opción que tenga ahora un parámetro: las que eligió el jugador, si elige varias (**Como mucho**), las que **lista el viaje**, o sus propias opciones (las que deja su **Solo los que**), con ese parámetro valiendo cada una por turno (se lee como `params.<id>`); si no queda ninguna, no se hace nada. Vacío: una vez.\n• **skill**, sus opciones las habilidades y **Solo los que** `acting.conditions` `'{{candidate}}'` — una vez por cada habilidad marcada (un estado que se llama como la habilidad)\n• **piece** listado por `acting.places.body.keys`, tirando `table.wear` — una vez por cada objeto llevado en el cuerpo, y sus efectos nombran ese como `acting.items[params.piece].wear: -1`\n• **foe** listado por `present.ids` — una vez por cada uno de los que están aquí\n• **clock** listado por `world.clocks.ids`, haciendo la acción `advance-clock` con su **clock** como **el de cada vuelta** — esa acción una vez por cada reloj de progreso del mundo, preguntando lo que pregunte cada vez",
+      by: "Quién hace esa acción en lugar de quien actúa ahora: se juega con él actuando (`acting.*` es él, sus tiradas y lo que hacen son suyas), y después sigue quien actuaba. Vacío: quien actúa.\n• `roles.guide` — quien tenga ese papel de viaje (**Comprobaciones → Roles de viaje**)\n• `params.healer` — el que eligió el parámetro de esta acción (listado `from: party.members`)\n• `characters.kael` — un personaje por su id\n• `'{{roles.lookout.id}}'` — una variable que da un id\nSi no hay nadie (un papel vacío), la acción no se hace, y el diario lo dice.",
       reroll:
         "Repite una de las tiradas del último paso del viaje, el resto del paso jugado otra vez tal como salió, y luego los pasos que lo siguen (lo que cuesta) los paga aquel de quien era la tirada. Solo pueden ir después de él (lo que cuesta) o antes (lo que da a la tirada que se vuelve a jugar, hecho antes de jugar el paso otra vez: `acting.values.bonus: 2`, una bonificación) **Cambiar**, **Fijar un valor del día** y **Decir**; la acción se ofrece bajo las tiradas, nunca como botón, y no gasta turno. Su **Solo si** lee la tirada: `roll.who`, `roll.success`, `roll.total`, `roll.table`, `roll.tags`, `roll.entry`, `roll.field`, `roll.check`, `roll.byHand`, `roll.again`.\n• **Toda la tirada** — todos los dados otra vez\n• **Los dados que elija el jugador** — los demás se quedan como salieron; cualquier dado de las tiradas de la misma prueba, a la vez\n• **Solo si** `roll.who` es `'{{acting.id}}'` — solo las tiradas propias\n• **Solo si** `roll.success` es `false` — solo una tirada fallida\n• **Solo si** `roll.again` es `0` — cada tirada una sola vez\n• **Solo si** `roll.entry` es `broke` — solo una tirada que cayó en esa fila\nUna tirada dada a mano se repite a mano: el paso vuelve a donde la pidió.",
       limit:
         "Lo máximo que espera, escrito como en **Pasar el tiempo**:\n• `60` — minutos desde ahora\n• `'18:00'`\n• `time.part.night`",
+    },
+    by: {
+      acting: 'quien actúa',
     },
     each: {
       once: 'una vez',
@@ -1545,6 +1550,7 @@ export const es: Messages<typeof en> = {
       set: 'Da: {values}',
       do: 'Hacer {action}',
       doWith: 'Hacer {action} ({with})',
+      doBy: '{taken}, lo hace {by}',
       doWorldTurn: 'Traer un turno del mundo',
       roll: 'Tirar {check}',
       rollEach: 'Tirar {check} por cada {param}',

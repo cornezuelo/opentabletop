@@ -192,6 +192,15 @@ scouting:
   entries:
     clear: 'El camino está despejado ({{roll}} contra {{against.target}})'
     nothing: 'No hay nada que sacar de ahí fuera ({{roll}} contra {{against.target}})'
+night-watch:
+  name: La guardia nocturna
+  description: |-
+    La tira _Hacer la guardia_, que la _Acampada_ de las reglas hace hacer al vigía: un d6 igual o menor que el Sigilo del vigía mantiene la guardia bien despierta; si no, se queda dormido, y se despierta con los ojos pegados (Rastreo −1 durante cuatro horas).
+
+    **Enseña:** una acción que hace otro que no es quien actúa (el paso de _Acampar_ `do: actions.keep-watch, by: roles.lookout`): esta tabla lee al vigía como `acting`, su tirada se cuenta como suya y sus efectos caen sobre él (`acting.conditions.bleary: 240`, un estado por cuatro horas del tiempo del viaje, `lasts: minutes`, que baja un valor mientras dura, `adds:`); sin nadie de guardia no se tira, y el diario dice que nadie la hizo.
+  entries:
+    sharp: '{{acting.name}} hace una guardia bien despierta toda la noche ({{roll}} contra {{against.target}})'
+    nods-off: '{{acting.name}} se queda dormido en la guardia, y se despierta con los ojos pegados ({{roll}} contra {{against.target}})'
 drive-off:
   name: Ahuyentándolos
   description: |-

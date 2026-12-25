@@ -199,6 +199,8 @@ describe('systems in the Packs app', () => {
       'buy',
       'sell',
       'drink',
+      'breather',
+      'catch-breath',
       'mend',
       'new-round',
       'search',

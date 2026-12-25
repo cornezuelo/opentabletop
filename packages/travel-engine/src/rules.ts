@@ -243,6 +243,14 @@ const step = z
     do: z.string().min(1).optional(),
     /** With `do:`, the values of that action's parameters (`with: { until: place }`). */
     with: given.optional(),
+    /**
+     * With `do:`, who takes that action: one of the party's (or of those present) other than
+     * whoever acts now, acting in it (`acting.*` is them, its rolls theirs): whoever holds a
+     * journey role (`roles.guide`), a character by id (`characters.kael`), the one a parameter
+     * chose (`params.patient`) or a variable giving an id (`'{{today.target}}'`). Nobody
+     * there: the action isn't taken, and the journal says so.
+     */
+    by: z.string().min(1).optional(),
     roll: z.string().min(1).optional(),
     /**
      * With `roll:`, `effects:` or `do:`, done once for every choice a parameter's `from` lists
@@ -289,6 +297,10 @@ const step = z
   .refine((s) => s.with === undefined || s.do !== undefined, {
     message: 'with: gives the parameters of the action a do: step takes',
     path: ['with'],
+  })
+  .refine((s) => s.by === undefined || (s.do !== undefined && s.do !== 'world.turn'), {
+    message: 'by: says who takes the action a do: step takes',
+    path: ['by'],
   })
   .refine(
     (s) =>
@@ -924,6 +936,20 @@ export const travelRulesSchema = z
               ? `expected one of its parameters: ${listed.join(', ')}${meant(st.each, listed)}`
               : `${id} has no parameters to do it for each of`,
           })
+        }
+        // Who takes it: a role's holder, a character, a parameter of this action, a variable.
+        if (st.by !== undefined && !hasVariables(st.by)) {
+          const param = refId('params', st.by)
+          const named = /^(?:roles|characters)\.[^.[\]]+$/.test(st.by)
+          if (param !== undefined ? !a.params?.[param] : !named)
+            ctx.addIssue({
+              code: 'custom',
+              path: ['actions', id, 'do', i, 'by'],
+              message:
+                param !== undefined
+                  ? `${id} has no parameter ${param}`
+                  : 'expected roles.<id>, characters.<id>, params.<id> or a variable giving an id',
+            })
         }
         const asked = refId('params', st.ask)
         if (st.ask !== undefined && !(asked && a.params?.[asked])) {

@@ -127,6 +127,10 @@ export function journalContext(o: {
       leftNamer(session),
     ),
     conditionTold: conditionTeller(system, session, locale),
+    roleName: (ref: string) => {
+      const role = /^roles\.([^.]+)$/.exec(ref)?.[1]
+      return role === undefined ? undefined : (text(system.bindings?.roles?.[role]?.name) ?? role)
+    },
     textOf: (value: unknown) => text(value as Parameters<typeof localize>[0]) ?? '',
     modeName: (id: string) => text(system.rules.modes[id]?.name) ?? idText(t, `modes.${id}`, id),
     sceneName: (id: string) => sceneNameOf(system, id, locale),

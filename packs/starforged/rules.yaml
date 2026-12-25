@@ -3511,19 +3511,8 @@ actions:
       - { unless: { params.auto: si }, ask: params.stat }
       - { unless: { params.auto: si }, do: actions.tirada, with: { stat: '{{params.stat}}' } }
       - { set: { r-curar: '{{today.resultado}}' } }
-      - {
-          when:
-            {
-              today.r-curar: [fuerte, debil],
-              not: { params.como: acompanante },
-              'characters[params.quien].conditions': herido,
-            },
-          effects:
-            {
-              'characters[params.quien].conditions.herido': false,
-              'characters[params.quien].values.salud': 2,
-            },
-        }
+      # Not wounded first: the wounded one healed after it is no longer wounded, and must not
+      # get the +3 too.
       - {
           when:
             {
@@ -3538,6 +3527,19 @@ actions:
                 },
             },
           effects: { 'characters[params.quien].values.salud': 3 },
+        }
+      - {
+          when:
+            {
+              today.r-curar: [fuerte, debil],
+              not: { params.como: acompanante },
+              'characters[params.quien].conditions': herido,
+            },
+          effects:
+            {
+              'characters[params.quien].conditions.herido': false,
+              'characters[params.quien].values.salud': 2,
+            },
         }
       # A companion has no wounded: +3, up to its card's health.
       - when: { today.r-curar: [fuerte, debil], params.como: acompanante }

@@ -69,6 +69,8 @@ export interface JournalContext {
   memberName?: (path: string) => string | undefined
   /** A condition gained or lost in the pack's words (`told:`), undefined when it has none. */
   conditionTold?: (path: string, gained: boolean) => string | undefined
+  /** Whom a step's `by:` names, in words (`roles.guide` → "Guide"), undefined if not a role. */
+  roleName?: (ref: string) => string | undefined
   /** A text of the system's own (a `say:`, a `pause:`) in the UI's language. */
   textOf?: (text: unknown) => string
   /** Name of one of the system's ways of travelling. */
@@ -338,7 +340,9 @@ export function entryText(e: JournalEntry, context: JournalContext) {
         typeof d.effects === 'object' && d.effects !== null
           ? changesText({ effects: d.effects }, context)
           : ''
-      const told = changed ? `${done} (${changed})` : done
+      // Taken by another than whoever acts (`by:`): by whose name.
+      const whose = d.by !== undefined && d.name ? `${String(d.name)}: ` : ''
+      const told = whose + (changed ? `${done} (${changed})` : done)
       if (d.checks !== 0) return told
       const own = context.actionNothing?.(id)
       // What it changed is what happened: the generic words are for an action that did nothing.
@@ -351,6 +355,13 @@ export function entryText(e: JournalEntry, context: JournalContext) {
         ? own.replaceAll('{terrain}', terrain)
         : t('journal.actionNothing', { terrain })
       return `${told}: ${nothing}`
+    }
+    case 'ACTION_NOBODY': {
+      const by = String(d.by)
+      return t('journal.ACTION_NOBODY', {
+        action: actionText(String(d.action)),
+        who: context.roleName?.(by) ?? by,
+      })
     }
     // Older journals: camp and rest had lines of their own.
     case 'CAMP_STARTED': {

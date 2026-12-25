@@ -485,6 +485,14 @@ export function keptNumbers(
             item,
           )
   }
+  // Every member's values by id too, for an action one takes for another (`by:`), whose
+  // steps change them as `characters.<id>.values.…` and read them so.
+  for (const member of s.members ?? []) {
+    const sheet = sheetOf(rules)(member)
+    for (const [id, value] of Object.entries(sheet?.values ?? {}))
+      if (value.from === undefined)
+        out[`characters.${member.id}.values.${id}`] = boundsOf(sheet!, member, id)
+  }
   return out
 }
 

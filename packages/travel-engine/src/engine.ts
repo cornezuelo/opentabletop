@@ -171,6 +171,9 @@ export const PLACE_CONNECTION_EFFECT = /^place\.connections\.([^.]+)\.([^.]+)$/
 /** A condition of the member acting given or cleared by an effect (`acting.conditions.wounded`). */
 const ACTING_CONDITION = /^acting\.conditions\.([^.]+)$/
 
+/** A condition of a character by id given or cleared by an effect (`characters.kael.conditions.wounded`). */
+const CHARACTER_CONDITION = /^characters\.([^.]+)\.conditions\.([^.]+)$/
+
 /**
  * Changes a value of every connection of a kind leaving the party's place (`around`: the
  * place's `connections` facts, by kind), as `changeConnection` does one: those drawn on
@@ -624,6 +627,8 @@ export type TravelEvent =
       time: GameTime
     }
   | { type: 'ACTION_UNAVAILABLE'; action: string; because?: Unavailable }
+  /** A step's `by:` (as written) names nobody the trip knows: its action isn't taken. */
+  | { type: 'ACTION_NOBODY'; action: string; by: string; time: GameTime }
   /** A `say:` step: a line of the system's own, its `{{…}}` read (in every language written). */
   | { type: 'SAID'; action: string; text: string | Record<string, string>; time: GameTime }
   /**
@@ -669,6 +674,8 @@ export type TravelEvent =
       place: string
       terrain?: string
       on?: string
+      /** Taken by another than whoever acts (a step's `by:`): that one's id. */
+      by?: string
       /** What it was taken with (`with`: a foe's card clicked, a choice on its button). */
       params?: Record<string, unknown>
       /** The dice its own `when` / `unless` rolled to let it be taken (`'{{2d6}}'`), each die. */
@@ -1670,6 +1677,57 @@ export function createTravelEngine(options: {
   /** Facts of the current action or step (the host's, given to `apply`). */
   let hostFacts: HostFacts = {}
 
+  /** The characters the host told of (`characters.<id>`: the members, those present). */
+  const charactersNow = (): Record<string, unknown> =>
+    isRecord(hostFacts.characters) ? hostFacts.characters : {}
+
+  /**
+   * Whoever acts in an action taken by another (a step's `by:`, kept in its facts as `by`):
+   * that one's facts as they are now, read as `acting`. Nothing for any other action.
+   */
+  const actingBy = (facts?: Record<string, unknown>): Record<string, unknown> => {
+    const by = facts?.by
+    if (typeof by !== 'string') return {}
+    const one = charactersNow()[by]
+    return isRecord(one) ? { acting: one } : {}
+  }
+
+  /**
+   * Who a step's `by:` names, read in its context: a role's holder or a character
+   * (`roles.guide`, `characters.kael`: their `id`), a parameter's choice (`params.patient`),
+   * a variable giving an id. Undefined when it names nobody the trip knows.
+   */
+  const whoIs = (written: string, context: Record<string, unknown>): string | undefined => {
+    const param = refId('params', written)
+    const params = isRecord(context.params) ? context.params : {}
+    const read =
+      param !== undefined
+        ? params[param]
+        : /^(?:roles|characters)\.[^.[\]]+$/.test(written)
+          ? lookupPath(context, `${written}.id`)
+          : evaluate(written, lookupIn(qualify(context)))
+    const id = typeof read === 'string' || typeof read === 'number' ? String(read) : ''
+    return id && isRecord(charactersNow()[id]) ? id : undefined
+  }
+
+  /**
+   * An action's effects as written, for the one it's taken by (`by:`): what they do to whoever
+   * acts (`acting.…`) is done to that character (`characters.<id>.…`). As they are otherwise.
+   */
+  const byWhom = (
+    effects: Record<string, number | string>,
+    facts?: Record<string, unknown>,
+  ): Record<string, number | string> => {
+    const by = facts?.by
+    if (typeof by !== 'string') return effects
+    return Object.fromEntries(
+      Object.entries(effects).map(([path, change]) => [
+        path.replace(/^acting(?=[.[])/, `characters.${by}`),
+        change,
+      ]),
+    )
+  }
+
   const schedule = (
     state: TravelState,
     at: string,
@@ -1717,7 +1775,13 @@ export function createTravelEngine(options: {
       }
     }
     // Conditions (and the tables) see which moment it is: a check may come at several.
-    const context = { ...checkContext(state, stretch), ...left, ...facts, moment: at }
+    const context = {
+      ...checkContext(state, stretch),
+      ...left,
+      ...facts,
+      ...actingBy(facts),
+      moment: at,
+    }
     if (resolve) {
       const check: PendingCheck = {
         id: `c${state.nextCheckId++}`,
@@ -2533,6 +2597,24 @@ export function createTravelEngine(options: {
         }
         continue
       }
+      // A character's by id (one taking an action for another, `by:`): the same for them.
+      const [, who, theirs] = CHARACTER_CONDITION.exec(path) ?? []
+      if (who !== undefined && theirs !== undefined) {
+        const one = charactersNow()[who]
+        if (isRecord(one)) {
+          const had = Array.isArray(one.conditions) ? one.conditions.map(String) : []
+          const off = [false, 0, 'false', '0', '=0'].includes(change as never)
+          const next = off
+            ? had.filter((c) => c !== theirs)
+            : had.includes(theirs)
+              ? had
+              : [...had, theirs]
+          hostFacts = {
+            ...hostFacts,
+            characters: { ...charactersNow(), [who]: { ...one, conditions: next } },
+          }
+        }
+      }
       const stat = /^party\.stats\.(.+)$/.exec(path)?.[1]
       const own = kept[path]
       if (stat === undefined && !own) continue
@@ -2667,7 +2749,7 @@ export function createTravelEngine(options: {
       state,
       id,
       hostFacts,
-      { ...doingFacts(), ...options.facts, params },
+      { ...doingFacts(), ...options.facts, ...actingBy(options.facts), params },
       (r) => rolled.push(r),
     )
     if (because) {
@@ -2699,6 +2781,7 @@ export function createTravelEngine(options: {
       place: state.location,
       ...(place?.terrain && { terrain: place.terrain }),
       ...(options.on && { on: options.on }),
+      ...(typeof options.facts?.by === 'string' && { by: options.facts.by }),
       ...(options.with && Object.keys(options.with).length && { params: { ...options.with } }),
       ...(rolled.length && { rolled }),
     }
@@ -2825,6 +2908,7 @@ export function createTravelEngine(options: {
         ...doingFacts(),
         params,
         ...options.facts,
+        ...actingBy(options.facts),
       }
       /** A written value as it reads now (`'{{params.until}}'`). */
       const read = (value: unknown) =>
@@ -2886,10 +2970,14 @@ export function createTravelEngine(options: {
       } else if (step.effects)
         // With `each:`, once for every one its parameter lists now (or chose), as that one.
         for (const given of eachOf(step.each))
-          applyEffects(state, id, step.effects, events, stepRolls(state, context, id), {
-            ...context,
-            params: given,
-          })
+          applyEffects(
+            state,
+            id,
+            byWhom(step.effects, options.facts),
+            events,
+            stepRolls(state, context, id),
+            { ...context, params: given },
+          )
       else if (step.do !== undefined && isHostMoment(step.do))
         events.push({ type: 'WORLD_DO', action: id, do: step.do, time: state.time })
       else if (step.do !== undefined) {
@@ -2915,8 +3003,15 @@ export function createTravelEngine(options: {
                 ),
               ]),
             )
-          const still = takeAction(state, refId('actions', step.do) ?? step.do, events, {
-            facts: options.facts,
+          const taken = refId('actions', step.do) ?? step.do
+          // Taken by another (`by: roles.guide`): that one acts in it; nobody there, not taken.
+          const by = step.by !== undefined ? whoIs(step.by, { ...context, params: as }) : undefined
+          if (step.by !== undefined && by === undefined) {
+            events.push({ type: 'ACTION_NOBODY', action: taken, by: step.by, time: state.time })
+            continue
+          }
+          const still = takeAction(state, taken, events, {
+            facts: by !== undefined ? { ...options.facts, by } : options.facts,
             quiet: true,
             depth: depth + 1,
             hold,

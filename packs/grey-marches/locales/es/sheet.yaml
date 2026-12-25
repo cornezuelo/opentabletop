@@ -180,6 +180,9 @@ sheet/companion:
     seasick:
       name: Mareado
       description: En un barco con un temple de d6 o menos. No puede forrajear mientras dure; se le pasa al desembarcar.
+    bleary:
+      name: Con los ojos pegados
+      description: Se quedó dormido en la guardia; Rastreo −1 durante cuatro horas del viaje.
     heartened:
       name: Reconfortado
       description: Lo calienta el cordial de las brujas; +1 a Supervivencia durante cuatro horas del viaje.

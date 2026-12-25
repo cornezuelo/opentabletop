@@ -231,7 +231,7 @@ actions:
   camp:
     group: groups.camp
     name: Camp
-    description: 'End the day: the night’s checks, and you wake at dawn. A night after a day with enough to eat takes off 1 fatigue and gives each companion 1 health back; with morale 1 or less, the watch is restless: +1 fatigue. Only with food left and fatigue under your Endurance: otherwise the night passes in the open, without rest.'
+    description: 'End the day: the night’s checks, and you wake at dawn. A night after a day with enough to eat takes off 1 fatigue and gives each companion 1 health back; with morale 1 or less, the watch is restless: +1 fatigue. The lookout keeps the watch (a d6 at or under their Stealth, or they wake bleary-eyed). Only with food left and fatigue under your Endurance: otherwise the night passes in the open, without rest.'
     when:
       {
         party.items.ration.count: { gte: 1 },
@@ -247,6 +247,18 @@ actions:
       - { unless: { trip.mode: horse }, effects: { party.members.conditions.saddle-sore: false } }
       # A night watch kept by a party in low spirits: nobody really sleeps.
       - { when: { party.stats.morale: { lte: 1 } }, effects: { party.stats.fatigue: 1 } }
+      # The watch is kept by whoever holds the journey role (`by: roles.lookout`): the action
+      # is theirs, acting in it, their Stealth rolled; with nobody on watch, nobody keeps it
+      # (the journal says so).
+      - { do: actions.keep-watch, by: roles.lookout }
+  # Taken only by Camp, by the lookout (`by:`): _The night watch_ rolls under their Stealth.
+  keep-watch:
+    name: Keep the watch
+    description: 'Through the night, by whoever is the lookout: a d6 at or under their Stealth, or they nod off and wake bleary-eyed (Pathfinding −1 for the morning).'
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    do:
+      - { roll: table.night-watch }
   # A rest is two hours and takes off one point of fatigue (an effect on the fatigue stat),
   # only by day (not `dark`: the night is for camping), with something to eat and before
   # exhaustion (the party's Endurance): the button is off otherwise.
@@ -692,17 +704,32 @@ actions:
   tend:
     group: groups.here
     name: Tend the wounded
-    description: 'An hour binding wounds and sprains, by day, while a companion is wounded or sprained. Whoever acts needs Survival 2 or more: then every companion’s wounds and sprains are tended, and each gets back 1d2 health (one roll for all).'
+    description: 'An hour binding wounds and sprains, by day, while a companion is wounded or sprained, by a companion of Survival 2 or more you choose (whoever acts needn’t be the one): every companion’s wounds and sprains are tended, and each gets back 1d2 health (one roll for all).'
     when:
       time.tags: { not: dark }
       any: [{ party.stats.wounded: { gte: 1 } }, { party.stats.sprained: { gte: 1 } }]
-    # With companions, one of them has to be chosen: the button stays, saying so.
-    needs: { any: [{ acting: { exists: true } }, { party.members: { exists: false } }] }
+    hideWhenUnavailable: true
+    params:
+      # Only those who can (Survival 2 or more, counting a cordial's +1): with nobody, the
+      # action isn't offered; with one, it's them, unasked.
+      healer:
+        name: Who tends them?
+        from: party.members
+        where: { 'characters[candidate].values.survival': { gte: 2 } }
+    do:
+      - { ask: params.healer }
+      - { time: 60 }
+      # Taken by the one chosen (`by: params.healer`): their hands, their name in the journal.
+      - { do: actions.bind-wounds, by: params.healer }
+  # Taken only by Tend the wounded, by the healer chosen (`by:`).
+  bind-wounds:
+    name: Bind the wounds
+    description: 'Whoever tends them binds every companion’s wounds and sprains: each gets back 1d2 health (one roll for all).'
+    when: { trip.doing: { exists: true }, acting.values.survival: { gte: 2 } }
     hideWhenUnavailable: true
     do:
-      - { time: 60 }
-      - when: { acting.values.survival: { gte: 2 } }
-        effects:
+      - { id: binds, say: '{{acting.name}} binds the wounds.' }
+      - effects:
           {
             party.members.conditions.wounded: false,
             party.members.conditions.sprained: false,

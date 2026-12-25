@@ -483,7 +483,7 @@ Luego los bindings dicen qué toma el grupo de ellos:
 - **Valores de la hoja del propio grupo:** con `partySheet:` en el sistema, una hoja para el grupo en sí (moral, fatiga…, viaje quien viaje), `morale: { from: { party: morale } }` es ese valor: los efectos sobre la característica cambian la hoja, dentro de sus límites.
 - **Lo que llevan:** objetos ([Objetos](../packs/08-items.md)): `party.items.ration` son los del propio grupo y los de sus personajes juntos; lo que come el viaje (`party.items.ration: -3`) se quita primero de los del grupo y luego de ellos, y lo que encuentra se les da a ellos, repartido como diga su hoja (`items: { share: even }`, por defecto: de quien más lleve; `share: order` para empezar por el primero). Un personaje nuevo lleva lo que diga el `items.start` de su hoja (`start: { ration: 2 }`).
 
-- **Roles de viaje:** `roles: { guide: { name: Guía }, lookout: { name: Vigía } }`: en un viaje el jugador da cada uno a un personaje, y las comprobaciones y tablas leen a quien lo tiene, `roles.guide.values.pathfinding: { gte: 2 }`.
+- **Roles de viaje:** `roles: { guide: { name: Guía }, lookout: { name: Vigía } }`: en un viaje el jugador da cada uno a un personaje, y las comprobaciones y tablas leen a quien lo tiene, `roles.guide.values.pathfinding: { gte: 2 }`; un paso hace que quien lo tiene haga una acción, actuando en ella, `{ do: actions.keep-watch, by: roles.lookout }` ([La hace otro](../technical/10-actions-and-steps.md#la-hace-otro-by)).
 
 Los efectos llegan a ellos: `party.members.values.health: 1` (todos los personajes), `acting.conditions.wounded: true` (el que actúa), `roles.lookout.values.health: -1` (quien tenga un rol), `characters.kael.values.health: -1` (uno). Las condiciones leen `party.members: kael`, `acting.values.survival: { gte: 2 }`, `characters.kael.conditions: wounded`.
 
@@ -501,7 +501,7 @@ conditions:
   wounded: { name: Herido, blocks: [actions.forced-march] }
 ```
 
-Las Marcas Grises juegan así su Compañía: Supervivencia del mejor de los que no están heridos, Sigilo del más torpe, una ración por boca de lo que llevan, una noche bien comidos que cura a todos, un vado que tuerce el tobillo de quien guía el cruce, **Curar a los heridos** para quien actúe con Supervivencia 2 o más, un guía y un vigía, y En casa cuando el grupo llega al hogar de un compañero ([Las Marcas Grises](../bundled/02-grey-marches.md)). Todas las claves están en [Hojas](../technical/07-kinds.md#hojas).
+Las Marcas Grises juegan así su Compañía: Supervivencia del mejor de los que no están heridos, Sigilo del más torpe, una ración por boca de lo que llevan, una noche bien comidos que cura a todos, un vado que tuerce el tobillo de quien guía el cruce, **Curar a los heridos** a cargo de un compañero con Supervivencia 2 o más que elijas, un guía y un vigía que hace la guardia nocturna, y En casa cuando el grupo llega al hogar de un compañero ([Las Marcas Grises](../bundled/02-grey-marches.md)). Todas las claves están en [Hojas](../technical/07-kinds.md#hojas).
 
 ### Facciones
 

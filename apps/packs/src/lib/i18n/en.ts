@@ -1464,6 +1464,7 @@ export const en = {
       reroll: 'Which dice',
       limit: 'At most until',
       each: 'For each',
+      by: 'Taken by',
     },
     help: {
       time: "Minutes that pass, or until when time passes, living everything on the way (each moment's checks and actions, the day ending):\n• `180` — three hours\n• `'14:00'` — until the clock next strikes 14:00\n• `time.part.morning` — until that part of the calendar's day next begins",
@@ -1486,10 +1487,14 @@ export const en = {
       ask: "The trip waits for the player to choose one of this action's **Parameters**, with a button per choice; later steps read the answer, e.g. **Only when** `params.how` is `swim`.",
       wait: 'Time passes until this condition holds, minute by minute, living the moments on the way. If it already holds, no time passes.\n• `today.ferry` is `true` — set by an action at noon\n• `time.part` is one of `afternoon, evening`',
       each: "Does it (a roll, a change, or another action) once for every choice a parameter has now: those the player chose, when it chooses several (**At most**), those **listed by the trip**, or its own choices (those its **Only those** keeps), that parameter being each one in turn (read as `params.<id>`); with none, nothing is done. Empty: once.\n• **skill**, its choices the skills and **Only those** `acting.conditions` `'{{candidate}}'` — once for each skill marked (a condition named as the skill)\n• **piece** listed by `acting.places.body.keys`, rolling `table.wear` — once for every item worn on the body, its effects naming that one as `acting.items[params.piece].wear: -1`\n• **foe** listed by `present.ids` — once for each of those here\n• **clock** listed by `world.clocks.ids`, doing the action `advance-clock` with its **clock** given as **the one in turn** — that action once for every progress clock of the world, asking what it asks each time",
+      by: "Who takes that action instead of whoever acts now: it's played with them acting (`acting.*` is them, its rolls and what they do are theirs), then whoever acted goes on. Empty: whoever acts.\n• `roles.guide` — whoever holds that journey role (**Checks → Journey roles**)\n• `params.healer` — the one this action's parameter chose (listed `from: party.members`)\n• `characters.kael` — one character by id\n• `'{{roles.lookout.id}}'` — a variable that gives an id\nNobody there (an empty role): the action isn't taken, and the journal says so.",
       reroll:
         "Rolls again one of the rolls of the trip's last step, the rest of the step played again as it came, then the steps after it (what it costs) paid by whoever's roll it was. Only **Change**, **Set a value of the day** and **Say** may come after it (what it costs) or before it (what it gives the roll played again, done before the step is played again: `acting.values.bonus: 2` — an add to it); the action is offered under the rolls, never as a button, and takes no turn. Its **Only when** reads the roll: `roll.who`, `roll.success`, `roll.total`, `roll.table`, `roll.tags`, `roll.entry`, `roll.field`, `roll.check`, `roll.byHand`, `roll.again`.\n• **The whole roll** — every die again\n• **Dice the player picks** — the others stay as they came; any dice of the same check's rolls, at once\n• **Only when** `roll.who` is `'{{acting.id}}'` — only one's own rolls\n• **Only when** `roll.success` is `false` — only a roll that failed\n• **Only when** `roll.again` is `0` — each roll only once\n• **Only when** `roll.entry` is `broke` — only a roll that came out on that row\nA roll given by hand is rolled again by hand: the step goes back to where it asked for it.",
       limit:
         "The most it waits, written like **Pass time**:\n• `60` — minutes from now\n• `'18:00'`\n• `time.part.night`",
+    },
+    by: {
+      acting: 'whoever acts',
     },
     each: {
       once: 'once',
@@ -1530,6 +1535,7 @@ export const en = {
       set: 'Set: {values}',
       do: 'Take {action}',
       doWith: 'Take {action} ({with})',
+      doBy: '{taken}, by {by}',
       doWorldTurn: 'Bring a world turn',
       roll: 'Roll {check}',
       rollEach: 'Roll {check} for each {param}',

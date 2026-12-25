@@ -21,6 +21,7 @@ The world has reactions of its own, written the same way but without a party: th
 | `do: world.turn`                           | brings a world turn of the campaign, played by the app                                  | no             | no                               |
 | `roll: checks.ENCOUNTER_CHECK_REQUIRED`    | rolls a check now (or `roll: table.ruins`: a table of the Oracle)                       | no             | as the check says (or the entry) |
 | `{ roll: table.wear, each: params.piece }` | rolls it (or does `effects:`) once for every one a parameter lists, or chose several of | no             | as each entry says               |
+| `{ do: actions.watch, by: roles.lookout }` | takes that action with another acting in it: a role's holder, a parameter's choice      | as that action | as that action                   |
 | `{ do: actions.mend, each: params.piece }` | takes that action once for every one, its `with:` read as that one                      | as that action | as that action, each time        |
 | `say: The porters sing`                    | writes a line of the system's own in the journal                                        | no             | no                               |
 | `pause: The ferry is on the far bank`      | the trip waits, saying so, until **Continue**                                           | no             | **yes**                          |
@@ -121,6 +122,43 @@ actions:
 ```
 
 `world.clocks.ids` lists every progress clock of the campaign's world, those the system declares and those made by hand in the World panel; `world.clocks.names[…]` and `world.clocks.segments[…]` read one's name and size ([What tables see](04-what-tables-see.md#the-world-world-and-factions)). An effect on `world.clocks[params.clock]` fills (or empties) that one, in the campaign. Core's _Take stock_ is this example; the Grey Marches' _Hear the news_ asks of each threat that has begun to stir whether the Company pays to spread the warning.
+
+## Taken by another: `by:`
+
+A `do:` step with `by:` has someone other than whoever acts now take the action: it's played with **them** acting, so everything in it that says `acting` is them: its conditions (`when: { acting.values.survival: { gte: 2 } }`), its effects (`acting.conditions.bleary: 240` lands on them), what its rolls read and the roll modes that come by themselves, and whose roll it is (the dice tray and the journal name them). Once it's done, whoever acted goes on with the steps after it. `by:` names one of the party (or of those present):
+
+- `roles.lookout`: whoever holds that journey role ([Checks → Journey roles](../packs/06-checks.md#journey-roles)), the night watch kept by the lookout, whoever the player has acting;
+- `params.healer`: the one a parameter of this action chose (listed `from: party.members`, with a `where:` keeping those who can), asked just before;
+- `characters.kael`: one character by id;
+- a variable that gives an id: `'{{roles.guide.id}}'`, `'{{today.target}}'`.
+
+With **nobody** there (a role nobody holds, a parameter left unset) the action isn't taken, and the journal says so (_Keep the watch: nobody to take it (Lookout)_). The action's line in the journal starts with its name (_Mara: Keep the watch_).
+
+```yaml
+actions:
+  tend:
+    name: Tend the wounded
+    params:
+      healer:
+        name: Who tends them?
+        from: party.members
+        where: { 'characters[candidate].values.survival': { gte: 2 } }
+    do:
+      - { ask: params.healer }
+      - { time: 60 }
+      - { do: actions.bind-wounds, by: params.healer }
+  bind-wounds:
+    name: Bind the wounds
+    # Only taken by another action, never a button of its own.
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    do:
+      - { say: '{{acting.name}} binds the wounds.' }
+      - { effects: { party.members.conditions.wounded: false } }
+… # an excerpt of the travel rules' actions
+```
+
+With one who can, nobody is asked; with nobody, the action isn't offered. Core's _A breather_ is the smallest (a companion you choose catches their breath); the Grey Marches' _Tend the wounded_ is this example, and their _Camp_ has the lookout keep the watch (`{ do: actions.keep-watch, by: roles.lookout }`), rolling under the lookout's Stealth.
 
 ## Buying and selling
 

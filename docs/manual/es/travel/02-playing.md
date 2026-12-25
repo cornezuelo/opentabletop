@@ -190,7 +190,7 @@ Cada personaje tiene también **Relaciones**: a qué está unido, según los tip
 
 **Roles**, cuando el sistema declara roles de viaje, da cada tarea a un personaje hasta que la cambies: el **Guía** de las Marcas Grises (con Rastreo 2 o más, perderse se tira con ventaja) y el **Vigía** (con Sigilo 2 o más, el campamento sigue oculto donde el peligro es menor de 3).
 
-**Actúa**, lo primero de la sección **Personajes**, dice quién hace ahora las acciones del grupo: lo que un sistema escribe para `acting` le llega a ese personaje (en las Marcas Grises, las rocas de un vado hieren y tuercen el tobillo de quien guía el cruce; **Curar a los heridos** solo funciona si quien actúa tiene Supervivencia 2 o más). Es el primero mientras no elijas a otro (si solo hay uno, no hay nada que elegir); si se va, actúa el siguiente. En un grupo sin personajes no actúa nadie: esos efectos no cambian nada y el diario lo dice.
+**Actúa**, lo primero de la sección **Personajes**, dice quién hace ahora las acciones del grupo: lo que un sistema escribe para `acting` le llega a ese personaje (en las Marcas Grises, las rocas de un vado hieren y tuercen el tobillo de quien guía el cruce; la guardia nocturna es del vigía, actúe quien actúe; **Curar a los heridos** pregunta cuál de los que pueden lo hace). Es el primero mientras no elijas a otro (si solo hay uno, no hay nada que elegir); si se va, actúa el siguiente. En un grupo sin personajes no actúa nadie: esos efectos no cambian nada y el diario lo dice.
 
 Con personajes, el grupo son sus miembros, como diga el sistema:
 

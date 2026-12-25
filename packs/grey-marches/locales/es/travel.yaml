@@ -56,7 +56,7 @@ travel-rules/default:
             '3': Tres casillas
     camp:
       name: Acampar
-      description: 'Termina el día: las comprobaciones de la noche, y despertáis al alba. Una noche tras un día con comida suficiente quita 1 de fatiga y devuelve 1 de salud a cada compañero; con la moral en 1 o menos, la guardia es inquieta: +1 de fatiga. Solo con comida y fatiga por debajo de vuestro Aguante: si no, la noche pasa a la intemperie, sin descanso.'
+      description: 'Termina el día: las comprobaciones de la noche, y despertáis al alba. Una noche tras un día con comida suficiente quita 1 de fatiga y devuelve 1 de salud a cada compañero; con la moral en 1 o menos, la guardia es inquieta: +1 de fatiga. El vigía hace la guardia (un d6 igual o menor que su Sigilo, o se despierta con los ojos pegados). Solo con comida y fatiga por debajo de vuestro Aguante: si no, la noche pasa a la intemperie, sin descanso.'
     rest:
       name: Descansar
       description: Dos horas sin marchar; quita 1 de fatiga y la Compañía deja de estar desanimada. Solo de día, con comida y fatiga por debajo de vuestro Aguante.
@@ -161,7 +161,19 @@ travel-rules/default:
           detail: '{{floor(acting.items[candidate].price / 2)}} de plata'
     tend:
       name: Curar a los heridos
-      description: 'Una hora vendando heridas y tobillos, de día, mientras algún compañero esté herido o con un tobillo torcido. Quien actúa necesita Supervivencia 2 o más: entonces se curan las heridas y los tobillos de todos los compañeros, y cada uno recupera 1d2 de salud (una tirada para todos).'
+      description: 'Una hora vendando heridas y tobillos, de día, mientras algún compañero esté herido o con un tobillo torcido, a cargo de un compañero con Supervivencia 2 o más que elijas (no hace falta que sea quien actúa): se curan las heridas y los tobillos de todos los compañeros, y cada uno recupera 1d2 de salud (una tirada para todos).'
+      params:
+        healer:
+          name: ¿Quién los cura?
+    bind-wounds:
+      name: Vendar las heridas
+      description: 'Quien los cura venda las heridas y los tobillos de todos los compañeros: cada uno recupera 1d2 de salud (una tirada para todos).'
+      do:
+        binds:
+          say: '{{acting.name}} venda las heridas.'
+    keep-watch:
+      name: Hacer la guardia
+      description: 'Durante la noche, quien sea el vigía: un d6 igual o menor que su Sigilo, o se queda dormido y se despierta con los ojos pegados (Rastreo −1 por la mañana).'
     ferry:
       name: Tomar el transbordador
       description: 'En el transbordador de Brenna, de día: pagadle su pasaje en plata, cada uno, o un día de comida y zarpa enseguida, o esperad a su travesía de la tarde (como mucho, hasta el anochecer). Después estáis a flote en el Saltmere, en barca.'

@@ -104,6 +104,7 @@
       !parsed ||
       does.length !== 1 ||
       ('with' in parsed && does[0] !== 'do') ||
+      ('by' in parsed && does[0] !== 'do') ||
       ('each' in parsed && !['roll', 'effects', 'do'].includes(does[0])) ||
       'limit' in parsed !== (does[0] === 'wait')
     )
@@ -326,6 +327,26 @@
 
         {#if kind === 'ask' && !ctx.params.length}
           <small class="muted">{t('steps.noParams')}</small>
+        {/if}
+
+        {#if kind === 'do' && value !== WORLD_DO_TURN}
+          <div class="sub">
+            <label class="inline">
+              <span>{t('steps.fields.by')}<InfoTip text={t('steps.help.by')} /></span>
+              <SuggestInput
+                label={t('steps.fields.by')}
+                value={String(s.by ?? '')}
+                placeholder={t('steps.by.acting')}
+                list={[
+                  ...(ctx.roles ?? []),
+                  ...ctx.params.map((p) => `params.${p.id}`),
+                  'characters.<id>',
+                ]}
+                {disabled}
+                onchange={(v) => put('by', v.trim() || undefined)}
+              />
+            </label>
+          </div>
         {/if}
 
         {#if kind === 'do' && doTarget}

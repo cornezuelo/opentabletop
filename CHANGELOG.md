@@ -6,11 +6,13 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **An action taken by another**: an action's step can have someone other than whoever acts take an action, acting in it (`do: actions.keep-watch, by: roles.lookout`; also the one a parameter chose, `by: params.healer`, or a character): its rolls, roll modes and effects are theirs, and the journal names them; with nobody in the role, it isn't taken and the journal says so. **Taken by** in Packs' step form. The steps after one that changes a character by id (`characters[params.who].conditions.wounded: false`, its values) now see the change, as they did for whoever acts.
 - **Points that cost more the higher the rank**: a sheet's points to spread may say what reaching each step costs (`cost: [1, 2, 3, 5]`, or by value or group: `{ skills: [1, 2, 3, 5], combat: [2, 4, 6] }`; **What each step costs** in Packs' sheet form); **New character**'s **+** says what the next step costs, nothing goes past the last step priced, and points that buy nothing more may be left.
 - **The steps in an order of their own**: a sheet may ask a new character's steps in another order (`order: [name, tables.culture, build.experience]`; **Order of the steps** in Packs): points asked after a table or a choice start from what those steps gave (a culture's skills, then experience on top), and a character made where nobody chooses (a campaign's new player) has them spread by default from there.
 
 ### Packs
 
+- **The Grey Marches**: the lookout keeps the night watch at camp (_The night watch_, under their Stealth: one who nods off wakes _Bleary-eyed_), and **Tend the wounded** asks which companion of Survival 2 or more does it, whoever acts. **Core**: _A breather_ for a companion you choose.
 - **Core**'s characters write _What moves them_ right after their name; **the Grey Marches**' companions are told _What the years left_ after their cards are read at the inn, and a skill raised to 2 costs both their points.
 
 ### Fixes

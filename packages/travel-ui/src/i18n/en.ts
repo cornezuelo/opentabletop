@@ -485,6 +485,7 @@ export const en = {
     limitMin: '{name} stops at {value}, its minimum',
     limitMax: '{name} stops at {value}, its maximum',
     actionNothing: 'none of its rolls apply on {terrain}, so nothing happens',
+    ACTION_NOBODY: '{action}: nobody to take it ({who})',
     rested: 'Rest for {length}',
     supplies: 'Supplies for the day: {list}',
     used: '{name} −{n} ({left} left)',

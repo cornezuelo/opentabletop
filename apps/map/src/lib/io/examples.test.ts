@@ -785,8 +785,10 @@ describe('example maps', () => {
       'turn-and-fight': { condition: 'when' },
       'hear-news': { condition: 'when' }, // no market or inn here
       'threat-news': { condition: 'when' }, // only taken by Hear the news
+      'keep-watch': { condition: 'when' }, // only taken by Camp, by the lookout
+      'bind-wounds': { condition: 'when' }, // only taken by Tend the wounded, by the healer
     })
-    expect(Object.keys(unavailable)).toHaveLength(69)
+    expect(Object.keys(unavailable)).toHaveLength(71)
   })
 
   it('the Grey Marches: delving a ruin rolls a generator from a step, no check around it', () => {

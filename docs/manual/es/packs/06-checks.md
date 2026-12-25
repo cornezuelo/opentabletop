@@ -50,7 +50,7 @@ El **Usado en** de cada característica lista las tablas, acciones y comprobacio
 
 ## Roles de viaje
 
-Las tareas que el jugador da a los personajes en un viaje (el **Guía** y el **Vigía** de las Marcas Grises), cada una con nombre y descripción. Las comprobaciones y tablas leen a quien la tiene como `roles.<id>.…`.
+Las tareas que el jugador da a los personajes en un viaje (el **Guía** y el **Vigía** de las Marcas Grises), cada una con nombre y descripción. Las comprobaciones y tablas leen a quien la tiene como `roles.<id>.…`, y un paso de una acción puede hacer que quien la tiene haga una acción (`{ do: actions.keep-watch, by: roles.lookout }`: [La hace otro](../technical/10-actions-and-steps.md#la-hace-otro-by)).
 
 El **Usado en** de un rol lista lo que lee a quien lo tiene: al guía de las Marcas Grises lo lee la tabla _¿Nos perdemos?_, que ninguna pestaña de aquí enseña si no.
 

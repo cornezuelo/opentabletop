@@ -16,7 +16,7 @@ import { t } from './i18n'
 export type StepKind = (typeof STEP_KINDS)[number]
 
 /** Keys of a step that go with what it does, not a kind of their own. */
-const COMPANIONS = ['with', 'limit', 'each']
+const COMPANIONS = ['with', 'by', 'limit', 'each']
 
 /** What a step does (its one kind), if it does one thing the engine knows. */
 export function stepKind(step: ActionStep): StepKind | undefined {
@@ -138,9 +138,11 @@ export function stepSummary(step: ActionStep, names: StepNames): string {
     case 'do': {
       if (v === WORLD_DO_TURN) return t('steps.say.doWorldTurn')
       const action = refId('actions', v) ? names.action(refId('actions', v)!) : String(v)
-      return s.with
+      const taken = s.with
         ? t('steps.say.doWith', { action, with: bare(s.with) })
         : t('steps.say.do', { action })
+      // Taken by another (`by: roles.guide`): said who.
+      return typeof s.by === 'string' ? t('steps.say.doBy', { taken, by: s.by }) : taken
     }
     case 'roll': {
       const check = refId('checks', v) ? names.check(refId('checks', v)!) : names.rolled(String(v))
@@ -184,6 +186,8 @@ export interface StepContext {
   rollables: { ref: string; name: string }[]
   /** The values of the day the system declares. */
   values: string[]
+  /** Who a `do:` may be taken by (`by:`): the system's journey roles, `roles.<id>`. */
+  roles?: string[]
   /** What effects can change. */
   effectKeys: string[]
   /** Times and limits to suggest: minutes, clocks, parts of the day. */

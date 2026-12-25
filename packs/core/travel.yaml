@@ -566,6 +566,26 @@ actions:
             },
         }
       - { id: drunk, say: '{{acting.name}} drinks it: 2 health back, and steadied for an hour.' }
+  # An action taken by another (`by:`): the companion chosen catches their breath, acting in
+  # it (`acting.*` is them), whoever chose it.
+  breather:
+    group: groups.time
+    name: A breather
+    description: 'Ten minutes off for a companion you choose: they get 1 health back. Once a day.'
+    oncePerDay: true
+    params:
+      who: { name: Who catches their breath?, from: party.members }
+    do:
+      - { ask: params.who }
+      - { do: actions.catch-breath, by: params.who }
+  catch-breath:
+    name: Catch your breath
+    description: 'Taken by A breather, by the companion chosen: ten minutes, and 1 health back.'
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    do:
+      - { time: 10 }
+      - { effects: { acting.values.health: 1 } }
   # After a rest, for each member (`for: party.members`), each acting in turn: whoever still
   # stands gets 1 health back.
   mend:

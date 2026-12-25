@@ -479,6 +479,7 @@ export const es: Messages<typeof en> = {
     limitMin: '{name} se queda en {value}, su mínimo',
     limitMax: '{name} se queda en {value}, su máximo',
     actionNothing: 'en {terrain} no se tira ninguna de sus tiradas, así que no pasa nada',
+    ACTION_NOBODY: '{action}: no hay nadie que lo haga ({who})',
     rested: 'Descansáis {length}',
     supplies: 'Provisiones del día: {list}',
     used: '{name} −{n} (quedan {left})',

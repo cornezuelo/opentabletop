@@ -3680,6 +3680,93 @@ describe('the numbers the host keeps', () => {
     expect(said(['wounded'])).toEqual(['Dying', 'Wounded', 'Healed'])
   })
 
+  it('takes an action by another (by:), who acts in it: a role, a character, a parameter, a variable', () => {
+    const { rules, errors } = parseTravelRules({
+      kind: 'travel-rules',
+      travel: DAY,
+      terrains: { steppe: { multiplier: 1 } },
+      modes: { foot: { kmPerDay: 30 } },
+      actions: {
+        ...DAY_ACTIONS,
+        lead: {
+          params: { who: { from: 'party.members' } },
+          do: [
+            { do: 'actions.test', by: 'roles.guide' },
+            { do: 'actions.test', by: 'characters.mira' },
+            { do: 'actions.test', by: 'params.who', with: {} },
+            { do: 'actions.test', by: '{{roles.guide.id}}' },
+            { do: 'actions.test', by: 'roles.lookout' },
+            { say: 'Back to {{acting.name}}' },
+          ],
+        },
+        test: {
+          when: { 'acting.values.pathfinding': { gte: 1 } },
+          do: [
+            { say: '{{acting.name}} leads' },
+            { effects: { 'acting.conditions.tired': true, 'acting.values.pathfinding': -1 } },
+            { when: { 'acting.conditions': 'tired' }, say: '{{acting.name}} is tired' },
+          ],
+        },
+      },
+    })
+    expect(errors).toEqual([])
+    const kael = { id: 'kael', name: 'Kael', values: { pathfinding: 2 }, conditions: [] }
+    const mira = { id: 'mira', name: 'Mira', values: { pathfinding: 1 }, conditions: [] }
+    const state = initialTravelState({ location: '0,0', mode: 'foot' })
+    const { events } = createEngine({ world, rules: rules! }).apply(
+      state,
+      { type: 'action', id: 'lead', with: { who: 'kael' } },
+      { acting: kael, characters: { kael, mira }, roles: { guide: mira } },
+    )
+    expect(events.flatMap((e) => (e.type === 'SAID' ? [e.text] : []))).toEqual([
+      'Mira leads',
+      'Mira is tired',
+      'Mira leads',
+      'Mira is tired',
+      'Kael leads',
+      'Kael is tired',
+      'Mira leads',
+      'Mira is tired',
+      'Back to Kael',
+    ])
+    // Its effects are that one's, by id; its line says who took it.
+    const effects = events.flatMap((e) => (e.type === 'EFFECTS' ? [e.effects] : []))
+    expect(effects[0]).toEqual({
+      'characters.mira.conditions.tired': 'true',
+      'characters.mira.values.pathfinding': -1,
+    })
+    expect(effects[2]).toEqual({
+      'characters.kael.conditions.tired': 'true',
+      'characters.kael.values.pathfinding': -1,
+    })
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: 'ACTION_TAKEN', action: 'test', by: 'kael' }),
+    )
+    // Nobody in the role: not taken, and said.
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: 'ACTION_NOBODY', action: 'test', by: 'roles.lookout' }),
+    )
+    // What it names is checked.
+    expect(
+      parseTravelRules({
+        kind: 'travel-rules',
+        travel: DAY,
+        terrains: {},
+        modes: { foot: { kmPerDay: 30 } },
+        actions: {
+          ...DAY_ACTIONS,
+          a: {
+            do: [
+              { do: 'actions.b', by: 'guide' },
+              { do: 'actions.b', by: 'params.who' },
+            ],
+          },
+          b: { do: [{ time: 1 }] },
+        },
+      }).errors.map((e) => e.split(':')[0]),
+    ).toEqual(['actions.a.do.0.by', 'actions.a.do.1.by'])
+  })
+
   it('has each one in the trip’s totals from 0, by its full name', () => {
     const state = initialTravelState({ location: '0,0', mode: 'foot' })
     expect(eng.context(state, host(2)).trip).toMatchObject({

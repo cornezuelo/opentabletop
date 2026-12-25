@@ -217,6 +217,15 @@ travel-rules/default:
         ware:
           name: ¿Qué vendes?
           detail: 'paga {{floor(party.items[candidate].price / 2)}}'
+    breather:
+      name: Un respiro
+      description: 'Diez minutos de descanso para el compañero que elijas: recupera 1 de salud. Una vez al día.'
+      params:
+        who:
+          name: ¿Quién recupera el aliento?
+    catch-breath:
+      name: Recuperar el aliento
+      description: 'Lo hace Un respiro, el compañero elegido: diez minutos, y 1 de salud.'
     drink:
       name: Bebérsela
       description: 'El Usar de un objeto (la poción curativa): quien lleva la poción se la bebe, recupera 2 de salud y queda entonado (+1 a la guardia) durante una hora.'

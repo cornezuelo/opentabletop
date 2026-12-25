@@ -482,7 +482,7 @@ Then the bindings say what the party takes from them:
 - **Values of the party's own sheet:** with `partySheet:` in the system, a sheet for the party itself (morale, fatigue…, whoever travels), `morale: { from: { party: morale } }` is that value: effects on the stat change the sheet, within its bounds.
 - **What they carry:** items ([Items](../packs/08-items.md)): `party.items.ration` are the party's own and its characters' together; what the trip eats (`party.items.ration: -3`) is taken from the party's own first, then from them, and what it finds is given to them, shared out as their sheet says (`items: { share: even }`, the default: from whoever carries most; `share: order` for the first one first). A new character carries what their sheet's `items.start` says (`start: { ration: 2 }`).
 
-- **Journey roles:** `roles: { guide: { name: Guide }, lookout: { name: Lookout } }`: in a trip the player gives each to a character, and checks and tables read the holder, `roles.guide.values.pathfinding: { gte: 2 }`.
+- **Journey roles:** `roles: { guide: { name: Guide }, lookout: { name: Lookout } }`: in a trip the player gives each to a character, and checks and tables read the holder, `roles.guide.values.pathfinding: { gte: 2 }`; a step has the holder take an action, acting in it, `{ do: actions.keep-watch, by: roles.lookout }` ([Taken by another](../technical/10-actions-and-steps.md#taken-by-another-by)).
 
 Effects reach them: `party.members.values.health: 1` (every character), `acting.conditions.wounded: true` (whoever acts), `roles.lookout.values.health: -1` (a role's holder), `characters.kael.values.health: -1` (one). Conditions read `party.members: kael`, `acting.values.survival: { gte: 2 }`, `characters.kael.conditions: wounded`.
 
@@ -500,7 +500,7 @@ conditions:
   wounded: { name: Wounded, blocks: [actions.forced-march] }
 ```
 
-The Grey Marches play their Company this way: Survival from the best of those not wounded, Stealth from the clumsiest, a ration per mouth from what they carry, a fed night healing everyone, a ford that sprains the ankle of whoever leads the crossing, **Tend the wounded** for whoever acts with Survival 2 or more, a guide and a lookout, and Home ground when the party comes into a companion's home ([The Grey Marches](../bundled/02-grey-marches.md)). Every key is in [Sheets](../technical/07-kinds.md#sheets).
+The Grey Marches play their Company this way: Survival from the best of those not wounded, Stealth from the clumsiest, a ration per mouth from what they carry, a fed night healing everyone, a ford that sprains the ankle of whoever leads the crossing, **Tend the wounded** by a companion of Survival 2 or more you choose, a guide and a lookout who keeps the night watch, and Home ground when the party comes into a companion's home ([The Grey Marches](../bundled/02-grey-marches.md)). Every key is in [Sheets](../technical/07-kinds.md#sheets).
 
 ### Factions
 

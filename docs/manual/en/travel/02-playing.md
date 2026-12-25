@@ -190,7 +190,7 @@ Each character also has **Relations**: what they're tied to, as the sheet's kind
 
 **Roles**, when the system declares journey roles, give each job to a character until you change it: the Grey Marches' **Guide** (with Pathfinding 2 or more, getting lost is rolled with advantage) and **Lookout** (with Stealth 2 or more, the camp stays hidden where danger is under 3).
 
-**Acting**, first in the **Characters** section, says who takes the party's actions now: what a system writes for `acting` reaches that character (in the Grey Marches, the rocks of a ford hurt and sprain whoever leads the crossing; **Tend the wounded** works only if whoever acts has Survival 2 or more). It's the first of them until you choose another (with only one, there is nothing to choose); if that one leaves, the next one acts. In a party without characters nobody does: those effects change nothing and the journal says so.
+**Acting**, first in the **Characters** section, says who takes the party's actions now: what a system writes for `acting` reaches that character (in the Grey Marches, the rocks of a ford hurt and sprain whoever leads the crossing; the night watch is the lookout's, whoever acts; **Tend the wounded** asks which of those who can does it). It's the first of them until you choose another (with only one, there is nothing to choose); if that one leaves, the next one acts. In a party without characters nobody does: those effects change nothing and the journal says so.
 
 With characters, the party is its members, as the system says:
 

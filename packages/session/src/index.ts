@@ -698,6 +698,7 @@ const JOURNALED: TravelEvent['type'][] = [
   'TIME_SKIPPED',
   'PLACE_ENTERED',
   'ACTION_TAKEN',
+  'ACTION_NOBODY',
   'LIMIT_REACHED',
   'HALT_WITHOUT',
   'DESTINATION_REACHED',
@@ -896,7 +897,10 @@ export function createSession(options: {
             ? { check: e.event, at: e.at, condition: e.condition, failed: e.failed }
             : e.type === 'MOMENT_REACHED'
               ? { at: e.at }
-              : (data as Record<string, unknown>),
+              : // An action taken by another (`by:`): by whose name.
+                e.type === 'ACTION_TAKEN' && e.by !== undefined
+                ? { ...data, name: participantName(s, e.by) }
+                : (data as Record<string, unknown>),
       ...(time !== undefined && { time }),
     })
   }
@@ -1486,11 +1490,15 @@ export function createSession(options: {
        * Resolves a check in the travel engine: the moment's next checks are decided then,
        * seeing what it set (today's weather, values…), and come after it in the same step.
        */
+      /** Who acted before a check rolled for another (`by:`) made them act, while it's handled. */
+      let outerActing: { acting?: string } | undefined
       const resolve = (id: string, outcome?: CheckOutcome): TravelEvent[] => {
+        // The trip goes on as whoever acts outside the action taken for another.
+        const as = outerActing ? { ...s, acting: outerActing.acting } : s
         const next = options.travel.apply(
           s.travel,
           { type: 'resolveCheck', id, ...(outcome && { outcome }) },
-          tripContext(s, hostOf(s), {}, party),
+          tripContext(as, hostOf(as), {}, party),
         )
         s.travel = next.state
         return next.events.filter((e) => e.type !== 'CHECK_RESOLVED')
@@ -1617,376 +1625,395 @@ export function createSession(options: {
             found = arrive(event.at ?? event.place, from, event.time) || found
           }
           if (event.type !== 'CHECK_REQUIRED') continue
-          // A step's roll of something the Oracle rolls (`roll: table.ruins`) has no binding:
-          // it names what it rolls, found from the rules' pack.
-          const rolls = event.check.resolve
-          const binding =
-            options.bindings?.on[event.check.event] ??
-            (rolls ? { resolve: definitionId(rolls, options.pack) } : undefined)
-          // Its journal lines name it by its definition's name.
-          const named =
-            rolls && binding?.resolve && options.oracle?.nameOf(binding.resolve, options.locale)
-          const about = { event: event.check.event, ...(named && { named }) }
-          // A check's own effects (the system's rules as data: hunger, a fed night's sleep…).
-          // (A check rolled after waiting for who rolls had its own effects then.)
-          if (event.check.effects && !replaying) {
-            const seenNow = tripContext(s, { ...host, ...event.check.context }, {}, party)
-            const { applied, limits } = applyEffects(s, event.check.effects, stats, seenNow)
-            changed(s, entries, applied, event.time)
-            limits.push(...memberEffects(event.check.effects, seenNow, event.time))
-            settle()
-            // A party without characters: only what happened to it is told (nothing, when
-            // the check only changes characters).
-            const told = s.members?.length
-              ? event.check.effects
-              : Object.fromEntries(
-                  Object.entries(event.check.effects).filter(([p]) => !isMemberPath(p)),
-                )
-            if (Object.keys(told).length)
-              add(s, entries, {
-                source: 'travel',
-                code: 'CHECK_EFFECTS',
-                time: event.time,
-                data: { ...about, effects: told },
-              })
-            for (const limit of limits)
-              add(s, entries, {
-                source: 'travel',
-                code: 'LIMIT_REACHED',
-                time: event.time,
-                data: { ...limit },
-              })
+          // Rolled in an action one takes for another (`by:`): that one acts in it, its rolls and
+          // what they do theirs; whoever acted before acts again once it's handled.
+          const by = event.check.context.by
+          const rolledAs =
+            typeof by === 'string' && s.members?.some((m) => m.id === by) ? by : undefined
+          if (rolledAs !== undefined) {
+            outerActing = { acting: s.acting }
+            s.acting = rolledAs
           }
-          if (!binding) {
-            // Nothing rolls it: the journal says it came up (its effects' line, if it has
-            // any), and it only stops the trip when it says so (`pause: true`).
-            if (!event.check.effects)
+          try {
+            // A step's roll of something the Oracle rolls (`roll: table.ruins`) has no binding:
+            // it names what it rolls, found from the rules' pack.
+            const rolls = event.check.resolve
+            const binding =
+              options.bindings?.on[event.check.event] ??
+              (rolls ? { resolve: definitionId(rolls, options.pack) } : undefined)
+            // Its journal lines name it by its definition's name.
+            const named =
+              rolls && binding?.resolve && options.oracle?.nameOf(binding.resolve, options.locale)
+            const about = { event: event.check.event, ...(named && { named }) }
+            // A check's own effects (the system's rules as data: hunger, a fed night's sleep…).
+            // (A check rolled after waiting for who rolls had its own effects then.)
+            if (event.check.effects && !replaying) {
+              const seenNow = tripContext(s, { ...host, ...event.check.context }, {}, party)
+              const { applied, limits } = applyEffects(s, event.check.effects, stats, seenNow)
+              changed(s, entries, applied, event.time)
+              limits.push(...memberEffects(event.check.effects, seenNow, event.time))
+              settle()
+              // A party without characters: only what happened to it is told (nothing, when
+              // the check only changes characters).
+              const told = s.members?.length
+                ? event.check.effects
+                : Object.fromEntries(
+                    Object.entries(event.check.effects).filter(([p]) => !isMemberPath(p)),
+                  )
+              if (Object.keys(told).length)
+                add(s, entries, {
+                  source: 'travel',
+                  code: 'CHECK_EFFECTS',
+                  time: event.time,
+                  data: { ...about, effects: told },
+                })
+              for (const limit of limits)
+                add(s, entries, {
+                  source: 'travel',
+                  code: 'LIMIT_REACHED',
+                  time: event.time,
+                  data: { ...limit },
+                })
+            }
+            if (!binding) {
+              // Nothing rolls it: the journal says it came up (its effects' line, if it has
+              // any), and it only stops the trip when it says so (`pause: true`).
+              if (!event.check.effects)
+                add(s, entries, {
+                  source: 'travel',
+                  code: 'CHECK_NOTED',
+                  time: event.time,
+                  data: about,
+                })
+              if (!event.check.pause || s.skipPauses) {
+                if (event.check.pause) skipped(event.time, about)
+                result.events.push(...resolve(event.check.id))
+                continue
+              }
+            }
+            if (!binding || !options.oracle) {
+              resolvedAll = false
               add(s, entries, {
                 source: 'travel',
-                code: 'CHECK_NOTED',
+                code: 'CHECK_PENDING',
                 time: event.time,
-                data: about,
+                data: { ...about, id: event.check.id, ...whereOf(event.check) },
               })
-            if (!event.check.pause || s.skipPauses) {
-              if (event.check.pause) skipped(event.time, about)
-              result.events.push(...resolve(event.check.id))
               continue
             }
-          }
-          if (!binding || !options.oracle) {
-            resolvedAll = false
-            add(s, entries, {
-              source: 'travel',
-              code: 'CHECK_PENDING',
-              time: event.time,
-              data: { ...about, id: event.check.id, ...whereOf(event.check) },
-            })
-            continue
-          }
-          // The player asked to choose who rolls each time: the check waits for it.
-          if (
-            s.askRolls &&
-            !replaying &&
-            !binding.weather &&
-            picksWho(party) &&
-            (s.members?.length ?? 0) > 1
-          ) {
-            s.asking = [...(s.asking ?? []), event.check.id]
-            resolvedAll = false
-            add(s, entries, {
-              source: 'travel',
-              code: 'CHECK_ASKS',
-              time: event.time,
-              data: { ...about, id: event.check.id, ...whereOf(event.check) },
-            })
-            continue
-          }
-          const context = tripContext(
-            s,
-            { ...host, ...event.check.context },
-            binding.context,
-            party,
-          )
-          // The player's rolls (Rolls, in Options): each asked in turn, the check waiting for
-          // the next and rolled again, with the same randomness, until none is missing.
-          const prior = answered?.id === event.check.id ? answered : undefined
-          // A choice of the party's (a defence chosen as a foe attacks) is the player's too,
-          // unless the computer makes them: one made by a foe or an ally present, the computer's.
-          const choosing =
-            !binding.weather && !s.choosesForMe && !!options.oracle?.chooses?.(binding.resolve!)
-          const hand =
-            !binding.weather && (prior || choosing || isYours(s, binding.resolve, event.check))
-              ? handOf(
-                  prior?.given ?? [],
-                  !!s.rollWay &&
-                    (!!prior?.given.some((g) => typeof g !== 'string') ||
-                      isYours(s, binding.resolve, event.check)),
-                  0,
-                  choosing
-                    ? (by) =>
-                        by === undefined ||
-                        !s.present?.some((p) => p.character.id === by && !p.played)
-                    : undefined,
-                  // A roll a foe makes (its defence) is the player's only if they roll foes' too.
-                  s.rollWay === 'mine'
-                    ? (by) => !s.present?.some((p) => p.character.id === by && !p.played)
-                    : undefined,
-                )
-              : undefined
-          const who = s.encounter ? s.encounter.order[s.encounter.turn] : undefined
-          const seed = prior?.seed ?? `${s.travel.seed ?? ''}|${event.check.id}|${s.nextEntry}`
-          /**
-           * What it rolls with: its own seed with the player's rolls (rolled again with the
-           * totals so far); played by a host that keeps its steps, what the host gives it, so
-           * the step played again comes out the same but for the roll rolled again.
-           */
-          const rolledBy = hand || options.rolls ? seed : undefined
-          const own = hand ? { random: seeded(seed) } : (options.rolls?.check(seed) ?? {})
-          /**
-           * The member it's rolled for: whose turn it is, else who it waited for, else, rolled
-           * by an action (`doing`), whoever acts; a moment's (the morning's weather), nobody's.
-           */
-          const rolledFor =
-            who ?? prior?.who ?? (event.check.context.doing !== undefined ? actingOf(s) : undefined)
-          /** The journal's number whom a result aims at is chosen by: the first ask's, if asked. */
-          const key = prior?.key ?? s.nextEntry
-          /** The check waits for the player's next roll. */
-          const waitFor = (wanted: Wanted, said?: string) => {
-            const { dice, faces, mode, how, source, target, against, label } = wanted.roll
-            // What came up so far: the result once known, else the row it's rolled inside.
-            const told = said ?? wanted.roll.within
-            const yours: YourRoll = {
-              id: event.check.id,
-              table: binding.resolve!,
-              dice,
-              ...(faces && { faces }),
-              ...(mode && { mode }),
-              ...(how && { how }),
-              ...(against && { against }),
-              ...(label && { label }),
-              ...(source && source !== definitionId(binding.resolve!) && { of: source }),
-              ...(who !== undefined && { who }),
-              ...(target !== undefined && { target }),
-              ...(told && { said: told }),
-              ...(prior?.given.length && { given: prior.given }),
-              ...(wanted.draw && { draw: wanted.draw }),
-              ...(wanted.choice && { choice: wanted.choice }),
-              seed,
-              key,
-            }
-            s.yours = [...(s.yours ?? []), yours]
-            resolvedAll = false
-            add(s, entries, {
-              source: 'travel',
-              code: 'CHECK_YOURS',
-              time: event.time,
-              data: {
-                ...about,
-                id: event.check.id,
-                dice,
-                ...(wanted.draw && { deck: wanted.draw.deck }),
-                ...(wanted.choice && { choice: wanted.choice.table }),
-                ...(who !== undefined && { who, name: participantName(s, who) }),
-                ...whereOf(event.check),
-              },
-            })
-          }
-          let value: Record<string, unknown>
-          let text: string | undefined
-          let rolled: ResolveOutcome | undefined
-          try {
-            if (binding.weather) {
-              const model = options.weather?.[binding.weather]
-              if (!model) throw new OracleError(`Unknown weather model "${binding.weather}"`)
-              // Today's weather follows yesterday's (the trip's until now).
-              const day = nextWeather(model, {
-                season: typeof context.season === 'string' ? context.season : undefined,
-                previous: s.travel.weather,
-                at: s.weatherAt,
-                random,
+            // The player asked to choose who rolls each time: the check waits for it.
+            if (
+              s.askRolls &&
+              !replaying &&
+              !binding.weather &&
+              picksWho(party) &&
+              (s.members?.length ?? 0) > 1
+            ) {
+              s.asking = [...(s.asking ?? []), event.check.id]
+              resolvedAll = false
+              add(s, entries, {
+                source: 'travel',
+                code: 'CHECK_ASKS',
+                time: event.time,
+                data: { ...about, id: event.check.id, ...whereOf(event.check) },
               })
-              // On a hex flower, where the day is: tomorrow moves on from there.
-              if (day.at) s.weatherAt = day.at
-              else delete s.weatherAt
+              continue
+            }
+            const context = tripContext(
+              s,
+              { ...host, ...event.check.context },
+              binding.context,
+              party,
+            )
+            // The player's rolls (Rolls, in Options): each asked in turn, the check waiting for
+            // the next and rolled again, with the same randomness, until none is missing.
+            const prior = answered?.id === event.check.id ? answered : undefined
+            // A choice of the party's (a defence chosen as a foe attacks) is the player's too,
+            // unless the computer makes them: one made by a foe or an ally present, the computer's.
+            const choosing =
+              !binding.weather && !s.choosesForMe && !!options.oracle?.chooses?.(binding.resolve!)
+            const hand =
+              !binding.weather && (prior || choosing || isYours(s, binding.resolve, event.check))
+                ? handOf(
+                    prior?.given ?? [],
+                    !!s.rollWay &&
+                      (!!prior?.given.some((g) => typeof g !== 'string') ||
+                        isYours(s, binding.resolve, event.check)),
+                    0,
+                    choosing
+                      ? (by) =>
+                          by === undefined ||
+                          !s.present?.some((p) => p.character.id === by && !p.played)
+                      : undefined,
+                    // A roll a foe makes (its defence) is the player's only if they roll foes' too.
+                    s.rollWay === 'mine'
+                      ? (by) => !s.present?.some((p) => p.character.id === by && !p.played)
+                      : undefined,
+                  )
+                : undefined
+            const who = s.encounter ? s.encounter.order[s.encounter.turn] : undefined
+            const seed = prior?.seed ?? `${s.travel.seed ?? ''}|${event.check.id}|${s.nextEntry}`
+            /**
+             * What it rolls with: its own seed with the player's rolls (rolled again with the
+             * totals so far); played by a host that keeps its steps, what the host gives it, so
+             * the step played again comes out the same but for the roll rolled again.
+             */
+            const rolledBy = hand || options.rolls ? seed : undefined
+            const own = hand ? { random: seeded(seed) } : (options.rolls?.check(seed) ?? {})
+            /**
+             * The member it's rolled for: whose turn it is, else who it waited for, else, rolled
+             * by an action (`doing`), whoever acts; a moment's (the morning's weather), nobody's.
+             */
+            const rolledFor =
+              who ??
+              prior?.who ??
+              (event.check.context.doing !== undefined ? actingOf(s) : undefined)
+            /** The journal's number whom a result aims at is chosen by: the first ask's, if asked. */
+            const key = prior?.key ?? s.nextEntry
+            /** The check waits for the player's next roll. */
+            const waitFor = (wanted: Wanted, said?: string) => {
+              const { dice, faces, mode, how, source, target, against, label } = wanted.roll
+              // What came up so far: the result once known, else the row it's rolled inside.
+              const told = said ?? wanted.roll.within
+              const yours: YourRoll = {
+                id: event.check.id,
+                table: binding.resolve!,
+                dice,
+                ...(faces && { faces }),
+                ...(mode && { mode }),
+                ...(how && { how }),
+                ...(against && { against }),
+                ...(label && { label }),
+                ...(source && source !== definitionId(binding.resolve!) && { of: source }),
+                ...(who !== undefined && { who }),
+                ...(target !== undefined && { target }),
+                ...(told && { said: told }),
+                ...(prior?.given.length && { given: prior.given }),
+                ...(wanted.draw && { draw: wanted.draw }),
+                ...(wanted.choice && { choice: wanted.choice }),
+                seed,
+                key,
+              }
+              s.yours = [...(s.yours ?? []), yours]
+              resolvedAll = false
+              add(s, entries, {
+                source: 'travel',
+                code: 'CHECK_YOURS',
+                time: event.time,
+                data: {
+                  ...about,
+                  id: event.check.id,
+                  dice,
+                  ...(wanted.draw && { deck: wanted.draw.deck }),
+                  ...(wanted.choice && { choice: wanted.choice.table }),
+                  ...(who !== undefined && { who, name: participantName(s, who) }),
+                  ...whereOf(event.check),
+                },
+              })
+            }
+            let value: Record<string, unknown>
+            let text: string | undefined
+            let rolled: ResolveOutcome | undefined
+            try {
+              if (binding.weather) {
+                const model = options.weather?.[binding.weather]
+                if (!model) throw new OracleError(`Unknown weather model "${binding.weather}"`)
+                // Today's weather follows yesterday's (the trip's until now).
+                const day = nextWeather(model, {
+                  season: typeof context.season === 'string' ? context.season : undefined,
+                  previous: s.travel.weather,
+                  at: s.weatherAt,
+                  random,
+                })
+                // On a hex flower, where the day is: tomorrow moves on from there.
+                if (day.at) s.weatherAt = day.at
+                else delete s.weatherAt
+                add(s, entries, {
+                  source: 'oracle',
+                  code: 'WEATHER_ROLLED',
+                  time: event.time,
+                  data: {
+                    check: event.check.event,
+                    model: binding.weather,
+                    weather: day.weather,
+                    ...day.how,
+                    ...(day.at && { at: day.at }),
+                  },
+                })
+                value = day.value
+                text = localize(day.name, options.locale ?? 'en', 'en') ?? day.weather
+              } else {
+                // Whom a row aims at is chosen after the roll: its effects are read then.
+                // Rolled again, what was foreseen of it is rolled anew.
+                const foreseen = options.rolls?.again(seed)
+                  ? undefined
+                  : foreseenHere(event.check.event)
+                const out: ResolveOutcome = foreseen
+                  ? { ...foreseen, state: s.oracle }
+                  : options.oracle.resolve(binding.resolve!, context, s.oracle, {
+                      locale: options.locale,
+                      hostReads: ['target'],
+                      ...(hand && {
+                        yours: (roll) => hand.next(roll),
+                        yoursCard: (draw) => hand.card(draw),
+                        yoursChoice: (choice) => hand.choice(choice),
+                      }),
+                      ...own,
+                    })
+                rolled = out
+                value = out.resolution.value
+                text = out.resolution.text
+              }
+            } catch (error) {
+              if (error instanceof Wanted) {
+                waitFor(error)
+                continue
+              }
+              // A broken pack (unknown table, a roll that needs a missing number…) must not
+              // lose the trip: the check stays pending and the journal says why.
+              if (!(error instanceof OracleError)) throw error
+              resolvedAll = false
+              add(s, entries, {
+                source: 'travel',
+                code: 'CHECK_FAILED',
+                time: event.time,
+                text: error.message,
+                data: {
+                  ...about,
+                  id: event.check.id,
+                  table: binding.resolve ?? binding.weather,
+                },
+              })
+              continue
+            }
+            // Whom it aims at, written short (`target: party.members.random`): one of them now;
+            // `party.members.all`, each of them, its effects played for each with their own rolls.
+            const fell = value
+            const aims = isTargetForm(value.target)
+              ? targetsOf(
+                  value.target,
+                  s,
+                  momentRolls(s.travel, s.travel.location, `target|${key}`),
+                ).map((target) => aimed(fell, target))
+              : [value]
+            /** One aim's effects with the variables they name read now, its dice from `from`. */
+            const effectsFor = (one: Record<string, unknown>, from: Hand | undefined) => {
+              // `'-{{party.stats.mouths}}'` (the Oracle reads its own entries' first).
+              const seen = {
+                ...tripContext(s, { ...host, ...event.check.context }, {}, party),
+                ...one,
+              }
+              const each = aims.length > 1 ? `|${String(one.target)}` : ''
+              const written = namedEffects(effectsOf(one), seen)
+              const moment = momentRolls(s.travel, hexOf(seen), `${momentOf(seen) ?? ''}${each}`)
+              const roller = from
+                ? handRoller(
+                    from,
+                    {
+                      source: definitionId(binding.resolve ?? ''),
+                      ...(typeof one.target === 'string' && { target: one.target }),
+                    },
+                    moment,
+                  )
+                : moment
+              return {
+                seen,
+                effects: Object.fromEntries(
+                  Object.entries(written).map(([p, c]) => [p, resolveChange(c, seen, roller)]),
+                ),
+              }
+            }
+            // The player's rolls inside the result (a blow's damage on whom it aims at): asked
+            // before anything of it happens, every aim's in turn.
+            if (hand && rolled) {
+              const ahead = hand.fork()
+              try {
+                for (const one of aims) effectsFor(one, ahead)
+              } catch (error) {
+                if (!(error instanceof Wanted)) throw error
+                waitFor(error, rolled.resolution.text)
+                continue
+              }
+            }
+            if (rolled) {
+              s.oracle = rolled.state
+              // Behind the result: each roll's dice, and the rows or cards chosen.
               add(s, entries, {
                 source: 'oracle',
-                code: 'WEATHER_ROLLED',
+                code: 'ROLLED',
                 time: event.time,
                 data: {
                   check: event.check.event,
-                  model: binding.weather,
-                  weather: day.weather,
-                  ...day.how,
-                  ...(day.at && { at: day.at }),
+                  ...(named && { named }),
+                  rolls: rolledNodes(rolled.resolution),
+                  // To roll one of them again: its check's seed, and whom it was rolled for.
+                  ...(rolledBy !== undefined && { seed: rolledBy }),
+                  ...(rolledFor !== undefined && { who: rolledFor }),
                 },
               })
-              value = day.value
-              text = localize(day.name, options.locale ?? 'en', 'en') ?? day.weather
-            } else {
-              // Whom a row aims at is chosen after the roll: its effects are read then.
-              // Rolled again, what was foreseen of it is rolled anew.
-              const foreseen = options.rolls?.again(seed)
-                ? undefined
-                : foreseenHere(event.check.event)
-              const out: ResolveOutcome = foreseen
-                ? { ...foreseen, state: s.oracle }
-                : options.oracle.resolve(binding.resolve!, context, s.oracle, {
-                    locale: options.locale,
-                    hostReads: ['target'],
-                    ...(hand && {
-                      yours: (roll) => hand.next(roll),
-                      yoursCard: (draw) => hand.card(draw),
-                      yoursChoice: (choice) => hand.choice(choice),
-                    }),
-                    ...own,
-                  })
-              rolled = out
-              value = out.resolution.value
-              text = out.resolution.text
             }
-          } catch (error) {
-            if (error instanceof Wanted) {
-              waitFor(error)
-              continue
+            for (const one of aims) {
+              value = one
+              const { seen, effects } = effectsFor(value, hand)
+              // Written with variables (the Oracle renders its own: '-{{loss}}' comes as '-2'),
+              // the journal keeps them as numbers.
+              // So are keys with parts in brackets, as they named something then
+              // (`world.clocks[params.clock]`: the clock's own, read by the world from the line).
+              const written = (value.effects ?? {}) as Record<string, unknown>
+              const withVariables =
+                Object.values(written).some(
+                  (c) => typeof c === 'string' && !c.trim().startsWith('='),
+                ) || Object.keys(written).some((k) => k.includes('['))
+              add(s, entries, {
+                source: 'oracle',
+                code: 'ORACLE_RESULT',
+                // When the check came up (e.g. a night encounter belongs to the camp, not dawn).
+                time: event.time,
+                text,
+                data: {
+                  ...about,
+                  ...(binding.weather ? { weather: binding.weather } : { table: binding.resolve }),
+                  value: withVariables ? { ...value, effects } : value,
+                  ...(rolled && rolledBy !== undefined && { seed: rolledBy }),
+                },
+              })
+              s.dayVars = { ...s.dayVars, ...dayVariables(value, declared) }
+              const done = applyEffects(s, effects, stats)
+              changed(s, entries, done.applied, event.time)
+              const limits = [...done.limits, ...memberEffects(effects, seen, event.time)]
+              settle()
+              for (const limit of limits)
+                add(s, entries, {
+                  source: 'travel',
+                  code: 'LIMIT_REACHED',
+                  time: event.time,
+                  data: { ...limit },
+                })
             }
-            // A broken pack (unknown table, a roll that needs a missing number…) must not
-            // lose the trip: the check stays pending and the journal says why.
-            if (!(error instanceof OracleError)) throw error
-            resolvedAll = false
-            add(s, entries, {
-              source: 'travel',
-              code: 'CHECK_FAILED',
-              time: event.time,
-              text: error.message,
-              data: {
-                ...about,
-                id: event.check.id,
-                table: binding.resolve ?? binding.weather,
-              },
-            })
-            continue
-          }
-          // Whom it aims at, written short (`target: party.members.random`): one of them now;
-          // `party.members.all`, each of them, its effects played for each with their own rolls.
-          const fell = value
-          const aims = isTargetForm(value.target)
-            ? targetsOf(
-                value.target,
-                s,
-                momentRolls(s.travel, s.travel.location, `target|${key}`),
-              ).map((target) => aimed(fell, target))
-            : [value]
-          /** One aim's effects with the variables they name read now, its dice from `from`. */
-          const effectsFor = (one: Record<string, unknown>, from: Hand | undefined) => {
-            // `'-{{party.stats.mouths}}'` (the Oracle reads its own entries' first).
-            const seen = {
-              ...tripContext(s, { ...host, ...event.check.context }, {}, party),
-              ...one,
-            }
-            const each = aims.length > 1 ? `|${String(one.target)}` : ''
-            const written = namedEffects(effectsOf(one), seen)
-            const moment = momentRolls(s.travel, hexOf(seen), `${momentOf(seen) ?? ''}${each}`)
-            const roller = from
-              ? handRoller(
-                  from,
-                  {
-                    source: definitionId(binding.resolve ?? ''),
-                    ...(typeof one.target === 'string' && { target: one.target }),
-                  },
-                  moment,
-                )
-              : moment
-            return {
-              seen,
-              effects: Object.fromEntries(
-                Object.entries(written).map(([p, c]) => [p, resolveChange(c, seen, roller)]),
-              ),
-            }
-          }
-          // The player's rolls inside the result (a blow's damage on whom it aims at): asked
-          // before anything of it happens, every aim's in turn.
-          if (hand && rolled) {
-            const ahead = hand.fork()
-            try {
-              for (const one of aims) effectsFor(one, ahead)
-            } catch (error) {
-              if (!(error instanceof Wanted)) throw error
-              waitFor(error, rolled.resolution.text)
-              continue
-            }
-          }
-          if (rolled) {
-            s.oracle = rolled.state
-            // Behind the result: each roll's dice, and the rows or cards chosen.
-            add(s, entries, {
-              source: 'oracle',
-              code: 'ROLLED',
-              time: event.time,
-              data: {
-                check: event.check.event,
-                ...(named && { named }),
-                rolls: rolledNodes(rolled.resolution),
-                // To roll one of them again: its check's seed, and whom it was rolled for.
-                ...(rolledBy !== undefined && { seed: rolledBy }),
-                ...(rolledFor !== undefined && { who: rolledFor }),
-              },
-            })
-          }
-          for (const one of aims) {
-            value = one
-            const { seen, effects } = effectsFor(value, hand)
-            // Written with variables (the Oracle renders its own: '-{{loss}}' comes as '-2'),
-            // the journal keeps them as numbers.
-            // So are keys with parts in brackets, as they named something then
-            // (`world.clocks[params.clock]`: the clock's own, read by the world from the line).
-            const written = (value.effects ?? {}) as Record<string, unknown>
-            const withVariables =
-              Object.values(written).some(
-                (c) => typeof c === 'string' && !c.trim().startsWith('='),
-              ) || Object.keys(written).some((k) => k.includes('['))
-            add(s, entries, {
-              source: 'oracle',
-              code: 'ORACLE_RESULT',
-              // When the check came up (e.g. a night encounter belongs to the camp, not dawn).
-              time: event.time,
-              text,
-              data: {
-                ...about,
-                ...(binding.weather ? { weather: binding.weather } : { table: binding.resolve }),
-                value: withVariables ? { ...value, effects } : value,
-                ...(rolled && rolledBy !== undefined && { seed: rolledBy }),
-              },
-            })
-            s.dayVars = { ...s.dayVars, ...dayVariables(value, declared) }
-            const done = applyEffects(s, effects, stats)
-            changed(s, entries, done.applied, event.time)
-            const limits = [...done.limits, ...memberEffects(effects, seen, event.time)]
-            settle()
-            for (const limit of limits)
+            // A pause (the check's, or an entry's that came up) stops the trip after the roll:
+            // the check waits, rolled, until the player presses Continue.
+            const pauses = event.check.pause || value.pause === true
+            if (pauses && s.skipPauses) skipped(event.time, { ...about, ...whereOf(event.check) })
+            else if (pauses) {
+              const pending = s.travel.pendingChecks.find((c) => c.id === event.check.id)
+              if (pending) pending.rolled = toOutcome(value, declared)
+              resolvedAll = false
               add(s, entries, {
                 source: 'travel',
-                code: 'LIMIT_REACHED',
+                code: 'CHECK_PAUSED',
                 time: event.time,
-                data: { ...limit },
+                data: { ...about, id: event.check.id, ...whereOf(event.check) },
               })
+              continue
+            }
+            result.events.push(...resolve(event.check.id, toOutcome(value, declared)))
+          } finally {
+            if (outerActing) {
+              if (outerActing.acting === undefined) delete s.acting
+              else s.acting = outerActing.acting
+              outerActing = undefined
+            }
           }
-          // A pause (the check's, or an entry's that came up) stops the trip after the roll:
-          // the check waits, rolled, until the player presses Continue.
-          const pauses = event.check.pause || value.pause === true
-          if (pauses && s.skipPauses) skipped(event.time, { ...about, ...whereOf(event.check) })
-          else if (pauses) {
-            const pending = s.travel.pendingChecks.find((c) => c.id === event.check.id)
-            if (pending) pending.rolled = toOutcome(value, declared)
-            resolvedAll = false
-            add(s, entries, {
-              source: 'travel',
-              code: 'CHECK_PAUSED',
-              time: event.time,
-              data: { ...about, id: event.check.id, ...whereOf(event.check) },
-            })
-            continue
-          }
-          result.events.push(...resolve(event.check.id, toOutcome(value, declared)))
         }
         presentLines(s, entries, followed, s.travel.time)
         const stopped = result.events.findLast((e) => e.type === 'TRAVEL_STOPPED')

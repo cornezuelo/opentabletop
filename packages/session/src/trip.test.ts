@@ -702,6 +702,8 @@ describe("Core's system: the Generic rules as data", () => {
       'buy',
       'sell',
       'drink',
+      'breather',
+      'catch-breath',
       'mend',
       'new-round',
       'search',

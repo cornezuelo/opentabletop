@@ -323,6 +323,13 @@ conditions:
   # Given by the cordial drunk (travel-tables.yaml's _The cordial drunk_) for four hours of the
   # trip's time (`lasts: minutes`, given 240): counted down as the Company marches, rests or
   # waits, fight or not, gone at none.
+  # Given by _The night watch_ (travel-tables.yaml) to a lookout who nodded off, for four
+  # hours of the trip's time: their Pathfinding one less while it lasts.
+  bleary:
+    name: Bleary-eyed
+    description: Nodded off on watch; Pathfinding −1 for four hours of the journey.
+    lasts: minutes
+    adds: { pathfinding: -1 }
   heartened:
     name: Heartened
     description: Warmed by the hedge-witches' cordial; +1 Survival for four hours of the journey.

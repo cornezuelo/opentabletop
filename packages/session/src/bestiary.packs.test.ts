@@ -208,7 +208,7 @@ describe('the bundled packs make foes from their bestiaries', () => {
     // Tend the wounded: its 1d2 of health is the player's, nothing done until it's given.
     const asked = stepTrip(options, s, { type: 'action', id: 'tend' })
     expect(asked.state.yours).toEqual([
-      expect.objectContaining({ dice: '1d2', table: 'actions.tend', who: 'kael' }),
+      expect.objectContaining({ dice: '1d2', table: 'actions.bind-wounds', who: 'kael' }),
     ])
     expect(asked.state.travel.time).toBe(s.travel.time)
     expect(health(asked.state)).toBe(1)

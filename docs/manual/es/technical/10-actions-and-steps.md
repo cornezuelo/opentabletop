@@ -8,25 +8,26 @@ El mundo tiene reacciones propias, escritas igual pero sin grupo: sus pasos son 
 
 ## Todos los pasos de un vistazo
 
-| Paso                                             | Qué hace                                                                                                  | Pasa el tiempo  | Detiene el viaje para el jugador           |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------ |
-| `time: 180`                                      | pasan tres horas (o hasta una hora del reloj, o una parte del día)                                        | sí              | no                                         |
-| `travel.move: destination`                       | avanza por la ruta mientras se cumplen las condiciones de la acción                                       | sí              | una comprobación puede pararlo en camino   |
-| `travel.speed: 0.5`                              | lo que queda de movimiento hoy, a media velocidad                                                         | no              | no                                         |
-| `travel.advance: 1`                              | una casilla por la ruta de golpe                                                                          | no              | una comprobación puede pararlo             |
-| `travel.mode: modes.boat`                        | viajar de otra forma desde ahora                                                                          | no              | no                                         |
-| `effects: { party.stats.fatigue: 1 }`            | cambia el grupo, sus personajes, el mundo                                                                 | no              | no                                         |
-| `set: { lost: true }`                            | da un valor del día                                                                                       | no              | no                                         |
-| `do: actions.forage`                             | hace otra acción (con `with:`, sus parámetros)                                                            | como esa acción | como esa acción                            |
-| `do: world.turn`                                 | trae un turno del mundo de la campaña, que juega la aplicación                                            | no              | no                                         |
-| `roll: checks.ENCOUNTER_CHECK_REQUIRED`          | tira una comprobación ya (o `roll: table.ruins`: una tabla del Oráculo)                                   | no              | lo que diga la comprobación (o la entrada) |
-| `{ roll: table.wear, each: params.piece }`       | lo tira (o hace `effects:`) una vez por cada uno que liste un parámetro, o de los que se eligieron varios | no              | lo que diga cada entrada                   |
-| `{ do: actions.mend, each: params.piece }`       | hace esa acción una vez por cada uno, leyendo su `with:` como ese                                         | como esa acción | como esa acción, cada vez                  |
-| `say: Los porteadores cantan`                    | escribe una línea propia del sistema en el diario                                                         | no              | no                                         |
-| `pause: El transbordador está en la otra orilla` | el viaje espera, diciéndolo, hasta **Continuar**                                                          | no              | **sí**                                     |
-| `ask: params.how`                                | el viaje espera a que el jugador elija el valor de un parámetro                                           | no              | **sí**                                     |
-| `wait: { today.ferry: true }`                    | pasa el tiempo hasta que se cumpla una condición, como mucho hasta su `limit`                             | sí              | no                                         |
-| `reroll: last`                                   | repite una de las tiradas del último paso (tras lo que da, antes de lo que cuesta)                        | como el paso    | como el paso                               |
+| Paso                                             | Qué hace                                                                                                  | Pasa el tiempo    | Detiene el viaje para el jugador           |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------ |
+| `time: 180`                                      | pasan tres horas (o hasta una hora del reloj, o una parte del día)                                        | sí                | no                                         |
+| `travel.move: destination`                       | avanza por la ruta mientras se cumplen las condiciones de la acción                                       | sí                | una comprobación puede pararlo en camino   |
+| `travel.speed: 0.5`                              | lo que queda de movimiento hoy, a media velocidad                                                         | no                | no                                         |
+| `travel.advance: 1`                              | una casilla por la ruta de golpe                                                                          | no                | una comprobación puede pararlo             |
+| `travel.mode: modes.boat`                        | viajar de otra forma desde ahora                                                                          | no                | no                                         |
+| `effects: { party.stats.fatigue: 1 }`            | cambia el grupo, sus personajes, el mundo                                                                 | no                | no                                         |
+| `set: { lost: true }`                            | da un valor del día                                                                                       | no                | no                                         |
+| `do: actions.forage`                             | hace otra acción (con `with:`, sus parámetros)                                                            | como esa acción   | como esa acción                            |
+| `do: world.turn`                                 | trae un turno del mundo de la campaña, que juega la aplicación                                            | no                | no                                         |
+| `roll: checks.ENCOUNTER_CHECK_REQUIRED`          | tira una comprobación ya (o `roll: table.ruins`: una tabla del Oráculo)                                   | no                | lo que diga la comprobación (o la entrada) |
+| `{ roll: table.wear, each: params.piece }`       | lo tira (o hace `effects:`) una vez por cada uno que liste un parámetro, o de los que se eligieron varios | no                | lo que diga cada entrada                   |
+| `{ do: actions.watch, by: roles.lookout }`       | hace esa acción con otro actuando en ella: quien tiene un rol, el que eligió un parámetro                 | lo que esa acción | lo que esa acción                          |
+| `{ do: actions.mend, each: params.piece }`       | hace esa acción una vez por cada uno, leyendo su `with:` como ese                                         | como esa acción   | como esa acción, cada vez                  |
+| `say: Los porteadores cantan`                    | escribe una línea propia del sistema en el diario                                                         | no                | no                                         |
+| `pause: El transbordador está en la otra orilla` | el viaje espera, diciéndolo, hasta **Continuar**                                                          | no                | **sí**                                     |
+| `ask: params.how`                                | el viaje espera a que el jugador elija el valor de un parámetro                                           | no                | **sí**                                     |
+| `wait: { today.ferry: true }`                    | pasa el tiempo hasta que se cumpla una condición, como mucho hasta su `limit`                             | sí                | no                                         |
+| `reroll: last`                                   | repite una de las tiradas del último paso (tras lo que da, antes de lo que cuesta)                        | como el paso      | como el paso                               |
 
 Cada paso puede tener su propio `when` / `unless` (solo ocurre cuando se cumplen) y un `id` (para traducir lo que dice). Nada más va en un paso: cada uno hace exactamente una de las cosas de arriba, y si no, el pack muestra un problema en esa línea.
 
@@ -121,6 +122,43 @@ actions:
 ```
 
 `world.clocks.ids` lista todos los relojes de progreso del mundo de la campaña, los que declara el sistema y los creados a mano en el panel Mundo; `world.clocks.names[…]` y `world.clocks.segments[…]` leen el nombre y el tamaño de uno ([Lo que ven las tablas](04-what-tables-see.md#el-mundo-world-y-las-facciones)). Un efecto sobre `world.clocks[params.clock]` llena (o vacía) ese, en la campaña. _Hacer balance_, de Core, es este ejemplo; _Oír las noticias_, de las Marcas Grises, pregunta por cada amenaza que ha empezado a agitarse si la Compañía paga por correr la voz.
+
+## La hace otro: `by:`
+
+Un paso `do:` con `by:` hace que la acción la haga otro que no es quien actúa ahora: se juega con **él** actuando, así que todo lo que en ella dice `acting` es él: sus condiciones (`when: { acting.values.survival: { gte: 2 } }`), sus efectos (`acting.conditions.bleary: 240` le cae a él), lo que leen sus tiradas y los modos de tirada que llegan por sí solos, y de quién es la tirada (la mesa de dados y el diario lo nombran). Al terminar, quien actuaba sigue con los pasos de después. `by:` nombra a uno del grupo (o de los que están aquí):
+
+- `roles.lookout`: quien tenga ese rol de viaje ([Comprobaciones → Roles de viaje](../packs/06-checks.md#roles-de-viaje)), la guardia nocturna que hace el vigía, sea quien sea el que el jugador tiene actuando;
+- `params.healer`: el que eligió un parámetro de esta acción (listado `from: party.members`, con un `where:` que deja a los que pueden), preguntado justo antes;
+- `characters.kael`: un personaje por su id;
+- una variable que da un id: `'{{roles.guide.id}}'`, `'{{today.target}}'`.
+
+Si **no hay nadie** (un rol que no tiene nadie, un parámetro sin elegir), la acción no se hace, y el diario lo dice (_Hacer la guardia: no hay nadie que lo haga (Vigía)_). La línea de la acción en el diario empieza por su nombre (_Mara: Hacer la guardia_).
+
+```yaml
+actions:
+  tend:
+    name: Curar a los heridos
+    params:
+      healer:
+        name: ¿Quién los cura?
+        from: party.members
+        where: { 'characters[candidate].values.survival': { gte: 2 } }
+    do:
+      - { ask: params.healer }
+      - { time: 60 }
+      - { do: actions.bind-wounds, by: params.healer }
+  bind-wounds:
+    name: Vendar las heridas
+    # Solo la hace otra acción, nunca un botón propio.
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    do:
+      - { say: '{{acting.name}} venda las heridas.' }
+      - { effects: { party.members.conditions.wounded: false } }
+… # un fragmento de las acciones de las reglas de viaje
+```
+
+Si solo uno puede, no se pregunta; si nadie, la acción no se ofrece. _Un respiro_ de Core es lo más pequeño (un compañero que eliges recupera el aliento); _Curar a los heridos_ de las Marcas Grises es este ejemplo, y su _Acampar_ hace que el vigía haga la guardia (`{ do: actions.keep-watch, by: roles.lookout }`), tirando contra el Sigilo del vigía.
 
 ## Comprar y vender
 
