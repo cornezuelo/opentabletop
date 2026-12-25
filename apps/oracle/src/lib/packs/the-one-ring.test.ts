@@ -12,7 +12,12 @@ import {
   type SessionState,
 } from '@open-tabletop/session'
 import type { TravelWorld } from '@open-tabletop/travel-engine'
-import { advanceSheet, advancesReady, buildProblems } from '@open-tabletop/character-engine'
+import {
+  advanceSheet,
+  advancesReady,
+  buildProblems,
+  settleCharacter,
+} from '@open-tabletop/character-engine'
 import { engineFiles } from '@open-tabletop/pack-ui'
 import { bundledPacks } from '@open-tabletop/pack-ui/bundled'
 import { describe, expect, it } from 'vitest'
@@ -1862,6 +1867,92 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
     expect(p.party().comunidad).toBe(2)
     const rolled = p.entries.find((e) => e.code === 'ROLLED')?.data?.rolls
     expect(JSON.stringify(rolled)).toContain('favorecida')
+  })
+
+  describe('treasure', () => {
+    const blessed = (skill: string) => ({
+      key: 'artefacto',
+      id: 'artefacto',
+      count: 1,
+      place: 'tesoros',
+      tags: ['magico', 'artefacto', `bendicion-${skill}`],
+      fields: { carga: 1 },
+    })
+
+    it('a hoard: its worth for each hero, carried as Load; the magical rolls of whoever searches it', () => {
+      const t = play(1, 'tesoro', [hero('frodo'), hero('sam')], { nivel: ['mayor'] })
+      const frodo = t.member('frodo').values.tesoro as number
+      expect(frodo).toBeGreaterThanOrEqual(2)
+      expect(frodo).toBeLessThanOrEqual(12)
+      expect(t.member('sam').values.tesoro).toBe(frodo)
+      expect(t.said).toContain(
+        `Cada héroe se lleva ${frodo} puntos de Riqueza (${frodo * 2} en total).`,
+      )
+      const carga = (c: ReturnType<typeof hero>) =>
+        settleCharacter(sheet.def, c).state.values.carga as number
+      const load = carga(t.member('sam'))
+      const before = carga({ ...t.member('sam'), values: { ...t.member('sam').values, tesoro: 0 } })
+      expect(load).toBe((before as number) + frodo)
+      // A mount carries ten of them.
+      const mounted = { ...t.member('sam'), values: { ...t.member('sam').values, vigor: 1 } }
+      expect(carga(mounted)).toBe((before as number) + Math.max(frodo - 10, 0))
+      // Some seed finds something enchanted: kept by whoever searched, its blessings its tags.
+      let found: ReturnType<typeof play> | undefined
+      for (let seed = 1; seed < 80 && !found; seed++) {
+        const f = play(seed, 'tesoro', [hero('frodo'), hero('sam')], { nivel: ['maravilloso'] })
+        if ((f.member('frodo').items ?? []).some((i) => i.tags?.includes('magico'))) found = f
+      }
+      expect(found).toBeDefined()
+      const things = found!.member('frodo').items!.filter((i) => i.tags?.includes('magico'))
+      for (const thing of things) {
+        const blessings = thing.tags!.filter((x) => x.startsWith('bendicion-'))
+        expect(blessings).toHaveLength(thing.id === 'artefacto' ? 1 : 2)
+        expect(new Set(blessings).size).toBe(blessings.length)
+      }
+      expect((found!.member('sam').items ?? []).some((i) => i.tags?.includes('magico'))).toBe(false)
+    })
+
+    it('a blessing: (2d) on its skill, and a point of Hope for a magical success', () => {
+      const bearer = { ...hero('frodo', { sigilo: 0, 'no-mente': 30 }), items: [blessed('sigilo')] }
+      const m = play(2, 'habilidad', [bearer], { habilidad: ['sigilo'], esperanza: ['magico'] })
+      expect(m.member('frodo').values.esperanza).toBe(1)
+      const told = m.entries.find((e) => e.code === 'TABLE_RESOLVED' || e.code === 'ROLLED')
+      expect(JSON.stringify(m.entries)).toMatch(/éxito mágico|Éxito extraordinario|Gran éxito/)
+      expect(told).toBeDefined()
+      // Its two Success dice, with no rank in the skill.
+      const rolled = JSON.stringify(m.entries.find((e) => e.code === 'ROLLED')?.data)
+      expect(rolled).toContain('2d(dice.exito)')
+      // Without the blessing, no magical success offered.
+      const options = {
+        system,
+        world,
+        oracle: createOracleEngine({ registry, random: seeded(2) }),
+      }
+      const plain = hero('sam')
+      const { session } = startTrip({ system, location: 'a', members: [plain], time: 12 * 60 })
+      let out = stepTrip(options, { ...session, acting: 'sam' } as SessionState, {
+        type: 'action',
+        id: 'habilidad',
+      })
+      out = stepTrip(options, out.state, { type: 'resume', choice: 'sigilo' })
+      expect(out.state.travel.waiting?.ask).toBe('esperanza')
+      expect(out.state.travel.waiting?.choices).not.toContain('magico')
+    })
+
+    it('the fellowship phase: the treasure carried into their Treasure, the standard of living rising', () => {
+      const rich = hero('frodo', { tesoro: 40, riqueza: 0, 'nivel-vida': 1 })
+      const f = play(3, 'fase-comunidad', [rich], { yule: ['no'], logros: ['0'] })
+      expect(f.member('frodo').values).toMatchObject({ tesoro: 0, riqueza: 40, 'nivel-vida': 2 })
+    })
+
+    it('treasure hidden where it was found, and taken back', () => {
+      const h = play(4, 'esconder-tesoro', [hero('frodo', { tesoro: 7 }), hero('sam')])
+      expect(h.member('frodo').values.tesoro).toBe(0)
+      expect(h.party().escondido).toBe(7)
+      const back = play(4, 'recuperar-tesoro', [h.member('sam')], {}, {}, h.state)
+      expect(back.member('sam').values.tesoro).toBe(7)
+      expect(back.party().escondido).toBe(0)
+    })
   })
 
   describe('the cultural virtues', () => {
