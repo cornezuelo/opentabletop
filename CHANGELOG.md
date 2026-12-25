@@ -6,6 +6,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **Fixed**: a condition comparing a number written as text (a choice whose id is `'2'`, or a value of the day set from one) with `gte`, `lt`… never held; it compares as the number it is.
 - **Steps see the things just given**: an action's steps after one that gives, takes, hands over or tags an item see it so (a parameter `from: acting.carried.keys` lists the one just given; `when: { 'acting.items[params.thing].tags': hallowed }` reads the tag just put on), and the conditions that hold by themselves are worked out again then.
 - **An item's own tags**: an effect may change one item's tags while it's held (`acting.items[params.blade].tags: '+hallowed'`, `party.items.mail.newest.tags: '+cursed'`, `-cursed` to take one away, `'=a b'` to set them all): read wherever tags are, kept apart from like ones (it no longer piles with plain ones), told in the journal; Packs' item **Tags** help says so.
 - **Experience spent getting better**: a character's points to spread may be those of one of its values (`build: { with: self.values.xp }`, **Points of** in Packs): the step offers as many as it has, takes what's spread from it and keeps the rest; and a step may let each value rise only so far (`rise: 1`, a rank each, **Rises at most**) and only so many of them rise (`higher: 1`, one of two, **Above start**).

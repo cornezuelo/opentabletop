@@ -17,6 +17,7 @@ import {
   advancesReady,
   buildProblems,
   settleCharacter,
+  valuesNow,
 } from '@open-tabletop/character-engine'
 import { engineFiles } from '@open-tabletop/pack-ui'
 import { bundledPacks } from '@open-tabletop/pack-ui/bundled'
@@ -2095,6 +2096,251 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
       expect(blade.tags).toEqual(expect.arrayContaining(['afilada', 'rasgadora']))
       expect(blade.tags).not.toContain('latente')
       expect(blade.fields).toMatchObject({ despiertas: 3, latentes: 0 })
+    })
+  })
+
+  describe('the Eye of Mordor and the Hunt', () => {
+    const famous = {
+      key: 'espada',
+      id: 'espada',
+      count: 1,
+      place: 'equipo',
+      tags: ['arma', 'famosa'],
+      fields: {},
+    }
+    // Settled, as heroes in play are: their values made of others worked out.
+    const settled = (h: ReturnType<typeof hero>) => ({
+      ...h,
+      values: settleCharacter(sheet.def, h).state.values,
+    })
+    const company = () => [
+      settled(hero('frodo')),
+      settled({
+        ...hero('trancos', { valor: 4 }),
+        items: [{ ...item('reyes-de-los-hombres'), fields: { ojo: 3 } }, famous],
+      }),
+    ]
+
+    it('starts from who they are: the most hated culture, VALOUR 4 or more, each famous piece', () => {
+      const a = play(1, 'atencion-inicial', company())
+      // A Dúnadan 3, Strider's VALOUR 1, his famous sword 2.
+      expect(a.party()).toMatchObject({ 'atencion-inicial': 6, atencion: 6 })
+      expect(a.said).toContain('La Atención del Ojo empieza en 6.')
+      // Hobbits alone: nothing.
+      expect(play(1, 'atencion-inicial', [hero('frodo'), hero('sam')]).party().atencion).toBe(0)
+    })
+
+    it('rises out of a fight: an Eye on the Feat die, Shadow gained, magic shown', () => {
+      let eye: ReturnType<typeof play> | undefined
+      for (let seed = 1; seed < 80 && !eye; seed++) {
+        const r = play(seed, 'habilidad', [hero('frodo')], {
+          habilidad: ['saber'],
+          esperanza: ['no'],
+        })
+        if (
+          r.entries.some(
+            (e) => e.code === 'ORACLE_RESULT' && JSON.stringify(e.data).includes('"proeza":0'),
+          )
+        )
+          eye = r
+      }
+      expect(eye).toBeDefined()
+      expect(eye!.party().atencion).toBe(1)
+      const shadow = play(2, 'sombra', [hero('frodo')], {
+        fuente: ['fechoria'],
+        puntos: ['2'],
+        quienes: ['uno'],
+      })
+      expect(shadow.member('frodo').values.sombra).toBe(2)
+      expect(shadow.party().atencion).toBe(2)
+      const magic = play(3, 'magia', [hero('frodo')], { cuanto: ['3'] })
+      expect(magic.party().atencion).toBe(3)
+      expect(magic.said).toContain('La Atención del Ojo sube a 3 (el Umbral de caza es 16).')
+    })
+
+    it('the Hunt: at the threshold of the region (and its modifiers) revealed, an episode, back to the start', () => {
+      // A wild land: 16. At 15, a minor spell reveals them.
+      const r = play(
+        4,
+        'magia',
+        [hero('frodo')],
+        { cuanto: ['1'] },
+        { atencion: 15, 'atencion-inicial': 4 },
+      )
+      expect(r.said).toContain(
+        'La Atención del Ojo llega a 16, el Umbral de caza es 16: ¡la compañía queda revelada!',
+      )
+      expect(
+        r.entries.some(
+          (e) => e.code === 'ORACLE_RESULT' && JSON.stringify(e.data).includes('revelacion'),
+        ),
+      ).toBe(true)
+      expect(r.party().atencion).toBe(4)
+      // Under a wizard's protection (+4): 20, still hidden.
+      const m = play(
+        5,
+        'caza-modificadores',
+        [hero('frodo')],
+        { protegida: ['si'] },
+        { atencion: 15 },
+      )
+      expect(m.party()['caza-mod']).toBe(4)
+      const hidden = play(5, 'magia', [hero('frodo')], { cuanto: ['1'] }, {}, m.state)
+      expect(hidden.party().atencion).toBe(16)
+      // From the frying pan into the fire: −1d until the plight ends.
+      let pan: ReturnType<typeof play> | undefined
+      for (let seed = 1; seed < 80 && !pan; seed++) {
+        const t = play(seed, 'magia', [hero('frodo')], { cuanto: ['1'] }, { atencion: 15 })
+        if (t.party().sarten === 1) pan = t
+      }
+      expect(pan).toBeDefined()
+      const over = play(6, 'aprieto-fin', [hero('frodo')], {}, {}, pan!.state)
+      expect(over.party().sarten).toBe(0)
+    })
+  })
+
+  describe('cursed items', () => {
+    const thing = (id: string, tags: string[], fields: Record<string, number> = {}) => ({
+      key: id,
+      id,
+      count: 1,
+      place: 'tesoros',
+      tags,
+      fields: { carga: 1, ...fields },
+    })
+    const curse = (who: ReturnType<typeof hero>, answers: Record<string, string[]>, seed = 1) =>
+      play(seed, 'maldecir', [who], answers)
+
+    it('Weakening: the TN of its attribute 2 higher while carried; broken, as it was', () => {
+      const bearer = {
+        ...hero('frodo', { 'no-mente': 14 }),
+        items: [thing('artefacto', ['magico', 'artefacto', 'bendicion-sigilo'])],
+      }
+      const c = curse(bearer, {
+        cosa: ['artefacto'],
+        maldicion: ['debilitante'],
+        atributo: ['mente'],
+      })
+      const cursed = c.member('frodo')
+      expect(cursed.items![0].tags).toEqual(
+        expect.arrayContaining(['maldito', 'maldicion-debilitante', 'debilita-mente']),
+      )
+      expect(cursed.conditions['debilitado-mente']).toBeTruthy()
+      expect(valuesNow(sheet.def, cursed)['no-mente']).toBe(
+        (cursed.values['no-mente'] as number) + 2,
+      )
+      const broken = play(2, 'romper-maldicion', [cursed], { cosa: ['artefacto'] }, {}, c.state)
+      const after = broken.member('frodo')
+      expect(after.items![0].tags).toEqual(['magico', 'artefacto', 'bendicion-sigilo'])
+      expect(after.conditions['debilitado-mente']).toBeFalsy()
+    })
+
+    it('Shadow-marked: Shadow while carried that no fellowship phase takes away, until broken', () => {
+      const bearer = {
+        ...hero('frodo', { sombra: 1 }),
+        items: [thing('extraordinario', ['magico', 'extraordinario'])],
+      }
+      const c = curse(bearer, { cosa: ['extraordinario'], maldicion: ['marcado'] })
+      expect(c.member('frodo').values).toMatchObject({ sombra: 3, marca: 2 })
+      const phase = play(
+        3,
+        'fase-comunidad',
+        [c.member('frodo')],
+        { yule: ['no'], logros: ['3'], cual: ['rumores', 'rumores'] },
+        {},
+        c.state,
+      )
+      expect(phase.member('frodo').values.sombra).toBe(2)
+      const broken = play(4, 'romper-maldicion', [phase.member('frodo')], {}, {}, phase.state)
+      const after = broken.member('frodo')
+      expect(after.values.sombra).toBe(0)
+      expect(settleCharacter(sheet.def, after).state.values.marca).toBe(0)
+    })
+
+    it('Owned: before its owner, its blessing gives nothing; Malicious: no Hope for its dice', () => {
+      const bearer = {
+        ...hero('frodo', { sigilo: 0, esperanza: 3 }),
+        items: [thing('artefacto', ['magico', 'artefacto', 'bendicion-sigilo'])],
+      }
+      const owned = curse(bearer, { cosa: ['artefacto'], maldicion: ['aduenado'], quien: ['orco'] })
+      const ownedBy = owned.member('frodo')
+      expect(ownedBy.items![0].tags).toContain('dueno-orco')
+      // Orcs here: no (2d), no magical success offered.
+      const here = applyResult(
+        owned.state,
+        { effects: { 'present.soldado-orco': 1 } },
+        {},
+        partyOf(system),
+      )
+      const r = play(
+        5,
+        'habilidad',
+        [ownedBy],
+        { habilidad: ['sigilo'], esperanza: ['no'] },
+        {},
+        here,
+      )
+      const rolled = JSON.stringify(r.entries.find((e) => e.code === 'ROLLED')?.data)
+      expect(rolled).toContain('0d(dice.exito)')
+      expect(r.offered.esperanza).not.toContain('magico')
+      // Away from them: (2d) again.
+      const away = play(
+        5,
+        'habilidad',
+        [ownedBy],
+        { habilidad: ['sigilo'], esperanza: ['no'] },
+        {},
+        owned.state,
+      )
+      expect(JSON.stringify(away.entries.find((e) => e.code === 'ROLLED')?.data)).toContain(
+        '2d(dice.exito)',
+      )
+      // Malicious: only No, or a magical success, for a roll its blessing helps.
+      const malice = curse(bearer, { cosa: ['artefacto'], maldicion: ['maligno'] })
+      const m = play(
+        6,
+        'habilidad',
+        [malice.member('frodo')],
+        { habilidad: ['sigilo'], esperanza: ['no'] },
+        {},
+        malice.state,
+      )
+      expect(m.offered.esperanza).toEqual(['no', 'magico'])
+    })
+
+    it('the Curse of weakness: the worst flaw of their Shadow path while it lasts, never counted', () => {
+      const bearer = {
+        ...hero('bilbo', {}, ['mal-del-dragon']),
+        items: [
+          ...(hero('bilbo', {}, ['mal-del-dragon']).items ?? []),
+          thing('artefacto', ['magico', 'artefacto']),
+        ],
+      }
+      const c = curse(bearer, { cosa: ['artefacto'], maldicion: ['debilidad'] })
+      const cursed = c.member('bilbo')
+      expect(cursed.items!.some((i) => i.id === 'ladron')).toBe(true)
+      expect(cursed.values.defectos ?? 0).toBe(0)
+      const broken = play(2, 'romper-maldicion', [cursed], {}, {}, c.state)
+      expect(broken.member('bilbo').items!.some((i) => i.id === 'ladron')).toBe(false)
+    })
+
+    it('Ill-fortune: the Eye fails, as if Miserable', () => {
+      const bearer = {
+        ...hero('frodo', { 'no-mente': 1, saber: 3 }),
+        items: [thing('artefacto', ['magico', 'artefacto', 'maldito', 'maldicion-mala-suerte'])],
+      }
+      let eye: ReturnType<typeof play> | undefined
+      for (let seed = 1; seed < 60 && !eye; seed++) {
+        const r = play(seed, 'habilidad', [bearer], { habilidad: ['saber'], esperanza: ['no'] })
+        if (JSON.stringify(r.entries).includes('la mala suerte te persigue')) eye = r
+      }
+      expect(eye).toBeDefined()
+      expect(
+        eye!.entries.some(
+          (e) =>
+            e.code === 'ORACLE_RESULT' && JSON.stringify(e.data).includes('"resultado":"fallo"'),
+        ),
+      ).toBe(true)
     })
   })
 

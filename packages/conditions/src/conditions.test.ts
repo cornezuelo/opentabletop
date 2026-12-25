@@ -39,6 +39,17 @@ describe('matches', () => {
     expect(matches({ terrain: { gt: 1 } }, ctx)).toBe(false) // non-numbers never compare
   })
 
+  it('compares a number written as text (a choice kept by a step) as a number', () => {
+    const kept = { today: { dmg: '2', cut: '-1.5', mood: 'grim' }, params: { many: '3' } }
+    expect(matches({ 'today.dmg': { gte: 1 } }, kept)).toBe(true)
+    expect(matches({ 'today.dmg': { gt: 2 } }, kept)).toBe(false)
+    expect(matches({ 'today.cut': { lt: -1 } }, kept)).toBe(true)
+    expect(matches({ 'today.dmg': { lte: '{{params.many}}' } }, kept)).toBe(true)
+    // Words still never compare, and equality is as written.
+    expect(matches({ 'today.mood': { gte: 0 } }, kept)).toBe(false)
+    expect(matches({ 'today.dmg': '2' }, kept)).toBe(true)
+  })
+
   it('matches array values by containment (tags)', () => {
     expect(matches({ tags: 'haunted' }, ctx)).toBe(true)
     expect(matches({ tags: ['camp', 'ruins'] }, ctx)).toBe(true)

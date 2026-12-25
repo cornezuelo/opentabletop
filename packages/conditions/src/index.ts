@@ -94,17 +94,25 @@ export function valueOf(
   return evaluateValue(written, lookupIn(context, roller))
 }
 
+/** A number, or a text that is one (`'2'`, `'-1.5'`); else undefined. */
+function asNumber(v: unknown): number | undefined {
+  if (typeof v === 'number') return Number.isNaN(v) ? undefined : v
+  if (typeof v === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(v)) return Number(v)
+  return undefined
+}
+
 function matchValue(
-  value: unknown,
+  valueIn: unknown,
   matcher: Matcher,
   context: Record<string, unknown>,
   roller: Roller | undefined,
 ): boolean {
-  const is = (expected: unknown) => equals(value, valueOf(expected, context, roller))
+  const is = (expected: unknown) => equals(valueIn, valueOf(expected, context, roller))
   if (Array.isArray(matcher)) return matcher.some(is)
   if (!isObject(matcher)) return is(matcher)
   const c = matcher as Comparison
-  if (c.exists !== undefined && (value !== undefined && value !== null) !== c.exists) return false
+  if (c.exists !== undefined && (valueIn !== undefined && valueIn !== null) !== c.exists)
+    return false
   if ('eq' in c && !is(c.eq)) return false
   if ('not' in c) {
     const excluded = Array.isArray(c.not) ? c.not : [c.not!]
@@ -113,12 +121,11 @@ function matchValue(
   if (c.in && !c.in.some(is)) return false
   const numeric = ['gt', 'gte', 'lt', 'lte'].some((k) => k in c)
   if (numeric) {
-    if (typeof value !== 'number' || Number.isNaN(value)) return false
-    // A variable that isn't a number never compares.
-    const bound = (written: unknown) => {
-      const n = valueOf(written, context, roller)
-      return typeof n === 'number' && !Number.isNaN(n) ? n : undefined
-    }
+    // A number written as text (a choice's id, `'2'`, kept by a step) compares as one;
+    // anything else that isn't a number never compares.
+    const value = asNumber(valueIn)
+    if (value === undefined) return false
+    const bound = (written: unknown) => asNumber(valueOf(written, context, roller))
     for (const [op, holds] of [
       ['gt', (b: number) => value > b],
       ['gte', (b: number) => value >= b],
