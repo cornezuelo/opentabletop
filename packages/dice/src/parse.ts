@@ -73,7 +73,8 @@ export function parseDice(source: string): DiceExpression {
           fail('Invalid number of sides')
       }
       const dice = count ?? 1
-      if (dice < 1 || dice > MAX_DICE) fail('Invalid number of dice')
+      // No dice at all (`0d6`, a count a variable wrote as 0) is a term worth 0.
+      if (dice < 0 || dice > MAX_DICE) fail('Invalid number of dice')
       const term: Term = { kind: 'dice', sign, count: dice, sides }
       if (text[pos] === '!') {
         pos++

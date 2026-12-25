@@ -34,8 +34,19 @@ describe('parseDice', () => {
     expect(parseDice('-2 + d4').terms[0]).toEqual({ kind: 'const', sign: -1, value: 2 })
   })
 
+  it('no dice at all (a count written as 0) is worth 0', () => {
+    expect(parseDice('0d6').terms[0]).toMatchObject({ count: 0, sides: 6 })
+    expect(roll('0d6', seeded('z')).total).toBe(0)
+    for (let i = 0; i < 20; i++) {
+      const total = roll('1d12 + 0d6', seeded(`z${i}`)).total
+      expect(total).toBeGreaterThanOrEqual(1)
+      expect(total).toBeLessThanOrEqual(12)
+    }
+    expect(possibleTotals('0d6')).toEqual([0])
+  })
+
   it('reports syntax errors with a position', () => {
-    for (const bad of ['', '2d', 'd6+', '2x6', '3d6kh4', '0d6', 'd0', '2d6 3']) {
+    for (const bad of ['', '2d', 'd6+', '2x6', '3d6kh4', '0d6kh1', 'd0', '2d6 3']) {
       expect(() => parseDice(bad), bad).toThrow(DiceSyntaxError)
     }
     try {

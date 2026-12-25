@@ -2068,6 +2068,8 @@ describe('variables and rolls in conditions and effects', () => {
       },
       hunt: { do: [{ effects: { 'party.values.food': '+{{1d3}}' } }] },
       feast: { do: [{ effects: { 'party.values.food': '={{party.stats.mouths}}' } }] },
+      // A trip's fact by its full name: a ration for each hour marched today and the hour now.
+      tally: { do: [{ effects: { 'party.values.food': '={{trip.marched + time.hour}}' } }] },
     },
   })
   const engine = createTravelEngine({ world, rules: own! })
@@ -2094,6 +2096,11 @@ describe('variables and rolls in conditions and effects', () => {
     const fed = (action: string, seed = 'a') =>
       engine.apply(trip(seed), { type: 'action', id: action }, party).state.resources.food
     expect(fed('feast')).toBe(2)
+    // Facts read by their full names, as conditions read them (`trip.*`, `time.*`).
+    expect(
+      engine.apply({ ...trip('a'), time: 9 * 60 }, { type: 'action', id: 'tally' }, party).state
+        .resources.food,
+    ).toBe(9)
     const hunted = Array.from({ length: 10 }, (_, i) => fed('hunt', `s${i}`))
     for (const food of hunted) expect([6, 7, 8]).toContain(food)
     expect(new Set(hunted).size).toBeGreaterThan(1)

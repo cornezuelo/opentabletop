@@ -2512,8 +2512,12 @@ export function createTravelEngine(options: {
   type Hits = { below: Set<string>; above: Set<string> }
   /** The actions under way, the one the player (or a moment) started first. */
   const doing: string[] = []
-  /** What conditions see of the action under way: `doing` (its id). */
-  const doingFacts = () => ({ doing: doing[0] })
+  /**
+   * What conditions see of the action under way: `doing` (its id); nothing when none is, so
+   * the facts of a moment taken with nothing under way (a reaction) don't hide, in the
+   * actions its steps take, the one it is.
+   */
+  const doingFacts = (): { doing?: string } => (doing.length ? { doing: doing[0] } : {})
   /** What hit a bound during each action under way: its later steps see it past midnight. */
   const underWay: Hits[] = []
 
@@ -2549,8 +2553,9 @@ export function createTravelEngine(options: {
       Object.entries(written).flatMap(([written, change]) => {
         // Its key and its value read the step's context over the trip's (`characters[params.foe]`,
         // `characters[today.rival]`, `'{{acting.items[params.item].bonus}}'`).
-        const read = seen ? { ...now, ...seen } : now
-        const path = written.includes('[') ? namedPath(qualify(read), written) : written
+        // Both with the full names too (`'={{trip.routeLeft}}'`, `time.part`).
+        const read = qualify(seen ? { ...now, ...seen } : now)
+        const path = written.includes('[') ? namedPath(read, written) : written
         if (!path) return []
         // Whom a fight's next turn goes to, or a thing is handed to, is somebody's id, and
         // where a thing is moved a place's, whom it's about somebody's: never a number.

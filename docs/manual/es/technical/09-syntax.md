@@ -52,6 +52,7 @@ En el `roll` de una tabla u oráculo, en el `roll` de un campo de generador y de
 | `4d6kh3`, `2d20kl1`          | quedarse con los 3 más altos, con el más bajo                        |
 | `1d6!`, `1d6!1`              | explotan: un 6 vuelve a tirar (una vez como mucho)                   |
 | `1d6 + {{place.danger}}`     | más un valor (si falta, cuenta como 0)                               |
+| `{{today.dice}}d6`, `0d6`    | tantos dados como diga un valor; ninguno (`0d6`) suma 0              |
 | `1d{{party.values.tension}}` | un dado del tamaño que diga un valor                                 |
 | `2d(dice.feat)kh1`           | dados propios de un pack ([`kind: dice`](07-kinds.md#dados-propios)) |
 

@@ -373,4 +373,269 @@ describe.skipIf(!here)('The One Ring (personal use)', () => {
     }
     expect(healed).toBeGreaterThan(0)
   })
+
+  /** A line of cells c0…c<n-1>, a day's march each; what each cell is, by index. */
+  const line = (
+    n: number,
+    cell: (i: number) => Record<string, unknown> = () => ({}),
+  ): TravelWorld => {
+    const at = (id: string) => Number(id.slice(1))
+    return {
+      km: () => 32,
+      place: (id) => ({ terrain: 'plains', ...cell(at(id)) }),
+      neighbors: (id) =>
+        [at(id) - 1, at(id) + 1].filter((i) => i >= 0 && i < n).map((i) => `c${i}`),
+      distance: (a, b) => Math.abs(at(a) - at(b)) * 32,
+      connections: () => [],
+    }
+  }
+
+  /** A journey from c0 to the line's end, every question answered no; its journal and state. */
+  function journey(
+    seed: number,
+    world: TravelWorld,
+    n: number,
+    roles: Record<string, string>,
+    time = 8 * 60,
+    /** Enough seen: the journey stops there. */
+    stop: (entries: { code: string; data?: Record<string, unknown> }[]) => boolean = () => false,
+  ) {
+    const options = {
+      system,
+      world,
+      oracle: createOracleEngine({ registry, random: seeded(seed) }),
+    }
+    const members = [hero(), { ...hero(), id: 'bilba', name: 'Bilba' }]
+    for (const m of members)
+      m.values = {
+        ...m.values,
+        viajar: 2,
+        explorar: 1,
+        cazar: 1,
+        'no-corazon': 14,
+        'no-mente': 14,
+        vigor: 0,
+      }
+    const { session } = startTrip({ system, location: 'c0', members, seed: `j${seed}`, time })
+    let out = stepTrip(options, { ...session, acting: 'hanar', roles } as SessionState, {
+      type: 'setDestination',
+      place: `c${n - 1}`,
+    })
+    const entries = [...out.entries]
+    for (let i = 0; i < 200 && out.state.travel.location !== `c${n - 1}` && !stop(entries); i++) {
+      out = out.state.travel.waiting?.ask
+        ? stepTrip(options, out.state, { type: 'resume', choice: 'no' })
+        : stepTrip(options, out.state, {
+            type: 'travel',
+            until: 'destination',
+            by: out.state.travel.time + 24 * 60,
+          })
+      entries.push(...out.entries)
+    }
+    for (let i = 0; i < 20 && out.state.travel.waiting?.ask; i++) {
+      out = stepTrip(options, out.state, { type: 'resume', choice: 'no' })
+      entries.push(...out.entries)
+    }
+    return { entries, state: out.state }
+  }
+
+  const roles = { guia: 'hanar', explorador: 'bilba', vigia: 'hanar', cazador: 'bilba' }
+  /** What happened, in order: marching tests (how far), events (by whom), cells entered. */
+  const story = (entries: { code: string; data?: Record<string, unknown> }[]) =>
+    entries.flatMap((e) => {
+      const d = e.data ?? {}
+      if (e.code === 'SAID' && d.action === 'prueba-marcha') return [`test:${String(d.text)}`]
+      if (e.code === 'PLACE_ENTERED') return [`enter:${String(d.place)}`]
+      if (e.code === 'ACTION_TAKEN' && d.action === 'afrontar') return [`event:${String(d.by)}`]
+      if (e.code === 'ACTION_TAKEN' && d.action === 'descansar-viaje')
+        return [`arrive:${String(d.by)}`]
+      return []
+    })
+
+  it('a journey: the guide’s marching tests place the events, each faced by the role a Success die names', () => {
+    for (let seed = 0; seed < 8; seed++) {
+      const { entries, state } = journey(seed, line(10), 10, roles)
+      const told = story(entries)
+      expect(state.travel.location).toBe('c9')
+      // Every marching test is the guide's.
+      const tests = entries.filter(
+        (e) => e.code === 'ACTION_TAKEN' && e.data?.action === 'prueba-marcha',
+      )
+      expect(tests.length).toBeGreaterThan(0)
+      for (const t of tests) expect(t.data?.by).toBe('hanar')
+      // Each event comes as many cells on as its test said, faced by the role's holder.
+      let ahead: number | undefined
+      let entered = 0
+      let arriving = false
+      for (const line of told) {
+        const far = /a (\d+) casillas/.exec(line)?.[1]
+        if (line.startsWith('test:')) {
+          ;[ahead, entered, arriving] = [Number(far), 0, line.includes('Llegaréis')]
+        } else if (line.startsWith('enter:')) entered++
+        else if (line.startsWith('event:')) {
+          expect(arriving).toBe(false)
+          expect(entered).toBe(ahead)
+          expect(['hanar', 'bilba']).toContain(line.slice(6))
+        }
+      }
+      // Arriving: each hero shakes the journey off, and it's over.
+      expect(told.slice(-2).sort()).toEqual(['arrive:bilba', 'arrive:hanar'])
+      expect(state.party?.values.viaje).toBe(0)
+    }
+  })
+
+  it('the marching test: a failure puts the event 2 cells on, 1 in autumn and winter; a success 3 and 1 a icon', () => {
+    const far = (seed: number, time?: number) => {
+      const { entries } = journey(seed, line(30), 30, roles, time, (es) =>
+        es.some((e) => e.code === 'SAID' && e.data?.action === 'prueba-marcha'),
+      )
+      const first = entries.find((e) => e.code === 'SAID' && e.data?.action === 'prueba-marcha')
+      const rolled = entries.find(
+        (e) => e.code === 'ORACLE_RESULT' && e.data?.table === 'the-one-ring/prueba',
+      )
+      const value = rolled?.data?.value as { resultado: string; iconos: number }
+      return { cells: Number(/a (\d+) casillas/.exec(String(first?.data?.text))?.[1]), ...value }
+    }
+    const seen = new Set<string>()
+    for (let seed = 0; seed < 16; seed++) {
+      const spring = far(seed)
+      seen.add(spring.resultado)
+      expect(spring.cells).toBe(spring.resultado === 'fallo' ? 2 : 3 + spring.iconos)
+      // The same roll in autumn (the Generic calendar's third season, from day 181).
+      const autumn = far(seed, 180 * 24 * 60 + 8 * 60)
+      if (autumn.resultado === 'fallo') expect(autumn.cells).toBe(1)
+    }
+    expect(seen.has('fallo') && seen.size > 1).toBe(true)
+  })
+
+  it('the event: favoured in a border land, ill-favoured in a dark one; −1d in hard terrain, +1d on a road', () => {
+    const rolledAs = (cell: Record<string, unknown>, road = false) => {
+      const world = { ...line(30, () => cell), connections: () => (road ? ['road'] : []) }
+      const { entries } = journey(1, world, 30, roles, undefined, (es) =>
+        es.some((e) => e.code === 'ACTION_TAKEN' && e.data?.action === 'afrontar'),
+      )
+      const event = entries.find(
+        (e) => e.code === 'ROLLED' && e.data?.check === 'table.acontecimiento',
+      )
+      const faced = entries.find(
+        (e) =>
+          e.code === 'ACTION_TAKEN' &&
+          e.data?.action === 'habilidad' &&
+          e.data?.params &&
+          'mas' in (e.data.params as object),
+      )
+      return {
+        modes: JSON.stringify(event?.data),
+        params: faced?.data?.params as Record<string, unknown>,
+      }
+    }
+    expect(rolledAs({ tierra: 'limitrofe' }).modes).toContain('favorecida')
+    expect(rolledAs({ tierra: 'oscura' }).modes).toContain('desfavorecida')
+    expect(rolledAs({ tierra: 'salvaje' }).modes).not.toContain('favorecida')
+    expect(rolledAs({ terrain: 'forest' }).params).toMatchObject({ mas: 0, menos: 1 })
+    expect(rolledAs({}, true).params).toMatchObject({ mas: 1, menos: 0 })
+  })
+
+  it('hard terrain takes two days a cell; a forced march two cells a day, a point of Fatigue more', () => {
+    const { entries } = journey(
+      1,
+      line(4, (i) => (i === 1 ? { terrain: 'forest' } : {})),
+      4,
+      roles,
+    )
+    const at = (place: string) =>
+      entries.find((e) => e.code === 'PLACE_ENTERED' && e.data?.place === place)!.time
+    expect(Math.floor(Number(at('c1')) / 1440)).toBe(Math.floor((8 * 60) / 1440) + 1)
+    const options = {
+      system,
+      world: line(10),
+      oracle: createOracleEngine({ registry, random: seeded(1) }),
+    }
+    const { session } = startTrip({
+      system,
+      location: 'c0',
+      members: [hero()],
+      seed: 'f',
+      time: 8 * 60,
+    })
+    let out = stepTrip(
+      options,
+      { ...session, acting: 'hanar', roles: { guia: 'hanar' } } as SessionState,
+      {
+        type: 'setDestination',
+        place: 'c9',
+      },
+    )
+    out = stepTrip(options, out.state, { type: 'action', id: 'marcha-forzada' })
+    for (let i = 0; i < 10 && out.state.travel.waiting?.ask; i++)
+      out = stepTrip(options, out.state, { type: 'resume', choice: 'no' })
+    const day = Math.floor(out.state.travel.time / 1440)
+    for (let i = 0; i < 20 && Math.floor(out.state.travel.time / 1440) === day; i++)
+      out = out.state.travel.waiting?.ask
+        ? stepTrip(options, out.state, { type: 'resume', choice: 'no' })
+        : stepTrip(options, out.state, {
+            type: 'travel',
+            until: 'destination',
+            by: (day + 1) * 1440,
+          })
+    expect(['c2', 'c3']).toContain(out.state.travel.location)
+    expect(out.state.members![0].values.fatiga).toBeGreaterThanOrEqual(1)
+  })
+
+  it('a dangerous area stops the company: as many events as its Peril, then on through it with no marching test', () => {
+    const world = line(10, (i) => (i === 2 || i === 3 ? { danger: 2 } : {}))
+    for (let seed = 0; seed < 4; seed++) {
+      const { entries } = journey(seed, world, 10, roles)
+      const told = story(entries)
+      const inside = told.slice(told.indexOf('enter:c2'), told.indexOf('enter:c4'))
+      // Two events as it enters, none more inside, no marching test until out of it.
+      expect(inside.filter((l) => l.startsWith('event:'))).toHaveLength(2)
+      expect(inside.filter((l) => l.startsWith('test:'))).toHaveLength(0)
+      expect(told.indexOf('enter:c2') + 1).toBe(
+        told.indexOf(inside.find((l) => l.startsWith('event:'))!),
+      )
+    }
+  })
+
+  it('a mishap costs a day, a short cut gains one', () => {
+    const options = {
+      system,
+      world: line(10),
+      oracle: createOracleEngine({ registry, random: seeded(1) }),
+    }
+    const go = (dias: number) => {
+      const { session } = startTrip({
+        system,
+        location: 'c0',
+        members: [hero()],
+        seed: 'd',
+        time: 8 * 60,
+      })
+      const party = {
+        ...session.party!,
+        values: { ...session.party!.values, dias, viaje: 1, tramo: 5 },
+      }
+      let out = stepTrip(
+        options,
+        { ...session, party, acting: 'hanar', roles: { guia: 'hanar' } } as SessionState,
+        {
+          type: 'setDestination',
+          place: 'c9',
+        },
+      )
+      out = stepTrip(options, out.state, { type: 'travel', until: 'destination', by: 20 * 60 })
+      return out
+    }
+    const lost = go(1)
+    expect(lost.state.travel.location).toBe('c0')
+    expect(
+      lost.entries.some(
+        (e) => e.code === 'SAID' && e.data?.text === 'La compañía pierde el día: no avanza.',
+      ),
+    ).toBe(true)
+    expect(lost.state.party?.values.dias).toBe(0)
+    const gained = go(-1)
+    expect(gained.state.travel.location).toBe('c2')
+    expect(gained.state.party?.values.dias).toBe(0)
+  })
 })

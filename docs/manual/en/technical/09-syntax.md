@@ -52,6 +52,7 @@ In a table's or oracle's `roll`, a generator field's `roll`, and inside texts as
 | `4d6kh3`, `2d20kl1`          | keep the highest 3, keep the lowest 1                                |
 | `1d6!`, `1d6!1`              | exploding: a 6 rolls again (at most once)                            |
 | `1d6 + {{place.danger}}`     | plus a value (missing counts as 0)                                   |
+| `{{today.dice}}d6`, `0d6`    | as many dice as a value says; none at all (`0d6`) adds 0             |
 | `1d{{party.values.tension}}` | a die of the size a value says                                       |
 | `2d(dice.feat)kh1`           | dice of a pack's own ([`kind: dice`](07-kinds.md#dice-of-their-own)) |
 

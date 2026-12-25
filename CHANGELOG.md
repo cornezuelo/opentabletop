@@ -17,6 +17,9 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Fixes
 
+- A count of dice written as 0 (`{{today.dice}}d6`, a skill of rank 0) broke the roll; it rolls no dice now, adding 0.
+- An effect's value read a trip's facts only by their short names: `'={{trip.routeLeft}}'` changed nothing; full names (`trip.*`, `time.*`) are read there too, as in conditions.
+- An action that only another action takes (`when: { trip.doing: { exists: true } }`) wasn't taken when a reaction (`on: { when: … }`) took it; it is now.
 - A new character's choice that offers nothing yet (what it offers depends on a step not decided) showed as done (✓); it now says _Nothing to choose yet_.
 - **−** in points to spread let a value go below where it starts when the sheet allows none (or no more) to; it stops there now.
 - A button that can't be pressed now looks it (dimmed) in every app; most looked just like the others.
