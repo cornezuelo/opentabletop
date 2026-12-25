@@ -1186,6 +1186,46 @@ describe.skipIf(!here)('The One Ring (personal use): combat', () => {
     }
     expect(seen).toBe(1)
   })
+
+  it('cultural virtues in a fight: Dragon-slayer favoured, Wrath takes Hate, Baruk Khazâd! once, then Intimidate', () => {
+    const virtue = (id: string) => ({
+      key: id,
+      id,
+      count: 1,
+      place: 'rasgos',
+      tags: ['don'],
+      fields: {},
+    })
+    const m = warrior('gimli')
+    m.items = [
+      ...m.items!,
+      virtue('matadragones'),
+      virtue('destello-de-ira'),
+      virtue('baruk-khazad'),
+    ]
+    let hit = 0
+    for (let seed = 0; seed < 10; seed++) {
+      const f = fight(
+        seed,
+        { 'trol-piedra-jefe': 1 },
+        {
+          members: [m],
+          rounds: 1,
+          answer: (ask) => (ask === 'baruk' ? 'si' : undefined),
+        },
+      )
+      const rolls = JSON.stringify(f.said('ROLLED').map((e) => e.data?.rolls))
+      expect(rolls).toContain('favorecida')
+      expect(f.member('gimli').values['baruk-usado']).toBe(1)
+      expect(f.said('ACTION_TAKEN').some((e) => e.data?.action === 'intimidar')).toBe(true)
+      const ira = f.said('SAID').find((e) => String(e.data?.text).includes('ante la ira'))
+      if (ira) {
+        hit++
+        expect(f.foes()[0]?.values?.odio).toBeLessThan(9)
+      }
+    }
+    expect(hit).toBeGreaterThan(0)
+  })
 })
 
 describe.skipIf(!here)('The One Ring (personal use): councils and skill endeavours', () => {
@@ -1822,5 +1862,104 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
     expect(p.party().comunidad).toBe(2)
     const rolled = p.entries.find((e) => e.code === 'ROLLED')?.data?.rolls
     expect(JSON.stringify(rolled)).toContain('favorecida')
+  })
+
+  describe('the cultural virtues', () => {
+    const wiser = (blessing: string) =>
+      hero('legolas', { 'en-fase': 1, 'puntos-aventura': 8, sabiduria: 1, valor: 1 }, [blessing])
+    const grow = (who: ReturnType<typeof hero>, row: string) =>
+      advanceMember(system, sheet, who, 'valor-sabiduria', {
+        seed: 'c',
+        values: { sabiduria: 2 },
+        rows: { virtud: row },
+        oracle: createOracleEngine({ registry, random: seeded(1) }),
+      })
+    const has = (c: { items?: { id: string }[] }, id: string) =>
+      (c.items ?? []).some((i) => i.id === id)
+
+    it('offered instead of a virtue, from SABIDURÍA 2, only to their culture, each once', () => {
+      const elf = grow(wiser('habilidad-elfica'), 'elbereth')
+      expect(has(elf.character, 'elbereth')).toBe(true)
+      expect(elf.character.values['esperanza-base']).toBe(
+        (wiser('habilidad-elfica').values['esperanza-base'] as number) + 1,
+      )
+      const rows = elf.steps.find((x) => 'id' in x.step && x.step.id === 'virtud')?.rolled?.rows
+      const ids = (rows ?? []).map((r) => r.id)
+      expect(ids).toEqual(expect.arrayContaining(['confianza', 'suenos-elficos']))
+      expect(ids).not.toContain('baruk-khazad')
+      // A dwarf has none of the Elves'.
+      const dwarf = grow(wiser('naugrim'), 'elbereth')
+      expect(has(dwarf.character, 'elbereth')).toBe(false)
+      // Held already: not offered again.
+      const again = grow({ ...wiser('habilidad-elfica'), items: elf.character.items }, 'elbereth')
+      const offered = again.steps.find((x) => 'id' in x.step && x.step.id === 'virtud')?.rolled
+      expect((offered?.rows ?? []).map((r) => r.id)).not.toContain('elbereth')
+    })
+
+    it('Desperate courage and Elbereth: inspired for a point of Shadow, or counted', () => {
+      const bree = hero('cebadilla', { saber: 1 }, ['valor-desesperada'])
+      const p = play(7, 'habilidad', [bree], { habilidad: ['saber'], esperanza: ['sombra'] })
+      expect(p.member('cebadilla').values).toMatchObject({ sombra: 1, esperanza: 1 })
+      const elf = hero('legolas', { saber: 1, sabiduria: 2 }, ['elbereth'])
+      const e = play(7, 'habilidad', [elf], { habilidad: ['saber'], esperanza: ['elbereth'] })
+      expect(e.member('legolas').values).toMatchObject({ 'usos-elbereth': 1, esperanza: 1 })
+    })
+
+    it('Shadow tests: Proof against the unseen favoured against Dread, Strength of will a die more', () => {
+      const p = play(8, 'sombra', [hero('legolas', {}, ['contra-lo-invisible'])], {
+        fuente: ['pavor'],
+        puntos: ['2'],
+        quienes: ['uno'],
+        espiritu: ['si'],
+      })
+      const rolled = p.entries.find((e) => e.code === 'ROLLED')?.data?.rolls
+      expect(JSON.stringify(rolled)).toContain('favorecida')
+    })
+
+    it('a short rest: Elvish dreams a long one, Cram for everyone, old tree-roots twice the Strength', () => {
+      const company = [
+        hero('legolas', { aguante: 5, fuerza: 3 }, ['suenos-elficos']),
+        hero('bardo', { aguante: 2, fuerza: 3, sabiduria: 2 }, ['cram']),
+        hero('sam', { aguante: 2, fuerza: 3 }, ['resistente-viejas-raices']),
+      ]
+      const r = play(9, 'descanso-corto', company)
+      const legolas = r.member('legolas')
+      expect(legolas.values.aguante).toBe(legolas.values['aguante-max'])
+      expect(r.member('bardo').values.aguante).toBe(2 + 3 + 2)
+      expect(r.member('sam').values.aguante).toBe(2 + 6 + 2)
+    })
+
+    it('Three is company and the art of smoking: a point of Fellowship more, a point of Hope more', () => {
+      const company = [
+        hero('frodo', {}, ['tres-es-compania']),
+        hero('cebadilla', {}, ['arte-de-fumar']),
+      ]
+      const g = play(10, 'reunir', company)
+      expect(g.party()['comunidad-max']).toBe(3)
+      const used = play(10, 'usar-comunidad', company, { heroe: ['cebadilla'] }, {}, g.state)
+      expect(used.member('cebadilla').values.esperanza).toBe(4)
+    })
+
+    it('High destiny: once, a Wound that would kill leaves the hero alive, maximum Hope 2 higher', () => {
+      const bard = hero('bardo', { aguante: 10 }, ['destino-elevado'])
+      bard.conditions = { herido: {} }
+      const w = play(11, 'herida', [bard])
+      const saved = w.member('bardo')
+      expect(saved.conditions.moribundo).toBeFalsy()
+      expect(saved.values).toMatchObject({
+        'destino-cumplido': 1,
+        'esperanza-base': (bard.values['esperanza-base'] as number) + 2,
+      })
+      expect(w.said.join()).toContain('se salva por un milagro')
+      const again = play(11, 'herida', [saved])
+      expect(again.member('bardo').conditions.moribundo).toBeTruthy()
+    })
+
+    it('Strange as news from Bree: once a fellowship phase, a roll for a rumour', () => {
+      const bree = hero('cebadilla', { 'en-fase': 1, perspicacia: 2 }, ['noticias-de-bree'])
+      const n = play(12, 'noticias', [bree], { habilidad: ['perspicacia'] })
+      expect(n.member('cebadilla').values['noticias-oidas']).toBe(1)
+      expect(n.said.join()).toMatch(/rumor|nada que valga/)
+    })
   })
 })
