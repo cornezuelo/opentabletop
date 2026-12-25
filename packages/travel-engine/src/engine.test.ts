@@ -3645,6 +3645,41 @@ describe('the numbers the host keeps', () => {
     )
   })
 
+  it('lets later steps see a condition of whoever acts given or cleared by an earlier one', () => {
+    const { rules } = parseTravelRules({
+      kind: 'travel-rules',
+      travel: DAY,
+      terrains: { steppe: { multiplier: 1 } },
+      modes: { foot: { kmPerDay: 30 } },
+      actions: {
+        ...DAY_ACTIONS,
+        wound: {
+          do: [
+            {
+              when: { 'acting.conditions': 'wounded' },
+              effects: { 'acting.conditions.dying': true },
+            },
+            {
+              unless: { 'acting.conditions': 'wounded' },
+              effects: { 'acting.conditions.wounded': true },
+            },
+            { when: { 'acting.conditions': 'dying' }, say: 'Dying' },
+            { when: { 'acting.conditions': 'wounded' }, say: 'Wounded' },
+            { effects: { 'acting.conditions.wounded': false } },
+            { unless: { 'acting.conditions': 'wounded' }, say: 'Healed' },
+          ],
+        },
+      },
+    })
+    const state = initialTravelState({ location: '0,0', mode: 'foot' })
+    const said = (conditions: string[]) =>
+      createEngine({ world, rules: rules! })
+        .apply(state, { type: 'action', id: 'wound' }, { acting: { conditions } })
+        .events.flatMap((e) => (e.type === 'SAID' ? [e.text] : []))
+    expect(said([])).toEqual(['Wounded', 'Healed'])
+    expect(said(['wounded'])).toEqual(['Dying', 'Wounded', 'Healed'])
+  })
+
   it('has each one in the trip’s totals from 0, by its full name', () => {
     const state = initialTravelState({ location: '0,0', mode: 'foot' })
     expect(eng.context(state, host(2)).trip).toMatchObject({

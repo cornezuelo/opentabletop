@@ -168,6 +168,9 @@ export function changeConnection(
 /** An effect on the connections of a kind leaving the party's place (`place.connections.door.state`). */
 export const PLACE_CONNECTION_EFFECT = /^place\.connections\.([^.]+)\.([^.]+)$/
 
+/** A condition of the member acting given or cleared by an effect (`acting.conditions.wounded`). */
+const ACTING_CONDITION = /^acting\.conditions\.([^.]+)$/
+
 /**
  * Changes a value of every connection of a kind leaving the party's place (`around`: the
  * place's `connections` facts, by kind), as `changeConnection` does one: those drawn on
@@ -2511,6 +2514,23 @@ export function createTravelEngine(options: {
         const around = (now.place as Record<string, unknown> | undefined)?.connections
         for (const done of changePlaceConnections(state, around, kind, placeKey, change))
           limits.push({ type: 'CONNECTION_CHANGED', ...done, time: state.time })
+        continue
+      }
+      // A condition of whoever acts, given or cleared: the steps after it see it (a second
+      // wound read as one); a number gives it for a while, `false` or 0 clears it.
+      const condition = ACTING_CONDITION.exec(path)?.[1]
+      if (condition !== undefined) {
+        const acting = isRecord(hostFacts.acting) ? hostFacts.acting : undefined
+        if (acting) {
+          const had = Array.isArray(acting.conditions) ? acting.conditions.map(String) : []
+          const off = [false, 0, 'false', '0', '=0'].includes(change as never)
+          const next = off
+            ? had.filter((c) => c !== condition)
+            : had.includes(condition)
+              ? had
+              : [...had, condition]
+          hostFacts = { ...hostFacts, acting: { ...acting, conditions: next } }
+        }
         continue
       }
       const stat = /^party\.stats\.(.+)$/.exec(path)?.[1]

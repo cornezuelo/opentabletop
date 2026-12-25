@@ -135,6 +135,11 @@ describe.skipIf(!here)('The One Ring: a hero made as the book makes one (persona
     // No Hachas nor Lanzas: their weapons aren't asked.
     const open = (id: string) => steps.find((s) => 'id' in s.step && s.step.id === id)!.open
     expect([open('arma-hachas'), open('arma-lanzas')]).toEqual([false, false])
+    // What it all weighs: its Load, not Weary at full Endurance.
+    // Short sword 1, bow 2, buckler 2, leather shirt 3.
+    expect(c.values).toMatchObject({ carga: 8, 'carga-armadura': 3, fatiga: 0 })
+    expect(c.conditions.cansado).toBeUndefined()
+    expect(c.conditions.desanimado).toBeUndefined()
     // Two useful items for a common standard: a third isn't bought.
     const three = make({ utiles: ['buena-pipa', 'mapas', 'balsamo'] })
     expect((three.character.items ?? []).map((i) => i.id)).not.toContain('balsamo')
