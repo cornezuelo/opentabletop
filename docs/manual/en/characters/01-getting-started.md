@@ -53,6 +53,8 @@ When a character can go up a level, gain a rank or learn something (its sheet sa
 
 It opens the same steps a new character has, in short: points to spread on the values it has now, a gain to choose, an ability among those it may learn, something to write; with the sheet beside as it will be. What it spends (the experience) is taken as you finish, with the last step's button; **Cancel** leaves everything as it was. **Roll the rest** decides the steps left at random. One with nothing to ask is taken with a single click. On a trip, the journal says it.
 
+When the points are a value's (experience to spend, _Spend up to 14 Skill points_), you needn't spend them all: what's left says _kept_, and stays on the character for later. A step may also let each value rise only a rank, or only one of two values rise: its ⓘ says so, and **+** stops there.
+
 Which ways there are, and what each gives, is the sheet's to say: [Getting better](../packs/07-sheet.md#getting-better-levels-and-ranks).
 
 ## The character

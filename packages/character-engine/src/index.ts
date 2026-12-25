@@ -443,6 +443,15 @@ const build = z
     /** How many points a new character spreads. */
     points: z.number().int().positive().optional(),
     /**
+     * Points of a value of the character instead (`with: self.values.xp`, experience spent as
+     * it gets better): as many as it has at the step, those spread taken from it, the rest
+     * kept for later.
+     */
+    with: z
+      .string()
+      .regex(/^self\.values\.[^.\s]+$/)
+      .optional(),
+    /**
      * Numbers a new character arranges among the values, each once: as many as values, or
      * fewer (those given none stay at their start).
      */
@@ -461,6 +470,10 @@ const build = z
     min: z.number().optional(),
     /** How many of them may end below their start (absent: any). */
     lower: z.number().int().min(0).optional(),
+    /** How many of them may end above their start (absent: any): one of two, not both. */
+    higher: z.number().int().min(0).optional(),
+    /** How many steps any of them may rise at most (absent: as far as its max): a rank each. */
+    rise: z.number().int().positive().optional(),
     /**
      * What each step costs in points, for games where a higher rank costs more (`[1, 2, 3, 5]`:
      * reaching 1 costs 1, reaching 4 costs 5), none above the last one priced as it's made; or
@@ -1108,8 +1121,18 @@ function buildErrors(sheet: Sheet, b: SheetBuild, path: string): string[] {
   })
   if (b.min !== undefined && b.max !== undefined && b.min > b.max)
     errors.push(`${path}.min: more than its max`)
-  if (b.points === undefined && b.array === undefined)
+  if (b.points === undefined && b.array === undefined && b.with === undefined)
     errors.push(`${path}: points to spread, an array to arrange, or both`)
+  if (b.points !== undefined && b.with !== undefined)
+    errors.push(`${path}.with: points of a value, or a number of points, not both`)
+  const paid = spentValue(b)
+  if (paid !== undefined) {
+    const v = sheet.values[paid]
+    if (!v) errors.push(`${path}.with: the sheet has no value "${paid}"`)
+    else if (v.from !== undefined)
+      errors.push(`${path}.with: "${paid}" is made of others (from), never spent`)
+    if (b.values.includes(paid)) errors.push(`${path}.with: "${paid}" is one of its values`)
+  }
   if (b.adds !== undefined && !b.array) errors.push(`${path}.adds: no array to add`)
   for (const [n, ids] of Object.entries(b.only ?? {})) {
     if (!b.array?.includes(Number(n))) errors.push(`${path}.only.${n}: not in its array`)
@@ -1137,6 +1160,7 @@ export type BuildProblem =
   | { code: 'ABOVE_MAX'; value: string; max: number }
   | { code: 'BELOW_MIN'; value: string; min: number }
   | { code: 'TOO_MANY_LOWER'; lower: number }
+  | { code: 'TOO_MANY_HIGHER'; higher: number }
 
 /**
  * The numbers of the builds' arrays given to their values so far (`arranged`, by value), read
@@ -1164,9 +1188,32 @@ export function buildRange(
   const min = b?.min ?? bounds(v?.min)
   // None above the last step it prices (`cost`).
   const priced = b && costOf(sheet, b, id)?.length
-  const most = b?.max ?? bounds(v?.max)
+  const bound = b?.max ?? bounds(v?.max)
+  // And none more than `rise` steps above where it starts.
+  const most = b?.rise === undefined ? bound : Math.min(start + b.rise, bound ?? start + b.rise)
   const max = priced === undefined ? most : Math.min(priced, most ?? priced)
   return { start, ...(min !== undefined && { min }), ...(max !== undefined && { max }) }
+}
+
+/** The value a build's points are of (`with: self.values.xp` → `xp`), if any. */
+export function spentValue(b: SheetBuild): string | undefined {
+  return b.with?.slice('self.values.'.length)
+}
+
+/**
+ * How many points a build spreads: its `points`, or those of the value it spends (`with`), as
+ * the character has it at the step (`starts`, else the sheet's start for it).
+ */
+export function buildPoints(
+  sheet: Sheet,
+  b: SheetBuild,
+  starts?: Readonly<Record<string, number>>,
+): number {
+  if (b.points !== undefined) return b.points
+  const paid = spentValue(b)
+  if (paid === undefined) return 0
+  const start = sheet.values[paid]?.default
+  return starts?.[paid] ?? (typeof start === 'number' ? start : 0)
 }
 
 /**
@@ -1292,16 +1339,20 @@ export function buildProblems(
       if (left.length > 0 || placed !== b.array.length) problems.push({ code: 'ARRAY_LEFT', left })
     }
     let lower = 0
+    let higher = 0
     for (const id of b.values) {
       const { start, min, max } = buildRange(sheet, id, arranged, starts)
       const n = values[id] ?? start
       if (max !== undefined && n > max) problems.push({ code: 'ABOVE_MAX', value: id, max })
       if (min !== undefined && n < min) problems.push({ code: 'BELOW_MIN', value: id, min })
       if (n < start) lower++
+      if (n > start) higher++
     }
     if (b.lower !== undefined && lower > b.lower)
       problems.push({ code: 'TOO_MANY_LOWER', lower: b.lower })
-    const points = b.points ?? 0
+    if (b.higher !== undefined && higher > b.higher)
+      problems.push({ code: 'TOO_MANY_HIGHER', higher: b.higher })
+    const points = buildPoints(sheet, b, starts)
     const spent = buildSpent(sheet, b, values, arranged, starts)
     // With prices, points that buy nothing more may be left (one point, and every step costs two).
     const buys = (left: number) =>
@@ -1310,11 +1361,29 @@ export function buildProblems(
         const now = values[id] ?? buildRange(sheet, id, arranged, starts).start
         return nextStepCost(sheet, b, id, now, arranged, starts) <= left
       })
-    if (spent < points && buys(points - spent))
+    // Points of a value (`with`) not spent are kept for later.
+    if (spent < points && b.with === undefined && buys(points - spent))
       problems.push({ code: 'POINTS_LEFT', left: points - spent })
     if (spent > points) problems.push({ code: 'POINTS_OVER', over: spent - points })
     return problems
   })
+}
+
+/**
+ * A character once what a build spread is taken from the value it spends (`with`), from where
+ * its values started (`starts`, else the sheet's starts): as it was without one.
+ */
+function paidFor(
+  sheet: Sheet,
+  made: CharacterState,
+  b: SheetBuild,
+  starts?: Readonly<Record<string, number>>,
+): CharacterState {
+  const paid = spentValue(b)
+  if (paid === undefined) return made
+  const spent = buildSpent(sheet, b, made.values, {}, starts)
+  if (!spent) return made
+  return { ...made, values: { ...made.values, [paid]: (made.values[paid] ?? 0) - spent } }
 }
 
 /**
@@ -1337,7 +1406,8 @@ export function defaultBuild(
     if (late.includes(at)) continue
     const arranged = placeArray(b) ?? {}
     for (const id of b.values) values[id] = buildRange(sheet, id, arranged, starts).start
-    const points = b.points ?? 0
+    // A value's points (`with`) are its own to spend: by default, kept.
+    const points = b.with !== undefined ? 0 : buildPoints(sheet, b, starts)
     for (let moved = true; moved && buildSpent(sheet, b, values, arranged, starts) < points;) {
       moved = false
       for (const id of b.values) {
@@ -1684,7 +1754,11 @@ export function makeCharacter(
       // Its points start from the values as made so far; what was spread is theirs from here.
       settle(sheet, made, [], {})
       const ids = builds[step.at]!.values
-      const starts = Object.fromEntries(ids.map((id) => [id, made.values[id] ?? 0]))
+      // And the value it spends (`with`), as many points as it has here.
+      const paid = spentValue(builds[step.at]!)
+      const starts = Object.fromEntries(
+        [...ids, ...(paid !== undefined ? [paid] : [])].map((id) => [id, made.values[id] ?? 0]),
+      )
       steps.push({ step, open: true, starts })
       // Nobody spread it: one made where nobody chooses (`whole`) has it spread as the sheet
       // does by default; otherwise unspent, as any build nobody spread.
@@ -1695,6 +1769,12 @@ export function makeCharacter(
           : {}
       made = { ...made, values: { ...made.values } }
       for (const id of ids) if (own[id] !== undefined) made.values[id] = own[id]
+      made = paidFor(sheet, made, builds[step.at]!, starts)
+      continue
+    }
+    if (step.kind === 'build') {
+      steps.push({ step, open: true })
+      made = paidFor(sheet, made, builds[step.at]!)
       continue
     }
     if (step.kind !== 'choose' && step.kind !== 'table' && step.kind !== 'write') {
@@ -2351,6 +2431,26 @@ export function settleCharacter(
 const readsSelf = (from: ItemsFrom): boolean =>
   from.where !== undefined && /\bself\./.test(JSON.stringify(from.where))
 
+/** Whether a value's bounds read a value made of others (`max: '{{self.values.hope-max}}'`). */
+const boundsReadingMade = new WeakMap<Sheet, Set<string>>()
+function boundReadsMade(sheet: Sheet, id: string): boolean {
+  let known = boundsReadingMade.get(sheet)
+  if (!known) {
+    const made = Object.keys(sheet.values).filter((v) => sheet.values[v].from !== undefined)
+    known = new Set(
+      Object.keys(sheet.values).filter((v) => {
+        const { min, max } = sheet.values[v]
+        const text = [min, max].filter((b) => typeof b === 'string').join(' ')
+        return made.some((m) =>
+          new RegExp(`\\bvalues\\.${m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b(?!-)`).test(text),
+        )
+      }),
+    )
+    boundsReadingMade.set(sheet, known)
+  }
+  return known.has(id)
+}
+
 /** `settleCharacter` in place. */
 function settle(
   sheet: Sheet,
@@ -2372,12 +2472,15 @@ function settle(
     places = undefined
     events.push({ type: 'VALUE_CHANGED', character: who, value: id, from, to })
   }
-  const bounded = () => {
-    // A value whose bound is another value (momentum under its max) stays within it.
+  const bounded = (first = false) => {
+    // A value whose bound is another value (momentum under its max) stays within it; at first
+    // only those whose bound reads no value made of others, which isn't made yet (a Shadow
+    // under a maximum Hope raised by the same change would lose what it gained).
     for (const id of Object.keys(sheet.values))
-      write(id, changeValue(state.values[id] ?? 0, 0, boundsOf(sheet, state, id)).to)
+      if (!first || !boundReadsMade(sheet, id))
+        write(id, changeValue(state.values[id] ?? 0, 0, boundsOf(sheet, state, id)).to)
   }
-  bounded()
+  bounded(true)
   for (const id of fromOrder(sheet)) {
     const from = sheet.values[id].from!
     const made =

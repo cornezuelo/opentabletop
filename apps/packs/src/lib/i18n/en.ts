@@ -662,6 +662,15 @@ export const en = {
     buildMax: 'At most',
     buildMin: 'At least',
     buildLower: 'Below start',
+    buildWith: 'Points of',
+    buildWithHelp:
+      'Instead of a number of **Points**, those of a value of the character: as many as it has when the step comes, those spent taken from it, the rest kept for later (experience spent as a character gets better). Nothing has to be spent.\n• `self.values.xp` — spend experience on the values listed\n• `self.values.skill-points` with **What each step costs** `4, 8, 12` — a rank dearer the higher it goes\nEmpty: the **Points** given.',
+    buildHigher: 'Above start',
+    buildHigherHelp:
+      'How many of the values may end above where they start; empty, any.\n• `1` — one of them, not both (a rank of one or the other)\n• `0` — none raised, points only moved',
+    buildRise: 'Rises at most',
+    buildRiseHelp:
+      'How many steps any one value may rise this time; empty, as far as its max.\n• `1` — a rank in each at most\n• `2` — two steps at most',
     buildDescription: 'What they stand for',
     buildCost: 'What each step costs',
     buildCostHelp:
@@ -1017,8 +1026,11 @@ export const en = {
     firstParty: 'The party',
     firstFoes: 'The foes',
     perSide: 'One for each side',
+    eachRound: 'Again each round',
+    eachRoundHelp:
+      "The order is read again as each round begins, once that round's moment is done (`encounter.round`: what its actions did and asked), not only as the fight begins. For an order that changes: what each one chose for the round, a stance or a speed, or a new roll each round.\n• a value each one sets on `encounter.round` (`'{{acting.values.stance}}'`) — whoever chose the boldest goes first\n• `'{{1d6 + acting.values.agility}}'` — rolled anew each round",
     valueHelp:
-      "What each one taking part rolls for its place in the order, once when the fight begins, highest first. `acting` is the one rolling. One for everyone, or one for the party's side and another for the foes'.\n• `'{{acting.values.agility + 1d6}}'` — its agility and a die\n• `'{{1d10}}'` — a die alone\n• party `'{{acting.values.speed}}'`, foes `'{{1d6}}'` — the party's by a value, the foes' by chance",
+      "What each one taking part rolls for its place in the order, once when the fight begins (or each round, with **Again each round**), highest first. `acting` is the one rolling. One for everyone, or one for the party's side and another for the foes'.\n• `'{{acting.values.agility + 1d6}}'` — its agility and a die\n• `'{{1d10}}'` — a die alone\n• party `'{{acting.values.speed}}'`, foes `'{{1d6}}'` — the party's by a value, the foes' by chance",
     value: 'What each one rolls',
     partyRolls: "What the party's side rolls",
     foesRolls: "What the foes' side rolls",

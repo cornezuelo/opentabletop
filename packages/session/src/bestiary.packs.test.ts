@@ -17,7 +17,9 @@ import {
   characterFacts,
   lookupTemplates,
   valuesNow,
+  advanceSheet,
   advancesReady,
+  buildProblems,
 } from '@open-tabletop/character-engine'
 import {
   partyOf,
@@ -808,6 +810,7 @@ describe('the bundled packs fight in turns', () => {
     expect(marches.encounter?.order).toEqual({
       by: 'participant',
       value: { party: '{{1d6 + acting.values.stealth}}', foes: '{{1d6 + acting.values.harm}}' },
+      each: 'round',
     })
     const { state, lines } = fight(marches, 'stand', 'i')
     expect(lines[0]).toBe('ACTION_TAKEN')
@@ -1129,6 +1132,21 @@ describe('the bundled packs fight in turns', () => {
       expect(m.items?.map((i) => i.id)).toContain('tough')
       expect(m.values.tough).toBe(1)
     }
+    // Or the experience spent on Guard (Train your guard): as much as they have, a point at a
+    // time, the rest kept for the level.
+    const keen = { ...ready[0]!, values: { ...ready[0]!.values, xp: 5, guard: 0 } }
+    expect(advancesReady(core.sheet!.def, keen)).toEqual(['level-up', 'train'])
+    const trained = advanceMember(core, core.sheet!, keen, 'train', {
+      seed: 't',
+      values: { guard: 1 },
+    })
+    expect(trained.character.values).toMatchObject({ guard: 1, xp: 3 })
+    const sheetOf = advanceSheet(core.sheet!.def, 'train', keen)
+    expect(buildProblems(sheetOf, { guard: 2 })).toContainEqual({
+      code: 'ABOVE_MAX',
+      value: 'guard',
+      max: 1,
+    })
   })
 
   it('both start their fights with actions of their own: Stand and fight, Call out, Fight, Pick a fight', () => {
@@ -1460,9 +1478,29 @@ describe('the bundled packs fight in turns', () => {
       advanceMember(marches, sheet, kaelOf(s), 'rise', { seed: 'r', rows, chosen, oracle })
     const step = (made: ReturnType<typeof rise>, id: string) =>
       made.steps.find((x) => 'id' in x.step && x.step.id === id)
-    expect(advancesReady(sheet.def, kaelOf(session))).toEqual([])
-    const ready = withValues(session, { renown: 3 })
+    const poor = withValues(session, { purse: '=0' })
+    expect(advancesReady(sheet.def, kaelOf(poor))).toEqual([])
+    const ready = withValues(poor, { renown: 3 })
     expect(advancesReady(sheet.def, kaelOf(ready))).toEqual(['rise'])
+    // Learn from a master: his own purse on a rank of one skill, dearer the higher it goes, the
+    // rest kept; one skill only, a rank at a time.
+    const rich = withValues(poor, { purse: '=10', survival: '=1', pathfinding: '=0' })
+    expect(advancesReady(sheet.def, kaelOf(rich))).toEqual(['master'])
+    const taught = advanceMember(marches, sheet, kaelOf(rich), 'master', {
+      seed: 'm',
+      values: { survival: 2 },
+    })
+    expect(taught.character.values).toMatchObject({ survival: 2, purse: 4 })
+    const lessons = advanceSheet(sheet.def, 'master', kaelOf(rich))
+    expect(buildProblems(lessons, { survival: 2, pathfinding: 1 })).toContainEqual({
+      code: 'TOO_MANY_HIGHER',
+      higher: 1,
+    })
+    expect(buildProblems(lessons, { survival: 3 })).toContainEqual({
+      code: 'ABOVE_MAX',
+      value: 'survival',
+      max: 2,
+    })
     // The trip doesn't stop for it.
     const rested = stepTrip(options, ready, { type: 'action', id: 'rest' })
     expect(rested.state.travel.waiting).toBeUndefined()

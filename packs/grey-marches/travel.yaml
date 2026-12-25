@@ -1425,12 +1425,13 @@ actions:
   shieldwall:
     group: groups.fight
     name: Shieldwall
-    description: 'In a fight, for a companion with the knack: braced behind a shield until their next turn; a foe going for them strikes with disadvantage.'
+    description: 'In a fight, for a companion with the knack: braced behind a shield until their next turn; a foe going for them strikes with disadvantage. With three or more in the Company the wall holds: until their turn after next.'
     told: '{{acting.name}} braces behind a shield'
     when: { encounter.round: { gte: 1 }, acting.values.shieldwall: { gte: 1 } }
     hideWhenUnavailable: true
     do:
-      - { effects: { acting.conditions.braced: 1 } }
+      # How many the Company is: a list's count (`party.members.count`).
+      - { effects: { acting.conditions.braced: '{{1 + min(1, floor(party.members.count / 3))}}' } }
   # Ending a fight by an effect (`encounter: end`): the Company gives ground, and the foes
   # stay where they are. If the fiercest of them (`present.highest.values.harm`) outdoes the
   # clumsiest of the Company (`party.lowest.values.stealth`), that one takes a parting blow.

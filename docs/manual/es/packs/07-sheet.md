@@ -8,7 +8,7 @@ Una hoja es un formulario en blanco: dice lo que tiene un personaje (Supervivenc
 
 - **Sin hoja de personajes**, el grupo se juega como un todo: sus características son números del grupo ([Comprobaciones](06-checks.md)), y lo que lleva es de su propia hoja (abajo).
 - **Con ella**, la pestaña **Grupo** de un viaje tiene una sección **Personajes** donde los añades ([Jugar un viaje](../travel/02-playing.md#personajes)), y **el grupo son sus miembros**, como dice la pestaña [Comprobaciones](06-checks.md): una característica del grupo puede salir de sus valores (la mejor Supervivencia entre ellos, cuántos son), los objetos del grupo son los suyos juntos (las raciones que lleva cada uno: lo que el viaje come se les quita a ellos, por igual o en orden, [abajo](#objetos)), y un estado que tenga uno de ellos puede **bloquear** algo a todo el grupo (un compañero cojo: no marcha nadie).
-- **Los valores no salen de sus límites.** Los efectos nunca llevan un valor más allá de su **Mín.** y su **Máx.**; un límite puede ser otro valor de la misma hoja (la Salud hasta la Dureza), y cuando ese baja, el primero baja con él. Un valor sin límites puede ir a cualquier parte, también por debajo de 0.
+- **Los valores no salen de sus límites.** Los efectos nunca llevan un valor más allá de su **Mín.** y su **Máx.**; un límite puede ser otro valor de la misma hoja (la Salud hasta la Dureza), y cuando ese baja, el primero baja con él; uno hecho de otros (la Dureza a partir del Poder) se calcula antes, así que un cambio que sube los dos a la vez conserva lo que dio. Un valor sin límites puede ir a cualquier parte, también por debajo de 0.
 - **Algunas partes se mantienen por sí solas.** Un valor puede **salir de otros** (**Sale de**: las Heridas son la Salud máxima menos la Salud; la Capacidad, el doble de Might más 4): nadie lo pone, los sigue al momento. Un estado puede **cumplirse mientras** algo sea cierto (**Se cumple mientras**: Aterrado mientras el Pavor esté lleno; Mareado mientras el grupo viaje en barco): nadie lo pone ni lo quita, viene y se va por sí solo, y bloquea lo que dice mientras se cumple. Los dos se recalculan tras cada cambio (un efecto, un resultado, un cambio a mano en la ficha, un paso del viaje, un turno del mundo), así que un estado nunca llega tarde. En la ficha de un personaje se ven, pero no se editan: la casilla del valor y la marca del estado salen en gris, el estado en cursiva. **Un estado es una condición que se cumple por sí sola; lo que pasa una vez (una línea, un efecto, una pausa) es una acción**: no escribas un estado como una acción en cada momento.
 - **Los objetos** son lo que lleva un personaje, cada uno con cuántos: la hoja dice qué tiene todo objeto (sus campos) y dónde van los objetos (sus lugares), y la pestaña [Objetos](08-items.md) lista lo que se puede elegir. Abajo: [Objetos](#objetos).
 - **La hoja del propio grupo** es un personaje más, el grupo mismo, en cada viaje viaje quien viaje: sus valores (la moral, la comida, el agua) y sus objetos (las reservas de un grupo sin personajes) se quedan mientras los personajes se unen y se van, y un viaje nuevo empieza con el **Empieza en** de cada valor. Una característica del grupo puede ser uno de sus valores (`party: morale`): la característica y el valor son el mismo número. Lo que lleva el grupo es una de dos: un simple valor de esta hoja (`party.values.food`), u objetos (`party.items.ration`).
@@ -328,6 +328,43 @@ Los personajes de Core escriben _Lo que le mueve_; los compañeros de las Marcas
 **Cómo mejora** (`advances`) es la forma en que un personaje de la hoja sube de nivel, gana un rango o aprende algo, cada una una fila: **Nombre**, **Descripción**, **Listo cuando** (una condición sobre el personaje, `self.*`), **No mientras**, **Cambios** (lo que gasta y da primero) y, en **Pasos de…**, los mismos pasos que un personaje nuevo: puntos y números, tablas, elecciones, lo que escribe. Empiezan en el personaje tal como está, tras los cambios: un punto sube el Poderío desde lo que es ahora, y un paso puede preguntar por el nivel nuevo (`when: { self.values.level: 3 }`).
 
 Mientras está listo, lo ofrece la tarjeta del personaje, allí donde se muestre ([Personajes](../characters/01-getting-started.md#mejorar)): nada se detiene a preguntar, y el jugador lo hace cuando quiere. Uno sin ningún paso que preguntar se hace sin más.
+
+**La experiencia que se gasta** son los puntos de un valor (**Puntos de**, `with: self.values.xp`) en vez de un número de **Puntos**: el paso ofrece tantos como tenga el personaje, le quita los que reparte y guarda el resto para más adelante; no hace falta gastarlos. **Sube como mucho** (`rise`) deja cada valor en tantos pasos esta vez (un rango cada uno), y **Sobre su inicio** (`higher`), en tantos de ellos subidos (uno de dos, no los dos). Con **Lo que cuesta cada paso**, cada rango más caro cuanto más alto:
+
+```yaml
+kind: sheet
+id: trained
+values:
+  skill-points: { name: Puntos de habilidad, default: 0, min: 0 }
+  swords: { name: Espadas, default: 1, max: 6 }
+  bows: { name: Arcos, default: 0, max: 6 }
+  valour: { name: Valor, default: 1, max: 6 }
+  wisdom: { name: Sabiduría, default: 1, max: 6 }
+advances:
+  train:
+    name: Entrenamiento
+    when: { self.values.skill-points: { gte: 4 } } # el rango más barato
+    build:
+      {
+        with: self.values.skill-points,
+        values: [swords, bows],
+        cost: [4, 8, 12, 20],
+        rise: 1,
+        lower: 0,
+      }
+  grow:
+    name: Valor o Sabiduría
+    when: { self.values.skill-points: { gte: 8 } }
+    build:
+      {
+        with: self.values.skill-points,
+        values: [valour, wisdom],
+        cost: [0, 8, 12, 20],
+        rise: 1,
+        higher: 1,
+        lower: 0,
+      }
+```
 
 Dos cosas que pueden hacer los pasos, aquí y al crear un personaje:
 

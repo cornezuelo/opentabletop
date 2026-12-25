@@ -993,6 +993,45 @@ describe('an encounter: a fight in turns', () => {
     expect(done.state.members!.find((m) => m.id === 'kael')!.values.health).toBe(8)
   })
 
+  it('by participant, read again each round: after its moment, what it asked answered', () => {
+    const order = (each: string) => {
+      const { options, session } = begin(
+        `{ order: { by: participant, value: '{{acting.values.speed}}'${each} }, actions: [actions.strike] }`,
+      )
+      const rules = options.system.rules
+      // As each round begins, the player says how Kael goes into it: fast, he goes first.
+      rules.actions = {
+        ...rules.actions,
+        pace: {
+          on: 'encounter.round',
+          params: { pace: { choices: ['fast', 'slow'] } },
+          do: [
+            { ask: 'params.pace' },
+            { when: { 'params.pace': 'fast' }, effects: { 'characters.kael.values.speed': '=9' } },
+          ],
+        },
+      }
+      let done = stepTrip(options, session, { type: 'action', id: 'ambush' })
+      expect(done.state.travel.waiting?.ask).toBe('pace')
+      done = stepTrip(options, done.state, { type: 'resume', choice: 'fast' })
+      return done.state.encounter
+    }
+    // Read once, before the round's moment: the goblins are faster.
+    expect(order('')?.order).toEqual(['goblin', 'goblin-2', 'kael', 'mira'])
+    // Read again: Kael, made fast as the round began, goes first, his turn waiting.
+    expect(order(', each: round')).toMatchObject({
+      order: ['kael', 'goblin', 'goblin-2', 'mira'],
+      turn: 0,
+      stage: 'acting',
+    })
+    const bad = systemOf(
+      "{ order: { by: participant, value: '{{1d6}}', each: turn, often: 2 }, actions: [actions.strike] }",
+    )
+    expect(bad.problems.map((p) => p.message)).toEqual(
+      expect.arrayContaining(['expected round (the order read again each round)', 'unknown key']),
+    )
+  })
+
   it("encounter.start's actions may say which side goes first", () => {
     const { options, session } = begin(
       '{ order: { by: side }, actions: [actions.strike], ends: { present.count: 0 } }',

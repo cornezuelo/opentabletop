@@ -1,5 +1,6 @@
 import { randomInt, shuffled, type RandomSource } from '@open-tabletop/random'
 import {
+  buildPoints,
   buildProblems,
   buildRange,
   buildSpent,
@@ -109,7 +110,7 @@ export function randomBuild(
   let values = Object.fromEntries(
     b.values.map((id) => [id, buildRange(sheet, id, arranged, starts).start] as const),
   )
-  const points = b.points ?? 0
+  const points = buildPoints(sheet, b, starts)
   for (let spent = 0; (spent = buildSpent(sheet, b, values, arranged, starts)) < points;) {
     // Those that may go a step higher with the points left (what it costs, `cost`).
     const open = b.values.filter(

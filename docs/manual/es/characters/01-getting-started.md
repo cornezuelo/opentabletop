@@ -53,6 +53,8 @@ Cuando un personaje puede subir de nivel, ganar un rango o aprender algo (su hoj
 
 Abre los mismos pasos que un personaje nuevo, en corto: puntos que repartir sobre los valores que tiene ahora, una ganancia que elegir, una capacidad entre las que puede aprender, algo que escribir; con la hoja al lado tal como quedará. Lo que gasta (la experiencia) se quita al terminar, con el botón del último paso; **Cancelar** lo deja todo como estaba. **Tirar el resto** decide al azar los pasos que quedan. Uno sin nada que preguntar se hace con un solo clic. En un viaje, el diario lo cuenta.
 
+Cuando los puntos son los de un valor (experiencia que gastar, _Gasta hasta 14 de Puntos de habilidad_), no hace falta gastarlos todos: lo que sobra dice _se guardan_ y queda en el personaje para más adelante. Un paso también puede dejar que cada valor suba solo un rango, o que suba solo uno de dos valores: su ⓘ lo dice, y **+** se para ahí.
+
 Qué formas hay, y qué da cada una, lo dice la hoja: [Cómo mejora](../packs/07-sheet.md#cómo-mejora-niveles-y-rangos).
 
 ## El personaje

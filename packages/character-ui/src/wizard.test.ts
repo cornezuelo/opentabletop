@@ -58,6 +58,40 @@ describe('making a character step by step', () => {
     expect(minus(lowered.body)).toEqual([false, true])
   })
 
+  it('points of a value (with): as many as it has, the rest kept; a rank each, one of two', () => {
+    const { sheet: xp } = parseSheet({
+      kind: 'sheet',
+      id: 'xp',
+      values: {
+        xp: { name: 'Experience', default: 10, min: 0 },
+        lore: { default: 1, max: 5 },
+        song: { default: 1, max: 5 },
+      },
+      build: {
+        with: 'self.values.xp',
+        values: ['lore', 'song'],
+        cost: [2, 4, 6],
+        rise: 1,
+        higher: 1,
+        lower: 0,
+      },
+    })
+    const props = { sheet: xp!, build: xp!.build as never, locale: 'en' }
+    const plus = (body: string) =>
+      [...html(body).matchAll(/<button[^>]*aria-label="([^"]+)"[^>]*>\+<\/button>/g)].map((m) =>
+        /disabled/.test(m[0]),
+      )
+    const none = html(render(BuildPoints, { props }).body)
+    expect(none).toContain('Spend up to 10 Experience')
+    expect(none).toContain('10 kept')
+    expect(plus(none)).toEqual([false, false])
+    // Lore raised a rank (4): it goes no higher (rise), and song may not rise too (higher).
+    const one = html(render(BuildPoints, { props: { ...props, values: { lore: 2 } } }).body)
+    expect(one).toContain('6 kept')
+    expect(plus(one)).toEqual([true, true])
+    expect(one).not.toContain('class="problem"')
+  })
+
   it('a choice that offers nothing yet is shown as nothing to choose, not as decided', () => {
     const preview = (made: Made) =>
       makeCharacter(

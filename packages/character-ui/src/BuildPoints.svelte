@@ -2,11 +2,13 @@
   import {
     arrangeBuild,
     arrayLeft,
+    buildPoints,
     buildProblems,
     buildRange,
     buildSpent,
     costOf,
     nextStepCost,
+    spentValue,
     type BuildArranged,
     mayTake,
     type BuildProblem,
@@ -54,7 +56,20 @@
   const written = (n: number) => (build.adds && n >= 0 ? `+${n}` : String(n))
   const list = (ns: number[]) => ns.map(written).join(', ')
 
+  /** Its points: a number, or those of a value it spends (`with`), what's not spent kept. */
+  const points = $derived(buildPoints(sheet, build, starts))
+  const paid = $derived(spentValue(build))
+  const pointy = $derived(build.points !== undefined || paid !== undefined)
   const now = (id: string) => values[id] ?? buildRange(sheet, id, arranged, starts).start
+  /** How many of its values are above where they start (what `higher` counts). */
+  const raisedCount = $derived(
+    build.values.filter((id) => now(id) > buildRange(sheet, id, arranged, starts).start).length,
+  )
+  /** Whether a value may go one higher: under its most, and room for one more raised (`higher`). */
+  function mayRaise(n: number, start: number, max: number | undefined): boolean {
+    if (max !== undefined && n >= max) return false
+    return n !== start || build.higher === undefined || raisedCount < build.higher
+  }
   /** How many of its values are under where they start (what `lower` counts). */
   const lowered = $derived(
     build.values.filter((id) => now(id) < buildRange(sheet, id, arranged, starts).start).length,
@@ -115,24 +130,33 @@
     if (p.code === 'ABOVE_MAX') return t('build.aboveMax', { name: nameOf(p.value), max: p.max })
     if (p.code === 'BELOW_MIN') return t('build.belowMin', { name: nameOf(p.value), min: p.min })
     if (p.code === 'TOO_MANY_LOWER') return t('build.tooManyLower', { lower: p.lower })
+    if (p.code === 'TOO_MANY_HIGHER') return t('build.tooManyHigher', { higher: p.higher })
     return undefined
   }
   const said = $derived(problems.map(problemText).filter((s): s is string => !!s))
-  const left = $derived((build.points ?? 0) - spent)
+  const left = $derived(points - spent)
   const title = $derived(
-    build.array && build.points
-      ? t('build.titleBoth', { numbers: list(build.array), points: build.points })
-      : build.array
-        ? t('build.titleArray', { numbers: list(build.array) })
-        : t('build.title', { points: build.points ?? 0 }),
+    paid !== undefined
+      ? t('build.titleWith', { points, name: nameOf(paid) })
+      : build.array && build.points
+        ? t('build.titleBoth', { numbers: list(build.array), points: build.points })
+        : build.array
+          ? t('build.titleArray', { numbers: list(build.array) })
+          : t('build.title', { points: build.points ?? 0 }),
   )
   const help = $derived(
     [
       build.array ? t('build.helpArray') : '',
       build.array && build.array.length < build.values.length ? t('build.helpFewer') : '',
       build.adds ? t('build.helpAdds') : '',
-      build.points ? t('build.help', { lower: lowerText }) : '',
-      build.points && build.cost ? t('build.helpCost') : '',
+      paid !== undefined
+        ? t('build.helpWith', { name: nameOf(paid), lower: lowerText })
+        : build.points
+          ? t('build.help', { lower: lowerText })
+          : '',
+      pointy && build.cost ? t('build.helpCost') : '',
+      build.rise !== undefined ? t('build.helpRise', { rise: build.rise }) : '',
+      build.higher !== undefined ? t('build.helpHigher', { higher: build.higher }) : '',
       t('build.helpAfter'),
     ]
       .filter(Boolean)
@@ -149,10 +173,14 @@
     />
     {#if unplaced.length}
       <span class="left">{t('build.toPlace', { numbers: list(unplaced) })}</span>
-    {:else if build.points}
-      <span class="left" class:done={left === 0} class:over={left < 0}>
+    {:else if pointy}
+      <span
+        class="left"
+        class:done={left === 0 || (paid !== undefined && left > 0)}
+        class:over={left < 0}
+      >
         {left > 0
-          ? t('build.left', { left })
+          ? t(paid !== undefined ? 'build.kept' : 'build.left', { left })
           : left < 0
             ? t('build.over', { over: -left })
             : t('build.done')}
@@ -164,9 +192,9 @@
   <ul
     style:--row="{150 + (build.array ? numbers.length * (build.adds ? 46 : 34) + 40 : 70)}px"
     class:arranged={!!build.array}
-    class:points={!!build.points}
+    class:points={pointy}
     class:totals={!!build.array &&
-      !build.points &&
+      !pointy &&
       (build.adds || build.array.length < build.values.length)}
   >
     {#each build.values as id (id)}
@@ -198,10 +226,10 @@
           </span>
         {/if}
         <!-- What it comes to, when the numbers are added to it or some get none. -->
-        {#if build.array && !build.points && (build.adds || build.array.length < build.values.length)}
+        {#if build.array && !pointy && (build.adds || build.array.length < build.values.length)}
           <strong class:raised={arranged[id] !== undefined}>{n}</strong>
         {/if}
-        {#if build.points}
+        {#if pointy}
           <button
             type="button"
             class="step"
@@ -214,7 +242,7 @@
           <button
             type="button"
             class="step"
-            disabled={max !== undefined && n >= max}
+            disabled={!mayRaise(n, start, max)}
             use:tooltip={moreText(id)}
             aria-label={moreText(id)}
             onclick={() => step(id, 1)}>+</button

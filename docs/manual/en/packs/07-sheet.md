@@ -8,7 +8,7 @@ A sheet is a blank form: it says what a character has (Survival, Health, Dreadâ€
 
 - **Without a characters' sheet**, the party is played as a whole: its stats are numbers of the party ([Checks](06-checks.md)), and what it carries is its own sheet's (below).
 - **With one**, a trip's **Party** tab has a **Characters** section where you add them ([Playing a trip](../travel/02-playing.md#characters)), and **the party is its members**, as the [Checks](06-checks.md) tab says: a party stat can be made of their values (the best Survival among them, how many they are), the party's items are theirs together (the rations everyone carries: what the trip eats is taken from them, evenly or in order, [below](#items)), and a condition one of them has can **block** something for the whole party (a lame companion: nobody marches).
-- **Values keep within their bounds.** Effects never take a value past its **Min** and **Max**; a bound can be another value of the same sheet (Health up to Toughness), and when that one falls, the first falls with it. A value without bounds can go anywhere, below 0 too.
+- **Values keep within their bounds.** Effects never take a value past its **Min** and **Max**; a bound can be another value of the same sheet (Health up to Toughness), and when that one falls, the first falls with it; one made of others (Toughness from Might) is made first, so a change that raises both at once keeps what it gave. A value without bounds can go anywhere, below 0 too.
 - **Some parts hold by themselves.** A value can be **made of others** (**Made of**: Wounds is Max health minus Health; Capacity is twice Might plus 4): nobody sets it, it follows them at once. A condition can **hold while** something is true (**Holds while**: Terrified while Dread is full; Seasick while the party travels by boat): nobody sets or clears it, it comes and goes by itself, and blocks what it lists while it holds. Both are worked out after every change (an effect, a result, a hand edit on the card, a step of the trip, a world turn), so a state is never late. On a character's card they're shown, not edited: the value's box and the condition's tick are greyed out, the condition in italics. **A state is a condition that holds by itself; something that happens once (a line, an effect, a pause) is an action**: don't write a state as an action at every moment.
 - **Items** are what a character carries, each with how many: the sheet says what every item has (its fields) and where items go (its places), the [Items](08-items.md) tab lists what may be picked. Below: [Items](#items).
 - **The party's own sheet** is one more character, the party itself, in every trip whoever travels: its values (morale, food, water) and its items (the stores of a party without characters) stay while characters join and leave, and a new trip starts with each value's **Starts at**. A party stat can be one of its values (`party: morale`): the stat and the value are the same number. What the party carries is either: a plain value of this sheet (`party.values.food`), or items (`party.items.ration`).
@@ -337,6 +337,43 @@ Core's characters write _What moves them_; the Grey Marches' companions, _Why th
 **Getting better** (`advances`) is how a character of the sheet goes up a level, gains a rank or learns something, each a row: **Name**, **Description**, **Ready when** (a condition on the character, `self.*`), **Not while**, **Changes** (what it spends and gives first) and, under **Steps ofâ€¦**, the same steps a new character has: points and numbers, tables, choices, what it writes. They start from the character as it is, after the changes: a point raises Might from what it is now, and a step may ask for the new level (`when: { self.values.level: 3 }`).
 
 While it's ready, the character's card offers it, wherever the card is shown ([Characters](../characters/01-getting-started.md#getting-better)): nothing stops to ask, the player takes it when they like. One with no step to ask is simply taken.
+
+**Experience spent** is points of a value (**Points of**, `with: self.values.xp`) in place of a number of **Points**: the step offers as many as the character has, takes those spread from it and keeps the rest for later; nothing has to be spent. **Rises at most** (`rise`) keeps each value to so many steps this time (a rank each), and **Above start** (`higher`) to so many of them raised (one of two, not both). With **What each step costs**, a rank dearer the higher it goes:
+
+```yaml
+kind: sheet
+id: trained
+values:
+  skill-points: { name: Skill points, default: 0, min: 0 }
+  swords: { name: Swords, default: 1, max: 6 }
+  bows: { name: Bows, default: 0, max: 6 }
+  valour: { name: Valour, default: 1, max: 6 }
+  wisdom: { name: Wisdom, default: 1, max: 6 }
+advances:
+  train:
+    name: Training
+    when: { self.values.skill-points: { gte: 4 } } # the cheapest rank
+    build:
+      {
+        with: self.values.skill-points,
+        values: [swords, bows],
+        cost: [4, 8, 12, 20],
+        rise: 1,
+        lower: 0,
+      }
+  grow:
+    name: Valour or Wisdom
+    when: { self.values.skill-points: { gte: 8 } }
+    build:
+      {
+        with: self.values.skill-points,
+        values: [valour, wisdom],
+        cost: [0, 8, 12, 20],
+        rise: 1,
+        higher: 1,
+        lower: 0,
+      }
+```
 
 Two things steps can do, here and for a new character alike:
 

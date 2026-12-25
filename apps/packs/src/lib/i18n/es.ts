@@ -674,6 +674,15 @@ export const es: Messages<typeof en> = {
     buildMax: 'Como mucho',
     buildMin: 'Como poco',
     buildLower: 'Bajo su inicio',
+    buildWith: 'Puntos de',
+    buildWithHelp:
+      'En vez de un número de **Puntos**, los de un valor del personaje: tantos como tenga cuando llega el paso; los gastados se le quitan y el resto se guarda para más adelante (la experiencia que se gasta al mejorar). No hace falta gastarlos.\n• `self.values.xp` — gasta experiencia en los valores de la lista\n• `self.values.skill-points` con **Lo que cuesta cada paso** `4, 8, 12` — cada rango más caro cuanto más alto\nVacío: los **Puntos** dados.',
+    buildHigher: 'Sobre su inicio',
+    buildHigherHelp:
+      'Cuántos de los valores pueden quedar por encima de donde empiezan; vacío, cualquiera.\n• `1` — uno de ellos, no los dos (un rango de uno o del otro)\n• `0` — ninguno sube, solo se mueven puntos',
+    buildRise: 'Sube como mucho',
+    buildRiseHelp:
+      'Cuántos pasos puede subir cada valor esta vez; vacío, hasta su máximo.\n• `1` — un rango en cada uno como mucho\n• `2` — dos pasos como mucho',
     buildDescription: 'Qué representan',
     buildCost: 'Lo que cuesta cada paso',
     buildCostHelp:
@@ -1029,8 +1038,11 @@ export const es: Messages<typeof en> = {
     firstParty: 'El grupo',
     firstFoes: 'Los enemigos',
     perSide: 'Uno para cada bando',
+    eachRound: 'Otra vez cada asalto',
+    eachRoundHelp:
+      "El orden se lee otra vez al empezar cada asalto, una vez terminado su momento (`encounter.round`: lo que hicieron y preguntaron sus acciones), no solo al empezar el combate. Para un orden que cambia: lo que cada uno eligió para el asalto, una postura o una velocidad, o una tirada nueva cada asalto.\n• un valor que cada uno pone en `encounter.round` (`'{{acting.values.stance}}'`) — quien eligió lo más audaz va primero\n• `'{{1d6 + acting.values.agility}}'` — se tira de nuevo cada asalto",
     valueHelp:
-      "Lo que tira cada uno de los que toman parte por su sitio en el orden, una vez al empezar el combate, el más alto primero. `acting` es quien tira. Uno para todos, o uno para el bando del grupo y otro para el de los enemigos.\n• `'{{acting.values.agility + 1d6}}'` — su agilidad y un dado\n• `'{{1d10}}'` — solo un dado\n• grupo `'{{acting.values.speed}}'`, enemigos `'{{1d6}}'` — los del grupo por un valor, los enemigos al azar",
+      "Lo que tira cada uno de los que toman parte por su sitio en el orden, una vez al empezar el combate (o cada asalto, con **Otra vez cada asalto**), el más alto primero. `acting` es quien tira. Uno para todos, o uno para el bando del grupo y otro para el de los enemigos.\n• `'{{acting.values.agility + 1d6}}'` — su agilidad y un dado\n• `'{{1d10}}'` — solo un dado\n• grupo `'{{acting.values.speed}}'`, enemigos `'{{1d6}}'` — los del grupo por un valor, los enemigos al azar",
     value: 'Lo que tira cada uno',
     partyRolls: 'Lo que tira el bando del grupo',
     foesRolls: 'Lo que tira el bando de los enemigos',

@@ -14,7 +14,7 @@ items/knacks:
       description: Nunca se pierde en la oscuridad. Una marcha nocturna fuera del camino no se extravía. Necesita Conocedor del bosque y rango 3.
     shieldwall:
       name: Muro de escudos
-      description: 'En un combate, en su turno: en guardia tras un escudo hasta su próximo turno, el enemigo que va a por él golpea con desventaja. Necesita rango 2.'
+      description: 'En un combate, en su turno: en guardia tras un escudo hasta su próximo turno (el siguiente, si la Compañía es de tres o más), el enemigo que va a por él golpea con desventaja. Necesita rango 2.'
     night-eyes:
       name: Ojos de la noche
       description: 'Ver en la oscuridad, a un precio. Se abren (una acción, en cualquier momento) y se vuelven a cerrar: mientras están abiertos, una marcha nocturna no quema su antorcha, pero le cuesta un paso de temple. Necesita rango 2.'

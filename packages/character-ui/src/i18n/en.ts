@@ -184,6 +184,13 @@ export const en = {
     aboveMax: '{name}: {max} at most as it’s made',
     belowMin: '{name}: {min} at least as it’s made',
     tooManyLower: 'Only {lower} may go below where they start',
+    tooManyHigher: 'Only {higher} may go above where they start',
+    titleWith: 'Spend up to {points} {name}',
+    helpWith:
+      'The sheet spends {name} on these values: each step up costs what it says{lower}; what isn’t spent is kept for later.',
+    helpRise: 'Each may rise {rise} at most this time.',
+    helpHigher: 'Only {higher} of them may rise this time.',
+    kept: '{left} kept',
     less: 'One less',
     more: 'One more',
     moreCost: 'One more (costs {cost})',

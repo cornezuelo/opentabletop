@@ -186,6 +186,13 @@ export const es: Messages<typeof en> = {
     aboveMax: '{name}: {max} como mucho al crearlo',
     belowMin: '{name}: {min} como poco al crearlo',
     tooManyLower: 'Solo {lower} pueden quedar por debajo de su inicio',
+    tooManyHigher: 'Solo {higher} pueden quedar por encima de su inicio',
+    titleWith: 'Gasta hasta {points} de {name}',
+    helpWith:
+      'La hoja gasta {name} en estos valores: cada paso hacia arriba cuesta lo que dice{lower}; lo que no se gasta se guarda para más adelante.',
+    helpRise: 'Esta vez cada uno puede subir {rise} como mucho.',
+    helpHigher: 'Esta vez solo pueden subir {higher} de ellos.',
+    kept: 'Se guardan {left}',
     less: 'Uno menos',
     more: 'Uno más',
     moreCost: 'Uno más (cuesta {cost})',

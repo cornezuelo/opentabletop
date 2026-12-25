@@ -22,7 +22,7 @@ items:
     needs: { self.values.woodwise: { gte: 1 }, self.values.rank: { gte: 3 } }
   shieldwall:
     name: Shieldwall
-    description: 'In a fight, on their turn: braced behind a shield until their next turn, a foe going for them strikes with disadvantage. Needs rank 2.'
+    description: 'In a fight, on their turn: braced behind a shield until their next turn (the one after, with three or more in the Company), a foe going for them strikes with disadvantage. Needs rank 2.'
     tags: [knack]
     fits: { place.tags: knack }
     needs: { self.values.rank: { gte: 2 } }

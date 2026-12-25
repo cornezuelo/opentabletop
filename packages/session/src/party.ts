@@ -35,7 +35,7 @@ import {
   momentRolls,
   resolveChange,
   tallyChange,
-  type Bounds,
+  type KeptBounds,
   type TravelState,
   type TravelWorld,
 } from '@open-tabletop/travel-engine'
@@ -447,16 +447,34 @@ export function keptNumbers(
     acting?: string
   },
   rules: PartyRules,
-): Record<string, Bounds & { read?: string }> {
-  const out: Record<string, Bounds & { read?: string }> = {}
+): Record<string, KeptBounds> {
+  const out: Record<string, KeptBounds> = {}
+  /**
+   * A value's bounds now, and those written as its own sheet's values (`max:
+   * '{{self.values.fellowship-max}}'`) as the trip reads them (`party.values.…`), so a step
+   * after one that changes that value stops at the new bound.
+   */
+  const bounded = (def: Sheet, state: CharacterState, id: string, as: string): KeptBounds => {
+    const v = def.values[id]
+    const written = (b: unknown) =>
+      typeof b === 'string' && /\bself\./.test(b) ? b.replace(/\bself\./g, as) : undefined
+    const min = written(v?.min)
+    const max = written(v?.max)
+    return {
+      ...boundsOf(def, state, id),
+      ...(min !== undefined && { minRead: min }),
+      ...(max !== undefined && { maxRead: max }),
+    }
+  }
   const sheet = rules.partySheet?.def
   if (s.party && sheet)
     for (const [id, value] of Object.entries(sheet.values))
-      if (value.from === undefined) out[`party.values.${id}`] = boundsOf(sheet, s.party, id)
+      if (value.from === undefined)
+        out[`party.values.${id}`] = bounded(sheet, s.party, id, 'party.')
   const mapSheet = rules.mapSheet?.def
   if (s.map && mapSheet)
     for (const [id, value] of Object.entries(mapSheet.values))
-      if (value.from === undefined) out[`map.values.${id}`] = boundsOf(mapSheet, s.map, id)
+      if (value.from === undefined) out[`map.values.${id}`] = bounded(mapSheet, s.map, id, 'map.')
   // The place the party is on (wherever it goes, its own: the engine reads it there).
   const placeSheet = rules.placeSheet?.def
   const place =
@@ -465,7 +483,8 @@ export function keptNumbers(
       : undefined
   if (place && placeSheet)
     for (const [id, value] of Object.entries(placeSheet.values))
-      if (value.from === undefined) out[`place.values.${id}`] = boundsOf(placeSheet, place, id)
+      if (value.from === undefined)
+        out[`place.values.${id}`] = bounded(placeSheet, place, id, 'place.')
   for (const path of Object.keys(partyNumbers(s, rules)))
     if (path.startsWith('party.items.')) out[path] = { min: 0, read: `${path}.count` }
   // The member acting: its values and its things' fields, so a step reads what one before it
@@ -474,7 +493,8 @@ export function keptNumbers(
   const actingSheet = acting && sheetOf(rules)(acting)
   if (acting && actingSheet) {
     for (const [id, value] of Object.entries(actingSheet.values))
-      if (value.from === undefined) out[`acting.values.${id}`] = boundsOf(actingSheet, acting, id)
+      if (value.from === undefined)
+        out[`acting.values.${id}`] = bounded(actingSheet, acting, id, 'acting.')
     for (const item of acting.items ?? [])
       for (const field of Object.keys(actingSheet.items?.fields ?? {}))
         if (item.fields[field] !== undefined)
@@ -491,7 +511,12 @@ export function keptNumbers(
     const sheet = sheetOf(rules)(member)
     for (const [id, value] of Object.entries(sheet?.values ?? {}))
       if (value.from === undefined)
-        out[`characters.${member.id}.values.${id}`] = boundsOf(sheet!, member, id)
+        out[`characters.${member.id}.values.${id}`] = bounded(
+          sheet!,
+          member,
+          id,
+          `characters.${member.id}.`,
+        )
   }
   return out
 }

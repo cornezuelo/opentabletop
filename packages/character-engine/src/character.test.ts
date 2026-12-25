@@ -645,6 +645,28 @@ describe('what holds by itself', () => {
   })
 })
 
+describe('a value bounded by one made of others', () => {
+  it('keeps what it gained when the same change raises its bound', () => {
+    const { sheet } = parseSheet({
+      kind: 'sheet',
+      id: 'hopeful',
+      values: {
+        heart: { default: 2 },
+        'hope-max': { from: '{{self.values.heart + 2}}' },
+        hope: { default: 0, min: 0, max: '{{self.values.hope-max}}' },
+      },
+    })
+    const made = createCharacter(sheet!, 'test/hopeful', { id: 'ana' })
+    // Heart 2 → 5 and Hope 7 together: Hope's bound is 7 once Heart is read, not the old 4.
+    const both = settleCharacter(sheet!, { ...made, values: { ...made.values, heart: 5, hope: 7 } })
+    expect(both.state.values['hope-max']).toBe(7)
+    expect(both.state.values.hope).toBe(7)
+    // Past the new bound, still kept within it.
+    const over = settleCharacter(sheet!, { ...made, values: { ...made.values, heart: 5, hope: 9 } })
+    expect(over.state.values.hope).toBe(7)
+  })
+})
+
 describe('values that start rolled', () => {
   const { sheet: rolled, errors } = parseSheet({
     kind: 'sheet',

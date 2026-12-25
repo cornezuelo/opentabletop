@@ -2,7 +2,9 @@ import { diceFacts } from '@open-tabletop/dice'
 import { createOracleEngine, formatDiagnostic, loadPacks } from '@open-tabletop/oracle-engine'
 import { seeded } from '@open-tabletop/random'
 import {
+  advanceMember,
   newMember,
+  applyResult,
   partyOf,
   startTrip,
   stepTrip,
@@ -10,6 +12,7 @@ import {
   type SessionState,
 } from '@open-tabletop/session'
 import type { TravelWorld } from '@open-tabletop/travel-engine'
+import { advanceSheet, advancesReady, buildProblems } from '@open-tabletop/character-engine'
 import { engineFiles } from '@open-tabletop/pack-ui'
 import { bundledPacks } from '@open-tabletop/pack-ui/bundled'
 import { describe, expect, it } from 'vitest'
@@ -637,5 +640,1187 @@ describe.skipIf(!here)('The One Ring (personal use)', () => {
     const gained = go(-1)
     expect(gained.state.travel.location).toBe('c2')
     expect(gained.state.party?.values.dias).toBe(0)
+  })
+})
+
+describe.skipIf(!here)('The One Ring (personal use): combat', () => {
+  const packs = bundledPacks.filter((p) => p.root === 'core' || p.root === 'the-one-ring')
+  const { registry } = loadPacks(engineFiles(packs))
+  const system = travelSystems(registry).systems.find((s) => s.id === 'the-one-ring')!
+  const world: TravelWorld = {
+    km: () => 16,
+    place: () => ({ terrain: 'plains' }),
+    neighbors: () => [],
+    distance: () => 0,
+    connections: () => [],
+  }
+  const item = (id: string, tags: string[], fields: Record<string, number>) => ({
+    key: id,
+    id,
+    count: 1,
+    place: 'equipo',
+    tags,
+    fields: { carga: 0, ...fields },
+  })
+  /** A warrior: Fuerza 5 (TN 15), Espadas 3, a sword and a shield, mail. */
+  const warrior = (id = 'hanar', more: Record<string, number> = {}) => {
+    const m = newMember(partyOf(system), { id, name: id })
+    m.values = {
+      ...m.values,
+      fuerza: 5,
+      'no-fuerza': 15,
+      espadas: 3,
+      arcos: 2,
+      impresionar: 2,
+      alentar: 2,
+      guerrear: 2,
+      inspeccionar: 2,
+      alerta: 2,
+      sigilo: 2,
+      parada: 3,
+      aguante: 26,
+      'aguante-max': 26,
+      esperanza: 10,
+      ...more,
+    }
+    m.items = [
+      item('espada', ['arma', 'espadas'], { dano: 4, herida: 16 }),
+      item('arco', ['arma', 'arcos', 'distancia'], { dano: 3, herida: 14 }),
+      item('escudo', ['escudo', 'pieza'], { parada: 2 }),
+      item('cota-malla', ['armadura'], { proteccion: 3 }),
+    ]
+    return m
+  }
+
+  type Step = Extract<Parameters<typeof stepTrip>[2], { type: 'action' }>
+  /**
+   * A fight with the adversaries given, played until it's over (or `rounds` rounds): each
+   * question answered by `answer` (else its first choice), each hero's turn by `turn` (else
+   * attacking the first adversary with the sword, the bow in volleys).
+   */
+  function fight(
+    seed: number,
+    foes: Record<string, number>,
+    opts: {
+      members?: ReturnType<typeof warrior>[]
+      /** `by`: whom the action asking was taken by (the journal's last action taken). */
+      answer?: (ask: string, s: SessionState, by?: string) => string | undefined
+      turn?: (who: string, s: SessionState) => Step | undefined
+      rounds?: number
+    } = {},
+  ) {
+    const options = {
+      system,
+      world,
+      oracle: createOracleEngine({ registry, random: seeded(seed) }),
+    }
+    const members = opts.members ?? [warrior()]
+    const { session } = startTrip({ system, location: 'a', members, time: 12 * 60 })
+    let s = applyResult(
+      session,
+      { effects: Object.fromEntries(Object.entries(foes).map(([t, n]) => [`present.${t}`, n])) },
+      {},
+      partyOf(system),
+    )
+    const entries: { code: string; data?: Record<string, unknown> }[] = []
+    const answers: Record<string, string> = {
+      voleas: '0',
+      circunstancia: '0',
+      sorpresa: 'no',
+      posicion: 'vanguardia',
+      esperanza: 'no',
+      apoyo: 'no',
+      ceder: 'no',
+    }
+    const go = (step: Parameters<typeof stepTrip>[2]) => {
+      const out = stepTrip(options, s, step)
+      s = out.state
+      entries.push(...out.entries)
+    }
+    go({ type: 'action', id: 'combatir' })
+    for (let i = 0; i < 400 && s.encounter; i++) {
+      if ((opts.rounds ?? Infinity) < s.encounter.round) break
+      const asked = s.travel.waiting?.ask
+      if (asked) {
+        const by = entries.findLast((e) => e.code === 'ACTION_TAKEN')?.data?.by as
+          string | undefined
+        const offered = s.travel.waiting?.choices
+        const wanted = opts.answer?.(asked, s, by) ?? answers[asked]
+        // One not offered (a stance not allowed): the first that is.
+        const choice = wanted && (!offered || offered.includes(wanted)) ? wanted : offered?.[0]
+        go({ type: 'resume', choice })
+        continue
+      }
+      if (s.encounter.stage === 'shown' || s.encounter.stage === 'acted') {
+        go({ type: 'encounter', what: 'next' })
+        continue
+      }
+      const who = s.encounter.order[s.encounter.turn]
+      if (!members.some((m) => m.id === who)) throw new Error(`stuck on ${who}'s turn`)
+      const foe = (s.present ?? []).find((p) => p.side !== 'party')?.character.id
+      const volley = s.encounter.round <= Number(s.party?.values?.voleas ?? 0)
+      go(
+        opts.turn?.(who, s) ?? {
+          type: 'action',
+          id: 'atacar',
+          with: { foe, arma: volley ? 'arco' : 'espada' },
+        },
+      )
+    }
+    const said = (code: string) => entries.filter((e) => e.code === code)
+    return {
+      state: s,
+      entries,
+      said,
+      member: (id = members[0].id) => s.members!.find((m) => m.id === id)!,
+      foes: () => (s.present ?? []).filter((p) => p.side !== 'party').map((p) => p.character),
+    }
+  }
+
+  it('a fight against orcs plays to its end: the heroes forward first, then the orcs', () => {
+    const f = fight(
+      1,
+      { 'soldado-orco': 2 },
+      {
+        members: [warrior('hanar'), warrior('bilba')],
+      },
+    )
+    expect(f.state.encounter).toBeUndefined()
+    const turns = f.said('ENCOUNTER_TURN').map((e) => e.data?.id)
+    expect(turns.slice(0, 2)).toEqual(['hanar', 'bilba'])
+    expect(String(turns[2])).toMatch(/^soldado-orco/)
+    // Each adversary's attack goes for the hero it's engaged with; engaged, counted.
+    const aimed = f.said('ENCOUNTER_TURN').filter((e) => e.data?.side === 'foes')
+    expect(aimed.every((e) => ['hanar', 'bilba'].includes(String(e.data?.target)))).toBe(true)
+    // Over: the stances left, nobody engaged any more.
+    for (const id of ['hanar', 'bilba']) {
+      expect(f.member(id).values.posicion).toBe(0)
+      expect(f.member(id).conditions.vanguardia).toBeUndefined()
+    }
+  })
+
+  it('Aparecen adversarios brings as many of the book’s as asked; ¡Al combate! only with some here', () => {
+    const options = { system, world, oracle: createOracleEngine({ registry, random: seeded(1) }) }
+    const { session } = startTrip({ system, location: 'a', members: [warrior()], time: 12 * 60 })
+    let out = stepTrip(options, session, { type: 'action', id: 'aparecen' })
+    out = stepTrip(options, out.state, { type: 'resume', choice: 'lobo-salvaje' })
+    out = stepTrip(options, out.state, { type: 'resume', choice: '3' })
+    const wolves = (out.state.present ?? []).filter(
+      (p) => p.character.template?.id === 'lobo-salvaje',
+    )
+    expect(wolves).toHaveLength(3)
+    expect(wolves[0].character.values?.aguante).toBe(12)
+    expect(
+      stepTrip(options, session, { type: 'action', id: 'combatir' }).state.encounter,
+    ).toBeUndefined()
+  })
+
+  it('stances order each round: forward, open, defensive, then the adversaries', () => {
+    const stances: Record<string, string> = { a: 'defensiva', b: 'vanguardia', c: 'abierta' }
+    const f = fight(
+      2,
+      { 'trol-piedra-jefe': 1 },
+      {
+        members: [warrior('a'), warrior('b'), warrior('c')],
+        answer: (ask, _s, by) => (ask === 'posicion' ? stances[by!] : undefined),
+        rounds: 1,
+      },
+    )
+    const turns = f.said('ENCOUNTER_TURN').map((e) => e.data?.id)
+    expect(turns.slice(0, 4)).toEqual(['b', 'c', 'a', 'trol-piedra-jefe'])
+  })
+
+  it('opening volleys: no stance, only bows and thrown weapons, a shield’s Parry twice', () => {
+    const offered: string[][] = []
+    const f = fight(
+      3,
+      { 'soldado-orco': 1 },
+      {
+        answer: (ask, s) => {
+          if (ask === 'voleas') return '1'
+          if (ask === 'arma') offered.push([...(s.travel.waiting?.choices ?? [])])
+          return undefined
+        },
+        turn: (who, s) => ({
+          type: 'action',
+          id: 'atacar',
+          with: { foe: (s.present ?? []).find((p) => p.side !== 'party')?.character.id },
+        }),
+        rounds: 1,
+      },
+    )
+    const round2 = f.entries.findIndex((e) => e.code === 'ENCOUNTER_ROUND' && e.data?.round === 2)
+    const firstRound = f.entries.slice(0, round2 < 0 ? undefined : round2)
+    expect(firstRound.filter((e) => e.data?.action === 'posicion')).toHaveLength(0)
+    // The bow the only one it may use: taken without asking, rolled with Arcos.
+    const skill = firstRound.find((e) => e.data?.action === 'habilidad')
+    expect(offered[0] ?? []).toEqual(offered[0] ? ['arco'] : [])
+    expect((skill?.data?.params as { habilidad?: string })?.habilidad).toBe('arcos')
+    // Parry 16 (the sheet's), the shield's 2 twice.
+    const orc = f.said('ACTION_TAKEN').some((e) => e.data?.action === 'golpe-adversario')
+    if (orc) expect(f.state.travel.today?.no ?? f.state.dayVars?.no).toBe(20)
+  })
+
+  it('the rearward: with two heroes in melee for each one, only shooting; no adversary goes for it', () => {
+    const stances: Record<string, string> = { a: 'vanguardia', b: 'vanguardia', c: 'retaguardia' }
+    const f = fight(
+      4,
+      { 'soldado-orco': 3 },
+      {
+        members: [warrior('a'), warrior('b'), warrior('c')],
+        answer: (ask, _s, by) => (ask === 'posicion' ? stances[by!] : undefined),
+        turn: (who, s) => ({
+          type: 'action',
+          id: 'atacar',
+          with: {
+            foe: (s.present ?? []).find((p) => p.side !== 'party')?.character.id,
+            arma: who === 'c' ? 'arco' : 'espada',
+          },
+        }),
+      },
+    )
+    const aimed = f.said('ENCOUNTER_TURN').filter((e) => e.data?.side === 'foes')
+    expect(aimed.length).toBeGreaterThan(0)
+    expect(aimed.some((e) => e.data?.target === 'c')).toBe(false)
+    const cRolls = f
+      .said('ACTION_TAKEN')
+      .filter((e) => e.data?.action === 'habilidad' && e.data?.by === undefined)
+    expect(cRolls.length).toBeGreaterThan(0)
+    // Two heroes can't leave one in the rearward.
+    const offered: string[][] = []
+    fight(
+      4,
+      { 'soldado-orco': 1 },
+      {
+        members: [warrior('a'), warrior('b')],
+        answer: (ask, s) => {
+          if (ask === 'posicion') offered.push([...(s.travel.waiting?.choices ?? [])])
+          return undefined
+        },
+        rounds: 1,
+      },
+    )
+    expect(offered[0]).toEqual(['vanguardia', 'abierta', 'defensiva'])
+  })
+
+  it('a piercing blow on a hero: PROTECTION against the Injury, a Wound when it fails', () => {
+    let pierced = 0
+    let wounded = 0
+    for (let seed = 0; seed < 20 && !wounded; seed++) {
+      // A weak hero (Parry 0) and few armour dice, against a troll that hits hard.
+      const m = warrior('hanar', { espadas: 0 })
+      m.items = [item('espada', ['arma', 'espadas'], { dano: 4, herida: 16 })]
+      const f = fight(seed, { 'trol-piedra-jefe': 1 }, { members: [m], rounds: 2 })
+      const sayings = f.said('SAID').map((e) => String(e.data?.text))
+      if (!sayings.some((t) => t.startsWith('¡Golpe perforante! hanar'))) continue
+      pierced++
+      const protection = f
+        .said('ACTION_TAKEN')
+        .filter(
+          (e) =>
+            e.data?.action === 'habilidad' &&
+            (e.data?.params as { habilidad?: string })?.habilidad === 'proteccion',
+        )
+      expect(protection.length).toBeGreaterThan(0)
+      if (f.member().conditions.herido) wounded++
+    }
+    expect(pierced).toBeGreaterThan(0)
+    expect(wounded).toBeGreaterThan(0)
+  })
+
+  it('a hero’s piercing blow: the adversary’s PROTECTION, a Wound if it fails; as many as its Might kill it', () => {
+    let wounds = 0
+    for (let seed = 0; seed < 20 && !wounds; seed++) {
+      const f = fight(
+        seed,
+        { 'trol-piedra-jefe': 1 },
+        {
+          members: [warrior('hanar', { espadas: 6 })],
+          rounds: 3,
+        },
+      )
+      const told = f.said('SAID').map((e) => String(e.data?.text))
+      if (told.some((t) => t.includes('sufre una Herida.'))) wounds++
+      const troll = f.foes()[0]
+      if (troll) expect(troll.values?.heridas ?? 0).toBeLessThan(troll.values?.poder ?? 2)
+    }
+    expect(wounds).toBeGreaterThan(0)
+  })
+
+  it('Hideous toughness: a blow that would fell the troll is a piercing blow, its Endurance back', () => {
+    let seen = 0
+    for (let seed = 0; seed < 30 && !seen; seed++) {
+      const f = fight(
+        seed,
+        { 'trol-piedra-jefe': 1 },
+        {
+          members: [warrior('hanar', { espadas: 6, fuerza: 9 })],
+          rounds: 4,
+        },
+      )
+      const told = f.said('SAID').map((e) => String(e.data?.text))
+      if (!told.some((t) => t.includes('Dureza temible'))) continue
+      seen++
+      // Its Endurance set back to full right after (unless the Wound killed it).
+      const at = f.entries.findIndex(
+        (e) => e.code === 'SAID' && String(e.data?.text).includes('Dureza temible'),
+      )
+      const back = f.entries
+        .slice(at)
+        .find((e) => e.code === 'CHANGED' && String(e.data?.path).endsWith('.values.aguante'))
+      const killed = f.entries.slice(at).some((e) => e.code === 'PRESENT_LEFT')
+      if (!killed) expect(back?.data?.to).toBe(70)
+    }
+    expect(seen).toBe(1)
+  })
+
+  it('combat tasks: Intimidate Weary the foes, Protect a companion, Prepare a shot', () => {
+    // Intimidate, forward: a success leaves Might-1 adversaries Weary for their next attack.
+    let weary = 0
+    for (let seed = 0; seed < 20 && !weary; seed++) {
+      const f = fight(
+        seed,
+        { 'soldado-orco': 2 },
+        {
+          members: [warrior('hanar', { impresionar: 4 })],
+          turn: () => ({ type: 'action', id: 'intimidar' }),
+          rounds: 1,
+        },
+      )
+      const roll = f.said('ORACLE_RESULT').find((e) => e.data?.table === 'the-one-ring/prueba')
+      const got = (roll?.data?.value as { resultado?: string })?.resultado
+      const changed = f
+        .said('CHANGED')
+        .filter((e) => String(e.data?.path).endsWith('.values.intimidado') && e.data?.to === 1)
+      if (got === 'fallo') expect(changed).toHaveLength(0)
+      else {
+        expect(changed).toHaveLength(2)
+        weary++
+      }
+    }
+    expect(weary).toBeGreaterThan(0)
+    // Protect, defensive: the companion's next attack against them loses dice.
+    const stances: Record<string, string> = { a: 'defensiva', b: 'defensiva' }
+    let guarded = 0
+    for (let seed = 0; seed < 20 && !guarded; seed++) {
+      const f = fight(
+        seed,
+        { 'soldado-orco': 1 },
+        {
+          members: [warrior('a', { guerrear: 4 }), warrior('b')],
+          answer: (ask, _s, by) =>
+            ask === 'posicion' ? stances[by!] : ask === 'quien' ? 'b' : undefined,
+          turn: (who, s) =>
+            who === 'a'
+              ? { type: 'action', id: 'proteger' }
+              : {
+                  type: 'action',
+                  id: 'atacar',
+                  with: {
+                    foe: (s.present ?? []).find((p) => p.side !== 'party')?.character.id,
+                    arma: 'espada',
+                  },
+                },
+          rounds: 1,
+        },
+      )
+      const gave = f.said('CHANGED').find((e) => e.data?.path === 'characters.b.values.protegido')
+      if (gave) guarded++
+    }
+    expect(guarded).toBeGreaterThan(0)
+    // Prepare a shot, rearward: the next ranged attack gains its dice.
+    let prepared = 0
+    for (let seed = 0; seed < 20 && !prepared; seed++) {
+      const roles: Record<string, string> = { a: 'vanguardia', b: 'vanguardia', c: 'retaguardia' }
+      const f = fight(
+        seed,
+        { 'soldado-orco': 1 },
+        {
+          members: [warrior('a'), warrior('b'), warrior('c', { inspeccionar: 4 })],
+          answer: (ask, _s, by) => (ask === 'posicion' ? roles[by!] : undefined),
+          turn: (who, s) =>
+            who === 'c'
+              ? { type: 'action', id: 'preparar-disparo' }
+              : {
+                  type: 'action',
+                  id: 'atacar',
+                  with: {
+                    foe: (s.present ?? []).find((p) => p.side !== 'party')?.character.id,
+                    arma: 'espada',
+                  },
+                },
+          rounds: 1,
+        },
+      )
+      if (f.said('CHANGED').some((e) => e.data?.path === 'characters.c.values.preparado'))
+        prepared++
+    }
+    expect(prepared).toBeGreaterThan(0)
+  })
+
+  it('an ambush: a hero who fails ALERTA is surprised and loses the first round', () => {
+    let surprised = 0
+    for (let seed = 0; seed < 20 && !surprised; seed++) {
+      const f = fight(
+        seed,
+        { 'soldado-orco': 1 },
+        {
+          members: [warrior('hanar', { alerta: 0 })],
+          answer: (ask) => (ask === 'sorpresa' ? 'emboscada' : undefined),
+          rounds: 1,
+        },
+      )
+      if (
+        !f.said('CHANGED').some((e) => e.data?.path === 'characters.hanar.conditions.sorprendido')
+      )
+        continue
+      surprised++
+      expect(f.said('ACTION_TAKEN').some((e) => e.data?.action === 'atacar')).toBe(false)
+    }
+    expect(surprised).toBeGreaterThan(0)
+    // The company that ambushes: all SIGILO, the adversaries surprised.
+    let caught = 0
+    for (let seed = 0; seed < 20 && !caught; seed++) {
+      const f = fight(
+        seed,
+        { 'soldado-orco': 1 },
+        {
+          members: [warrior('hanar', { sigilo: 4 })],
+          answer: (ask) => (ask === 'sorpresa' ? 'emboscar' : undefined),
+          rounds: 1,
+        },
+      )
+      if (!f.said('SAID').some((e) => String(e.data?.text).startsWith('La emboscada tiene éxito')))
+        continue
+      caught++
+      expect(f.said('ACTION_TAKEN').some((e) => e.data?.action === 'golpe-adversario')).toBe(false)
+    }
+    expect(caught).toBeGreaterThan(0)
+  })
+
+  it('fleeing from the rearward: the hero leaves; one who fled loses every turn after', () => {
+    const f = fight(
+      5,
+      { 'trol-piedra-jefe': 1 },
+      {
+        members: [warrior('a'), warrior('b'), warrior('c')],
+        answer: (ask, _s, by) => (ask === 'posicion' && by === 'a' ? 'retaguardia' : undefined),
+        turn: (who, s) =>
+          who === 'a'
+            ? { type: 'action', id: 'huir' }
+            : {
+                type: 'action',
+                id: 'atacar',
+                with: {
+                  foe: (s.present ?? []).find((p) => p.side !== 'party')?.character.id,
+                  arma: 'espada',
+                },
+              },
+      },
+    )
+    expect(f.said('SAID').some((e) => e.data?.text === 'a abandona el campo de batalla.')).toBe(
+      true,
+    )
+    const fled = f.entries.findIndex(
+      (e) => e.code === 'SAID' && e.data?.text === 'a abandona el campo de batalla.',
+    )
+    const after = f.entries.slice(fled + 1)
+    const turns = after.filter((e) => e.code === 'ENCOUNTER_TURN' && e.data?.id === 'a').length
+    const lost = after.filter((e) => e.code === 'ENCOUNTER_SKIPPED' && e.data?.id === 'a').length
+    expect(lost).toBe(turns)
+    expect(f.member('a').values.huido).toBe(0)
+  })
+
+  it('the fight over, a moderate wound heals', () => {
+    const m = warrior('hanar')
+    m.conditions = { herido: {} }
+    m.values = { ...m.values, herida: 0 }
+    const f = fight(1, { 'soldado-orco': 1 }, { members: [m] })
+    expect(f.state.encounter).toBeUndefined()
+    if (!f.member().values.herida) expect(f.member().conditions.herido).toBeUndefined()
+  })
+
+  it('off-balance: half the Endurance lost, then the next main action is recovering', () => {
+    let seen = 0
+    for (let seed = 0; seed < 20 && !seen; seed++) {
+      const f = fight(
+        seed,
+        { 'trol-piedra-jefe': 1 },
+        {
+          answer: (ask) => (ask === 'ceder' ? 'si' : undefined),
+          turn: (_who, s) =>
+            s.members![0].conditions.desequilibrado
+              ? { type: 'action', id: 'recuperar' }
+              : { type: 'action', id: 'atacar', with: { foe: 'trol-piedra-jefe', arma: 'espada' } },
+          rounds: 3,
+        },
+      )
+      const gave = f.entries.findIndex(
+        (e) =>
+          e.code === 'CHANGED' &&
+          e.data?.path === 'characters.hanar.conditions.desequilibrado' &&
+          e.data?.to === 1,
+      )
+      if (gave < 0) continue
+      seen++
+      const lost = f.entries
+        .slice(gave)
+        .find((e) => e.code === 'SAID' && String(e.data?.text).startsWith('hanar pierde'))
+      // The troll's Damage 6, halved, and each heavy blow's 9 (its level) before halving.
+      const turnAt = f.entries.slice(0, gave).findLastIndex((e) => e.code === 'ENCOUNTER_TURN')
+      const heavy = f.entries
+        .slice(turnAt, gave)
+        .filter((e) => e.code === 'SAID' && String(e.data?.text).includes('Golpe potente')).length
+      expect(String(lost?.data?.text)).toBe(
+        `hanar pierde ${Math.ceil((6 + 9 * heavy) / 2)} de Aguante.`,
+      )
+      const next = f.entries
+        .slice(gave)
+        .find(
+          (e) =>
+            e.code === 'ACTION_TAKEN' &&
+            e.data?.by === undefined &&
+            ['atacar', 'recuperar'].includes(String(e.data?.action)),
+        )
+      if (next) expect(next.data?.action).toBe('recuperar')
+    }
+    expect(seen).toBe(1)
+  })
+})
+
+describe.skipIf(!here)('The One Ring (personal use): councils and skill endeavours', () => {
+  const packs = bundledPacks.filter((p) => p.root === 'core' || p.root === 'the-one-ring')
+  const { registry } = loadPacks(engineFiles(packs))
+  const system = travelSystems(registry).systems.find((s) => s.id === 'the-one-ring')!
+  const world: TravelWorld = {
+    km: () => 16,
+    place: () => ({ terrain: 'plains' }),
+    neighbors: () => [],
+    distance: () => 0,
+    connections: () => [],
+  }
+  const speaker = (id = 'bilbo', rank = 3) => {
+    const m = newMember(partyOf(system), { id, name: id })
+    m.values = {
+      ...m.values,
+      'no-fuerza': 14,
+      'no-corazon': 14,
+      'no-mente': 14,
+      impresionar: rank,
+      cortesia: rank,
+      persuadir: rank,
+      atletismo: rank,
+      esperanza: 10,
+    }
+    return m
+  }
+
+  /**
+   * A scene started by `start`, its questions answered by `answers`, then `act` taken over
+   * and over (as the first hero) until it's over or `most` times; its journal and state.
+   */
+  function scene(
+    seed: number,
+    start: string,
+    answers: Record<string, string>,
+    act: { id: string; with?: Record<string, string> }[],
+    most = 20,
+  ) {
+    const options = {
+      system,
+      world,
+      oracle: createOracleEngine({ registry, random: seeded(seed) }),
+    }
+    const { session } = startTrip({ system, location: 'a', members: [speaker()], time: 12 * 60 })
+    let s = session
+    const entries: { code: string; data?: Record<string, unknown> }[] = []
+    const go = (step: Parameters<typeof stepTrip>[2]) => {
+      const out = stepTrip(options, s, step)
+      s = out.state
+      entries.push(...out.entries)
+      for (let i = 0; i < 10 && s.travel.waiting?.ask; i++) {
+        const ask = s.travel.waiting.ask
+        const out2 = stepTrip(options, s, { type: 'resume', choice: answers[ask] ?? 'no' })
+        s = out2.state
+        entries.push(...out2.entries)
+      }
+    }
+    go({ type: 'action', id: start })
+    for (let i = 0; i < most && s.encounter; i++)
+      go({ type: 'action', ...act[Math.min(i, act.length - 1)] })
+    const said = entries.filter((e) => e.code === 'SAID').map((e) => String(e.data?.text))
+    return { state: s, entries, said, values: s.party?.values ?? {} }
+  }
+
+  it('a council: the Resistance and the attitude, the introduction sets the time limit, the interaction counts successes', () => {
+    const outcomes = new Set<string>()
+    for (let seed = 0; seed < 30; seed++) {
+      const c = scene(
+        seed,
+        'concilio',
+        { resistencia: '6', actitud: '-1', habilidad: 'cortesia', argumento: '1', precio: 'no' },
+        [{ id: 'presentacion' }, { id: 'intervenir' }],
+      )
+      expect(c.state.encounter).toBeUndefined()
+      const intro = c.entries.find((e) => e.code === 'ORACLE_RESULT')?.data?.value as {
+        resultado: string
+        iconos: number
+      }
+      const limit = c.said.find((t) => t.startsWith('El concilio durará'))
+      expect(limit).toBe(
+        `El concilio durará ${6 + (intro.resultado === 'fallo' ? 0 : intro.iconos)} intentos.`,
+      )
+      // Reluctant: −1d on every roll; a relevant argument +1d on the interaction's.
+      const rolls = c.entries.filter(
+        (e) => e.data?.action === 'habilidad' && e.code === 'ACTION_TAKEN',
+      )
+      expect((rolls[0].data?.params as { menos?: number }).menos).toBe(1)
+      expect((rolls[1].data?.params as { mas?: number }).mas).toBe(1)
+      const won = Number(c.values.exitos) >= 6
+      if (won) outcomes.add('exito')
+      else if (c.values['mal-presentado']) outcomes.add('desastre')
+      else outcomes.add('fracaso')
+      if (won)
+        expect(c.said).toContain('Éxito: la compañía logra lo que se propuso en el concilio.')
+      else if (c.values['mal-presentado'])
+        expect(c.said.some((t) => t.startsWith('¡Desastre!'))).toBe(true)
+      else expect(c.said).toContain('Fracaso: la compañía no consigue lo que pedía.')
+    }
+    expect([...outcomes].sort()).toEqual(['desastre', 'exito', 'fracaso'])
+  })
+
+  it('a council failed may be a success at a price, if the company accepts it', () => {
+    for (let seed = 0; seed < 30; seed++) {
+      const c = scene(
+        seed,
+        'concilio',
+        { resistencia: '9', actitud: '0', habilidad: 'cortesia', argumento: '0', precio: 'si' },
+        [{ id: 'presentacion' }, { id: 'intervenir' }],
+      )
+      if (Number(c.values.exitos) >= 9 || c.values['mal-presentado']) continue
+      expect(c.said.some((t) => t.startsWith('Éxito con un precio'))).toBe(true)
+      return
+    }
+    throw new Error('no council failed after a good introduction')
+  })
+
+  it('a skill endeavour: its Resistance, a time limit or none, a disaster ends it', () => {
+    // No limit: on until it's done.
+    const done = scene(
+      1,
+      'tarea',
+      { resistencia: '3', tiempo: 'sin', riesgo: '0', habilidad: 'atletismo' },
+      [{ id: 'esforzarse' }],
+    )
+    expect(done.state.encounter).toBeUndefined()
+    expect(Number(done.values.exitos)).toBeGreaterThanOrEqual(3)
+    expect(done.said).toContain('La tarea se completa: la compañía logra su objetivo.')
+    // Short of time: as many attempts as its Resistance.
+    let failed = 0
+    for (let seed = 0; seed < 20 && !failed; seed++) {
+      const short = scene(
+        seed,
+        'tarea',
+        { resistencia: '9', tiempo: '0', riesgo: '0', habilidad: 'atletismo' },
+        [{ id: 'esforzarse' }],
+      )
+      expect(short.state.encounter).toBeUndefined()
+      const tries = short.entries.filter(
+        (e) => e.code === 'ACTION_TAKEN' && e.data?.action === 'esforzarse',
+      )
+      if (Number(short.values.exitos) >= 9) continue
+      expect(tries).toHaveLength(9)
+      expect(short.said).toContain(
+        'La tarea fracasa: se acabó el tiempo, o la compañía la abandonó.',
+      )
+      failed++
+    }
+    expect(failed).toBe(1)
+    // A disaster: the first failed roll ends it.
+    let ruined = 0
+    for (let seed = 0; seed < 20 && !ruined; seed++) {
+      const risky = scene(
+        seed,
+        'tarea',
+        { resistencia: '9', tiempo: 'sin', riesgo: '2', habilidad: 'atletismo' },
+        [{ id: 'esforzarse' }],
+      )
+      if (!risky.values.desastre) continue
+      ruined++
+      expect(risky.state.encounter).toBeUndefined()
+      expect(risky.said).toContain(
+        '¡Desastre! La tarea fracasa por completo y no se puede reanudar.',
+      )
+    }
+    expect(ruined).toBe(1)
+  })
+})
+
+describe.skipIf(!here)('The One Ring (personal use): the Shadow', () => {
+  const packs = bundledPacks.filter((p) => p.root === 'core' || p.root === 'the-one-ring')
+  const { registry } = loadPacks(engineFiles(packs))
+  const system = travelSystems(registry).systems.find((s) => s.id === 'the-one-ring')!
+  const world: TravelWorld = {
+    km: () => 16,
+    place: () => ({ terrain: 'plains' }),
+    neighbors: () => [],
+    distance: () => 0,
+    connections: () => [],
+  }
+  const trait = (id: string, tags: string[]) => ({
+    key: id,
+    id,
+    count: 1,
+    place: 'rasgos',
+    tags,
+    fields: {},
+  })
+  /** A hero of Corazón 5 (Hope 10 at most), Valor 2, Sabiduría 1; Shadow as given. */
+  const hero = (id = 'frodo', sombra = 0, more: Record<string, number> = {}) => {
+    const m = newMember(partyOf(system), { id, name: id })
+    m.values = {
+      ...m.values,
+      corazon: 5,
+      'no-corazon': 15,
+      'no-mente': 14,
+      valor: 2,
+      sabiduria: 1,
+      esperanza: 8,
+      sombra,
+      ...more,
+    }
+    m.items = [trait('atraccion-secretos', ['don', 'senda'])]
+    return m
+  }
+  function act(seed: number, id: string, members = [hero()], answers: Record<string, string> = {}) {
+    const options = {
+      system,
+      world,
+      oracle: createOracleEngine({ registry, random: seeded(seed) }),
+    }
+    const { session } = startTrip({ system, location: 'a', members, time: 12 * 60 })
+    let out = stepTrip(options, { ...session, acting: members[0].id } as SessionState, {
+      type: 'action',
+      id,
+    })
+    const entries = [...out.entries]
+    for (let i = 0; i < 12 && out.state.travel.waiting?.ask; i++) {
+      out = stepTrip(options, out.state, {
+        type: 'resume',
+        choice: answers[out.state.travel.waiting.ask] ?? 'no',
+      })
+      entries.push(...out.entries)
+    }
+    const results = entries
+      .filter((e) => e.code === 'ORACLE_RESULT')
+      .map((e) => e.data?.value as { resultado: string; iconos: number })
+    return {
+      state: out.state,
+      entries,
+      results,
+      member: (who = members[0].id) => out.state.members!.find((m) => m.id === who)!,
+    }
+  }
+  const esperanzaMax = (m: { values: Record<string, number> }) => m.values['esperanza-max']
+
+  it('Dread: a VALOR Shadow test takes a point off and one an icon; a misdeed has none', () => {
+    const seen = new Set<string>()
+    for (let seed = 0; seed < 30; seed++) {
+      const d = act(seed, 'sombra', [hero()], { fuente: 'pavor', puntos: '3', quienes: 'uno' })
+      const r = d.results[0]
+      seen.add(r.resultado === 'fallo' ? 'fallo' : 'exito')
+      const want = r.resultado === 'fallo' ? 3 : Math.max(3 - 1 - r.iconos, 0)
+      expect(d.member().values.sombra).toBe(want)
+    }
+    expect([...seen].sort()).toEqual(['exito', 'fallo'])
+    const bad = act(1, 'sombra', [hero()], { fuente: 'fechoria', puntos: '2', quienes: 'uno' })
+    expect(bad.results).toHaveLength(0)
+    expect(bad.member().values.sombra).toBe(2)
+    const murder = act(1, 'sombra', [hero()], { fuente: 'asesinato', quienes: 'uno' })
+    expect(murder.member().values.sombra).toBe(5)
+    expect(murder.member().values.cicatrices).toBe(1)
+    // The whole company, each with their own test.
+    const all = act(2, 'sombra', [hero('frodo'), hero('sam')], {
+      fuente: 'fechoria',
+      puntos: '1',
+      quienes: 'todos',
+    })
+    expect(all.member('frodo').values.sombra).toBe(1)
+    expect(all.member('sam').values.sombra).toBe(1)
+  })
+
+  it('never past maximum Hope; there, every roll is ill-favoured', () => {
+    const m = hero()
+    const max = esperanzaMax(act(1, 'descanso-corto', [m]).member())
+    const full = act(1, 'sombra', [hero('frodo', max - 1)], {
+      fuente: 'fechoria',
+      puntos: '4',
+      quienes: 'uno',
+    })
+    expect(full.member().values.sombra).toBe(max)
+    expect(full.member().conditions.abrumado).toBeDefined()
+    const roll = act(1, 'habilidad', [full.member()], { habilidad: 'alerta' })
+    const rolled = roll.entries.find((e) => e.code === 'ROLLED')?.data?.rolls as {
+      modes?: string[]
+    }[]
+    expect(JSON.stringify(rolled)).toContain('desfavorecida')
+  })
+
+  it('strengthening the will trades all the Shadow for a scar', () => {
+    const f = act(1, 'fortalecer', [hero('frodo', 4, { cicatrices: 1 })])
+    expect(f.member().values.cicatrices).toBe(2)
+    expect(f.member().values.sombra).toBe(2)
+  })
+
+  it('a bout of madness: the Shadow back to its scars, a flaw of the path; with four, lost', () => {
+    const max = esperanzaMax(act(1, 'descanso-corto', [hero()]).member())
+    const b = act(1, 'brote', [hero('frodo', max, { cicatrices: 1 })])
+    const m = b.member()
+    expect(m.values.sombra).toBe(1)
+    expect(m.values.defectos).toBe(1)
+    expect(m.items!.some((i) => i.id === 'altanero')).toBe(true)
+    expect(m.conditions.abrumado).toBeUndefined()
+    // The third step of its path.
+    const third = act(1, 'brote', [hero('frodo', max, { defectos: 2 })]).member()
+    expect(third.items!.some((i) => i.id === 'intrigante')).toBe(true)
+    // With all four: lost to the Shadow.
+    const lost = act(1, 'brote', [hero('frodo', max, { defectos: 4 })]).member()
+    expect(lost.conditions.sucumbido).toBeDefined()
+    expect(lost.values.defectos).toBe(4)
+    // A flaw that hampers the skill: ill-favoured.
+    const flawed = { ...hero(), items: [...hero().items!, trait('altanero', ['don', 'defecto'])] }
+    const r = act(1, 'habilidad', [flawed], { habilidad: 'cortesia', defecto: 'si' })
+    const rolled = r.entries.find((e) => e.code === 'ROLLED')?.data?.rolls
+    expect(JSON.stringify(rolled)).toContain('desfavorecida')
+  })
+
+  it('a dreadful foe: every hero tests VALOR as the fight begins, the failed daunted', () => {
+    let daunted = 0
+    for (let seed = 0; seed < 10 && !daunted; seed++) {
+      const options = {
+        system,
+        world,
+        oracle: createOracleEngine({ registry, random: seeded(seed) }),
+      }
+      const { session } = startTrip({
+        system,
+        location: 'a',
+        members: [hero('frodo', 0, { valor: 0 })],
+        time: 22 * 60,
+      })
+      let s = applyResult(session, { effects: { 'present.tumulario': 1 } }, {}, partyOf(system))
+      let out = stepTrip(options, s, { type: 'action', id: 'combatir' })
+      const entries = [...out.entries]
+      for (let i = 0; i < 12 && out.state.travel.waiting?.ask; i++) {
+        const ask = out.state.travel.waiting.ask
+        out = stepTrip(options, out.state, {
+          type: 'resume',
+          choice: { voleas: '0', circunstancia: '0', sorpresa: 'no' }[ask] ?? 'no',
+        })
+        entries.push(...out.entries)
+      }
+      s = out.state
+      const said = entries.filter((e) => e.code === 'SAID').map((e) => String(e.data?.text))
+      expect(said.some((t) => t.startsWith('Una presencia terrorífica'))).toBe(true)
+      expect(
+        entries.some((e) => e.code === 'ACTION_TAKEN' && e.data?.action === 'sombra-recibir'),
+      ).toBe(true)
+      const frodo = s.members!.find((m) => m.id === 'frodo')!
+      if (frodo.conditions.amedrentado) daunted++
+    }
+    expect(daunted).toBe(1)
+  })
+
+  it('Strike fear and Dreadful spells: a point of Hate, once a fight; a spell may put a hero to sleep', () => {
+    const options = (seed: number) => ({
+      system,
+      world,
+      oracle: createOracleEngine({ registry, random: seeded(seed) }),
+    })
+    /** A fight against one of `foe`, played until its first adversary's turn is done. */
+    const firstTurn = (seed: number, foe: string) => {
+      const o = options(seed)
+      const { session } = startTrip({
+        system,
+        location: 'a',
+        members: [hero('frodo', 0, { valor: 0, sabiduria: 0 })],
+        time: 22 * 60,
+      })
+      let s = applyResult(session, { effects: { [`present.${foe}`]: 1 } }, {}, partyOf(system))
+      const entries: { code: string; data?: Record<string, unknown> }[] = []
+      const go = (step: Parameters<typeof stepTrip>[2]) => {
+        const out = stepTrip(o, s, step)
+        s = out.state
+        entries.push(...out.entries)
+      }
+      go({ type: 'action', id: 'combatir' })
+      for (
+        let i = 0;
+        i < 40 &&
+        s.encounter &&
+        !entries.some((e) => e.code === 'ENCOUNTER_TURN' && e.data?.side === 'foes');
+        i++
+      ) {
+        const ask = s.travel.waiting?.ask
+        if (ask)
+          go({
+            type: 'resume',
+            choice:
+              { voleas: '0', circunstancia: '0', sorpresa: 'no', posicion: 'vanguardia' }[ask] ??
+              s.travel.waiting?.choices?.[0] ??
+              'no',
+          })
+        else if (s.encounter.stage === 'shown' || s.encounter.stage === 'acted')
+          go({ type: 'encounter', what: 'next' })
+        else go({ type: 'action', id: 'recuperar' })
+      }
+      // The foe's turn itself, and its questions.
+      for (let i = 0; i < 12 && s.travel.waiting?.ask; i++) go({ type: 'resume', choice: 'no' })
+      const said = entries.filter((e) => e.code === 'SAID').map((e) => String(e.data?.text))
+      const foeOf = () => (s.present ?? []).find((p) => p.character.template?.id === foe)?.character
+      return { s, said, foe: foeOf(), frodo: s.members!.find((m) => m.id === 'frodo')! }
+    }
+    const troll = firstTurn(1, 'gran-trol-cavernas')
+    expect(troll.said.some((t) => t.includes('infunde temor'))).toBe(true)
+    expect(troll.foe?.values?.temor).toBe(1)
+    let slept = 0
+    for (let seed = 0; seed < 10 && !slept; seed++) {
+      const w = firstTurn(seed, 'tumulario')
+      expect(w.said.some((t) => t.includes('lanza un conjuro terrible contra frodo'))).toBe(true)
+      expect(w.foe?.values?.conjuro).toBe(1)
+      if (w.frodo.conditions.hechizado) slept++
+    }
+    expect(slept).toBe(1)
+  })
+})
+
+describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () => {
+  const packs = bundledPacks.filter((p) => p.root === 'core' || p.root === 'the-one-ring')
+  const { registry } = loadPacks(engineFiles(packs))
+  const system = travelSystems(registry).systems.find((s) => s.id === 'the-one-ring')!
+  const sheet = system.sheet!
+  const world: TravelWorld = {
+    km: () => 16,
+    place: () => ({ terrain: 'plains' }),
+    neighbors: () => [],
+    distance: () => 0,
+    connections: () => [],
+  }
+  const item = (id: string, tags: string[] = []) => ({
+    key: id,
+    id,
+    count: 1,
+    place: 'rasgos',
+    tags,
+    fields: {},
+  })
+  /** A hero of Corazón 5 and Mente 4; more values and items as given. */
+  const hero = (id: string, more: Record<string, number> = {}, items: string[] = []) => {
+    const m = newMember(partyOf(system), { id, name: id })
+    m.values = { ...m.values, corazon: 5, mente: 4, esperanza: 2, sombra: 0, ...more }
+    m.items = items.map((i) => item(i))
+    return m
+  }
+  /** An action played, each ask answered from its queue (else its first choice). */
+  function play(
+    seed: number,
+    id: string,
+    members: ReturnType<typeof hero>[],
+    answers: Record<string, string[]> = {},
+    party: Record<string, number> = {},
+    session?: SessionState,
+  ) {
+    const options = {
+      system,
+      world,
+      oracle: createOracleEngine({ registry, random: seeded(seed) }),
+    }
+    let state = session ?? startTrip({ system, location: 'a', members, time: 12 * 60 }).session
+    if (Object.keys(party).length)
+      state = applyResult(
+        state,
+        {
+          effects: Object.fromEntries(
+            Object.entries(party).map(([k, v]) => [`party.values.${k}`, `=${v}`]),
+          ),
+        },
+        {},
+        partyOf(system),
+      )
+    const queue = Object.fromEntries(Object.entries(answers).map(([k, v]) => [k, [...v]]))
+    let out = stepTrip(options, { ...state, acting: members[0]!.id } as SessionState, {
+      type: 'action',
+      id,
+    })
+    const entries = [...out.entries]
+    for (let i = 0; i < 30 && out.state.travel.waiting?.ask; i++) {
+      const w = out.state.travel.waiting
+      const choice = queue[w.ask!]?.shift() ?? w.choices?.[0] ?? 'no'
+      out = stepTrip(options, out.state, { type: 'resume', choice })
+      entries.push(...out.entries)
+    }
+    const said = entries.filter((e) => e.code === 'SAID').map((e) => String(e.data?.text))
+    return {
+      state: out.state,
+      entries,
+      said,
+      member: (who: string) => out.state.members!.find((m) => m.id === who)!,
+      party: () => out.state.party!.values as Record<string, number>,
+    }
+  }
+
+  it('its points: one a hero, one more a Man of Bree, the patron’s; spent for Hope, renewed as a session ends', () => {
+    const company = [hero('frodo'), hero('cebadilla', {}, ['sangre-de-bree'])]
+    const g = play(1, 'mecenas', company, { quien: ['gandalf'] })
+    expect(g.party()).toMatchObject({ mecenas: 4, 'comunidad-max': 5, comunidad: 5 })
+    expect(g.said).toContain('La compañía tiene 5 puntos de Comunidad.')
+    const used = play(1, 'usar-comunidad', company, { heroe: ['frodo'] }, {}, g.state)
+    expect(used.member('frodo').values.esperanza).toBe(3)
+    expect(used.party().comunidad).toBe(4)
+    const ended = play(1, 'fin-sesion', company, {}, {}, used.state)
+    expect(ended.party().comunidad).toBe(5)
+    expect(ended.member('frodo').values).toMatchObject({
+      'puntos-habilidad': 3,
+      'puntos-aventura': 3,
+    })
+  })
+
+  it('a phase: Hope back by Heart (a Ranger, half), Shadow off for what was achieved, an undertaking and a free one', () => {
+    const company = [
+      hero('frodo', { sombra: 4, cicatrices: 1, 'ocupacion-erudito': 1 }),
+      hero('trancos', { sombra: 1 }, ['lealtad-dunedain']),
+    ]
+    const p = play(2, 'fase-comunidad', company, {
+      yule: ['no'],
+      logros: ['2'],
+      cual: ['fortalecer', 'mapas'],
+    })
+    expect(p.member('frodo').values).toMatchObject({ esperanza: 7, sombra: 2, 'en-fase': 1 })
+    expect(p.member('trancos').values).toMatchObject({ esperanza: 5, sombra: 0 })
+    // Two heroes and Fortalecer la comunidad; Estudiar mapas free, by the Scholar.
+    expect(p.party()).toMatchObject({ 'comunidad-max': 3, comunidad: 3, mapas: 1, fases: 1 })
+    // Without a Scholar, no maps for free.
+    const none = play(2, 'fase-comunidad', [hero('sam')], {
+      yule: ['no'],
+      logros: ['0'],
+      cual: ['rumores', 'mapas'],
+    })
+    expect(none.party().mapas).toBe(0)
+    // A second phase starts only once this one is over.
+    const back = play(2, 'volver', company, {}, {}, p.state)
+    expect(back.member('frodo').values['en-fase']).toBe(0)
+  })
+
+  it('at Yule: all Hope, Mind’s Skill points, an undertaking each: a scar healed for 5 Adventure points', () => {
+    const company = [hero('frodo', { sombra: 3, cicatrices: 2, 'puntos-aventura': 6 }), hero('sam')]
+    const y = play(3, 'fase-comunidad', company, {
+      yule: ['si'],
+      logros: ['0'],
+      cual: ['cicatrices', 'cancion', 'ninguna'],
+      tipo: ['victoria'],
+    })
+    const frodo = y.member('frodo')
+    expect(frodo.values).toMatchObject({
+      'puntos-habilidad': 4,
+      'puntos-aventura': 1,
+      cicatrices: 1,
+      sombra: 2,
+    })
+    expect(frodo.values.esperanza).toBe(frodo.values['esperanza-max'])
+    expect(y.party().victorias).toBe(1)
+  })
+
+  it('experience spent on the card: a rank a skill, a proficiency, VALOR with a reward or SABIDURÍA with a virtue', () => {
+    const ready = hero('frodo', {
+      'en-fase': 1,
+      'puntos-habilidad': 14,
+      'puntos-aventura': 12,
+      cantar: 1,
+      sigilo: 0,
+      valor: 1,
+      sabiduria: 1,
+    })
+    expect(advancesReady(sheet.def, ready)).toEqual([
+      'entrenamiento',
+      'desarrollo',
+      'valor-sabiduria',
+    ])
+    const trained = advanceMember(system, sheet, ready, 'entrenamiento', {
+      seed: 'e',
+      values: { cantar: 2, sigilo: 1 },
+    })
+    expect(trained.character.values).toMatchObject({
+      cantar: 2,
+      sigilo: 1,
+      'puntos-habilidad': 2,
+      entrenado: 1,
+    })
+    expect(advancesReady(sheet.def, trained.character)).not.toContain('entrenamiento')
+    const lessons = advanceSheet(sheet.def, 'entrenamiento', ready)
+    expect(buildProblems(lessons, { cantar: 3 })).toContainEqual({
+      code: 'ABOVE_MAX',
+      value: 'cantar',
+      max: 2,
+    })
+    // VALOR: a reward; SABIDURÍA: a virtue; not both.
+    const brave = advanceMember(system, sheet, ready, 'valor-sabiduria', {
+      seed: 'v',
+      values: { valor: 2 },
+      rows: { recompensa: 'afilada' },
+      oracle: createOracleEngine({ registry, random: seeded(1) }),
+    })
+    expect(brave.character.values).toMatchObject({ valor: 2, 'puntos-aventura': 4, crecido: 1 })
+    expect(brave.steps.find((x) => 'id' in x.step && x.step.id === 'recompensa')?.open).toBe(true)
+    expect(brave.steps.find((x) => 'id' in x.step && x.step.id === 'virtud')?.open).toBe(false)
+    const wise = advanceMember(system, sheet, ready, 'valor-sabiduria', {
+      seed: 'w',
+      values: { sabiduria: 2 },
+      rows: { virtud: 'confianza' },
+      oracle: createOracleEngine({ registry, random: seeded(1) }),
+    })
+    expect(wise.character.values).toMatchObject({
+      sabiduria: 2,
+      'esperanza-base': (ready.values['esperanza-base'] as number) + 2,
+    })
+    expect(
+      buildProblems(advanceSheet(sheet.def, 'valor-sabiduria', ready), { valor: 2, sabiduria: 2 }),
+    ).toContainEqual({ code: 'TOO_MANY_HIGHER', higher: 1 })
+    // Outside a fellowship phase, nothing.
+    expect(
+      advancesReady(sheet.def, { ...ready, values: { ...ready.values, 'en-fase': 0 } }),
+    ).toEqual([])
+  })
+
+  it('a song: once an adventuring phase, Weary ignored by those whose SONG succeeds', () => {
+    const tired = hero('frodo', { aguante: 1, cantar: 3 })
+    const sung = play(4, 'cantar', [tired], { tipo: ['victoria'] }, { victorias: 1 })
+    expect(sung.party()['victorias-cantadas']).toBe(1)
+    const frodo = sung.member('frodo')
+    if (frodo.conditions.cancion) expect(frodo.conditions.cansado).toBeUndefined()
+    // Sung: no song of victory left.
+    const again = play(4, 'cantar', [tired], { tipo: ['victoria'] }, {}, sung.state)
+    expect(again.said.join()).not.toContain('CANTAR')
+    expect(again.party()['victorias-cantadas']).toBe(1)
+  })
+
+  it('the bond: a Wound to it costs a point of Shadow; supporting it gives (2d)', () => {
+    const sam = { ...hero('sam'), relations: [{ kind: 'vinculo', to: 'character:frodo' }] }
+    const w = play(5, 'herida', [hero('frodo'), sam, hero('pippin')])
+    expect(w.member('sam').values.sombra).toBe(1)
+    expect(w.member('pippin').values.sombra).toBe(0)
+    expect(w.said.join()).toContain('sam sufre por su vínculo')
+  })
+
+  it('Gandalf: a point of Fellowship makes a Shadow test favoured', () => {
+    const p = play(
+      6,
+      'sombra',
+      [hero('frodo')],
+      { gandalf: ['si'], fuente: ['pavor'], puntos: ['2'], quienes: ['uno'] },
+      { mecenas: 4, 'comunidad-max': 3, comunidad: 3 },
+    )
+    expect(p.party().comunidad).toBe(2)
+    const rolled = p.entries.find((e) => e.code === 'ROLLED')?.data?.rolls
+    expect(JSON.stringify(rolled)).toContain('favorecida')
   })
 })

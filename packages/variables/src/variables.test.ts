@@ -233,6 +233,12 @@ describe('a list read by place', () => {
     expect(resolvePath(context, 'picks[3]')).toBe('third')
   })
 
+  it('says how many it holds as its count, in arithmetic too', () => {
+    expect(resolvePath(context, 'party.allies.ids.count')).toBe(3)
+    expect(lookupIn(context)('2 * party.allies.ids.count')).toBe(6)
+    expect(resolvePath({ none: [] }, 'none.count')).toBe(0)
+  })
+
   it('reads through the one it names, in effects too', () => {
     expect(resolvePath(context, 'characters[party.allies.ids[pick]].values.health')).toBe(4)
     expect(lookupIn(context)('characters[party.allies.ids[pick]].values.health - 1')).toBe(3)

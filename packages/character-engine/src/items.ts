@@ -325,6 +325,34 @@ export function placesOf(
 }
 
 /**
+ * An item's fields as they read: its own, and the default of each one the sheet declares that
+ * it doesn't carry (kept before the field was declared, or given without it).
+ */
+export function fieldsOf(
+  items: SheetItems | undefined,
+  item: Pick<ItemState, 'fields'>,
+): Record<string, number> {
+  let out: Record<string, number> | undefined
+  for (const [field, value] of fieldDefaults(items))
+    if (item.fields[field] === undefined) (out ??= { ...item.fields })[field] = value
+  return out ?? item.fields
+}
+
+/** The sheet's fields that have a default, with it: read once for each sheet's items. */
+const defaultsCache = new WeakMap<SheetItems, [string, number][]>()
+function fieldDefaults(items: SheetItems | undefined): [string, number][] {
+  if (!items?.fields) return []
+  let known = defaultsCache.get(items)
+  if (!known) {
+    known = Object.entries(items.fields).flatMap(([field, f]) =>
+      typeof f.default === 'number' ? [[field, f.default] as [string, number]] : [],
+    )
+    defaultsCache.set(items, known)
+  }
+  return known
+}
+
+/**
  * How much room an item takes where it is (or in `place`): its size field (the place's own,
  * else the sheet's `size`) × its count, or its count; with a `bundle` field, as many as it
  * says share one unit, rounded up (12 rations ten to a slot take 2).
@@ -332,8 +360,7 @@ export function placesOf(
 export function sizeOf(items: SheetItems | undefined, item: ItemState, place?: string): number {
   const at = place ?? item.place
   const size = (at !== undefined ? items?.places?.[at]?.size : undefined) ?? items?.size
-  // A field the item doesn't carry (kept before the field was declared) reads its default.
-  const read = (field: string) => item.fields[field] ?? items?.fields?.[field]?.default
+  const read = (field: string) => fieldsOf(items, item)[field]
   const per = items?.bundle !== undefined ? (read(items.bundle) ?? 1) : 1
   const units = per > 1 ? Math.ceil(item.count / per) : item.count
   return size === undefined ? units : (read(size) ?? 0) * units
@@ -771,7 +798,7 @@ export function itemsFacts(
       seen.known += knowing(item).known
     } else
       byId[item.id] = {
-        ...item.fields,
+        ...fieldsOf(items, item),
         id: item.id,
         count: item.count,
         ...knowing(item),
@@ -785,7 +812,7 @@ export function itemsFacts(
   for (const item of all)
     if (item.key !== item.id && !(item.key in byId))
       byId[item.key] = {
-        ...item.fields,
+        ...fieldsOf(items, item),
         id: item.id,
         count: item.count,
         ...knowing(item),

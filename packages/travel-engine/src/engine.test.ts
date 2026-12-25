@@ -3652,6 +3652,43 @@ describe('the numbers the host keeps', () => {
     )
   })
 
+  it('stops a number at a bound written as another one, as an earlier step changed it', () => {
+    const { rules } = parseTravelRules({
+      kind: 'travel-rules',
+      travel: DAY,
+      terrains: { steppe: { multiplier: 1 } },
+      modes: { foot: { kmPerDay: 30 } },
+      actions: {
+        ...DAY_ACTIONS,
+        gather: {
+          do: [
+            { effects: { 'party.values.cap': '=5' } },
+            { effects: { 'party.values.pool': '={{party.values.cap}}' } },
+            { say: '{{party.values.pool}} in the pool' },
+          ],
+        },
+      },
+    })
+    const eng = createEngine({
+      world,
+      rules: rules!,
+      kept: {
+        'party.values.cap': { min: 0 },
+        // Its max was 2 as the action began: the cap before the first step raised it.
+        'party.values.pool': { min: 0, max: 2, maxRead: '{{party.values.cap}}' },
+      },
+    })
+    const state = initialTravelState({ location: '0,0', mode: 'foot' })
+    const { events } = eng.apply(
+      state,
+      { type: 'action', id: 'gather' },
+      {
+        party: { values: { cap: 2, pool: 0 } },
+      },
+    )
+    expect(events.flatMap((e) => (e.type === 'SAID' ? [e.text] : []))).toEqual(['5 in the pool'])
+  })
+
   it('lets later steps see a condition of whoever acts given or cleared by an earlier one', () => {
     const { rules } = parseTravelRules({
       kind: 'travel-rules',

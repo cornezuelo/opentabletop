@@ -64,7 +64,9 @@ sheet/companion:
     rango (`advances`), con los mismos pasos: gasta su renombre, una ganancia que se elige entre
     las filas de una tabla (`chosenOnly: true`), una maña que solo se pregunta a quien la eligió
     (`when: { chosen.gain: knack }`), entre las que puede aprender ahora (`where`, `needs:`), y
-    la hazaña que se cuenta.
+    la hazaña que se cuenta; y cómo aprende de un maestro, su propia bolsa gastada en un rango de
+    una habilidad (`build: { with: self.values.purse, rise: 1, higher: 1 }`, más caro cuanto más
+    alto, y lo que no paga se guarda).
   build:
     skills:
       name: Habilidades
@@ -279,6 +281,9 @@ sheet/companion:
         tale:
           name: Lo que cuentan
           description: La hazaña que las Marcas cuentan junto al fuego, con sus palabras.
+    master:
+      name: Aprender de un maestro
+      description: 'Paga a un maestro de tu propia bolsa un rango en una habilidad: 3 de plata el primer rango, 6 el segundo, 9 el tercero. Una habilidad cada vez, un rango cada vez; lo que no pagas se queda en la bolsa.'
 sheet/company:
   name: La Compañía
   description: |-

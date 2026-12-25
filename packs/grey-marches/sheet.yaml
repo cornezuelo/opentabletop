@@ -64,7 +64,7 @@ description: |-
   reading at the inn is only rolled (`rolledOnly: true`). And how they rise a rank
   (`advances`), with the same steps: their renown spent, a gain chosen among a table's rows
   (`chosenOnly: true`), a knack asked only of who chose one (`when: { chosen.gain: knack }`),
-  among those they may learn now (`where`, `needs:`), and the deed told of them.
+  among those they may learn now (`where`, `needs:`), and the deed told of them; and how they learn from a master, their own purse spent on a rank of one skill (`build: { with: self.values.purse, rise: 1, higher: 1 }`, dearer the higher it goes, what isn't paid kept).
 # A new companion arranges 1, 1, 0, 0 among their skills (the two they were trained in),
 # then spreads two points among them as they're made (Characters' New character asks for
 # them): none above 2, none below the number it was given (`lower: 0`), and a skill raised to
@@ -563,6 +563,20 @@ advances:
       tale:
         name: What they tell of them
         description: The deed the Marches tell by the fire, in their own words.
+  # Their own silver spent on a master's lessons (`with`: as much as their purse holds, the
+  # rest kept): one skill only (`higher: 1`), a rank at a time (`rise: 1`), dearer the
+  # higher it goes (`cost`).
+  master:
+    name: Learn from a master
+    description: 'Pay a master from your own purse for a rank in one skill: 3 silver for the first rank, 6 for the second, 9 for the third. One skill at a time, one rank each time; what you don’t pay stays in the purse.'
+    when: { self.values.purse: { gte: 3 } }
+    build:
+      with: self.values.purse
+      values: [survival, charisma, pathfinding, stealth]
+      cost: [3, 6, 9, 12, 15]
+      rise: 1
+      higher: 1
+      lower: 0
 ---
 # The Company itself: what belongs to the whole party, whoever travels in it. The system
 # names it (system.yaml: `partySheet: company`); its morale, fatigue, hirelings and

@@ -228,6 +228,7 @@
             onchange={(e) => {
               const one = sides ? String(sides.party ?? '') : String(order.value ?? '')
               setOrder({
+                ...order,
                 by: 'participant',
                 value: e.currentTarget.checked ? { party: one, foes: one } : one,
               })
@@ -245,6 +246,7 @@
                 {disabled}
                 onchange={(e) =>
                   setOrder({
+                    ...order,
                     by: 'participant',
                     value: { ...sides, [side]: e.currentTarget.value },
                   })}
@@ -259,10 +261,25 @@
               value={String(order.value ?? '')}
               placeholder={'{{acting.values.agility + 1d6}}'}
               {disabled}
-              onchange={(e) => setOrder({ by: 'participant', value: e.currentTarget.value })}
+              onchange={(e) =>
+                setOrder({ ...order, by: 'participant', value: e.currentTarget.value })}
             />
           </label>
         {/if}
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={order.each === 'round'}
+            {disabled}
+            onchange={(e) => {
+              const next: Raw = { ...order, by: 'participant' }
+              if (e.currentTarget.checked) next.each = 'round'
+              else delete next.each
+              setOrder(next)
+            }}
+          />
+          {t('encounter.eachRound')}<InfoTip markdown={t('encounter.eachRoundHelp')} />
+        </label>
       {/if}
       {#if by !== 'none'}
         <label>

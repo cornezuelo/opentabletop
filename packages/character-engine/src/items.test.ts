@@ -241,6 +241,11 @@ describe('items', () => {
     expect(facts.items.torch).toMatchObject({ count: 2, uses: 3, slots: 1, tags: ['light'] })
     expect(facts.items.compass).toMatchObject({ count: 1, slots: 1 })
     expect(facts.items.tags).toEqual(['light', 'heirloom'])
+    // One that doesn't carry a field (kept from before it was declared) reads its default.
+    const old = { ...s, items: s.items!.map((i) => (i.id === 'torch' ? { ...i, fields: {} } : i)) }
+    const read = characterFacts(old, sheet) as { items: Record<string, unknown> }
+    expect(read.items.torch).toMatchObject({ slots: 1 })
+    expect(read.items.torch).not.toHaveProperty('uses')
   })
 
   it('are edited by hand, and places of its own added', () => {

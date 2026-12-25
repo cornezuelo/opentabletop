@@ -73,6 +73,7 @@ An entry's `range` is the totals it covers: `3`, `2-5`, `-1` (a total below zero
 | `{{npc.role}}`                      | a part of a value                                                                                                                   |
 | `{{acting.values[params.skill]}}`   | the part another value names ([more](08-conditions.md#variables-and-rolls))                                                         |
 | `{{party.allies.ids[pick]}}`        | one of a list by its place, from 1 ([more](08-conditions.md#variables-and-rolls))                                                   |
+| `{{party.members.count}}`           | how many a list holds ([more](08-conditions.md#variables-and-rolls))                                                                |
 | `{{items.gear[params.ware].price}}` | a number of an entry of the system's catalogues, by its id ([What tables see](04-what-tables-see.md#the-system-s-catalogues-items)) |
 | `{{result}}`                        | the text of the table an entry rolled next (`table:`)                                                                               |
 | `{{roll}}`                          | in a table's entries, the total of its own roll                                                                                     |

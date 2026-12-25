@@ -10,7 +10,7 @@ description: |-
 
   **Shows:** a system naming its parts: travel rules (its buttons in groups) and bindings, its calendar, the
   weather model its weather check uses, Core's tables brought along through the
-  pack's dependency, its four example maps in one campaign (two of them sub-maps, one crossed by three ways), the sheet its companions are made with and the Company's own, each map's own sheet and each place's, its gear, the bestiary its encounters make foes from, advancement (each companion's renown and rank, the knacks they learn), fights in turns (each one by what it rolls, rounds of a minute, foes whose nerve breaks on their turn, a companion dragged down losing theirs, one who fell losing them all, over when no foe or no companion is left standing, the fallen stripped as they leave), a chase as another kind of scene (`scenes:`: the Company's lead won and lost, a ration dropped, going to ground in the woods or turning to fight, which starts the fight), the places its discovery makes, its factions, its progress clocks (heard of one by one at an inn: an action for each, `do:` with `each:` over `world.clocks.ids`), what its world does by itself and how its land goes on.
+  pack's dependency, its four example maps in one campaign (two of them sub-maps, one crossed by three ways), the sheet its companions are made with and the Company's own, each map's own sheet and each place's, its gear, the bestiary its encounters make foes from, advancement (each companion's renown and rank, the knacks they learn), fights in turns (each one by what it rolls, rolled anew each round, rounds of a minute, foes whose nerve breaks on their turn, a companion dragged down losing theirs, one who fell losing them all, over when no foe or no companion is left standing, the fallen stripped as they leave), a chase as another kind of scene (`scenes:`: the Company's lead won and lost, a ration dropped, going to ground in the woods or turning to fight, which starts the fight), the places its discovery makes, its factions, its progress clocks (heard of one by one at an inn: an action for each, `do:` with `each:` over `world.clocks.ids`), what its world does by itself and how its land goes on.
 travel: travel-rules.default
 bindings: bindings.default
 calendar: calendar.marcher-reckoning
@@ -30,12 +30,14 @@ items: [items.gear, items.knacks]
 # Who walks the Marches (bestiary.yaml): the templates its encounters make copies of.
 bestiary: [bestiary.marches]
 # Its fights in turns (travel.yaml's Stand and fight, Strike one down, Fall back): each one in
-# the order of what it rolls, 1d6 and its Stealth for a companion, 1d6 and its Harm for a foe;
+# the order of what it rolls, 1d6 and its Stealth for a companion, 1d6 and its Harm for a foe,
+# rolled anew as each round begins (`each: round`);
 # a round is a minute; over once no foe is left. A foe's turn tests its nerve (Nerve breaks).
 encounter:
   order:
     by: participant
     value: { party: '{{1d6 + acting.values.stealth}}', foes: '{{1d6 + acting.values.harm}}' }
+    each: round
   actions:
     - actions.strike
     - actions.lay-about

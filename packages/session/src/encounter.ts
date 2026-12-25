@@ -39,8 +39,12 @@ export interface EncounterRules {
    */
   order:
     | { by: 'side'; first?: Side }
-    /** The value each one rolls: one for all, or one for each side (`{ party, foes }`). */
-    | { by: 'participant'; value: string | Record<Side, string> }
+    /**
+     * The value each one rolls: one for all, or one for each side (`{ party, foes }`); read
+     * once, or again as each round begins (`each: round`), after that round's moment, so
+     * what its actions did (a stance chosen) orders it.
+     */
+    | { by: 'participant'; value: string | Record<Side, string>; each?: 'round' }
     | { by: 'none' }
   /** The system's actions a member takes on its turn (ids): the only ones open in a fight. */
   actions: string[]
@@ -206,13 +210,24 @@ export interface Standoff {
  * Where an encounter is: `start` (asked for, not begun), `begun` (its start's actions done,
  * the order to read), `round` (a round to begin), `turn` (a turn to begin), `acting` (a
  * member's turn: the player chooses what to do), `playing` (a foe's or an ally's turn begun,
- * what it does still to come: something of its moment may wait for the player first), `acted` (the turn is done; a roll of it may
- * still wait for the player, as the trip's checks do), `shown` (a turn done,
- * waiting for **Next** before a foe's, so each is read), `onward` (done and
- * read: on to the next), `end` (to end).
+ * what it does still to come: something of its moment may wait for the player first), `sort`
+ * (a round's moment done, the order to read again: the rules' `order.each: round`), `acted`
+ * (the turn is done; a roll of it may still wait for the player, as the trip's checks do),
+ * `shown` (a turn done, waiting for **Next** before a foe's, so each is read), `onward` (done
+ * and read: on to the next), `end` (to end).
  */
 export type EncounterStage =
-  'start' | 'begun' | 'round' | 'turn' | 'acting' | 'playing' | 'acted' | 'shown' | 'onward' | 'end'
+  | 'start'
+  | 'begun'
+  | 'round'
+  | 'sort'
+  | 'turn'
+  | 'acting'
+  | 'playing'
+  | 'acted'
+  | 'shown'
+  | 'onward'
+  | 'end'
 
 /** An encounter going on in a trip (play state, saved with it). */
 export interface Encounter {
@@ -236,6 +251,8 @@ export interface Encounter {
   acting?: string
   /** How many free actions each one has taken this round (the rules' `free`), by id. */
   freed?: Record<string, number>
+  /** What the order was rolled by as the fight began, for its first round read again. */
+  rolledAt?: number
   /** Whom the foe whose turn it is aims at (the rules' `aim`), chosen as its turn began. */
   target?: string
   /** It waits to begin for characters to fight it (the trip has none), already said. */
@@ -311,6 +328,12 @@ export function parseEncounter(
         ...((rest.first === 'party' || rest.first === 'foes') && { first: rest.first }),
       }
     } else if (by === 'participant') {
+      for (const key of Object.keys(rest))
+        if (!['by', 'value', 'each'].includes(key))
+          errors.push(`encounter.order.${key}: unknown key`)
+      if (rest.each !== undefined && rest.each !== 'round')
+        errors.push('encounter.order.each: expected round (the order read again each round)')
+      const each = rest.each === 'round' ? { each: 'round' as const } : {}
       const value = rest.value
       const written = (v: unknown) => typeof v === 'string' || typeof v === 'number'
       const sides =
@@ -327,13 +350,14 @@ export function parseEncounter(
         order = {
           by: 'participant',
           value: { party: String(sides.party ?? 0), foes: String(sides.foes ?? 0) },
+          ...each,
         }
       } else {
         if (!written(value))
           errors.push(
             "encounter.order.value: expected what each one rolls ('{{acting.values.agility + 1d6}}'), or one for each side (party, foes)",
           )
-        order = { by: 'participant', value: String(value ?? 0) }
+        order = { by: 'participant', value: String(value ?? 0), ...each }
       }
     } else if (by === 'none') {
       for (const key of Object.keys(rest))
@@ -803,6 +827,8 @@ function orderOf(
   s: SessionState,
   rules: EncounterRules,
   context: Record<string, unknown>,
+  /** What its rolls are seeded by (absent: the journal's next entry). */
+  seed: number = s.nextEntry,
 ): string[] {
   const party = partySide(s)
   const foes = foesSide(s)
@@ -814,7 +840,7 @@ function orderOf(
   const { value } = rules.order
   const characters = (context.characters ?? {}) as Record<string, unknown>
   const rolled = [...party, ...foes].map((id, i) => {
-    const roller = momentRolls(s.travel, s.travel.location, `encounter|${s.nextEntry}|${id}`)
+    const roller = momentRolls(s.travel, s.travel.location, `encounter|${seed}|${id}`)
     const read = { ...context, acting: characters[id] ?? {} }
     const written = typeof value === 'string' ? value : value[i < party.length ? 'party' : 'foes']
     const n = Number(String(resolveChange(`=${written}`, read, roller)).slice(1))
@@ -1001,13 +1027,17 @@ export function driveEncounter(
           if (ends()) edit((e) => (e.stage = 'end'))
           break
         }
+        const rolledAt = state.nextEntry
         const order = withTurns(state, rules, context(state), orderOf(state, rules, context(state)))
-        edit((e) => Object.assign(e, { order, round: 1, turn: 0, stage: 'round' }))
+        edit((e) => Object.assign(e, { order, round: 1, turn: 0, stage: 'round', rolledAt }))
         if (ends()) edit((e) => (e.stage = 'end'))
         break
       }
       case 'round': {
-        edit((e) => (e.stage = 'turn'))
+        // The order read again each round: once the round's moment is done (and what it
+        // asked answered), before its first turn.
+        const again = rules.order.by === 'participant' && rules.order.each === 'round'
+        edit((e) => (e.stage = again ? 'sort' : 'turn'))
         line('ENCOUNTER_ROUND', { round: e.round, ...kind })
         // What was given for some rounds counts one down (after the first round).
         if (e.round > 1) {
@@ -1016,6 +1046,23 @@ export function driveEncounter(
           entries.push(...done.entries)
         }
         moment('round')
+        break
+      }
+      case 'sort': {
+        // The first round's dice are those rolled as the fight began: the same order, unless
+        // its moment changed what it reads.
+        const seed = e.round === 1 ? e.rolledAt : undefined
+        const order = withTurns(
+          state,
+          rules,
+          context(state),
+          orderOf(state, rules, context(state), seed),
+        )
+        edit((e) => {
+          Object.assign(e, { order, turn: 0, stage: 'turn' })
+          delete e.rolledAt
+        })
+        if (!order.length) edit((e) => (e.stage = 'end'))
         break
       }
       case 'turn': {

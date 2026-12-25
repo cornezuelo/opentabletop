@@ -73,6 +73,7 @@ El `range` de una entrada son los totales que cubre: `3`, `2-5`, `-1` (un total 
 | `{{npc.role}}`                      | una parte de un valor                                                                                                                             |
 | `{{acting.values[params.skill]}}`   | la parte que nombra otro valor ([más](08-conditions.md#variables-y-tiradas))                                                                      |
 | `{{party.allies.ids[pick]}}`        | uno de una lista por su posición, desde 1 ([más](08-conditions.md#variables-y-tiradas))                                                           |
+| `{{party.members.count}}`           | cuántos tiene una lista ([más](08-conditions.md#variables-y-tiradas))                                                                             |
 | `{{items.gear[params.ware].price}}` | un número de una entrada de los catálogos del sistema, por su id ([Lo que ven las tablas](04-what-tables-see.md#los-catalogos-del-sistema-items)) |
 | `{{result}}`                        | el texto de la tabla que una entrada tiró después (`table:`)                                                                                      |
 | `{{roll}}`                          | en las entradas de una tabla, el total de su propia tirada                                                                                        |

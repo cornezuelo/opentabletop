@@ -43,7 +43,10 @@
   const arrayOf = (b: Build) => (Array.isArray(b.array) ? (b.array as number[]) : [])
   const valuesOf = (b: Build) => (Array.isArray(b.values) ? (b.values as string[]) : [])
   const onlyOf = (b: Build) => (b.only ?? {}) as Record<string, string[]>
-  const building = (b: Build) => b.points !== undefined || b.array !== undefined
+  const building = (b: Build) =>
+    b.points !== undefined || b.array !== undefined || b.with !== undefined
+  /** Whether it spreads points: a number of them, or a value's (`with`). */
+  const pointy = (b: Build) => b.points !== undefined || b.with !== undefined
   /** The values another build doesn't take already. */
   const free = (i: number) =>
     choices.filter((id) => !builds.some((b, n) => n !== i && valuesOf(b).includes(id)))
@@ -51,7 +54,14 @@
   function set(i: number, field: string, value: unknown) {
     const b = builds[i]!
     // Neither points nor numbers: no build at all.
-    const other = field === 'points' ? b.array : field === 'array' ? b.points : true
+    const other =
+      field === 'points'
+        ? (b.array ?? b.with)
+        : field === 'array'
+          ? (b.points ?? b.with)
+          : field === 'with'
+            ? (b.points ?? b.array)
+            : true
     if (value === undefined && other === undefined && building(b)) return remove(i)
     doc.edit('', [...path(i), field], value)
   }
@@ -151,11 +161,34 @@
           onchange={(e) => setNumber(i, 'points', e.currentTarget.value)}
         />
       </label>
+      <label class="name">
+        <span>{t('sheet.buildWith')}<InfoTip markdown={t('sheet.buildWithHelp')} /></span>
+        <SuggestInput
+          label={t('sheet.buildWith')}
+          placeholder="self.values.xp"
+          value={textOf(b.with)}
+          list={choices.filter((id) => !valuesOf(b).includes(id)).map((id) => `self.values.${id}`)}
+          {disabled}
+          onchange={(typed) => set(i, 'with', typed.trim() || undefined)}
+        />
+      </label>
       {#each [['max', 'buildMax'], ['min', 'buildMin'], ['lower', 'buildLower']] as const as [field, label] (field)}
         <label class="name">
           <span>{t(`sheet.${label}`)}</span>
           <input
             type="number"
+            value={numberOf(b[field])}
+            disabled={off}
+            onchange={(e) => setNumber(i, field, e.currentTarget.value)}
+          />
+        </label>
+      {/each}
+      {#each [['higher', 'buildHigher'], ['rise', 'buildRise']] as const as [field, label] (field)}
+        <label class="name">
+          <span>{t(`sheet.${label}`)}<InfoTip markdown={t(`sheet.${label}Help`)} /></span>
+          <input
+            type="number"
+            min={field === 'rise' ? 1 : 0}
             value={numberOf(b[field])}
             disabled={off}
             onchange={(e) => setNumber(i, field, e.currentTarget.value)}
@@ -203,7 +236,7 @@
         {/each}
       </details>
     {/if}
-    {#if b.points !== undefined}
+    {#if pointy(b)}
       {@const rows = costRows(b)}
       <div class="name wide">
         <span>{t('sheet.buildCost')}<InfoTip markdown={t('sheet.buildCostHelp')} /></span>

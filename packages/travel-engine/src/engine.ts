@@ -1041,6 +1041,16 @@ function nestedTotals(
   return made
 }
 
+/**
+ * A number the host keeps (`kept`): its bounds, where conditions read it (`read`), and its
+ * bounds written as other values, as the trip reads them (`maxRead: '{{party.values.cap}}'`).
+ */
+export interface KeptBounds extends Bounds {
+  read?: string
+  minRead?: string
+  maxRead?: string
+}
+
 export function createTravelEngine(options: {
   world: TravelWorld
   rules: TravelRules
@@ -1057,7 +1067,7 @@ export function createTravelEngine(options: {
    * absent, the name itself): later steps see them changed, and `below` / `above`. The host
    * applies them for real from the event. Each is in `trip.spent` / `trip.gained` from 0.
    */
-  kept?: Record<string, Bounds & { read?: string }>
+  kept?: Record<string, KeptBounds>
   /**
    * Moments the host hears besides those the rules name (what ends a character's condition):
    * reaching one is told (`MOMENT_REACHED`).
@@ -2534,6 +2544,26 @@ export function createTravelEngine(options: {
    * keeps (`kept`) change in the host's facts, within their bounds, noting what hit one; the
    * host applies them for real from the event.
    */
+  /**
+   * A kept number's bounds as they stand now: those written as other values (`minRead` /
+   * `maxRead`, `'{{party.values.fellowship-max}}'`) read again, so a step after one that
+   * changed them stops at the new bound.
+   */
+  const boundsNow = (state: TravelState, own: KeptBounds): Bounds => {
+    if (own.minRead === undefined && own.maxRead === undefined) return own
+    const seen = lookupIn(qualify(checkContext(state, [], hostFacts)))
+    const reread = (written: string | undefined, was: number | undefined) => {
+      if (written === undefined) return was
+      const n = evaluate(written, seen)
+      return typeof n === 'number' && Number.isFinite(n) ? n : was
+    }
+    const min = reread(own.minRead, own.min)
+    const max = reread(own.maxRead, own.max)
+    const rest: Bounds & { read?: string } = { ...own }
+    delete (rest as KeptBounds).minRead
+    delete (rest as KeptBounds).maxRead
+    return { ...rest, ...(min !== undefined && { min }), ...(max !== undefined && { max }) }
+  }
   const applyEffects = (
     state: TravelState,
     action: string,
@@ -2651,7 +2681,7 @@ export function createTravelEngine(options: {
       const { to, limit } = changeValue(
         from,
         change,
-        stat !== undefined ? options.stats?.[stat] : own,
+        stat !== undefined ? options.stats?.[stat] : boundsNow(state, own),
       )
       hostFacts = setPath(hostFacts, at, to)
       // A stat by its own name too (`{{fatigue}}`), unless something else hides it.

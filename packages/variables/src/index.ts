@@ -81,7 +81,8 @@ export function namedPath(context: Record<string, unknown>, path: string): strin
  * Reads `a.b.c` from nested plain objects; never touches prototypes. A part in brackets is
  * named by another value: `acting.values[params.skill]` reads the value the parameter names.
  * A list is read by place, counting from 1 (`party.allies.ids[2]`, `party.allies.ids[pick]`
- * with `pick` rolled `1d{{party.allies.count}}`): nothing past its end.
+ * with `pick` rolled `1d{{party.allies.count}}`): nothing past its end. A list's `count` is
+ * how many it holds (`party.members.count`, `characters[params.foe].by.marked.count`).
  */
 export function resolvePath(context: Record<string, unknown>, path: string): unknown {
   let node: unknown = context
@@ -89,6 +90,10 @@ export function resolvePath(context: Record<string, unknown>, path: string): unk
   if (!parts) return undefined
   for (const part of parts) {
     if (Array.isArray(node)) {
+      if (part === 'count') {
+        node = node.length
+        continue
+      }
       if (!/^\d+$/.test(part)) return undefined
       const at = Number(part)
       if (at < 1 || at > node.length) return undefined

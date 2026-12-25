@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   advanceCharacter,
+  advanceSheet,
   advancesReady,
+  buildPoints,
+  buildProblems,
+  buildRange,
+  buildsOf,
   createCharacter,
   lookupItems,
   parseSheet,
@@ -164,5 +169,89 @@ describe('what is wrong with an advance', () => {
         'advances.up.choose.c.effects: what it does to the one chosen, already its own',
       ]),
     )
+  })
+})
+
+describe('points of a value spent getting better (with, rise, higher)', () => {
+  const trained = read({
+    values: {
+      skill: { default: 0, min: 0 },
+      sword: { default: 1, max: 6 },
+      bow: { default: 0, max: 6 },
+      valour: { default: 1, max: 6 },
+      wisdom: { default: 1, max: 6 },
+    },
+    advances: {
+      train: {
+        name: 'Training',
+        when: { 'self.values.skill': { gte: 4 } },
+        build: {
+          with: 'self.values.skill',
+          values: ['sword', 'bow'],
+          cost: [4, 8, 12],
+          rise: 1,
+          lower: 0,
+        },
+      },
+      grow: {
+        name: 'Valour or Wisdom',
+        when: { 'self.values.skill': { gte: 8 } },
+        build: {
+          with: 'self.values.skill',
+          values: ['valour', 'wisdom'],
+          cost: [0, 8, 12],
+          rise: 1,
+          higher: 1,
+          lower: 0,
+        },
+      },
+    },
+  })
+  const hero = createCharacter(trained, 'p/hero', { id: 'ann', values: { skill: 14 } })
+
+  it('spreads the points the value has, takes them from it and keeps the rest', () => {
+    const sheetOf = advanceSheet(trained, 'train', hero)
+    const b = buildsOf(sheetOf)[0]!
+    expect(buildPoints(sheetOf, b)).toBe(14)
+    // Sword 1 → 2 costs 8, bow 0 → 1 costs 4: 12 spent, 2 kept (no "points left" problem).
+    expect(buildProblems(sheetOf, { sword: 2, bow: 1 })).toEqual([])
+    const { character } = advanceCharacter(trained, hero, 'train', { values: { sword: 2, bow: 1 } })
+    expect(character.values).toMatchObject({ sword: 2, bow: 1, skill: 2 })
+    // Nothing spread: nothing spent.
+    expect(advanceCharacter(trained, hero, 'train').character.values.skill).toBe(14)
+  })
+
+  it('raises each one step at most (rise), and only so many of them (higher)', () => {
+    const sheetOf = advanceSheet(trained, 'train', hero)
+    expect(buildRange(sheetOf, 'sword').max).toBe(2)
+    expect(buildProblems(sheetOf, { sword: 3 })).toContainEqual({
+      code: 'ABOVE_MAX',
+      value: 'sword',
+      max: 2,
+    })
+    const rich = { ...hero, values: { ...hero.values, skill: 30 } }
+    const grow = advanceSheet(trained, 'grow', rich)
+    expect(buildProblems(grow, { valour: 2 })).toEqual([])
+    expect(buildProblems(grow, { valour: 2, wisdom: 2 })).toContainEqual({
+      code: 'TOO_MANY_HIGHER',
+      higher: 1,
+    })
+    expect(
+      advanceCharacter(trained, rich, 'grow', { values: { valour: 2 } }).character.values.skill,
+    ).toBe(22)
+  })
+
+  it('says what is wrong in it', () => {
+    const bad = (build: object) =>
+      parseSheet({
+        kind: 'sheet',
+        id: 'x',
+        values: { xp: { default: 0 }, a: { default: 0 } },
+        advances: { up: { when: { 'self.values.xp': { gte: 1 } }, build } },
+      }).errors
+    expect(bad({ with: 'self.values.xp', points: 2, values: ['a'] }).join()).toContain('not both')
+    expect(bad({ with: 'self.values.nope', values: ['a'] }).join()).toContain('no value "nope"')
+    expect(bad({ with: 'self.values.a', values: ['a'] }).join()).toContain('one of its values')
+    expect(bad({ with: 'xp', values: ['a'] }).length).toBeGreaterThan(0)
   })
 })

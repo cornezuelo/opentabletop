@@ -6,17 +6,25 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **Experience spent getting better**: a character's points to spread may be those of one of its values (`build: { with: self.values.xp }`, **Points of** in Packs): the step offers as many as it has, takes what's spread from it and keeps the rest; and a step may let each value rise only so far (`rise: 1`, a rank each, **Rises at most**) and only so many of them rise (`higher: 1`, one of two, **Above start**).
+- **A fight's order read again each round**: ordered by what each one rolls, a fight may read the order anew as every round begins (`order: { by: participant, value: …, each: round }`; **Again each round** in Packs' fight form), once that round's moment is done, so what its actions did orders the round: a stance each one chose, a fresh roll.
+- **How many a list holds**: `.count` after a list (`party.members.count`, `acting.conditions.count`) reads how many it holds, in conditions and in written values (`'{{floor(party.members.count / 3)}}'`).
 - **An action taken by another**: an action's step can have someone other than whoever acts take an action, acting in it (`do: actions.keep-watch, by: roles.lookout`; also the one a parameter chose, `by: params.healer`, or a character): its rolls, roll modes and effects are theirs, and the journal names them; with nobody in the role, it isn't taken and the journal says so. **Taken by** in Packs' step form. The steps after one that changes a character by id (`characters[params.who].conditions.wounded: false`, its values) now see the change, as they did for whoever acts.
 - **Points that cost more the higher the rank**: a sheet's points to spread may say what reaching each step costs (`cost: [1, 2, 3, 5]`, or by value or group: `{ skills: [1, 2, 3, 5], combat: [2, 4, 6] }`; **What each step costs** in Packs' sheet form); **New character**'s **+** says what the next step costs, nothing goes past the last step priced, and points that buy nothing more may be left.
 - **The steps in an order of their own**: a sheet may ask a new character's steps in another order (`order: [name, tables.culture, build.experience]`; **Order of the steps** in Packs): points asked after a table or a choice start from what those steps gave (a culture's skills, then experience on top), and a character made where nobody chooses (a campaign's new player) has them spread by default from there.
 
 ### Packs
 
+- **Core**'s characters may spend experience on a point of Guard (_Train your guard_), and **the Grey Marches**' companions pay a master from their own purse for a rank in one skill (_Learn from a master_).
+- **The Grey Marches**: a fight's order is rolled anew each round, and the _Shieldwall_ braces one more for each three companions in the Company.
 - **The Grey Marches**: the lookout keeps the night watch at camp (_The night watch_, under their Stealth: one who nods off wakes _Bleary-eyed_), and **Tend the wounded** asks which companion of Survival 2 or more does it, whoever acts. **Core**: _A breather_ for a companion you choose.
 - **Core**'s characters write _What moves them_ right after their name; **the Grey Marches**' companions are told _What the years left_ after their cards are read at the inn, and a skill raised to 2 costs both their points.
 
 ### Fixes
 
+- A value of the party (or a place's, the map's, a character's) bounded by another, changed by a step and set to that bound by the next in the same action, was cut to the bound as the action began (a pool set to its new maximum read the old one); it's read again at each step.
+- A value bounded by one made of others (a Shadow under a maximum Hope) was cut to the old bound when the same change raised it (more Heart and more Shadow at once lost the Shadow gained); it's read against the new one.
+- An item that doesn't carry one of its sheet's fields (given before the field was declared, or without it) read nothing there in conditions and tables (`acting.items.sword.keen`); it reads the field's default now, as the room it takes already did.
 - A count of dice written as 0 (`{{today.dice}}d6`, a skill of rank 0) broke the roll; it rolls no dice now, adding 0.
 - An effect's value read a trip's facts only by their short names: `'={{trip.routeLeft}}'` changed nothing; full names (`trip.*`, `time.*`) are read there too, as in conditions.
 - An action that only another action takes (`when: { trip.doing: { exists: true } }`) wasn't taken when a reaction (`on: { when: … }`) took it; it is now.

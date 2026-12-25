@@ -293,7 +293,7 @@ travel-rules/default:
           say: 'Los ojos de {{characters[params.who].name}} se cierran; otra vez la antorcha.'
     shieldwall:
       name: Muro de escudos
-      description: 'En un combate, para un compañero con la maña: en guardia tras un escudo hasta su próximo turno; el enemigo que va a por él golpea con desventaja.'
+      description: 'En un combate, para un compañero con la maña: en guardia tras un escudo hasta su próximo turno; el enemigo que va a por él golpea con desventaja. Si la Compañía es de tres o más, el muro aguanta: hasta el turno siguiente al próximo.'
       told: '{{acting.name}} se cubre tras el escudo'
     name-made:
       name: Un nombre ganado
