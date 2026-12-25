@@ -555,7 +555,8 @@ actions:
       - { effects: { 'party.items[params.ware].to': '{{params.trader}}' } }
   # An item's Use (items.yaml's draught, `use: actions.drink`): taken from the potion on a
   # character's card, they acting and the potion read as `params.item` (its key); never a
-  # button of its own. Drunk unknown, it's known first.
+  # button of its own. Drunk unknown, it's known first. A step after the one that takes it
+  # sees it gone.
   drink:
     name: Drink it
     description: 'An item’s Use (the healing draught): whoever holds the potion drinks it, gets 2 health back and is steadied (+1 guard) for an hour.'
@@ -569,6 +570,12 @@ actions:
             },
         }
       - { id: drunk, say: '{{acting.name}} drinks it: 2 health back, and steadied for an hour.' }
+      # Read after the step that took it: none left now.
+      - {
+          id: last,
+          unless: { acting.items.draught.count: { gte: 1 } },
+          say: 'That was their last draught.',
+        }
   # An action taken by another (`by:`): the companion chosen catches their breath, acting in
   # it (`acting.*` is them), whoever chose it.
   breather:

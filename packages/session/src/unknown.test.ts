@@ -101,6 +101,10 @@ describe('items held unknown, and used', () => {
     expect(drunk.entries.find((e) => e.code === 'SAID')?.data?.text).toMatchObject({
       en: 'Kael drinks it: 2 health back, and steadied for an hour.',
     })
+    // A step after the one that took it sees it gone: the last of them.
+    expect(drunk.entries.filter((e) => e.code === 'SAID').map((e) => e.data?.text)).toContainEqual(
+      expect.objectContaining({ en: 'That was their last draught.' }),
+    )
     s = drunk.state
     expect(s.members![0].values.health).toBe(3)
     // Steadied for an hour of the trip (`lasts: minutes`): +1 guard while it lasts.

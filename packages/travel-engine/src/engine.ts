@@ -174,6 +174,9 @@ const ACTING_CONDITION = /^acting\.conditions\.([^.]+)$/
 /** A condition of a character by id given or cleared by an effect (`characters.kael.conditions.wounded`). */
 const CHARACTER_CONDITION = /^characters\.([^.]+)\.conditions\.([^.]+)$/
 
+/** An effect on someone's items (`acting.items.sword`, `characters.kael.items.rope.newest.tags`). */
+const ITEM_PATH = /(?:^|\.)items\./
+
 /**
  * Changes a value of every connection of a kind leaving the party's place (`around`: the
  * place's `connections` facts, by kind), as `changeConnection` does one: those drawn on
@@ -814,11 +817,23 @@ export type TravelAction =
  */
 export type HostFacts = Record<string, unknown>
 
+/**
+ * What the host does as an action's steps change what it keeps that the engine can't work
+ * out itself (an item given, its tags changed): told each step's effects as they're applied,
+ * it gives back, when `refresh` asks, what it sees then (its `acting`, `characters` and
+ * `party`), so the steps after it see the thing just given.
+ */
+export type SeeEffects = (
+  effects: Record<string, number | string>,
+  refresh: boolean,
+) => HostFacts | undefined
+
 export interface TravelEngine {
   apply(
     state: TravelState,
     action: TravelAction,
     facts?: HostFacts,
+    host?: { see?: SeeEffects },
   ): { state: TravelState; events: TravelEvent[] }
   /**
    * What can't be done now and why: `travel`, every action by id and each way of travelling
@@ -1686,6 +1701,8 @@ export function createTravelEngine(options: {
 
   /** Facts of the current action or step (the host's, given to `apply`). */
   let hostFacts: HostFacts = {}
+  /** The host's port for what effects change in what it keeps (`apply`'s `host.see`). */
+  let seeing: SeeEffects | undefined
 
   /** The characters the host told of (`characters.<id>`: the members, those present). */
   const charactersNow = (): Record<string, unknown> =>
@@ -2692,6 +2709,21 @@ export function createTravelEngine(options: {
         limits.push({ type: 'LIMIT_REACHED', path, limit, value: to, time: state.time })
       }
     }
+    // What the host keeps that the engine can't follow (an item given, its tags): the host
+    // tells how it stands now, so the steps after it see it.
+    if (seeing) {
+      const seen = seeing(
+        effects,
+        Object.keys(effects).some((path) => ITEM_PATH.test(path)),
+      )
+      if (seen)
+        for (const key of ['acting', 'characters', 'party'] as const)
+          if (seen[key] !== undefined)
+            hostFacts = {
+              ...hostFacts,
+              [key]: key === 'party' ? structuredClone(seen[key]) : seen[key],
+            }
+    }
     events.push({ type: 'EFFECTS', action, effects, time: state.time }, ...limits)
   }
 
@@ -3409,7 +3441,8 @@ export function createTravelEngine(options: {
       }
       return out
     },
-    apply(input, action, facts = {}) {
+    apply(input, action, facts = {}, host = {}) {
+      seeing = host.see
       const state = structuredClone(upgradeTravelState(input))
       // Older trips: a day already eaten by an `eat: day` step is today's day-end actions done.
       if (state.ate) {

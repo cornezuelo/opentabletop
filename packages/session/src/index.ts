@@ -108,6 +108,7 @@ import {
   type PendingCheck,
   type Reaction,
   type TravelAction,
+  type SeeEffects,
   type TravelEngine,
   type TravelEvent,
   type TravelRules,
@@ -842,6 +843,24 @@ export function createSession(options: {
         }
       : { ...host, ...more }
   }
+  /**
+   * The travel engine's port for what its steps change that it can't follow (an item given,
+   * its tags): the effects kept as they come and applied to a copy of the session when the
+   * engine asks, so the steps after them see the session as it is then.
+   */
+  const seeing = (from: SessionState): { see: SeeEffects } => {
+    let running = from
+    let pending: Record<string, number | string>[] = []
+    return {
+      see: (effects, refresh) => {
+        pending.push(effects)
+        if (!refresh) return undefined
+        for (const one of pending) running = applyResult(running, { effects: one }, stats, party)
+        pending = []
+        return tripContext(running, hostOf(running), {}, party)
+      },
+    }
+  }
   // Hex by hex, a long trip takes many steps.
   const maxAuto = options.maxAutoSteps ?? (discovery ? 500 : 20)
 
@@ -1510,6 +1529,7 @@ export function createSession(options: {
           s.travel,
           { type: 'resolveCheck', id, ...(outcome && { outcome }) },
           tripContext(as, hostOf(as), {}, party),
+          seeing(as),
         )
         s.travel = next.state
         return next.events.filter((e) => e.type !== 'CHECK_RESOLVED')
@@ -1521,7 +1541,7 @@ export function createSession(options: {
         // Conditions on actions and checks also see the party and today's values.
         const result = replay
           ? { state: s.travel, events: replay }
-          : options.travel.apply(s.travel, act, tripContext(s, hostOf(s), {}, party))
+          : options.travel.apply(s.travel, act, tripContext(s, hostOf(s), {}, party), seeing(s))
         replay = undefined
         s.travel = result.state
         // Those that follow the party come along before it's settled where it is now, told

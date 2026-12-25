@@ -804,6 +804,40 @@ describe.skipIf(!here)('The One Ring (personal use): combat', () => {
     }
   })
 
+  it('famous weapons in a fight: Terrifying radiance and Flame of hope on a hit, Luminescence against an ambush of its bane', () => {
+    const famous = (tags: string[]) => {
+      const w = warrior('gimli', { aguante: 20 })
+      w.items = w.items!.map((i) =>
+        i.id === 'espada' ? { ...i, tags: [...(i.tags ?? []), 'famosa', ...tags] } : i,
+      )
+      return w
+    }
+    const f = fight(
+      5,
+      { 'soldado-orco': 2 },
+      {
+        members: [famous(['enana', 'resplandor-aterrador', 'llama-esperanza'])],
+        rounds: 3,
+      },
+    )
+    const said = f.said('SAID').map((e) => String(e.data?.text))
+    expect(said.some((t) => t.includes('pierde Odio ante el arma de gimli'))).toBe(true)
+    expect(said.some((t) => t.startsWith('La llama de esperanza'))).toBe(true)
+    // An Elvish blade, the bane of orcs: it glows, and nobody is taken unawares.
+    const elf = fight(
+      6,
+      { 'soldado-orco': 1 },
+      {
+        members: [famous(['elfica', 'luminiscencia', 'perdicion-orco'])],
+        answer: (ask) => (ask === 'sorpresa' ? 'emboscada' : undefined),
+        rounds: 1,
+      },
+    )
+    const glowed = elf.said('SAID').map((e) => String(e.data?.text))
+    expect(glowed.some((t) => t.includes('no se deja sorprender'))).toBe(true)
+    expect(elf.member('gimli').conditions.sorprendido).toBeUndefined()
+  })
+
   it('Aparecen adversarios brings as many of the book’s as asked; ¡Al combate! only with some here', () => {
     const options = { system, world, oracle: createOracleEngine({ registry, random: seeded(1) }) }
     const { session } = startTrip({ system, location: 'a', members: [warrior()], time: 12 * 60 })
@@ -1698,8 +1732,10 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
       id,
     })
     const entries = [...out.entries]
+    const offered: Record<string, string[]> = {}
     for (let i = 0; i < 30 && out.state.travel.waiting?.ask; i++) {
       const w = out.state.travel.waiting
+      offered[w.ask!] = [...(w.choices ?? [])]
       const choice = queue[w.ask!]?.shift() ?? w.choices?.[0] ?? 'no'
       out = stepTrip(options, out.state, { type: 'resume', choice })
       entries.push(...out.entries)
@@ -1709,6 +1745,7 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
       state: out.state,
       entries,
       said,
+      offered,
       member: (who: string) => out.state.members!.find((m) => m.id === who)!,
       party: () => out.state.party!.values as Record<string, number>,
     }
@@ -1952,6 +1989,112 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
       const back = play(4, 'recuperar-tesoro', [h.member('sam')], {}, {}, h.state)
       expect(back.member('sam').values.tesoro).toBe(7)
       expect(back.party().escondido).toBe(0)
+    })
+  })
+
+  describe('famous weapons and armour', () => {
+    const forge = () =>
+      play(1, 'crear-famosa', [hero('aragorn', { valor: 3 })], {
+        pieza: ['espada'],
+        manufactura: ['numenoreana'],
+        perdicion: ['orco'],
+        perdicion2: ['trol'],
+        q1: ['cruel-mayor'],
+        q2: ['afilada'],
+        q3: ['rasgadora'],
+      })
+    const sword = (c: {
+      items?: { id: string; tags?: string[]; fields?: Record<string, number> }[]
+    }) => (c.items ?? []).find((i) => i.id === 'espada' && i.tags?.includes('famosa'))!
+
+    it('made with its make, its banes and three qualities, the first awake and the rest latent in order', () => {
+      const f = forge()
+      const blade = sword(f.member('aragorn'))
+      expect(blade.tags).toEqual(
+        expect.arrayContaining([
+          'famosa',
+          'numenoreana',
+          'perdicion-orco',
+          'perdicion-trol',
+          'cruel-mayor',
+          'latente',
+          'latente-2-afilada',
+          'latente-3-rasgadora',
+        ]),
+      )
+      expect(blade.tags).not.toContain('nueva')
+      expect(blade.tags).not.toContain('afilada')
+      // Cruel superior, Númenórean: +2 Injury now; Keen not yet.
+      expect(blade.fields).toMatchObject({ herida: 18, despiertas: 1, latentes: 2 })
+      expect(blade.fields?.perforante ?? 10).toBe(10)
+      // What the first could be: a weapon's, of its make; never armour's or a Dwarf's.
+      expect(f.offered.q1).toEqual(
+        expect.arrayContaining(['cruel', 'cruel-mayor', 'exterminadora']),
+      )
+      expect(f.offered.q1).not.toContain('ajustado')
+      expect(f.offered.q1).not.toContain('arma-runica')
+      // Never two of a kind: Cruel superior taken, no Cruel.
+      expect(f.offered.q2).not.toContain('cruel')
+      expect(f.offered.q2).toContain('ninguna')
+    })
+
+    it('a rank of VALOR instead of a reward awakens the next latent quality, in order', () => {
+      const f = forge()
+      const aragorn = f.member('aragorn')
+      const grown = advanceMember(
+        system,
+        sheet,
+        { ...aragorn, values: { ...aragorn.values, 'en-fase': 1, 'puntos-aventura': 20 } },
+        'valor-sabiduria',
+        {
+          seed: 'c',
+          values: { valor: 4 },
+          rows: { recompensa: 'despertar' },
+          oracle: createOracleEngine({ registry, random: seeded(1) }),
+        },
+      )
+      expect(grown.character.values.despertares).toBe(1)
+      const a = play(2, 'despertar-latente', [grown.character as ReturnType<typeof hero>])
+      // Only the next in order: taken without asking.
+      expect(a.offered.q).toBeUndefined()
+      const blade = sword(a.member('aragorn'))
+      expect(blade.tags).toContain('afilada')
+      expect(blade.tags).not.toContain('latente-2-afilada')
+      expect(blade.fields).toMatchObject({ perforante: 9, despiertas: 2, latentes: 1 })
+      expect(a.member('aragorn').values.despertares).toBe(0)
+    })
+
+    it('a treasury: a better piece given to their people awakens as many latent qualities as its rewards', () => {
+      const f = forge()
+      const aragorn = f.member('aragorn')
+      const shield = {
+        key: 'escudo',
+        id: 'escudo',
+        count: 1,
+        place: 'equipo',
+        tags: ['escudo', 'pieza'],
+        fields: { parada: 3, carga: 4 },
+      }
+      const giver = { ...aragorn, items: [...aragorn.items!, shield] } as ReturnType<typeof hero>
+      const t = play(4, 'fase-comunidad', [giver], {
+        yule: ['no'],
+        logros: ['0'],
+        cual: ['tesoreria', 'ninguna'],
+        donada: ['escudo'],
+        recompensas: ['2'],
+      })
+      const after = t.member('aragorn')
+      expect(after.items!.some((i) => i.id === 'escudo')).toBe(false)
+      expect(after.values.despertares).toBe(2)
+      // The famous sword is never offered as the gift: the shield alone, taken without asking.
+      expect(t.offered.donada).toBeUndefined()
+      // Two awakened in order: Keen, then Rending.
+      let s = t.state
+      for (const seed of [5, 6]) s = play(seed, 'despertar-latente', [after], {}, {}, s).state
+      const blade = sword(s.members!.find((m) => m.id === 'aragorn')!)
+      expect(blade.tags).toEqual(expect.arrayContaining(['afilada', 'rasgadora']))
+      expect(blade.tags).not.toContain('latente')
+      expect(blade.fields).toMatchObject({ despiertas: 3, latentes: 0 })
     })
   })
 

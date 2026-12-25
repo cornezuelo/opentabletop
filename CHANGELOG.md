@@ -6,6 +6,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **Steps see the things just given**: an action's steps after one that gives, takes, hands over or tags an item see it so (a parameter `from: acting.carried.keys` lists the one just given; `when: { 'acting.items[params.thing].tags': hallowed }` reads the tag just put on), and the conditions that hold by themselves are worked out again then.
 - **An item's own tags**: an effect may change one item's tags while it's held (`acting.items[params.blade].tags: '+hallowed'`, `party.items.mail.newest.tags: '+cursed'`, `-cursed` to take one away, `'=a b'` to set them all): read wherever tags are, kept apart from like ones (it no longer piles with plain ones), told in the journal; Packs' item **Tags** help says so.
 - **Experience spent getting better**: a character's points to spread may be those of one of its values (`build: { with: self.values.xp }`, **Points of** in Packs): the step offers as many as it has, takes what's spread from it and keeps the rest; and a step may let each value rise only so far (`rise: 1`, a rank each, **Rises at most**) and only so many of them rise (`higher: 1`, one of two, **Above start**).
 - **A fight's order read again each round**: ordered by what each one rolls, a fight may read the order anew as every round begins (`order: { by: participant, value: …, each: round }`; **Again each round** in Packs' fight form), once that round's moment is done, so what its actions did orders the round: a stance each one chose, a fresh roll.
@@ -16,6 +17,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Packs
 
+- **Core**'s _Drink it_ says when it was the last draught; **the Grey Marches**' _Lay it on the altar_ tells what the thing is now.
 - **The Grey Marches**: the restless dead's mail may come with a barrow-curse (_Grave-chill_, Survival −1 while carried), lifted at a wayside shrine by **Lay it on the altar**, which otherwise hallows a weapon, so its blows are hallowed. **Core**: the fallen's dented shield is never bought by a trader.
 - **Core**'s characters may spend experience on a point of Guard (_Train your guard_), and **the Grey Marches**' companions pay a master from their own purse for a rank in one skill (_Learn from a master_).
 - **The Grey Marches**: a fight's order is rolled anew each round, and the _Shieldwall_ braces one more for each three companions in the Company.

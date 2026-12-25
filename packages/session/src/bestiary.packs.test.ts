@@ -506,6 +506,12 @@ describe('the bundled packs make foes from their bestiaries', () => {
     expect(after.items!.find((i) => i.key === 'mail')!.tags).toEqual(['armour'])
     expect(characterFacts(after, sheet).conditions).not.toContain('grave-chill')
     expect(lifted.entries.some((e) => e.code === 'ITEM_TAGGED')).toBe(true)
+    // A step after the one that changed its tags sees them changed.
+    const told = (r: typeof lifted) =>
+      r.entries
+        .filter((e) => e.code === 'SAID')
+        .map((e) => (e.data?.text as { en?: string } | undefined)?.en)
+    expect(told(lifted)).toContain('The cold has gone out of it.')
     // Another trip, a bow in hand (the rations it starts with put down): hallowed, a relic in
     // hand, its blows hallowed.
     let held: SessionState = {
@@ -530,6 +536,7 @@ describe('the bundled packs make foes from their bestiaries', () => {
     const blessed = stepTrip(at, hallowing.state, { type: 'resume', choice: 'hunting-bow' })
     const hand = blessed.state.members![0]
     expect(hand.items![0].tags).toEqual(['weapon', 'hallowed'])
+    expect([...told(hallowing), ...told(blessed)]).toContain('It is warm to the touch: hallowed.')
     expect(valuesNow(sheet, hand)['relic-in-hand']).toBe(1)
   })
 

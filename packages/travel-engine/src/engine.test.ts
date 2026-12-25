@@ -3724,6 +3724,52 @@ describe('the numbers the host keeps', () => {
     expect(said(['wounded'])).toEqual(['Dying', 'Wounded', 'Healed'])
   })
 
+  it('lets later steps see an item given or changed by an earlier one, as the host tells it (host.see)', () => {
+    const { rules } = parseTravelRules({
+      kind: 'travel-rules',
+      travel: DAY,
+      terrains: { steppe: { multiplier: 1 } },
+      modes: { foot: { kmPerDay: 30 } },
+      actions: {
+        ...DAY_ACTIONS,
+        forge: {
+          do: [
+            { effects: { 'acting.values.heat': 1 } },
+            { effects: { 'acting.items.sword': 1 } },
+            { when: { 'acting.items.sword.count': { gte: 1 } }, say: 'A sword' },
+          ],
+        },
+      },
+    })
+    const state = initialTravelState({ location: '0,0', mode: 'foot' })
+    const told: [Record<string, number | string>, boolean][] = []
+    const engine = createEngine({ world, rules: rules! })
+    const said = engine
+      .apply(
+        state,
+        { type: 'action', id: 'forge' },
+        { acting: { items: {} } },
+        {
+          see: (effects, refresh) => {
+            told.push([effects, refresh])
+            return refresh ? { acting: { items: { sword: { count: 1 } } } } : undefined
+          },
+        },
+      )
+      .events.flatMap((e) => (e.type === 'SAID' ? [e.text] : []))
+    expect(said).toEqual(['A sword'])
+    // Every step's effects told, in order; asked to tell only after one on items.
+    expect(told).toEqual([
+      [{ 'acting.values.heat': 1 }, false],
+      [{ 'acting.items.sword': 1 }, true],
+    ])
+    // Without the port, the steps see the items as they were.
+    const alone = engine
+      .apply(state, { type: 'action', id: 'forge' }, { acting: { items: {} } })
+      .events.flatMap((e) => (e.type === 'SAID' ? [e.text] : []))
+    expect(alone).toEqual([])
+  })
+
   it('takes an action by another (by:), who acts in it: a role, a character, a parameter, a variable', () => {
     const { rules, errors } = parseTravelRules({
       kind: 'travel-rules',

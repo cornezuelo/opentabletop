@@ -81,6 +81,11 @@ travel-rules/default:
       params:
         thing:
           name: ¿Qué pones en el altar?
+      do:
+        warm:
+          say: 'Está tibio al tacto: consagrado.'
+        lifted:
+          say: 'El frío lo ha abandonado.'
     grumble:
       name: Los mercenarios refunfuñan
       description: Tras un día sin comida suficiente, los mercenarios se niegan a marchar.

@@ -407,6 +407,16 @@ actions:
         effects: { 'acting.items[params.thing].tags': '+hallowed' }
       - when: { 'acting.items[params.thing].tags': barrow-cursed }
         effects: { 'acting.items[params.thing].tags': '-barrow-cursed' }
+      # What it is now, read after the steps above changed its tags.
+      - {
+          id: warm,
+          when: { 'acting.items[params.thing].tags': hallowed },
+          say: 'It is warm to the touch: hallowed.',
+        }
+      - id: lifted
+        when: { 'acting.items[params.thing].tags': armour }
+        unless: { 'acting.items[params.thing].tags': barrow-cursed }
+        say: 'The cold has gone out of it.'
   # The system's own: at dawn after a hungry day, hirelings (if any) refuse to march
   # (a value that blocks travel) until someone talks them round.
   grumble:
