@@ -266,7 +266,7 @@ export const es: Messages<typeof en> = {
     itemName: 'Nombre',
     tags: 'Etiquetas',
     tagsHelp:
-      'Palabras por las que lo leen las condiciones, cada una una pastilla:\n• `light` — `acting.items.tags: light`\n• `food`, `climbing`, `weapon`',
+      "Palabras por las que lo leen las condiciones, cada una una pastilla; un efecto puede cambiar más tarde las de un objeto concreto (`acting.items[params.blade].tags: '+hallowed'`, `-cursed`), que ya no se apila con los demás:\n• `light` — `acting.items.tags: light`\n• `food`, `climbing`, `weapon`",
     needs: 'Requiere',
     needsHelp:
       "Lo que necesita un personaje para tenerlo, leído con él como `self` y la entrada como `item`: el nivel anterior de una capacidad, un nivel, una habilidad. Una acción que ofrece el catálogo (un parámetro **listado** desde `items.<catálogo>`) solo ofrece aquellos cuyo **Requiere** se cumple para quien actúa; si se da a mano o con un efecto, se da igual, y el diario lo dice.\n• `self.values.level` al menos `3`\n• `self.items.quick.count` al menos `1` — el nivel anterior\n• `self.values.level` al menos `'{{item.tier}}'` — su propio nivel\nVacío: cualquiera puede tenerlo.",

@@ -2588,11 +2588,12 @@ export function createTravelEngine(options: {
         const path = written.includes('[') ? namedPath(read, written) : written
         if (!path) return []
         // Whom a fight's next turn goes to, or a thing is handed to, is somebody's id, and
-        // where a thing is moved a place's, whom it's about somebody's: never a number.
+        // where a thing is moved a place's, whom it's about somebody's, its tags words: never
+        // a number.
         if (
           (path === 'encounter.next' ||
             /\.items\.[^.]+\.(?:to|place)$/.test(path) ||
-            /\.items\.[^.]+(?:\.newest)?\.about$/.test(path)) &&
+            /\.items\.[^.]+(?:\.newest)?\.(?:about|tags)$/.test(path)) &&
           typeof change === 'string'
         )
           return [[path, String(evaluate(change, lookupIn(read)) ?? '')]]

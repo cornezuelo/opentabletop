@@ -75,6 +75,12 @@ travel-rules/default:
     cast-bones:
       name: Echar las tabas
       description: 'En un santuario del camino, una vez al día: media hora echando tres tabas (cuatro, quedándose con las tres mejores, para quien tenga renombre 2 o más). Sus caras pueden traer Fortuna con la Luna Ascua llena, presagios aciagos o propicios; si no, 9 o más lee el camino que viene (fatiga −1).'
+    hallow:
+      name: Ponerlo en el altar
+      description: 'En un santuario del camino, una vez al día: una hora de oración sobre algo que lleva un compañero. Si pesa sobre ello una maldición de túmulo, se levanta; si no, un arma queda consagrada, y sus golpes son sagrados desde entonces.'
+      params:
+        thing:
+          name: ¿Qué pones en el altar?
     grumble:
       name: Los mercenarios refunfuñan
       description: Tras un día sin comida suficiente, los mercenarios se niegan a marchar.

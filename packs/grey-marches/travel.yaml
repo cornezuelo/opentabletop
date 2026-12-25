@@ -376,6 +376,37 @@ actions:
     do:
       - { time: 30 }
       - { roll: table.augury }
+  # At a shrine, once a day: an hour of prayer over one thing whoever acts carries (by its
+  # key, `acting.carried.keys`). Its own tags change: a barrow-curse lifted (`-barrow-cursed`),
+  # else a weapon hallowed (`+hallowed`, which the sheet's relic-in-hand counts, so its
+  # blows are hallowed: bestiary.yaml's _What the blow is_). The weapon first, so a cursed one
+  # is only lifted.
+  hallow:
+    group: groups.here
+    name: Lay it on the altar
+    description: 'At a wayside shrine, once a day: an hour of prayer over one thing a companion carries. A barrow-curse on it is lifted; else a weapon is hallowed, and its blows are hallowed from then on.'
+    when: { place.tags: shrine }
+    needs: { acting: { exists: true } }
+    hideWhenUnavailable: true
+    oncePerDay: true
+    params:
+      thing:
+        name: What do you lay on the altar?
+        from: acting.carried.keys
+        where:
+          any:
+            - { 'acting.items[candidate].tags': barrow-cursed }
+            - all:
+                - { 'acting.items[candidate].tags': weapon }
+                - { not: { 'acting.items[candidate].tags': [relic, hallowed] } }
+    do:
+      - { ask: params.thing }
+      - { time: 60 }
+      - when: { 'acting.items[params.thing].tags': weapon }
+        unless: { 'acting.items[params.thing].tags': barrow-cursed }
+        effects: { 'acting.items[params.thing].tags': '+hallowed' }
+      - when: { 'acting.items[params.thing].tags': barrow-cursed }
+        effects: { 'acting.items[params.thing].tags': '-barrow-cursed' }
   # The system's own: at dawn after a hungry day, hirelings (if any) refuse to march
   # (a value that blocks travel) until someone talks them round.
   grumble:

@@ -210,7 +210,7 @@ travel-rules/default:
           detail: 'precio {{characters[params.trader].items[candidate].price}}'
     sell:
       name: Vender
-      description: 'A un mercader que esté aquí: una de las cosas que lleva el grupo, la tenga quien la tenga, por la mitad de su precio en monedas (redondeando hacia abajo).'
+      description: 'A un mercader que esté aquí: una de las cosas que lleva el grupo, la tenga quien la tenga, por la mitad de su precio en monedas (redondeando hacia abajo); nada abollado.'
       params:
         trader:
           name: ¿A quién?

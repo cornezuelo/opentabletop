@@ -38,7 +38,10 @@ sheet/companion:
     un estado que se da hasta su próximo turno (_En guardia_, `lasts: turns`); una maña que se
     activa y se desactiva (el campo `active` de un objeto, con nombre por `levels`, leído en un
     valor hecho de él, `where: { item.id: night-eyes, item.active: 1 }`); lo que tiene en las
-    manos, que dice de qué son sus golpes (`torch-in-hand`, `relic-in-hand`);
+    manos, que dice de qué son sus golpes (`torch-in-hand`, `relic-in-hand`, donde un arma
+    consagrada en un santuario cuenta por una etiqueta suya, `item.tags: [relic, hallowed]`); un
+    estado que se cumple por sí solo mientras lleva algo con una etiqueta suya (_Frío de tumba_,
+    `when: { self.items.tags: barrow-cursed }`, la maldición de la cota del túmulo);
     cada parte con su descripción, que se ve como su ayuda donde aparece la hoja; las dos
     habilidades en que se entrenó un compañero nuevo y luego dos puntos que reparte entre
     ellas al crearlo (`build: { array: [1, 1, 0, 0], points: 2, values: [survival, charisma,
@@ -143,7 +146,7 @@ sheet/companion:
       description: Cuántas antorchas lleva en las manos este compañero; a oscuras, sus golpes son de fuego.
     relic-in-hand:
       name: Reliquia en mano
-      description: 1 con la Espada de Keld en la mano; sus golpes son sagrados.
+      description: 1 con la Espada de Keld, o un arma consagrada en un santuario, en la mano; sus golpes son sagrados.
   groups:
     skills:
       name: Habilidades
@@ -185,6 +188,9 @@ sheet/companion:
     bleary:
       name: Con los ojos pegados
       description: Se quedó dormido en la guardia; Rastreo −1 durante cuatro horas del viaje.
+    grave-chill:
+      name: Frío de tumba
+      description: 'Por sí solo, mientras lleva algo sobre lo que pesa una maldición de túmulo: Supervivencia −1. Ponlo en el altar de un santuario para levantarla.'
     heartened:
       name: Reconfortado
       description: Lo calienta el cordial de las brujas; +1 a Supervivencia durante cuatro horas del viaje.

@@ -679,6 +679,15 @@ export function entryText(e: JournalEntry, context: JournalContext) {
         name: context.memberName?.(path)?.replace(/^.*?: /, '') ?? path,
       })
     }
+    // Its own tags changed by an effect: those it gained (+) and lost (−).
+    case 'ITEM_TAGGED': {
+      const words = (list: unknown, sign: string) =>
+        (Array.isArray(list) ? list : []).map((tag) => `${sign}${String(tag)}`)
+      return t('journal.itemTagged', {
+        name: context.memberName?.(String(d.path)) ?? String(d.path),
+        list: [...words(d.added, '+'), ...words(d.removed, '−')].join(', '),
+      })
+    }
     case 'ITEM_LEFT':
     case 'ITEM_LOOSE':
       return t(e.code === 'ITEM_LEFT' ? 'journal.itemLeft' : 'journal.itemLoose', {

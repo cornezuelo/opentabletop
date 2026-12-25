@@ -958,6 +958,17 @@ export function createSession(options: {
           ...(time !== undefined && { time }),
           data: { path: `${whose(e.character)}.items.${e.item}` },
         })
+      else if (e.type === 'ITEM_TAGGED')
+        add(s, entries, {
+          source: 'travel',
+          code: e.type,
+          ...(time !== undefined && { time }),
+          data: {
+            path: `${whose(e.character)}.items.${e.key}`,
+            added: e.added,
+            removed: e.removed,
+          },
+        })
       else if (e.type === 'ITEM_LEFT' || e.type === 'ITEM_LOOSE' || e.type === 'ITEM_IDENTIFIED')
         add(s, entries, {
           source: 'travel',

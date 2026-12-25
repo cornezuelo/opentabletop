@@ -264,7 +264,7 @@ export const en = {
     itemName: 'Name',
     tags: 'Tags',
     tagsHelp:
-      'Words conditions read it by, each one a pill:\n• `light` — `acting.items.tags: light`\n• `food`, `climbing`, `weapon`',
+      "Words conditions read it by, each one a pill; an effect may change one item's own later (`acting.items[params.blade].tags: '+hallowed'`, `-cursed`), and that one no longer piles with the rest:\n• `light` — `acting.items.tags: light`\n• `food`, `climbing`, `weapon`",
     needs: 'Needs',
     needsHelp:
       "What a character needs to have it, read with them as `self` and the entry as `item`: an ability's tier before it, a level, a skill. An action that offers the catalogue (a parameter **listed** from `items.<catalogue>`) offers only those whose **Needs** hold for the one acting; given by hand or by an effect, it's given all the same, and the journal says it.\n• `self.values.level` at least `3`\n• `self.items.quick.count` at least `1` — the tier before it\n• `self.values.level` at least `'{{item.tier}}'` — its own tier\nEmpty: anyone may have it.",

@@ -678,7 +678,7 @@ id: blow-kind
 tags: [encounters]
 name: What the blow is
 description: |-
-  The kind of a companion's blow, by what they hold: hallowed with the Sword of Keld in hand, fire with a torch in hand in the dark, steel otherwise.
+  The kind of a companion’s blow, by what they hold: hallowed with the Sword of Keld (or a weapon hallowed at a shrine) in hand, fire with a torch in hand in the dark, steel otherwise.
 
   **Shows:** a table with no roll whose rows hold one at a time (`when` / `unless`), naming a kind of damage (`set: { kind: fire }`) that the generator's next field reads; values made of what's in a companion's hands (`acting.values.relic-in-hand`, `torch-in-hand`) and the time of day (`time.tags: dark`).
 entries:

@@ -113,6 +113,33 @@ export function parseCatalogue(raw: unknown): { catalogue?: Catalogue; errors: s
   return errors.length ? { errors } : { catalogue: parsed.data, errors }
 }
 
+/** Whether two items' tags are the same, whatever their order. */
+function sameTags(a: string[] | undefined, b: string[] | undefined): boolean {
+  const x = new Set(a ?? [])
+  const y = new Set(b ?? [])
+  return x.size === y.size && [...x].every((t) => y.has(t))
+}
+
+/**
+ * Tags changed as an effect writes them, words apart (spaces or commas): `+blessed` or a bare
+ * word adds it, `-cursed` takes it away, a leading `=` sets them all (`=` alone: none).
+ */
+export function retagged(tags: readonly string[], written: string): string[] {
+  const text = written.trim()
+  const words = (s: string) => s.split(/[\s,]+/).filter(Boolean)
+  if (text.startsWith('=')) return [...new Set(words(text.slice(1)))]
+  const out = [...tags]
+  for (const word of words(text)) {
+    const tag = word.replace(/^[+-]/, '')
+    if (!tag) continue
+    if (word.startsWith('-')) {
+      const at = out.indexOf(tag)
+      if (at >= 0) out.splice(at, 1)
+    } else if (!out.includes(tag)) out.push(tag)
+  }
+  return out
+}
+
 /** One item a character has. */
 export interface ItemState {
   /** Unique on the character: the item's id, or `<id>-2`, `<id>-3`… for more of them apart. */
@@ -884,6 +911,15 @@ export type ItemEvent =
   | { type: 'ITEM_MOVED'; character: string; item: string; key: string; from?: string; to?: string }
   /** Given though what its entry needs doesn't hold for the character (`needs:`). */
   | { type: 'ITEM_NEEDS_UNMET'; character: string; item: string }
+  /** Its own tags changed by an effect (`items.ring.newest.tags: '+blessed'`). */
+  | {
+      type: 'ITEM_TAGGED'
+      character: string
+      item: string
+      key: string
+      added: string[]
+      removed: string[]
+    }
   /** One of an item was used up: a field that runs out reached its min. */
   | { type: 'ITEM_SPENT'; character: string; item: string; key: string; field: string }
   /** It can't go there: its `fits` says no, or it would be inside itself. */
@@ -1045,6 +1081,7 @@ export function addItem(
       i.from === input.from &&
       i.place === place &&
       i.name === input.name &&
+      sameTags(i.tags, input.tags) &&
       !i.loose === !input.loose &&
       !i.unknown === !input.unknown &&
       !i.holds &&
@@ -1188,6 +1225,18 @@ export function changeItem(
     else delete item.about
     return
   }
+  // Its own tags, words: `+blessed` (or a bare word) adds, `-cursed` takes away, `=a b` sets.
+  if (field === 'tags') {
+    const before = item.tags ?? []
+    const after = retagged(before, String(change))
+    const added = after.filter((t) => !before.includes(t))
+    const removed = before.filter((t) => !after.includes(t))
+    if (!added.length && !removed.length) return
+    if (after.length) item.tags = after
+    else delete item.tags
+    events.push({ type: 'ITEM_TAGGED', character: who, item: item.id, key, added, removed })
+    return
+  }
   if (field === 'count') {
     const { to } = changeValue(item.count, change, { min: 0 })
     if (to === item.count) return
@@ -1243,6 +1292,7 @@ export function identifyItem(
       i.from === item.from &&
       i.place === item.place &&
       i.name === item.name &&
+      sameTags(i.tags, item.tags) &&
       !i.loose === !item.loose &&
       !i.holds &&
       !item.holds &&
@@ -1353,7 +1403,9 @@ export function itemEffect(
         .map(([field]) => field),
     )
     const alike = (i: ItemState) =>
-      !one || Object.entries(one.fields).every(([f, n]) => spent.has(f) || (i.fields[f] ?? n) === n)
+      !one ||
+      (sameTags(i.tags, one.tags) &&
+        Object.entries(one.fields).every(([f, n]) => spent.has(f) || (i.fields[f] ?? n) === n))
     const first = these.find((i) => !i.unknown === !unknown && alike(i))
     if (first) {
       const where = placesOf(items, state).find((p) => p.id === first.place)

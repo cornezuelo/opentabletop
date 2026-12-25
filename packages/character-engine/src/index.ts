@@ -2221,10 +2221,13 @@ export function applyCharacter(
         const id = rest.join('.')
         if (scope === 'items') {
           if (!id || typeof written === 'boolean') continue
-          // Whom it's about is a word (a character's id), its variables read as text.
+          // Whom it's about is a word (a character's id), and its tags words: their variables
+          // read as text.
           const change = /(^|\.)about$/.test(id)
             ? render(String(written).replace(/^\s*=/, ''), lookupIn(seen, options.roller))
-            : resolveChange(written, seen, options.roller)
+            : /(^|\.)tags$/.test(id)
+              ? render(String(written), lookupIn(seen, options.roller))
+              : resolveChange(written, seen, options.roller)
           itemEffect(sheet.items, state, id, change, options.items, events)
           continue
         }

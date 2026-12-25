@@ -7,6 +7,7 @@ import {
   choicesDone,
   countOf,
   characterFacts,
+  retagged,
   createCharacter,
   itemFromCatalogue,
   lookupItems,
@@ -623,6 +624,44 @@ describe('a field that steps, and one item named by its key', () => {
     // A field by its key: that one's.
     s = change(s, { 'items.mail-3.integrity': -1 }).state
     expect(s.items!.map((i) => i.fields.integrity)).toEqual([8, 4])
+  })
+
+  it("change one item's own tags, read where its tags are, kept apart from like ones", () => {
+    let s = createCharacter(worn!, 'test/knight', { id: 'ser' })
+    s = change(s, { 'items.mail': 2 }).state
+    // The newest given a tag: split off the pile, the others plain.
+    const tagged = change(s, { 'items.mail': 1, 'items.mail.newest.tags': '+blessed +warded' })
+    s = tagged.state
+    expect(s.items!.map((i) => [i.key, i.count, i.tags ?? []])).toEqual([
+      ['mail', 2, []],
+      ['mail-2', 1, ['blessed', 'warded']],
+    ])
+    expect(tagged.events).toContainEqual({
+      type: 'ITEM_TAGGED',
+      character: 'ser',
+      item: 'mail',
+      key: 'mail-2',
+      added: ['blessed', 'warded'],
+      removed: [],
+    })
+    // Read as any item's tags: every tag held, that one's by its key.
+    const facts = characterFacts(s, worn!) as { items: Record<string, { tags: string[] }> }
+    expect(facts.items.tags).toContain('blessed')
+    expect(facts.items['mail-2'].tags).toEqual(['blessed', 'warded'])
+    // Another given joins the plain pile, never the blessed one.
+    s = change(s, { 'items.mail': 1 }).state
+    expect(s.items!.map((i) => [i.key, i.count])).toEqual([
+      ['mail', 3],
+      ['mail-2', 1],
+    ])
+    // One by its key: a tag taken away (a word alone adds), then all set at once.
+    s = change(s, { 'items.mail-2.tags': '-warded cursed' }).state
+    expect(s.items![1].tags).toEqual(['blessed', 'cursed'])
+    s = change(s, { 'items.mail-2.tags': '=cursed' }).state
+    expect(s.items![1].tags).toEqual(['cursed'])
+    // Nothing that changes: no event.
+    expect(change(s, { 'items.mail-2.tags': '+cursed' }).events).toEqual([])
+    expect(retagged(['a'], '= ')).toEqual([])
   })
 
   it('step down a die, and reach one item by its key in effects and reads', () => {

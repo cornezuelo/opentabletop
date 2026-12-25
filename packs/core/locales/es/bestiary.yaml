@@ -99,7 +99,7 @@ fallen:
   description: |-
     Lo que llevaba encima un enemigo que cayó: poca cosa, un escudo abollado, o un día de comida.
 
-    **Enseña:** una tabla tirada cuando se va uno de los presentes (`on: present.leave`), solo por uno que cayó (`when: { acting.conditions: down }`), leída actuando como él; un objeto dado gastado (el escudo un paso abajo en su desgaste, `party.items.shield.newest.wear: -1`: el que se acaba de dar, no uno que ya se tenga).
+    **Enseña:** una tabla tirada cuando se va uno de los presentes (`on: present.leave`), solo por uno que cayó (`when: { acting.conditions: down }`), leída actuando como él; un objeto dado gastado (el escudo un paso abajo en su desgaste, `party.items.shield.newest.wear: -1`: el que se acaba de dar, no uno que ya se tenga) y con una etiqueta suya (`party.items.shield.newest.tags: '+dented'`: ese escudo solo, que ningún mercader compra, el Vender de las reglas).
   entries:
     nothing: Nada que merezca la pena
     shield: Un escudo abollado

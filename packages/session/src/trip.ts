@@ -1501,6 +1501,7 @@ function undeclaredEffects(
         f === 'count' ||
         f === 'place' ||
         f === 'about' ||
+        f === 'tags' ||
         f === 'unknown' ||
         f === 'known' ||
         !!own?.items?.fields?.[f] ||

@@ -291,7 +291,7 @@ wide-blow:
 blow-kind:
   name: Lo que es el golpe
   description: |-
-    El tipo del golpe de un compañero, por lo que lleva: sagrado con la Espada de Keld en la mano, de fuego con una antorcha en la mano a oscuras, de acero si no.
+    El tipo del golpe de un compañero, por lo que lleva: sagrado con la Espada de Keld (o un arma consagrada en un santuario) en la mano, de fuego con una antorcha en la mano a oscuras, de acero si no.
 
     **Enseña:** una tabla sin tirada cuyas filas se cumplen de una en una (`when` / `unless`), que nombra un tipo de daño (`set: { kind: fire }`) que lee el campo siguiente del generador; valores hechos de lo que tiene en las manos un compañero (`acting.values.relic-in-hand`, `torch-in-hand`) y la hora del día (`time.tags: dark`).
   entries:

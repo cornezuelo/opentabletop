@@ -444,6 +444,95 @@ describe('the bundled packs make foes from their bestiaries', () => {
     ])
   })
 
+  it("the fallen's things with tags of their own: Core's dented shield, the Marches' barrow-curse lifted at a shrine", () => {
+    // Core: the dented shield given its own tag, beside a whole one; no trader buys it.
+    const coreRules = partyOf(core)
+    const hero = newMember(coreRules, { id: 'ana', name: 'Ana' }, BARE)
+    let c = startTrip({ system: core, location: 'a', members: [hero], seed: 'x' }).session
+    c = applyResult(c, { effects: { 'party.items.shield': 1 } }, {}, coreRules)
+    c = applyResult(c, rollUntil('core/table.fallen', 'shield', {}).value, {}, coreRules)
+    expect(c.members![0].items!.map((i) => [i.key, i.tags])).toEqual([
+      ['shield', ['armour']],
+      ['shield-2', ['armour', 'dented']],
+    ])
+    c = applyResult(c, { effects: { 'present.trader': 1 } }, {}, coreRules)
+    const market = {
+      system: core,
+      world: heath,
+      oracle: createOracleEngine({ registry, random: seeded(1) }),
+    }
+    // Sold: only the whole one is offered.
+    const selling = stepTrip(market, { ...c, acting: 'ana' }, { type: 'action', id: 'sell' })
+    expect(selling.state.travel.waiting).toMatchObject({ ask: 'ware', choices: ['shield'] })
+    const sold = stepTrip(market, selling.state, { type: 'resume', choice: 'shield' })
+    expect(sold.state.members![0].items!.map((i) => i.key)).toEqual(['shield-2'])
+
+    // The Grey Marches: the barrow mail, cursed by a tag of its own, chills whoever carries it.
+    const rules = partyOf(marches)
+    const kael = newMember(rules, { id: 'kael', name: 'Kael' }, BARE)
+    const shrine = { ...heath, place: () => ({ terrain: 'heath', tags: ['shrine'] }) }
+    let s = startTrip({
+      system: marches,
+      location: 'a',
+      members: [kael],
+      seed: 'x',
+      time: 9 * 60,
+    }).session
+    s = applyResult(s, { effects: { 'party.items.hunting-bow': 1 } }, {}, rules)
+    const cursed = rollUntil('grey-marches/table.fallen', 'barrow-mail', {
+      acting: { tags: ['undead'] },
+    })
+    s = applyResult(s, cursed.value, {}, rules)
+    const mail = s.members![0].items!.find((i) => i.id === 'mail')!
+    expect([mail.place, mail.tags]).toEqual(['body', ['armour', 'barrow-cursed']])
+    const sheet = rules.sheet!.def
+    expect(characterFacts(s.members![0], sheet).conditions).toContain('grave-chill')
+    // At a shrine, on the altar: the curse lifted, that mail's tag gone; Grave-chill with it.
+    const at = {
+      system: marches,
+      world: shrine,
+      oracle: createOracleEngine({ registry, random: seeded(1) }),
+    }
+    // The player chooses here (not the computer), and the shrine's checks wait.
+    s = { ...s, choosesForMe: undefined, acting: 'kael' }
+    const laying = stepTrip(at, s, { type: 'action', id: 'hallow' })
+    // What may go on the altar: the cursed mail and the bow, never the rations.
+    expect(laying.state.travel.waiting).toMatchObject({
+      ask: 'thing',
+      choices: ['hunting-bow', 'mail'],
+    })
+    const lifted = stepTrip(at, laying.state, { type: 'resume', choice: 'mail' })
+    const after = lifted.state.members![0]
+    expect(after.items!.find((i) => i.key === 'mail')!.tags).toEqual(['armour'])
+    expect(characterFacts(after, sheet).conditions).not.toContain('grave-chill')
+    expect(lifted.entries.some((e) => e.code === 'ITEM_TAGGED')).toBe(true)
+    // Another trip, a bow in hand (the rations it starts with put down): hallowed, a relic in
+    // hand, its blows hallowed.
+    let held: SessionState = {
+      ...startTrip({
+        system: marches,
+        location: 'a',
+        members: [newMember(rules, { id: 'kael', name: 'Kael' }, BARE)],
+        seed: 'y',
+        time: 9 * 60,
+      }).session,
+      choosesForMe: undefined,
+      acting: 'kael',
+    }
+    held = applyResult(
+      held,
+      { effects: { 'characters.kael.items.ration': -2, 'characters.kael.items.hunting-bow': 1 } },
+      {},
+      rules,
+    )
+    expect(held.members![0].items!.map((i) => [i.key, i.place])).toEqual([['hunting-bow', 'hands']])
+    const hallowing = stepTrip(at, held, { type: 'action', id: 'hallow' })
+    const blessed = stepTrip(at, hallowing.state, { type: 'resume', choice: 'hunting-bow' })
+    const hand = blessed.state.members![0]
+    expect(hand.items![0].tags).toEqual(['weapon', 'hallowed'])
+    expect(valuesNow(sheet, hand)['relic-in-hand']).toBe(1)
+  })
+
   it('the Grey Marches: the fallen are stripped as they leave, by who they were', () => {
     const rules = partyOf(marches)
     const members = [newMember(rules, { id: 'kael', name: 'Kael' }, BARE)]

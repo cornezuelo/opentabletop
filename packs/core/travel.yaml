@@ -527,10 +527,11 @@ actions:
       - { effects: { 'characters[params.trader].items[params.ware].to': acting } }
   # And the other way: one of the things the party carries, whoever has it (`from:
   # party.carried.keys`), for half its price, handed to the trader (`….to:
-  # '{{params.trader}}'`), who'll sell it on.
+  # '{{params.trader}}'`), who'll sell it on; never one tagged dented (a tag of that one
+  # alone: the fallen's shield, bestiary.yaml).
   sell:
     name: Sell
-    description: 'To a trader here: one of the things the party carries, whoever has it, for half its price in coins (rounded down).'
+    description: 'To a trader here: one of the things the party carries, whoever has it, for half its price in coins (rounded down); nothing dented.'
     when: { present.trader.count: { gte: 1 } }
     needs: { acting: { exists: true } }
     hideWhenUnavailable: true
@@ -543,7 +544,9 @@ actions:
         name: What do you sell?
         optional: true
         from: party.carried.keys
-        where: { 'party.items[candidate].price': { gte: 2 } }
+        where:
+          'party.items[candidate].price': { gte: 2 }
+          not: { 'party.items[candidate].tags': dented }
         detail: 'pays {{floor(party.items[candidate].price / 2)}}'
     do:
       - { ask: params.trader }

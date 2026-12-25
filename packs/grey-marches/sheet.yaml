@@ -41,7 +41,10 @@ description: |-
   given until their next turn (_Braced_, `lasts: turns`); a knack switched on and off (an
   item's field `active`, named by `levels`, read in a value made of it,
   `where: { item.id: night-eyes, item.active: 1 }`); what's in their hands naming the kind of
-  their blows (`torch-in-hand`, `relic-in-hand`); every part with a description,
+  their blows (`torch-in-hand`, `relic-in-hand`, where a weapon hallowed at a shrine counts by a
+  tag of its own, `item.tags: [relic, hallowed]`); a condition that holds by itself while they
+  carry a thing with a tag of its own (_Grave-chill_, `when: { self.items.tags: barrow-cursed }`,
+  the barrow mail's curse); every part with a description,
   shown as its help where the sheet is met; the two skills a new companion was trained in,
   then two points they spread among their skills as they're made (`build: { array: [1, 1,
   0, 0], points: 2, values: [survival, charisma, pathfinding, stealth], max: 2 }`: the
@@ -270,10 +273,12 @@ values:
     description: How many torches this companion holds; in the dark, their blows are fire.
     from: { count: items, where: { place.tags: hand, item.tags: light } }
     group: gear
+  # A weapon hallowed at a shrine's altar (its own tag, travel.yaml's _Lay it on the altar_)
+  # counts as a relic.
   relic-in-hand:
     name: Relic in hand
-    description: 1 with the Sword of Keld in hand; their blows are hallowed.
-    from: { count: items, where: { place.tags: hand, item.tags: relic } }
+    description: 1 with the Sword of Keld, or a weapon hallowed at a shrine, in hand; their blows are hallowed.
+    from: { count: items, where: { place.tags: hand, item.tags: [relic, hallowed] } }
     group: gear
 # The headings the values are shown under, in this order.
 # Each group's description is its help where the sheet is shown, like every part's.
@@ -330,6 +335,13 @@ conditions:
     description: Nodded off on watch; Pathfinding −1 for four hours of the journey.
     lasts: minutes
     adds: { pathfinding: -1 }
+  # While they carry something a barrow-curse lies on (an item's own tag, given as it's found:
+  # treasure.yaml's barrow mail), by itself; lifted at a shrine's altar (travel.yaml).
+  grave-chill:
+    name: Grave-chill
+    description: 'By itself, while they carry something a barrow-curse lies on: Survival −1. Lay it on a shrine’s altar to lift the curse.'
+    when: { self.items.tags: barrow-cursed }
+    adds: { survival: -1 }
   heartened:
     name: Heartened
     description: Warmed by the hedge-witches' cordial; +1 Survival for four hours of the journey.
