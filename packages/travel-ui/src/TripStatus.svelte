@@ -244,8 +244,9 @@
     {/if}
   </div>
   {#if strip && more}<div class="long">{@render longForm()}</div>{/if}
-  {#if strip && !scene}
-    <!-- Today and tomorrow: light and dark, where the trip was, the time now. -->
+  {#if strip}
+    <!-- Today and tomorrow: light and dark, where the trip was, the time now (a scene's
+         hours pass too). -->
     <DayBar
       {calendar}
       journal={session.journal}

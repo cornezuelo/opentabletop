@@ -697,6 +697,7 @@ export const es: Messages<typeof en> = {
       '¿Terminar la escena «{scene}»? Su elenco vuelve a la campaña y su diario se descarta.',
     unnamed: 'Escena {n}',
     systemWhere: 'Una escena se juega con el sistema de su campaña.',
+    there: 'Quién está',
   },
   play: {
     systemWhere: 'Un viaje se queda con el sistema con el que empezó: otro sistema es otro viaje.',
@@ -728,6 +729,10 @@ export const es: Messages<typeof en> = {
     connectionsHelp:
       'Qué hay entre esta casilla y la siguiente, como en un mapa. Lo que eso hace depende del sistema:\n• los caminos suelen ser más rápidos (`road` × `1.5`)\n• un sistema puede saltarse algunas comprobaciones en ellos (**Salvo si** `trip.connections: road`)\n• un río por sí solo se cruza (`trip.crossing: river`); un camino marcado con él hace pasar por encima\n• un tipo del sistema puede empezar cerrado, hasta que una acción lo abra',
     addHex: 'Añadir una casilla',
+    wayLine: 'El camino: el grupo en la casilla {n} de {count}',
+    editWay: 'Editar el camino',
+    editWayLine:
+      '{count} casillas · terreno, etiquetas y caminos o ríos entre ellas (las recorridas no cambian)',
     remove: 'Quitar',
     destinationHint: 'Añade casillas al camino para ponerte en marcha.',
     arrivedHint: 'Añade más casillas para seguir.',

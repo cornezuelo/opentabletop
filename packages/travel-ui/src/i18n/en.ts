@@ -708,6 +708,7 @@ export const en = {
       'End the scene “{scene}”? Its cast goes back to the campaign, and its journal is discarded.',
     unnamed: 'Scene {n}',
     systemWhere: 'A scene plays with its campaign’s system.',
+    there: 'Who is there',
   },
   play: {
     systemWhere: 'A trip keeps the system it started with: another system is another trip.',
@@ -739,6 +740,10 @@ export const en = {
     connectionsHelp:
       'What lies between this cell and the next one, as on a map. What that does depends on the system:\n• roads are often faster (`road` × `1.5`)\n• a system may skip some checks on them (**Skip if** `trip.connections: road`)\n• a river alone is crossed (`trip.crossing: river`); a road ticked with it takes the party over\n• a kind of the system may start shut, until an action opens it',
     addHex: 'Add a cell',
+    wayLine: 'The way: the party at cell {n} of {count}',
+    editWay: 'Edit the way',
+    editWayLine:
+      '{count} cells · terrain, tags and roads or rivers between them (cells walked stay as they are)',
     remove: 'Remove',
     destinationHint: 'Add cells to the way to set off.',
     arrivedHint: 'Add more cells to keep going.',

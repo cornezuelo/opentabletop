@@ -19,6 +19,7 @@ export {
   connectionChoices,
   connectionName,
   PALETTE,
+  paletteColor,
   terrainChoiceGroups,
   terrainChoices,
   terrainName,
@@ -42,7 +43,7 @@ export {
   type TripStoreOptions,
 } from './trips.svelte'
 export { askTimePassed, timeBehind } from './timePassed'
-export { WATER, wayWorld, type WayHex } from './way'
+export { WATER, wayCells, wayWorld, type WayCell, type WayHex } from './way'
 export { default as PartyMembers } from './PartyMembers.svelte'
 export { memberLabel, memberNamer } from './members'
 export { dayPartsLine, divisionName, partName } from './dayParts'

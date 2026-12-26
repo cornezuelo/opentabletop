@@ -1,4 +1,4 @@
-import { DEFAULT_TERRAINS, TERRAIN_GROUPS, terrainGroup } from '@open-tabletop/map'
+import { DEFAULT_TERRAINS, TERRAIN_GROUPS, TERRAIN_SETS, terrainGroup } from '@open-tabletop/map'
 import { localize, type TravelSystem } from '@open-tabletop/session'
 import { vocabulary } from '@open-tabletop/ui-kit'
 import { idText, type Translate } from './i18n'
@@ -40,3 +40,16 @@ export const terrainName = (t: Translate, id: string, by?: NamedBy): string =>
 export const connectionName = (t: Translate, id: string, by?: NamedBy): string =>
   (by && localize(by.system.rules.connections?.[id]?.name, by.locale, 'en')) ||
   idText(t, `connectionKinds.${id}`, id)
+
+/** Every terrain of Map's palettes by id, for their colours where there's no map. */
+const PAINTED = new Map(
+  Object.values(TERRAIN_SETS)
+    .flat()
+    .map((terrain) => [terrain.id, terrain.color]),
+)
+
+/**
+ * A terrain's colour where there's no map to say it (Travel's way, a scene's place): the
+ * colour Map's palettes give it; a terrain only a system names has none.
+ */
+export const paletteColor = (id: string): string | undefined => PAINTED.get(id)

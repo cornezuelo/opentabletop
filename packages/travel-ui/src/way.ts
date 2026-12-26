@@ -1,4 +1,4 @@
-import type { TravelWorld } from '@open-tabletop/travel-engine'
+import type { TravelState, TravelWorld } from '@open-tabletop/travel-engine'
 
 /** The default palette's water terrains (Map's map palette decides there). */
 export const WATER = ['lake', 'sea', 'deep-sea']
@@ -57,5 +57,36 @@ export function wayWorld(way: readonly WayHex[], cellKm: number): TravelWorld {
       const kind = found.kinds.find((k) => !LINES.includes(k)) ?? found.kinds[0]
       return kind === undefined ? undefined : { id: `leg-${found.i}`, kind }
     },
+  }
+}
+
+/** One hex of the way as it's drawn while playing (`wayCells`). */
+export interface WayCell extends WayHex {
+  /** Its place on the way, from 0. */
+  i: number
+  /** Walked (behind the party), where the party is, on the route ahead, or off it. */
+  state: 'passed' | 'here' | 'ahead' | 'off'
+}
+
+/**
+ * The way as the trip stands on it: the hexes behind the party, its own, those its route
+ * still crosses to the destination, and the rest; `towards`, the next hex of its route while
+ * it's already on its way there (time spent on that leg).
+ */
+export function wayCells(
+  way: readonly WayHex[],
+  travel: Pick<TravelState, 'location' | 'route' | 'progress'>,
+): { cells: WayCell[]; towards?: number } {
+  const here = Number(travel.location)
+  const route = new Set((travel.route ?? []).slice(1).map(Number))
+  const cells = way.map((hex, i): WayCell => ({
+    ...hex,
+    i,
+    state: i === here ? 'here' : route.has(i) ? 'ahead' : i < here ? 'passed' : 'off',
+  }))
+  const next = travel.route?.[1]
+  return {
+    cells,
+    ...(next !== undefined && travel.progress > 0 && { towards: Number(next) }),
   }
 }

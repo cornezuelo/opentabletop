@@ -132,7 +132,7 @@ Si el mapa o el viaje trae un mundo propio (un reloj del mundo, facciones, tirad
 
 ### Escenas
 
-Una **escena** es un combate (o cualquier momento) sin viaje: el elenco de la campaña quieto en un sitio con quienes se enfrentan a él, jugado aquí como un viaje que no va a ninguna parte, con el mismo panel que el de Viajes ([Jugar un viaje](../travel/02-playing.md)): sus acciones, la pestaña **Grupo** y el diario.
+Una **escena** es un combate (o cualquier momento) sin viaje: el elenco de la campaña quieto en un sitio con quienes se enfrentan a él, jugado aquí como un viaje que no va a ninguna parte, con el mismo panel que el de Viajes ([Jugar un viaje](../travel/02-playing.md)): sus acciones, la pestaña **Grupo** y el diario. Donde Viajes dibuja el camino, una escena muestra su sitio: una ficha del color de su terreno, el nombre de la escena, su terreno y sus etiquetas, y quién está (los miembros del grupo, rodeados, y después los presentes, varias copias de una plantilla contadas, _Bandido ×3_). Encima, la franja con la hora y el día como una barra; debajo, la tarjeta de lo que pasa ahora (una tirada tuya, un momento importante, **Continuar**); y se oscurece al caer la noche. El panel queda a su derecha (debajo, en una pantalla estrecha).
 
 ¿Viaje o escena? Un viaje va a alguna parte, una escena se queda donde está: [Viajes y escenas](03-trips-and-scenes.md) los compara.
 

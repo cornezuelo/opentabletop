@@ -12,6 +12,8 @@ import { corePack, coreSystem } from '../../session/src/core.testing'
 import { describe, expect, it, vi } from 'vitest'
 import { createCampaign, type Campaign } from '@open-tabletop/campaign'
 import type { CampaignKeeper } from '@open-tabletop/ui-kit'
+import { render } from 'svelte/server'
+import SceneRoom from './SceneRoom.svelte'
 import { readTrips, TripStore } from './trips.svelte'
 
 const KEY = 'opentabletop.travel.trips'
@@ -329,6 +331,15 @@ describe('a trip store', () => {
     const session = store.saved.session!
     expect(session.present?.map((p) => p.character.id)).toEqual(['foe', 'foe-2'])
     expect(session.journal.length).toBeGreaterThan(0)
+    // Played where a map would be: its place, who is there (the copies counted), the day's
+    // strip over it, and the trip's panel beside it without a status of its own.
+    const page = render(SceneRoom, {
+      props: { scenes: store, campaign, systems: [system], locale: 'en', onopen: () => {} },
+    }).body
+    expect(page).toContain('class="scene-place')
+    expect(page).toMatch(/<h3[^>]*>Scene 1<\/h3>/)
+    expect(page).toMatch(/<li[^>]*>[^<]+ ×2<\/li>/)
+    expect(page.match(/class="status\b[^"]*"/g)).toEqual([expect.stringContaining('strip')])
     // It plays in the campaign as a trip does.
     await store.step({ type: 'action', id: 'fight' })
     expect(campaign.playing).toMatchObject({ app: 'scene', id: store.saved.id })

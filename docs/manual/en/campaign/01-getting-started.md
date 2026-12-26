@@ -132,7 +132,7 @@ If the map or trip brings a world of its own (a world clock, factions, Oracle ro
 
 ### Scenes
 
-A **scene** is a fight (or any moment) without a trip: the campaign's cast standing at one place with whoever they face, played here as a trip that goes nowhere, with the same panel as Travel's ([Playing a trip](../travel/02-playing.md)): its actions, **Party** tab and journal.
+A **scene** is a fight (or any moment) without a trip: the campaign's cast standing at one place with whoever they face, played here as a trip that goes nowhere, with the same panel as Travel's ([Playing a trip](../travel/02-playing.md)): its actions, **Party** tab and journal. Where Travel draws the way, a scene shows its place: a tile in its terrain's colour, the scene's name, its terrain and tags, and who is there (the party's members, ringed, then those present, several copies of one template counted, _Bandit ×3_). Over it, the strip with the time and the day as a bar; under it, the card of what happens now (a roll of yours, an important moment, **Continue**); and it darkens as night falls. The panel is at its right (under it, on a narrow screen).
 
 Trip or scene? A trip goes somewhere, a scene stays where it is: [Trips and scenes](03-trips-and-scenes.md) compares them.
 

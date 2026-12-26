@@ -7,6 +7,8 @@
   import { translator } from './i18n'
   import { terrainName } from './terrains'
   import TripPanel from './TripPanel.svelte'
+  import PlayView from './PlayView.svelte'
+  import ScenePlace from './ScenePlace.svelte'
   import type { TableRow } from './turns'
   import { sceneSystem, type Saved, type TripStore } from './trips.svelte'
   import { wayWorld } from './way'
@@ -117,33 +119,56 @@
     {#if shown}<button class="danger" onclick={end}>{t('scenes.end')}</button>{/if}
   </div>
   {#if playing && scenes.saved.session}
-    <TripPanel
-      {system}
-      oracle={scenes.oracle}
-      session={scenes.saved.session}
-      startDay={scenes.saved.startDay}
-      {locale}
-      hexLabel={() => (shown ? sceneLabel(shown) : '')}
-      terrainName={(id) => terrainName(t, id, { system, locale })}
-      world={wayWorld(scenes.saved.way, scenes.cellKm)}
-      title={shown ? sceneLabel(shown) : ''}
-      {nameOf}
-      {rowsOf}
-      scene
-      onstep={(action) => scenes.step(action)}
-      place={scenes.place}
-      systemWhere={t('scenes.systemWhere')}
-      {uses}
-      onedit={(update) => scenes.edit(update)}
-      onshare={(moved) => scenes.share(moved)}
-      worldWaiting={scenes.worldWaiting()}
-      onworld={(choice) => scenes.answerWorld(choice)}
-      canUndo={scenes.canUndo}
-      onundo={() => void scenes.undoStep()}
-      rolls={scenes.lastRolls}
-      onreroll={(offer, picked) => void scenes.rollAgain(offer, picked)}
-      undoKeys
-    />
+    <div class="play">
+      <!-- The scene played where a map would be: its place, the day, the moment at its foot. -->
+      <PlayView
+        {system}
+        session={scenes.saved.session}
+        startDay={scenes.saved.startDay}
+        {locale}
+        hexLabel={() => (shown ? sceneLabel(shown) : '')}
+        scene
+        terrainName={(id) => terrainName(t, id, { system, locale })}
+        {nameOf}
+        onstep={(action) => scenes.step(action)}
+      >
+        <ScenePlace
+          place={scenes.saved.way[0]}
+          name={shown ? sceneLabel(shown) : ''}
+          session={scenes.saved.session}
+          {system}
+          {locale}
+        />
+      </PlayView>
+      <TripPanel
+        {system}
+        oracle={scenes.oracle}
+        session={scenes.saved.session}
+        startDay={scenes.saved.startDay}
+        {locale}
+        hexLabel={() => (shown ? sceneLabel(shown) : '')}
+        terrainName={(id) => terrainName(t, id, { system, locale })}
+        world={wayWorld(scenes.saved.way, scenes.cellKm)}
+        title={shown ? sceneLabel(shown) : ''}
+        {nameOf}
+        {rowsOf}
+        scene
+        onstep={(action) => scenes.step(action)}
+        place={scenes.place}
+        systemWhere={t('scenes.systemWhere')}
+        {uses}
+        onedit={(update) => scenes.edit(update)}
+        onshare={(moved) => scenes.share(moved)}
+        worldWaiting={scenes.worldWaiting()}
+        onworld={(choice) => scenes.answerWorld(choice)}
+        canUndo={scenes.canUndo}
+        onundo={() => void scenes.undoStep()}
+        rolls={scenes.lastRolls}
+        onreroll={(offer, picked) => void scenes.rollAgain(offer, picked)}
+        undoKeys
+        status={false}
+      />
+    </div>
   {/if}
 </div>
 
@@ -153,7 +178,22 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    max-width: 640px;
+    container-type: inline-size;
+  }
+
+  /* The place and the trip's panel side by side, as a trip's way and panel are. */
+  .play {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+    gap: 24px;
+    align-items: start;
+  }
+
+  @container (max-width: 760px) {
+    /* One column no wider than the room: the way's row scrolls instead of widening it. */
+    .play {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .bar {

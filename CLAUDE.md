@@ -103,7 +103,7 @@ docs/
   fight-turn.md             # A turn in one piece: what a fight's turn says, its dice and its end, after playing the stage, decided, built
   fight-look.md             # The stage's look: sides, cards that keep their place, the order, the fallen kept, decided, built
   play-rest.md              # The rest of play: Travel's opening, the Party tab, Map's Play before a trip, decided
-  travel-stage.md           # The road as a stage: a trip's steps told over everything like the fight, the map's part crossed in view, to review
+  travel-stage.md           # The road as a stage: a trip told in Play itself (night on the map, the card at its foot, the panel uncluttered, how much stops), Travel's way and scenes alike, decided, built
   dice.md                   # Dice that feel physical: the player's rolls thrown across a table, to review
   cards.md                  # Cards on the table: draws dealt and turned over as the dice are thrown, cards drawn either way up, decided
   tracks-scouting.md        # Tracks and scouting that matter in the Grey Marches, decided

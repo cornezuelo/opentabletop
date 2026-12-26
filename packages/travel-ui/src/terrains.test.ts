@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { coreSystem } from '../../session/src/core.testing'
-import { terrainChoiceGroups, terrainChoices } from './terrains'
+import { paletteColor, terrainChoiceGroups, terrainChoices } from './terrains'
 
 const core = coreSystem()
 
@@ -19,5 +19,14 @@ describe('terrainChoiceGroups', () => {
       rules: { ...core.rules, terrains: { ...core.rules.terrains, ashfall: {} } },
     }
     expect(terrainChoiceGroups(system).find((g) => g.id === 'other')?.terrains).toContain('ashfall')
+  })
+})
+
+describe('paletteColor', () => {
+  it("gives Map's palettes' colour, and none to a terrain only a system names", () => {
+    expect(paletteColor('forest')).toBe('#4f7a3a')
+    // Another palette than the natural one.
+    expect(paletteColor('ruins')).toBe('#7b7068')
+    expect(paletteColor('ashfall')).toBeUndefined()
   })
 })

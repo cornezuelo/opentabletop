@@ -2350,20 +2350,6 @@
     min-width: 0;
   }
 
-  .link {
-    padding: 0;
-    font-size: 12px;
-    color: var(--accent);
-    background: none;
-    border: none;
-    cursor: pointer;
-  }
-
-  .link:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-
   .trip {
     display: flex;
     flex-direction: column;
@@ -2423,13 +2409,6 @@
     grid-template-columns: minmax(90px, 32%) 64px 1fr;
     align-items: center;
     gap: 8px;
-  }
-
-  .row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
-    align-items: end;
-    gap: 6px;
   }
 
   select,

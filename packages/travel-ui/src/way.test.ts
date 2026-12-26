@@ -1,7 +1,7 @@
 import { startTrip, stepTrip, tripFacts } from '@open-tabletop/session'
 import { describe, expect, it } from 'vitest'
 import { coreSystem } from '../../session/src/core.testing'
-import { wayWorld, type WayHex } from './way'
+import { wayCells, wayWorld, type WayHex } from './way'
 
 describe('abstract trips', () => {
   const world = wayWorld(
@@ -65,5 +65,35 @@ describe('what lies between two cells, played with Core', () => {
     expect(world.connections('0', '1')).toEqual([])
     expect(world.crossings?.('1', '0')).toEqual(['river'])
     expect(world.connectionOf?.('0', '1')).toBeUndefined()
+  })
+})
+
+describe('wayCells', () => {
+  const way: WayHex[] = ['plains', 'forest', 'forest', 'hills', 'marsh'].map((terrain) => ({
+    terrain,
+    tags: [],
+    connections: [],
+  }))
+
+  it("marks the cells walked, the party's, the route ahead and the rest", () => {
+    const { cells, towards } = wayCells(way, { location: '1', route: ['1', '2', '3'], progress: 0 })
+    expect(cells.map((c) => c.state)).toEqual(['passed', 'here', 'ahead', 'ahead', 'off'])
+    expect(cells[2]).toMatchObject({ i: 2, terrain: 'forest' })
+    // Standing still: not on its way yet.
+    expect(towards).toBeUndefined()
+  })
+
+  it('says where the party is going while time is spent on the leg', () => {
+    expect(wayCells(way, { location: '1', route: ['1', '2'], progress: 40 }).towards).toBe(2)
+    // Arrived, no route: nothing ahead.
+    const arrived = wayCells(way, { location: '4', progress: 0 })
+    expect(arrived.cells.map((c) => c.state)).toEqual([
+      'passed',
+      'passed',
+      'passed',
+      'passed',
+      'here',
+    ])
+    expect(arrived.towards).toBeUndefined()
   })
 })

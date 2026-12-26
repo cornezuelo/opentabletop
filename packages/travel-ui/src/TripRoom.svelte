@@ -28,6 +28,8 @@
   import type { Saved, TripStore } from './trips.svelte'
   import { wayWorld } from './way'
   import WayEditor from './WayEditor.svelte'
+  import WayLine from './WayLine.svelte'
+  import PlayView from './PlayView.svelte'
   import { pacing } from './pacing.svelte'
 
   /** Play a trip without a map with one system: the way on the left, the trip on the right. */
@@ -194,7 +196,7 @@
 </script>
 
 <div class="room">
-  <div class="play" class:playing={playing && !!session && trip.saved.way.length > 1}>
+  <div class="play">
     <section class="left">
       <!-- What's set once, in one line; Change… unfolds it. -->
       <details class="setup">
@@ -268,7 +270,35 @@
           <TripSetup {systems} system={system.id} {locale} bind:season onrestart={start} />
         </div>
       </details>
-      <WayEditor {trip} {system} {locale} {tags} />
+      {#if playing && session}
+        <!-- The trip played where a map would be: the way as a line, the day, the moment. -->
+        {@const shown = pacing.view(session)}
+        <PlayView
+          {system}
+          session={shown}
+          startDay={trip.saved.startDay}
+          {locale}
+          {hexLabel}
+          destinationHint={t('play.destinationHint')}
+          arrivedHint={t('play.arrivedHint')}
+          terrainName={(id) => terrainName(t, id, { system, locale })}
+          {nameOf}
+          onstep={(action) => trip.step(action)}
+        >
+          <WayLine way={trip.saved.way} session={shown} {system} {locale} />
+        </PlayView>
+        <!-- The way's cells, folded while it's played; open while there's only one, to lay it. -->
+        <details class="edit-way" open={trip.saved.way.length < 2}>
+          <summary
+            >{t('play.editWay')}<span class="hint"
+              >{t('play.editWayLine', { count: trip.saved.way.length })}</span
+            ></summary
+          >
+          <WayEditor {trip} {system} {locale} {tags} />
+        </details>
+      {:else}
+        <WayEditor {trip} {system} {locale} {tags} />
+      {/if}
       {#if !session}
         <!-- No trip going on: the way above, then the one thing to do. -->
         <NeedsCharacters {system} campaign={trip.saved.campaign} {locale} />
@@ -318,6 +348,7 @@
           rolls={trip.lastRolls}
           onreroll={(offer, picked) => void trip.rollAgain(offer, picked)}
           {undoKeys}
+          status={false}
         />
       {/if}
     </section>
@@ -342,6 +373,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    min-width: 0;
   }
 
   .setup > summary {
@@ -370,6 +402,23 @@
     flex-direction: column;
     gap: 12px;
     margin-top: 10px;
+  }
+
+  .edit-way > summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: baseline;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .edit-way > summary .hint {
+    font-weight: 400;
+  }
+
+  .edit-way[open] > summary {
+    margin-bottom: 10px;
   }
 
   .start {
@@ -440,15 +489,12 @@
   }
 
   @container (max-width: 760px) {
+    /* One column no wider than the room: the way's row scrolls instead of widening it. */
     .play {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    /* One column (a phone): on a trip with a way to go, what's played first (the day, the
-       actions, the tabs), the way after it; with one cell yet, the way first, to lay it
-       (docs/mobile.md §2.4). */
-    .playing .right {
-      order: -1;
-    }
+    /* One column (a phone): the way first, as it's played (the day, the moment at its foot)
+       or to be laid, then the trip's panel (docs/mobile.md §2.4). */
   }
 </style>
