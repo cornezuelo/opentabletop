@@ -56,7 +56,7 @@ En el `roll` de una tabla u oráculo, en el `roll` de un campo de generador y de
 | `1d{{party.values.tension}}` | un dado del tamaño que diga un valor                                                       |
 | `2d(dice.feat)kh1`           | dados propios de un pack ([`kind: dice`](07-kinds.md#dados-propios))                       |
 
-Sin `roll`, una tabla elige por `weight` (1 si no tiene): `{ weight: 3, result: peregrino }`.
+Sin `roll`, una tabla elige por `weight` (1 si no tiene) entre las entradas cuyo `when` / `unless` se cumplen: `{ weight: 3, result: peregrino }`. Si se cumplen varias a la vez, elige al azar entre ellas (no sin más la primera), así que una tabla que calcula algo (una fila para cada caso) escribe la condición de cada fila de modo que solo se cumpla una.
 
 ## Rangos
 

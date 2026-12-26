@@ -56,7 +56,7 @@ In a table's or oracle's `roll`, a generator field's `roll`, and inside texts as
 | `1d{{party.values.tension}}` | a die of the size a value says                                                      |
 | `2d(dice.feat)kh1`           | dice of a pack's own ([`kind: dice`](07-kinds.md#dice-of-their-own))                |
 
-Without `roll`, a table picks by `weight` (1 if none): `{ weight: 3, result: pilgrim }`.
+Without `roll`, a table picks by `weight` (1 if none) among the entries whose `when` / `unless` hold: `{ weight: 3, result: pilgrim }`. Several holding at once are picked among at random (not simply the first), so a table that works something out (one row for each case) writes each row's condition so that only one holds.
 
 ## Ranges
 

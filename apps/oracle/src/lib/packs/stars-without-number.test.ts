@@ -1,6 +1,8 @@
 import { createOracleEngine, formatDiagnostic, loadPacks } from '@open-tabletop/oracle-engine'
 import { seeded } from '@open-tabletop/random'
+import { settleCharacter, valuesNow } from '@open-tabletop/character-engine'
 import {
+  applyResult,
   makeMemberSteps,
   newMember,
   partyOf,
@@ -373,5 +375,385 @@ describe.skipIf(!here)('Stars Without Number (personal use)', () => {
       seen.add(easy.entry!).add(hard.entry!)
     }
     expect([...seen].sort()).toEqual(['failure', 'natural-1', 'natural-20', 'success'])
+  })
+
+  // Combat (pp. 49-53): heroes with armor and weapons Readied against the book's NPCs.
+  /** Eden with these items, in the places they go (Readied first), and NPCs of these templates. */
+  function armed(
+    gear: Record<string, number>,
+    values: Record<string, number> = {},
+    foes: Record<string, number> = {},
+  ): SessionState {
+    const members = [hero('eden', { str: 12, hp: 8, 'hp-max': 8, ...values })]
+    const { session } = startTrip({ system, location: 'a', members, time: 9 * 60 })
+    const effects = {
+      ...Object.fromEntries(
+        Object.entries(gear).map(([id, n]) => [`characters.eden.items.${id}`, n]),
+      ),
+      ...Object.fromEntries(Object.entries(foes).map(([t, n]) => [`present.${t}`, n])),
+    }
+    return applyResult(
+      { ...session, acting: 'eden', foesAtOnce: true } as SessionState,
+      { effects },
+      {},
+      partyOf(system),
+    )
+  }
+  const eden = (s: SessionState) => s.members!.find((m) => m.id === 'eden')!
+  const now = (s: SessionState) =>
+    valuesNow(system.sheet!.def, settleCharacter(system.sheet!.def, eden(s)).state)
+  const opts = (seed: string) => ({
+    system,
+    world,
+    oracle: createOracleEngine({ registry, random: seeded(seed) }),
+    locale: 'en',
+  })
+  /** A fight played to its end, Eden attacking the first NPC here each turn with `weapon`. */
+  function fight(start: SessionState, seed: string, weapon?: string) {
+    const o = opts(seed)
+    let done = stepTrip(o, start, { type: 'action', id: 'fight' })
+    const entries = [...done.entries]
+    for (let i = 0; i < 200 && done.state.encounter; i++) {
+      const s = done.state
+      if (s.travel.waiting) done = stepTrip(o, s, { type: 'resume' })
+      else {
+        const foe = s.present!.find((p) => p.at === s.travel.location)!.character.id
+        done = stepTrip(o, s, {
+          type: 'action',
+          id: 'attack',
+          with: { foe, circumstances: '0', fire: 'single', ...(weapon && { weapon }) },
+        })
+      }
+      entries.push(...done.entries)
+    }
+    return { state: done.state, entries }
+  }
+  const rolls = (entries: { data?: Record<string, unknown> }[]) =>
+    entries.flatMap(
+      (e) =>
+        (e.data?.rolls as { source: string; entry?: string; value?: unknown }[] | undefined) ?? [],
+    )
+
+  it('Armor Class: armor Readied or 10, a shield, Dexterity; primitive armor is 10 against firearms', () => {
+    // Dexterity 14: +1.
+    expect(now(armed({}))).toMatchObject({ ac: 11, 'ac-tech': 11, powered: 0 })
+    expect(now(armed({ leather: 1 }))).toMatchObject({ ac: 14, 'ac-tech': 11 })
+    // A shield over AC 15 armor: +1; alone, AC 13.
+    expect(now(armed({ cuirass: 1, shield: 1 }))).toMatchObject({ ac: 17, 'ac-tech': 11 })
+    expect(now(armed({ shield: 1 }))).toMatchObject({ ac: 14 })
+    expect(now(armed({ 'combat-field-uniform': 1 }))).toMatchObject({ ac: 17, 'ac-tech': 17 })
+    expect(now(armed({ 'assault-suit': 1 }))).toMatchObject({ ac: 19, powered: 1 })
+    // Readied holds half the Strength: what doesn't fit is Stowed, and doesn't count.
+    const s = armed(
+      { 'combat-field-uniform': 1, 'mag-rifle': 1, 'woven-body-armor': 1 },
+      { str: 6 },
+    )
+    expect(now(s).ac).toBe(17)
+  })
+
+  it('an attack: 1d20 + attack bonus + skill + modifier against AC; damage plus the modifier', () => {
+    const engine = createOracleEngine({ registry, random: seeded('atk') })
+    const seen = new Set<string>()
+    for (let i = 0; i < 200; i++) {
+      const r = engine.resolve(T('attack'), {
+        params: { foe: 'k', weapon: 'laser-pistol', circumstances: 0, fire: 'single' },
+        acting: {
+          // Shoot-1, Dex +1, attack bonus 0: +3, and +1 for an energy weapon.
+          values: {
+            'attack-bonus': 0,
+            shoot: 1,
+            stab: -1,
+            punch: -1,
+            'str-mod': 0,
+            'dex-mod': 1,
+            warrior: 0,
+          },
+          conditions: {},
+          items: {
+            'laser-pistol': {
+              name: 'Laser Pistol',
+              count: 1,
+              dice: 1,
+              die: 6,
+              plus: 0,
+              str: 0,
+              dex: 1,
+              tl: 4,
+              tags: ['gear', 'weapon', 'ranged', 'shoot', 'pierces', 'energy'],
+            },
+          },
+        },
+        characters: {
+          k: { name: 'Thug', values: { ac: 14, hp: 9, 'hp-max': 9 }, tags: [], conditions: {} },
+        },
+      }).resolution
+      const v = r.value as Record<string, unknown>
+      const hit = v.hit as Record<string, unknown>
+      const total = Number(/\((-?\d+) against AC 14\)/.exec(String(hit.text))![1])
+      expect(hit.lands).toBe(total >= 14 ? 1 : 0)
+      if (hit.lands === 1) {
+        expect(Number(v.dealt)).toBe(Number(v.harm) + 1)
+        expect(Number(v.harm)).toBeLessThanOrEqual(6)
+      } else expect(v.grazed).toBeUndefined()
+      seen.add(String(hit.lands))
+    }
+    expect([...seen].sort()).toEqual(['0', '1'])
+  })
+
+  it('a melee miss still does its Shock against an AC low enough; primitive armor is 10 against what pierces', () => {
+    let n = 0
+    const attack = (
+      weapon: Record<string, unknown>,
+      foe: Record<string, number>,
+      key = 'medium-primitive',
+    ) =>
+      createOracleEngine({ registry, random: seeded(`shock-${n++}`) }).resolve(T('attack'), {
+        params: { foe: 'k', weapon: key, circumstances: 0, fire: 'single' },
+        acting: {
+          values: {
+            'attack-bonus': 0,
+            stab: 0,
+            shoot: 0,
+            punch: -1,
+            'str-mod': 1,
+            'dex-mod': 0,
+            warrior: 0,
+          },
+          conditions: {},
+          items: { [key]: { name: 'Blade', count: 1, ...weapon } },
+        },
+        characters: {
+          k: { name: 'Tribal', values: { hp: 20, 'hp-max': 20, ...foe }, tags: [], conditions: {} },
+        },
+      }).resolution.value as Record<string, unknown>
+    const medium = {
+      dice: 1,
+      die: 6,
+      plus: 1,
+      shock: 2,
+      'shock-ac': 13,
+      str: 1,
+      dex: 1,
+      tl: 0,
+      tags: ['gear', 'weapon', 'melee', 'stab'],
+    }
+    let grazes = 0
+    for (let i = 0; i < 100; i++) {
+      const low = attack(medium, { ac: 13 })
+      if ((low.hit as { lands: number }).lands === 0) {
+        // Shock 2 + Strength +1.
+        expect(low.grazed).toBe(3)
+        grazes++
+      }
+      const high = attack(medium, { ac: 14 })
+      if ((high.hit as { lands: number }).lands === 0) expect(high.grazed).toBeUndefined()
+      // A monoblade treats AC 16 primitive armor as 10.
+      const adv = attack(
+        { ...medium, tl: 4, tags: [...medium.tags, 'pierces'] },
+        { ac: 16, primitive: 1 },
+        'medium-advanced',
+      )
+      expect(adv.guard).toBe(10)
+      expect(attack(medium, { ac: 16, primitive: 1 }).guard).toBe(16)
+    }
+    expect(grazes).toBeGreaterThan(0)
+  })
+
+  it('fights to the end: initiative 1d8 + Dex, NPCs attacking against AC, going down and breaking', () => {
+    let won = 0
+    let fell = 0
+    let broke = 0
+    for (let i = 0; i < 30; i++) {
+      const start = armed(
+        { 'medium-advanced': 1, 'security-armor': 1 },
+        { stab: 1 },
+        { 'gang-member': 2 },
+      )
+      const { state, entries } = fight(start, `gang-${i}`, 'medium-advanced')
+      const codes = entries.map((e) => e.code)
+      expect(codes).toContain('ENCOUNTER_STARTED')
+      expect(codes).toContain('ENCOUNTER_ENDED')
+      const sources = rolls(entries).map((r) => r.source)
+      expect(sources).toContain(T('attack-roll'))
+      if (sources.includes(T('morale')) && rolls(entries).some((r) => r.entry === 'break')) broke++
+      const e = eden(state)
+      if (e.conditions?.['mortally-wounded'] || e.conditions?.dead) fell++
+      else if (!state.present?.some((p) => p.at === state.travel.location)) won++
+      // Once over, nobody's left prone and the luck is back.
+      expect(e.conditions?.['luck-spent']).toBeUndefined()
+    }
+    expect(won).toBeGreaterThan(10)
+    expect(broke).toBeGreaterThan(0)
+    expect(won + fell).toBeGreaterThan(20)
+  })
+
+  it('at zero hit points, mortally wounded; stabilized by Heal against 10 + the rounds; dead after six', () => {
+    const o = opts('down')
+    const two = (values: Record<string, number> = {}) => {
+      const members = [
+        hero('eden', { hp: 0, 'hp-max': 8 }),
+        hero('randall', { heal: 1, 'int-mod': 1, ...values }),
+      ]
+      const { session } = startTrip({ system, location: 'a', members, time: 9 * 60 })
+      return applyResult(
+        { ...session, acting: 'randall', foesAtOnce: true } as SessionState,
+        {
+          effects: {
+            'characters.eden.values.hp': '=0',
+            'characters.eden.conditions.mortally-wounded': true,
+          },
+        },
+        {},
+        partyOf(system),
+      )
+    }
+    const s = two()
+    const down = s.members!.find((m) => m.id === 'eden')!
+    expect(down.conditions?.['mortally-wounded']).toBeTruthy()
+    let stable = 0
+    let failed = 0
+    for (let i = 0; i < 30; i++) {
+      const out = stepTrip(opts(`st-${i}`), s, {
+        type: 'action',
+        id: 'stabilize',
+        with: { whom: 'eden', tools: '8' },
+      })
+      const r = rolls(out.entries).find((x) => x.source === T('stabilize'))!
+      const e = out.state.members!.find((m) => m.id === 'eden')!
+      if (r.entry === 'stable') {
+        stable++
+        expect(e.conditions?.stabilized).toBeTruthy()
+        expect(e.conditions?.['mortally-wounded']).toBeFalsy()
+      } else failed++
+    }
+    expect(stable).toBeGreaterThan(0)
+    expect(failed).toBeGreaterThan(0)
+    // In a fight with nobody to stabilize them, they bleed a round at a time, dead after the sixth.
+    let f = stepTrip(
+      o,
+      applyResult(
+        s,
+        {
+          effects: {
+            'present.apex-predator': 1,
+            'characters.randall.values.hp-max': '=99',
+            'characters.randall.values.hp': '=99',
+          },
+        },
+        {},
+        partyOf(system),
+      ),
+      { type: 'action', id: 'fight' },
+    )
+    for (let i = 0; i < 80 && f.state.encounter; i++) {
+      if (f.state.travel.waiting) f = stepTrip(o, f.state, { type: 'resume' })
+      else f = stepTrip(o, f.state, { type: 'action', id: 'total-defense' })
+      if (f.state.members!.find((m) => m.id === 'eden')!.conditions?.dead) break
+    }
+    const e = f.state.members!.find((m) => m.id === 'eden')!
+    expect(e.conditions?.dead).toBeTruthy()
+    expect(e.values['wound-rounds']).toBe(6)
+  })
+
+  it('a stun baton only knocks out, up with one hit point as the fight ends; a night’s rest heals the level', () => {
+    let out = 0
+    for (let i = 0; i < 30; i++) {
+      const start = armed({}, { hp: 1, 'hp-max': 8 }, { 'police-officer': 1 })
+      const { state, entries } = fight(start, `cop-${i}`)
+      const e = eden(state)
+      if (entries.some((x) => String(x.data?.text ?? '').includes('knocked out'))) {
+        out++
+        expect(e.conditions?.['mortally-wounded']).toBeFalsy()
+        expect(e.conditions?.unconscious).toBeFalsy()
+        expect(e.values.hp).toBe(1)
+      }
+    }
+    expect(out).toBeGreaterThan(0)
+    const rested = stepTrip(opts('night'), armed({}, { hp: 3, 'hp-max': 8, level: 2 }), {
+      type: 'action',
+      id: 'sleep',
+    })
+    expect(eden(rested.state).values.hp).toBe(5)
+  })
+
+  it('a Warrior turns a miss into a hit, or negates a hit, once a scene; Total Defense +2 AC', () => {
+    const engine = createOracleEngine({ registry, random: seeded('luck') })
+    let lucky = 0
+    for (let i = 0; i < 60; i++) {
+      const r = engine.resolve(T('attack-roll'), {
+        params: { circumstances: 0 },
+        arm: { skill: -2, mod: 0 },
+        energy: { n: 0 },
+        fire: { n: 0 },
+        guard: 30,
+        acting: { values: { 'attack-bonus': 1, warrior: 1, 'luck-hit': 1 }, conditions: {} },
+      }).resolution
+      expect(r.entry).toBe('luck')
+      lucky++
+      const spent = engine.resolve(T('attack-roll'), {
+        params: { circumstances: 0 },
+        arm: { skill: -2, mod: 0 },
+        energy: { n: 0 },
+        fire: { n: 0 },
+        guard: 30,
+        acting: {
+          values: { 'attack-bonus': 1, warrior: 1, 'luck-hit': 1 },
+          conditions: { 'luck-spent': true },
+        },
+      }).resolution
+      expect(spent.entry).toBe('miss')
+    }
+    expect(lucky).toBe(60)
+    // Leather and Dexterity +1: AC 14, 16 while in Total Defense.
+    const s = armed({ leather: 1 })
+    expect(now(s).ac).toBe(14)
+    const td = applyResult(
+      s,
+      { effects: { 'characters.eden.conditions.total-defense': 1 } },
+      {},
+      partyOf(system),
+    )
+    expect(now(td)).toMatchObject({ ac: 16, 'ac-tech': 13 })
+  })
+
+  it('powered armor stops anything under TL4; a Warrior negates a hit once; the mortally wounded die of any more', () => {
+    /** An NPC's attack on Eden, with these values of theirs and of Eden's. */
+    const blow = (
+      seed: number,
+      foe: Record<string, number>,
+      pc: Record<string, number>,
+      conditions = {},
+    ) =>
+      createOracleEngine({ registry, random: seeded(seed) }).resolve(T('foe-attack'), {
+        encounter: { target: 'eden' },
+        acting: {
+          name: 'Bot',
+          values: { atk: 30, dice: 1, die: 8, plus: 0, tl: 3, pierces: 1, stun: 0, ...foe },
+          conditions: {},
+        },
+        characters: {
+          eden: {
+            name: 'Eden',
+            values: { ac: 12, 'ac-tech': 12, hp: 8, powered: 0, warrior: 0, ...pc },
+            tags: [],
+            conditions,
+          },
+        },
+      }).resolution.value as { hurt: { effects?: Record<string, unknown> }; dealt?: number }
+    for (let i = 0; i < 20; i++) {
+      // Atk +30 always hits.
+      expect(blow(i, {}, {}).hurt.effects).toMatchObject({
+        'characters[who].values.hp': `-${blow(i, {}, {}).dealt}`,
+      })
+      expect(blow(i, {}, { powered: 1 }).hurt.effects).toBeUndefined()
+      expect(blow(i, { tl: 4 }, { powered: 1 }).hurt.effects).toBeDefined()
+      expect(blow(i, {}, { warrior: 1, 'luck-negate': 1 }).hurt.effects).toEqual({
+        'characters[who].conditions.luck-spent': 'true',
+        'characters[who].values.luck-negate': '=0',
+      })
+      expect(blow(i, {}, {}, { 'mortally-wounded': true }).hurt.effects).toMatchObject({
+        'characters[who].conditions.dead': 'true',
+      })
+    }
   })
 })
