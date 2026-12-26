@@ -8,6 +8,14 @@ import { lastNotableBeat, type Beat } from './beats'
  */
 const BEATS_KEY = 'opentabletop.trip.beats'
 
+/**
+ * How much stops for the player (Options' **How much stops**): only what needs them (a
+ * question, a roll of theirs, a fight; the trip skips its pauses), also pauses (the default),
+ * or every important moment too.
+ */
+export const STOPS = ['needs', 'pauses', 'every'] as const
+export type Stops = (typeof STOPS)[number]
+
 class BeatsSeen {
   /** Every important moment waits for Continue, not only the pauses. */
   stop = $state(readStop())

@@ -138,7 +138,7 @@
   import { momentSlot } from './momentSlot.svelte'
   import { stepEndOf } from './stepEnd'
   import { journalBeats, lastStepBeats, tellBeat, type BeatTold } from './beats'
-  import { beatsSeen } from './beatsSeen.svelte'
+  import { beatsSeen, STOPS, type Stops } from './beatsSeen.svelte'
   import { templateChoices } from './present'
   import { pacing } from './pacing.svelte'
   import { buttonGroups } from './actionGroups'
@@ -840,6 +840,9 @@
     localize(text, locale, 'en') ?? key
 
   const actionName = (id: string) => context.actionName(id)
+  /** How much stops for the player now (Options' **How much stops**). */
+  const stopsOf = (s: SessionState): Stops =>
+    s.skipPauses ? 'needs' : beatsSeen.stop ? 'every' : 'pauses'
   /** What the player may roll again of the last step, and who'd pay (`reroll:` actions). */
   const offers = $derived(onreroll ? rollsAgain({ system, world, facts }, session, rolls) : [])
 
@@ -1981,27 +1984,25 @@
         >
       {/if}
       {@render rollWayChoice()}
-      <label class="check skip"
-        ><input
-          type="checkbox"
-          checked={!!session.skipPauses}
+      <!-- How much stops for the player: the trip's skipping pauses and this browser's
+           stopping at every important moment, as one choice. -->
+      <label class="way"
+        ><span>{t('stops.label')}<InfoTip markdown={t('stops.help')} /></span>
+        <select
+          value={stopsOf(session)}
           onchange={(e) => {
-            const on = e.currentTarget.checked
+            const stops = e.currentTarget.value as Stops
+            beatsSeen.setStop(stops === 'every')
             onedit((s) => {
               const next = { ...s }
-              if (on) next.skipPauses = true
+              if (stops === 'needs') next.skipPauses = true
               else delete next.skipPauses
               return next
             })
           }}
-        /><span>{t('skipPauses')}<InfoTip text={t('skipPausesHelp')} /></span></label
-      >
-      <label class="check skip"
-        ><input
-          type="checkbox"
-          checked={beatsSeen.stop}
-          onchange={(e) => beatsSeen.setStop(e.currentTarget.checked)}
-        /><span>{t('beats.stop')}<InfoTip markdown={t('beats.stopHelp')} /></span></label
+        >
+          {#each STOPS as stops (stops)}<option value={stops}>{t(`stops.${stops}`)}</option>{/each}
+        </select></label
       >
       {#if system.encounter || system.scenes}
         <label class="check skip"
@@ -2170,7 +2171,7 @@
     align-items: center;
   }
 
-  /* Skip pauses: a line of its own, under the buttons. */
+  /* Who gives: a line of its own, under the buttons. */
   .givers {
     display: flex;
     flex: 1 1 100%;

@@ -47,9 +47,6 @@ export const es: Messages<typeof en> = {
     unfold: 'Desplegar: lo que ha pasado en él',
     notable: 'Lo que acaba de pasar',
     putAway: 'Quitarlo',
-    stop: 'Parar en cada momento importante',
-    stopHelp:
-      'Un momento importante (una pausa, un combate que empieza o acaba, alguien que gana un estado, un sitio encontrado, un reloj lleno, algo que le toca al mundo, un resultado que su sistema marca como importante) se muestra delante: sobre el mapa, o arriba del viaje.\n• Sin marcar, solo las pausas esperan a **Continuar**: lo demás se quita con ×, o el viaje sigue y el siguiente paso lo sustituye\n• Marcado, cada uno espera a **Continuar** antes de que puedas hacer nada más\nUna preferencia de este navegador, para todos los viajes.',
   },
   /** The trip's last step taken back by the player. */
   rollAgain: {
@@ -207,10 +204,14 @@ export const es: Messages<typeof en> = {
   },
   foesAtOnce: 'Turnos enemigos de una vez',
   foesAtOnceHelp:
-    'En un combate, cada turno espera a **Siguiente** antes del de un enemigo, para que leas lo que ha hecho (también tu golpe, antes de que actúe el enemigo). Marcado, los turnos de los enemigos van uno tras otro de una vez, hasta un turno del grupo (Saltar las pausas hace lo mismo).',
-  skipPauses: 'Saltar las pausas',
-  skipPausesHelp:
-    'Que todo se juegue por sí solo: lo que detendría el viaje para ti (una comprobación que pausa, un resultado que pausa, el paso `pause:` de una acción, una pausa del mundo de la campaña) se apunta y el viaje sigue.\n• Las preguntas siguen esperándote (el `ask:` de una acción), porque necesitan una elección\n• Las comprobaciones que esperan a quién tira (**Preguntar en cada tirada**) siguen esperando\nDesmárcala para volver a parar en las pausas.',
+    'En un combate, cada turno espera a **Siguiente** antes del de un enemigo, para que leas lo que ha hecho (también tu golpe, antes de que actúe el enemigo). Marcado, los turnos de los enemigos van uno tras otro de una vez, hasta un turno del grupo (**Cuánto se para** en **Solo lo que te necesita** hace lo mismo).',
+  stops: {
+    label: 'Cuánto se para',
+    help: 'Por qué se detiene el viaje, esperando a **Continuar**:\n• **Solo lo que te necesita**: las preguntas (el `ask:` de una acción), tus tiradas y los combates esperan; lo demás que detendría el viaje (una comprobación o un resultado que pausa, el paso `pause:` de una acción, una pausa del mundo de la campaña) se apunta en el diario y el viaje sigue\n• **También las pausas** (por defecto): esas pausas también te esperan; un momento importante se muestra delante, y se puede quitar con × o dejar que el siguiente paso lo sustituya\n• **Cada momento importante**: cada momento importante (un combate que empieza o acaba, alguien que gana un estado, un sitio encontrado, un reloj lleno, un resultado que su sistema marca como importante) también espera a **Continuar** antes de poder hacer nada más\nLo que salta un viaje se guarda con el viaje; parar en cada momento es una preferencia de este navegador, para todos los viajes.',
+    needs: 'Solo lo que te necesita',
+    pauses: 'También las pausas',
+    every: 'Cada momento importante',
+  },
   share: {
     ask: 'Preguntar quién da',
     help: 'Lo que gasta o gana el grupo de sus objetos (`party.items.ration: -3`) sale primero de sus propias provisiones y después de sus personajes, repartido según la regla del sistema (el **Reparto** de la hoja: quien más lleva, o por orden). Márcala para decir cada vez quién lo da (o quién se lleva lo ganado): el reparto de la regla se hace enseguida, y el viaje espera a que lo dejes así o lo cambies antes de seguir.\n• Solo se pregunta cuando más de un personaje podría darlo\n• El diario dice quién dio qué',

@@ -47,9 +47,6 @@ export const en = {
     unfold: 'Unfold: what happened in it',
     notable: 'What just happened',
     putAway: 'Put it away',
-    stop: 'Stop at every important moment',
-    stopHelp:
-      'An important moment (a pause, a fight starting or ending, someone gaining a condition, a place found, a clock filled, something coming due in the world, a result its system marks as important) is shown up front: over the map, or at the top of the trip.\n• Unticked, only pauses wait for **Continue**: the rest can be put away with ×, or the trip goes on and the next step replaces it\n• Ticked, each waits for **Continue** before you can do anything else\nA preference of this browser, for every trip.',
   },
   /** The trip's last step taken back by the player. */
   rollAgain: {
@@ -214,10 +211,15 @@ export const en = {
   },
   foesAtOnce: 'Foes’ turns at once',
   foesAtOnceHelp:
-    'In a fight, every turn waits for **Next** before a foe’s, so you read what it did (your blow too, before the foe acts). Ticked, the foes’ turns go one after another at once, until a turn of the party’s (Skip pauses does the same).',
-  skipPauses: 'Skip pauses',
-  skipPausesHelp:
-    "Play everything by itself: whatever would stop the trip for you (a check that pauses, a result that pauses, an action's `pause:` step, a pause of the campaign's world) is written down and the trip goes on.\n• Questions still wait for you (an action's `ask:`), since they need a choice\n• Checks that wait for who rolls (**Ask at every roll**) still wait\nUntick it to stop at pauses again.",
+    'In a fight, every turn waits for **Next** before a foe’s, so you read what it did (your blow too, before the foe acts). Ticked, the foes’ turns go one after another at once, until a turn of the party’s (**How much stops** at **Only what needs you** does the same).',
+  /** Options' choice of how much stops for the player. */
+  stops: {
+    label: 'How much stops',
+    help: "What the trip stops for, waiting for **Continue**:\n• **Only what needs you**: questions (an action's `ask:`), your rolls and fights wait; whatever else would stop the trip (a check or a result that pauses, an action's `pause:` step, a pause of the campaign's world) is written in the journal and the trip goes on\n• **Pauses too** (the default): those pauses wait for you as well; an important moment is shown up front, and can be put away with × or left for the next step to replace\n• **Every important moment**: each important moment (a fight starting or ending, someone gaining a condition, a place found, a clock filled, a result its system marks as important) waits for **Continue** too before anything else can be done\nWhat a trip skips is kept with the trip; stopping at every moment is a preference of this browser, for every trip.",
+    needs: 'Only what needs you',
+    pauses: 'Pauses too',
+    every: 'Every important moment',
+  },
   share: {
     ask: 'Ask who gives',
     help: "What the party spends or gains of its items (`party.items.ration: -3`) comes from its own stores first, then from its characters, shared out by the system's rule (the sheet's **Shared out**: whoever carries most, or in order). Tick this to say each time who gives it (or who takes a gain): the rule's share is done at once, and the trip waits for you to keep it or change it before it goes on.\n• Asked only when more than one character could give it\n• The journal says who gave what",

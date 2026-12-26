@@ -79,7 +79,7 @@ The trip and the world hear each other through the campaign, never directly:
 
 - **The world → the trip.** When a clock fills or a world turn is played, the campaign keeps the moment for the trip going on (`world.clocks.<id>.full`, `world.turn`). The trip hears each, in the order they happened, as soon as the step that brought it is done (or, if it came from elsewhere, before its next step), as a moment of its own: its actions `on:` it, then its checks `at:` it. A full clock says so in the journal first. Moments no trip rule names are dropped. More than 10 heard in a row stop.
 - **The trip → the world.** After each step, what the step did reaches the world in the order it was done in the step: its effects on clocks (`world.clocks.<id>: 1`) and factions (`factions.<id>.…`), each played as above (a clock filling, its reactions); every `do: world.turn` it took, played as a turn at its time (the journal says what each faction did); its highlights on the timeline; and last the world clock following the trip's time (step 1 of [In the world](#in-the-world): days, events, turns due).
-- **Waiting.** While the world waits for the player, the trip doesn't step (it shows what the world waits for). A trip that skips pauses (**Skip pauses**) skips the world's pauses too; questions still wait.
+- **Waiting.** While the world waits for the player, the trip doesn't step (it shows what the world waits for). A trip that skips pauses (**How much stops** → **Only what needs you**) skips the world's pauses too; questions still wait.
 - **Conditions on both sides.** The trip's reactions read the world too (`world.clocks.the-siege: { gte: 3 }`), and come when the trip next looks at them; the world's conditions don't read the party.
 
 ## An example, from start to end

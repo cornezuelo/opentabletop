@@ -420,7 +420,7 @@ export interface SessionState {
   /** What was shared out by the system's rule and waits for that answer: no step until then. */
   sharing?: Sharing[]
   /**
-   * The player's choice to play everything by itself (**Skip pauses**): a pause (a check's, a
+   * The player's choice to play everything by itself (Options' **How much stops** at **Only what needs you**): a pause (a check's, a
    * result's, a step's) is written in the journal and the trip goes on. Questions still ask.
    */
   skipPauses?: boolean

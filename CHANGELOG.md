@@ -10,6 +10,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 - **The card at the map's foot**: in Map's Play what happens now is a card at the foot of the map, where the eye is while the party moves: the line being told, an important moment, a roll of yours, a check or question waiting and, once a step is all told, the step summed up (what it was and how long, its story, everything it changed). A step that takes hours (a night in camp) is now told an hour at a time, the map darkening and dawning with the clock, and the map glides after the party's token when it nears an edge. The option is now **A step is told**.
 - **The trip's panel, uncluttered**: the party at a glance on top, then **What you do** with the way of travelling and ↶ (Undo step) small in its head, then the tabs, the journal's search, filter and export (⤓) in one line.
+- **How much stops**: one choice in a trip's Options (only what needs you, pauses too, or every important moment) in place of **Skip pauses** and **Stop at every important moment**.
 
 ### Packs
 
