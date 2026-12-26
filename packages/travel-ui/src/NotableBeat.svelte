@@ -10,7 +10,7 @@
   import type { TripAction } from '@open-tabletop/session'
   import { CardDeal, DiceThrow, dicePreferences, tooltip } from '@open-tabletop/ui-kit'
   import BeatView from './BeatView.svelte'
-  import { cardsToWatch, rollToWatch, tellBeat } from './beats'
+  import { cardsToWatch, rollToWatch, tellBeat, withoutHeld } from './beats'
   import { beatsSeen } from './beatsSeen.svelte'
   import { pacing } from './pacing.svelte'
   import { translator } from './i18n'
@@ -31,17 +31,22 @@
     locale,
     onstep,
     onshow,
+    asked = false,
   }: {
     session: SessionState
     context: JournalContext
     locale: string
     onstep?: (action: TripAction) => void
     onshow?: () => void
+    /** What the trip waits on is shown beside it, with its choices: its line isn't told here. */
+    asked?: boolean
   } = $props()
 
   const t = translator(() => locale)
   const shown = $derived(beatsSeen.showing(session))
-  const told = $derived(shown && tellBeat(shown, context, 'story'))
+  /** The moment as told: without the question when it's asked beside it. */
+  const telling = $derived(shown && asked ? withoutHeld(shown) : shown)
+  const told = $derived(telling && tellBeat(telling, context, 'story'))
   const waits = $derived(shown && onstep ? tripWaits(session, context, t) : null)
   const putAway = () => shown && beatsSeen.putAway(session, shown.entries[0]!)
 

@@ -331,3 +331,13 @@ export function cardsToWatch(
     ...(i === all.length - 1 && { caption: line.text }),
   }))
 }
+
+/**
+ * A moment without the line of what the trip waits on (a step's `pause:` or `ask:`, `HELD`),
+ * for where that question is shown beside it with its choices: it isn't said twice. Nothing
+ * left (the moment was only the question): none.
+ */
+export function withoutHeld(beat: Beat<JournalEntry>): Beat<JournalEntry> | undefined {
+  const entries = beat.entries.filter((e) => e.code !== 'HELD')
+  return entries.length ? { ...beat, entries } : undefined
+}

@@ -7,6 +7,7 @@ import {
   rollToWatch,
   tellBeat,
   type BeatTold,
+  withoutHeld,
 } from './beats'
 import { translator } from './i18n'
 import type { JournalContext } from './journal'
@@ -304,5 +305,22 @@ describe("an important moment's cards, to watch", () => {
   it('never a moment reopened, nor one that isn’t important', () => {
     expect(cardsToWatch(moment(), Date.parse(at) + 60_000)).toBeUndefined()
     expect(cardsToWatch(moment(false), now)).toBeUndefined()
+  })
+})
+
+describe('withoutHeld', () => {
+  const entry = (id: string, code: string): JournalEntry => ({
+    id,
+    at: '',
+    time: 0,
+    source: 'travel',
+    code,
+  })
+
+  it('leaves out the question the trip waits on, shown beside it with its choices', () => {
+    const beat = { id: 'b', entries: [entry('a', 'ACTION_TAKEN'), entry('h', 'HELD')] }
+    expect(withoutHeld(beat)?.entries.map((e) => e.id)).toEqual(['a'])
+    // A moment that was only the question: nothing to tell apart from it.
+    expect(withoutHeld({ id: 'c', entries: [entry('h', 'HELD')] })).toBeUndefined()
   })
 })

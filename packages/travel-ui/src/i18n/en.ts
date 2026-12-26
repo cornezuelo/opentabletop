@@ -39,6 +39,7 @@ export const en = {
   stepEnd: {
     label: 'The step ends',
     next: 'What next: the buttons in the panel',
+    stuck: '{action}: {why}',
   },
   beats: {
     why: 'Why',

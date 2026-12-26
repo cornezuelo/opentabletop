@@ -18,6 +18,11 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 - **Core** and **the Grey Marches**: their evenings and nights (and the Marches' grey hour) darken the map in play.
 
+### Fixes
+
+- **Why you can't march, where you look**: when the main button can't be pressed (the day's march spent), the reason is now right under its group of buttons, not after every group (out of sight in a system with many), and the card that sums up the step says it too (_March: Not possible now: …_).
+- **A question asked once**: a pause that asks something no longer shows the question twice in the card (once in the moment, once with its choices).
+
 ## [0.104.1] - 2026-12-26
 
 ### Fixes

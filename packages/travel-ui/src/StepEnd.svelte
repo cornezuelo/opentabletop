@@ -10,13 +10,20 @@
   /**
    * The end of the last step, summed up (`stepEndOf`): what it was, its story, everything it
    * changed and, folded, why; until it's put away or the next step is taken. What can be done
-   * next is the panel's buttons.
+   * next is the panel's buttons; when the one that stands out can't be pressed, why (`stuck`).
    */
   let {
     session,
     context,
     locale,
-  }: { session: SessionState; context: JournalContext; locale: string } = $props()
+    stuck = '',
+  }: {
+    session: SessionState
+    context: JournalContext
+    locale: string
+    /** Why the panel's main button can't be pressed now, in words, with its name. */
+    stuck?: string
+  } = $props()
 
   const t = translator(() => locale)
   const told = $derived.by(() => {
@@ -30,7 +37,7 @@
     <p class="overline">{t('stepEnd.label')}</p>
     <BeatView {told} {locale} big />
     <div class="buttons">
-      <span class="hint">{t('stepEnd.next')}</span>
+      <span class="hint" class:stuck>{stuck || t('stepEnd.next')}</span>
       <button
         class="close"
         aria-label={t('beats.putAway')}
@@ -51,6 +58,11 @@
   .overline {
     margin: 0;
     color: var(--accent);
+  }
+
+  /* What stops the main button, said where the eye is. */
+  .hint.stuck {
+    color: var(--warning-text);
   }
 
   .buttons {

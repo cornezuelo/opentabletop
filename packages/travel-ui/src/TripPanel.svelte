@@ -803,6 +803,15 @@
     return why(blocked[main]) || (movers.has(main) && !heading && !status ? destinationHint : '')
   })
   /**
+   * Where that's said: right under the button it's about (going on, or the group holding the
+   * main button), not after every group, where a system with many is out of sight.
+   */
+  const stuckAt = $derived.by(() => {
+    if (goingOn) return -1
+    const at = main ? groups.findIndex((row) => row.ids.includes(main)) : -1
+    return at < 0 ? groups.length : at
+  })
+  /**
    * Nothing goes on while a share waits for who gives it, an item for room, or a die of an
    * action's own steps for the player.
    */
@@ -1244,7 +1253,12 @@
 {#snippet now()}
   <!-- The important moment the last step ended on, up front (over a map without a card, the
        strip has it). -->
-  {#if status || card}<NotableBeat {session} {context} {locale} />{/if}
+  {#if status || card}<NotableBeat
+      {session}
+      {context}
+      {locale}
+      asked={!!(waiting && !targets.length)}
+    />{/if}
   <!-- Rolling again one of the rolls just made (a system's `reroll:`), under them. -->
   {@render rollAgain()}
   <!-- A step told a place (or an hour) at a time: the newest of it; the rest told at once. -->
@@ -1276,7 +1290,14 @@
   {/if}
   <!-- The step's end, summed up, when nothing else goes on (in the card only). -->
   {#if stepEnd && !beatsSeen.showing(session) && !pacing.tells(session) && !travel.pendingChecks.length && !waiting && !stepRolls.length}
-    <StepEnd {session} {context} {locale} />
+    <StepEnd
+      {session}
+      {context}
+      {locale}
+      stuck={stuck && main
+        ? t('stepEnd.stuck', { action: actionName(main), why: markdownText(stuck) })
+        : ''}
+    />
   {/if}
 {/snippet}
 
@@ -1686,6 +1707,7 @@
           onclick={() => onstep({ type: 'travel' })}>{t('goOn')}</button
         >
       {/if}
+      {#if stuck && !held && stuckAt === -1}<p class="stuck">{stuck}</p>{/if}
       {#each groups as row, i (row.group ?? `loose-${i}`)}
         <!-- A group the system declares, under its name; the rest on lines of their own. -->
         {#if row.group}
@@ -1700,6 +1722,7 @@
           <span class="break"></span>
         {/if}
         {#each row.ids as id (id)}{@render actionButton(id)}{/each}
+        {#if stuck && !held && stuckAt === i}<p class="stuck">{stuck}</p>{/if}
       {/each}
       <!-- What the host adds goes on a line of its own after a group. -->
       {#if groups.at(-1)?.group}<span class="break"></span>{/if}
@@ -1722,7 +1745,9 @@
         >
       {/if}
     </div>
-    {#if stuck && !held}<p class="stuck">{stuck}</p>{/if}
+    {#if stuck && !held && stuckAt === groups.length}<p class="stuck">
+        {stuck}
+      </p>{/if}
   </div>
 
   {#snippet moments(days: { day: number; beats: BeatTold[] }[], empty: string)}
@@ -2381,6 +2406,7 @@
   }
 
   .stuck {
+    flex-basis: 100%;
     margin: 0;
     font-size: 12px;
     color: var(--text-muted);

@@ -39,6 +39,7 @@ export const es: Messages<typeof en> = {
   stepEnd: {
     label: 'Termina el paso',
     next: 'Lo siguiente: los botones del panel',
+    stuck: '{action}: {why}',
   },
   beats: {
     why: 'Por qué',
