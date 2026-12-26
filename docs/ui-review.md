@@ -1,6 +1,6 @@
 # The whole UI, reviewed app by app
 
-The review the backlog asks for (_A review of the whole UI, app by app_; the user, 2026-11-19: "no paras de generar UI/UX de mierda… dime si no es mejorable la puta interfaz"), and the second round [map-ui.md](map-ui.md) left for Campaign, Characters, the Oracle and Systems. **Status (2026-12-26): proposed, to review with the user**, with a mockup of the shared pieces, the character sheet and the Oracle. Nothing is built before each app's mockup is agreed, and each step is checked by screenshots once built.
+The review the backlog asks for (_A review of the whole UI, app by app_; the user, 2026-11-19: "no paras de generar UI/UX de mierda… dime si no es mejorable la puta interfaz"), and the second round [map-ui.md](map-ui.md) left for Campaign, Characters, the Oracle and Systems. **Status (2026-12-26): decided** (the user, on the mockup of the shared pieces, the character sheet and the Oracle: "me vale guay… al lío"): every question of §12 answered as recommended (below), built in §13's order. Nothing is built before each app's mockup is agreed, and each step is checked by screenshots once built.
 
 ## 1. How it was seen
 
@@ -153,6 +153,8 @@ Proposal: words first, the syntax in the manual's Markdown summary; the shared p
 3. The list shows each character's face and name; its main value as a thin bar under the name (its glance) would show who's hurt.
 
 ## 12. Questions
+
+**Decided 2026-12-26**: yes to 1–4 as recommended; 5, a yes/no display drawn as a tick; 6, each system's working values in a folded group of its own sheet (no new syntax, nothing hidden for good); 7, the Timeline becomes a filter of the Log (_The world only_); 8, §13's order.
 
 1. **Help without underlines** (§3.1): the dotted underline only on hover or focus, labels plain at rest, and the empty help column saying _click a field's name to read about it here (F1 in a field)_ (recommended); or the underline kept at rest in Packs' forms only. Either changes a directive of `CLAUDE.md` (_it draws a dotted underline_).
 2. **A sheet's numbers as text**, − and + on hover and a click to type (recommended), instead of boxes always open.

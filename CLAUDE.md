@@ -113,7 +113,7 @@ docs/
   value-breakdown.md        # A value's base, what it reads now and what makes the difference, decided, built
   notes-and-journal.md      # The campaign's journal (Lonelog export) and our own notes app, decided, both built
   mobile.md                 # On a phone: a review of every app at 390 px and a proposal (one pane at a time, the map first, forms in one column), to review
-  ui-review.md              # The whole UI reviewed app by app: what's wrong everywhere (one look for buttons, numbers read as text, maker's words out of play), the character sheet first, the Oracle, the rest; to review
+  ui-review.md              # The whole UI reviewed app by app: what's wrong everywhere (one look for buttons, numbers read as text, maker's words out of play), the character sheet first, the Oracle, the rest; decided, being built
 ```
 
 **Allowed dependencies** (top to bottom, never upwards):
