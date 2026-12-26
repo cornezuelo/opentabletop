@@ -34,6 +34,16 @@ class BeatsSeen {
     this.seen = [...this.seen.slice(-49), seenKey(session, first)]
   }
 
+  /** Whether the end of a trip's step (its first line) was put away. */
+  isEndSeen(session: SessionState, first: JournalEntry): boolean {
+    return this.seen.includes(`end|${seenKey(session, first)}`)
+  }
+
+  /** The end of a step, summed up, put away (the next step will have its own). */
+  putEndAway(session: SessionState, first: JournalEntry): void {
+    this.seen = [...this.seen.slice(-49), `end|${seenKey(session, first)}`]
+  }
+
   setStop(on: boolean): void {
     this.stop = on
     try {

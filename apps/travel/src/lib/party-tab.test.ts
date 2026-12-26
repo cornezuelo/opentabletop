@@ -10,6 +10,8 @@ async function openTravel() {
   const { TripRoom } = await import('@open-tabletop/travel-ui')
   const session = await import('@open-tabletop/session')
   const { trip } = await import('./trip.svelte')
+  // What the tab shows after a step, not as it's told.
+  ;(await import('@open-tabletop/travel-ui')).pacing.setPace('instant')
   const { systems } = await import('./packs.svelte')
   const text = () =>
     render(TripRoom, {

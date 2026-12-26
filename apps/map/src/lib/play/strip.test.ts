@@ -111,6 +111,8 @@ describe('important moments up front', () => {
       beat = lastNotableBeat(session())
     }
     expect(beat?.entries.some((e) => e.text?.includes('sulphur'))).toBe(true)
+    // The last night told at once: what it ended on.
+    pacing.finish()
     // Drawn just now by the trip, its card is dealt on the card table first, to be watched.
     let html = render(PlayStrip).body.replace(/<!--[^>]*-->/g, '')
     expect(html).toContain('class="table-dialog')
@@ -170,6 +172,7 @@ describe("the player's own draws", () => {
     expect(waiting?.draw?.deck).toBe('grey-marches/omens')
     expect(waiting?.draw?.cards.map((c) => c.key)).toContain('wyrm-sign')
     // The panel offers the draw.
+    pacing.finish()
     expect(render(PlayPanel).body).toContain('Your draw: a card for')
     // The Wyrm's sign, drawn from the player's own deck: it's what happens.
     step({ type: 'drawn', id: waiting!.id, card: 'wyrm-sign' })

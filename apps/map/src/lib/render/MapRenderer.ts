@@ -92,6 +92,12 @@ import {
 } from '../tools/tools'
 
 /** Each side of a ragged cell is cut in this many pieces (walls follow the same points). */
+/** The room the strip over the map takes at its top, and the moment card at its foot (px). */
+const FOLLOW_TOP = 180
+const FOLLOW_BOTTOM = 280
+/** How long the map glides after the party (ms). */
+const FOLLOW_MS = 350
+
 const RAGGED_STEPS = 5
 /** Empty hexes on paper, when exporting to print. */
 const PAPER_FILL = 0xffffff
@@ -504,6 +510,41 @@ export class MapRenderer {
     this.onViewChanged()
   }
 
+  /** The cell the party was last seen in by `followParty`. */
+  private followed: string | undefined
+
+  /**
+   * In Play, keeps the party in sight as it moves (a march told cell by cell), clear of the
+   * strip over the map and the moment card at its foot: when it steps out of that band, the
+   * map glides (never zooms) to bring it back to the band's middle.
+   */
+  private followParty(): void {
+    const hex = toldParty().hex
+    if (!hex || hex === this.followed) return
+    const first = this.followed === undefined
+    this.followed = hex
+    if (first || editor.mode !== 'play' || partyElsewhere()) return
+    const { width, height } = this.app.screen
+    const margin = editor.map.grid.hexSize * this.world.scale.x
+    const p = this.worldToScreen(this.centerOf(parseKey(hex as HexKey)))
+    const [top, bottom] = [FOLLOW_TOP, Math.min(FOLLOW_BOTTOM, height / 3)]
+    if (p.x >= margin && p.x <= width - margin && p.y >= top && p.y <= height - bottom) return
+    const dx = width / 2 - p.x
+    const dy = top + (height - top - bottom) / 2 - p.y
+    const from = { x: this.world.x, y: this.world.y }
+    const still =
+      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    const start = performance.now()
+    const glide = (now: number) => {
+      const k = still ? 1 : Math.min(1, (now - start) / FOLLOW_MS)
+      const e = k * (2 - k)
+      this.world.position.set(from.x + dx * e, from.y + dy * e)
+      this.onViewChanged()
+      if (k < 1) requestAnimationFrame(glide)
+    }
+    requestAnimationFrame(glide)
+  }
+
   /** Pans (never zooms) so these cells are in sight, if any of them is out of it. */
   showCells(cells: Offset[]): void {
     if (!cells.length) return
@@ -671,6 +712,7 @@ export class MapRenderer {
     } else if (change.kind === 'tokens') {
       this.drawTokens()
       this.drawParty()
+      this.followParty()
     } else if (change.kind === 'world') {
       // Nothing of the map is drawn from the world clock, but which trip is going on in the
       // campaign: the party is drawn here, or is elsewhere. Every step of a trip moves the

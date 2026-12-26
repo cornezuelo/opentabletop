@@ -8,6 +8,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 - **Night falls on the map**: in Map's Play the map darkens as the light falls where the trip stands, as much as the system's calendar says (a part of the day's new `light`, from 0 dark to 1 daylight; **Light** in Packs' Calendar); the strip over the map shows **the day as a bar**: today and tomorrow, dark and light, a stretch for each cell the party was in, in its terrain's colour, and the time now, moving as a march is told.
 
+- **The card at the map's foot**: in Map's Play what happens now is a card at the foot of the map, where the eye is while the party moves: the line being told, an important moment, a roll of yours, a check or question waiting and, once a step is all told, the step summed up (what it was and how long, its story, everything it changed). A step that takes hours (a night in camp) is now told an hour at a time, the map darkening and dawning with the clock, and the map glides after the party's token when it nears an edge. The option is now **A step is told**.
+
 ### Packs
 
 - **Core** and **the Grey Marches**: their evenings and nights (and the Marches' grey hour) darken the map in play.

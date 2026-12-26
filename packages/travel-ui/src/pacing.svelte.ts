@@ -1,5 +1,6 @@
 import type { SessionState } from '@open-tabletop/session'
 import {
+  HOUR_MS,
   PACE_MS,
   PACES,
   startTelling,
@@ -82,9 +83,12 @@ class Pacing {
     this.telling = telling
     this.changed()
     if (!telling || telling.holding) return
-    this.timer = setTimeout(() => {
-      if (this.telling) this.set(tellOn(this.telling, this.journal))
-    }, PACE_MS[this.pace])
+    this.timer = setTimeout(
+      () => {
+        if (this.telling) this.set(tellOn(this.telling, this.journal))
+      },
+      (telling.clock !== undefined ? HOUR_MS : PACE_MS)[this.pace],
+    )
   }
 
   private changed(): void {

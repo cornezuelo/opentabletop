@@ -56,7 +56,34 @@ describe('a march told a place at a time', () => {
     expect(stopsOf(marched().journal, 1)).toEqual([3, 5, 7])
   })
 
-  it('is told only when it went through two places or more', () => {
+  it('stops where an hour or more has passed too: a night in camp is told as it passes', () => {
+    const at = (n: number, time: number, code: string): JournalEntry => ({
+      ...line(n, code),
+      time,
+    })
+    const camp = [
+      at(1, 0, 'TRIP_STARTED'),
+      at(2, 14 * 60, 'ACTION_TAKEN'),
+      at(3, 14 * 60, 'CHANGED'),
+      at(4, 20 * 60, 'ORACLE_RESULT'),
+      at(5, 20 * 60 + 30, 'CHANGED'),
+      at(6, 23 * 60, 'ORACLE_RESULT'),
+      at(7, 30 * 60, 'DAY_STARTED'),
+    ]
+    expect(stopsOf(camp, 1)).toEqual([3, 5, 6, 7])
+    const after = session(camp)
+    let telling = startTelling(session(camp.slice(0, 1)), after)!
+    expect(telling).toMatchObject({ shown: 3, stops: [5, 6, 7] })
+    // The clock moves on an hour at a time to supper, then supper is told.
+    const times: number[] = []
+    while (telling) {
+      times.push(tellingView(after, telling).travel.time / 60)
+      telling = tellOn(telling, camp)!
+    }
+    expect(times).toEqual([14, 15, 16, 17, 18, 19, 20.5, 21.5, 22.5, 23, 24, 25, 26, 27, 28, 29])
+  })
+
+  it('is told only when it has more than one stop (two places, or an hour)', () => {
     const one = session([line(1, 'TRIP_STARTED'), line(2, 'PLACE_ENTERED', { place: 'b' })], 'b')
     expect(startTelling(before, one)).toBeNull()
     expect(startTelling(before, marched())).toMatchObject({ from: 1, shown: 3, stops: [5, 7] })

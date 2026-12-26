@@ -36,6 +36,10 @@ export const es: Messages<typeof en> = {
   lastStep: {
     nothing: 'Nada que contar.',
   },
+  stepEnd: {
+    label: 'Termina el paso',
+    next: 'Lo siguiente: los botones del panel',
+  },
   beats: {
     why: 'Por qué',
     changes: 'Lo que ha cambiado',
@@ -138,12 +142,12 @@ export const es: Messages<typeof en> = {
     actionUntil: 'Dura hasta {moment}.',
   },
   pace: {
-    label: 'Cómo se cuenta una marcha',
-    help: 'Cómo se cuenta un paso que pasa por varios sitios (una marcha, una marcha forzada). El viaje se juega igual de una vez: solo cambia cómo se muestra.\n• **De golpe**: ves dónde ha acabado\n• **Deprisa** o **Despacio, sitio a sitio**: el grupo avanza por el mapa (en Viajes, por el camino) un sitio tras otro, y lo que ha pasado en cada uno llega al entrar en él, con el reloj y el sitio siguiéndolo\nUn momento importante por el camino detiene el relato hasta **Continuar**. Mientras se cuenta, los botones del viaje esperan; **Contarlo todo** muestra el resto de golpe. Una preferencia de este navegador, para todos los viajes.',
+    label: 'Cómo se cuenta un paso',
+    help: 'Cómo se cuenta un paso que pasa por varios sitios o dura horas (una marcha, una noche de acampada). El viaje se juega igual de una vez: solo cambia cómo se muestra.\n• **De golpe**: ves dónde ha acabado\n• **Deprisa** o **Despacio, sitio a sitio**: el grupo avanza por el mapa (en Viajes, por el camino) un sitio tras otro, y lo que dura una hora o más llega a trozos (la cena, la guardia de la noche, el alba), lo que ha pasado en cada uno al llegar a él, con el reloj y el sitio siguiéndolo\nUn momento importante por el camino detiene el relato hasta **Continuar**. Mientras se cuenta, los botones del viaje esperan; **Contarlo todo** muestra el resto de golpe. Una preferencia de este navegador, para todos los viajes.',
     instant: 'De golpe',
     quick: 'Deprisa, sitio a sitio',
     slow: 'Despacio, sitio a sitio',
-    telling: 'La marcha sigue…',
+    telling: 'El paso sigue…',
     finish: 'Contarlo todo',
   },
   rollWay: {

@@ -35,6 +35,11 @@ export const en = {
     nothing: 'Nothing to tell.',
   },
   /** Moments of play (beats): each step told as one, its title what was done. */
+  /** The end of a step, summed up in the moment card over a map. */
+  stepEnd: {
+    label: 'The step ends',
+    next: 'What next: the buttons in the panel',
+  },
   beats: {
     why: 'Why',
     changes: 'What it changed',
@@ -143,12 +148,12 @@ export const en = {
     actionUntil: 'Lasts until {moment}.',
   },
   pace: {
-    label: 'A march is told',
-    help: "How a step that goes through several places (a march, a forced march) is told. The trip is played at once either way: only how it's shown changes.\n• **At once**: you see where it ended\n• **Quickly** or **Slowly, place by place**: the party moves on the map (in Travel, along the way) one place after another, and what happened in each comes as it's entered, with the clock and the place following it\nAn important moment on the way stops the telling until **Continue**. While it's told, the trip's buttons wait; **Tell it all** shows the rest at once. A preference of this browser, for every trip.",
+    label: 'A step is told',
+    help: "How a step that goes through several places or takes hours (a march, a night in camp) is told. The trip is played at once either way: only how it's shown changes.\n• **At once**: you see where it ended\n• **Quickly** or **Slowly, place by place**: the party moves on the map (in Travel, along the way) one place after another, and an hour's or more of a step comes at a time (supper, the night's watch, the dawn), what happened in each coming as it's entered, with the clock and the place following it\nAn important moment on the way stops the telling until **Continue**. While it's told, the trip's buttons wait; **Tell it all** shows the rest at once. A preference of this browser, for every trip.",
     instant: 'At once',
     quick: 'Quickly, place by place',
     slow: 'Slowly, place by place',
-    telling: 'The march goes on…',
+    telling: 'The step goes on…',
     finish: 'Tell it all',
   },
   rollWay: {

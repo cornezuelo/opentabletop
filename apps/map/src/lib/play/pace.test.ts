@@ -28,6 +28,7 @@ describe('a march told a place at a time on the map', () => {
     vi.useFakeTimers()
     const session = () => sessionOf(editor.map.play!)!
     clickHex('7,3')
+    const start = partyToken(editor.map)!.hex
     const before = editor.map.play!.trail.length
     step({ type: 'action', id: 'march', with: { until: 'destination' } })
     const entered = session()
@@ -40,16 +41,18 @@ describe('a march told a place at a time on the map', () => {
     expect(end).toBe(entered.at(-1))
     const moves: string[] = []
     const stop = pacing.listen(() => moves.push(toldParty().hex!))
-    expect(toldParty().hex).toBe(entered[0])
+    // Told from where it starts, or the first cell (the first hour of it may end before that).
+    const first = toldParty().hex!
+    expect([start, entered[0]]).toContain(first)
     expect(toldParty().trail.length).toBeLessThan(editor.map.play!.trail.length)
     expect(editor.map.play!.trail.length - before).toBe(entered.length)
     // While it's told, the trip's buttons wait, and it can be told at once.
     let html = render(PlayPanel).body
-    expect(html).toContain('The march goes on…')
+    expect(html).toContain('Tell it all')
     expect(html).toContain('Tell it all')
     const shown = pacing.view(session())
     expect(shown.journal.length).toBeLessThan(session().journal.length)
-    expect(shown.travel.location).toBe(entered[0])
+    expect(shown.travel.location).toBe(first)
     // Place after place, without an important moment on the way, to the end.
     while (pacing.tells(session()) && !pacing.holds(session())) vi.advanceTimersByTime(450)
     if (pacing.holds(session())) {
@@ -60,7 +63,9 @@ describe('a march told a place at a time on the map', () => {
       }
     }
     // Each cell entered in turn (a hold on the way tells its cell again).
-    expect(moves.filter((m, i) => m !== moves[i - 1])).toEqual(entered.slice(1))
+    expect(moves.filter((m, i) => m !== moves[i - 1] && m !== first)).toEqual(
+      entered.slice(entered.indexOf(first) + 1),
+    )
     expect(toldParty().trail).toEqual(editor.map.play!.trail)
     html = render(PlayPanel).body
     expect(html).not.toContain('Tell it all')

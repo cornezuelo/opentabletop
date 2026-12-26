@@ -8,6 +8,9 @@ export const PACES: readonly Pace[] = ['instant', 'quick', 'slow']
 /** How long each place of a march is shown before the next, by pace (ms). */
 export const PACE_MS: Record<Pace, number> = { instant: 0, quick: 450, slow: 1100 }
 
+/** How long each hour passing between what's told is shown, by pace (ms): quicker than a place. */
+export const HOUR_MS: Record<Pace, number> = { instant: 0, quick: 220, slow: 550 }
+
 /**
  * A step being told one place at a time: the session is already where the step left it, and
  * only what's shown of it (the journal, where the party stands, the time) follows the telling.
@@ -25,20 +28,37 @@ export interface Telling {
   start: { location: string; at?: string; time: number }
   /** Waiting for **Continue** on an important moment, with more of the step to tell. */
   holding: boolean
+  /**
+   * The time shown while hours pass between what's told (a night in camp, its lines at supper
+   * and at dawn): the clock moves on an hour at a time, the map darkening and dawning with it.
+   */
+  clock?: number
 }
 
 /** A trip told apart from another: its first line's real time. */
 export const tripKey = (session: SessionState): string => session.journal[0]?.at ?? ''
 
+/** How much game time passes in a step before it's told in another stop (an hour). */
+export const TOLD_EVERY = 60
+
 /**
  * Where a step's lines (from `from` on) stop to be told: before each place entered after the
- * first, and at its end.
+ * first, before a line an hour or more after the last stop (a night in camp is told as it
+ * passes: supper, the watches, the dawn), and at its end.
  */
 export function stopsOf(journal: readonly JournalEntry[], from: number): number[] {
-  const entered: number[] = []
-  for (let i = from; i < journal.length; i++)
-    if (journal[i]!.code === 'PLACE_ENTERED') entered.push(i)
-  return [...entered.slice(1), journal.length]
+  const stops: number[] = []
+  let places = 0
+  let since = journal[from]?.time ?? 0
+  for (let i = from; i < journal.length; i++) {
+    const line = journal[i]!
+    const place = line.code === 'PLACE_ENTERED' && places++ > 0
+    if (i > from && (place || line.time - since >= TOLD_EVERY)) {
+      stops.push(i)
+      since = line.time
+    }
+  }
+  return [...stops, journal.length]
 }
 
 /** Whether lines `[at, to)` of what's told have an important one (seen from `from` on). */
@@ -54,8 +74,8 @@ function notableIn(
 }
 
 /**
- * The telling of a step from `before` to `after`: none when it went through fewer than two
- * places. A step after another still being told is told after it (a moment the world brought).
+ * The telling of a step from `before` to `after`: none when it has a single stop (one place,
+ * less than an hour). A step after another still being told is told after it (a moment the world brought).
  */
 export function startTelling(
   before: SessionState,
@@ -93,13 +113,21 @@ export function startTelling(
  */
 export function tellOn(telling: Telling, journal: readonly JournalEntry[]): Telling | null {
   const [next, ...stops] = telling.stops
-  if (next === undefined || !stops.length) return null
-  return {
+  if (next === undefined) return null
+  // Hours to pass before the next lines: the clock moves on first, an hour at a time.
+  const now = telling.clock ?? journal[telling.shown - 1]?.time ?? telling.start.time
+  const coming = journal[telling.shown]?.time
+  if (coming !== undefined && coming - now > TOLD_EVERY)
+    return { ...telling, clock: now + TOLD_EVERY, holding: false }
+  if (!stops.length) return null
+  const on: Telling = {
     ...telling,
     shown: next,
     stops,
     holding: notableIn(journal, telling.from, telling.shown, next),
   }
+  delete on.clock
+  return on
 }
 
 /**
@@ -118,7 +146,7 @@ export function tellingView(session: SessionState, telling: Telling | null): Ses
     ...session.travel,
     location: entered ? String(entered.data?.place) : telling.start.location,
     ...(typeof at === 'string' && { at }),
-    time: told.at(-1)?.time ?? telling.start.time,
+    time: telling.clock ?? told.at(-1)?.time ?? telling.start.time,
     progress: 0,
     pendingChecks: [],
   }

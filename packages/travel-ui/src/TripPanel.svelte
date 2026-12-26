@@ -134,6 +134,9 @@
   import UndoStep from './UndoStep.svelte'
   import RollAgain from './RollAgain.svelte'
   import NotableBeat from './NotableBeat.svelte'
+  import StepEnd from './StepEnd.svelte'
+  import { momentSlot } from './momentSlot.svelte'
+  import { stepEndOf } from './stepEnd'
   import { journalBeats, lastStepBeats, tellBeat, type BeatTold } from './beats'
   import { beatsSeen } from './beatsSeen.svelte'
   import { templateChoices } from './present'
@@ -839,6 +842,51 @@
   const actionName = (id: string) => context.actionName(id)
   /** What the player may roll again of the last step, and who'd pay (`reroll:` actions). */
   const offers = $derived(onreroll ? rollsAgain({ system, world, facts }, session, rolls) : [])
+
+  /**
+   * What happens now goes in the moment card the host keeps over its view (`momentSlot`, Map's
+   * map), when it keeps one: what's told, the important moment, a roll or question waiting, the
+   * step's end; else in this panel, where it was.
+   */
+  const card = $derived(!!momentSlot.el)
+  $effect(() => {
+    if (!momentSlot.el) return
+    momentSlot.used = true
+    return () => {
+      momentSlot.used = false
+    }
+  })
+  /** The newest line told of a step being told (where the party came in, what happened). */
+  const toldLine = $derived.by(() => {
+    const from = pacing.telling?.from
+    if (!pacing.tells(session) || from === undefined) return ''
+    const line = session.journal
+      .slice(from)
+      .findLast(
+        (e) =>
+          e.code === 'PLACE_ENTERED' || e.code === 'ACTION_TAKEN' || shownAt(e, { level: 'story' }),
+      )
+    return line ? entryText(line, context) : ''
+  })
+  /** The last step summed up, in the card, once nothing else is going on in it. */
+  const stepEnd = $derived.by(() => {
+    const end = card ? stepEndOf(session, context) : undefined
+    return end && !beatsSeen.isEndSeen(session, end.first) ? end : undefined
+  })
+  /** Whether anything happens now: the card shows only then. */
+  const happening = $derived(
+    !!beatsSeen.showing(session) ||
+      offers.length > 0 ||
+      pacing.tells(session) ||
+      stepRolls.length > 0 ||
+      travel.pendingChecks.length > 0 ||
+      !!(sharing && onshare) ||
+      roomless.length > 0 ||
+      !!(worldWaiting && onworld) ||
+      !!(waiting && !targets.length) ||
+      fightless ||
+      !!stepEnd,
+  )
   const checkName = (event: string) => context.checkName(event)
   /** A check's description from its pack (basic Markdown). */
   const checkTip = (event: string) =>
@@ -1190,6 +1238,45 @@
   </select>
 {/snippet}
 
+{#snippet now()}
+  <!-- The important moment the last step ended on, up front (over a map without a card, the
+       strip has it). -->
+  {#if status || card}<NotableBeat {session} {context} {locale} />{/if}
+  <!-- Rolling again one of the rolls just made (a system's `reroll:`), under them. -->
+  {@render rollAgain()}
+  <!-- A step told a place (or an hour) at a time: the newest of it; the rest told at once. -->
+  {#if pacing.tells(session) && !pacing.holds(session)}
+    <div class="telling">
+      <span class:hint={!toldLine}><StyledText text={toldLine || t('pace.telling')} /></span>
+      <button onclick={() => pacing.finish()}>{t('pace.finish')}</button>
+    </div>
+  {/if}
+  <!-- What needs you first: a roll, a check, a question. -->
+  {#each stepRolls as yours (yours.id)}{@render yourRoll(yours.id, '', yours)}{/each}
+  {@render tripAsks()}
+  {#if fightless}
+    <!-- Foes, and nobody to fight them: someone joins, or the player lets it be. -->
+    <div class="pending asks">
+      <span>⚔ {t(session.members?.length ? 'fight.ready' : 'fight.nobody')}</span>
+      {#if session.members?.length}
+        <button class="primary" onclick={() => onstep({ type: 'encounter', what: 'start' })}
+          >{t('fight.fight')}</button
+        >
+      {:else}
+        <button class="primary" onclick={toAddCharacter}>{t('fight.addCharacter')}</button>
+      {/if}
+      <button
+        use:tooltip={t('fight.putAsideTip')}
+        onclick={() => onstep({ type: 'encounter', what: 'end' })}>{t('fight.putAside')}</button
+      >
+    </div>
+  {/if}
+  <!-- The step's end, summed up, when nothing else goes on (in the card only). -->
+  {#if stepEnd && !beatsSeen.showing(session) && !pacing.tells(session) && !travel.pendingChecks.length && !waiting && !stepRolls.length}
+    <StepEnd {session} {context} {locale} />
+  {/if}
+{/snippet}
+
 {#snippet tripAsks()}
   <!-- What else the trip waits for: a check, a share, room, the world, a step's question. -->
   {#each travel.pendingChecks as check (check.id)}
@@ -1415,17 +1502,14 @@
 
   <!-- What the party can do stays in sight while what's below scrolls. -->
   <div class="do">
-    <!-- The important moment the last step ended on, up front (over a map, the strip has it). -->
-    <!-- In a fight, its panel tells the turn just played instead. -->
-    {#if status && !fight}<NotableBeat {session} {context} {locale} />{/if}
-    <!-- Rolling again one of the rolls just made (a system's `reroll:`), under them. -->
-    {#if !fight}{@render rollAgain()}{/if}
-    <!-- A march told a place at a time: what's left of it can be told at once. -->
-    {#if pacing.tells(session) && !pacing.holds(session)}
-      <div class="telling">
-        <span class="hint">{t('pace.telling')}</span>
-        <button onclick={() => pacing.finish()}>{t('pace.finish')}</button>
-      </div>
+    <!-- What happens now: in the host's moment card over its view, or here. In a fight, the
+         stage tells it. -->
+    {#if !fight && card && happening}
+      {#key momentSlot.el}
+        <div class="moment-card" use:portal={momentSlot.el!}>{@render now()}</div>
+      {/key}
+    {:else if !fight && !card}
+      {@render now()}
     {/if}
     {@render here?.()}
     <!-- A fight in turns: a stage over everything while it lasts (docs/fight-stage.md). -->
@@ -1553,29 +1637,6 @@
             {@render undo()}
           {/snippet}
         </FightPanel>
-      </div>
-    {/if}
-
-    <!-- What needs you first, then what the party can do: right under where it is. -->
-    {#if !fight}
-      {#each stepRolls as yours (yours.id)}{@render yourRoll(yours.id, '', yours)}{/each}
-    {/if}
-    {#if !fight}{@render tripAsks()}{/if}
-    {#if fightless}
-      <!-- Foes, and nobody to fight them: someone joins, or the player lets it be. -->
-      <div class="pending asks">
-        <span>⚔ {t(session.members?.length ? 'fight.ready' : 'fight.nobody')}</span>
-        {#if session.members?.length}
-          <button class="primary" onclick={() => onstep({ type: 'encounter', what: 'start' })}
-            >{t('fight.fight')}</button
-          >
-        {:else}
-          <button class="primary" onclick={toAddCharacter}>{t('fight.addCharacter')}</button>
-        {/if}
-        <button
-          use:tooltip={t('fight.putAsideTip')}
-          onclick={() => onstep({ type: 'encounter', what: 'end' })}>{t('fight.putAside')}</button
-        >
       </div>
     {/if}
 
@@ -2151,6 +2212,26 @@
 
   .telling .hint {
     margin: 0;
+  }
+
+  /* What happens now, as a card over the host's view (its place is the host's). */
+  .moment-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(640px, 100%);
+    max-height: 55vh;
+    padding: 14px 18px;
+    overflow-y: auto;
+    pointer-events: auto;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 55%);
+  }
+
+  .moment-card .telling {
+    font-size: 15px;
   }
 
   /* Who rolls the trip's dice: its name, then its choice. */

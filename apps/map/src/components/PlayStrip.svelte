@@ -1,6 +1,6 @@
 <script lang="ts">
   import { travels } from '@open-tabletop/session'
-  import { pacing, TripStatus } from '@open-tabletop/travel-ui'
+  import { momentSlot, pacing, TripStatus } from '@open-tabletop/travel-ui'
   import { getLocale, t } from '../lib/i18n/index.svelte'
   import { placeLabel } from '../lib/io/submaps'
   import { showToast } from '@open-tabletop/ui-kit'
@@ -20,7 +20,10 @@
   import { parseKey } from '@open-tabletop/hex'
   import { partyToken } from '@open-tabletop/map'
 
-  /** Over the map, in Play: where the trip stands and what happened last, so the panel keeps its height for what to do. */
+  /**
+   * Over the map, in Play: where the trip stands and its day; what happened last and what waits
+   * too while the Play panel's moment card isn't there (the panel closed).
+   */
   const play = $derived(editor.play)
   /** A march told a place at a time is shown as it's told (travel-ui's `pacing`). */
   const toldSession = (s: ReturnType<typeof sessionOf>) => s && pacing.view(s)
@@ -60,7 +63,7 @@
       locale={getLocale()}
       hexLabel={coord}
       arrivedHint={destinationHelp(true)}
-      latest
+      latest={!momentSlot.used}
       onstep={step}
       onshow={showWaitingInPanel}
       onplace={showParty}

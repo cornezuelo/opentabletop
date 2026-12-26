@@ -6,6 +6,7 @@
   import MapWelcome from './components/MapWelcome.svelte'
   import BlankMapStart from './components/BlankMapStart.svelte'
   import PlayNight from './components/PlayNight.svelte'
+  import MomentSlot from './components/MomentSlot.svelte'
   import PlayStrip from './components/PlayStrip.svelte'
   import SidePanel from './components/SidePanel.svelte'
   import {
@@ -126,6 +127,7 @@
     {/if}
     {#if linksFollowed}<MapWelcome />{/if}
     <PlayStrip />
+    {#if editor.mode === 'play'}<MomentSlot />{/if}
     <BlankMapStart />
     {#if !editor.panelHidden}
       <div class="edge">
