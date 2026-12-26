@@ -83,10 +83,21 @@
     if (n !== start || build.lower === undefined) return true
     return lowered < build.lower
   }
-  /** What one more step of a value costs, said when steps have prices (`cost`). */
+  /**
+   * Whether the points left pay for one more step of a value: a step they don't pay for can't
+   * be taken (lower another first), so a build is never spent beyond its points by hand; it
+   * may still be after an earlier step changes where values start or what they cost.
+   */
+  const affords = (id: string) =>
+    nextStepCost(sheet, build, id, now(id), arranged, starts) <= points - spent
+  /** What one more step of a value costs, said when steps have prices (`cost`); and why not. */
   const moreText = (id: string) => {
     const cost = nextStepCost(sheet, build, id, now(id), arranged, starts)
-    return build.cost && Number.isFinite(cost) ? t('build.moreCost', { cost }) : t('build.more')
+    const more =
+      build.cost && Number.isFinite(cost) ? t('build.moreCost', { cost }) : t('build.more')
+    return Number.isFinite(cost) && !affords(id)
+      ? t('build.notEnough', { more, left: Math.max(0, points - spent) })
+      : more
   }
   /** Each kind of price, with the values it's for: `1, 2, 3, 5` — Lore, Song. */
   const prices = $derived.by(() => {
@@ -242,7 +253,7 @@
           <button
             type="button"
             class="step"
-            disabled={!mayRaise(n, start, max)}
+            disabled={!mayRaise(n, start, max) || !affords(id)}
             use:tooltip={moreText(id)}
             aria-label={moreText(id)}
             onclick={() => step(id, 1)}>+</button

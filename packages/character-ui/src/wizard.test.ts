@@ -92,6 +92,26 @@ describe('making a character step by step', () => {
     expect(one).not.toContain('class="problem"')
   })
 
+  it("a step the points left don't pay for can't be taken, and says why", () => {
+    const props = { sheet: sheet!, build: sheet!.build as never, locale: 'en' }
+    const plus = (body: string) =>
+      [...html(body).matchAll(/<button[^>]*aria-label="([^"]+)"[^>]*>\+<\/button>/g)].map(
+        (m) => [/disabled/.test(m[0]), m[1]] as const,
+      )
+    // 3 points, 2 spent on lore: one more fits.
+    expect(plus(render(BuildPoints, { props: { ...props, values: { lore: 2 } } }).body)).toEqual([
+      [false, 'One more'],
+      [false, 'One more'],
+    ])
+    // All 3 spent: neither may rise, each saying why.
+    const spent = plus(render(BuildPoints, { props: { ...props, values: { lore: 3 } } }).body)
+    expect(spent.map(([off]) => off)).toEqual([true, true])
+    expect(spent[1]![1]).toBe('One more: not enough points (0 left); lower another value first')
+    // Spent beyond them some other way (where values start moved): still said.
+    const over = html(render(BuildPoints, { props: { ...props, values: { lore: 4 } } }).body)
+    expect(over).toContain('1 too many')
+  })
+
   it('a choice that offers nothing yet is shown as nothing to choose, not as decided', () => {
     const preview = (made: Made) =>
       makeCharacter(

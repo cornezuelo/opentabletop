@@ -196,6 +196,7 @@ export const es: Messages<typeof en> = {
     less: 'Uno menos',
     more: 'Uno más',
     moreCost: 'Uno más (cuesta {cost})',
+    notEnough: '{more}: no quedan puntos bastantes (quedan {left}); baja antes otro valor',
     helpCost:
       'Cada paso hacia arriba cuesta lo que dice la hoja, más caro cuanto más alto; uno devuelto devuelve lo que costó. Pueden sobrar puntos que ya no compran nada.',
     costAll: '**Lo que cuesta cada paso**, desde 1: {list}',

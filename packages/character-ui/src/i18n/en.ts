@@ -194,6 +194,7 @@ export const en = {
     less: 'One less',
     more: 'One more',
     moreCost: 'One more (costs {cost})',
+    notEnough: '{more}: not enough points ({left} left); lower another value first',
     helpCost:
       'Each step up costs what the sheet says, dearer the higher it goes; one taken back gives back what it cost. Points that buy nothing more may be left.',
     costAll: '**What each step costs**, from 1 up: {list}',
