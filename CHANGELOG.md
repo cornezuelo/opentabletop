@@ -4,6 +4,12 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+## [0.104.1] - 2026-12-26
+
+### Fixes
+
+- The release of 0.104.0 stopped at its checks (a test of a personal-use pack failed where that pack isn't present), so it was never published; 0.104.1 is the same version, released.
+
 ## [0.104.0] - 2026-12-26
 
 ### Apps
