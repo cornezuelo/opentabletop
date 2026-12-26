@@ -37,7 +37,9 @@
 
   .buttons :global(button.primary),
   .buttons :global(a.primary) {
-    color: var(--accent);
+    font-weight: 600;
+    color: var(--bg);
+    background: var(--accent);
     border-color: var(--accent);
   }
 </style>

@@ -757,10 +757,6 @@
     flex: 1;
   }
 
-  .primary {
-    color: var(--accent);
-  }
-
   .sheet summary {
     cursor: pointer;
   }

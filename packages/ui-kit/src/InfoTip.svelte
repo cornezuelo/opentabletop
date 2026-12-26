@@ -27,7 +27,7 @@
   }
 
   /* A touch screen has no pointer to hover with: there the underline stays. */
-  @media (hover: none) {
+  @media (pointer: coarse) {
     :global(.has-help) {
       text-decoration: underline dotted color-mix(in srgb, var(--text-muted) 70%, transparent);
     }

@@ -774,7 +774,6 @@
 
   .buttons button,
   form button,
-  .primary,
   .danger {
     padding: 5px 8px;
     font-size: 12px;

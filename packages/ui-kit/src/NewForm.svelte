@@ -57,8 +57,6 @@
   .primary {
     align-self: start;
     padding: 6px 14px;
-    color: var(--accent);
-    background: var(--bg);
     border: 1px solid var(--accent);
     border-radius: 6px;
     cursor: pointer;

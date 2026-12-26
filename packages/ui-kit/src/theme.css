@@ -251,8 +251,18 @@ kbd {
   color: var(--text-muted);
 }
 
-/* A plain button with words (or a link that acts as one): `class="button"`; `primary` for
-   the one that matters most. */
+/*
+ * Buttons (docs/ui-review.md §3.2): three looks and one for deleting, the same everywhere.
+ * - plain, outlined: `class="button"`, and any <button> left without a class (it used to
+ *   show the browser's grey, which looks disabled);
+ * - `primary`, filled with the accent: the one that matters most, one to a place;
+ * - `button.link`, the accent's words with no box: something small to add or open;
+ * - `danger`, in the danger's colour: deletes or replaces.
+ * A button that can't be pressed now is half transparent and says why in its tooltip.
+ */
+button:not([class]),
+button.primary,
+a.primary,
 .button {
   display: inline-block;
   padding: 5px 12px;
@@ -265,13 +275,27 @@ kbd {
   cursor: pointer;
 }
 
+button:not([class]):hover:not(:disabled),
 .button:hover:not(:disabled) {
   border-color: var(--accent);
 }
 
-.button.primary {
-  color: var(--accent);
+.button.primary,
+button.primary,
+a.primary {
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--accent);
   border-color: var(--accent);
+}
+
+.button.primary:hover:not(:disabled),
+button.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 85%, var(--text));
+}
+
+.button.danger {
+  color: var(--danger-text);
 }
 
 button.icon {

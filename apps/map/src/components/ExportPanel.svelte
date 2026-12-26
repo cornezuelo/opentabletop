@@ -182,8 +182,6 @@
 
   .primary {
     padding: 7px 12px;
-    color: var(--accent);
-    background: var(--bg);
     border: 1px solid var(--accent);
     border-radius: 6px;
     cursor: pointer;

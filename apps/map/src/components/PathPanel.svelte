@@ -91,7 +91,9 @@
 
   .kinds button.active,
   .actions .primary:not(:disabled) {
-    color: var(--accent);
+    font-weight: 600;
+    color: var(--bg);
+    background: var(--accent);
     border-color: var(--accent);
   }
 

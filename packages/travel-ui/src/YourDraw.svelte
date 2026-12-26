@@ -204,6 +204,8 @@
 
   button.primary:not(:disabled) {
     font-weight: 600;
+    color: var(--bg);
+    background: var(--accent);
     border-color: var(--accent);
   }
 
