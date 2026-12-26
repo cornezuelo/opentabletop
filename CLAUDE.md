@@ -208,6 +208,7 @@ FOSS dependencies only, and no unnecessary runtime dependencies in the cores.
 
 **Bundled packs**
 
+- **Nothing left by hand that the tools can play** (user, 2026-12-26: "no me mola en absoluto que dejes cosas a mano si se pueden automatizar"): when a system's rule can be played with the tools (or with a generic tool built for it in the same work), it's played, not written as "by hand" on a card or in the backlog. Only the player's own decisions stay theirs, asked as choices wherever the book lists the options; what a tool can't play yet goes to the backlog as that tool, never as a rule left to the player.
 - **Every feature lives in the bundled packs too, as part of the work** (a feature isn't done until both use it, with a test that plays it):
   - **The Grey Marches** (and their example map) are the showcase: every feature at full power, with extreme complexity, every system interconnected with the others (map, oracle, travel, world clock, factions, everything to come). Review that they use every feature before closing a milestone.
   - **Core** (and the Generic rules in `travel-engine`) must not fall behind: the generic use of every feature that makes sense for any game, with extreme simplicity, the smallest example that works.
