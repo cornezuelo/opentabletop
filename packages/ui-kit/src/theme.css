@@ -14,6 +14,10 @@
   --danger-text: #e3a19f;
   --warning-text: #d8c58a;
   /* A card drawn from a deck (PlayingCard): its paper, edge and inks. */
+  /* The light of the day: a map at night is shaded with the first, a day's bar runs between them. */
+  --night: #0b1226;
+  --night-sky: #1c2233;
+  --daylight: #8d8058;
   --card-paper: #f3ecd9;
   --card-edge: #b9ad8c;
   --card-ink: #1f1c17;

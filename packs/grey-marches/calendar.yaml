@@ -11,7 +11,8 @@ description: |-
 
   **Shows:** months with their seasons, weekdays, moons with their cycles, holidays, and
   two divisions of the day of its own: its parts (`divisions: { part: … }`, read as
-  `time.part`, with a `dark` tag on the grey hour and the night) and watches only at night
+  `time.part`, with a `dark` tag on the grey hour and the night, and how lit each is, the map
+  darkening with the evening, the night and the grey hour: `light`) and watches only at night
   (`watch`, with a gap by day: `until`).
 # The parts of a Marcher's day, from the grey hour before dawn to the night: the World
 # panel waits until one (Until…), and conditions read `time.part` and `time.tags`.
@@ -19,12 +20,12 @@ divisions:
   part:
     name: Part of the day
     parts:
-      - { id: grey-hour, name: the grey hour, from: '04:00', tags: [dark] }
+      - { id: grey-hour, name: the grey hour, from: '04:00', tags: [dark], light: 0.45 }
       - { id: morning, name: morning, from: '06:00' }
       - { id: midday, name: midday, from: '11:00' }
       - { id: afternoon, name: afternoon, from: '14:00' }
-      - { id: evening, name: evening, from: '18:00' }
-      - { id: night, name: night, from: '20:00', tags: [dark] }
+      - { id: evening, name: evening, from: '18:00', light: 0.75 }
+      - { id: night, name: night, from: '20:00', tags: [dark], light: 0.25 }
   # The camp's watches, only at night: the last one ends at dawn, and by day there is none
   # (`time.watch` is absent). A check comes in the middle watch (travel.yaml).
   watch:

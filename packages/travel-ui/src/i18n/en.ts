@@ -92,6 +92,12 @@ export const en = {
     between: 'Choose {least} to {most}: {chosen} chosen',
   },
   status: { more: 'The date and the calendar', choose: 'Choose…' },
+  /** The day as a bar, over the map: today and tomorrow, where the trip was, the time now. */
+  dayBar: {
+    label: 'Today and tomorrow: day {day}, {clock}',
+    day: 'Day {day}',
+    stretch: '{place} · {from}–{to}',
+  },
   journalTitle: 'Journal',
   exportJournal: 'Export',
   emptyJournal: 'Nothing has happened yet.',

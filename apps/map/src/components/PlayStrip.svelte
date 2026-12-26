@@ -13,7 +13,7 @@
   } from '../lib/play/play'
   import { oracleUi } from '../lib/play/oracle'
   import { worldFactsNow } from '../lib/play/world.svelte'
-  import { terrainLabel } from '../lib/terrainName'
+  import { terrainColor, terrainLabel } from '../lib/terrainName'
   import { activeSystem } from '../lib/play/systems'
   import { editor } from '../lib/store/editor.svelte'
   import { view } from '../lib/store/view'
@@ -65,6 +65,7 @@
       onshow={showWaitingInPanel}
       onplace={showParty}
       terrainName={terrainLabel}
+      {terrainColor}
       nameOf={oracleUi.nameOf}
       facts={worldFactsNow()}
     />

@@ -5,6 +5,7 @@
   import MapBar from './components/MapBar.svelte'
   import MapWelcome from './components/MapWelcome.svelte'
   import BlankMapStart from './components/BlankMapStart.svelte'
+  import PlayNight from './components/PlayNight.svelte'
   import PlayStrip from './components/PlayStrip.svelte'
   import SidePanel from './components/SidePanel.svelte'
   import {
@@ -120,6 +121,7 @@
   <main>
     {#if ready}
       <MapCanvas />
+      <PlayNight />
       <MapBar />
     {/if}
     {#if linksFollowed}<MapWelcome />{/if}

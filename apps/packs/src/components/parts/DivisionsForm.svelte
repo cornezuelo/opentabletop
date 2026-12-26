@@ -16,7 +16,7 @@
   /**
    * A calendar's divisions of the day (`divisions:`), as many as the system wants: each one
    * its id (how conditions read it, `time.<id>`), its name, its parts as rows (id, name,
-   * from, until, tags) and a strip of the day showing them. Numbered parts of equal length
+   * from, until, tags, light) and a strip of the day showing them. Numbered parts of equal length
    * are written as rows too (**Split into equal parts…**); a division the YAML writes with
    * `every` is shown as its parts, and **Write them as rows** turns it into them.
    */
@@ -198,6 +198,12 @@
               label: t('calendar.partTags'),
               help: t('calendar.partTagsHelp'),
               type: 'words',
+            },
+            {
+              field: 'light',
+              label: t('calendar.partLight'),
+              help: t('calendar.partLightHelp'),
+              type: 'number',
             },
           ]}
         />

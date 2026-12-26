@@ -5,8 +5,9 @@ calendar/default:
     y seis guardias de cuatro horas.
 
     **Enseña:** el calendario más pequeño: un mes por estación, una división del día con sus
-    propias partes (`divisions: { part: … }`, la etiqueta `dark` en la noche) y otra de
-    partes numeradas de igual duración (`watch: { every: 4 }`).
+    propias partes (`divisions: { part: … }`, la etiqueta `dark` en la noche, el atardecer y
+    la noche más oscuros en el mapa: `light`) y otra de partes numeradas de igual duración
+    (`watch: { every: 4 }`).
   divisions:
     part:
       name: Parte del día

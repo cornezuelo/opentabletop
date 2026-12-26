@@ -22,3 +22,8 @@ export function terrainLabel(id: string, locale: string = getLocale()): string {
   const terrain = editor.terrains.find((x) => x.id === id)
   return terrain ? terrainName(terrain, locale) : id.replaceAll('-', ' ')
 }
+
+/** A terrain's colour on the map's palette (the day bar's stretches), if it has one. */
+export function terrainColor(id: string): string | undefined {
+  return editor.terrains.find((x) => x.id === id)?.color
+}

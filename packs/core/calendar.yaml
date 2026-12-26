@@ -9,16 +9,17 @@ description: |-
   and six watches of four hours.
 
   **Shows:** the smallest calendar: one month per season, a division of the day with its
-  own parts (`divisions: { part: … }`, a `dark` tag on the night) and one of numbered
-  parts of equal length (`watch: { every: 4 }`).
+  own parts (`divisions: { part: … }`, a `dark` tag on the night, the evening and night
+  darker on the map: `light`) and one of numbered parts of equal length
+  (`watch: { every: 4 }`).
 divisions:
   part:
     name: Part of the day
     parts:
       - { id: morning, name: morning, from: '06:00' }
       - { id: afternoon, name: afternoon, from: '12:00' }
-      - { id: evening, name: evening, from: '17:00' }
-      - { id: night, name: night, from: '20:00', tags: [dark] }
+      - { id: evening, name: evening, from: '17:00', light: 0.7 }
+      - { id: night, name: night, from: '20:00', tags: [dark], light: 0.3 }
   watch:
     name: Watches
     every: 4

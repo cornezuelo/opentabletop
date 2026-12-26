@@ -811,6 +811,9 @@ export const en = {
     partTags: 'Tags',
     partTagsHelp:
       'Words a system may read while it lasts (`time.tags`), each one a pill (Enter or a comma adds it); they mean only what your rules make of them.\n• `dark` — `when: { time.tags: dark }`\n• `meal, rest`',
+    partLight: 'Light',
+    partLightHelp:
+      'How lit the world is while it lasts, from `0` (pitch dark) to `1` (full daylight): a map in play is drawn that much darker. Where several parts say it, the darkest counts.\n• `0.25` — a dark night\n• `0.7` — dusk\nEmpty: it says nothing of the light (daylight).',
     addDivision: 'Add a division',
     months: 'Months',
     monthsHelp:

@@ -4,6 +4,14 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **Night falls on the map**: in Map's Play the map darkens as the light falls where the trip stands, as much as the system's calendar says (a part of the day's new `light`, from 0 dark to 1 daylight; **Light** in Packs' Calendar); the strip over the map shows **the day as a bar**: today and tomorrow, dark and light, a stretch for each cell the party was in, in its terrain's colour, and the time now, moving as a march is told.
+
+### Packs
+
+- **Core** and **the Grey Marches**: their evenings and nights (and the Marches' grey hour) darken the map in play.
+
 ## [0.104.1] - 2026-12-26
 
 ### Fixes

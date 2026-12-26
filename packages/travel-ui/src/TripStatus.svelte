@@ -16,12 +16,14 @@
   import { durationText } from '@open-tabletop/ui-kit'
   import { journalContext } from './journalContext'
   import NotableBeat from './NotableBeat.svelte'
+  import DayBar from './DayBar.svelte'
   import { beatsSeen } from './beatsSeen.svelte'
   import { tripWaits } from './waits'
 
   /**
    * Where a trip stands: day and time, the place, the march, the weather and where it's heading.
-   * `strip`: one line for over a map, the calendar's long form behind a button; otherwise a box.
+   * `strip`: one line for over a map, the day as a bar under it, the calendar's long form behind
+   * a button; otherwise a box.
    * `latest`: what happened last too, the journal's newest line (a check, a piece laid…), and
    * what the trip waits for (a check, a step's pause), with **Continue** when `onstep` is given;
    * over a map, the important moment the last step ended on, in full, in their place.
@@ -38,6 +40,7 @@
     latest = false,
     scene = false,
     terrainName,
+    terrainColor,
     nameOf,
     facts,
     onstep,
@@ -59,6 +62,8 @@
     scene?: boolean
     /** For the latest line, in the journal's words: a terrain's and a definition's names. */
     terrainName?: (id: string) => string
+    /** Over a map, a terrain's colour on it: the day bar's stretches are drawn in it. */
+    terrainColor?: (id: string) => string | undefined
     nameOf?: (id: string) => string
     /** The host's facts (the world clock's), for members' values made of them. */
     facts?: Record<string, unknown>
@@ -239,6 +244,18 @@
     {/if}
   </div>
   {#if strip && more}<div class="long">{@render longForm()}</div>{/if}
+  {#if strip && !scene}
+    <!-- Today and tomorrow: light and dark, where the trip was, the time now. -->
+    <DayBar
+      {calendar}
+      journal={session.journal}
+      now={travel.time}
+      {startDay}
+      {locale}
+      {hexLabel}
+      {terrainColor}
+    />
+  {/if}
   {#if notable}
     <!-- An important moment: told in full, with what goes on from it. -->
     <div class="up-front">
@@ -301,6 +318,7 @@
 
   .strip {
     gap: 4px;
+    width: min(780px, 100%);
     padding: 6px 12px;
     font-size: 13px;
     background: var(--panel);

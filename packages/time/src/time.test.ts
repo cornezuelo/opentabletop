@@ -2,13 +2,20 @@ import { describe, expect, it } from 'vitest'
 import {
   defaultCalendar,
   formatClock,
+  lightOf,
   nextAt,
   nextPartStart,
   parseClock,
   simpleCalendar,
 } from './index'
 import { calendarFrom, moonPhase, seasonStartDay, seasonsOf, validateCalendar } from './calendar'
-import { divisionValues, equalParts, readDivisions } from './divisions'
+import {
+  divisionValues,
+  equalParts,
+  readDivisions,
+  saysLight,
+  validateDivisions,
+} from './divisions'
 
 describe('calendar', () => {
   it('describes absolute minutes as day, hour, watch and season', () => {
@@ -126,6 +133,47 @@ describe('calendars as data', () => {
         holidays: [{ id: 'h', month: 'b', day: 1 }],
       }),
     ).toEqual(['months[0].days: a whole number', 'holidays[0].month: no month "b"'])
+  })
+})
+
+describe('the light of the day', () => {
+  const light = calendarFrom({
+    months: [{ id: 'm', days: 30 }],
+    divisions: {
+      part: {
+        parts: [
+          { id: 'dawn', from: '05:00', light: 0.5 },
+          { id: 'day', from: '07:00' },
+          { id: 'dusk', from: '19:00', light: 0.6 },
+          { id: 'night', from: '21:00', light: 0.2 },
+        ],
+      },
+      // Another division that darkens: the least light of the two counts.
+      fog: { parts: [{ id: 'thick', from: '06:00', until: '08:00', light: 0.3 }] },
+    },
+  })
+  it('reads a part of the day’s light, the least of the parts it falls in, 1 when none says', () => {
+    expect(lightOf(light, light.at(2, '12:00'))).toBe(1)
+    expect(lightOf(light, light.at(2, '05:30'))).toBe(0.5)
+    expect(lightOf(light, light.at(2, '06:30'))).toBe(0.3)
+    expect(lightOf(light, light.at(2, '07:30'))).toBe(0.3)
+    expect(lightOf(light, light.at(2, '08:00'))).toBe(1)
+    expect(lightOf(light, light.at(2, '20:00'))).toBe(0.6)
+    // Past midnight, the night goes on until dawn.
+    expect(lightOf(light, light.at(3, '02:00'))).toBe(0.2)
+    expect(saysLight(light.divisions ?? [])).toBe(true)
+  })
+  it('keeps the day lit when the calendar says nothing of the light', () => {
+    expect(lightOf(defaultCalendar, 23 * 60)).toBe(1)
+    expect(saysLight(defaultCalendar.divisions ?? [])).toBe(false)
+  })
+  it('refuses a light out of 0..1', () => {
+    expect(validateDivisions({ part: { parts: [{ id: 'a', from: '06:00', light: 2 }] } })).toEqual([
+      'divisions.part.parts[0].light: a number from 0 (dark) to 1 (daylight)',
+    ])
+    expect(
+      validateDivisions({ part: { parts: [{ id: 'a', from: '06:00', light: 'dim' }] } }),
+    ).toHaveLength(1)
   })
 })
 

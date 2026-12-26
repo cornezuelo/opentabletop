@@ -88,6 +88,11 @@ export const es: Messages<typeof en> = {
     exactly: 'Elige {most}: llevas {chosen}',
     between: 'Elige de {least} a {most}: llevas {chosen}',
   },
+  dayBar: {
+    label: 'Hoy y mañana: día {day}, {clock}',
+    day: 'Día {day}',
+    stretch: '{place} · {from}–{to}',
+  },
   status: { more: 'La fecha y el calendario', choose: 'Elegir…' },
   journalTitle: 'Diario',
   exportJournal: 'Exportar',

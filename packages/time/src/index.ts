@@ -126,6 +126,16 @@ export function nextPartStart(
   return Math.min(...starts.map((from) => nextAt(calendar, time + 1, from)))
 }
 
+/**
+ * How lit the world is at a moment, from 0 (dark) to 1 (daylight), as the calendar's parts of
+ * the day say (`light:`); 1 when none says it.
+ */
+export function lightOf(calendar: Calendar, time: GameTime): number {
+  const day = calendar.minutesPerDay
+  const minuteOfDay = ((Math.floor(time) % day) + day) % day
+  return lightAt(calendar.divisions ?? [], minuteOfDay, day)
+}
+
 /** "06:30" → 390 minutes. */
 export function parseClock(clock: string): number {
   const match = /^(\d{1,2}):(\d{2})$/.exec(clock.trim())
@@ -149,6 +159,7 @@ export * from './divisions'
 import {
   divisionValues,
   findPart,
+  lightAt,
   readDivisions,
   type Division,
   type DivisionDef,

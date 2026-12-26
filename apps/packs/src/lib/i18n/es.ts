@@ -823,6 +823,9 @@ export const es: Messages<typeof en> = {
     partTags: 'Etiquetas',
     partTagsHelp:
       'Palabras que un sistema puede leer mientras dura (`time.tags`), cada una una pastilla (Intro o una coma la añade); solo significan lo que tus reglas hagan con ellas.\n• `dark` — `when: { time.tags: dark }`\n• `meal, rest`',
+    partLight: 'Luz',
+    partLightHelp:
+      'Cuánta luz hay mientras dura, de `0` (oscuridad total) a `1` (pleno día): un mapa en juego se dibuja así de más oscuro. Si varias partes lo dicen, cuenta la más oscura.\n• `0.25` — una noche cerrada\n• `0.7` — el atardecer\nVacío: no dice nada de la luz (de día).',
     addDivision: 'Añadir una división',
     months: 'Meses',
     monthsHelp:

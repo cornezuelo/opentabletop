@@ -7,7 +7,9 @@ calendar/marcher-reckoning:
 
     **Enseña:** meses con sus estaciones, días de la semana, lunas con sus ciclos, fiestas,
     y dos divisiones del día propias: sus partes (`divisions: { part: … }`, leída como
-    `time.part`, con la etiqueta `dark` en la hora gris y la noche) y guardias solo de noche
+    `time.part`, con la etiqueta `dark` en la hora gris y la noche, y cuánta luz hay en cada
+    una, el mapa oscureciéndose al atardecer, de noche y en la hora gris: `light`) y guardias
+    solo de noche
     (`watch`, con un hueco de día: `until`).
   divisions:
     part:

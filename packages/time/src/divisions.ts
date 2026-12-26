@@ -14,6 +14,11 @@ export interface DayPartDef {
   description?: Text
   /** Words a system may read (`dark`, `meal`…): none means anything to the engine. */
   tags?: string[]
+  /**
+   * How lit the world is during it, from 0 (pitch dark) to 1 (full daylight): a map in play
+   * is drawn darker by it. Absent: it says nothing of the light.
+   */
+  light?: number
 }
 
 /**
@@ -37,6 +42,8 @@ export interface DayPart {
   name?: Text
   description?: Text
   tags: string[]
+  /** How lit the world is during it (0 dark … 1 daylight); absent: it says nothing. */
+  light?: number
 }
 
 /** A division of the day, ready to read: its id, its parts in order of the day. */
@@ -123,6 +130,8 @@ export function validateDivisions(divisions: unknown, hoursPerDay = 24): string[
         errors.push(`${p}.until: a time like "06:00"`)
       if (part.tags !== undefined && !(Array.isArray(part.tags) && part.tags.every(isWord)))
         errors.push(`${p}.tags: a list of words`)
+      if (part.light !== undefined && !isLight(part.light))
+        errors.push(`${p}.light: a number from 0 (dark) to 1 (daylight)`)
     }
     // Each `until` before the next part of the day starts (the last one's: the first's, next day).
     const parts = readParts(raw.parts as DayPartDef[], minutesPerDay)
@@ -139,6 +148,7 @@ export function validateDivisions(divisions: unknown, hoursPerDay = 24): string[
 }
 
 const isWord = (v: unknown) => typeof v === 'string' && v.length > 0
+const isLight = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= 1
 
 function minutesOf(clock: unknown, minutesPerDay: number): number | undefined {
   if (typeof clock !== 'string' || !CLOCK.test(clock)) return undefined
@@ -161,6 +171,7 @@ function readParts(parts: DayPartDef[], minutesPerDay: number): DayPart[] {
           ...(p.name !== undefined && { name: p.name }),
           ...(p.description !== undefined && { description: p.description }),
           tags: Array.isArray(p.tags) ? p.tags.filter(isWord) : [],
+          ...(isLight(p.light) && { light: p.light }),
         }
       })
       // In the order of the day, whatever order they're written in.
@@ -234,6 +245,28 @@ export function divisionValues(
   }
   return { values, tags: [...tags] }
 }
+
+/**
+ * How lit the world is at a minute of the day, from 0 (dark) to 1 (daylight): the least light
+ * of the parts it falls in that say any; 1 when none does (a calendar that says nothing of
+ * the light keeps the map as it's drawn).
+ */
+export function lightAt(
+  divisions: readonly Division[],
+  minuteOfDay: number,
+  minutesPerDay: number,
+): number {
+  let light = 1
+  for (const division of divisions) {
+    const part = partAt(division, minuteOfDay, minutesPerDay)
+    if (part?.light !== undefined) light = Math.min(light, part.light)
+  }
+  return light
+}
+
+/** Whether any part of these divisions says how lit the world is. */
+export const saysLight = (divisions: readonly Division[]): boolean =>
+  divisions.some((d) => d.parts.some((p) => p.light !== undefined))
 
 /**
  * A part named `<division>.<part>` (`meal.luncheon`, `watch.2`): its division and part
