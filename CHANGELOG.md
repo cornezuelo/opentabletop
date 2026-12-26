@@ -4,6 +4,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+## [0.104.0] - 2026-12-26
+
 ### Apps
 
 - **Fixed**: a condition comparing a number written as text (a choice whose id is `'2'`, or a value of the day set from one) with `gte`, `lt`… never held; it compares as the number it is.
