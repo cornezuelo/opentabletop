@@ -20,6 +20,12 @@ import { clickHex, partyLocation, sessionOf, setMode } from './play'
 /** A personal-use pack: only on machines with packs-private/. */
 const here = bundledPacks.some((p) => p.personal && p.root === 'the-one-ring')
 
+/** What the journal says, in Spanish (it keeps each line in every language the pack has). */
+const es = (text: unknown): string =>
+  typeof text === 'object' && text !== null && 'es' in text
+    ? String((text as Record<string, unknown>).es)
+    : String(text)
+
 describe.skipIf(!here)('The One Ring: the map of Eriador', () => {
   const opened = () => parseMapFile(exampleMaps().find((m) => m.id === 'eriador1')!.json)
   const named = (map: ReturnType<typeof opened>['map'], name: string) =>
@@ -122,7 +128,7 @@ describe.skipIf(!here)('The One Ring: the map of Eriador', () => {
           })
       entries.push(...out.entries)
     }
-    const said = entries.filter((e) => e.code === 'SAID').map((e) => String(e.data?.text))
+    const said = entries.filter((e) => e.code === 'SAID').map((e) => es(e.data?.text))
     return { map, route, said, state: out.state, destination }
   }
 

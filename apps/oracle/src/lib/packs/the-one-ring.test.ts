@@ -29,6 +29,12 @@ import { describe, expect, it } from 'vitest'
  */
 const here = bundledPacks.some((p) => p.personal && p.root === 'the-one-ring')
 
+/** What the journal says, in Spanish (it keeps each line in every language the pack has). */
+const es = (text: unknown): string =>
+  typeof text === 'object' && text !== null && 'es' in text
+    ? String((text as Record<string, unknown>).es)
+    : String(text)
+
 describe.skipIf(!here)('The One Ring (personal use)', () => {
   const packs = bundledPacks.filter((p) => p.root === 'core' || p.root === 'the-one-ring')
   const { registry, diagnostics } = loadPacks(engineFiles(packs))
@@ -66,6 +72,7 @@ describe.skipIf(!here)('The One Ring (personal use)', () => {
       system,
       world,
       oracle: createOracleEngine({ registry, random: seeded(seed) }),
+      locale: 'es',
     }
     const { session } = startTrip({ system, location: 'a', members: [member], time: 9 * 60 })
     let out = stepTrip(options, { ...session, acting: 'hanar' } as SessionState, {
@@ -203,6 +210,7 @@ describe.skipIf(!here)('The One Ring (personal use)', () => {
       system,
       world,
       oracle: createOracleEngine({ registry, random: seeded(seed) }),
+      locale: 'es',
     }
     const { session } = startTrip({ system, location: 'a', members, time })
     let out = stepTrip(options, { ...session, acting: members[0].id } as SessionState, {
@@ -413,6 +421,7 @@ describe.skipIf(!here)('The One Ring (personal use)', () => {
       system,
       world,
       oracle: createOracleEngine({ registry, random: seeded(seed) }),
+      locale: 'es',
     }
     const members = [hero(), { ...hero(), id: 'bilba', name: 'Bilba' }]
     for (const m of members)
@@ -453,7 +462,7 @@ describe.skipIf(!here)('The One Ring (personal use)', () => {
   const story = (entries: { code: string; data?: Record<string, unknown> }[]) =>
     entries.flatMap((e) => {
       const d = e.data ?? {}
-      if (e.code === 'SAID' && d.action === 'prueba-marcha') return [`test:${String(d.text)}`]
+      if (e.code === 'SAID' && d.action === 'prueba-marcha') return [`test:${es(d.text)}`]
       if (e.code === 'PLACE_ENTERED') return [`enter:${String(d.place)}`]
       if (e.code === 'ACTION_TAKEN' && d.action === 'afrontar') return [`event:${String(d.by)}`]
       if (e.code === 'ACTION_TAKEN' && d.action === 'descansar-viaje')
@@ -503,7 +512,7 @@ describe.skipIf(!here)('The One Ring (personal use)', () => {
         (e) => e.code === 'ORACLE_RESULT' && e.data?.table === 'the-one-ring/prueba',
       )
       const value = rolled?.data?.value as { resultado: string; iconos: number }
-      return { cells: Number(/a (\d+) casillas/.exec(String(first?.data?.text))?.[1]), ...value }
+      return { cells: Number(/a (\d+) casillas/.exec(es(first?.data?.text))?.[1]), ...value }
     }
     const seen = new Set<string>()
     for (let seed = 0; seed < 16; seed++) {
@@ -559,6 +568,7 @@ describe.skipIf(!here)('The One Ring (personal use)', () => {
       system,
       world: line(10),
       oracle: createOracleEngine({ registry, random: seeded(1) }),
+      locale: 'es',
     }
     const { session } = startTrip({
       system,
@@ -611,6 +621,7 @@ describe.skipIf(!here)('The One Ring (personal use)', () => {
       system,
       world: line(10),
       oracle: createOracleEngine({ registry, random: seeded(1) }),
+      locale: 'es',
     }
     const go = (dias: number) => {
       const { session } = startTrip({
@@ -639,7 +650,7 @@ describe.skipIf(!here)('The One Ring (personal use)', () => {
     expect(lost.state.travel.location).toBe('c0')
     expect(
       lost.entries.some(
-        (e) => e.code === 'SAID' && e.data?.text === 'La compañía pierde el día: no avanza.',
+        (e) => e.code === 'SAID' && es(e.data?.text) === 'La compañía pierde el día: no avanza.',
       ),
     ).toBe(true)
     expect(lost.state.party?.values.dias).toBe(0)
@@ -719,6 +730,7 @@ describe.skipIf(!here)('The One Ring (personal use): combat', () => {
       system,
       world,
       oracle: createOracleEngine({ registry, random: seeded(seed) }),
+      locale: 'es',
     }
     const members = opts.members ?? [warrior()]
     const { session } = startTrip({ system, location: 'a', members, time: 12 * 60 })
@@ -821,7 +833,7 @@ describe.skipIf(!here)('The One Ring (personal use): combat', () => {
         rounds: 3,
       },
     )
-    const said = f.said('SAID').map((e) => String(e.data?.text))
+    const said = f.said('SAID').map((e) => es(e.data?.text))
     expect(said.some((t) => t.includes('pierde Odio ante el arma de gimli'))).toBe(true)
     expect(said.some((t) => t.startsWith('La llama de esperanza'))).toBe(true)
     // An Elvish blade, the bane of orcs: it glows, and nobody is taken unawares.
@@ -834,13 +846,18 @@ describe.skipIf(!here)('The One Ring (personal use): combat', () => {
         rounds: 1,
       },
     )
-    const glowed = elf.said('SAID').map((e) => String(e.data?.text))
+    const glowed = elf.said('SAID').map((e) => es(e.data?.text))
     expect(glowed.some((t) => t.includes('no se deja sorprender'))).toBe(true)
     expect(elf.member('gimli').conditions.sorprendido).toBeUndefined()
   })
 
   it('Aparecen adversarios brings as many of the book’s as asked; ¡Al combate! only with some here', () => {
-    const options = { system, world, oracle: createOracleEngine({ registry, random: seeded(1) }) }
+    const options = {
+      system,
+      world,
+      oracle: createOracleEngine({ registry, random: seeded(1) }),
+      locale: 'es',
+    }
     const { session } = startTrip({ system, location: 'a', members: [warrior()], time: 12 * 60 })
     let out = stepTrip(options, session, { type: 'action', id: 'aparecen' })
     out = stepTrip(options, out.state, { type: 'resume', choice: 'lobo-salvaje' })
@@ -951,7 +968,7 @@ describe.skipIf(!here)('The One Ring (personal use): combat', () => {
       const m = warrior('hanar', { espadas: 0 })
       m.items = [item('espada', ['arma', 'espadas'], { dano: 4, herida: 16 })]
       const f = fight(seed, { 'trol-piedra-jefe': 1 }, { members: [m], rounds: 2 })
-      const sayings = f.said('SAID').map((e) => String(e.data?.text))
+      const sayings = f.said('SAID').map((e) => es(e.data?.text))
       if (!sayings.some((t) => t.startsWith('¡Golpe perforante! hanar'))) continue
       pierced++
       const protection = f
@@ -979,7 +996,7 @@ describe.skipIf(!here)('The One Ring (personal use): combat', () => {
           rounds: 3,
         },
       )
-      const told = f.said('SAID').map((e) => String(e.data?.text))
+      const told = f.said('SAID').map((e) => es(e.data?.text))
       if (told.some((t) => t.includes('sufre una Herida.'))) wounds++
       const troll = f.foes()[0]
       if (troll) expect(troll.values?.heridas ?? 0).toBeLessThan(troll.values?.poder ?? 2)
@@ -998,12 +1015,12 @@ describe.skipIf(!here)('The One Ring (personal use): combat', () => {
           rounds: 4,
         },
       )
-      const told = f.said('SAID').map((e) => String(e.data?.text))
+      const told = f.said('SAID').map((e) => es(e.data?.text))
       if (!told.some((t) => t.includes('Dureza temible'))) continue
       seen++
       // Its Endurance set back to full right after (unless the Wound killed it).
       const at = f.entries.findIndex(
-        (e) => e.code === 'SAID' && String(e.data?.text).includes('Dureza temible'),
+        (e) => e.code === 'SAID' && es(e.data?.text).includes('Dureza temible'),
       )
       const back = f.entries
         .slice(at)
@@ -1130,7 +1147,7 @@ describe.skipIf(!here)('The One Ring (personal use): combat', () => {
           rounds: 1,
         },
       )
-      if (!f.said('SAID').some((e) => String(e.data?.text).startsWith('La emboscada tiene éxito')))
+      if (!f.said('SAID').some((e) => es(e.data?.text).startsWith('La emboscada tiene éxito')))
         continue
       caught++
       expect(f.said('ACTION_TAKEN').some((e) => e.data?.action === 'golpe-adversario')).toBe(false)
@@ -1158,11 +1175,11 @@ describe.skipIf(!here)('The One Ring (personal use): combat', () => {
               },
       },
     )
-    expect(f.said('SAID').some((e) => e.data?.text === 'a abandona el campo de batalla.')).toBe(
+    expect(f.said('SAID').some((e) => es(e.data?.text) === 'a abandona el campo de batalla.')).toBe(
       true,
     )
     const fled = f.entries.findIndex(
-      (e) => e.code === 'SAID' && e.data?.text === 'a abandona el campo de batalla.',
+      (e) => e.code === 'SAID' && es(e.data?.text) === 'a abandona el campo de batalla.',
     )
     const after = f.entries.slice(fled + 1)
     const turns = after.filter((e) => e.code === 'ENCOUNTER_TURN' && e.data?.id === 'a').length
@@ -1205,13 +1222,13 @@ describe.skipIf(!here)('The One Ring (personal use): combat', () => {
       seen++
       const lost = f.entries
         .slice(gave)
-        .find((e) => e.code === 'SAID' && String(e.data?.text).startsWith('hanar pierde'))
+        .find((e) => e.code === 'SAID' && es(e.data?.text).startsWith('hanar pierde'))
       // The troll's Damage 6, halved, and each heavy blow's 9 (its level) before halving.
       const turnAt = f.entries.slice(0, gave).findLastIndex((e) => e.code === 'ENCOUNTER_TURN')
       const heavy = f.entries
         .slice(turnAt, gave)
-        .filter((e) => e.code === 'SAID' && String(e.data?.text).includes('Golpe potente')).length
-      expect(String(lost?.data?.text)).toBe(
+        .filter((e) => e.code === 'SAID' && es(e.data?.text).includes('Golpe potente')).length
+      expect(es(lost?.data?.text)).toBe(
         `hanar pierde ${Math.ceil((6 + 9 * heavy) / 2)} de Aguante.`,
       )
       const next = f.entries
@@ -1258,7 +1275,7 @@ describe.skipIf(!here)('The One Ring (personal use): combat', () => {
       expect(rolls).toContain('favorecida')
       expect(f.member('gimli').values['baruk-usado']).toBe(1)
       expect(f.said('ACTION_TAKEN').some((e) => e.data?.action === 'intimidar')).toBe(true)
-      const ira = f.said('SAID').find((e) => String(e.data?.text).includes('ante la ira'))
+      const ira = f.said('SAID').find((e) => es(e.data?.text).includes('ante la ira'))
       if (ira) {
         hit++
         expect(f.foes()[0]?.values?.odio).toBeLessThan(9)
@@ -1310,6 +1327,7 @@ describe.skipIf(!here)('The One Ring (personal use): councils and skill endeavou
       system,
       world,
       oracle: createOracleEngine({ registry, random: seeded(seed) }),
+      locale: 'es',
     }
     const { session } = startTrip({ system, location: 'a', members: [speaker()], time: 12 * 60 })
     let s = session
@@ -1328,7 +1346,7 @@ describe.skipIf(!here)('The One Ring (personal use): councils and skill endeavou
     go({ type: 'action', id: start })
     for (let i = 0; i < most && s.encounter; i++)
       go({ type: 'action', ...act[Math.min(i, act.length - 1)] })
-    const said = entries.filter((e) => e.code === 'SAID').map((e) => String(e.data?.text))
+    const said = entries.filter((e) => e.code === 'SAID').map((e) => es(e.data?.text))
     return { state: s, entries, said, values: s.party?.values ?? {} }
   }
 
@@ -1477,6 +1495,7 @@ describe.skipIf(!here)('The One Ring (personal use): the Shadow', () => {
       system,
       world,
       oracle: createOracleEngine({ registry, random: seeded(seed) }),
+      locale: 'es',
     }
     const { session } = startTrip({ system, location: 'a', members, time: 12 * 60 })
     let out = stepTrip(options, { ...session, acting: members[0].id } as SessionState, {
@@ -1581,6 +1600,7 @@ describe.skipIf(!here)('The One Ring (personal use): the Shadow', () => {
         system,
         world,
         oracle: createOracleEngine({ registry, random: seeded(seed) }),
+        locale: 'es',
       }
       const { session } = startTrip({
         system,
@@ -1600,7 +1620,7 @@ describe.skipIf(!here)('The One Ring (personal use): the Shadow', () => {
         entries.push(...out.entries)
       }
       s = out.state
-      const said = entries.filter((e) => e.code === 'SAID').map((e) => String(e.data?.text))
+      const said = entries.filter((e) => e.code === 'SAID').map((e) => es(e.data?.text))
       expect(said.some((t) => t.startsWith('Una presencia terrorífica'))).toBe(true)
       expect(
         entries.some((e) => e.code === 'ACTION_TAKEN' && e.data?.action === 'sombra-recibir'),
@@ -1616,6 +1636,7 @@ describe.skipIf(!here)('The One Ring (personal use): the Shadow', () => {
       system,
       world,
       oracle: createOracleEngine({ registry, random: seeded(seed) }),
+      locale: 'es',
     })
     /** A fight against one of `foe`, played until its first adversary's turn is done. */
     const firstTurn = (seed: number, foe: string) => {
@@ -1656,7 +1677,7 @@ describe.skipIf(!here)('The One Ring (personal use): the Shadow', () => {
       }
       // The foe's turn itself, and its questions.
       for (let i = 0; i < 12 && s.travel.waiting?.ask; i++) go({ type: 'resume', choice: 'no' })
-      const said = entries.filter((e) => e.code === 'SAID').map((e) => String(e.data?.text))
+      const said = entries.filter((e) => e.code === 'SAID').map((e) => es(e.data?.text))
       const foeOf = () => (s.present ?? []).find((p) => p.character.template?.id === foe)?.character
       return { s, said, foe: foeOf(), frodo: s.members!.find((m) => m.id === 'frodo')! }
     }
@@ -1678,7 +1699,8 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
   const packs = bundledPacks.filter((p) => p.root === 'core' || p.root === 'the-one-ring')
   const { registry } = loadPacks(engineFiles(packs))
   const system = travelSystems(registry).systems.find((s) => s.id === 'the-one-ring')!
-  const sheet = system.sheet!
+  // A skipped suite still runs this body to collect its tests: no private pack in CI, no system.
+  const sheet = system?.sheet as NonNullable<typeof system.sheet>
   const world: TravelWorld = {
     km: () => 16,
     place: () => ({ terrain: 'plains' }),
@@ -1714,6 +1736,7 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
       system,
       world,
       oracle: createOracleEngine({ registry, random: seeded(seed) }),
+      locale: 'es',
     }
     let state = session ?? startTrip({ system, location: 'a', members, time: 12 * 60 }).session
     if (Object.keys(party).length)
@@ -1741,7 +1764,7 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
       out = stepTrip(options, out.state, { type: 'resume', choice })
       entries.push(...out.entries)
     }
-    const said = entries.filter((e) => e.code === 'SAID').map((e) => String(e.data?.text))
+    const said = entries.filter((e) => e.code === 'SAID').map((e) => es(e.data?.text))
     return {
       state: out.state,
       entries,
@@ -1851,6 +1874,7 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
       values: { valor: 2 },
       rows: { recompensa: 'afilada' },
       oracle: createOracleEngine({ registry, random: seeded(1) }),
+      locale: 'es',
     })
     expect(brave.character.values).toMatchObject({ valor: 2, 'puntos-aventura': 4, crecido: 1 })
     expect(brave.steps.find((x) => 'id' in x.step && x.step.id === 'recompensa')?.open).toBe(true)
@@ -1860,6 +1884,7 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
       values: { sabiduria: 2 },
       rows: { virtud: 'confianza' },
       oracle: createOracleEngine({ registry, random: seeded(1) }),
+      locale: 'es',
     })
     expect(wise.character.values).toMatchObject({
       sabiduria: 2,
@@ -1965,6 +1990,7 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
         system,
         world,
         oracle: createOracleEngine({ registry, random: seeded(2) }),
+        locale: 'es',
       }
       const plain = hero('sam')
       const { session } = startTrip({ system, location: 'a', members: [plain], time: 12 * 60 })
@@ -2082,6 +2108,7 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
           values: { valor: 4 },
           rows: { recompensa: 'despertar' },
           oracle: createOracleEngine({ registry, random: seeded(1) }),
+          locale: 'es',
         },
       )
       expect(grown.character.values.despertares).toBe(1)
@@ -2383,6 +2410,7 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
         values: { sabiduria: 2 },
         rows: { virtud: row },
         oracle: createOracleEngine({ registry, random: seeded(1) }),
+        locale: 'es',
       })
     const has = (c: { items?: { id: string }[] }, id: string) =>
       (c.items ?? []).some((i) => i.id === id)
@@ -2471,5 +2499,68 @@ describe.skipIf(!here)('The One Ring (personal use): the fellowship phase', () =
       expect(n.member('cebadilla').values['noticias-oidas']).toBe(1)
       expect(n.said.join()).toMatch(/rumor|nada que valga/)
     })
+  })
+})
+
+describe.skipIf(!here)('The One Ring (personal use) in English', () => {
+  const packs = bundledPacks.filter((p) => p.root === 'core' || p.root === 'the-one-ring')
+  const { registry, diagnostics } = loadPacks(engineFiles(packs))
+  const system = () => travelSystems(registry).systems.find((s) => s.id === 'the-one-ring')!
+
+  /**
+   * The texts a player reads, wherever they are: each in Spanish (the base) and in English
+   * (from the English core rules), so the whole system plays in either language.
+   */
+  function untranslated(value: unknown, path: string, out: string[]): string[] {
+    const TEXT = new Set(['name', 'description', 'say', 'pause', 'label', 'nothing', 'detail'])
+    if (Array.isArray(value)) value.forEach((v, i) => untranslated(v, `${path}[${i}]`, out))
+    else if (value && typeof value === 'object') {
+      const o = value as Record<string, unknown>
+      if (typeof o.es === 'string') {
+        if (typeof o.en !== 'string' || !o.en) out.push(path)
+        return out
+      }
+      for (const [k, v] of Object.entries(o)) {
+        if (TEXT.has(k) && typeof v === 'string' && v.trim()) out.push(`${path}.${k}`)
+        else untranslated(v, `${path}.${k}`, out)
+      }
+    }
+    return out
+  }
+
+  it('its English overlays match what they translate', () => {
+    const own = diagnostics.filter((d) => d.pack === 'the-one-ring')
+    expect(own.map(formatDiagnostic)).toEqual([])
+  })
+
+  it('every text of its rules, sheets, items and adversaries is in English too', () => {
+    const s = system()
+    const missing = untranslated(
+      {
+        name: s.name,
+        description: s.description,
+        rules: s.rules,
+        sheet: s.sheet?.def,
+        partySheet: s.partySheet?.def,
+        items: s.items,
+        bestiary: s.bestiary,
+      },
+      'the-one-ring',
+      [],
+    )
+    expect(missing).toEqual([])
+  })
+
+  it('its tables read in English: the skill roll, journey events, treasure', () => {
+    const english = createOracleEngine({ registry, random: seeded('en'), locale: 'en' })
+    expect(english.resolve('the-one-ring/tesoro-magico').resolution.text).toMatch(
+      /Marvellous Artefact|Wondrous Item|Famous Weapon/,
+    )
+    expect(english.resolve('the-one-ring/acontecimiento').resolution.text).not.toMatch(
+      /[áéíóúñ¿]|Desgracia|Percance|Atajo/,
+    )
+    expect(english.resolve('the-one-ring/precioso-forma').resolution.text).toMatch(
+      /jewel|brooch|necklace|circlet|belt|ring/i,
+    )
   })
 })
