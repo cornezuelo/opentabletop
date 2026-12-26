@@ -82,6 +82,8 @@ export const en = {
   destination: 'Heading to {hex}',
   arrived: 'Arrived.',
   travelMode: 'Travel',
+  /** The head of the trip's actions, over its buttons. */
+  actionsHead: 'What you do',
   // What blocks travel, said as such (a value of the day that blocks `travel.move`).
   travel: 'Travel',
   goOn: 'Go on',

@@ -1067,8 +1067,8 @@
     />
   {/if}
 {/snippet}
-{#snippet undo()}
-  {#if onundo}<UndoStep {locale} can={canUndo} keys={undoKeys} {onundo} />{/if}
+{#snippet undo(compact = false)}
+  {#if onundo}<UndoStep {locale} can={canUndo} keys={undoKeys} {compact} {onundo} />{/if}
 {/snippet}
 {#snippet rollsChoice()}
   <div class="rolls">
@@ -1500,8 +1500,10 @@
     />
   {/if}
 
-  <!-- What the party can do stays in sight while what's below scrolls. -->
+  <!-- The party at a glance and what it can do stay in sight while the tabs below scroll. -->
   <div class="do">
+    <!-- The party at a glance (a fight's panel has everyone as a card already). -->
+    {#if !fight}<PartyGlance {system} {session} {locale} />{/if}
     <!-- What happens now: in the host's moment card over its view, or here. In a fight, the
          stage tells it. -->
     {#if !fight && card && happening}
@@ -1640,6 +1642,36 @@
       </div>
     {/if}
 
+    <!-- What you can do: its head has the way of moving and Undo, small. -->
+    <div class="act-head" hidden={!!fight}>
+      <p class="overline">{t('actionsHead')}</p>
+      <label class="mode" hidden={scene}>
+        <span
+          >{t(
+            'travelMode',
+          )}{#if localize(system.rules.modes[travel.mode]?.description, locale, 'en')}<InfoTip
+              markdown={localize(system.rules.modes[travel.mode]?.description, locale, 'en')}
+            />{/if}</span
+        >
+        <select
+          value={travel.mode}
+          onchange={(e) => {
+            const mode = e.currentTarget.value
+            onedit((s) => ({ ...s, travel: { ...s.travel, mode } }))
+          }}
+        >
+          {#each Object.keys(system.rules.modes) as mode (mode)}
+            {@const because = mode === travel.mode ? '' : why(blocked[`mode.${mode}`])}
+            <option value={mode} disabled={!!because}
+              >{modeName(mode)} ({speedOf(mode)}){because
+                ? ` — ${markdownText(because)}`
+                : ''}</option
+            >
+          {/each}
+        </select>
+      </label>
+      {#if !fight}{@render undo(true)}{/if}
+    </div>
     <!-- Nothing goes on while a share waits for who gives it, or an item for room. -->
     <!-- In a fight what's done is in its panel (on the foes' cards and its turn's bar). -->
     <div class="actions" class:held inert={held} hidden={!!fight}>
@@ -1688,39 +1720,7 @@
       {/if}
     </div>
     {#if stuck && !held}<p class="stuck">{stuck}</p>{/if}
-
-    <div class="mode">
-      <label class="field" hidden={scene}>
-        <span
-          >{t(
-            'travelMode',
-          )}{#if localize(system.rules.modes[travel.mode]?.description, locale, 'en')}<InfoTip
-              markdown={localize(system.rules.modes[travel.mode]?.description, locale, 'en')}
-            />{/if}</span
-        >
-        <select
-          value={travel.mode}
-          onchange={(e) => {
-            const mode = e.currentTarget.value
-            onedit((s) => ({ ...s, travel: { ...s.travel, mode } }))
-          }}
-        >
-          {#each Object.keys(system.rules.modes) as mode (mode)}
-            {@const because = mode === travel.mode ? '' : why(blocked[`mode.${mode}`])}
-            <option value={mode} disabled={!!because}
-              >{modeName(mode)} ({speedOf(mode)}){because
-                ? ` — ${markdownText(because)}`
-                : ''}</option
-            >
-          {/each}
-        </select>
-      </label>
-      {#if !fight}{@render undo()}{/if}
-    </div>
   </div>
-
-  <!-- The party at a glance (a fight's panel has everyone as a card already). -->
-  {#if !fight}<PartyGlance {system} {session} {locale} />{/if}
 
   {#snippet moments(days: { day: number; beats: BeatTold[] }[], empty: string)}
     <ol class="journal" aria-live="polite">
@@ -1920,7 +1920,15 @@
         </Section>
       {/if}
     {:else if tab === 'journal'}
+      <!-- Its tools in one line (search, how much, export), what it's about under them. -->
       <div class="filter">
+        <input
+          class="search"
+          type="search"
+          placeholder={t('filter.search')}
+          aria-label={t('filter.search')}
+          bind:value={journalFilter.search}
+        />
         <label class="level">
           <span>{t('filter.level')}<InfoTip markdown={t('filter.levelHelp')} /></span>
           <select
@@ -1934,10 +1942,11 @@
           </select>
         </label>
         <button
-          class="link export"
-          use:tooltip={t('tips.exportJournal')}
+          class="export"
+          aria-label={t('exportJournal')}
+          use:tooltip={`${t('exportJournal')}: ${t('tips.exportJournal')}`}
           disabled={!filtered.length}
-          onclick={exportJournal}>{t('exportJournal')}</button
+          onclick={exportJournal}>⤓</button
         >
         {#if topics.length > 1}
           <div class="topics" role="group" aria-label={t('filter.topicsLabel')}>
@@ -1953,13 +1962,6 @@
             {/each}
           </div>
         {/if}
-        <input
-          class="search"
-          type="search"
-          placeholder={t('filter.search')}
-          aria-label={t('filter.search')}
-          bind:value={journalFilter.search}
-        />
       </div>
       {#if session.lastStep !== undefined && !latest.size}
         <p class="help">{t('lastStep.nothing')}</p>
@@ -2250,25 +2252,42 @@
   }
 
   /* The way of travelling: its name and its choice, on one line. */
-  .mode {
+  /* The actions' head: their name, then the way of moving and Undo, small, at its right. */
+  .act-head {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px 8px;
+    gap: 6px;
     align-items: center;
-    justify-content: space-between;
+    min-width: 0;
   }
 
-  .mode .field[hidden] {
+  .act-head[hidden],
+  .act-head .mode[hidden] {
     display: none;
   }
 
-  .mode .field {
-    display: grid;
-    flex: 1 1 200px;
+  .act-head .overline {
+    flex: 1;
     min-width: 0;
-    grid-template-columns: auto 1fr;
-    gap: 8px;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .act-head .mode {
+    display: flex;
+    gap: 6px;
     align-items: center;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .act-head select {
+    min-width: 0;
+    max-width: 150px;
+    padding: 2px 4px;
+    font-size: 12px;
   }
 
   .tabpanel {
@@ -2293,7 +2312,22 @@
   }
 
   .export {
-    margin-left: auto;
+    padding: 2px 8px;
+    font-size: 14px;
+    color: var(--text-muted);
+    cursor: pointer;
+    background: none;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+  }
+
+  .export:hover:not(:disabled) {
+    color: var(--accent);
+  }
+
+  .export:disabled {
+    cursor: default;
+    opacity: 0.4;
   }
 
   .topics {
@@ -2311,7 +2345,8 @@
   }
 
   .filter .search {
-    width: 100%;
+    flex: 1 1 120px;
+    min-width: 0;
   }
 
   .link {

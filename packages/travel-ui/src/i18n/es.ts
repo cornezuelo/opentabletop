@@ -81,6 +81,7 @@ export const es: Messages<typeof en> = {
   destination: 'Rumbo a {hex}',
   arrived: 'Habéis llegado.',
   travelMode: 'Viaje',
+  actionsHead: 'Qué hacéis',
   travel: 'Viajar',
   goOn: 'Seguir',
   waitOnward: 'Esperar para seguir',

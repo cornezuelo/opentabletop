@@ -5,13 +5,21 @@
   /**
    * **Undo step**: the trip's last step taken back (the host keeps the steps). With `keys`,
    * Ctrl+Z does it too; a host with an undo of its own (Map, Packs) leaves them out.
+   * `compact`: only its arrow, named by its tooltip (the head of the trip's actions).
    */
   let {
     locale,
     can,
     keys = false,
+    compact = false,
     onundo,
-  }: { locale: string; can: boolean; keys?: boolean; onundo: () => void } = $props()
+  }: {
+    locale: string
+    can: boolean
+    keys?: boolean
+    compact?: boolean
+    onundo: () => void
+  } = $props()
 
   const t = translator(() => locale)
 
@@ -27,9 +35,14 @@
 
 <button
   class="undo"
-  use:tooltip={{ text: t('undoStep.tip'), keys: UNDO_KEYS.undo }}
+  class:compact
+  aria-label={compact ? t('undoStep.label') : undefined}
+  use:tooltip={{
+    text: compact ? `${t('undoStep.label')}: ${t('undoStep.tip')}` : t('undoStep.tip'),
+    keys: UNDO_KEYS.undo,
+  }}
   disabled={!can}
-  onclick={onundo}>↶ {t('undoStep.label')}</button
+  onclick={onundo}>↶{compact ? '' : ` ${t('undoStep.label')}`}</button
 >
 
 <style>
@@ -42,6 +55,12 @@
     background: none;
     border: 1px solid transparent;
     border-radius: 6px;
+  }
+
+  .undo.compact {
+    padding: 2px 8px;
+    font-size: 15px;
+    border-color: var(--panel-border);
   }
 
   .undo:hover:not(:disabled) {
