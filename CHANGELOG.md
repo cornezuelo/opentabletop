@@ -4,6 +4,10 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **Labels plain until you point at them**: a label with help no longer has a dotted underline at rest (everything was underlined, so nothing stood out); the underline shows under the pointer or focus, and stays on a touch screen. Click it or press F1 in its field to read its help, as before.
+
 ## [0.105.0] - 2026-12-26
 
 ### Apps

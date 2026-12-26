@@ -26,7 +26,7 @@ Cada aplicación la usa: Campaña la abre; Mapa abre un mapa suyo al empezar (el
 - **La campaña** (centro): la elegida en la lista, con sus pestañas.
 - **En un móvil**: la lista o la campaña, una cada vez, elegidas en las pestañas de abajo (**Campañas**, **Campaña**); elegir una la abre (también la que ya está abierta). Una tablet muestra la lista a su lado, y la ayuda (**?**, o una etiqueta subrayada con puntos que tocas) sube desde abajo por encima, y se cierra con **✕**.
 
-Las etiquetas subrayadas con puntos tienen una explicación: pulsa una y la columna de ayuda se abre en ella.
+Una etiqueta con explicación se subraya con puntos al pasar el puntero: púlsala y la columna de ayuda se abre en ella.
 
 ## Una campaña nueva
 

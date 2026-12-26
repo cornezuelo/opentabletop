@@ -14,7 +14,7 @@ La aplicación Personajes guarda tu **plantel**: los personajes que guarda este 
 - **El personaje** o **la plantilla** (centro): el que elijas en la lista.
 - **En un móvil**: la lista o el personaje, uno cada vez, elegidos en las pestañas de abajo (**Personajes**, **Ficha**); elegir uno abre su ficha (también el que ya está abierto). Las casillas, los puntos y las barras tienen el tamaño de un dedo. Una tablet muestra la lista a su lado, y la ayuda (**?**, o una etiqueta subrayada con puntos que tocas) sube desde abajo por encima, y se cierra con **✕**. Un objeto se mueve a otro lugar por su asa ⠿, arrastrada con el dedo igual que con el ratón (la ficha se desplaza sola cerca de sus bordes; los lugares donde no cabe salen atenuados).
 
-Las etiquetas subrayadas con puntos tienen una explicación: haz clic en una y la columna de ayuda se abre en ella.
+Una etiqueta con explicación se subraya con puntos al pasar el puntero: haz clic en ella y la columna de ayuda se abre en ella.
 
 ## Un personaje nuevo
 

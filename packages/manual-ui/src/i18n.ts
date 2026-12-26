@@ -15,7 +15,7 @@ const TEXT = {
       technical: 'Technical',
     } as Record<string, string>,
     contextHint:
-      'Labels underlined with dots have help: click one to read it here. While this column is open, moving to a field shows its help too.',
+      "A field's name with help is underlined with dots under the pointer: click it, or press F1 in its field, to read its help here.",
     backToManual: 'The manual',
     inTheManual: 'In the manual',
     syntax: 'Syntax',
@@ -43,7 +43,7 @@ const TEXT = {
       technical: 'Técnico',
     } as Record<string, string>,
     contextHint:
-      'Las etiquetas subrayadas con puntos tienen ayuda: pulsa una para leerla aquí. Mientras esta columna está abierta, pasar a un campo también muestra su ayuda.',
+      'El nombre de un campo con ayuda se subraya con puntos al pasar el puntero: púlsalo, o pulsa F1 en su campo, para leer su ayuda aquí.',
     backToManual: 'El manual',
     inTheManual: 'En el manual',
     syntax: 'Sintaxis',

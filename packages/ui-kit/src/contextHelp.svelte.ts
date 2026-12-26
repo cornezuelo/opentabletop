@@ -1,6 +1,6 @@
 /**
  * Contextual help: the explanation of one control, shown in the app's help column (above
- * its manual) instead of a tooltip. A label with help is underlined with dots; clicking it
+ * its manual) instead of a tooltip. A label with help is underlined with dots under the pointer; clicking it
  * opens the column on its explanation (F1 does it from its field). Moving to a field never
  * changes what the column shows, so an example there can be inserted into any field. Apps open their help column when help is asked for (`asked` changes) and
  * say whether it is showing (`shown`); the column's own close button closes it.
@@ -41,7 +41,7 @@ const words = (el: Element) =>
 
 /**
  * Gives `anchor`'s parent (a label's text, a column header, a title) the help `content`:
- * dotted underline, click or Enter to ask for it, F1 in the field of its <label> too.
+ * dotted underline under the pointer, click or Enter to ask for it, F1 in the field of its <label> too.
  * Returns the cleanup.
  */
 export function attachHelp(

@@ -26,7 +26,7 @@ Each app uses it: Campaign opens it; Map opens a map of it when it starts (the l
 - **The campaign** (center): the one chosen in the list, with its tabs.
 - **On a phone**: the list or the campaign, one at a time, chosen in the tabs at the bottom (**Campaigns**, **Campaign**); choosing one opens it (the one open already too). A tablet shows the list beside it, and the help (**?**, or a dotted label tapped) slides up from the bottom over them, closed with **✕**.
 
-Labels underlined with dots have an explanation: click one and the help column opens on it.
+A label with an explanation is underlined with dots when the pointer is over it: click it and the help column opens on it.
 
 ## A new campaign
 

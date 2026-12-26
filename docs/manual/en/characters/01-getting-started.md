@@ -14,7 +14,7 @@ The Characters app keeps your **roster**: the characters this browser keeps, of 
 - **The character** or **the template** (center): the one chosen in the list.
 - **On a phone**: the list or the character, one at a time, chosen in the tabs at the bottom (**Characters**, **Sheet**); choosing one opens its sheet (the one open already too). Boxes, dots and bars are a finger's size. A tablet shows the list beside it, and the help (**?**, or a dotted label tapped) slides up from the bottom over them, closed with **✕**. An item moves to another place by its handle ⠿, dragged with a finger as with the mouse (the sheet scrolls by itself near its edges; the places it doesn't fit are dimmed).
 
-Labels underlined with dots have an explanation: click one and the help column opens on it.
+A label with an explanation is underlined with dots when the pointer is over it: click it and the help column opens on it.
 
 ## A new character
 

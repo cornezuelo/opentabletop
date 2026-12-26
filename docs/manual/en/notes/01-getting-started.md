@@ -12,7 +12,7 @@ Notes is OpenTabletop's own notes app: pages in Markdown, kept in this browser, 
 - **Beside it** (right): what links to it, what of the game it has to do with, and where its title is written without a link ([below](#what-links-here)).
 - **On a phone**: the tree or the page, one at a time, chosen in the tabs at the bottom (**Pages**, **Page**); choosing a page opens it, and under it what links to it, in one scroll. A tablet shows the list beside it, and the help (**?**, or a dotted label tapped) slides up from the bottom over them, closed with **✕**.
 
-Labels underlined with dots have an explanation: click one and the help column opens on it.
+A label with an explanation is underlined with dots when the pointer is over it: click it and the help column opens on it.
 
 ## Pages, folders and campaigns
 
