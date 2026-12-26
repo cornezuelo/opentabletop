@@ -1,6 +1,16 @@
 import { createOracleEngine, formatDiagnostic, loadPacks } from '@open-tabletop/oracle-engine'
 import { seeded } from '@open-tabletop/random'
-import { makeMemberSteps, partyOf, startTableRoller, travelSystems } from '@open-tabletop/session'
+import {
+  makeMemberSteps,
+  newMember,
+  partyOf,
+  startTableRoller,
+  startTrip,
+  stepTrip,
+  travelSystems,
+  type SessionState,
+} from '@open-tabletop/session'
+import type { TravelWorld } from '@open-tabletop/travel-engine'
 import { engineFiles } from '@open-tabletop/pack-ui'
 import { bundledPacks } from '@open-tabletop/pack-ui/bundled'
 import { describe, expect, it } from 'vitest'
@@ -204,5 +214,164 @@ describe.skipIf(!here)('Stars Without Number (personal use)', () => {
     expect(ids).not.toContain('tinker')
     expect(ids).not.toContain('gunslinger')
     expect(m.character.values['attack-bonus']).toBe(0)
+  })
+
+  // Skill checks and saving throws (pp. 46-47), played as the trip's actions.
+  const world: TravelWorld = {
+    km: () => 10,
+    place: () => ({ terrain: 'plains' }),
+    neighbors: () => [],
+    distance: () => 0,
+    connections: () => [],
+  }
+  /** A hero of the array with Notice-0 (Wisdom 10, +0): untrained in the rest. */
+  const hero = (id: string, values: Record<string, number> = {}) => {
+    const m = newMember(partyOf(system), { id, name: id })
+    m.values = { ...m.values, ...array, notice: 0, ...values }
+    return m
+  }
+  /** An action taken by `acting`, answering what it asks; what the journal said and the day's values. */
+  function play(
+    seed: number,
+    id: string,
+    answers: Record<string, string>,
+    members = [hero('eden')],
+  ) {
+    const options = {
+      system,
+      world,
+      oracle: createOracleEngine({ registry, random: seeded(seed) }),
+      locale: 'en',
+    }
+    const { session } = startTrip({ system, location: 'a', members, time: 9 * 60 })
+    let out = stepTrip(options, { ...session, acting: members[0].id } as SessionState, {
+      type: 'action',
+      id,
+    })
+    const entries = [...out.entries]
+    const asked: string[] = []
+    for (let i = 0; i < 12 && out.state.travel.waiting?.ask; i++) {
+      const q = out.state.travel.waiting.ask
+      asked.push(q)
+      out = stepTrip(options, out.state, { type: 'resume', choice: answers[q] })
+      entries.push(...out.entries)
+    }
+    // Each table rolled: its entry, total, the number against it and whose roll it was.
+    const results = entries
+      .filter((e) => e.code === 'ROLLED')
+      .map((e) => {
+        const roll = (
+          e.data?.rolls as {
+            entry: string
+            results: { total: number }[]
+            against?: { target: number }
+          }[]
+        )[0]
+        return {
+          entry: roll.entry,
+          total: roll.results[0].total,
+          target: roll.against?.target,
+          who: e.data?.who,
+        }
+      })
+    return { results, asked, today: { ...out.state.dayVars, ...out.state.travel.today } }
+  }
+  const check = { skill: 'notice', attribute: 'wis-mod', difficulty: '8', circumstances: '0' }
+
+  it('a skill check: 2d6 + skill + attribute modifier, equal or over the difficulty', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 40; i++) {
+      const { results, today, asked } = play(i, 'skill-check', check)
+      expect(asked).toEqual(['skill', 'attribute', 'difficulty', 'circumstances'])
+      const r = results.at(-1)!
+      expect(Number(today.dc)).toBe(8)
+      expect(r.target).toBe(8)
+      expect(today.check).toBe(r.entry)
+      expect(r.entry).toBe(r.total! >= 8 ? 'success' : 'failure')
+      expect(r.total).toBeGreaterThanOrEqual(2)
+      expect(r.total).toBeLessThanOrEqual(12)
+      seen.add(r.entry)
+    }
+    expect([...seen].sort()).toEqual(['failure', 'success'])
+  })
+
+  it('untrained is -1, and circumstances add up to +2 or -2', () => {
+    for (let i = 0; i < 20; i++) {
+      const trained = play(i, 'skill-check', check).results.at(-1)!.total!
+      const untrained = play(i, 'skill-check', { ...check, skill: 'pilot' }).results.at(-1)!.total!
+      const helped = play(i, 'skill-check', { ...check, circumstances: '2' }).results.at(-1)!.total!
+      expect(untrained).toBe(trained - 1)
+      expect(helped).toBe(trained + 2)
+    }
+  })
+
+  it('an opposed check: the other side’s 2d6 + skill bonus to equal or beat, ties to the PC', () => {
+    for (let i = 0; i < 20; i++) {
+      const { results, today, asked } = play(i, 'skill-check', {
+        ...check,
+        difficulty: 'opposed',
+        opponent: '2',
+      })
+      expect(asked).toContain('opponent')
+      const [them, us] = results
+      expect(them.total).toBeGreaterThanOrEqual(4)
+      expect(Number(today.dc)).toBe(them.total)
+      expect(us.target).toBe(them.total)
+      expect(us.entry).toBe(us.total! >= them.total! ? 'success' : 'failure')
+    }
+  })
+
+  it('a companion helps: their own check against the same difficulty, +1 on a success', () => {
+    let aided = 0
+    for (let i = 0; i < 30; i++) {
+      const members = [hero('eden'), hero('randall', { notice: 2, 'wis-mod': 1 })]
+      const answers = { ...check, helper: 'randall' }
+      const { results, today, asked } = play(i, 'skill-check', answers, members)
+      expect(asked).toContain('helper')
+      const [help, own] = results
+      expect(help.who).toBe('randall')
+      expect(own.who).toBe('eden')
+      expect(help.entry).toBe(help.total >= 8 ? 'success' : 'failure')
+      if (help.entry === 'success') aided++
+      // The helper's success adds 1 to the actor's own check, against the same difficulty.
+      expect(today.aid).toBe(help.entry === 'success' ? 1 : 0)
+      expect(own.target).toBe(8)
+      expect(own.entry).toBe(own.total >= 8 ? 'success' : 'failure')
+    }
+    expect(aided).toBeGreaterThan(0)
+  })
+
+  it('a saving throw: a d20 equal or over the save', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 40; i++) {
+      // Level 1, the better of Str and Con +0: Physical 15; a bonus of +2 makes it 13.
+      const { results, today, asked } = play(i, 'saving-throw', { save: 'physical', bonus: '2' })
+      expect(asked).toEqual(['save', 'bonus'])
+      const r = results.at(-1)!
+      expect(r.target).toBe(13)
+      expect(r.entry).toBe(r.total >= 13 ? 'success' : 'failure')
+      expect(today.save).toBe(r.entry)
+      seen.add(r.entry)
+    }
+    expect([...seen].sort()).toEqual(['failure', 'success'])
+  })
+
+  it('a natural 1 always fails, a natural 20 always succeeds', () => {
+    /** The save's table alone, for a save of `score`. */
+    const save = (seed: number, score: number) =>
+      createOracleEngine({ registry, random: seeded(seed) }).resolve(T('saving-throw'), {
+        params: { save: 'physical', bonus: 0 },
+        acting: { values: { physical: score } },
+      }).resolution
+    const seen = new Set<string>()
+    for (let i = 0; i < 200; i++) {
+      const easy = save(i, 1)
+      const hard = save(i, 21)
+      const die = easy.rolls[0].total
+      expect(easy.entry).toBe(die === 1 ? 'natural-1' : 'success')
+      expect(hard.entry).toBe(die === 20 ? 'natural-20' : 'failure')
+      seen.add(easy.entry!).add(hard.entry!)
+    }
+    expect([...seen].sort()).toEqual(['failure', 'natural-1', 'natural-20', 'success'])
   })
 })

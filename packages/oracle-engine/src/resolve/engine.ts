@@ -474,7 +474,7 @@ function filledRoll(expression: string, context: Record<string, unknown>): strin
     }
     // Missing values count as 0 (e.g. no weather modifier today); wrong types are
     // errors. Arithmetic (`{{min(party.stats.roped, 1)}}`) reads its names.
-    const value = /^[\w.]+$/.test(path)
+    const read = /^[\w.]+$/.test(path)
       ? (resolvePath(context, path) ?? 0)
       : lookupIn(context)(
           namesIn(path).reduce(
@@ -491,6 +491,9 @@ function filledRoll(expression: string, context: Record<string, unknown>): strin
             path,
           ),
         )
+    // A number written as text (a parameter's choice `'2'`) is that number.
+    const value =
+      typeof read === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(read) ? Number(read) : read
     if (typeof value !== 'number' || !Number.isFinite(value))
       throw new OracleError(`Roll "${expression}" needs a number for "${path}"`)
     // A die's size (`1d{{map.values.exit}}`) that isn't here (rolled by hand, away

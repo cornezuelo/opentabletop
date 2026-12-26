@@ -6,20 +6,20 @@ Esta página reúne todo lo que se puede escribir en los dados de una tabla, en 
 
 Los dados van en la **tirada** de una tabla u oráculo (Dados en el formulario), en los campos de generador con **Dados** y dentro de los textos como `{{…}}`.
 
-| Escribe                      | Significa                                                                                                                                          |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `1d6`, `3d8`                 | Tira N dados de M caras y súmalos (`NdM`).                                                                                                         |
-| `d20`                        | Un dado (`dM` es `1dM`).                                                                                                                           |
-| `d100`, `d%`                 | Porcentual: de 1 a 100.                                                                                                                            |
-| `d66`                        | Dos d6 leídos como decenas y unidades: 11, 12 … 16, 21 … 66 (36 resultados, típico de las tablas old school). Los rangos son como `11-16`.         |
-| `4dF`                        | Dados Fudge/Fate: cada uno da −1, 0 o +1, así que `4dF` va de −4 a +4.                                                                             |
-| `2d6+1`, `1d20-2`, `1d6+1d4` | Suma o resta constantes y otros dados.                                                                                                             |
-| `4d6kh3`                     | Tira 4d6 y **quédate con los 3 más altos** (`kh`).                                                                                                 |
-| `2d20kl1`                    | Tira 2d20 y **quédate con el más bajo** (`kl`).                                                                                                    |
-| `1d6!`, `2d10!`              | Dados que **explotan**: un dado que saca su cara más alta se vuelve a tirar y se suma, una y otra vez (`6`, `6`, `2` es 14).                       |
-| `1d6!1`, `3d6!2kh2`          | Que explotan como mucho esas veces por dado: `1d6!1` es de 1 a 5, o un 6 y otro d6 más (de 7 a 12).                                                |
-| `1d6 + {{place.danger}}`     | Suma un valor del contexto (ver abajo). Si falta cuenta como 0; si no es un número, la tirada falla con un mensaje claro.                          |
-| `2d(dice.feat)kh1`           | Dados propios de un pack, por su clase y su id entre paréntesis: caras que cuentan lo que diga el pack, con marcas ([Dados](../packs/16-dice.md)). |
+| Escribe                      | Significa                                                                                                                                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `1d6`, `3d8`                 | Tira N dados de M caras y súmalos (`NdM`).                                                                                                                                                            |
+| `d20`                        | Un dado (`dM` es `1dM`).                                                                                                                                                                              |
+| `d100`, `d%`                 | Porcentual: de 1 a 100.                                                                                                                                                                               |
+| `d66`                        | Dos d6 leídos como decenas y unidades: 11, 12 … 16, 21 … 66 (36 resultados, típico de las tablas old school). Los rangos son como `11-16`.                                                            |
+| `4dF`                        | Dados Fudge/Fate: cada uno da −1, 0 o +1, así que `4dF` va de −4 a +4.                                                                                                                                |
+| `2d6+1`, `1d20-2`, `1d6+1d4` | Suma o resta constantes y otros dados.                                                                                                                                                                |
+| `4d6kh3`                     | Tira 4d6 y **quédate con los 3 más altos** (`kh`).                                                                                                                                                    |
+| `2d20kl1`                    | Tira 2d20 y **quédate con el más bajo** (`kl`).                                                                                                                                                       |
+| `1d6!`, `2d10!`              | Dados que **explotan**: un dado que saca su cara más alta se vuelve a tirar y se suma, una y otra vez (`6`, `6`, `2` es 14).                                                                          |
+| `1d6!1`, `3d6!2kh2`          | Que explotan como mucho esas veces por dado: `1d6!1` es de 1 a 5, o un 6 y otro d6 más (de 7 a 12).                                                                                                   |
+| `1d6 + {{place.danger}}`     | Suma un valor del contexto (ver abajo). Si falta cuenta como 0; un número escrito como texto (la opción `'2'` de una acción) es ese número; si no es un número, la tirada falla con un mensaje claro. |
+| `2d(dice.feat)kh1`           | Dados propios de un pack, por su clase y su id entre paréntesis: caras que cuentan lo que diga el pack, con marcas ([Dados](../packs/16-dice.md)).                                                    |
 
 **Los modos de tirada** (ventaja, desventaja… lo que declare el sistema, ver [Tipos de definición](../technical/07-kinds.md#modos-de-tirada)) tiran la expresión entera varias veces y se quedan con el total más alto, el más bajo o el del medio, añaden un dado y se quedan con los mejores, o leen un dado de porcentaje de las dos maneras (un `73` como `37`). La tarjeta del resultado muestra cada dado, con los descartados tachados, y cada tirada de un dado que explota (`6+6+2`).
 

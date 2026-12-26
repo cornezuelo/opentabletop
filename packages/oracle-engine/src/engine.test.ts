@@ -843,6 +843,12 @@ template: '{{total}}'
     expect(() => engine.resolve('test/reaction', { pre: 'two' })).toThrow(/needs a number/)
   })
 
+  it('reads a number written as text (a parameter’s choice) as that number in a roll', () => {
+    const engine = () => createOracleEngine({ registry, random: faces(6, 4, 4) })
+    expect(engine().resolve('test/reaction', { pre: '-2' }).resolution.entry).toBe('hostile') // 8 - 2
+    expect(engine().resolve('test/reaction', { pre: '2' }).resolution.entry).toBe('friendly') // 8 + 2
+  })
+
   it('honors once-only entries through the state', () => {
     const engine = createOracleEngine({ registry, random: faces(2, 1, 1) })
     const first = engine.resolve('test/unique')

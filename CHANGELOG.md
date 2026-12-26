@@ -24,6 +24,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 - **Why you can't march, where you look**: when the main button can't be pressed (the day's march spent), the reason is now right under its group of buttons, not after every group (out of sight in a system with many), and the card that sums up the step says it too (_March: Not possible now: …_).
 - **The day's bar on a phone**: its hours no longer run into the days' names; a narrow bar shows the days and midday.
+- **A number written as text in a roll**: a roll that adds a value holding a number written as text (an action's choice whose id is `'2'`) adds that number, where it used to fail with _needs a number_.
 - **A question asked once**: a pause that asks something no longer shows the question twice in the card (once in the moment, once with its choices).
 
 ## [0.104.1] - 2026-12-26
