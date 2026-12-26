@@ -432,7 +432,10 @@
             aria-current={i === at ? 'step' : undefined}
             onclick={() => go(i)}
           >
-            <span class="mark" class:ok class:wrong={!ok && seen.has(i) && i !== at}
+            <span
+              class="mark"
+              class:ok={ok && asked(s) && !empty(s)}
+              class:wrong={!ok && seen.has(i) && i !== at}
               >{!asked(s) || empty(s) ? '–' : ok ? '✓' : i + 1}</span
             >
             <span class="what">
@@ -486,7 +489,7 @@
         bind:arranged
       />
     {:else if step.kind === 'rolls'}
-      <p class="hint">{t('wizard.rollsHelp')}</p>
+      <div class="hint"><Markdown text={t('wizard.rollsHelp')} /></div>
       <ul class="rolled">
         {#each rolls as r (r.id)}
           <li>
@@ -651,9 +654,11 @@
     text-align: center;
   }
 
+  /* A step done in green, as one gone wrong is in red. */
   .mark.ok {
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: var(--good);
+    color: var(--good);
+    background: color-mix(in srgb, var(--good) 18%, transparent);
   }
 
   .mark.wrong {
