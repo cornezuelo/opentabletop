@@ -80,9 +80,10 @@
         >{t('dayBar.day', { day: tripDay(d.day) })}</span
       >
     {/each}
-    <!-- Not at the very start, where a label would be cut by the edge. -->
+    <!-- Not at the very start, where a label would be cut by the edge; with little room, only
+         midday's (the others are minor). -->
     {#each bar.hours.filter((h) => h.at > 0) as h (h.at)}
-      <span style:left={`${h.at * 100}%`}
+      <span class:minor={h.minuteOfDay !== 12 * 60} style:left={`${h.at * 100}%`}
         >{formatClock({ hour: Math.floor(h.minuteOfDay / 60), minute: h.minuteOfDay % 60 })}</span
       >
     {/each}
@@ -92,6 +93,7 @@
 <style>
   .day-bar {
     position: relative;
+    container-type: inline-size;
     flex: none;
     width: 100%;
     min-width: 260px;
@@ -163,6 +165,13 @@
     font-weight: 700;
     color: var(--text);
     transform: none;
+  }
+
+  /* A narrow bar (a phone) keeps the days and midday: every six hours would run together. */
+  @container (max-width: 480px) {
+    .ticks span.minor {
+      display: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
