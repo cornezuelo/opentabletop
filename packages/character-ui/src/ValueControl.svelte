@@ -1,11 +1,10 @@
 <script lang="ts">
-  import { tick } from 'svelte'
-  import { ClockDial } from '@open-tabletop/ui-kit'
+  import { ClockDial, NumberText } from '@open-tabletop/ui-kit'
   import { levelValue, type ValueView } from './display'
   import { translator } from './i18n'
 
   /**
-   * One number of a sheet drawn as the sheet says (`display:`): a number box, the number
+   * One number of a sheet drawn as the sheet says (`display:`): a number as text (− and + under the pointer, a click to type), the number
    * with its max, a bar, boxes, boxes of ticks, rating dots, a round dial, a choice of named levels or of
    * its steps (a die's sizes, `d8`, with `display: die`), in
    * the tone of the threshold it has reached. Clicking it asks for a new value (`onset`);
@@ -35,16 +34,6 @@
   /** Clicking the last filled mark empties it; never under the min. */
   const markTo = (mark: number) => Math.max(view.min ?? 0, mark === view.value ? mark - 1 : mark)
   const step = (by: number) => onset(view.value + by)
-  /**
-   * A number typed in: asked for, then the box shows what the value really is (typing 9
-   * where the max is 6 leaves 6; the value didn't change, so nothing would redraw it).
-   */
-  async function typed(e: Event & { currentTarget: HTMLInputElement }) {
-    const input = e.currentTarget
-    onset(Number(input.value) || 0)
-    await tick()
-    input.value = String(view.value)
-  }
   /** A click on a bar: the value at that point of it. */
   function barAt(e: MouseEvent) {
     const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
@@ -56,14 +45,14 @@
 <div class="control {view.display}" class:toned={!!view.tone} data-tone={view.tone}>
   {#if view.display === 'of'}
     <span class="of">
-      {#if disabled}<span class="read" aria-label={label}>{view.value}</span>{:else}<input
-          type="number"
-          step="any"
-          aria-label={label}
+      {#if disabled}<span class="read" aria-label={label}>{view.value}</span>{:else}<NumberText
+          value={view.value}
+          {label}
+          lessLabel={t('less', { name: label })}
+          moreLabel={t('more', { name: label })}
           min={view.min}
           max={view.max}
-          value={view.value}
-          onchange={typed}
+          {onset}
         />{/if}
       <span class="max">/ {against}</span>
     </span>
@@ -190,14 +179,14 @@
   {:else}
     {#if view.display === 'die'}<span class="die">d</span>{/if}
     <!-- Only drawn (made of others, a card at a glance): the number, not a box to type in. -->
-    {#if disabled}<span class="read" aria-label={label}>{view.value}</span>{:else}<input
-        type="number"
-        step="any"
-        aria-label={label}
+    {#if disabled}<span class="read" aria-label={label}>{view.value}</span>{:else}<NumberText
+        value={view.value}
+        {label}
+        lessLabel={t('less', { name: label })}
+        moreLabel={t('more', { name: label })}
         min={view.min}
         max={view.max}
-        value={view.value}
-        onchange={typed}
+        {onset}
       />{/if}
   {/if}
 </div>
@@ -216,14 +205,13 @@
     --accent: var(--danger);
   }
 
-  .toned input,
   .toned .read,
+  .toned :global(.number-text),
   .toned select,
   .toned .count {
     color: var(--accent);
   }
 
-  input,
   select {
     width: 100%;
     min-width: 0;
@@ -244,10 +232,6 @@
     font-size: 16px;
     font-variant-numeric: tabular-nums;
     color: var(--text);
-  }
-
-  .of input {
-    width: 4em;
   }
 
   .die,

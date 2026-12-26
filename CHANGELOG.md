@@ -8,6 +8,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 - **Labels plain until you point at them**: a label with help no longer has a dotted underline at rest (everything was underlined, so nothing stood out); the underline shows under the pointer or focus, and stays on a touch screen. Click it or press F1 in its field to read its help, as before.
 - **Buttons that say which one matters**: the same looks in every app: the main one filled with gold, the others outlined, small ones in gold words, deleting in red. Buttons that used to show the browser's grey (and looked disabled though they worked: **Roll the rest**, **Create now**, **Write a page**, an item's **Add**…) are plain outlined buttons now.
+- **A sheet's numbers read as text**: a character's plain numbers are figures, not form boxes; − and + show beside one under the pointer (always on a touch screen), and a click on it types a new one (Enter keeps it, Escape doesn't).
 
 ## [0.105.0] - 2026-12-26
 
