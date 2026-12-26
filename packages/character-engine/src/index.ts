@@ -482,6 +482,12 @@ const build = z
      */
     cost: z.union([costSteps, z.record(z.string().min(1), costSteps)]).optional(),
     description: text.optional(),
+    /**
+     * Asked only when what the steps before decided holds (`chosen.method: array`), as a
+     * table's or a choice's; one not asked leaves its values as the steps before made them.
+     */
+    when: conditionOf.optional(),
+    unless: conditionOf.optional(),
   })
   .strict()
 
@@ -1542,6 +1548,19 @@ export interface StartRolled {
   row?: string
   /** The rows there were, for the player to take one instead (absent: it's only rolled). */
   rows?: { id: string; text: string }[]
+  /**
+   * The chosen tables (`choose:`) its row led to, each the player's to choose in the same step:
+   * its key (`<step>>pack/table`, where the host keeps the player's row), its rows and the one
+   * taken (the player's, else one at random).
+   */
+  choices?: {
+    key: string
+    table: string
+    /** The table's name, in the language asked. */
+    name?: string
+    rows: { id: string; text: string }[]
+    row: string
+  }[]
   effects: Record<string, number | string>
   error?: string
 }
@@ -1753,6 +1772,11 @@ export function makeCharacter(
     if (step.kind === 'build' && late.has(step.at)) {
       // Its points start from the values as made so far; what was spread is theirs from here.
       settle(sheet, made, [], {})
+      // Not asked (its `when` / `unless` on the steps before): its values stay as they are.
+      if (!stepOpen(builds[step.at]!, { self: characterFacts(made, sheet), chosen: { ...so } })) {
+        steps.push({ step, open: false })
+        continue
+      }
       const ids = builds[step.at]!.values
       // And the value it spends (`with`), as many points as it has here.
       const paid = spentValue(builds[step.at]!)

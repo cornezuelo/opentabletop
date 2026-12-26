@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { ConditionEditor } from '@open-tabletop/pack-ui'
   import { InfoTip, SuggestInput, TagInput } from '@open-tabletop/ui-kit'
-  import { t } from '../../lib/i18n'
+  import { getLocale, t } from '../../lib/i18n'
   import type { PartDoc } from '../../lib/partDoc.svelte'
 
   /**
@@ -14,6 +15,7 @@
     at = [],
     choices,
     groups = [],
+    hints,
   }: {
     doc: PartDoc
     disabled: boolean
@@ -23,6 +25,8 @@
     choices: string[]
     /** The sheet's groups of values, for what a step costs by group. */
     groups?: string[]
+    /** What its `when` / `unless` read of the steps before (absent: not asked by condition). */
+    hints?: Record<string, readonly string[]>
   } = $props()
 
   type Build = Record<string, unknown>
@@ -300,6 +304,21 @@
         onchange={(e) => set(i, 'description', e.currentTarget.value.trim() || undefined)}
       />
     </label>
+    {#if hints}
+      {#each [['when', 'stepWhen'], ['unless', 'stepUnless']] as const as [field, label] (field)}
+        <div class="name description">
+          <span>{t(`sheet.${label}`)}<InfoTip markdown={t(`sheet.${label}Help`)} /></span>
+          <ConditionEditor
+            value={b[field]}
+            suggestions={hints}
+            locale={getLocale()}
+            disabled={off}
+            label={t(`sheet.${label}`)}
+            onchange={(v) => set(i, field, v)}
+          />
+        </div>
+      {/each}
+    {/if}
   </fieldset>
 {/each}
 {#if building(builds[0]!) && free(-1).length > 0}

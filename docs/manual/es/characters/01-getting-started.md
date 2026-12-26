@@ -26,6 +26,8 @@ Las etiquetas subrayadas con puntos tienen una explicación: haz clic en una y l
 
 **Elegir en vez de tirar.** El paso de una tabla muestra lo que ha salido y, debajo, las filas de la tabla (_O elige tú una_), con la que salió marcada: haz clic en otra para quedarte con ella, y lo que da se escribe en el personaje como si hubiera salido (si tiene dados propios, se tiran). **Tirar este paso** vuelve a los dados. Una hoja puede decir que una tabla solo se tira: su paso no lista filas.
 
+**Un resultado que pregunta algo.** Algunos resultados te dejan una elección: qué guardó un vagabundo del camino, cómo repartir +2 entre los atributos físicos. El paso lista esa elección bajo lo que salió (_Lo que dejó el camino: elige una_), una al azar mientras no cojas otra. **Tirar este paso** lo vuelve a tirar todo.
+
 **Escribir.** Al final llega lo que la hoja pide que el personaje escriba con sus palabras, cada cosa en un paso con su cuadro: lo que quiere, un juramento, la gente a la que está unido. **Sugerir**, cuando la hoja nombra una tabla para ello, escribe lo que diga la tabla, que lee al personaje tal como va; púlsalo otra vez para otra idea, o cámbiala como quieras. Cualquiera puede quedarse vacío. Se quedan arriba en la tarjeta del personaje, donde se pueden cambiar en cualquier momento.
 
 - **Tirar el resto** decide al azar este paso y todos los siguientes (un personaje entero al azar desde el primer paso); los pasos anteriores se quedan como los dejaste, y cualquiera se puede cambiar todavía.

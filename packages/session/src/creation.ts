@@ -1,6 +1,6 @@
 import type { RollStartTable, StartRolled } from '@open-tabletop/character-engine'
 import { OracleError, type OracleEngine } from '@open-tabletop/oracle-engine'
-import { seeded } from '@open-tabletop/random'
+import { randomInt, seeded } from '@open-tabletop/random'
 import { namedPath, onceRoller, resolveChange } from '@open-tabletop/variables'
 import { effectsOf } from './effects'
 import { definitionId } from './refs'
@@ -11,7 +11,9 @@ import { definitionId } from './refs'
  * seed, the same result, so the sheet shown beside the steps is the character made), seeing
  * the character as `self.*` and what was chosen as `chosen.*`. Its result's text, and its
  * effects with their dice rolled (`self.values.might: '{{1d3}}'` → a number); the table's
- * id written `table.<id>` is the sheet's own pack's.
+ * id written `table.<id>` is the sheet's own pack's. A table its row leads to that is chosen
+ * (`choose:`) is the player's to choose, in the same step (`rows`, by `<step>>pack/table`):
+ * until they do, one of its rows at random, from the same seed.
  */
 export function startTableRoller(options: {
   oracle: OracleEngine
@@ -19,7 +21,10 @@ export function startTableRoller(options: {
   sheet: string
   /** The seed of each table's roll, by the table's id (absent: `seed`). */
   seeds?: Record<string, string>
-  /** The row the player took of each table instead of rolling it, by the table's id. */
+  /**
+   * The row the player took of each table instead of rolling it, by the table's id; of a
+   * chosen table a row leads to, by `<id>>pack/table`.
+   */
   rows?: Record<string, string>
   seed: string
   locale?: string
@@ -36,10 +41,35 @@ export function startTableRoller(options: {
         const rows = options.oracle.rows(ref, context, locale)
         if (!rows.some((row) => row.id === options.rows?.[id])) return { effects: {}, rows }
       }
+      // A chosen table a row leads to: the player's row, else one at random (seeded).
+      const choices: NonNullable<StartRolled['choices']> = []
       const out = options.oracle.resolve(ref, context, undefined, {
         ...locale,
         random,
         ...(may && options.rows?.[id] !== undefined && { row: options.rows[id] }),
+        yoursChoice: (wanted) => {
+          const key = `${id}>${wanted.table}`
+          const keys = wanted.options.map((o) => o.key)
+          const theirs = options.rows?.[key]
+          const row =
+            theirs !== undefined && keys.includes(theirs)
+              ? theirs
+              : keys[
+                  randomInt(
+                    seeded(`${options.seeds?.[id] ?? options.seed}|${key}`),
+                    0,
+                    keys.length - 1,
+                  )
+                ]!
+          choices.push({
+            key,
+            table: wanted.table,
+            name: options.oracle.nameOf(wanted.table, options.locale),
+            rows: wanted.options.map((o) => ({ id: o.key, text: o.text ?? o.key })),
+            row,
+          })
+          return row
+        },
       })
       const value = out.resolution.value
       const roller = onceRoller(random)
@@ -58,6 +88,7 @@ export function startTableRoller(options: {
         effects,
         ...(out.resolution.entry !== undefined && { row: out.resolution.entry }),
         ...(rows.length > 1 && { rows }),
+        ...(choices.length && { choices }),
       }
     } catch (error) {
       if (!(error instanceof OracleError)) throw error

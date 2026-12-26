@@ -295,7 +295,10 @@
         return
       }
       seeds = { ...seeds, [s.id]: newSeed() }
-      rows = Object.fromEntries(Object.entries(rows).filter(([id]) => id !== s.id))
+      // And the rows chosen in the tables its row led to (`<step>>table`).
+      rows = Object.fromEntries(
+        Object.entries(rows).filter(([id]) => id !== s.id && !id.startsWith(`${s.id}>`)),
+      )
     } else if (s.kind === 'write') {
       const ref = sheet.texts?.[s.id]?.suggest
       const said = ref && suggest?.(ref, shown)
@@ -522,6 +525,17 @@
           onpick={(row) => (rows = { ...rows, [step.id]: row })}
         />
       {/if}
+      <!-- The chosen tables its row led to: the player's to choose here (at random until then). -->
+      {#each rolled?.choices ?? [] as c (c.key)}
+        <StartRows
+          id={c.key}
+          rows={c.rows}
+          row={c.row}
+          legend={t('wizard.chooseIn', { table: c.name ?? c.table })}
+          {locale}
+          onpick={(row) => (rows = { ...rows, [c.key]: row })}
+        />
+      {/each}
     {:else if step.kind === 'write'}
       {@const def = sheet.texts?.[step.id]}
       <label class="field written">

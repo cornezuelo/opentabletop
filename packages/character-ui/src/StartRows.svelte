@@ -10,6 +10,7 @@
     rows,
     row,
     only = false,
+    legend,
     locale,
     onpick,
   }: {
@@ -20,6 +21,8 @@
     row?: string
     /** Only chosen: nothing is rolled. */
     only?: boolean
+    /** What it's headed with (absent: the app's words for rows to take). */
+    legend?: string
     locale: string
     onpick: (row: string) => void
   } = $props()
@@ -28,7 +31,7 @@
 </script>
 
 <fieldset class="rows">
-  <legend class="overline">{t(only ? 'wizard.chooseRow' : 'wizard.orChoose')}</legend>
+  <legend class="overline">{legend ?? t(only ? 'wizard.chooseRow' : 'wizard.orChoose')}</legend>
   <ul>
     {#each rows as r (r.id)}
       <li>

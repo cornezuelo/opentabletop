@@ -577,3 +577,56 @@ describe('points that cost more the higher the rank, and steps in an order of th
     expect(buildProblems(plain.sheet!, { lore: 2, song: 1 })).toEqual([])
   })
 })
+
+describe('a build asked only when the steps before call for it', () => {
+  // Attributes as Stars Without Number makes them: rolled in order, or an array arranged.
+  const sheet = parseSheet({
+    kind: 'sheet',
+    id: 'hero',
+    values: { str: { default: 10 }, dex: { default: 10 } },
+    tables: { method: { table: 'table.method', chosenOnly: true } },
+    build: {
+      id: 'array',
+      array: [14, 7],
+      values: ['str', 'dex'],
+      when: { 'chosen.method': 'array' },
+    },
+    order: ['name', 'tables.method', 'build.array'],
+  }).sheet!
+  const by =
+    (row: string): RollStartTable =>
+    () => ({
+      row,
+      text: row,
+      effects: (row === 'rolled'
+        ? { 'self.values.str': '=12', 'self.values.dex': '=9' }
+        : {}) as Record<string, string>,
+    })
+
+  it('is asked after what it reads (its order), starting from what that made', () => {
+    expect(creationSteps(sheet)).toEqual([
+      { kind: 'name' },
+      { kind: 'table', id: 'method' },
+      { kind: 'build', at: 0 },
+    ])
+    const made = makeCharacter(sheet, 'hero', { id: 'a' }, { roll: by('array') })
+    expect(made.steps.find((s) => s.step.kind === 'build')?.open).toBe(true)
+  })
+
+  it('arranges its array when asked, and leaves the values as the steps made them when not', () => {
+    const arranged = { str: 7, dex: 14 }
+    const asked = makeCharacter(sheet, 'hero', { id: 'a', values: arranged }, { roll: by('array') })
+    expect(asked.character.values).toMatchObject(arranged)
+    const rolled = makeCharacter(
+      sheet,
+      'hero',
+      { id: 'a', values: arranged },
+      { roll: by('rolled') },
+    )
+    expect(rolled.steps.find((s) => s.step.kind === 'build')?.open).toBe(false)
+    expect(rolled.character.values).toMatchObject({ str: 12, dex: 9 })
+    // Made where nobody chooses: arranged by default only when asked.
+    const whole = makeCharacter(sheet, 'hero', { id: 'a' }, { roll: by('rolled'), whole: true })
+    expect(whole.character.values).toMatchObject({ str: 12, dex: 9 })
+  })
+})

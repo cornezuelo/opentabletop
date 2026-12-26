@@ -26,6 +26,8 @@ Labels underlined with dots have an explanation: click one and the help column o
 
 **Choosing instead of rolling.** A table's step shows what came up and, under it, the table's rows (_Or choose one yourself_), the one that came up marked: click another to take it, and what it gives is written on the character as if it had come up (its own dice, if it has any, are rolled). **Roll this step** goes back to the dice. A sheet may say a table is only rolled: its step lists no rows.
 
+**A result that asks something.** Some results leave a choice to you: what a wanderer kept from the road, how to split +2 among the physical attributes. The step lists that choice under what came up (_What the road left: choose one_), one taken at random until you pick another. **Roll this step** rolls it all again.
+
 **Writing.** Last come the things a sheet has the character write in its own words, each a step with a box: what they want, a vow, the people they're bound to. **Suggest**, when the sheet names a table for it, writes what the table says, reading the character made so far; press it again for another, or change it as you like. Any of them may be left empty. They stay at the top of the character's card, where they can be changed at any time.
 
 - **Roll the rest** decides at random this step and every one after it (a whole character at random from the first step); the steps before stay as you left them, and any can still be changed.

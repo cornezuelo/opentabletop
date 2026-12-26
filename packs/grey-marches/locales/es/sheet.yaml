@@ -76,7 +76,7 @@ sheet/companion:
       description: Lo que un compañero aprendió antes de unirse a la Compañía.
     years:
       name: Lo que dejaron los años
-      description: 'Un nombre que las Marcas conocen, o luces que no puede olvidar: 2 a uno de los dos, 1 al otro y 1 a su salud, encima de lo que dijeron las cartas.'
+      description: 'Un nombre que las Marcas conocen, o luces que no puede olvidar: 2 a uno de los dos, 1 al otro y 1 a su salud, encima de lo que dijeron las cartas. No a los nacidos en los pantanos: firman jóvenes.'
   values:
     survival:
       name: Supervivencia

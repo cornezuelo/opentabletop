@@ -78,14 +78,24 @@ before-the-company:
   description: |-
     De dónde viene un compañero nuevo, y lo que trae de allí.
 
-    **Enseña:** una tabla que se tira al crear un personaje (las `tables` de la hoja, un paso de Nuevo personaje en Personajes, tras repartir las habilidades), sus resultados escritos en el compañero que se crea (`self.items.fen-cloak: 1`, `self.values.survival: 1`, dados tirados al crearlo: `self.values.dread: '{{1d3}}'`, cada ganancia de pavor subida según diga su temple), y lo que da leído por los pasos siguientes (una Supervivencia de 2 pregunta _Una maña de lo salvaje_; la cota del veterano de Keld ya la lleva puesta).
+    **Enseña:** una tabla que se tira al crear un personaje (las `tables` de la hoja, un paso de Nuevo personaje en Personajes, tras repartir las habilidades), sus resultados escritos en el compañero que se crea (`self.items.fen-cloak: 1`, `self.values.survival: 1`, dados tirados al crearlo: `self.values.dread: '{{1d3}}'`, cada ganancia de pavor subida según diga su temple), y lo que da leído por los pasos siguientes (una Supervivencia de 2 pregunta _Una maña de lo salvaje_; la cota del veterano de Keld ya la lleva puesta; a los nacidos en los pantanos no se les pregunta _Lo que dejaron los años_, el `unless: { chosen.before: fen-born }` de un reparto); el hijo de buhonero elige qué guardó del carro en el mismo paso (una fila que tira una tabla que elige el jugador: _El carro del buhonero_).
   entries:
     fen-born: 'Nacido en los pantanos: cruza la ciénaga sin ruido, con una capa de caminante del pantano'
     keld-veteran: 'Veterano de Fort Keld: conservó su cota de malla'
     hunter: 'Cazador del Greywood: un arco, y lo salvaje en los huesos'
-    pedlar: 'Hijo de buhonero: convencería a un portazguero'
+    pedlar: 'Hijo de buhonero: convencería a un portazguero, y guardó {{result}}'
     hill-guide: 'Guía de las Colinas Huecas: lleva el viejo mapa'
     haunted: 'Atormentado: vio las luces sobre el Greywood, y no duerme bien desde entonces'
+pedlars-cart:
+  name: El carro del buhonero
+  description: |-
+    Lo que guardó un hijo de buhonero cuando se vendió el carro: a su elección.
+
+    **Enseña:** una tabla que elige el jugador (`choose: true`) a la que lleva una fila de otra (el hijo de buhonero de _Antes de la Compañía_): al crear un compañero se elige en el mismo paso, una al azar mientras el jugador no lo haga, y cada fila da algo suyo (un objeto, plata tirada al crearlo).
+  entries:
+    rope: 'un rollo de buena cuerda'
+    silver: 'lo último de la caja'
+    torches: 'un hato de antorchas'
 a-companion-rises:
   name: Un compañero sube
   description: |-

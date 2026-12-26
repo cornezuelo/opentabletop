@@ -90,7 +90,9 @@ build:
     adds: true
     only: { 2: [renown, dread] }
     values: [renown, dread, health]
-    description: 'A name the Marches know, or lights they can’t forget: 2 to one of them, 1 to the other and 1 to their health, on top of what the cards said.'
+    description: 'A name the Marches know, or lights they can’t forget: 2 to one of them, 1 to the other and 1 to their health, on top of what the cards said. Not of the fen-born: they sign young.'
+    # Asked only when it holds, read on the steps before: the fen-born sign young.
+    unless: { chosen.before: fen-born }
 # The years come after the reading at the inn: its renown or dread is there already.
 order: [name, build.skills, rolls, tables.before, tables.omen, build.years]
 main: health

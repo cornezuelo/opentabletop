@@ -239,6 +239,7 @@ export const es: Messages<typeof en> = {
     next: 'Siguiente ▶',
     sheet: 'La hoja hasta ahora',
     orChoose: 'O elige tú una',
+    chooseIn: '{table}: elige una (una al azar mientras no lo hagas)',
     chooseRow: 'Elige una',
     noRows: 'Ahora mismo ninguna de sus filas vale para este personaje.',
     suggest: 'Sugerir',

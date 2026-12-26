@@ -543,7 +543,7 @@
 
   <section>
     <h3>{t('sheet.build')}<InfoTip markdown={t('sheet.buildHelp')} /></h3>
-    <SheetBuilds {doc} {disabled} choices={spreadable} groups={groupIds} />
+    <SheetBuilds {doc} {disabled} choices={spreadable} groups={groupIds} hints={stepHints} />
   </section>
 
   <section>

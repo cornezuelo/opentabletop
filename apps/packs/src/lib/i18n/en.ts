@@ -764,7 +764,7 @@ export const en = {
       "The field of the entries that says what each costs (one of the sheet's item fields): `item.price`. An entry without it costs nothing.",
     stepWhen: 'Asked when',
     stepWhenHelp:
-      "Asked only if this holds, read on the character as the steps before made it (`self.*`) and what they chose (`chosen.<choice>`); otherwise the step is left out, and what it had decided with it. Empty: always.\n`self.values.survival: { gte: 2 }` — one with Survival 2 or more\n`self.items.shield.count: { gte: 1 }` — one who already has a shield\n`chosen.calling: mystic` — one who chose the mystic\nA step reads only those before it: tables come before choices, each in the sheet's order.",
+      "Asked only if this holds, read on the character as the steps before made it (`self.*`) and what they chose (`chosen.<choice>`); otherwise the step is left out, and what it had decided with it. Empty: always.\n`self.values.survival: { gte: 2 }` — one with Survival 2 or more\n`self.items.shield.count: { gte: 1 }` — one who already has a shield\n`chosen.calling: mystic` — one who chose the mystic\nA step reads only those before it: tables come before choices, each in the sheet's order (or as **Order of the steps** says).\nA build asked only when it holds (an array for those who chose it) starts from the values as the steps before left them, and leaves them so when it isn't asked.",
     stepUnless: 'Not asked when',
     stepUnlessHelp:
       'Left out while this holds, read as **Asked when**: `self.items.shield.count: { gte: 1 }` — not of one who already has a shield. Empty: never left out.',

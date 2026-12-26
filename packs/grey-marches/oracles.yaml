@@ -192,7 +192,9 @@ description: |-
   companion being made (`self.items.fen-cloak: 1`, `self.values.survival: 1`, dice rolled as
   it's made: `self.values.dread: '{{1d3}}'`, each gain of dread raised as their nerve says),
   and what it gives read by the steps after it (a Survival of 2 asks _A knack from the wild_;
-  the Keld veteran's mail is already worn).
+  the Keld veteran's mail is already worn; the fen-born aren't asked _What the years left_, a
+  build's `unless: { chosen.before: fen-born }`); the pedlar's child chooses what they kept of
+  the cart in the same step (a row that rolls a table the player chooses: _The pedlar's cart_).
 roll: 1d6
 entries:
   - id: fen-born
@@ -209,8 +211,9 @@ entries:
     effects: { self.items.hunting-bow: 1, self.values.survival: 1 }
   - id: pedlar
     range: 4
-    result: 'A pedlar’s child: they could talk a toll-keeper round'
+    result: 'A pedlar’s child: they could talk a toll-keeper round, and kept {{result}}'
     effects: { self.values.charisma: 1 }
+    table: table.pedlars-cart
   - id: hill-guide
     range: 5
     result: 'A guide of the Hollow Hills: they carry the old map'
@@ -219,6 +222,23 @@ entries:
     range: 6
     result: 'Haunted: they saw the lights over the Greywood, and haven’t slept well since'
     effects: { self.values.dread: '{{1d3}}', self.values.survival: 1 }
+---
+kind: table
+id: pedlars-cart
+tags: [companions]
+name: The pedlar's cart
+description: |-
+  What a pedlar's child kept when the cart was sold: theirs to choose.
+
+  **Shows:** a table chosen by the player (`choose: true`) that a row of another leads to
+  (_Before the Company_'s pedlar's child): as a companion is made it's chosen in the same step,
+  one at random until the player does, each row giving something of its own (an item, silver
+  rolled as it's made).
+choose: true
+entries:
+  - { id: rope, result: 'a coil of good rope', effects: { self.items.rope: 1 } }
+  - { id: silver, result: 'the last of the takings', effects: { self.values.purse: '{{1d6}}' } }
+  - { id: torches, result: 'a bundle of torches', effects: { self.items.torch: 2 } }
 ---
 kind: table
 id: a-companion-rises

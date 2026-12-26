@@ -84,12 +84,21 @@ past:
   description: |-
     Lo que hacía un personaje nuevo antes de la aventura, y lo que le dejó.
 
-    **Enseña:** una tabla que se tira al crear un personaje (las `tables` de una hoja), los efectos de sus resultados escritos en el personaje que se crea (`self.items.shield: 1`, `self.values.xp: 1`); el _Soldado_ llega con un escudo, así que no se le pregunta el _Equipo_ de la hoja.
+    **Enseña:** una tabla que se tira al crear un personaje (las `tables` de una hoja), los efectos de sus resultados escritos en el personaje que se crea (`self.items.shield: 1`, `self.values.xp: 1`); el _Soldado_ llega con un escudo, así que no se le pregunta el _Equipo_ de la hoja; el _Vagabundo_ elige qué le dejó el camino en el mismo paso (una fila que tira una tabla que elige el jugador: `table: table.road-left`, con `choose: true`).
   entries:
     soldier: 'Soldado: conservó su escudo'
-    wanderer: 'Vagabundo: cinco raciones en el morral'
+    wanderer: 'Vagabundo: {{result}}'
     survivor: 'Superviviente: duro como una piedra'
     scholar: 'Erudito: empieza con 1 de experiencia'
+road-left:
+  name: Lo que dejó el camino
+  description: |-
+    Lo que un vagabundo guardó del camino: cinco raciones o una cuerda, a su elección.
+
+    **Enseña:** una tabla que elige el jugador (`choose: true`) a la que lleva una fila de otra (el _Vagabundo_ del _Pasado_): al crear un personaje se elige en el mismo paso, una al azar mientras el jugador no lo haga.
+  entries:
+    rations: 'cinco raciones en el morral'
+    rope: 'una buena cuerda al hombro'
 twist-of-fate:
   name: Un giro del destino
   description: |-

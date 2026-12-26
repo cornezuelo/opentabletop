@@ -239,7 +239,20 @@ build:
 
 The Grey Marches' companions arrange 1, 1, 0, 0 among their skills (the two they were trained in), then spread 2 points, none above 2 nor below the number they were given, a skill raised to 2 costing both (`cost: [1, 2]`).
 
-Their second step is _What the years left_: 2, 1 and 1 added to their renown, dread and health, the 2 never to their health, asked after their cards are read ([below](#the-order-of-the-steps)).
+Their second step is _What the years left_: 2, 1 and 1 added to their renown, dread and health, the 2 never to their health, asked after their cards are read ([below](#the-order-of-the-steps)), and not of the fen-born.
+
+**Asked when** and **Not asked when** ask a step of numbers or points only of some characters, as a table's or a choice's ([below](#tables-rolled-as-a-character-is-made-and-steps-that-depend-on-others)): an array for those who chose to arrange one, the others rolling their values on a table. Give it its place in the [order](#the-order-of-the-steps), after the steps it reads. One not asked leaves its values as the steps before made them, and shows **Not asked** in New character.
+
+```yaml
+tables:
+  method: { name: How the values are made, table: table.method, chosenOnly: true } # rows: rolled (each value '={{3d6}}'), array
+build:
+  id: array
+  array: [14, 12, 11]
+  values: [str, dex, con]
+  when: { chosen.method: array } # only of one who chose the array
+order: [name, tables.method, build.array]
+```
 
 **What each step costs** (`cost`) is for games where a higher rank costs more points: a list of what reaching each step costs, from 1 up, for all the values, or one row for some of them (a value, or a group of values), the rest a point a step. With `1, 2, 3, 5`, raising a skill from 0 to 2 costs 3, and from 3 to 4 costs 5; nothing goes past the last step priced as it's made (4 there), a step taken back gives back what it cost, and points that buy nothing more may be left (one point, when every step left costs two). In **New character**, **+** says what the next step costs (_One more (costs 3)_).
 
@@ -285,6 +298,8 @@ Core's characters write _What moves them_ right after their name (`order: [name,
 
 **Tables rolled as it's made** are tables a new character rolls as a step of its own (after its values and rolls, before its choices, unless the [order](#the-order-of-the-steps) says otherwise), each a row: **Name**, **Table** (one of the pack's, or of a pack it depends on) and its own **Asked when** / **Not asked when**. What comes up is written on the character by the result's effects on `self.*`: `self.items.shield: 1` (given where it fits), `self.values.might: 1` (or dice, `'{{1d3}}'`, rolled as it's made), `self.conditions.scarred: true`. Characters' **New character** shows what came up, **Roll this step** rolls it again, and the steps after it read what it gave. The player may also **choose a row** instead of rolling: the step lists those that hold now. **Only rolled** (`rolledOnly: true`) lists none.
 
+A row may roll another table (its `table:`, what came up written into its text as `{{result}}`). When that table is **chosen** (`choose: true`, [Chosen, not rolled](../oracle/08-dice-and-templates.md#chosen-not-rolled)), it's the player's to choose, in the same step: New character lists its rows under what came up, one taken at random until the player picks another, and **Roll this step** rolls it all again. It's how a result asks something of its own: _+2 to a physical attribute_, split as the player likes; what a wanderer kept from the road.
+
 **Asked when** and **Not asked when**, on a table or a choice, ask it only of some characters: a [condition](../technical/08-conditions.md) read on the character as the steps before made it (`self.values.survival: { gte: 2 }`, `self.items.shield.count: { gte: 1 }`) and what they chose (`chosen.calling: mystic`). A step not asked shows **Not asked** in New character, and gives nothing, not even its default; it's asked again as soon as it holds. Tables come before choices, each in the sheet's order, so a choice may read a table, and a later choice an earlier one.
 
 ```yaml
@@ -311,7 +326,7 @@ items:
       buy: { with: self.values.silver, price: item.price } # paid with their own silver, each at its price
 ```
 
-Core's characters roll their **Past** (a soldier keeps a shield, and chooses no kit); the Grey Marches' companions roll **Before the Company** after their skills, and are asked _A knack from the wild_ only once their Survival comes to 2.
+Core's characters roll their **Past** (a soldier keeps a shield, and chooses no kit; a wanderer chooses what the road left them, five rations or a rope); the Grey Marches' companions roll **Before the Company** after their skills (a pedlar's child chooses what they kept of the cart), and are asked _A knack from the wild_ only once their Survival comes to 2.
 
 ## Written as it's made
 

@@ -79,17 +79,24 @@ export function stepRefs(sheet: Sheet, step: CreationStep): string[] {
 }
 
 /**
- * The builds of a sheet asked after a table, a choice or a text (its `order`): they start from
- * the values the steps before them made, so their values are given at their step, not first.
+ * The builds of a sheet asked after a table, a choice or a text (its `order`), or only when
+ * something holds (`when` / `unless`): they start from the values the steps before them made,
+ * so their values are given at their step, not first (and not at all when it isn't asked).
  */
 export function lateBuilds(sheet: Sheet): number[] {
-  if (!sheet.order) return []
   const steps = creationSteps(sheet)
-  const firstOther = steps.findIndex(
-    (s) => s.kind === 'table' || s.kind === 'choose' || s.kind === 'write',
+  const firstOther = sheet.order
+    ? steps.findIndex((s) => s.kind === 'table' || s.kind === 'choose' || s.kind === 'write')
+    : -1
+  const all = buildsOf(sheet)
+  return steps.flatMap((s, i) =>
+    s.kind === 'build' &&
+    ((firstOther >= 0 && i > firstOther) ||
+      all[s.at]?.when !== undefined ||
+      all[s.at]?.unless !== undefined)
+      ? [s.at]
+      : [],
   )
-  if (firstOther < 0) return []
-  return steps.flatMap((s, i) => (s.kind === 'build' && i > firstOther ? [s.at] : []))
 }
 
 /**

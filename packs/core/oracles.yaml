@@ -176,7 +176,9 @@ description: |-
 
   **Shows:** a table rolled as a character is made (a sheet's `tables`), its results'
   effects written on the character being made (`self.items.shield: 1`, `self.values.xp: 1`);
-  the _Soldier_ comes with a shield, so the sheet's _Kit_ isn't asked of them.
+  the _Soldier_ comes with a shield, so the sheet's _Kit_ isn't asked of them; the _Wanderer_
+  chooses what the road left them, in the same step (a row that rolls a table chosen by the
+  player: `table: table.road-left`, its `choose: true`).
 roll: 1d6
 entries:
   - {
@@ -185,12 +187,7 @@ entries:
       result: 'A soldier: they kept their shield',
       effects: { self.items.shield: 1 },
     }
-  - {
-      id: wanderer,
-      range: 3-4,
-      result: 'A wanderer: five rations in the pack',
-      effects: { self.items.ration: 5 },
-    }
+  - { id: wanderer, range: 3-4, result: 'A wanderer: {{result}}', table: table.road-left }
   - {
       id: survivor,
       range: 5,
@@ -203,6 +200,21 @@ entries:
       result: 'A scholar: they start with 1 experience',
       effects: { self.values.xp: 1 },
     }
+---
+kind: table
+id: road-left
+tags: [characters]
+name: What the road left
+description: |-
+  What a wanderer kept from the road: five rations or a rope, theirs to choose.
+
+  **Shows:** a table chosen by the player (`choose: true`) that a row of another leads to
+  (_Past_'s _Wanderer_): as a character is made, it's chosen in the same step, one at random
+  until the player does.
+choose: true
+entries:
+  - { id: rations, result: 'five rations in the pack', effects: { self.items.ration: 5 } }
+  - { id: rope, result: 'a good rope over the shoulder', effects: { self.items.rope: 1 } }
 ---
 # A die of Core's own (dice.yaml): what its faces show, not its total, decides.
 kind: table

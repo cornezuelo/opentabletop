@@ -237,6 +237,7 @@ export const en = {
     next: 'Next ▶',
     sheet: 'The sheet so far',
     orChoose: 'Or choose one yourself',
+    chooseIn: '{table}: choose one (one at random until you do)',
     chooseRow: 'Choose one',
     noRows: 'None of its rows holds for this character now.',
     suggest: 'Suggest',
