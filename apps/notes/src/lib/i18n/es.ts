@@ -30,7 +30,7 @@ export const es: Messages<typeof en> = {
   },
   welcome: {
     title: vocabulary.es.apps.notes,
-    body: 'Tu propia aplicación de notas: páginas en Markdown, guardadas en este navegador, por campaña (y **General**, para lo que no es de ninguna). Enlaza páginas con `[[Su título]]`, y el juego con `[[character:kael]]`, `[[map:<id>#0608]]` o `[[faction:<campaña>/<id>]]`: escribe `[[` y elige. Las demás aplicaciones abren estas páginas desde la nota de un personaje, una casilla o una facción (**✎** escribe una nueva).',
+    body: 'Tu propia aplicación de notas: páginas guardadas en este navegador, por campaña (y **General**, para lo que no es de ninguna).\n\nPara enlazar una página con otra, o con un personaje, una casilla de un mapa o una facción, escribe `[[` y elige.\n\nLas demás aplicaciones abren estas páginas desde la nota de un personaje, una casilla o una facción (**✎** escribe una nueva).',
     start: 'Escribir una página',
   },
   page: {

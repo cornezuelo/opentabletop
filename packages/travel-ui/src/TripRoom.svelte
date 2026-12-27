@@ -72,7 +72,7 @@
   const playing = $derived(!!session && trip.saved.system === system.id)
   const name = (s: TravelSystem) => systemName(s, locale)
   const find = (id: string) => systems.find((s) => s.id === id)
-  let season = $state<Season>(trip.saved.season)
+  let season = $state<Season>(untrack(() => trip.saved.season))
   /** The season the open trip is in now, which the choice of season follows as it changes. */
   const seasonNow = $derived(
     session && calendarOf(trip.system).describe(session.travel.time).season,

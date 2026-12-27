@@ -458,9 +458,9 @@
           ].join('\n')}
         />
       </p>
-      <button type="button" onclick={rollRest}>{t('wizard.rollRest')}</button>
+      <button type="button" class="button" onclick={rollRest}>{t('wizard.rollRest')}</button>
       {#if whole}
-        <button type="button" onclick={createNow}>{t('wizard.createNow')}</button>
+        <button type="button" class="button" onclick={createNow}>{t('wizard.createNow')}</button>
       {/if}
       {@render more?.()}
     </div>
@@ -574,23 +574,27 @@
     {/if}
     <div class="buttons">
       {#if oncancel}
-        <button type="button" onclick={oncancel}>{t('wizard.cancel')}</button>
+        <button type="button" class="button" onclick={oncancel}>{t('wizard.cancel')}</button>
       {/if}
       {#if step.kind === 'write'}
         {#if sheet.texts?.[step.id]?.suggest && suggest && asked(step)}
-          <button type="button" onclick={() => roll(step)}>{t('wizard.suggest')}</button>
+          <button type="button" class="button" onclick={() => roll(step)}
+            >{t('wizard.suggest')}</button
+          >
         {/if}
       {:else if step.kind !== 'name' && asked(step) && !empty(step)}
-        <button type="button" onclick={() => roll(step)}>{t('wizard.rollStep')}</button>
+        <button type="button" class="button" onclick={() => roll(step)}
+          >{t('wizard.rollStep')}</button
+        >
       {/if}
       <span class="push"></span>
-      <button type="button" disabled={at === 0} onclick={() => go(at - 1)}
+      <button type="button" class="button" disabled={at === 0} onclick={() => go(at - 1)}
         >{t('wizard.back')}</button
       >
       {#if last}
-        <button class="primary" type="submit" disabled={!allDone}>{create}</button>
+        <button class="button primary" type="submit" disabled={!allDone}>{create}</button>
       {:else}
-        <button class="primary" type="submit">{t('wizard.next')}</button>
+        <button class="button primary" type="submit">{t('wizard.next')}</button>
       {/if}
     </div>
   </section>

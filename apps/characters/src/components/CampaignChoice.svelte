@@ -1,7 +1,7 @@
 <script lang="ts">
   import { campaignPlace, type RosterPlace } from '@open-tabletop/session'
   import { listCampaigns } from '@open-tabletop/storage'
-  import { InfoTip, playing } from '@open-tabletop/ui-kit'
+  import { InfoTip, playing, Select } from '@open-tabletop/ui-kit'
   import { t } from '../lib/i18n'
 
   /**
@@ -27,13 +27,20 @@
 </script>
 
 {#if campaigns.length}
-  <label class="field">
+  <div class="field">
     <span>{t('new.campaign')}<InfoTip markdown={t('new.campaignHelp')} /></span>
-    <select value={found?.id ?? ''} onchange={(e) => (chosen = e.currentTarget.value)}>
-      <option value="">{t('character.noCampaign')}</option>
-      {#each campaigns as c (c.id)}
-        <option value={c.id}>{c.name || t('character.untitledCampaign')}</option>
-      {/each}
-    </select>
-  </label>
+    <Select
+      wide
+      label={t('new.campaign')}
+      value={found?.id ?? ''}
+      options={[
+        { value: '', label: t('character.noCampaign') },
+        ...campaigns.map((c) => ({
+          value: c.id,
+          label: c.name || t('character.untitledCampaign'),
+        })),
+      ]}
+      onchange={(v) => (chosen = v)}
+    />
+  </div>
 {/if}

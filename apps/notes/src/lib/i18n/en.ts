@@ -30,7 +30,7 @@ export const en = {
   },
   welcome: {
     title: vocabulary.en.apps.notes,
-    body: 'Your own notes app: pages in Markdown, kept in this browser, by campaign (and **General**, for what belongs to none). Link pages with `[[Their title]]`, and the game with `[[character:kael]]`, `[[map:<id>#0608]]` or `[[faction:<campaign>/<id>]]`: type `[[` and choose. The other apps open these pages from a character’s, a cell’s or a faction’s note (**✎** writes a new one).',
+    body: 'Your own notes app: pages kept in this browser, by campaign (and **General**, for what belongs to none).\n\nTo link one page to another, or to a character, a cell of a map or a faction, type `[[` and choose.\n\nThe other apps open these pages from a character’s, a cell’s or a faction’s note (**✎** writes a new one).',
     start: 'Write a page',
   },
   page: {

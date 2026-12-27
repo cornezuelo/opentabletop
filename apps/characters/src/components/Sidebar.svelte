@@ -2,6 +2,7 @@
   import {
     characterPicture,
     Face,
+    MainBar,
     roster,
     sheetText,
     templatePictureRef,
@@ -20,6 +21,7 @@
     InfoTip,
     playing,
     definitionPicture,
+    Select,
   } from '@open-tabletop/ui-kit'
   import { listCampaigns, onLibraryChange } from '@open-tabletop/storage'
   import { allPlaces } from '@open-tabletop/travel-ui'
@@ -119,6 +121,7 @@
         sheet: character.sheet,
         sheetTitle: found ? sheetName(found.def.name, character.sheet) : character.sheet,
         face: { picture: characterPicture(character), icon: character.token?.icon },
+        ...(found && { glance: { sheet: found.def, character } }),
       }
     }),
   )
@@ -217,17 +220,20 @@
   </SideButtons>
   <input bind:this={file} type="file" accept=".json,application/json" hidden onchange={imported} />
   {#if tab === 'characters' && characters.length}
-    <label class="side-field">
+    <div class="side-field">
       <span>{t('nav.campaign')}<InfoTip text={t('nav.campaignHelp')} /></span>
-      <select
+      <Select
+        wide
+        label={t('nav.campaign')}
         value={filter}
-        onchange={(e) => (campaignFilter = e.currentTarget.value as CampaignFilter)}
-      >
-        {#if playing.id}<option value="playing">{campaignName || playing.id}</option>{/if}
-        <option value="all">{t('nav.allCampaigns')}</option>
-        <option value="none">{t('nav.noCampaign')}</option>
-      </select>
-    </label>
+        options={[
+          ...(playing.id ? [{ value: 'playing', label: campaignName || playing.id }] : []),
+          { value: 'all', label: t('nav.allCampaigns') },
+          { value: 'none', label: t('nav.noCampaign') },
+        ]}
+        onchange={(v) => (campaignFilter = v as CampaignFilter)}
+      />
+    </div>
   {/if}
   {#if entries.length}
     <input
@@ -278,8 +284,14 @@
                   ? t(e.campaign ? 'nav.otherCampaign' : 'nav.inNoCampaign')
                   : undefined}
                 selected={selected === e.key}
+                below={!!e.glance}
                 onclick={() => open(e)}
               >
+                {#if e.glance}<MainBar
+                    sheet={e.glance.sheet}
+                    character={e.glance.character}
+                    locale={getLocale()}
+                  />{/if}
                 {#snippet lead()}
                   {#if e.face}<span class="face"
                       ><Face name={e.name} icon={e.face.icon} picture={e.face.picture} /></span

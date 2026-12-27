@@ -38,7 +38,11 @@
       <NewCharacter draft={nav.view.draft} />
     {/key}
   {:else}
-    <Welcome title={t('welcome.title')} tagline={t('app.tagline')} body={t('welcome.body')} />
+    <Welcome title={t('welcome.title')} tagline={t('app.tagline')} body={t('welcome.body')}>
+      <button class="button primary" onclick={() => go({ name: 'new' })}
+        >{t('nav.newCharacter')}</button
+      >
+    </Welcome>
   {/if}
 </AppShell>
 

@@ -46,7 +46,7 @@ export const es: Messages<typeof en> = {
   },
   welcome: {
     title: vocabulary.es.apps.characters,
-    body: 'Tu plantel: los personajes que guarda este navegador, de cualquier sistema. Crea uno con **Nuevo personaje**, o guarda uno de un viaje (**Guardar en el plantel** en su ficha, en Viajes o en Mapa). Un personaje del plantel puede viajar en cualquier mapa o viaje jugado con su sistema, en uno a la vez, y lo que le pase allí vuelve aquí. Cada uno se hace con la hoja de personajes de su sistema, que se edita en la aplicación Packs.',
+    body: 'Tu plantel: los personajes que guarda este navegador, de cualquier sistema.\n\nViajan en los mapas y viajes jugados con su sistema, en uno a la vez, y lo que les pase allí vuelve aquí. Un personaje hecho en un viaje se une con **Guardar en el plantel** en su ficha.',
   },
   bestiary: {
     title: 'Bestiario',

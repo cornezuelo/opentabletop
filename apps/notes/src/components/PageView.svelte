@@ -10,6 +10,7 @@
     MoreMenu,
     showToast,
     tooltip,
+    Select,
   } from '@open-tabletop/ui-kit'
   import { getLocale, t, ui } from '../lib/i18n'
   import { go } from '../lib/nav.svelte'
@@ -100,19 +101,21 @@
           onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
         />
       </label>
-      <label class="campaign">
+      <div class="campaign">
         <span>{t('page.campaign')}<InfoTip text={t('page.campaignHelp')} /></span>
-        <select
+        <Select
+          label={t('page.campaign')}
           value={page.campaign ?? ''}
-          onchange={(e) => moveToCampaign(page, e.currentTarget.value || undefined)}
-        >
-          <option value="">{ui('general')}</option>
-          {#each campaigns as [cid, name] (cid)}<option value={cid}>{name}</option>{/each}
-          {#if page.campaign && !notes.index.campaigns[page.campaign]}
-            <option value={page.campaign}>{campaignName(page.campaign)}</option>
-          {/if}
-        </select>
-      </label>
+          options={[
+            { value: '', label: ui('general') },
+            ...campaigns.map(([cid, name]) => ({ value: cid, label: name })),
+            ...(page.campaign && !notes.index.campaigns[page.campaign]
+              ? [{ value: page.campaign, label: campaignName(page.campaign) }]
+              : []),
+          ]}
+          onchange={(v) => moveToCampaign(page, v || undefined)}
+        />
+      </div>
       <div class="modes" role="group">
         <button
           class:on={!editing.on}

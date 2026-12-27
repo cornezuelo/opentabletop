@@ -1,7 +1,7 @@
 <script lang="ts">
   import { characterUrl, roster } from '@open-tabletop/character-ui'
   import { partyWith, rosterEntry, type RosterEntry } from '@open-tabletop/session'
-  import { confirmAction, InfoTip, RowCard, RowCards, tooltip } from '@open-tabletop/ui-kit'
+  import { confirmAction, InfoTip, RowCard, RowCards, tooltip, Select } from '@open-tabletop/ui-kit'
   import { setPartyMembers } from '../lib/actions'
   import { t } from '../lib/i18n'
   import type { CharacterSystem } from '../lib/packs.svelte'
@@ -77,21 +77,16 @@
     <p class="hint">{t('party.none')}</p>
   {/if}
   {#if !onTrip && available.length}
-    <select
+    <Select
+      label={t('party.add')}
       value=""
-      aria-label={t('party.add')}
-      onchange={(e) => {
-        const member = e.currentTarget.value
-        e.currentTarget.value = ''
-        if (member) void add(member)
-      }}
-    >
-      <option value="">{t('party.add')}…</option>
-      {#each available as e (e.character.id)}
-        {@const other = partyWith(roster.roster, e.character.id)}
-        <option value={e.character.id}>{label(e)}{other ? ` (${label(other)})` : ''}</option>
-      {/each}
-    </select>
+      placeholder={`${t('party.add')}…`}
+      options={available.map((e) => {
+        const other = partyWith(roster.roster, e.character.id)
+        return { value: e.character.id, label: label(e), ...(other && { detail: label(other) }) }
+      })}
+      onchange={(member) => void add(member)}
+    />
   {/if}
 </section>
 
@@ -111,7 +106,7 @@
     cursor: pointer;
   }
 
-  select {
+  section > :global(.select) {
     align-self: flex-start;
   }
 </style>

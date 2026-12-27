@@ -78,7 +78,9 @@
     <PageView id={nav.view.id} heading={nav.view.heading} />
   {:else}
     <Welcome title={t('welcome.title')} tagline={t('app.tagline')} body={t('welcome.body')}>
-      <button class="primary" onclick={() => newPageIn(playing.id)}>{t('welcome.start')}</button>
+      <button class="button primary" onclick={() => newPageIn(playing.id)}
+        >{t('welcome.start')}</button
+      >
     </Welcome>
   {/if}
 </AppShell>

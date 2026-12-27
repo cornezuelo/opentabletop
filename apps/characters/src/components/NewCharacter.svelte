@@ -14,6 +14,7 @@
     Markdown,
     readLastSystem,
     rememberSystem,
+    Select,
   } from '@open-tabletop/ui-kit'
   import CampaignChoice from './CampaignChoice.svelte'
   import { createCharacter } from '../lib/actions'
@@ -105,31 +106,37 @@
     oncreate={create}
   >
     {#snippet start()}
-      <label class="field">
+      <div class="field">
         <span>{t('new.system')}<InfoTip markdown={t('new.systemHelp')} /></span>
-        <select bind:value={system}>
-          {#each systems.list as s (s.id)}
-            <option value={s.id}>{systemName(s, getLocale())}</option>
-          {/each}
-        </select>
-      </label>
+        <Select
+          wide
+          label={t('new.system')}
+          value={system}
+          options={systems.list.map((s) => ({ value: s.id, label: systemName(s, getLocale()) }))}
+          onchange={(v) => (system = v)}
+        />
+      </div>
       {#if chosen.partySheet}
-        <label class="field">
+        <div class="field">
           <span>{t('new.sheet')}<InfoTip markdown={t('new.sheetHelp')} /></span>
-          <select
+          <Select
+            wide
+            label={t('new.sheet')}
             value={party ? 'party' : 'character'}
-            onchange={(e) => (party = e.currentTarget.value === 'party')}
-          >
-            <option value="character"
-              >{sheetText(chosen.sheet.def.name, getLocale()) ?? chosen.sheet.id}</option
-            >
-            <option value="party"
-              >{sheetText(chosen.partySheet.def.name, getLocale()) ?? chosen.partySheet.id} ({t(
-                'new.aParty',
-              )})</option
-            >
-          </select>
-        </label>
+            options={[
+              {
+                value: 'character',
+                label: sheetText(chosen.sheet.def.name, getLocale()) ?? chosen.sheet.id,
+              },
+              {
+                value: 'party',
+                label: sheetText(chosen.partySheet.def.name, getLocale()) ?? chosen.partySheet.id,
+                detail: t('new.aParty'),
+              },
+            ]}
+            onchange={(v) => (party = v === 'party')}
+          />
+        </div>
       {/if}
       <CampaignChoice bind:place initial={kept?.campaign} />
     {/snippet}

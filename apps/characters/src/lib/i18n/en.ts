@@ -44,7 +44,7 @@ export const en = {
   },
   welcome: {
     title: vocabulary.en.apps.characters,
-    body: 'Your roster: the characters this browser keeps, of any system. Make one with **New character**, or keep one from a trip (**Keep in the roster** on its card in Travel or Map). A character of the roster can travel on any map or trip played with its system, one at a time, and what happens to it there comes back here. Each one is made with its system’s characters’ sheet, edited in the Packs app.',
+    body: 'Your roster: the characters this browser keeps, of any system.\n\nThey travel on the maps and trips played with their system, one at a time, and what happens to them there comes back here. A character made on a trip joins with **Keep in the roster** on its card.',
   },
   bestiary: {
     title: 'Bestiary',

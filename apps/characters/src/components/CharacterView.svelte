@@ -30,6 +30,7 @@
     NoteRefInput,
     showToast,
     tooltip,
+    Select,
   } from '@open-tabletop/ui-kit'
   import { placeCampaign } from '@open-tabletop/travel-ui'
   import { listCampaigns } from '@open-tabletop/storage'
@@ -315,19 +316,18 @@
           {#if campaigns.length}
             <dt>{t('character.campaign')}<InfoTip markdown={t('character.campaignHelp')} /></dt>
             <dd>
-              <select
+              <Select
+                label={t('character.campaign')}
                 value={entry.playing?.app === 'campaign' ? entry.playing.id : ''}
-                onchange={(e) => {
-                  const value = e.currentTarget.value
-                  e.currentTarget.value = entry.playing?.app === 'campaign' ? entry.playing.id : ''
-                  void setCampaign(value)
-                }}
-              >
-                <option value="">{t('character.noCampaign')}</option>
-                {#each campaigns as c (c.id)}
-                  <option value={c.id}>{c.name || t('character.untitledCampaign')}</option>
-                {/each}
-              </select>
+                options={[
+                  { value: '', label: t('character.noCampaign') },
+                  ...campaigns.map((c) => ({
+                    value: c.id,
+                    label: c.name || t('character.untitledCampaign'),
+                  })),
+                ]}
+                onchange={(v) => void setCampaign(v)}
+              />
             </dd>
           {/if}
         </dl>

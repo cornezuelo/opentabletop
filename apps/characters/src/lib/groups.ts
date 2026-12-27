@@ -1,3 +1,4 @@
+import type { CharacterState, Sheet } from '@open-tabletop/character-engine'
 import { hasTags } from '@open-tabletop/ui-kit'
 
 /** An entry of the left column's lists: a character of the roster or a template of a bestiary. */
@@ -17,6 +18,8 @@ export interface ListEntry {
   elsewhere?: boolean
   /** How a character is drawn small beside its name: its portrait, else its token's icon. */
   face?: { picture?: string; icon?: string }
+  /** A character with its sheet, for its main value under its name (character-ui's MainBar). */
+  glance?: { sheet: Sheet; character: CharacterState }
 }
 
 /** Which characters the list shows: the campaign being played's, all, or those in none. */
