@@ -149,6 +149,7 @@ values:
     default: 0
     min: 0
     max: 1
+    display: check
     group: impulso
   # Rolling again with an asset (rules.yaml, _Volver a tirar con una baza_): one that says
   # once per fight, used in this one; those that say one time only, earned and not yet spent.
@@ -158,6 +159,7 @@ values:
     default: 0
     min: 0
     max: 1
+    display: check
     group: impulso
   repeticiones:
     name: Repeticiones de una sola vez

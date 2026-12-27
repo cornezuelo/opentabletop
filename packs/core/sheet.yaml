@@ -50,6 +50,7 @@ values:
     default: 0
     min: 0
     max: 1
+    display: check
   # 1 while they have the Tough ability: a value made of what they hold.
   tough:
     name: Tough
@@ -63,6 +64,7 @@ values:
     default: 1
     min: 0
     max: 1
+    display: check
   # Their own coins, rolled as they're made and spent on supplies then (`items.choose.supplies`).
   coins:
     name: Coins
@@ -302,3 +304,4 @@ values:
     default: 0
     min: 0
     max: 1
+    display: check

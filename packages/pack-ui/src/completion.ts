@@ -137,7 +137,7 @@ const ENUMS: Record<string, readonly string[]> = {
   hideWhenUnavailable: ['true', 'false'],
   share: ['even', 'order'],
   track: ['true', 'false'],
-  display: ['number', 'of', 'bar', 'boxes', 'ticks', 'pips', 'dial', 'levels', 'die'],
+  display: ['number', 'of', 'bar', 'boxes', 'ticks', 'pips', 'dial', 'levels', 'die', 'check'],
   behind: ['stay', 'leave'],
   follows: ['true', 'false'],
   fights: ['false', 'true'],

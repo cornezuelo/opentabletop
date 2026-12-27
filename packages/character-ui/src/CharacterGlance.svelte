@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    isTicked,
     mainValue,
     valuesNow,
     type CharacterState,
@@ -63,6 +64,7 @@
   const said = $derived.by(() => {
     if (!drawn || DRAWN.includes(drawn.display)) return ''
     if (drawn.levels && drawn.level !== undefined) return drawn.levels[drawn.level]?.name ?? ''
+    if (drawn.display === 'check') return isTicked(drawn.value, drawn.min) ? '✓' : '—'
     return drawn.display === 'die' ? `d${drawn.value}` : String(drawn.value)
   })
   const mainName = $derived(
@@ -86,9 +88,13 @@
           ? (v.levels[v.level]?.name ?? '')
           : v.display === 'die'
             ? `d${v.value}`
-            : v.max !== undefined
-              ? `${v.value}/${v.max}`
-              : String(v.value)
+            : v.display === 'check'
+              ? isTicked(v.value, v.min)
+                ? '✓'
+                : '—'
+              : v.max !== undefined
+                ? `${v.value}/${v.max}`
+                : String(v.value)
       return [{ id, name: sheetText(sheet.values[id]!.name, locale) ?? idName(id), text }]
     }),
   )

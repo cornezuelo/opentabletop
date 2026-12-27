@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     carriedOf,
+    isTicked,
     fieldBounds,
     fitsIn,
     hasRoom,
@@ -179,6 +180,7 @@
     )
     if (view.levels && view.level !== undefined) return view.levels[view.level]?.name ?? ''
     if (view.display === 'die') return `d${view.value}`
+    if (view.display === 'check') return isTicked(view.value, view.min) ? '✓' : '—'
     const top = view.of ?? view.max
     return top !== undefined && view.display !== 'number'
       ? `${view.value}/${top}`

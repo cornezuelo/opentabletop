@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isTicked } from '@open-tabletop/character-engine'
   import { ClockDial, NumberText } from '@open-tabletop/ui-kit'
   import { levelValue, type ValueView } from './display'
   import { translator } from './i18n'
@@ -6,7 +7,7 @@
   /**
    * One number of a sheet drawn as the sheet says (`display:`): a number as text (− and + under the pointer, a click to type), the number
    * with its max, a bar, boxes, boxes of ticks, rating dots, a round dial, a choice of named levels or of
-   * its steps (a die's sizes, `d8`, with `display: die`), in
+   * its steps (a die's sizes, `d8`, with `display: die`), a yes or no (`check`), in
    * the tone of the threshold it has reached. Clicking it asks for a new value (`onset`);
    * the host keeps it within its bounds.
    */
@@ -43,7 +44,20 @@
 </script>
 
 <div class="control {view.display}" class:toned={!!view.tone} data-tone={view.tone}>
-  {#if view.display === 'of'}
+  {#if view.display === 'check'}
+    {@const ticked = isTicked(view.value, view.min)}
+    <button
+      type="button"
+      class="tick"
+      class:on={ticked}
+      role="checkbox"
+      aria-checked={ticked}
+      aria-label={label}
+      {disabled}
+      onclick={() => onset(ticked ? (view.min ?? 0) : (view.max ?? 1))}
+      >{#if ticked}✓{/if}</button
+    >
+  {:else if view.display === 'of'}
     <span class="of">
       {#if disabled}<span class="read" aria-label={label}>{view.value}</span>{:else}<NumberText
           value={view.value}
@@ -192,6 +206,37 @@
 </div>
 
 <style>
+  .tick {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--bg);
+    background: var(--bg);
+    border: 1.5px solid var(--text-muted);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .tick.on {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .tick:disabled {
+    cursor: default;
+    opacity: 0.8;
+  }
+
+  @media (pointer: coarse) {
+    .tick {
+      width: 32px;
+      height: 32px;
+    }
+  }
+
   /* A tone is the theme's colour for it, put in place of the accent (dials take it too). */
   .control[data-tone='good'] {
     --accent: var(--good);

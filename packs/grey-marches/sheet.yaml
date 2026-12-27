@@ -753,7 +753,7 @@ name: This place
 description: |-
   What a place of the Marches remembers of its own: a ruin the Company has delved (once, not once a day: what it held is taken), and a crypt whose sleeper woke, which stays restless: coming back to it, the dead may rise again. Each place of each map has its own, kept when the Company leaves and found again when it comes back.
 
-  **Shows:** a place's own sheet (`placeSheet`): a value each place keeps (`place.values.delved`), raised by an action's step and read by its `unless`, so it's taken once in each place; a condition a table's result sets (`place.conditions.restless: true`, _In the crypt_) and a check reads as the place is entered again (`when: { place.conditions: restless }`, _The dead rise again_).
+  **Shows:** a place's own sheet (`placeSheet`): a value each place keeps (`place.values.delved`, a yes or no drawn as one box, `display: check`), raised by an action's step and read by its `unless`, so it's taken once in each place; a condition a table's result sets (`place.conditions.restless: true`, _In the crypt_) and a check reads as the place is entered again (`when: { place.conditions: restless }`, _The dead rise again_).
 values:
   delved:
     name: Delved
@@ -761,6 +761,7 @@ values:
     default: 0
     min: 0
     max: 1
+    display: check
 conditions:
   restless:
     name: Restless

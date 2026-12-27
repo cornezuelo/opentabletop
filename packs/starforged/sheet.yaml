@@ -146,6 +146,7 @@ values:
     default: 0
     min: 0
     max: 1
+    display: check
     group: impulso
   # The three legacy tracks (pp. 118-119): ten boxes of four ticks, no rank. Each box filled
   # earns 2 experience, 1 once the track has been filled whole and cleared.
@@ -231,6 +232,7 @@ values:
     default: 0
     min: 0
     max: 1
+    display: check
     group: legado
   ante-la-muerte:
     name: Veces ante la muerte

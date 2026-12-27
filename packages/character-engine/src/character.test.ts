@@ -18,6 +18,7 @@ import {
   settleCharacter,
   validatePartyFrom,
   displayOf,
+  isTicked,
   shownAgainst,
   toneOf,
   tonesNow,
@@ -124,10 +125,19 @@ describe('how values are shown', () => {
         heart: { min: 1, max: 5, display: 'pips' },
         ritual: { max: 8, display: 'dial' },
         harm: { display: 'levels', levels: ['unhurt', { id: 'hurt', name: 'Hurt' }] },
+        ducked: { min: 0, max: 1, display: 'check' },
+        searched: { display: 'check' },
       }),
     ).toEqual([])
     expect(displayOf(sheet!.values.stress)).toBe('boxes')
     expect(displayOf(sheet!.values.wits)).toBe('number')
+  })
+
+  it('ticks a yes or no over its min', () => {
+    expect(isTicked(0)).toBe(false)
+    expect(isTicked(1)).toBe(true)
+    expect(isTicked(-1, -1)).toBe(false)
+    expect(isTicked(0, -1)).toBe(true)
   })
 
   it('says what a display needs', () => {

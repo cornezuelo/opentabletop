@@ -82,8 +82,8 @@ const bound = z.union([z.number(), z.string().min(1)])
  * How a number is shown: as itself (`number`, the default), with its max (`of`: `3 / 5`),
  * as a bar filled to its max, as boxes (stress, a vow's progress), rating dots (`pips`), a
  * round segmented clock (`dial`), the name of one of the sheet's `levels`, a die's size
- * (`die`: `d8`) or boxes filled a tick at a time (`ticks`: a progress track, ten boxes of
- * four ticks for a max of 40).
+ * (`die`: `d8`), boxes filled a tick at a time (`ticks`: a progress track, ten boxes of
+ * four ticks for a max of 40) or a yes or no (`check`: one box, ticked when it's over its min).
  */
 export const DISPLAYS = [
   'number',
@@ -95,6 +95,7 @@ export const DISPLAYS = [
   'dial',
   'levels',
   'die',
+  'check',
 ] as const
 export type Display = (typeof DISPLAYS)[number]
 /** The displays drawn up to a max, which the value must have. */
@@ -1033,6 +1034,12 @@ export function mainValue(sheet: Pick<Sheet, 'main' | 'values'>): string | undef
   if (sheet.main !== undefined) return sheet.values[sheet.main] ? sheet.main : undefined
   return Object.entries(sheet.values).find(([, v]) => MEASURED.includes(displayOf(v)))?.[0]
 }
+
+/**
+ * Whether a value drawn as a yes or no (`display: check`) is ticked: over its min (`0` when
+ * it has none). Ticking it sets its max (`1` when it has none); clearing it, its min.
+ */
+export const isTicked = (value: number, min = 0): boolean => value > min
 
 /** How a value of a sheet (or a relation's number) is shown; `track: true` is `boxes`. */
 export function displayOf(def: { display?: Display; track?: boolean }): Display {
