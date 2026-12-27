@@ -95,6 +95,11 @@ export const en = {
     noSystems: 'No system has a characters’ sheet yet: make one in Packs (its **Sheet** tab).',
   },
   character: {
+    more: 'More: where it plays, its sheet, its id, delete',
+    note: 'Note',
+    inRoster: 'in the roster',
+    ofParty: 'in {party}',
+    howMade: 'How it’s made',
     sheet: 'Sheet',
     sheetHelp:
       'The sheet it’s made with (`pack/id`): its values, tracks, conditions and kinds of relation. A sheet belongs to its system, and is edited in the Packs app.',

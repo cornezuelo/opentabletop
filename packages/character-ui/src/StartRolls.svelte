@@ -50,7 +50,7 @@
         </li>
       {/each}
     </ul>
-    <button type="button" onclick={again}>{t('startRolls.again')}</button>
+    <button type="button" class="button" onclick={again}>{t('startRolls.again')}</button>
   </section>
 {/if}
 
@@ -82,7 +82,7 @@
     font-size: 16px;
   }
 
-  button {
+  .button {
     margin-left: auto;
   }
 </style>

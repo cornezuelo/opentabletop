@@ -169,7 +169,7 @@ Proposal: words first, the syntax in the manual's Markdown summary; the shared p
 
 Each with its mockup agreed first and its screenshots after:
 
-1. **The shared pieces, with the character sheet**: ui-kit's buttons (§3.2), help (§3.1), a `Select` and **More ▾** for tabs (§3.5), a number as text (§3.3), empty in one line and add on demand (§3.7–8); then the card (§4) everywhere it's shown. The theme's own changes (help, buttons) reach every app in the same step.
+1. **The shared pieces, with the character sheet**: ui-kit's buttons (§3.2), help (§3.1), a `Select` and **More ▾** for tabs (§3.5), a number as text (§3.3), empty in one line and add on demand (§3.7–8); then the card (§4) everywhere it's shown. The theme's own changes (help, buttons) reach every app in the same step. **Built so far (2026-12-27):** help on hover, buttons, a number as text, and the card (§4.2 a–e: the head with ⋯ and how it's made folded, what needs you under it, at a glance with condition chips, values as rows in flowing columns, items one line each opening on a click, empty places on one line, relations, items and texts added on demand). Still to build in this step: the `Select` and **More ▾** (§3.5), the yes/no display drawn as a tick and the working values folded per pack (§12, 5–6).
 2. **The Oracle** (§5).
 3. **Map's Play panel and Travel** (§6, §7).
 4. **Campaign** (§8).
@@ -183,5 +183,6 @@ Noted in the backlog:
 - Map's Play says _this trip would start with none_ on the example map, which starts with three characters (§6.6); Campaign's _What's missing to play: a character_ likewise (§8.4).
 - A way of moving's reason told by a fact's name, `place.water` (§6.3), with the backlog's _A greyed button's why says a tag's id_.
 - Map's Play panel's head cut at its default width (§6.1).
+- Buttons still drawn in the browser's grey where a component styles a bare button (found building the card; Characters' _Roll again_ fixed).
 - The Oracle's page of a definition with a long description leaves **Roll** an 18 px box on a laptop's screen (§5.1).
 - Ker Nethalas' sheet in Spanish shows English words: the item field _Price (₵)_ and the _Growing Darkness: …_ conditions (its Spanish overlay).

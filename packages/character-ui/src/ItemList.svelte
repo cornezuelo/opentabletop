@@ -19,6 +19,7 @@
   import {
     DragGrip,
     dropTarget,
+    NumberText,
     ImageSlot,
     InfoTip,
     Markdown,
@@ -96,6 +97,9 @@
     return out
   })
 
+  /** The places with nothing in them, said on one line (each still a place to drop on). */
+  const emptyGroups = $derived(groups.filter((g) => g.place && !g.items.length))
+  const fullGroups = $derived(groups.filter((g) => !emptyGroups.includes(g)))
   /** Whether `count` of an item (all of them, if none) may go to a place: it fits and has room. */
   const takes = (place: Place, item: ItemState, count = item.count) =>
     place.id === item.place ||
@@ -158,6 +162,33 @@
     onaction({ type: 'addItem', item })
     adding = refused = ''
   }
+  /** The items opened (their keys): what they say, all their fields, where to move them. */
+  let opened = $state<string[]>([])
+  const toggle = (key: string) =>
+    (opened = opened.includes(key) ? opened.filter((k) => k !== key) : [...opened, key])
+  /** The add form, open or not. */
+  let addOpen = $state(false)
+  /** A field's value in words, on an item's line: its level, its die, its number (of its max). */
+  function said(id: string, item: ItemState): string {
+    const def = sheet.items!.fields![id]
+    const view = valueView(
+      def,
+      item.fields[id],
+      fieldBounds(sheet.items, id, character.values, item),
+      locale,
+    )
+    if (view.levels && view.level !== undefined) return view.levels[view.level]?.name ?? ''
+    if (view.display === 'die') return `d${view.value}`
+    const top = view.of ?? view.max
+    return top !== undefined && view.display !== 'number'
+      ? `${view.value}/${top}`
+      : String(view.value)
+  }
+  /** The fields said on an item's line: those that aren't as an item starts with them. */
+  const onLine = (item: ItemState) =>
+    fields.filter(
+      ([id, def]) => item.fields[id] !== undefined && item.fields[id] !== (def.default ?? 0),
+    )
   /** Why the last item written couldn't be added. */
   let refused = $state('')
 
@@ -232,7 +263,7 @@
       >
     </p>
   {/if}
-  {#each groups as group (group.place?.id ?? '')}
+  {#each fullGroups as group (group.place?.id ?? '')}
     <section
       class="place"
       class:target={dragOver === (group.place?.id ?? '')}
@@ -289,125 +320,161 @@
               {/if}
             </h6>
             {#if descriptionOf(item)}<Markdown text={descriptionOf(item)} />{/if}
-            {#each fields as [id, def] (id)}
-              {#if item.fields[id] !== undefined}
-                <div class="item-field">
-                  <span>{text(def.name, id)}</span>
-                  <ValueControl
-                    view={valueView(
-                      def,
-                      item.fields[id],
-                      fieldBounds(sheet.items, id, character.values, item),
-                      locale,
-                    )}
-                    label={text(def.name, id)}
-                    {locale}
-                    {disabled}
-                    onset={(v) =>
-                      onaction({ type: 'editItem', key: item.key, fields: { [id]: `=${v}` } })}
-                  />
-                </div>
-              {/if}
-            {/each}
+            <div class="details-grid">
+              {#each fields as [id, def] (id)}
+                {#if item.fields[id] !== undefined}
+                  <div class="item-field">
+                    <span>{text(def.name, id)}</span>
+                    <ValueControl
+                      view={valueView(
+                        def,
+                        item.fields[id],
+                        fieldBounds(sheet.items, id, character.values, item),
+                        locale,
+                      )}
+                      label={text(def.name, id)}
+                      {locale}
+                      {disabled}
+                      onset={(v) =>
+                        onaction({ type: 'editItem', key: item.key, fields: { [id]: `=${v}` } })}
+                    />
+                  </div>
+                {/if}
+              {/each}
+            </div>
           </article>
         {:else}
-          <div class="item" class:moving={dragging?.key === item.key} class:loose={item.loose}>
-            {#if !disabled && (places.length || item.count > 1)}
-              <DragGrip
-                list={dragList}
-                data={item}
-                label={t('items.drag')}
-                ghost=".item"
-                onstart={() => (dragging = item)}
-                onend={() => (dragging = dragOver = undefined)}
-              />
-            {/if}
-            {@render picture(item)}
-            <span class="item-name" class:unknown={item.unknown}
-              >{nameOf(item)}<InfoTip markdown={itemHelp(item)} /></span
-            >
-            <label class="count">
-              <span>{t('items.count')}</span>
-              <input
-                type="number"
-                min="0"
-                step="1"
-                value={item.count}
-                {disabled}
-                onchange={(e) =>
-                  onaction({
-                    type: 'editItem',
-                    key: item.key,
-                    count: `=${Math.max(0, Number(e.currentTarget.value) || 0)}`,
-                  })}
-              />
-            </label>
-            {#each fields as [id, def] (id)}
-              {#if item.fields[id] !== undefined}
-                <div class="item-field">
-                  <span
-                    >{text(def.name, id)}{#if fieldHelp(id)}<InfoTip
-                        markdown={fieldHelp(id)}
-                      />{/if}</span
-                  >
-                  <ValueControl
-                    view={valueView(
-                      def,
-                      item.fields[id],
-                      fieldBounds(sheet.items, id, character.values, item),
-                      locale,
-                    )}
-                    label={text(def.name, id)}
-                    {locale}
-                    {disabled}
-                    onset={(v) =>
-                      onaction({ type: 'editItem', key: item.key, fields: { [id]: `=${v}` } })}
-                  />
-                </div>
+          {@const open = opened.includes(item.key)}
+          <div
+            class="item"
+            class:open
+            class:moving={dragging?.key === item.key}
+            class:loose={item.loose}
+          >
+            <div class="line">
+              {#if !disabled && (places.length || item.count > 1)}
+                <DragGrip
+                  list={dragList}
+                  data={item}
+                  label={t('items.drag')}
+                  ghost=".item"
+                  onstart={() => (dragging = item)}
+                  onend={() => (dragging = dragOver = undefined)}
+                />
               {/if}
-            {/each}
-            {#if places.length}
-              <select
-                aria-label={t('items.moveTo')}
-                value={item.place ?? ''}
-                {disabled}
-                onchange={(e) =>
-                  onaction({
-                    type: 'moveItem',
-                    key: item.key,
-                    place: e.currentTarget.value || undefined,
-                  })}
-              >
-                <option value="">{t('items.nowhere')}</option>
-                {#each fitting(item) as p (p.id)}<option value={p.id}>{placeName(p)}</option>{/each}
-              </select>
-            {/if}
-            {#if onuse && usable?.(item) !== undefined}
-              {@const why = usable(item)}
+              {#if itemPicture(item)}{@render picture(item)}{/if}
               <button
-                class="use"
-                disabled={!!why}
-                use:tooltip={why || t('items.useHelp')}
-                onclick={() => onuse(item)}>{t('items.use')}</button
+                type="button"
+                class="item-name"
+                class:unknown={item.unknown}
+                aria-expanded={open}
+                aria-label={t('items.open', { name: nameOf(item) })}
+                onclick={() => toggle(item.key)}
+                ><span class="what">{nameOf(item)}</span>{#if item.count > 1}<span class="times"
+                    >×{item.count}</span
+                  >{/if}{#each onLine(item) as [id, def] (id)}<span class="said"
+                    >{text(def.name, id)} <b>{said(id, item)}</b></span
+                  >{/each}</button
               >
-            {/if}
-            {#if !disabled && item.unknown}
-              <button
-                class="icon"
-                aria-label={t('items.identify')}
-                use:tooltip={t('items.identify')}
-                onclick={() => onaction({ type: 'editItem', key: item.key, known: true })}>?</button
-              >
-            {/if}
-            {#if !disabled}
-              <button
-                class="icon"
-                aria-label={t('items.remove')}
-                use:tooltip={t('items.remove')}
-                onclick={() => onaction({ type: 'removeItem', key: item.key })}>×</button
-              >
-            {/if}
+              {#if onuse && usable?.(item) !== undefined}
+                {@const why = usable(item)}
+                <button
+                  class="button use"
+                  disabled={!!why}
+                  use:tooltip={why || t('items.useHelp')}
+                  onclick={() => onuse(item)}>{t('items.use')}</button
+                >
+              {/if}
+              <span class="chevron" aria-hidden="true">{open ? '▾' : '▸'}</span>
+            </div>
             {#if item.loose}<p class="loose-note">{t('items.loose')}</p>{/if}
+            {#if open}
+              <div class="details">
+                {#if !itemPicture(item)}<div class="details-picture">
+                    {@render picture(item)}
+                  </div>{/if}
+                {#if descriptionOf(item)}<div class="about">
+                    <Markdown text={descriptionOf(item)} />
+                  </div>{/if}
+                <div class="details-grid">
+                  <div class="item-field">
+                    <span>{t('items.count')}<InfoTip markdown={itemHelp(item)} /></span>
+                    <NumberText
+                      value={item.count}
+                      label={t('items.count')}
+                      lessLabel={t('less', { name: t('items.count') })}
+                      moreLabel={t('more', { name: t('items.count') })}
+                      min={0}
+                      onset={(v) =>
+                        onaction({ type: 'editItem', key: item.key, count: `=${Math.max(0, v)}` })}
+                    />
+                  </div>
+                  {#each fields as [id, def] (id)}
+                    {#if item.fields[id] !== undefined}
+                      <div class="item-field">
+                        <span
+                          >{text(def.name, id)}{#if fieldHelp(id)}<InfoTip
+                              markdown={fieldHelp(id)}
+                            />{/if}</span
+                        >
+                        <ValueControl
+                          view={valueView(
+                            def,
+                            item.fields[id],
+                            fieldBounds(sheet.items, id, character.values, item),
+                            locale,
+                          )}
+                          label={text(def.name, id)}
+                          {locale}
+                          {disabled}
+                          onset={(v) =>
+                            onaction({
+                              type: 'editItem',
+                              key: item.key,
+                              fields: { [id]: `=${v}` },
+                            })}
+                        />
+                      </div>
+                    {/if}
+                  {/each}
+                </div>
+                {#if !disabled}
+                  <div class="details-actions">
+                    {#if places.length}
+                      <label class="move">
+                        <span>{t('items.moveTo')}</span>
+                        <select
+                          value={item.place ?? ''}
+                          onchange={(e) =>
+                            onaction({
+                              type: 'moveItem',
+                              key: item.key,
+                              place: e.currentTarget.value || undefined,
+                            })}
+                        >
+                          <option value="">{t('items.nowhere')}</option>
+                          {#each fitting(item) as p (p.id)}<option value={p.id}
+                              >{placeName(p)}</option
+                            >{/each}
+                        </select>
+                      </label>
+                    {/if}
+                    {#if item.unknown}
+                      <button
+                        class="button"
+                        onclick={() => onaction({ type: 'editItem', key: item.key, known: true })}
+                        >{t('items.identify')}</button
+                      >
+                    {/if}
+                    <button
+                      class="button danger"
+                      onclick={() => onaction({ type: 'removeItem', key: item.key })}
+                      >{t('items.remove')}</button
+                    >
+                  </div>
+                {/if}
+              </div>
+            {/if}
           </div>
         {/if}
       {:else}
@@ -416,7 +483,37 @@
     </section>
   {/each}
 
-  {#if !disabled}
+  {#if emptyGroups.length}
+    <p class="empty-places">
+      <span>{t('items.emptyPlaces')}</span>
+      {#each emptyGroups as group (group.place!.id)}
+        {@const place = group.place!}
+        <span
+          class="empty-place"
+          class:target={dragOver === place.id}
+          class:dimmed={dragging && !accepts(place, dragging)}
+          use:dropTarget={{
+            list: dragList,
+            disabled,
+            accepts: ({ data, shiftKey }) => accepts(place, data as ItemState, shiftKey),
+            onover: (v) => {
+              if (v) dragOver = place.id
+              else if (dragOver === place.id) dragOver = undefined
+            },
+            ondrop: ({ data, shiftKey }) => dropOn(data as ItemState, place, shiftKey),
+          }}
+          >{placeName(place)}{#if place.room !== undefined}<small>{place.room}</small>{/if}</span
+        >
+      {/each}
+    </p>
+  {/if}
+
+  {#if !disabled && !addOpen}
+    <button type="button" class="link add-open" onclick={() => (addOpen = true)}
+      >{t('items.addItem')}</button
+    >
+  {/if}
+  {#if !disabled && addOpen}
     <form
       class="add"
       onsubmit={(e) => {
@@ -431,7 +528,8 @@
         list={offered.map((o) => o.name)}
         onchange={(v) => (adding = v)}
       />
-      <button type="submit">{t('items.addButton')}</button>
+      <button type="submit" class="primary">{t('items.addButton')}</button>
+      <button type="button" class="link" onclick={() => (addOpen = false)}>{t('cancel')}</button>
     </form>
     {#if refused}<p class="loose-note" role="status">{refused}</p>{/if}
     {#if sheet.items?.places}
@@ -477,13 +575,19 @@
     gap: 6px;
   }
 
+  .items {
+    gap: 14px;
+  }
+
+  /* A place: a heading, its items as lines under it. */
   .place {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 6px 8px;
-    border: 1px solid var(--panel-border);
     border-radius: 6px;
+  }
+
+  .place > .subhead {
+    margin-bottom: 2px;
   }
 
   .subhead {
@@ -510,8 +614,8 @@
   }
 
   .item.loose {
-    border-left: 3px solid var(--danger);
     padding-left: 4px;
+    border-left: 3px solid var(--danger);
   }
 
   .loose-note {
@@ -535,23 +639,98 @@
   }
 
   .item {
+    border-bottom: 1px solid color-mix(in srgb, var(--panel-border) 60%, transparent);
+  }
+
+  .line {
     display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 4px 8px;
+    gap: 6px;
+    align-items: center;
+    min-height: 34px;
     color: var(--text);
   }
 
   .item-name {
-    flex: 1 1 8em;
-    align-self: center;
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    align-items: baseline;
+    min-width: 0;
+    padding: 4px 0;
+    font-size: 13px;
+    color: var(--text);
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .item-name .what {
+    font-size: 14px;
+  }
+
+  .times,
+  .said {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .said b {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .chevron {
+    width: 1em;
+    color: var(--text-muted);
+  }
+
+  .item.open {
+    background: color-mix(in srgb, var(--panel) 70%, transparent);
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 8px 12px 28px;
+  }
+
+  .about {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .about :global(p) {
+    margin: 0;
+  }
+
+  .details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px 14px;
+  }
+
+  .details-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: end;
+  }
+
+  .move {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+    color: var(--text-muted);
   }
 
   .item-picture {
     display: inline-flex;
     align-self: center;
     vertical-align: middle;
-    margin-right: 4px;
   }
 
   /* No picture yet: its slot shows only while the item is pointed at or focused. */
@@ -560,6 +739,7 @@
     transition: opacity 0.15s;
   }
 
+  .details-picture .item-picture.empty,
   .item:hover .item-picture.empty,
   .card:hover .item-picture.empty,
   .item-picture.empty:focus-within {
@@ -567,39 +747,51 @@
   }
 
   /* Held unknown: by what it looks like. */
-  .item-name.unknown {
+  .item-name.unknown .what {
     font-style: italic;
   }
 
-  .use {
-    align-self: center;
-  }
-
-  .count,
   .item-field {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-width: 0;
     font-size: 11px;
     color: var(--text-muted);
   }
 
-  .count input {
-    width: 4.5em;
+  .empty-places {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-muted);
   }
 
-  .item-field {
-    flex: 0 1 6em;
-    min-width: 5em;
+  .empty-place {
+    padding: 2px 8px;
+    color: var(--text);
+    border: 1px dashed var(--panel-border);
+    border-radius: 999px;
   }
 
-  .item > select {
-    flex: 1 1 7em;
-    min-width: 0;
+  .empty-place small {
+    margin-left: 4px;
+    color: var(--text-muted);
   }
 
-  .item > .icon {
-    align-self: center;
+  .empty-place.target {
+    border-color: var(--accent);
+  }
+
+  .empty-place.dimmed {
+    opacity: 0.45;
+  }
+
+  .add-open {
+    align-self: flex-start;
   }
 
   /* No pointing on a touch screen: an empty picture's slot always shows, faintly, so it can be

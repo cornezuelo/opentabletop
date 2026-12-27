@@ -98,6 +98,11 @@ export const es: Messages<typeof en> = {
       'Ningún sistema tiene aún hoja de personajes: crea una en Packs (su pestaña **Hoja**).',
   },
   character: {
+    more: 'Más: dónde juega, su hoja, su id, borrar',
+    note: 'Nota',
+    inRoster: 'en el plantel',
+    ofParty: 'en {party}',
+    howMade: 'Cómo está hecho',
     sheet: 'Hoja',
     sheetHelp:
       'La hoja con la que está hecho (`pack/id`): sus valores, contadores, estados y tipos de relación. Una hoja es de su sistema, y se edita en la aplicación Packs.',

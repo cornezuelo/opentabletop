@@ -26,7 +26,7 @@
     campaignUrl,
     confirmAction,
     InfoTip,
-    Markdown,
+    MoreMenu,
     NoteRefInput,
     showToast,
     tooltip,
@@ -74,6 +74,8 @@
   const isParty = $derived(!!entry?.members)
   const party = $derived(isParty ? undefined : partyWith(roster.roster, id))
   let splitting = $state(false)
+  /** Its note's field, open or not (open when it has one). */
+  let noting = $state(false)
   /** The other roster characters, for its relations (`character:<id>`). */
   const targets = $derived(
     roster.roster.characters
@@ -168,135 +170,115 @@
 
 {#if entry && character}
   <article class="character">
-    <header>
-      <h1 class="page-title">{label}</h1>
-      <div class="buttons">
-        <button
-          use:tooltip={isParty ? t('party.duplicateTip') : t('character.duplicateTip')}
-          onclick={duplicate}>{t('character.duplicate')}</button
-        >
-        {#if isParty && system?.partySheet && !entry.playing && entry.members?.length}
-          <button use:tooltip={t('party.splitTip')} onclick={() => (splitting = true)}
-            >{t('party.split')}</button
-          >
-        {/if}
-        <button
-          use:tooltip={t('character.exportTip')}
-          onclick={() => void exportCharacters([entry], label)}>{t('character.export')}</button
-        >
-        <button class="danger" onclick={remove}>{t('character.delete')}</button>
-      </div>
-    </header>
-
-    <dl class="facts">
-      <dt>{t('character.sheet')}<InfoTip markdown={t('character.sheetHelp')} /></dt>
-      <dd>
-        {#if found && system}
-          {sheetText(found.def.name, getLocale()) ?? character.sheet} · {systemName(
-            system,
-            getLocale(),
-          )}
-          <a href="{appUrl('packs')}#/system/{encodeURIComponent(system.id)}/{sheetTab}"
-            >{t('character.editSheet')}</a
-          >
-        {:else}
-          <code>{character.sheet}</code>
-        {/if}
-      </dd>
-      {#if madeFrom}
-        <dt>{t('character.madeFrom')}<InfoTip markdown={t('character.madeFromHelp')} /></dt>
-        <dd>
-          {#if madeFrom.bestiaryName}
-            {`${madeFrom.name} (${madeFrom.bestiaryName})`}
-            <a
-              href="#/bestiary"
-              onclick={(e) => {
-                e.preventDefault()
-                go({ name: 'bestiary', bestiary: madeFrom.from, template: madeFrom.id })
-              }}>{t('character.openTemplate')}</a
-            >{:else}
-            {madeFrom.name} <code>{madeFrom.from}</code>{/if}
-        </dd>
+    {#if found && system}
+      {#if noting}
+        <label class="field note">
+          <span>{t('character.notes')}<InfoTip markdown={t('character.notesHelp')} /></span>
+          <NoteRefInput
+            value={entry.noteRef ?? ''}
+            placeholder={t('character.notesPlaceholder', { name: label })}
+            label={t('character.notes')}
+            locale={getLocale()}
+            suggest={label}
+            context={{ from: `character:${id}` }}
+            onchange={setNote}
+          />
+        </label>
       {/if}
-      {#if party}
-        <dt>{t('party.inParty')}<InfoTip markdown={t('party.inPartyHelp')} /></dt>
-        <dd>
-          <a
-            class="plain"
+
+      {#snippet subtitle()}
+        {sheetText(found!.def.name, getLocale()) ?? character!.sheet} · {systemName(
+          system!,
+          getLocale(),
+        )} ·
+        {#if entry!.playing}
+          {@const url = placeUrl(entry!.playing)}
+          {#if url}<a href={url}>{placeText(entry!.playing)}</a>{:else}{placeText(
+              entry!.playing,
+            )}{/if}{#if campaign && entry!.playing.app !== 'campaign'}
+            · <a href={campaignUrl(campaign.id)}
+              >{t('character.inCampaign', {
+                campaign: campaign.name || t('character.untitledCampaign'),
+              })}</a
+            >{/if}
+        {:else}
+          <span
+            >{t('character.inRoster')}<InfoTip
+              markdown={`${t('character.whereHelp')}\n${isParty ? t('party.nowhere') : t('character.nowhere')}`}
+            /></span
+          >
+        {/if}
+        {#if party}
+          · <a
             href="#/character/{encodeURIComponent(party.character.id)}"
             onclick={(e) => {
               e.preventDefault()
-              go({ name: 'character', id: party.character.id })
-            }}>{party.character.name || party.character.id}</a
+              go({ name: 'character', id: party!.character.id })
+            }}>{t('character.ofParty', { party: party.character.name || party.character.id })}</a
           >
-        </dd>
-      {/if}
-      <dt>{t('character.id')}<InfoTip markdown={t('character.idHelp', { id })} /></dt>
-      <dd><code>{id}</code></dd>
-      <dt>{t('character.where')}<InfoTip markdown={t('character.whereHelp')} /></dt>
-      <dd>
-        {#if entry.playing}
-          {@const url = placeUrl(entry.playing)}
-          {placeText(entry.playing)}
-          {#if url}<a href={url}>{t('character.open')}</a>{/if}
-          {#if campaign && entry.playing.app !== 'campaign'}<br />{t('character.inCampaign', {
-              campaign: campaign.name || t('character.untitledCampaign'),
-            })}
-            <a href={campaignUrl(campaign.id)}>{t('character.openCampaign')}</a>{/if}
-        {:else}
-          <Markdown class="inline" text={isParty ? t('party.nowhere') : t('character.nowhere')} />
         {/if}
-      </dd>
-      {#if campaigns.length}
-        <dt>{t('character.campaign')}<InfoTip markdown={t('character.campaignHelp')} /></dt>
-        <dd>
-          <select
-            value={entry.playing?.app === 'campaign' ? entry.playing.id : ''}
-            onchange={(e) => {
-              const value = e.currentTarget.value
-              e.currentTarget.value = entry.playing?.app === 'campaign' ? entry.playing.id : ''
-              void setCampaign(value)
-            }}
+      {/snippet}
+
+      {#snippet actions()}
+        <button
+          class="button"
+          class:on={!!entry!.noteRef}
+          aria-expanded={noting}
+          use:tooltip={t('character.notesHelp')}
+          onclick={() => (noting = !noting)}>✎ {t('character.note')}</button
+        >
+        <button
+          class="button"
+          use:tooltip={isParty ? t('party.duplicateTip') : t('character.duplicateTip')}
+          onclick={duplicate}>{t('character.duplicate')}</button
+        >
+        <button
+          class="button"
+          use:tooltip={t('character.exportTip')}
+          onclick={() => void exportCharacters([entry!], label)}>{t('character.export')}</button
+        >
+        <MoreMenu label={t('character.more')}>
+          {#if isParty && system?.partySheet && !entry!.playing && entry!.members?.length}
+            <button use:tooltip={t('party.splitTip')} onclick={() => (splitting = true)}
+              >{t('party.split')}</button
+            >
+          {/if}
+          <a href="{appUrl('packs')}#/system/{encodeURIComponent(system!.id)}/{sheetTab}"
+            >{t('character.editSheet')}</a
           >
-            <option value="">{t('character.noCampaign')}</option>
-            {#each campaigns as c (c.id)}
-              <option value={c.id}>{c.name || t('character.untitledCampaign')}</option>
-            {/each}
-          </select>
-        </dd>
-      {/if}
-    </dl>
+          {#if madeFrom?.bestiaryName}
+            <button
+              onclick={() =>
+                go({ name: 'bestiary', bestiary: madeFrom!.from, template: madeFrom!.id })}
+              >{t('character.openTemplate')}</button
+            >
+          {/if}
+          <button class="danger" onclick={remove}>{t('character.delete')}</button>
+        </MoreMenu>
+      {/snippet}
 
-    <label class="field">
-      <span>{t('character.notes')}<InfoTip markdown={t('character.notesHelp')} /></span>
-      <NoteRefInput
-        value={entry.noteRef ?? ''}
-        placeholder={t('character.notesPlaceholder', { name: label })}
-        label={t('character.notes')}
-        locale={getLocale()}
-        suggest={label}
-        context={{ from: `character:${id}` }}
-        onchange={setNote}
-      />
-    </label>
+      {#snippet notice()}
+        <!-- What needs you, when something does: advances ready, what it rolled as it was made. -->
+        <div class="needs">
+          <Advances
+            system={system!}
+            sheet={{ id: character!.sheet, def: found!.def }}
+            character={character!}
+            locale={getLocale()}
+            oracle={library.engine}
+            onadvance={(next) => setCharacter(next)}
+          />
+          {#if !entry?.playing}
+            <StartRolls
+              sheet={found!.def}
+              character={character!}
+              locale={getLocale()}
+              onchange={setCharacter}
+            />
+          {/if}
+        </div>
+      {/snippet}
 
-    {#if isParty}
-      <PartyMembersBox {entry} {system} />
-    {/if}
-
-    {#if found && system}
-      <!-- What it rolled as it was made, to roll again, while it plays nowhere yet. -->
-      {#if !entry?.playing}
-        <StartRolls sheet={found.def} {character} locale={getLocale()} onchange={setCharacter} />
-      {/if}
-      <Advances
-        {system}
-        sheet={{ id: character.sheet, def: found.def }}
-        {character}
-        locale={getLocale()}
-        oracle={library.engine}
-        onadvance={(next) => setCharacter(next)}
-      />
       <CharacterCard
         sheet={found.def}
         {character}
@@ -305,9 +287,53 @@
         locale={getLocale()}
         {targets}
         banner={isParty ? t('party.bannerOf', { name: character.name ?? character.id }) : undefined}
+        {subtitle}
+        {actions}
+        {notice}
         onchange={setCharacter}
       />
+
+      {#if isParty}
+        <PartyMembersBox {entry} {system} />
+      {/if}
+
+      <details class="made">
+        <summary>{t('character.howMade')}</summary>
+        <dl class="facts">
+          <dt>{t('character.sheet')}<InfoTip markdown={t('character.sheetHelp')} /></dt>
+          <dd><code>{character.sheet}</code></dd>
+          {#if madeFrom}
+            <dt>{t('character.madeFrom')}<InfoTip markdown={t('character.madeFromHelp')} /></dt>
+            <dd>
+              {madeFrom.bestiaryName
+                ? `${madeFrom.name} (${madeFrom.bestiaryName})`
+                : `${madeFrom.name} · ${madeFrom.from}`}
+            </dd>
+          {/if}
+          <dt>{t('character.id')}<InfoTip markdown={t('character.idHelp', { id })} /></dt>
+          <dd><code>{id}</code></dd>
+          {#if campaigns.length}
+            <dt>{t('character.campaign')}<InfoTip markdown={t('character.campaignHelp')} /></dt>
+            <dd>
+              <select
+                value={entry.playing?.app === 'campaign' ? entry.playing.id : ''}
+                onchange={(e) => {
+                  const value = e.currentTarget.value
+                  e.currentTarget.value = entry.playing?.app === 'campaign' ? entry.playing.id : ''
+                  void setCampaign(value)
+                }}
+              >
+                <option value="">{t('character.noCampaign')}</option>
+                {#each campaigns as c (c.id)}
+                  <option value={c.id}>{c.name || t('character.untitledCampaign')}</option>
+                {/each}
+              </select>
+            </dd>
+          {/if}
+        </dl>
+      </details>
     {:else}
+      <h1 class="page-title">{label}</h1>
       <p class="help">{t('character.missingSheet', { sheet: character.sheet })}</p>
       <dl class="facts">
         {#each Object.entries(character.values) as [key, value] (key)}
@@ -315,6 +341,9 @@
           <dd>{value}</dd>
         {/each}
       </dl>
+      <div>
+        <button class="button danger" onclick={remove}>{t('character.delete')}</button>
+      </div>
     {/if}
   </article>
   {#if splitting && system}
@@ -328,47 +357,27 @@
   .character {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    max-width: 720px;
+    gap: 18px;
+    max-width: 1400px;
   }
 
-  header {
+  .needs {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 16px;
+    gap: 12px;
     align-items: center;
-    justify-content: space-between;
   }
 
-  .buttons {
-    display: flex;
-    gap: 6px;
+  .needs:empty {
+    display: none;
   }
 
-  .buttons button {
-    padding: 5px 10px;
-    font-size: 12px;
-    background: var(--bg);
-    border: 1px solid var(--panel-border);
-    border-radius: 6px;
-    cursor: pointer;
-  }
-
-  .buttons .danger {
-    color: var(--danger);
-  }
-
-  dd a.plain {
-    margin-left: 0;
-  }
-
-  dd a {
-    margin-left: 6px;
-    color: var(--accent);
-  }
-
-  .facts :global(.inline p) {
+  .needs > :global(*) {
     margin: 0;
+  }
+
+  .button.on {
+    border-color: var(--accent);
   }
 
   .field {
@@ -376,6 +385,18 @@
     flex-direction: column;
     gap: 4px;
     max-width: 420px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .made > summary {
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .made .facts {
+    margin-top: 8px;
   }
 
   .help {
