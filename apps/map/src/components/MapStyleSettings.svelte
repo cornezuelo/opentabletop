@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DEFAULT_STYLE_REF } from '@open-tabletop/map'
+  import { DEFAULT_STYLE_REF, styleName } from '@open-tabletop/map'
   import { copyStyle, definitionDoc, StyleForm, styleSource } from '@open-tabletop/pack-ui'
   import { localize } from '@open-tabletop/session'
   import { InfoTip, Markdown } from '@open-tabletop/ui-kit'
@@ -14,7 +14,7 @@
   const styles = $derived(loadedStyles())
   const chosen = $derived(editor.meta.style ?? DEFAULT_STYLE_REF)
   const current = $derived(styles.find((s) => s.ref === chosen))
-  const nameOf = (s: (typeof styles)[number]) => localize(s.style.name, getLocale(), 'en') || s.ref
+  const nameOf = (s: (typeof styles)[number]) => styleName(s, getLocale())
 
   function choose(ref: string) {
     const found = loadedStyles().find((s) => s.ref === ref)

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { seasonsFor, type TravelSystem } from '@open-tabletop/session'
-  import { InfoTip } from '@open-tabletop/ui-kit'
+  import { InfoTip, grow } from '@open-tabletop/ui-kit'
   import { t } from '../../lib/i18n'
   import type { PartTabKind } from '../../lib/newSystem'
   import type { PartDoc } from '../../lib/partDoc.svelte'
@@ -40,6 +40,7 @@
   <label class="description">
     <span>{t('forms.description')}<InfoTip text={t('forms.partDescriptionHelp')} /></span>
     <textarea
+      {@attach grow(doc.text('', data.description, ['description']))}
       rows="2"
       value={doc.text('', data.description, ['description'])}
       placeholder={doc.translating ? doc.baseText(data.description) : ''}

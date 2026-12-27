@@ -15,7 +15,14 @@
     type MapStyle,
   } from '@open-tabletop/map'
   import { packImage, packImages, type Registry } from '@open-tabletop/oracle-engine'
-  import { confirmAction, InfoTip, Markdown, SuggestInput, tooltip } from '@open-tabletop/ui-kit'
+  import {
+    confirmAction,
+    InfoTip,
+    Markdown,
+    SuggestInput,
+    tooltip,
+    grow,
+  } from '@open-tabletop/ui-kit'
   import CardHead from './CardHead.svelte'
   import ImageThumb from './ImageThumb.svelte'
   import type { DefinitionDoc } from './definitionDoc.svelte'
@@ -259,6 +266,7 @@
     <label class="field">
       <span>{t('style.description')}<InfoTip text={t('style.descriptionHelp')} /></span>
       <textarea
+        {@attach grow(doc.text('', data.description, ['description']))}
         rows="3"
         value={doc.text('', data.description, ['description'])}
         placeholder={doc.translating ? doc.baseText(data.description) : ''}

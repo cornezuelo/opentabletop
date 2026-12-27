@@ -1,5 +1,5 @@
 import type { Diagnostic } from '@open-tabletop/oracle-engine'
-import type { LocalizedText } from '@open-tabletop/session'
+import { localize, type LocalizedText } from '@open-tabletop/session'
 import { DEFAULT_CAPTIONS, DEFAULT_GLYPH_OPACITY, DEFAULT_REGION_STYLE } from './defaults'
 import {
   CAPTION_KINDS,
@@ -540,6 +540,10 @@ export interface NamedStyle {
   ref: string
   style: MapStyle
 }
+
+/** A style's name in a language (its base one if not translated), else the last part of its ref. */
+export const styleName = (named: NamedStyle, locale: string): string =>
+  localize(named.style.name, locale, 'en') || named.ref.split('/').pop() || named.ref
 
 /** Every loaded pack's styles (`kind: style`), and the problems of the broken ones. */
 export function mapStyles(registry: Extras): { styles: NamedStyle[]; problems: Diagnostic[] } {

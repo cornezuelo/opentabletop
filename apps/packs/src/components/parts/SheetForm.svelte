@@ -4,7 +4,7 @@
   import { availableActions, BLOCKABLE, doneOf, ref } from '@open-tabletop/travel-engine'
   import { createCharacter, DISPLAYS, parseSheet, TONES } from '@open-tabletop/character-engine'
   import { CharacterCard } from '@open-tabletop/character-ui'
-  import { InfoTip, TagInput } from '@open-tabletop/ui-kit'
+  import { InfoTip, TagInput, grow } from '@open-tabletop/ui-kit'
   import { PairEditor } from '@open-tabletop/pack-ui'
   import { writeRef } from '@open-tabletop/oracle-engine'
   import { getLocale, t } from '../../lib/i18n'
@@ -394,6 +394,7 @@
     <label class="name description">
       <span>{t('forms.description')}<InfoTip text={t('sheet.descriptionHelp')} /></span>
       <textarea
+        {@attach grow(doc.text('', data.description, ['description']))}
         rows="3"
         value={doc.text('', data.description, ['description'])}
         placeholder={doc.translating ? doc.baseText(data.description) : ''}

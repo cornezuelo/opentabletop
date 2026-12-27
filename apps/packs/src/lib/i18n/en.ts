@@ -108,6 +108,8 @@ export const en = {
     personal: 'personal use',
     user: 'yours',
     updated: 'update',
+    yoursGroup: 'Yours',
+    bundledGroup: 'Bundled',
   },
   welcome: {
     title: vocabulary.en.apps.packs,

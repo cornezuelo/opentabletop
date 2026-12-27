@@ -1,8 +1,8 @@
 <script lang="ts">
   import { manifestOf } from '@open-tabletop/pack-ui'
   import type { TravelSystem } from '@open-tabletop/session'
-  import { appUrl, confirmAction, InfoTip, showToast } from '@open-tabletop/ui-kit'
-  import { t } from '../lib/i18n'
+  import { appUrl, confirmAction, InfoTip, Select, showToast, grow } from '@open-tabletop/ui-kit'
+  import { getLocale, t } from '../lib/i18n'
   import { go, type Tab } from '../lib/nav.svelte'
   import {
     createPart,
@@ -15,7 +15,7 @@
   } from '../lib/newSystem'
   import { mapPath, readMap, systemMaps } from '../lib/maps'
   import { library } from '../lib/packs.svelte'
-  import { mapStyles } from '@open-tabletop/map'
+  import { mapStyles, styleName } from '@open-tabletop/map'
   import { exportSystem, systemZipPacks } from '../lib/transfer'
   import { ROLLABLE, type SystemDoc } from '../lib/systemDoc.svelte'
   import FindName from './uses/FindName.svelte'
@@ -76,7 +76,7 @@
     Array.isArray(data?.[key]) ? (data[key] as string[]) : []
 
   /** The map styles of the loaded packs, by `pack/id`. */
-  const styles = $derived(mapStyles(library.registry).styles.map((s) => s.ref))
+  const styles = $derived(mapStyles(library.registry).styles)
   /** Its lists of maps: the ones it's played on (new maps start from them), and its examples. */
   type MapList = 'startMaps' | 'maps'
   const listed = (key: MapList) => (Array.isArray(data?.[key]) ? (data[key] as string[]) : [])
@@ -126,9 +126,10 @@
   const zipped = $derived(system.pack ? systemZipPacks(system) : [])
 
   /** A part as the selects list it: its name and its id, or its id alone. */
-  const choiceLabel = (kind: PartKind, id: string) => {
+  /** A part by its name, its id quiet beside it (docs/ui-review.md §9.4). */
+  const choiceOf = (kind: PartKind, id: string) => {
     const name = partName(system, kind, id)
-    return name ? `${name} (${id})` : id
+    return name ? { value: id, label: name, detail: id } : { value: id, label: id }
   }
 
   function setText(key: 'name' | 'description', text: string) {
@@ -164,6 +165,7 @@
       <label>
         <span>{t('overview.description')}<InfoTip text={t('overview.descriptionHelp')} /></span>
         <textarea
+          {@attach grow(doc.text('system', data.description, ['description']))}
           rows="5"
           value={doc.text('system', data.description, ['description'])}
           placeholder={doc.translating ? doc.baseText(data.description) : ''}
@@ -178,19 +180,21 @@
         {#each PARTS as part (part.key)}
           {@const choices = partChoices(system, part.kind)}
           {@const value = typeof data[part.key] === 'string' ? (data[part.key] as string) : ''}
-          <label>
+          <div class="part">
             <span>{t(`overview.${part.key}`)}<InfoTip text={t(`overview.${part.key}Help`)} /></span>
             <div class="row">
-              <select
+              <Select
+                wide
+                label={t(`overview.${part.key}`)}
                 {value}
                 {disabled}
-                onchange={(e) => doc.edit('system', [part.key], e.currentTarget.value || undefined)}
-              >
-                <option value="">{t(`overview.no.${part.key}`)}</option>
-                {#each choices as id (id)}<option value={id}>{choiceLabel(part.kind, id)}</option
-                  >{/each}
-                {#if value && !choices.includes(value)}<option {value}>{value}</option>{/if}
-              </select>
+                options={[
+                  { value: '', label: t(`overview.no.${part.key}`) },
+                  ...choices.map((id) => choiceOf(part.kind, id)),
+                  ...(value && !choices.includes(value) ? [{ value, label: value }] : []),
+                ]}
+                onchange={(v) => doc.edit('system', [part.key], v || undefined)}
+              />
               {#if value}
                 <button
                   class="plain"
@@ -205,24 +209,29 @@
                 >
               {/if}
             </div>
-          </label>
+          </div>
         {/each}
       </div>
     </section>
 
     <section>
       <h3>{t('overview.style')}<InfoTip text={t('overview.styleHelp')} /></h3>
-      <label class="parts">
-        <select
+      <div class="parts">
+        <Select
           value={String(data.style ?? '')}
           {disabled}
-          aria-label={t('overview.style')}
-          onchange={(e) => doc.edit('system', ['style'], e.currentTarget.value || undefined)}
-        >
-          <option value="">{t('overview.noStyle')}</option>
-          {#each styles as ref (ref)}<option value={ref}>{ref}</option>{/each}
-        </select>
-      </label>
+          label={t('overview.style')}
+          options={[
+            { value: '', label: t('overview.noStyle') },
+            ...styles.map((each) => ({
+              value: each.ref,
+              label: styleName(each, getLocale()),
+              detail: each.ref,
+            })),
+          ]}
+          onchange={(v) => doc.edit('system', ['style'], v || undefined)}
+        />
+      </div>
     </section>
 
     <EncounterForm
@@ -372,7 +381,8 @@
     gap: 8px;
   }
 
-  label {
+  label,
+  .part {
     display: flex;
     flex-direction: column;
     gap: 3px;
@@ -399,7 +409,7 @@
     gap: 6px;
   }
 
-  .row select {
+  .row :global(.select) {
     flex: 1;
     min-width: 0;
   }

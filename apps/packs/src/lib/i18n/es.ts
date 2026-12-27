@@ -109,6 +109,8 @@ export const es: Messages<typeof en> = {
     personal: 'uso personal',
     user: 'tuyo',
     updated: 'actualización',
+    yoursGroup: 'Tuyos',
+    bundledGroup: 'Incluidos',
   },
   welcome: {
     title: vocabulary.es.apps.packs,

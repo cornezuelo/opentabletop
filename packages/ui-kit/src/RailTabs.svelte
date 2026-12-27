@@ -1,7 +1,8 @@
 <script lang="ts" generics="Id extends string">
+  import Select from './Select.svelte'
   /**
    * Many tabs down the side of a page, in groups (a group's `label` is its title): for pages
-   * with more tabs than a row holds. With `narrow` they become a choice of the same tabs, for
+   * with more tabs than a row holds. With `narrow` they become a choice of the same tabs (ui-kit's `Select`, in their groups), for
    * the host to draw above its panel. The host's panel has `id="<prefix>-panel"`.
    */
   let {
@@ -24,24 +25,20 @@
 </script>
 
 {#if narrow}
-  <select
-    class="choice"
-    id="{prefix}-tab-{value}"
-    aria-label={label}
-    aria-controls="{prefix}-panel"
-    {value}
-    onchange={(e) => onchange(e.currentTarget.value as Id)}
-  >
-    {#each groups as group, i (i)}
-      {#if group.label}
-        <optgroup label={group.label}>
-          {#each group.tabs as tab (tab.id)}<option value={tab.id}>{tab.label}</option>{/each}
-        </optgroup>
-      {:else}
-        {#each group.tabs as tab (tab.id)}<option value={tab.id}>{tab.label}</option>{/each}
-      {/if}
-    {/each}
-  </select>
+  <div class="choice" id="{prefix}-tab-{value}" aria-controls="{prefix}-panel">
+    <Select
+      {label}
+      {value}
+      options={groups.flatMap((group) =>
+        group.tabs.map((tab) => ({
+          value: tab.id,
+          label: tab.label,
+          ...(group.label && { group: group.label }),
+        })),
+      )}
+      onchange={(id) => onchange(id as Id)}
+    />
+  </div>
 {:else}
   <div class="rail" role="tablist" aria-label={label} aria-orientation="vertical">
     {#each groups as group, i (i)}

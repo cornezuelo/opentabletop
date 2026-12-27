@@ -26,6 +26,7 @@
     label,
     disabled = false,
     placeholder = '',
+    wide = false,
     onchange,
   }: {
     value: string
@@ -35,6 +36,8 @@
     disabled?: boolean
     /** Shown while nothing is chosen. */
     placeholder?: string
+    /** As wide as where it sits (a form's field), not as its words. */
+    wide?: boolean
     onchange: (value: string) => void
   } = $props()
 
@@ -107,7 +110,7 @@
   }}
 />
 
-<div class="select" bind:this={root}>
+<div class="select" class:wide bind:this={root}>
   <button
     type="button"
     class="toggle"
@@ -168,6 +171,15 @@
     position: relative;
     display: inline-block;
     max-width: 100%;
+  }
+
+  .wide {
+    display: block;
+    width: 100%;
+  }
+
+  .wide .toggle {
+    width: 100%;
   }
 
   .toggle {

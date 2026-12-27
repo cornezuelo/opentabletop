@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { grow } from '@open-tabletop/ui-kit'
   import { getAt, type DefinitionForm } from './doc.svelte'
 
   /**
@@ -32,8 +33,12 @@
 </script>
 
 {#if multiline}
-  <textarea rows="3" {value} {placeholder} onchange={(e) => change(e.currentTarget.value)}
-  ></textarea>
+  <textarea
+    rows="3"
+    {@attach grow(value)}
+    {value}
+    {placeholder}
+    onchange={(e) => change(e.currentTarget.value)}></textarea>
 {:else}
   <input type="text" {value} {placeholder} onchange={(e) => change(e.currentTarget.value)} />
 {/if}

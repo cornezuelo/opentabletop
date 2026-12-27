@@ -16,7 +16,7 @@
     type ActionStep,
   } from '@open-tabletop/travel-engine'
   import { contextSuggestions, effectSuggestions, type TravelSystem } from '@open-tabletop/session'
-  import { confirmAction, InfoTip, showToast, TagInput, tooltip } from '@open-tabletop/ui-kit'
+  import { confirmAction, InfoTip, showToast, TagInput, tooltip, grow } from '@open-tabletop/ui-kit'
   import { freeId } from '@open-tabletop/pack-ui/yaml'
   import { ConditionEditor, conditionWords } from '@open-tabletop/pack-ui'
   import StepCard from './StepCard.svelte'
@@ -468,6 +468,7 @@
           <label>
             <span>{t('forms.description')}<InfoTip text={t('forms.descriptionHelp')} /></span>
             <textarea
+              {@attach grow(text(id, 'description'))}
               rows="2"
               placeholder={doc.translating ? doc.baseText(d.description) : ''}
               value={text(id, 'description')}

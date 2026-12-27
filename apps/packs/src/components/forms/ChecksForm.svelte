@@ -10,6 +10,7 @@
     SuggestInput,
     TagInput,
     tooltip,
+    grow,
   } from '@open-tabletop/ui-kit'
   import { contextSuggestions, effectSuggestions, type TravelSystem } from '@open-tabletop/session'
   import { SvelteSet } from 'svelte/reactivity'
@@ -392,6 +393,7 @@
                 <label>
                   <span>{t('forms.description')}<InfoTip text={t('forms.descriptionHelp')} /></span>
                   <textarea
+                    {@attach grow(checkText(check, 'description'))}
                     rows="2"
                     placeholder={doc.translating ? doc.baseText(check.description) : ''}
                     value={checkText(check, 'description')}

@@ -292,9 +292,15 @@ export const en = {
     optionLabel: 'Label',
     modes: 'Roll modes',
     modesHelp:
-      'Ways of rolling this table that its system declares (`kind: roll-modes`), such as advantage: roll the whole roll several times and keep one total.\n**Ticked**: offered when rolling by hand.\n**By itself when**: used without asking when the condition holds:\n• `explorer: { gte: 1 }` — a party stat\n• `yesterday.lost: true` — got lost yesterday\n• `trip.weather: clear`\n**Unless**: not used by itself when this holds (written alone, the mode is used always but then):\n• `place.terrain: dense-forest`\nTwo modes that cancel each other out (advantage and disadvantage), together, give a normal roll.',
+      'Ways of rolling this table that its system declares (`kind: roll-modes`), such as advantage: roll the whole roll several times and keep one total. Only the modes it uses are listed: **+ Roll mode** adds one, ✕ takes it away.\n**Offered by hand**: offered when rolling by hand.\n**+ By itself when**: used without asking when the condition holds:\n• `explorer: { gte: 1 }` — a party stat\n• `yesterday.lost: true` — got lost yesterday\n• `trip.weather: clear`\n**+ Unless**: not used by itself when this holds (written alone, the mode is used always but then):\n• `place.terrain: dense-forest`\nTwo modes that cancel each other out (advantage and disadvantage), together, give a normal roll.',
     modeWhen: 'by itself when',
     modeUnless: 'unless',
+    addMode: '+ Roll mode',
+    offered: 'Offered by hand',
+    removeMode: 'It doesn’t use this mode',
+    addModeWhen: '+ By itself when',
+    addModeUnless: '+ Unless',
+    unusedModes: 'Rolled plainly: no mode is offered nor used by itself.',
     noModes:
       'This pack and its dependencies declare no roll modes. Add a kind: roll-modes definition (New definition → Roll modes) to roll tables with advantage or any other way.',
     default: 'Default',
@@ -332,7 +338,7 @@ export const en = {
       "Every card goes back and the deck is shuffled **before this draw**, so a hand or a spread never repeats a card nor depends on earlier draws. Tick it on the first field that draws; the next ones take what's left.\n• `first: { deck: deck.omens, shuffle: true }`\n• `second: { deck: deck.omens }`\nOff: the card comes from what's left of the deck.",
     fieldModes: 'Roll modes',
     fieldModesHelp:
-      "Ways of rolling that its system declares (`kind: roll-modes`), used for **this field's roll alone** when their condition holds, the generator's other rolls as they are: advantage on one of two rolls compared.\n**By itself when**: used when this holds, on what the generator sees (its inputs, earlier fields, the trip):\n• `acting.values.edge: { gte: 1 }` — whoever rolls has an edge\n• `danger: { gte: 3 }` — an earlier field\n**Unless**: not used when this holds (written alone, used always but then).\nTwo modes that cancel each other out, together, give a normal roll.",
+      "Ways of rolling that its system declares (`kind: roll-modes`), used for **this field's roll alone** when their condition holds, the generator's other rolls as they are: advantage on one of two rolls compared. **+ Roll mode** adds one.\n**By itself when**: used when this holds, on what the generator sees (its inputs, earlier fields, the trip):\n• `acting.values.edge: { gte: 1 }` — whoever rolls has an edge\n• `danger: { gte: 3 }` — an earlier field\n**Unless**: not used when this holds (written alone, used always but then).\nTwo modes that cancel each other out, together, give a normal roll.",
     fieldLabel: 'What it rolls for',
     fieldLabelHelp:
       "A short name for **this roll**, shown to whoever rolls it as it's asked (_Kael: roll 1d4 for Damage_) and in front of its dice once rolled, so each die reads as what it is. Translated like the generator's other texts.\n• `label: Your attack`\n• `label: Its defence`\n• `label: Damage`\nEmpty: only the generator's name.",

@@ -295,9 +295,15 @@ export const es: Messages<typeof en> = {
     optionLabel: 'Etiqueta',
     modes: 'Modos de tirada',
     modesHelp:
-      'Formas de tirar esta tabla que declara su sistema (`kind: roll-modes`), como la ventaja: tirar toda la tirada varias veces y quedarse con un total.\n**Marcado**: se ofrece al tirar a mano.\n**Solo cuando**: se usa sin preguntar cuando se cumple la condición:\n• `explorer: { gte: 1 }` — una característica del grupo\n• `yesterday.lost: true` — ayer se perdieron\n• `trip.weather: clear`\n**Salvo**: no se usa por sí mismo cuando se cumple (escrito solo, el modo se usa siempre salvo entonces):\n• `place.terrain: dense-forest`\nDos modos que se anulan (ventaja y desventaja), juntos, dan una tirada normal.',
-    modeWhen: 'solo cuando',
+      'Formas de tirar esta tabla que declara su sistema (`kind: roll-modes`), como la ventaja: tirar toda la tirada varias veces y quedarse con un total. Solo salen los modos que usa: **+ Modo de tirada** añade uno, ✕ lo quita.\n**Se ofrece a mano**: se ofrece al tirar a mano.\n**+ Automático cuando**: se usa sin preguntar cuando se cumple la condición:\n• `explorer: { gte: 1 }` — una característica del grupo\n• `yesterday.lost: true` — ayer se perdieron\n• `trip.weather: clear`\n**+ Salvo**: no se usa automáticamente cuando se cumple (escrito solo, el modo se usa siempre salvo entonces):\n• `place.terrain: dense-forest`\nDos modos que se anulan (ventaja y desventaja), juntos, dan una tirada normal.',
+    modeWhen: 'automático cuando',
     modeUnless: 'salvo',
+    addMode: '+ Modo de tirada',
+    offered: 'Se ofrece a mano',
+    removeMode: 'No usa este modo',
+    addModeWhen: '+ Automático cuando',
+    addModeUnless: '+ Salvo',
+    unusedModes: 'Se tira sin más: no ofrece ningún modo ni usa uno automáticamente.',
     noModes:
       'Este pack y sus dependencias no declaran modos de tirada. Añade una definición kind: roll-modes (Nueva definición → Modos de tirada) para tirar tablas con ventaja o de cualquier otra forma.',
     default: 'Por defecto',
@@ -335,7 +341,7 @@ export const es: Messages<typeof en> = {
       'Todas las cartas vuelven y el mazo se baraja **antes de este robo**, así una mano o una tirada nunca repite carta ni depende de robos anteriores. Márcalo en el primer campo que roba; los siguientes toman lo que queda.\n• `first: { deck: deck.omens, shuffle: true }`\n• `second: { deck: deck.omens }`\nDesmarcado: la carta sale de lo que queda del mazo.',
     fieldModes: 'Modos de tirada',
     fieldModesHelp:
-      'Formas de tirar que declara su sistema (`kind: roll-modes`), usadas **solo en la tirada de este campo** cuando se cumple su condición; las demás tiradas del generador quedan como están: ventaja en una de dos tiradas que se comparan.\n**Solo cuando**: se usa cuando se cumple, sobre lo que ve el generador (sus entradas, campos anteriores, el viaje):\n• `acting.values.edge: { gte: 1 }` — quien tira tiene ventaja\n• `danger: { gte: 3 }` — un campo anterior\n**Salvo**: no se usa cuando se cumple (escrito solo, se usa siempre salvo entonces).\nDos modos que se anulan entre sí, juntos, dan una tirada normal.',
+      'Formas de tirar que declara su sistema (`kind: roll-modes`), usadas **solo en la tirada de este campo** cuando se cumple su condición; las demás tiradas del generador quedan como están: ventaja en una de dos tiradas que se comparan. **+ Modo de tirada** añade uno.\n**Automático cuando**: se usa cuando se cumple, sobre lo que ve el generador (sus entradas, campos anteriores, el viaje):\n• `acting.values.edge: { gte: 1 }` — quien tira tiene ventaja\n• `danger: { gte: 3 }` — un campo anterior\n**Salvo**: no se usa cuando se cumple (escrito solo, se usa siempre salvo entonces).\nDos modos que se anulan entre sí, juntos, dan una tirada normal.',
     fieldLabel: 'Para qué se tira',
     fieldLabelHelp:
       'Un nombre corto para **esta tirada**, que ve quien la tira cuando se le pide (_Kael: tira 1d4 para Daño_) y delante de sus dados una vez tirada, para que cada dado se lea como lo que es. Se traduce como los demás textos del generador.\n• `label: Tu ataque`\n• `label: Su defensa`\n• `label: Daño`\nVacío: solo el nombre del generador.',

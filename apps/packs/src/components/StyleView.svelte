@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DEFAULT_TERRAINS, mapStyles, TERRAIN_SETS } from '@open-tabletop/map'
+  import { DEFAULT_TERRAINS, mapStyles, styleName, TERRAIN_SETS } from '@open-tabletop/map'
   import {
     copyStyle,
     definitionDoc,
@@ -8,7 +8,6 @@
     styleSource,
   } from '@open-tabletop/pack-ui'
   import { removeDefinition } from '@open-tabletop/pack-ui/yaml'
-  import { localize } from '@open-tabletop/session'
   import { appUrl, confirmAction, InfoTip } from '@open-tabletop/ui-kit'
   import { getLocale, t } from '../lib/i18n'
   import { go } from '../lib/nav.svelte'
@@ -24,9 +23,7 @@
   const named = $derived(mapStyles(library.registry).styles.find((s) => s.ref === ref))
   const source = $derived(styleSource(library, ref))
   const doc = definitionDoc(library, getLocale, () => source)
-  const title = $derived(
-    (named && localize(named.style.name, getLocale(), 'en')) || ref.split('/').pop() || ref,
-  )
+  const title = $derived(named ? styleName(named, getLocale()) : ref.split('/').pop() || ref)
   /** Terrains to suggest: the palettes' and every system's. */
   const terrains = $derived([
     ...new Set([
