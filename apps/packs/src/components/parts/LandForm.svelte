@@ -12,7 +12,7 @@
   import type { TravelSystem } from '@open-tabletop/session'
   import { terrainChoiceGroups } from '@open-tabletop/travel-ui'
   import { confirmAction, InfoTip, SuggestInput, Tabs, tooltip } from '@open-tabletop/ui-kit'
-  import { t } from '../../lib/i18n'
+  import { getLocale, t } from '../../lib/i18n'
   import type { PartDoc } from '../../lib/partDoc.svelte'
   import { PALETTE, terrainName } from '../../lib/terrains'
 
@@ -263,6 +263,7 @@
       <h3>{t('land.preview')}<InfoTip text={t('land.previewHelp')} /></h3>
       <div class="preview">
         <Tabs
+          locale={getLocale()}
           tabs={[
             { id: 'hex' as const, label: t('land.hexes') },
             { id: 'square' as const, label: t('land.squares') },

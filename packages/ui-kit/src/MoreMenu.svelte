@@ -6,17 +6,20 @@
    * A **⋯** button with the actions that shouldn't sit in sight (deleting, moving): its
    * `children` are buttons, shown in a list below it; a click on one, outside it or Escape
    * closes it. With `button`, the toggle shows that instead of **⋯** (and its list opens
-   * under its left edge with `align: 'left'`).
+   * under its left edge with `align: 'left'`). `plain` draws the toggle as text, no box (a
+   * row of tabs' **More ▾**).
    */
   let {
     label,
     button,
     align = 'right',
+    plain = false,
     children,
   }: {
     label: string
     button?: Snippet
     align?: 'left' | 'right'
+    plain?: boolean
     children: Snippet
   } = $props()
 
@@ -40,6 +43,7 @@
     type="button"
     class="toggle"
     class:wide={!!button}
+    class:plain
     aria-label={label}
     aria-haspopup="menu"
     aria-expanded={open}
@@ -93,6 +97,19 @@
   .toggle[aria-expanded='true'] {
     color: var(--text);
     border-color: var(--accent);
+  }
+
+  .toggle.plain {
+    height: auto;
+    padding: 5px 8px;
+    font-size: 12px;
+    background: none;
+    border-color: transparent;
+  }
+
+  .toggle.plain:hover,
+  .toggle.plain[aria-expanded='true'] {
+    border-color: transparent;
   }
 
   .list {

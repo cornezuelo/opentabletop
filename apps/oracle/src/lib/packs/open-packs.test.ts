@@ -138,6 +138,7 @@ describe('bundled open packs', () => {
       'body',
       'gear',
       'standing',
+      'in-play',
     ])
   })
 

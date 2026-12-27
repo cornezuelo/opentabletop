@@ -21,6 +21,7 @@
     DragGrip,
     dropTarget,
     NumberText,
+    Select,
     ImageSlot,
     InfoTip,
     Markdown,
@@ -112,8 +113,6 @@
         sizeOf(sheet.items, { ...item, count }, place.id),
         count < item.count ? undefined : item.key,
       ))
-  /** The places an item may be moved to (where it is, and those with room for it). */
-  const fitting = (item: ItemState) => places.filter((p) => takes(p, item))
 
   /** Items are dropped only on the places of their own character's list. */
   const uid = $props.id()
@@ -443,23 +442,29 @@
                 {#if !disabled}
                   <div class="details-actions">
                     {#if places.length}
-                      <label class="move">
+                      <div class="move">
                         <span>{t('items.moveTo')}</span>
-                        <select
+                        <Select
+                          label={t('items.moveTo')}
                           value={item.place ?? ''}
-                          onchange={(e) =>
-                            onaction({
-                              type: 'moveItem',
-                              key: item.key,
-                              place: e.currentTarget.value || undefined,
-                            })}
-                        >
-                          <option value="">{t('items.nowhere')}</option>
-                          {#each fitting(item) as p (p.id)}<option value={p.id}
-                              >{placeName(p)}</option
-                            >{/each}
-                        </select>
-                      </label>
+                          options={[
+                            { value: '', label: t('items.nowhere') },
+                            ...places
+                              .filter((p) => p.item !== item.key)
+                              .map((p) => ({
+                                value: p.id,
+                                label: placeName(p),
+                                ...(!takes(p, item) && {
+                                  unavailable: fitsIn(item, p, items)
+                                    ? t('items.noRoomHere')
+                                    : t('items.doesntFit'),
+                                }),
+                              })),
+                          ]}
+                          onchange={(v) =>
+                            onaction({ type: 'moveItem', key: item.key, place: v || undefined })}
+                        />
+                      </div>
                     {/if}
                     {#if item.unknown}
                       <button

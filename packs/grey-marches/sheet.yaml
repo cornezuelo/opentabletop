@@ -18,7 +18,7 @@ description: |-
   `default: '{{1d3+2}}'`, shown in Characters as it came up, with Roll again), each value shown its own way (skills as pips, health as
   a bar whose tone falls with it, dread as boxes that turn red,
   nerve as a die that steps from d4 to d12 (`steps: [4, 6, 8, 10, 12]`, `display: die`), a bond's number as pips), a
-  value made of others (wounds, `from: '{{self.values.maxHealth - self.values.health}}'`), named groups (one folded, _Standing_), conditions that block an action (one, _Burdened_, also taking a point off Stealth while it holds, `adds: { stealth: -1 }`; another, _Wounded_, a point off the max health that bounds health, `adds: { maxHealth: -1 }`: health falls to it), a value that what's worn adds to (Stealth, a fen-walker's cloak worn, `plus: { sum: items.stealth, where: { place.tags: worn } }`), a value whose every gain is more while another is low (dread, one more each time with nerve at a d4, `gain: '{{change + max(0, 6 - self.values.nerve) / 2}}'`), a
+  value made of others (wounds, `from: '{{self.values.maxHealth - self.values.health}}'`), named groups (two folded: _Standing_, and _In play_ with what the rules keep count of, reactions this round and what's in hand, shown only while it isn't as it starts), conditions that block an action (one, _Burdened_, also taking a point off Stealth while it holds, `adds: { stealth: -1 }`; another, _Wounded_, a point off the max health that bounds health, `adds: { maxHealth: -1 }`: health falls to it), a value that what's worn adds to (Stealth, a fen-walker's cloak worn, `plus: { sum: items.stealth, where: { place.tags: worn } }`), a value whose every gain is more while another is low (dread, one more each time with nerve at a d4, `gain: '{{change + max(0, 6 - self.values.nerve) / 2}}'`), a
   way of travelling or travel itself, a condition given for some rounds of a fight (_Rattled_,
   `lasts: rounds`), conditions that hold by themselves (`when:`: _Terrified_
   while dread is full, _Seasick_ while the party travels by boat, reading the world, _Burdened_
@@ -159,13 +159,13 @@ values:
     description: How many blows this companion has ducked or caught this round; each after the first turns aside less.
     default: 0
     min: 0
-    group: body
+    group: in-play
   reaction-cost:
     name: Each reaction after the first
     description: How much less harm each reaction after the first in a round turns aside, cumulative; one more while rattled.
     default: 1
     min: 0
-    group: body
+    group: in-play
   # Made of two others, never set: it follows health and its max at once.
   wounds:
     name: Wounds
@@ -274,14 +274,14 @@ values:
     name: Torches in hand
     description: How many torches this companion holds; in the dark, their blows are fire.
     from: { count: items, where: { place.tags: hand, item.tags: light } }
-    group: gear
+    group: in-play
   # A weapon hallowed at a shrine's altar (its own tag, travel.yaml's _Lay it on the altar_)
   # counts as a relic.
   relic-in-hand:
     name: Relic in hand
     description: 1 with the Sword of Keld, or a weapon hallowed at a shrine, in hand; their blows are hallowed.
     from: { count: items, where: { place.tags: hand, item.tags: [relic, hallowed] } }
-    group: gear
+    group: in-play
 # The headings the values are shown under, in this order.
 # Each group's description is its help where the sheet is shown, like every part's.
 groups:
@@ -297,6 +297,12 @@ groups:
     {
       name: Standing,
       description: 'Their renown, their rank and the knacks they’ve learnt.',
+      folded: true,
+    }
+  in-play:
+    {
+      name: In play,
+      description: 'What the rules keep count of as the Company plays (reactions this round, what’s in hand): kept by the rules, shown only when it isn’t as it starts.',
       folded: true,
     }
 conditions:
@@ -602,9 +608,17 @@ name: The Company
 description: |-
   The Company as a whole: its morale, its fatigue, its silver, the sell-swords it has hired, how much it can take, the horses' fodder, its legend and its stores of rations. It stays the same as companions join and fall: every trip has it.
 
-  **Shows:** a party sheet (`partySheet`) beside the characters' sheet: values the party's stats are made of (`from: { party: morale }`, so effects on `party.stats.fatigue` change it within its bounds), a supply as a plain value (fodder, `party.values.fodder`, shown as `6 / 12`), a progress track (legend, ten boxes of four ticks, `display: ticks`), items of the party's own that it starts with (six rations, `items: { start: { ration: 6 } }`), spent before its companions' (`party.items.ration`), and a condition of the party that blocks an action (shaken, no forced march), set by a table and gone as the Company has rested (`until: [actions.rest.done, actions.inn.done]`); one that holds by itself while someone hostile is here (beset, `when` reading a condition of those present, `present.conditions: hostile`), blocking moving on and what's done in the place unless the Company gave ground (another condition, given by Fall back for one place, `lasts: places`); conditions given for a number of places (forewarned by fresh tracks for this one, scouted for this and the next); its main value, morale (`main: morale`), drawn with the party at a glance; a value of the whole Company spent to roll again (`fortune`, the rules' _Fortune_), won and lost by tables (_At the shrine_, the haunted lights).
+  **Shows:** a party sheet (`partySheet`) beside the characters' sheet: values the party's stats are made of (`from: { party: morale }`, so effects on `party.stats.fatigue` change it within its bounds), a supply as a plain value (fodder, `party.values.fodder`, shown as `6 / 12`), a progress track (legend, ten boxes of four ticks, `display: ticks`), items of the party's own that it starts with (six rations, `items: { start: { ration: 6 } }`), spent before its companions' (`party.items.ration`), and working values kept in a folded group, shown only while they're in play (`groups: { in-play: { folded: true } }`: an escort's pay, a chase's lead), a condition of the party that blocks an action (shaken, no forced march), set by a table and gone as the Company has rested (`until: [actions.rest.done, actions.inn.done]`); one that holds by itself while someone hostile is here (beset, `when` reading a condition of those present, `present.conditions: hostile`), blocking moving on and what's done in the place unless the Company gave ground (another condition, given by Fall back for one place, `lasts: places`); conditions given for a number of places (forewarned by fresh tracks for this one, scouted for this and the next); its main value, morale (`main: morale`), drawn with the party at a glance; a value of the whole Company spent to roll again (`fortune`, the rules' _Fortune_), won and lost by tables (_At the shrine_, the haunted lights).
 # What the party at a glance draws of it: its morale, not the first value with a max (fodder).
 main: morale
+# What the rules keep count of (an escort, a chase), out of sight until it's in play.
+groups:
+  in-play:
+    {
+      name: In play,
+      description: 'What the rules keep count of now and then (an escort’s pay, a chase’s lead): shown only while it’s in play.',
+      folded: true,
+    }
 values:
   morale:
     name: Morale
@@ -636,11 +650,13 @@ values:
     description: The silver a traveller here offers for an escort to Fort Keld.
     default: 0
     min: 0
+    group: in-play
   escort:
     name: Escort's pay
     description: The silver the traveller the Company escorts pays at Fort Keld. They eat with you on the way.
     default: 0
     min: 0
+    group: in-play
   hirelings:
     name: Hirelings
     description: Sell-swords travelling with the Company. They join at the inn, eat with you, refuse to march after a hungry day and may walk off when talked to badly.
@@ -667,6 +683,7 @@ values:
     default: 0
     min: 0
     max: 6
+    group: in-play
   # A progress track: ten boxes filled a tick at a time (four to a box), marked by deeds.
   legend:
     name: Legend

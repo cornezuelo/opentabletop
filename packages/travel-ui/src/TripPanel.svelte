@@ -1778,6 +1778,7 @@
   <!-- The rest, a tab at a time (the one chosen is remembered per viewer); what waits for
        Continue and the buttons above are always there. -->
   <Tabs
+    {locale}
     tabs={tabs.map((id) => ({
       id,
       label: tabName(id),

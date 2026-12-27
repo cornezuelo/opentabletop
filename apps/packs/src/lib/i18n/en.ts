@@ -566,7 +566,7 @@ export const en = {
     groupName: 'Name',
     folded: 'Folded',
     foldedHelp:
-      'On a character’s card, the group shows only its values that aren’t as a new character has them, and a button for all of them. For what is seldom looked at: numbers the rules keep, what each thing worn adds…',
+      'On a character’s card, the group shows only the values play has changed (not as a new character has them, and never those made of others), and a button for all of them. For what is seldom looked at: numbers the rules keep count of as you play (reactions this round, what’s in hand), what each thing worn adds…',
     conditions: 'Conditions',
     conditionsHelp:
       'States a character has or not (wounded, hungry, a trauma). Each may block things for the whole party while someone has it. Effects set and clear them, or one holds by itself while its **Holds while** does; conditions read them:\n• `acting.conditions.wounded: true` — the acting character is wounded\n• `characters.mara.conditions: wounded` — whether Mara is\n• `unless: { conditions: wounded }` in a party stat — counts only the unwounded',

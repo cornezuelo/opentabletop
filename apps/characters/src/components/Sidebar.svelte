@@ -195,6 +195,7 @@
 
 <Sidebar>
   <Tabs
+    {locale}
     tabs={[
       { id: 'characters', label: t('nav.characters') },
       { id: 'bestiary', label: t('nav.bestiary') },

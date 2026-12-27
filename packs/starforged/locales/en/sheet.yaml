@@ -21,6 +21,7 @@ sheet/starforged:
     impulso: { name: Momentum }
     legado: { name: Legacy }
     modulos: { name: Starship modules }
+    en-juego: { name: In play }
   values:
     filo:
       { name: Edge, description: 'Quickness, agility, and prowess when fighting at a distance.' }

@@ -16,6 +16,7 @@ sheet/ironsworn:
     estado: { name: Status }
     impulso: { name: Momentum }
     progreso: { name: Progress }
+    en-juego: { name: In play }
   values:
     filo: { name: Edge, description: 'Quickness, agility, and prowess in ranged combat.' }
     corazon: { name: Heart, description: 'Courage, willpower, empathy, sociability, and loyalty.' }

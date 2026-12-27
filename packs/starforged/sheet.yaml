@@ -38,6 +38,8 @@ groups:
   legado: { name: Legado }
   # Those seldom looked at, folded: only what isn't as it starts.
   modulos: { name: Módulos de la nave, folded: true }
+  # What the rules keep count of (a bonus to the next roll, a reroll used): folded, shown only while in play.
+  en-juego: { name: En juego, folded: true }
 values:
   filo:
     {
@@ -137,7 +139,7 @@ values:
     description: 'Lo que suma a tu próxima tirada de acción; se gasta al tirar.'
     default: 0
     min: 0
-    group: impulso
+    group: en-juego
   # A connection's aid (Make a Connection): +1 momentum on a hit of the next action roll, which
   # spends it.
   ayuda:
@@ -147,7 +149,7 @@ values:
     min: 0
     max: 1
     display: check
-    group: impulso
+    group: en-juego
   # The three legacy tracks (pp. 118-119): ten boxes of four ticks, no rank. Each box filled
   # earns 2 experience, 1 once the track has been filled whole and cleared.
   legado-misiones:

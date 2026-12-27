@@ -11,6 +11,7 @@ describe('Tabs', () => {
     value: 'journal',
     label: 'The trip',
     prefix: 'trip',
+    locale: 'en',
     onchange: () => {},
   }
 

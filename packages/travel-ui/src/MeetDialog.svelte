@@ -135,6 +135,7 @@
     <h2>{question || t('meet.title')}<InfoTip markdown={t('meet.help')} /></h2>
     {#if known.length}
       <Tabs
+        {locale}
         tabs={[
           { id: 'new', label: t('meet.new') },
           { id: 'known', label: t('meet.known') },

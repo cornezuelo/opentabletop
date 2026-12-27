@@ -75,7 +75,7 @@ At the top, its **name** (click it to change it; every app names the campaign wi
 
 **Delete** asks first, and forgets the campaign's clock, timeline, journal, factions and Oracle state. With maps, trips or scenes in the campaign, the question names each (_Maps: The coast · Trips: To the fair_) and **Delete it all** deletes them with it, so you needn't go map by map and trip by trip; a map or trip open in another window closes there. Its characters stay in the roster, playing nowhere (Characters keeps them). To keep a map or trip, move it to another campaign first (in Map's or Travel's settings).
 
-The campaign's tabs (a choice of them in a window too narrow for them side by side; the address of each, such as `#/campaign/<id>/log` or `#/campaign/<id>/factions`, can be linked; `#/campaign/<id>` is its Overview):
+The campaign's tabs (those that don't fit a narrow window under **More ▾**; the address of each, such as `#/campaign/<id>/log` or `#/campaign/<id>/factions`, can be linked; `#/campaign/<id>` is its Overview):
 
 ### Overview
 

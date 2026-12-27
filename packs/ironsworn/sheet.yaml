@@ -29,6 +29,8 @@ groups:
   estado: { name: Estado }
   impulso: { name: Impulso }
   progreso: { name: Progreso }
+  # What the rules keep count of (a bonus to the next roll, a reroll used): folded, shown only while in play.
+  en-juego: { name: En juego, folded: true }
 values:
   filo:
     {
@@ -141,7 +143,7 @@ values:
     description: 'Lo que suma a tu próxima tirada de acción (Asegurar una Ventaja: tomar el control); se gasta al tirar.'
     default: 0
     min: 0
-    group: impulso
+    group: en-juego
   # Make Camp: prepare; +1 to the next Undertake a Journey.
   preparado:
     name: Preparado para el viaje
@@ -150,7 +152,7 @@ values:
     min: 0
     max: 1
     display: check
-    group: impulso
+    group: en-juego
   # Rolling again with an asset (rules.yaml, _Volver a tirar con una baza_): one that says
   # once per fight, used in this one; those that say one time only, earned and not yet spent.
   repetida-pelea:
@@ -160,13 +162,13 @@ values:
     min: 0
     max: 1
     display: check
-    group: impulso
+    group: en-juego
   repeticiones:
     name: Repeticiones de una sola vez
     description: 'Las que una baza te ha dado «una sola vez» (un trofeo, una flecha, una runa, un regalo…) y aún no has gastado. Súmalas a mano al ganarlas.'
     default: 0
     min: 0
-    group: impulso
+    group: en-juego
   experiencia:
     name: Experiencia
     description: 'La que se gana al Cumplir un Juramento y se gasta al Mejorar en bazas nuevas o mejoras. Treinta como mucho.'

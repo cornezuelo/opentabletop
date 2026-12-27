@@ -1,8 +1,12 @@
 <script lang="ts" generics="Id extends string">
+  import MoreMenu from './MoreMenu.svelte'
+  import { vocabulary } from './vocabulary'
+
   /**
    * A row of tabs that never wraps: when its tabs don't fit the room it has (a side panel,
-   * a narrow window), they're drawn closer together, and when even that doesn't fit, it
-   * becomes a choice of the same tabs. The host draws the tab's panel
+   * a narrow window), they're drawn closer together, and when even that doesn't fit, those
+   * that fit stay in the row (the chosen one always) and the rest go under **More ▾**
+   * (docs/ui-review.md §3.5). The host draws the tab's panel
    * with `id="<prefix>-panel"` and `aria-labelledby="<prefix>-tab-<chosen>"`. A tab's `count`
    * (what's new there) is shown beside its name when above 0, its room always kept, so a
    * count coming and going never turns the tabs into a choice.
@@ -12,6 +16,7 @@
     value,
     label,
     prefix,
+    locale,
     onchange,
   }: {
     tabs: { id: Id; label: string; count?: number }[]
@@ -20,6 +25,8 @@
     label: string
     /** Prefix of the tabs' and panel's ids, unique in the page. */
     prefix: string
+    /** The UI's language, for **More**. */
+    locale: string
     onchange: (id: Id) => void
   } = $props()
 
@@ -31,6 +38,29 @@
   // Not measured yet (rendered on a server, hidden): the tabs, as they usually fit.
   const tight = $derived(room > 0 && needed > room)
   const narrow = $derived(tight && close > room)
+  /** Each tab's width closer together, and **More ▾**'s. */
+  let widths = $state<number[]>([])
+  let moreWidth = $state(0)
+  const words = $derived(vocabulary[locale as keyof typeof vocabulary] ?? vocabulary.en)
+  /** The tabs in the row when they don't all fit: the chosen one, then as many as fit, in order. */
+  const shown = $derived.by(() => {
+    if (!narrow) return tabs.map((t) => t.id)
+    const at = tabs.findIndex((t) => t.id === value)
+    let used = moreWidth + (widths[at] ?? 0) + 4
+    const keep: Id[] = [value]
+    tabs.forEach((tab, i) => {
+      if (keep.includes(tab.id)) return
+      const w = (widths[i] ?? 0) + 2
+      if (used + w <= room) {
+        used += w
+        keep.push(tab.id)
+      }
+    })
+    return tabs.filter((t) => keep.includes(t.id)).map((t) => t.id)
+  })
+  const hidden = $derived(tabs.filter((t) => !shown.includes(t.id)))
+  /** What's new under **More**, together. */
+  const hiddenCount = $derived(hidden.reduce((n, t) => n + (t.count ?? 0), 0))
 </script>
 
 <div class="tabs" bind:clientWidth={room}>
@@ -43,38 +73,40 @@
         >{/each}
     </div>
     <div class="all tight" bind:clientWidth={close}>
-      {#each tabs as tab (tab.id)}<span class="tab"
+      {#each tabs as tab, i (tab.id)}<span class="tab" bind:clientWidth={widths[i]}
           >{tab.label}{#if tab.count !== undefined}<span class="count">99</span>{/if}</span
         >{/each}
     </div>
+    <div class="all tight">
+      <span class="tab" bind:clientWidth={moreWidth}
+        >{words.tabsMore} ▾<span class="count">99</span></span
+      >
+    </div>
   </div>
-  {#if narrow}
-    <select
-      id="{prefix}-tab-{value}"
-      aria-label={label}
-      aria-controls="{prefix}-panel"
-      {value}
-      onchange={(e) => onchange(e.currentTarget.value as Id)}
-    >
-      {#each tabs as tab (tab.id)}<option value={tab.id}
-          >{tab.count ? `${tab.label} (${tab.count})` : tab.label}</option
-        >{/each}
-    </select>
-  {:else}
-    <div class="row" class:tight role="tablist" aria-label={label}>
-      {#each tabs as tab (tab.id)}
-        <button
-          role="tab"
-          class="tab"
-          id="{prefix}-tab-{tab.id}"
-          aria-selected={value === tab.id}
-          aria-controls="{prefix}-panel"
-          class:on={value === tab.id}
-          onclick={() => onchange(tab.id)}
+  <div class="row" class:tight role="tablist" aria-label={label}>
+    {#each tabs.filter((t) => shown.includes(t.id)) as tab (tab.id)}
+      <button
+        role="tab"
+        class="tab"
+        id="{prefix}-tab-{tab.id}"
+        aria-selected={value === tab.id}
+        aria-controls="{prefix}-panel"
+        class:on={value === tab.id}
+        onclick={() => onchange(tab.id)}
+        >{tab.label}{#if tab.count}<span class="count">{tab.count}</span>{/if}</button
+      >
+    {/each}
+  </div>
+  {#if hidden.length}
+    <MoreMenu label={words.tabsMore} plain align="right">
+      {#snippet button()}{words.tabsMore} ▾{#if hiddenCount}<span class="count">{hiddenCount}</span
+          >{/if}{/snippet}
+      {#each hidden as tab (tab.id)}
+        <button onclick={() => onchange(tab.id)}
           >{tab.label}{#if tab.count}<span class="count">{tab.count}</span>{/if}</button
         >
       {/each}
-    </div>
+    </MoreMenu>
   {/if}
 </div>
 
@@ -150,12 +182,5 @@
     color: var(--bg);
     background: var(--accent);
     border-radius: 8px;
-  }
-
-  select {
-    flex: 1;
-    min-width: 0;
-    margin-bottom: 4px;
-    font-size: 12px;
   }
 </style>

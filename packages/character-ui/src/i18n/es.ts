@@ -88,6 +88,8 @@ export const es: Messages<typeof en> = {
     emptyPlaces: 'Vacíos:',
     open: 'Abrir {name}',
     moveTo: 'Mover a',
+    noRoomHere: 'No queda sitio ahí',
+    doesntFit: 'No va ahí',
     drag: 'Arrástralo a otro lugar; mantén Mayús al soltarlo para mover solo uno',
     remove: 'Soltarlo',
     add: 'Añadir un objeto',

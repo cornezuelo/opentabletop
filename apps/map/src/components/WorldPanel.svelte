@@ -92,6 +92,7 @@
   )}>{t('world.openCampaign')}</a
 >
 <Tabs
+  locale={getLocale()}
   tabs={tabs.map((id) => ({ id, label: t(`world.tabs.${id}`) }))}
   value={tab}
   label={t('world.tabs.label')}

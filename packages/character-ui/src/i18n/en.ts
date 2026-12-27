@@ -87,6 +87,8 @@ export const en = {
     emptyPlaces: 'Empty:',
     open: 'Open {name}',
     moveTo: 'Move to',
+    noRoomHere: 'No room left there',
+    doesntFit: 'It doesn’t go there',
     drag: 'Drag it to another place; hold Shift as you drop it to move only one',
     remove: 'Drop it',
     add: 'Add an item',

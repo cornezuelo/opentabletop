@@ -78,6 +78,7 @@
 
 <Sidebar>
   <Tabs
+    locale={getLocale()}
     tabs={[
       { id: 'systems' as SideView, label: t('nav.systems') },
       { id: 'packs' as SideView, label: t('library.packsTab') },

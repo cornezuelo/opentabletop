@@ -8,6 +8,8 @@ import { APP_NAMES } from './apps.data.mjs'
 
 export const vocabulary = {
   en: {
+    /** The tabs that don't fit a row, under one button (ui-kit's `Tabs`). */
+    tabsMore: 'More',
     /** Each app's name (also in the switcher and the window's title). */
     apps: APP_NAMES.en,
     /** The roster of characters (the Characters app), where a trip or a token meets it. */
@@ -197,6 +199,7 @@ export const vocabulary = {
     },
   },
   es: {
+    tabsMore: 'Más',
     apps: APP_NAMES.es,
     roster: {
       from: 'Del plantel',

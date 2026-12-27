@@ -621,7 +621,7 @@ glance: [harm] # más valores dichos debajo ahí, como los dibuja la hoja (el no
 build: { points: 2, values: [survival, pathfinding], max: 2 } # puntos que un personaje nuevo reparte entre ellos al crearlo
 groups: # las tarjetas en las que se muestran los valores, en este orden
   skills: { name: Habilidades }
-  body: { name: Cuerpo, folded: true } # plegado: solo lo que no está como en un personaje nuevo, y un botón para verlo todo
+  body: { name: Cuerpo, folded: true } # plegado: solo lo que el juego ha cambiado (nunca lo que sale de otros), y un botón para verlo todo
 conditions: # estados que un personaje tiene o no, y lo que el grupo no puede hacer mientras alguien lo tenga
   wounded: { name: Herido, blocks: [actions.forced-march] } # una acción del sistema
   sprained: { name: Tobillo torcido, blocks: [travel.move] } # marchar

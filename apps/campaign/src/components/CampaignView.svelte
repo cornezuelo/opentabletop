@@ -134,6 +134,7 @@
     {/if}
 
     <Tabs
+      locale={getLocale()}
       tabs={TABS.map((each) => ({ id: each, label: tabName(each) }))}
       value={tab}
       label={t('tabs.label')}

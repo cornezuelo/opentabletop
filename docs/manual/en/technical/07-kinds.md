@@ -620,7 +620,7 @@ glance: [harm] # more values said under it there, as the sheet draws them (a lev
 build: { points: 2, values: [survival, pathfinding], max: 2 } # points a new character spreads among them as it's made
 groups: # the cards values are shown in, in this order
   skills: { name: Skills }
-  body: { name: Body, folded: true } # folded: only what isn't as a new character has it, and a button for all
+  body: { name: Body, folded: true } # folded: only what play has changed (never what's made of others), and a button for all
 conditions: # states a character has or not, and what the party can't do while someone has one
   wounded: { name: Wounded, blocks: [actions.forced-march] } # an action of the system
   sprained: { name: Sprained ankle, blocks: [travel.move] } # marching

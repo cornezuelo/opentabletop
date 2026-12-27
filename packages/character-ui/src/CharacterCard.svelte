@@ -21,6 +21,7 @@
     durationText,
     ImageSlot,
     InfoTip,
+    Select,
     SuggestInput,
     TagInput,
     tooltip,
@@ -248,12 +249,16 @@
   const WIDE: readonly Display[] = ['bar', 'boxes', 'ticks', 'pips']
   /** The folded groups unfolded here. */
   let unfolded = $state<string[]>([])
-  /** The values of a group shown: folded, those that aren't as a new character has them. */
+  /**
+   * The values of a group shown: folded, those play has changed (not as a new character has
+   * them, and not made of others).
+   */
   function shownIn(group: string, ids: string[]): string[] {
     if (!sheet.groups?.[group]?.folded || unfolded.includes(group))
       return ids.filter((id) => !atGlance.includes(id))
     return ids.filter((id) => {
-      if (atGlance.includes(id)) return false
+      // Made of others: what the rules work out, never what play has changed.
+      if (atGlance.includes(id) || isMadeOf(sheet, id)) return false
       const start = sheet.values[id].default ?? 0
       return typeof start !== 'number' || viewOf(id).value !== start
     })
@@ -694,15 +699,15 @@
                       relating = false
                     }}
                   >
-                    <select
-                      aria-label={t('relationKind')}
+                    <Select
+                      label={t('relationKind')}
                       value={newKind || kinds[0]}
-                      onchange={(e) => (newKind = e.currentTarget.value)}
-                    >
-                      {#each kinds as kind (kind)}<option value={kind}
-                          >{text(sheet.relations[kind].name, kind)}</option
-                        >{/each}
-                    </select>
+                      options={kinds.map((kind) => ({
+                        value: kind,
+                        label: text(sheet.relations[kind].name, kind),
+                      }))}
+                      onchange={(v) => (newKind = v)}
+                    />
                     <SuggestInput
                       label={t('relationTo')}
                       placeholder={t('relationToPlaceholder')}

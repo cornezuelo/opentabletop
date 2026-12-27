@@ -157,7 +157,14 @@
     {#if !editable}
       <ReadOnlyNotice {library} locale={getLocale()} {root} onmade={openPack} />
     {/if}
-    <Tabs {tabs} value={tab} label={t('library.defTabs')} prefix="def" onchange={show} />
+    <Tabs
+      locale={getLocale()}
+      {tabs}
+      value={tab}
+      label={t('library.defTabs')}
+      prefix="def"
+      onchange={show}
+    />
     <div id="def-panel" role="tabpanel" aria-labelledby="def-tab-{tab}">
       {#if tab === 'yaml'}
         <div class="yaml">

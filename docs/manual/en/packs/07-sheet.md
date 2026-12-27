@@ -39,7 +39,7 @@ Values and conditions have a **Used by** column: the stats made of each value, t
 
 Values, groups, conditions and kinds of relation each have a **Description (its help)**: what it is, in a sentence or two. Wherever the sheet is shown (a character's card, the party's, a faction's), its name has help (underlined with dots under the pointer) and clicking it shows that description first in the help column, before what the apps add (how tables read it, its bounds, what it blocks). Like names, it's written in the current language: the pack's own, or its translation file. The Grey Marches describe every part of theirs.
 
-A group may be **Folded**: on a card it shows only its values that aren't as a new character has them, with **All** to see the rest. It suits a sheet with many numbers that are seldom looked at. The Grey Marches fold _Standing_: a companion who has earned nothing yet shows nothing there.
+A group may be **Folded**: on a card it shows only the values play has changed (those that aren't as a new character has them; never those **made of** others, which the rules work out), with **+ N more** to see the rest. It suits a sheet with many numbers that are seldom looked at, and the numbers the rules keep count of as you play (reactions this round, what's in hand, an escort's pay): put those in a folded group of their own, and they show only while they're in play. The Grey Marches fold _Standing_ (a companion who has earned nothing yet shows nothing there) and _In play_; Core folds _In play_ (a duck this round, Tough).
 
 What the party takes from its characters is said in [Checks](06-checks.md) (**From the sheets** on a party stat) and in its items ([below](#items): how what it spends is shared out).
 

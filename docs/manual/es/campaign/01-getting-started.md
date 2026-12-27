@@ -75,7 +75,7 @@ Arriba, su **nombre** (púlsalo para cambiarlo; todas las aplicaciones nombran l
 
 **Borrar** pregunta antes, y olvida el reloj, la cronología, el diario, las facciones y el estado del Oráculo de la campaña. Con mapas, viajes o escenas en la campaña, la pregunta los nombra (_Mapas: La costa · Viajes: A la feria_) y **Borrarlo todo** los borra con ella, para no tener que ir mapa por mapa y viaje por viaje; un mapa o viaje abierto en otra ventana se cierra allí. Sus personajes siguen en el plantel, sin jugar en ningún sitio (Personajes los conserva). Para conservar un mapa o un viaje, llévalo antes a otra campaña (en los ajustes de Mapa o de Viajes).
 
-Las pestañas de la campaña (un desplegable con ellas en una ventana demasiado estrecha para tenerlas en fila; la dirección de cada una, como `#/campaign/<id>/log` o `#/campaign/<id>/factions`, se puede enlazar; `#/campaign/<id>` es su Resumen):
+Las pestañas de la campaña (las que no caben en una ventana estrecha, bajo **Más ▾**; la dirección de cada una, como `#/campaign/<id>/log` o `#/campaign/<id>/factions`, se puede enlazar; `#/campaign/<id>` es su Resumen):
 
 ### Resumen
 

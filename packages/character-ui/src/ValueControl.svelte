@@ -1,6 +1,6 @@
 <script lang="ts">
   import { isTicked } from '@open-tabletop/character-engine'
-  import { ClockDial, NumberText } from '@open-tabletop/ui-kit'
+  import { ClockDial, NumberText, Select } from '@open-tabletop/ui-kit'
   import { levelValue, type ValueView } from './display'
   import { translator } from './i18n'
 
@@ -166,30 +166,29 @@
       <span class="count">{view.value} / {view.max}</span>
     </span>
   {:else if view.display === 'levels' && view.levels}
-    <select
-      aria-label={label}
+    <Select
+      {label}
+      {disabled}
       value={view.level === undefined ? '' : String(view.level)}
-      {disabled}
-      onchange={(e) => onset(levelValue(Number(e.currentTarget.value), view.min))}
-    >
-      {#if view.level === undefined}<option value="">{view.value}</option>{/if}
-      {#each view.levels as level, i (level.id)}
-        <option value={String(i)}>{level.name}</option>
-      {/each}
-    </select>
+      placeholder={String(view.value)}
+      options={view.levels.map((level, i) => ({
+        value: String(i),
+        label: level.name,
+        ...(level.description && { detail: level.description }),
+      }))}
+      onchange={(v) => onset(levelValue(Number(v), view.min))}
+    />
   {:else if view.steps}
-    <select
-      aria-label={label}
-      value={String(view.value)}
+    <Select
+      {label}
       {disabled}
-      onchange={(e) => onset(Number(e.currentTarget.value))}
-    >
-      {#if !view.steps.includes(view.value)}<option value={String(view.value)}>{view.value}</option
-        >{/if}
-      {#each view.steps as n (n)}
-        <option value={String(n)}>{view.display === 'die' ? `d${n}` : n}</option>
-      {/each}
-    </select>
+      value={String(view.value)}
+      options={view.steps.map((n) => ({
+        value: String(n),
+        label: view.display === 'die' ? `d${n}` : String(n),
+      }))}
+      onchange={(v) => onset(Number(v))}
+    />
   {:else}
     {#if view.display === 'die'}<span class="die">d</span>{/if}
     <!-- Only drawn (made of others, a card at a glance): the number, not a box to type in. -->
@@ -252,14 +251,9 @@
 
   .toned .read,
   .toned :global(.number-text),
-  .toned select,
+  .toned :global(.select .chosen),
   .toned .count {
     color: var(--accent);
-  }
-
-  select {
-    width: 100%;
-    min-width: 0;
   }
 
   .control.die,
