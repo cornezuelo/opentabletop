@@ -67,10 +67,9 @@ When the last map or trip has moved, the campaign it left is deleted.
 
 ## The campaign
 
-At the top, its **name** (click it to change it; every app names the campaign with it) and **⋯** with **Delete**. Under them:
+At the top, as on a character's sheet, its **name** (click it to change it; every app names the campaign with it), and under it one quiet line with its **System**: the game system its maps and trips are played with, its name a link that opens it in Packs to edit it. It's chosen in a map's **Map settings → Campaign** (or when a trip in it starts), since it is theirs too ([Campaigns](../map/01-getting-started.md#campaigns)). On the right, **✎ Note** and **⋯** with **Delete**:
 
-- **System**: the game system its maps and trips are played with, with **Edit the system in Packs →**. It's chosen in a map's **Map settings → Campaign** (or when a trip in it starts), since it is theirs too ([Campaigns](../map/01-getting-started.md#campaigns)).
-- **Notes**: its page in your notes app (a path such as `The long winter`); **↗** opens it, and with OpenTabletop's [Notes](../notes/01-getting-started.md) **✎** writes a new one while it's empty. In Notes, the campaign's pages are a section of their own.
+- **✎ Note** shows **Notes**, its page in your notes app (a path such as `The long winter`); **↗** opens it, and with OpenTabletop's [Notes](../notes/01-getting-started.md) **✎** writes a new one while it's empty. Once it has one, it stays shown. In Notes, the campaign's pages are a section of their own.
 - With a trip going on in the campaign, a line says which one, with **Open**. One trip goes on in a campaign at a time, since its time is the campaign's ([One trip at a time](../travel/02-playing.md#the-campaign)).
 
 **Delete** asks first, and forgets the campaign's clock, timeline, journal, factions and Oracle state. With maps, trips or scenes in the campaign, the question names each (_Maps: The coast · Trips: To the fair_) and **Delete it all** deletes them with it, so you needn't go map by map and trip by trip; a map or trip open in another window closes there. Its characters stay in the roster, playing nowhere (Characters keeps them). To keep a map or trip, move it to another campaign first (in Map's or Travel's settings).
@@ -85,7 +84,7 @@ What is going on, at a glance; each block's title leads to its tab:
 - **What's missing to play** (with no trip going on): a character, somewhere to play, or both, each with how to have it there and then, and **Play**. With nothing missing it says **Ready to play**; once a trip goes on, it's gone.
 - **Going on**: the trip going on in the campaign, with **Continue ↗**; with none, **New trip in this campaign ↗** and **New map in this campaign ↗**. Under it, how many maps, trips, characters and factions it has.
 - **Coming next**: the events soonest due. **Progress clocks**: each with its segments filled.
-- **Lately**: the last lines of the timeline, and a note of your own.
+- **Lately**: the world's last lines (its title opens the **Log** on **The world only**).
 
 ### World
 
@@ -99,22 +98,18 @@ When the world waits for you (a reaction's pause or question, [World](../packs/1
 
 The powers of the campaign's world, their sheets and their land on each of its maps, and world turns: [Factions](02-factions.md).
 
-### Timeline
-
-What happened in the world, newest first: events that came due, holidays and moons, full clocks, the factions' turns, what the world did by itself ([World](../packs/11-world.md)), the clock going back, and your own notes (**Add**). The same timeline as the World panel's, in a page of its own. It's the world's story, not the party's: an event comes due on its day wherever the party is (_Market day in Ashford_ is there whether you're in Ashford or not), and what the party does on a trip (cells, checks, encounters, places found) goes to the trip's **journal** instead, and to the campaign's [Log](#log), where the world's lines are read among the trips' moments.
-
 ### Log
 
 The campaign's journal: everything played in it, in the order it happened in the game, newest first:
 
 - the **moments** of its trips and scenes, on its maps, in Travel or here: each told as the trip's journal tells it (what was done as its title, its lines, its dice and cards, what it changed), with where it was played (**The Grey Company**, a link that opens it). They're kept as they're played, so they stay when the trip or the scene is deleted, and they read in English or Spanish, whichever the apps are in;
-- the **world**'s lines (◆): the timeline's, events, holidays, moons, clocks and world turns;
+- the **world**'s lines (◆), its timeline: events that came due, holidays and moons, full clocks, the factions' turns, what the world did by itself ([World](../packs/11-world.md)), the clock going back. They're the world's story, not the party's: an event comes due on its day wherever the party is (_Market day in Ashford_ is there whether you're in Ashford or not). **Where → The world only** shows them alone (what was the campaign's Timeline; `#/campaign/<id>/timeline` opens the log so);
 - what you **rolled by hand** in the Oracle (?), in the campaign (the Oracle app, Map's Oracle panel);
 - your own **notes** (✎), in Markdown: **+ Write a note** at the top writes one at the world's date now, and **A note here** (the pencil with a plus, beside a line when the pointer is over it) writes one right after it. A note can be changed (✎) or deleted (×, asked first). Write `Ctrl+Enter` to save it, `Esc` to leave it. Its links are those of [Notes](../notes/01-getting-started.md): typing `[[` suggests pages of this campaign (and General) and the things of your games; `[[Old Tobin]]` opens that page in Notes, a page not written yet (drawn dashed) is made in this campaign when clicked, and `[[character:kael]]` or `[[map:<id>#0608]]` show the thing's name and open it in its app. The bar over the text writes Markdown for you, as in Notes (bold, headings, lists, links, a table), and pictures too: **Picture**, or a picture dropped or pasted on it ([Pictures](../notes/01-getting-started.md#writing)).
 
 **▶ Start a session** when you sit down to play and **■ End the session** when you stop: a session is marked with the real date (_Session 3 · 20 Nov 2026_), and everything played from the moment of the game it started at, up to the next session, is under it. The session going on, and the newest, are unfolded; the older ones fold to their heading. Without sessions, the log is one list.
 
-Above it, as in a trip's journal: **Show** (**The story**, **And the rules**, **Everything**: how much of each moment is told; a moment where only what happened behind was told, such as a check that didn't come up, shows only in **Everything**), **Played in** (only the moments of one map, trip or scene), a search (the magnifier), and **⤓ ▾** (export), which downloads what's shown as a Markdown file for your notes app, in one of two ways:
+Above it, as in a trip's journal: **Show** (**The story**, **And the rules**, **Everything**: how much of each moment is told; a moment where only what happened behind was told, such as a check that didn't come up, shows only in **Everything**), **Where** (**Everywhere**; **The world only**, its own lines; or, under **Played in**, one map, trip or scene, only its moments), a search (the magnifier), and **⤓ ▾** (export), which downloads what's shown as a Markdown file for your notes app, in one of two ways:
 
 - **Markdown**: written plainly, sessions and days as headings, each line with its time; bold and italics kept, the colours of [styled texts](../technical/09-syntax.md#styled-texts) left out.
 - **Lonelog**: in the notation of [Lonelog](https://lonelog.org/), the way many solo players write their logs. Each session is a heading with the date it was played, each day a scene (`### S1 *15 Thaw*`), and its lines go in a code block: `@` an action taken (a march, a fight's turn), `d:` a roll against a number with its verdict (`d: Scouting 1d6=2 ≤ 3 -> Success`), `tbl:` a table's result (`tbl: Encounter 1d6=6 -> Wolves`, with the dice rolled inside the result in parentheses), `=>` what happened because of it and what it changed, `(note: …)` the rules behind (at **Everything**) and `[Clock:Name 3/6]` a progress clock of the world. Your notes stay as prose between the blocks. It's only written: a Lonelog typed elsewhere isn't read back.

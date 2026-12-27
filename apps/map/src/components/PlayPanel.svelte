@@ -36,7 +36,7 @@
   } from '../lib/play/systems'
   import { editor } from '../lib/store/editor.svelte'
   import { terrainLabel } from '../lib/terrainName'
-  import type { HexKey } from '@open-tabletop/map'
+  import { mapParty, type HexKey } from '@open-tabletop/map'
   import { InfoTip, confirmAction, Select, WholePicture } from '@open-tabletop/ui-kit'
 
   /** The party is a token: its look is edited in Tokens, its position by playing. */
@@ -291,9 +291,7 @@
       <NeedsCharacters
         {system}
         campaign={editor.campaign.id}
-        bringing={play?.rules?.system === system.id
-          ? (sessionOf(play)?.members ?? play.rules.members ?? []).length
-          : 0}
+        bringing={play?.rules?.system === system.id ? mapParty({ play }).length : 0}
         locale={getLocale()}
       />
       <TripSetup

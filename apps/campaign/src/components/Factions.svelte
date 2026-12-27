@@ -3,7 +3,7 @@
   import { FactionCards, factionColor } from '@open-tabletop/campaign-ui'
   import { placeUrl } from '@open-tabletop/character-ui'
   import { factionName } from '@open-tabletop/session'
-  import { InfoTip } from '@open-tabletop/ui-kit'
+  import { InfoTip, Select } from '@open-tabletop/ui-kit'
   import { open } from '../lib/campaign.svelte'
   import { getLocale, t } from '../lib/i18n'
   import { go } from '../lib/nav.svelte'
@@ -45,15 +45,12 @@
     {#if map}
       <div class="row">
         {#if open.maps.length > 1}
-          <select
+          <Select
+            label={t('factions.landOn')}
             value={map.meta.id}
-            aria-label={t('factions.landOn')}
-            onchange={(e) => open.chooseLandMap(e.currentTarget.value)}
-          >
-            {#each open.maps as m (m.meta.id)}
-              <option value={m.meta.id}>{mapName(m.meta.name)}</option>
-            {/each}
-          </select>
+            options={open.maps.map((m) => ({ value: m.meta.id, label: mapName(m.meta.name) }))}
+            onchange={(id) => open.chooseLandMap(id)}
+          />
         {:else}
           <strong>{mapName(map.meta.name)}</strong>
         {/if}

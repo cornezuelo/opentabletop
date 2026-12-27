@@ -18,6 +18,8 @@
     controls,
     limit = 40,
     scroll = true,
+    writes = true,
+    heading = true,
   }: {
     locale: string
     world: WorldState
@@ -27,6 +29,10 @@
     limit?: number
     /** Whether the list scrolls in a short box (a side panel) or grows (a page of its own). */
     scroll?: boolean
+    /** A note can be written into it here (off where notes go elsewhere: Campaign's log). */
+    writes?: boolean
+    /** Its own heading (off under a heading of the host's). */
+    heading?: boolean
   } = $props()
 
   const t = translator(() => locale)
@@ -36,18 +42,18 @@
 </script>
 
 <div class="field">
-  <span>{t('world.timeline')}<InfoTip text={t('world.timelineHelp')} /></span>
-  <form
-    class="row"
-    onsubmit={(e) => {
-      e.preventDefault()
-      controls.act({ type: 'note', text: note })
-      note = ''
-    }}
-  >
-    <input type="text" bind:value={note} placeholder={t('world.note')} />
-    <button type="submit" disabled={!note.trim()}>{t('world.addNote')}</button>
-  </form>
+  {#if heading}<span>{t('world.timeline')}<InfoTip text={t('world.timelineHelp')} /></span>{/if}
+  {#if writes}<form
+      class="row"
+      onsubmit={(e) => {
+        e.preventDefault()
+        controls.act({ type: 'note', text: note })
+        note = ''
+      }}
+    >
+      <input type="text" bind:value={note} placeholder={t('world.note')} />
+      <button type="submit" disabled={!note.trim()}>{t('world.addNote')}</button>
+    </form>{/if}
   <ol class="list" class:timeline={scroll}>
     {#each newestFirst(world.timeline).slice(0, limit) as entry (entry.id)}
       <li>

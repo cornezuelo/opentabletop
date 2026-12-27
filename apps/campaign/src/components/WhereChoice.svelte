@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Select } from '@open-tabletop/ui-kit'
   import type { TravelSystem } from '@open-tabletop/session'
   import { t } from '../lib/i18n'
   import { wheres, type Where } from '../lib/start'
@@ -33,21 +34,20 @@
     </button>
   {/each}
   {#if examples.length}
-    <label class="tile" class:chosen={where?.kind === 'example'}>
+    <div class="tile" class:chosen={where?.kind === 'example'}>
       <b>{t('start.where.example')}</b>
-      <select
+      <Select
+        label={t('start.where.example')}
         value={where?.kind === 'example' ? where.map.path : ''}
-        onchange={(e) => {
-          const path = e.currentTarget.value
+        placeholder={t('start.where.choose')}
+        options={examples.flatMap((w) =>
+          'map' in w ? [{ value: w.map.path, label: w.map.name }] : [],
+        )}
+        onchange={(path) => {
           where = examples.find((w) => 'map' in w && w.map.path === path) ?? all[0]
         }}
-      >
-        <option value="">{t('start.where.choose')}</option>
-        {#each examples as w (name(w))}
-          {#if 'map' in w}<option value={w.map.path}>{w.map.name}</option>{/if}
-        {/each}
-      </select>
-    </label>
+      />
+    </div>
   {/if}
 </div>
 
@@ -80,7 +80,7 @@
     box-shadow: inset 0 0 0 1px var(--accent);
   }
 
-  .tile select {
+  .tile :global(.select) {
     min-width: 0;
   }
 

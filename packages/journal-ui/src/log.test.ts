@@ -9,7 +9,7 @@ import {
 } from '@open-tabletop/journal'
 import type { JournalEntry } from '@open-tabletop/session'
 import { defaultCalendar } from '@open-tabletop/time'
-import { logMarkdown, logPlaces, shownLog, type LogWords } from './log'
+import { logMarkdown, logPlaces, shownLog, WORLD_ONLY, type LogWords } from './log'
 
 const DAY = defaultCalendar.minutesPerDay
 const line = (n: number, time: number, at: string): JournalEntry => ({
@@ -64,6 +64,11 @@ describe('the campaign’s log as shown', () => {
     const ford = shownLog(log, { level: 'story', from: 'scene:s1' }, words)
     expect(ford.flatMap((s) => s.days.flatMap((d) => d.lines)).map((l) => l.kind)).toEqual([
       'moment',
+    ])
+    // The world only: its own lines, what was the campaign's timeline.
+    const world = shownLog(log, { level: 'story', from: WORLD_ONLY }, words)
+    expect(world.flatMap((s) => s.days.flatMap((d) => d.lines)).map((l) => l.kind)).toEqual([
+      'world',
     ])
     // The dice are told only at the whole detail: a search for them finds nothing below it.
     expect(shownLog(log, { level: 'story', search: 'navigation' }, words)).toEqual([])

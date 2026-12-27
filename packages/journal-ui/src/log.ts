@@ -41,6 +41,9 @@ export interface ShownSession extends Omit<LogSession, 'lines'> {
   days: LogDay[]
 }
 
+/** The filter's choice of the world's own lines alone (what was the campaign's timeline). */
+export const WORLD_ONLY = 'world'
+
 /** The key of where a moment was played, for the filter. */
 export const fromKey = (from: Pick<JournalFrom, 'app' | 'id'>): string => `${from.app}:${from.id}`
 
@@ -93,6 +96,7 @@ function momentShown(line: Extract<LogLine, { kind: 'moment' }>, level: JournalL
 /**
  * The log as shown, newest first: its sessions, their days and their lines, those a filter
  * lets through (a level: moments that say something at it; one place: only its moments;
+ * `WORLD_ONLY`: only the world's lines, its timeline;
  * words: lines that say them, at the level shown).
  * A session with nothing left is kept while nothing is searched (it says when it was played).
  */
@@ -104,7 +108,10 @@ export function shownLog(
   const search = (filter.search ?? '').trim().toLocaleLowerCase()
   const passes = (line: LogLine) =>
     (line.kind !== 'moment' || momentShown(line, filter.level)) &&
-    (!filter.from || (line.kind === 'moment' && fromKey(line.moment.from) === filter.from)) &&
+    (!filter.from ||
+      (filter.from === WORLD_ONLY
+        ? line.kind === 'world'
+        : line.kind === 'moment' && fromKey(line.moment.from) === filter.from)) &&
     (!search || lineText(line, words, filter.level).toLocaleLowerCase().includes(search))
   const filtered = !!filter.from || !!search
   return [...log].reverse().flatMap((session) => {

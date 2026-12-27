@@ -67,10 +67,9 @@ Cuando se ha llevado el último mapa o viaje, la campaña que dejó se borra.
 
 ## La campaña
 
-Arriba, su **nombre** (púlsalo para cambiarlo; todas las aplicaciones nombran la campaña con él) y **⋯** con **Borrar**. Debajo:
+Arriba, como en la ficha de un personaje, su **nombre** (púlsalo para cambiarlo; todas las aplicaciones nombran la campaña con él), y debajo una línea discreta con su **Sistema**: el sistema de juego con el que se juegan sus mapas y viajes, cuyo nombre es un enlace que lo abre en Packs para editarlo. Se elige en los **Ajustes del mapa → Campaña** de un mapa (o al empezar un viaje en ella), ya que también es de ellos ([Campañas](../map/01-getting-started.md#campañas)). A la derecha, **✎ Nota** y **⋯** con **Borrar**:
 
-- **Sistema**: el sistema de juego con el que se juegan sus mapas y viajes, con **Editar el sistema en la aplicación Packs →**. Se elige en los **Ajustes del mapa → Campaña** de un mapa (o al empezar un viaje en ella), ya que también es de ellos ([Campañas](../map/01-getting-started.md#campañas)).
-- **Notas**: su página en tu aplicación de notas (una ruta como `El largo invierno`); **↗** la abre, y con las [Notas](../notes/01-getting-started.md) de OpenTabletop **✎** escribe una nueva mientras está vacía. En Notas, las páginas de la campaña son una sección propia.
+- **✎ Nota** muestra **Notas**, su página en tu aplicación de notas (una ruta como `El largo invierno`); **↗** la abre, y con las [Notas](../notes/01-getting-started.md) de OpenTabletop **✎** escribe una nueva mientras está vacía. Cuando ya tiene una, se queda a la vista. En Notas, las páginas de la campaña son una sección propia.
 - Con un viaje en marcha en la campaña, una línea dice cuál, con **Abrir**. En una campaña hay un viaje en marcha a la vez, ya que su tiempo es el de la campaña ([Un viaje a la vez](../travel/02-playing.md#la-campaña)).
 
 **Borrar** pregunta antes, y olvida el reloj, la cronología, el diario, las facciones y el estado del Oráculo de la campaña. Con mapas, viajes o escenas en la campaña, la pregunta los nombra (_Mapas: La costa · Viajes: A la feria_) y **Borrarlo todo** los borra con ella, para no tener que ir mapa por mapa y viaje por viaje; un mapa o viaje abierto en otra ventana se cierra allí. Sus personajes siguen en el plantel, sin jugar en ningún sitio (Personajes los conserva). Para conservar un mapa o un viaje, llévalo antes a otra campaña (en los ajustes de Mapa o de Viajes).
@@ -85,7 +84,7 @@ Lo que está pasando, de un vistazo; el título de cada bloque lleva a su pesta�
 - **Para jugar falta** (sin ningún viaje en curso): un personaje, dónde jugar o las dos cosas, cada una con cómo tenerla allí mismo, y **Jugar**. Cuando no falta nada dice **Listo para jugar**; con un viaje en curso, desaparece.
 - **En curso**: el viaje en curso en la campaña, con **Seguir ↗**; si no hay ninguno, **Nuevo viaje en esta campaña ↗** y **Nuevo mapa en esta campaña ↗**. Debajo, cuántos mapas, viajes, personajes y facciones tiene.
 - **Lo próximo**: los eventos que llegan antes. **Relojes de progreso**: cada uno con sus segmentos llenos.
-- **Últimamente**: las últimas líneas de la cronología, y una nota tuya.
+- **Últimamente**: las últimas líneas del mundo (su título abre el **Diario** en **Solo el mundo**).
 
 ### Mundo
 
@@ -99,22 +98,18 @@ Cuando el mundo te espera (la pausa o la pregunta de una reacción, [Mundo](../p
 
 Los poderes del mundo de la campaña, sus hojas y su tierra en cada uno de sus mapas, y los turnos del mundo: [Facciones](02-factions.md).
 
-### Cronología
-
-Lo que ha pasado en el mundo, lo más reciente primero: eventos que llegaron, fiestas y lunas, relojes llenos, los turnos de las facciones, lo que el mundo hizo por sí solo ([Mundo](../packs/11-world.md)), el reloj volviendo atrás, y tus propias notas (**Añadir**). La misma cronología que la del panel Mundo, en una página propia. Es la historia del mundo, no la del grupo: un evento llega en su día esté donde esté el grupo (_Día de mercado en Ashford_ sale estéis en Ashford o no), y lo que hace el grupo en un viaje (casillas, comprobaciones, encuentros, lugares encontrados) va al **diario** del viaje, y al [Diario](#diario) de la campaña, donde las líneas del mundo se leen entre los momentos de los viajes.
-
 ### Diario
 
 El diario de la campaña: todo lo jugado en ella, en el orden en que pasó en el juego, lo más reciente primero:
 
 - los **momentos** de sus viajes y escenas, en sus mapas, en Viajes o aquí: cada uno contado como lo cuenta el diario del viaje (lo que se hizo como título, sus líneas, sus dados y cartas, lo que cambió), con dónde se jugó (**La Compañía Gris**, un enlace que lo abre). Se guardan según se juegan, así que se quedan aunque se borre el viaje o la escena, y se leen en inglés o en español, en el idioma que tengan las aplicaciones;
-- las líneas del **mundo** (◆): las de la cronología, eventos, fiestas, lunas, relojes y turnos del mundo;
+- las líneas del **mundo** (◆), su cronología: eventos que llegaron, fiestas y lunas, relojes llenos, los turnos de las facciones, lo que el mundo hizo por sí solo ([Mundo](../packs/11-world.md)), el reloj volviendo atrás. Son la historia del mundo, no la del grupo: un evento llega en su día esté donde esté el grupo (_Día de mercado en Ashford_ sale estéis en Ashford o no). **Dónde → Solo el mundo** las muestra solas (lo que era la Cronología de la campaña; `#/campaign/<id>/timeline` abre así el diario);
 - lo que **tiraste a mano** en el Oráculo (?), en la campaña (la aplicación Oráculo, el panel Oráculo de Mapa);
 - tus propias **notas** (✎), en Markdown: **+ Escribir una nota** arriba escribe una en la fecha del mundo de ahora, y **Una nota aquí** (el lápiz con un más, junto a una línea al pasar el puntero por ella) escribe una justo después. Una nota se puede cambiar (✎) o borrar (×, pregunta antes). `Ctrl+Intro` la guarda y `Esc` la deja. Sus enlaces son los de [Notas](../notes/01-getting-started.md): al escribir `[[` sugiere páginas de esta campaña (y de General) y las cosas de tus partidas; `[[Old Tobin]]` abre esa página en Notas, una página aún no escrita (con trazo discontinuo) se crea en esta campaña al pulsarla, y `[[character:kael]]` o `[[map:<id>#0608]]` muestran el nombre de la cosa y la abren en su aplicación. La barra sobre el texto escribe el Markdown por ti, como en Notas (negrita, títulos, listas, enlaces, una tabla), e imágenes también: **Imagen**, o una imagen soltada o pegada en él ([Imágenes](../notes/01-getting-started.md#escribir)).
 
 **Empieza una sesión** cuando te sientes a jugar y **termínala** cuando pares: una sesión se marca con la fecha real (_Sesión 3 · 20 nov 2026_), y todo lo jugado desde el momento del juego en que empezó hasta la sesión siguiente queda bajo ella. La sesión en curso, y la más reciente, salen desplegadas; las anteriores se pliegan a su título. Sin sesiones, el diario es una sola lista.
 
-Encima, como en el diario de un viaje: **Mostrar** (**La historia**, **Y las reglas**, **Todo**: cuánto se cuenta de cada momento; un momento en el que solo se contó lo que pasó por detrás, como una comprobación que no salió, solo sale en **Todo**), **Jugado en** (solo los momentos de un mapa, viaje o escena), una búsqueda (la lupa), y **⤓ ▾** (exportar), que descarga lo que se ve como fichero Markdown para tu aplicación de notas, de una de dos formas:
+Encima, como en el diario de un viaje: **Mostrar** (**La historia**, **Y las reglas**, **Todo**: cuánto se cuenta de cada momento; un momento en el que solo se contó lo que pasó por detrás, como una comprobación que no salió, solo sale en **Todo**), **Dónde** (**En todas partes**; **Solo el mundo**, sus propias líneas; o, bajo **Jugado en**, un mapa, viaje o escena, solo sus momentos), una búsqueda (la lupa), y **⤓ ▾** (exportar), que descarga lo que se ve como fichero Markdown para tu aplicación de notas, de una de dos formas:
 
 - **Markdown**: escrito tal cual, con las sesiones y los días como títulos y cada línea con su hora; se conservan la negrita y la cursiva, y se quitan los colores de los [textos con estilo](../technical/09-syntax.md#textos-con-estilo).
 - **Lonelog**: en la notación de [Lonelog](https://lonelog.org/), la que usan muchos jugadores en solitario para sus diarios. Cada sesión es un título con la fecha en que se jugó, cada día una escena (`### S1 *15 Deshielo*`), y sus líneas van en un bloque de código: `@` una acción (una marcha, el turno de una pelea), `d:` una tirada contra un número con su veredicto (`d: Explorar 1d6=2 ≤ 3 -> Éxito`), `tbl:` el resultado de una tabla (`tbl: Encuentro 1d6=6 -> Lobos`, con los dados tirados dentro del resultado entre paréntesis), `=>` lo que pasó por ello y lo que cambió, `(note: …)` las reglas de detrás (en **Todo**) y `[Clock:Nombre 3/6]` un reloj de progreso del mundo. Tus notas quedan como texto entre los bloques. Solo se escribe: un Lonelog escrito en otra parte no se lee.

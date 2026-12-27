@@ -74,6 +74,7 @@
       tab={nav.view.tab}
       faction={nav.view.faction}
       scene={nav.view.scene}
+      world={nav.view.world}
     />
   {:else if nav.view.name === 'new'}
     <NewCampaign />

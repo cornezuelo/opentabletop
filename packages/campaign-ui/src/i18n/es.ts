@@ -41,7 +41,6 @@ export const es: Messages = {
     watches: vocabulary.es.terms.watches,
     nextPart: 'Siguiente: {division}',
     untilPart: 'Hasta…',
-    untilPartGo: 'Ir',
     nextDay: 'Día siguiente',
     nextEvent: 'Próximo evento',
     events: 'Eventos',

@@ -15,7 +15,6 @@ export const TABS = [
   'scenes',
   'characters',
   'factions',
-  'timeline',
   'log',
 ] as const
 export type Tab = (typeof TABS)[number]
@@ -23,7 +22,15 @@ export type Tab = (typeof TABS)[number]
 export type View =
   | { name: 'welcome' }
   | { name: 'new' }
-  | { name: 'campaign'; id: string; tab: Tab; faction?: string; scene?: string }
+  | {
+      name: 'campaign'
+      id: string
+      tab: Tab
+      faction?: string
+      scene?: string
+      /** The log on the world's own lines alone (`#/campaign/<id>/timeline`, what was its tab). */
+      world?: true
+    }
   | { name: 'scene'; id: string }
   /** A new scene of a campaign with those a result brings (the Oracle's **Open a scene**). */
   | { name: 'newScene'; campaign: string; present: Record<string, number> }
@@ -39,8 +46,10 @@ export function parseView(hash: string): View {
       ? { name, id, tab, faction }
       : tab === 'scenes' && faction
         ? { name, id, tab, scene: faction }
-        : // Older links: `places` was its maps and trips together.
-          { name, id, tab: tab === 'places' ? 'maps' : isTab(tab) ? tab : 'overview' }
+        : tab === 'timeline'
+          ? { name, id, tab: 'log', world: true }
+          : // Older links: `places` was its maps and trips together.
+            { name, id, tab: tab === 'places' ? 'maps' : isTab(tab) ? tab : 'overview' }
   if (name === 'scene' && id) return { name, id }
   if (name === 'new') return { name }
   return { name: 'welcome' }
@@ -48,9 +57,9 @@ export function parseView(hash: string): View {
 
 export const formatView = (view: View): string =>
   view.name === 'campaign'
-    ? `#/campaign/${encodeURIComponent(view.id)}${view.tab === 'overview' ? '' : `/${view.tab}`}${
-        view.faction || view.scene ? `/${encodeURIComponent(view.faction ?? view.scene!)}` : ''
-      }`
+    ? `#/campaign/${encodeURIComponent(view.id)}${
+        view.tab === 'overview' ? '' : view.world ? '/timeline' : `/${view.tab}`
+      }${view.faction || view.scene ? `/${encodeURIComponent(view.faction ?? view.scene!)}` : ''}`
     : view.name === 'scene'
       ? `#/scene/${encodeURIComponent(view.id)}`
       : view.name === 'newScene'

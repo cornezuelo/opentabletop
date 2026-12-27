@@ -30,4 +30,11 @@ describe("Campaign's addresses", () => {
       faction: 'guild',
     })
   })
+
+  it('the timeline is the log on the world’s own lines', () => {
+    const view = parseView('#/campaign/vale/timeline')
+    expect(view).toEqual({ name: 'campaign', id: 'vale', tab: 'log', world: true })
+    expect(formatView(view)).toBe('#/campaign/vale/timeline')
+    expect(formatView({ name: 'campaign', id: 'vale', tab: 'log' })).toBe('#/campaign/vale/log')
+  })
 })

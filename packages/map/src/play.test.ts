@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createMap } from './defaults'
-import { playChanges } from './play'
+import { mapParty, playChanges } from './play'
 import { deserializeMap, serializeMap } from './serialize'
 
 /** The same map as another window would read it back from the library. */
@@ -37,5 +37,16 @@ describe('playChanges', () => {
     const other = reread(map)
     other.hexes['1,1'] = { note: 'x', terrain: map.terrains[0].id } as (typeof map.hexes)['1,1']
     expect(playChanges(map, other)).toEqual([])
+  })
+})
+
+describe("a map's party", () => {
+  it('is its trip’s, or before one starts those the map brings, or nobody', () => {
+    const kael = { id: 'kael', name: 'Kael' }
+    const mara = { id: 'mara', name: 'Mara' }
+    const rules = (r: object) => ({ play: { rules: { system: 's', startDay: 1, ...r } } }) as never
+    expect(mapParty({ play: undefined } as never)).toEqual([])
+    expect(mapParty(rules({ session: null, members: [kael] }))).toEqual([kael])
+    expect(mapParty(rules({ session: { members: [mara] }, members: [kael] }))).toEqual([mara])
   })
 })

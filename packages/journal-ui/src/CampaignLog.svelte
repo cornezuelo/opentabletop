@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import type { Campaign } from '@open-tabletop/campaign'
   import { placeUrl } from '@open-tabletop/character-ui'
   import {
@@ -37,6 +38,7 @@
     Icon,
     InfoTip,
     MoreMenu,
+    Select,
     StyledText,
     tooltip,
   } from '@open-tabletop/ui-kit'
@@ -50,6 +52,7 @@
     momentAt,
     sessionTitle,
     shownLog,
+    WORLD_ONLY,
     type LogWords,
   } from './log'
   import { logLonelog } from './lonelog'
@@ -66,8 +69,11 @@
     locale,
     nameOf,
     factionName,
+    worldOnly = false,
   }: {
     campaign: Campaign
+    /** Opened on the world's own lines alone (what was the campaign's timeline). */
+    worldOnly?: boolean
     calendar: Calendar
     locale: string
     /** Display name of an Oracle definition by id (a hand roll's table). */
@@ -123,7 +129,7 @@
   })
 
   let level = $state<JournalLevel>('story')
-  let from = $state('')
+  let from = $state(untrack(() => (worldOnly ? WORLD_ONLY : '')))
   let search = $state('')
 
   const words = $derived<LogWords>({ locale, calendar, nameOf })
@@ -342,16 +348,24 @@
         >
       {/each}
     </div>
-    {#if places.length > 1}
-      <label class="from-filter"
-        ><span>{t('log.from')}<InfoTip markdown={t('log.fromHelp')} /></span>
-        <select bind:value={from}>
-          <option value="">{t('log.everywhere')}</option>
-          {#each places as place (place.key)}
-            <option value={place.key}>{place.name || t('log.untitled')}</option>
-          {/each}
-        </select>
-      </label>
+    {#if places.length || log.some((s) => s.lines.some((l) => l.kind === 'world'))}
+      <div class="from-filter">
+        <span>{t('log.from')}<InfoTip markdown={t('log.fromHelp')} /></span>
+        <Select
+          label={t('log.from')}
+          value={from}
+          options={[
+            { value: '', label: t('log.everywhere') },
+            { value: WORLD_ONLY, label: t('log.worldOnly') },
+            ...places.map((place) => ({
+              value: place.key,
+              label: place.name || t('log.untitled'),
+              group: t('log.playedIn'),
+            })),
+          ]}
+          onchange={(v) => (from = v)}
+        />
+      </div>
     {/if}
     <input
       class="search"

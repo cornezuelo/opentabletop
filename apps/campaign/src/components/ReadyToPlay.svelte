@@ -3,6 +3,7 @@
   import { placeUrl, roster } from '@open-tabletop/character-ui'
   import { campaignPlace, putInCampaign, travels, type TravelSystem } from '@open-tabletop/session'
   import type { CampaignPlace } from '@open-tabletop/travel-ui'
+  import { Select } from '@open-tabletop/ui-kit'
   import WhereChoice from './WhereChoice.svelte'
   import { t } from '../lib/i18n'
   import { bringPlayers, freeCharacters, playUrl, type Where } from '../lib/start'
@@ -59,16 +60,16 @@
           />
           <button class="button" onclick={make}>{t('ready.make')}</button>
           {#if free.length}
-            <select
-              aria-label={t('start.fromRosterChoose')}
+            <Select
+              label={t('start.fromRosterChoose')}
               value=""
-              onchange={(e) => e.currentTarget.value && bring(e.currentTarget.value)}
-            >
-              <option value="">{t('start.fromRosterChoose')}</option>
-              {#each free as e (e.character.id)}
-                <option value={e.character.id}>{e.character.name || e.character.id}</option>
-              {/each}
-            </select>
+              placeholder={t('start.fromRosterChoose')}
+              options={free.map((e) => ({
+                value: e.character.id,
+                label: e.character.name || e.character.id,
+              }))}
+              onchange={(id) => id && bring(id)}
+            />
           {/if}
         {/if}
       </div>

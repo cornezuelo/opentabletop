@@ -18,7 +18,7 @@
     type ScheduledEvent,
     type WorldState,
   } from '@open-tabletop/world-engine'
-  import { busy, ClockDial, confirmAction, InfoTip, tooltip } from '@open-tabletop/ui-kit'
+  import { busy, ClockDial, confirmAction, InfoTip, Select, tooltip } from '@open-tabletop/ui-kit'
   import type { WaitingSaid } from '@open-tabletop/campaign'
   import DateInput from './DateInput.svelte'
   import WorldWaiting from './WorldWaiting.svelte'
@@ -158,7 +158,6 @@
       .join(' · ')
   }
   /** The part chosen to wait (or travel) until: `<division>.<part>`. */
-  let untilPart = $state('')
 
   // The date the clock starts at, and the date it's set to.
   let startAt = $state(0)
@@ -342,30 +341,24 @@
             onclick={() => move('event', () => controls.advance({ until: 'next-event' }))}
             >{t('world.nextEvent')}</button
           >
+          <!-- Until a part of the day, chosen: the time moves on as soon as it's chosen. -->
+          {#if divisions.length}
+            <Select
+              label={t('world.untilPart')}
+              value=""
+              placeholder={t('world.untilPart')}
+              disabled={!!moving}
+              options={divisions.flatMap((d) =>
+                d.parts.map((p) => ({
+                  value: `${d.id}.${p.id}`,
+                  label: partName(d, p),
+                  group: divisionName(d),
+                })),
+              )}
+              onchange={(part) => move('until', () => controls.advance({ until: { part } }))}
+            />
+          {/if}
         </div>
-        {#if divisions.length}
-          <div class="row">
-            <select aria-label={t('world.untilPart')} bind:value={untilPart}>
-              <option value="">{t('world.untilPart')}</option>
-              {#each divisions as d (d.id)}
-                <optgroup label={divisionName(d)}>
-                  {#each d.parts as p (p.id)}
-                    <option value="{d.id}.{p.id}">{partName(d, p)}</option>
-                  {/each}
-                </optgroup>
-              {/each}
-            </select>
-            <button
-              disabled={!untilPart}
-              use:busy={moving === 'until'}
-              onclick={() =>
-                move('until', async () => {
-                  await controls.advance({ until: { part: untilPart } })
-                  untilPart = ''
-                })}>{t('world.untilPartGo')}</button
-            >
-          </div>
-        {/if}
         {#if trip}<p class="trip">
             {t(travelling ? 'world.tripNoticeTravel' : 'world.tripNotice', { hex: tripHex })}
           </p>{/if}
@@ -420,10 +413,15 @@
             placeholder={t('world.eventDescription')}
           />
           <div class="row">
-            <select bind:value={when_} aria-label={t('world.when')}>
-              <option value="in">{t('world.inDays')}</option>
-              <option value="on">{t('world.onDate')}</option>
-            </select>
+            <Select
+              label={t('world.when')}
+              value={when_}
+              options={[
+                { value: 'in', label: t('world.inDays') },
+                { value: 'on', label: t('world.onDate') },
+              ]}
+              onchange={(v) => (when_ = v as typeof when_)}
+            />
             {#if when_ === 'in'}
               <input type="number" min="0" bind:value={inDays} aria-label={t('world.inDays')} />
               <label
@@ -437,11 +435,16 @@
             {#if onDate <= world.time}<p class="bad">{t('world.onDatePast')}</p>{/if}
           {/if}
           <div class="row">
-            <select bind:value={repeat} aria-label={t('world.repeat')}>
-              <option value="none">{t('world.once')}</option>
-              <option value="days">{t('world.everyN')}</option>
-              <option value="yearly">{t('world.yearly')}</option>
-            </select>
+            <Select
+              label={t('world.repeat')}
+              value={repeat}
+              options={[
+                { value: 'none', label: t('world.once') },
+                { value: 'days', label: t('world.everyN') },
+                { value: 'yearly', label: t('world.yearly') },
+              ]}
+              onchange={(v) => (repeat = v as typeof repeat)}
+            />
             {#if repeat === 'days'}
               <input type="number" min="1" bind:value={every} aria-label={t('world.everyN')} />
             {/if}
@@ -624,10 +627,17 @@
     border-radius: 0 4px 4px 0;
   }
 
+  /* Moving time on: one row of small buttons, wrapping when narrow. */
   .buttons {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: 4px;
+    align-items: center;
+  }
+
+  .buttons :global(.select .toggle) {
+    padding: 4px 8px;
+    font-size: 12px;
   }
 
   .list {
@@ -678,7 +688,7 @@
     align-items: center;
   }
 
-  .row select {
+  .row :global(select) {
     min-width: 0;
     max-width: 100%;
   }

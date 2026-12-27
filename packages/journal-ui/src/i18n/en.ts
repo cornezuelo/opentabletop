@@ -8,10 +8,12 @@ export const en = {
     session: 'Session {n}',
     going: 'going on',
     outside: 'Before the first session',
-    from: 'Played in',
+    from: 'Where',
     fromHelp:
-      'Only what was played in one of the campaign’s maps, trips or scenes (the world’s lines, hand rolls and notes are left out).',
+      'Everything played, or a part of it:\n• **The world only** — the world’s own lines, its timeline: events, holidays, progress clocks filling, factions’ turns, what the world did by itself\n• **a map, a trip or a scene** — only what was played there (the world’s lines, hand rolls and notes are left out)',
     everywhere: 'Everywhere',
+    worldOnly: 'The world only',
+    playedIn: 'Played in',
     exportTip:
       'The log as shown (its level, what it’s filtered by), as a Markdown file: written plainly, or in Lonelog’s notation for solo play',
     asMarkdown: 'Markdown',

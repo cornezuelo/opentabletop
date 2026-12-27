@@ -9,10 +9,12 @@ export const es: Messages = {
     session: 'Sesión {n}',
     going: 'en curso',
     outside: 'Antes de la primera sesión',
-    from: 'Jugado en',
+    from: 'Dónde',
     fromHelp:
-      'Solo lo jugado en uno de los mapas, viajes o escenas de la campaña (se dejan fuera las líneas del mundo, las tiradas a mano y las notas).',
+      'Todo lo jugado, o una parte:\n• **Solo el mundo** — las líneas del propio mundo, su cronología: eventos, festividades, relojes de progreso que se llenan, turnos de las facciones, lo que hizo el mundo por sí solo\n• **un mapa, un viaje o una escena** — solo lo jugado allí (se dejan fuera las líneas del mundo, las tiradas a mano y las notas)',
     everywhere: 'En todas partes',
+    worldOnly: 'Solo el mundo',
+    playedIn: 'Jugado en',
     exportTip:
       'El diario tal como se ve (su nivel, sus filtros), como fichero Markdown: escrito tal cual, o en la notación de Lonelog para juego en solitario',
     asMarkdown: 'Markdown',

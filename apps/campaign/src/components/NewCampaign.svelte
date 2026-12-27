@@ -15,6 +15,7 @@
     playIn,
     readLastSystem,
     rememberSystem,
+    Select,
     tooltip,
   } from '@open-tabletop/ui-kit'
   import { localize } from '@open-tabletop/session'
@@ -157,16 +158,12 @@
 
   <section>
     <h3><span class="n">1</span>{t('start.game')}</h3>
-    <select
-      class="game"
-      aria-label={t('start.game')}
+    <Select
+      label={t('start.game')}
       value={system}
-      onchange={(e) => chooseSystem(e.currentTarget.value)}
-    >
-      {#each systems.list as s (s.id)}
-        <option value={s.id}>{systemName(s, getLocale())}</option>
-      {/each}
-    </select>
+      options={systems.list.map((s) => ({ value: s.id, label: systemName(s, getLocale()) }))}
+      onchange={chooseSystem}
+    />
     {#if about}<div class="about"><Markdown text={about} /></div>{/if}
   </section>
 
@@ -218,20 +215,16 @@
           >{t(players.length ? 'start.another' : 'start.aPlayer')}</button
         >
         {#if toBring.length}
-          <select
-            aria-label={t('start.fromRosterChoose')}
+          <Select
+            label={t('start.fromRosterChoose')}
             value=""
-            onchange={(e) => {
-              const id = e.currentTarget.value
-              e.currentTarget.value = ''
-              if (id) bring(id)
-            }}
-          >
-            <option value="">{t('start.fromRosterChoose')}</option>
-            {#each toBring as e (e.character.id)}
-              <option value={e.character.id}>{e.character.name || e.character.id}</option>
-            {/each}
-          </select>
+            placeholder={t('start.fromRosterChoose')}
+            options={toBring.map((e) => ({
+              value: e.character.id,
+              label: e.character.name || e.character.id,
+            }))}
+            onchange={(id) => id && bring(id)}
+          />
         {/if}
       </div>
       {#if !players.length}<p class="hint">{t('start.nobody')}</p>{/if}
@@ -341,10 +334,6 @@
   section > :global(:not(h3)),
   details {
     margin-left: 38px;
-  }
-
-  .game {
-    width: min(360px, 100% - 38px);
   }
 
   .intro,

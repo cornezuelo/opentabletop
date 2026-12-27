@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { WorldClock, WorldTimeline, WorldWaiting } from '@open-tabletop/campaign-ui'
+  import { WorldClock, WorldWaiting } from '@open-tabletop/campaign-ui'
   import { placeApp, placeUrl } from '@open-tabletop/character-ui'
   import { calendarOf, systemName, systemUses } from '@open-tabletop/session'
   import { CampaignLog } from '@open-tabletop/journal-ui'
@@ -9,12 +9,12 @@
     appName,
     appUrl,
     InfoTip,
-    Markdown,
     MoreMenu,
     Spinner,
     NoteRefInput,
     playIn,
     Tabs,
+    tooltip,
   } from '@open-tabletop/ui-kit'
   import { open, removeCampaign, scenes } from '../lib/campaign.svelte'
   import { library, nameFaction, systems } from '../lib/packs.svelte'
@@ -29,8 +29,13 @@
    * A campaign: its name, system and notes, and its world in tabs (an Overview first). The
    * one opened is the one being played: Campaign opens it again next time.
    */
-  let { id, tab, faction, scene }: { id: string; tab: Tab; faction?: string; scene?: string } =
-    $props()
+  let {
+    id,
+    tab,
+    faction,
+    scene,
+    world,
+  }: { id: string; tab: Tab; faction?: string; scene?: string; world?: boolean } = $props()
 
   $effect(() => {
     void open.open(id)
@@ -69,36 +74,51 @@
   }
 
   const tabName = (tab: Tab) => t(`tabs.${tab}`)
+  /** Its note's field, open on ✎ Note (or always, once it has one). */
+  let noting = $state(false)
 </script>
 
 {#if open.found === false && open.id === id}
   <p class="hint">{t('campaign.missing')}</p>
 {:else if campaign}
   <article class="campaign">
+    <!-- Like a character's sheet: its name, one quiet line (its system, a link to where it's
+         made), its buttons; the note's field only when asked for or written. -->
     <header>
-      <input
-        class="title"
-        type="text"
-        value={campaign.name}
-        placeholder={t('nav.untitled')}
-        aria-label={t('campaign.name')}
-        onchange={(e) => rename(e.currentTarget)}
-      />
-      <MoreMenu label={t('campaign.more')}>
-        <button class="danger" onclick={remove}>{t('campaign.delete')}</button>
-      </MoreMenu>
+      <div class="who">
+        <input
+          class="title"
+          type="text"
+          value={campaign.name}
+          placeholder={t('nav.untitled')}
+          aria-label={t('campaign.name')}
+          onchange={(e) => rename(e.currentTarget)}
+        />
+        <p class="subtitle">
+          <span>{t('campaign.system')}<InfoTip markdown={t('campaign.systemHelp')} /></span>
+          <a
+            href="{appUrl('packs')}#/system/{encodeURIComponent(system.id)}"
+            use:tooltip={t('campaign.editSystem')}
+            >{campaign.system ? systemName(system, getLocale()) : t('campaign.noSystem')}</a
+          >
+        </p>
+      </div>
+      <div class="actions">
+        <button
+          class="button"
+          aria-expanded={noting || !!campaign.noteRef}
+          use:tooltip={t('campaign.notesHelp')}
+          onclick={() => (noting = !noting)}>✎ {t('campaign.note')}</button
+        >
+        <MoreMenu label={t('campaign.more')}>
+          <button class="danger" onclick={remove}>{t('campaign.delete')}</button>
+        </MoreMenu>
+      </div>
     </header>
 
-    <dl class="facts">
-      <dt>{t('campaign.system')}<InfoTip markdown={t('campaign.systemHelp')} /></dt>
-      <dd>
-        {campaign.system ? systemName(system, getLocale()) : t('campaign.noSystem')}
-        <a href="{appUrl('packs')}#/system/{encodeURIComponent(system.id)}"
-          >{t('campaign.editSystem')}</a
-        >
-      </dd>
-      <dt>{t('campaign.notes')}<InfoTip markdown={t('campaign.notesHelp')} /></dt>
-      <dd>
+    {#if noting || campaign.noteRef}
+      <div class="note">
+        <span>{t('campaign.notes')}<InfoTip markdown={t('campaign.notesHelp')} /></span>
         <NoteRefInput
           value={campaign.noteRef ?? ''}
           placeholder={label}
@@ -108,8 +128,8 @@
           locale={getLocale()}
           onchange={setNote}
         />
-      </dd>
-    </dl>
+      </div>
+    {/if}
 
     {#if campaign.playing}
       {@const url = placeUrl(campaign.playing)}
@@ -161,27 +181,16 @@
         />
       {:else if tab === 'factions'}
         <Factions {campaign} {faction} />
-      {:else if tab === 'timeline'}
-        {#if campaign.world}
-          <WorldTimeline
-            locale={getLocale()}
-            world={campaign.world}
-            {calendar}
-            controls={open.controls}
-            limit={500}
-            scroll={false}
-          />
-        {:else}
-          <div class="hint"><Markdown text={t('timeline.none')} /></div>
-        {/if}
       {:else if tab === 'log'}
-        <CampaignLog
-          {campaign}
-          {calendar}
-          locale={getLocale()}
-          nameOf={texts.nameOf}
-          factionName={nameFaction}
-        />
+        <!-- Keyed: the timeline's link opens it again on the world's lines alone. -->
+        {#key world}<CampaignLog
+            worldOnly={!!world}
+            {campaign}
+            {calendar}
+            locale={getLocale()}
+            nameOf={texts.nameOf}
+            factionName={nameFaction}
+          />{/key}
       {:else if tab === 'maps'}
         <PlaceList {campaign} app="map" />
       {:else if tab === 'trips'}
@@ -219,12 +228,43 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px 16px;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
   }
 
+  .who {
+    display: flex;
+    flex: 1 1 260px;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .subtitle {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    margin: 0 0 0 5px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .note {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
   .title {
-    flex: 1;
     min-width: 0;
     padding: 2px 4px;
     font-family: Georgia, serif;

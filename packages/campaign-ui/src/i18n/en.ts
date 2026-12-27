@@ -40,7 +40,6 @@ export const en = {
     watches: vocabulary.en.terms.watches,
     nextPart: 'Next: {division}',
     untilPart: 'Until…',
-    untilPartGo: 'Go',
     nextDay: 'Next day',
     nextEvent: 'Next event',
     events: 'Events',

@@ -2,6 +2,7 @@
   import type { Campaign } from '@open-tabletop/campaign'
   import { WorldClock, WorldGlance, WorldTimeline } from '@open-tabletop/campaign-ui'
   import { placeUrl, roster } from '@open-tabletop/character-ui'
+  import { mapParty } from '@open-tabletop/map'
   import { calendarOf } from '@open-tabletop/session'
   import { onLibraryChange } from '@open-tabletop/storage'
   import { campaignPlaces, type CampaignPlace } from '@open-tabletop/travel-ui'
@@ -39,23 +40,32 @@
   })
   const maps = $derived(places.filter((p) => p.app === 'map').length)
   const trips = $derived(places.filter((p) => p.app === 'travel').length)
-  const cast = $derived(
+  /** The roster's characters playing in it (in the campaign, or one of its maps or trips). */
+  const rostered = $derived(
     roster.roster.characters.filter(
       (e) =>
         e.playing &&
         !e.members &&
         ((e.playing.app === 'campaign' && e.playing.id === campaign.id) ||
           places.some((p) => p.app === e.playing!.app && p.id === e.playing!.id)),
-    ).length,
+    ),
+  )
+  /** Its cast: those, and the characters its maps' parties have of their own (a map's company). */
+  const cast = $derived(
+    new Set([
+      ...rostered.map((e) => e.character.id),
+      ...(open.id === campaign.id ? open.maps : []).flatMap((m) => mapParty(m).map((c) => c.id)),
+    ]).size,
   )
   const factions = $derived(campaign.factions?.factions.length ?? 0)
   const playingUrl = $derived(campaign.playing && placeUrl(campaign.playing))
-  const show = (tab: Tab) => go({ name: 'campaign', id: campaign.id, tab }, true)
+  const show = (tab: Tab, world?: true) =>
+    go({ name: 'campaign', id: campaign.id, tab, ...(world && { world }) }, true)
 </script>
 
-{#snippet title(tab: Tab, key: 'today' | 'next' | 'clocks' | 'latest')}
+{#snippet title(tab: Tab, key: 'today' | 'next' | 'clocks' | 'latest', world?: true)}
   <h3>
-    <button class="to" onclick={() => show(tab)}>{t(`overview.${key}`)}</button>
+    <button class="to" onclick={() => show(tab, world)}>{t(`overview.${key}`)}</button>
   </h3>
 {/snippet}
 
@@ -130,7 +140,7 @@
       <WorldGlance locale={getLocale()} {world} {calendar} part="clocks" />
     </section>
     <section class="wide">
-      {@render title('timeline', 'latest')}
+      {@render title('log', 'latest', true)}
       <WorldTimeline
         locale={getLocale()}
         {world}
@@ -138,6 +148,8 @@
         controls={open.controls}
         limit={5}
         scroll={false}
+        writes={false}
+        heading={false}
       />
     </section>
   {/if}

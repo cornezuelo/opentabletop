@@ -1,6 +1,7 @@
 <script lang="ts">
   import { localize } from '@open-tabletop/session'
   import { formatClock, parseClock, type Calendar, type DataCalendar } from '@open-tabletop/time'
+  import { Select } from '@open-tabletop/ui-kit'
   import { translator } from './i18n'
 
   /**
@@ -54,11 +55,15 @@
 <div class="date">
   {#if data}
     <input type="number" class="day" min="1" bind:value={day} aria-label={t('world.dateDay')} />
-    <select bind:value={month} aria-label={t('world.dateMonth')}>
-      {#each data.def.months as m (m.id)}
-        <option value={m.id}>{localize(m.name, locale, 'en') ?? m.id}</option>
-      {/each}
-    </select>
+    <Select
+      label={t('world.dateMonth')}
+      value={month}
+      options={data.def.months.map((m) => ({
+        value: m.id,
+        label: localize(m.name, locale, 'en') ?? m.id,
+      }))}
+      onchange={(v) => (month = v)}
+    />
     <input type="number" class="year" bind:value={year} aria-label={t('world.dateYear')} />
   {:else}
     <label

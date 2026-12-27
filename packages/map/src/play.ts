@@ -37,3 +37,14 @@ export function playChanges(before: HexMap, after: HexMap): PlayPart[] | null {
   if (rest(before) !== rest(after)) return null
   return PLAY_PARTS.filter((part) => canonical(before[part]) !== canonical(after[part]))
 }
+
+/**
+ * The characters a map's party has: its trip's (`session.members`), or before one starts
+ * those the map brings to it (`rules.members`). None without rules.
+ */
+export function mapParty(map: Pick<HexMap, 'play'>): { id: string; name?: string }[] {
+  const rules = map.play?.rules
+  if (!rules) return []
+  const session = rules.session as { members?: { id: string; name?: string }[] } | null
+  return session?.members ?? rules.members ?? []
+}
