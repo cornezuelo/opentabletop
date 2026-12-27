@@ -8,6 +8,8 @@
     detail?: string
     /** Why it can't be chosen now, in words: shown under it, greyed. Absent: it can. */
     unavailable?: string
+    /** The group it's listed under (terrains by kind, trips by campaign): a heading above the first of each. */
+    group?: string
   }
 </script>
 
@@ -125,6 +127,9 @@
   {#if open}
     <ul class="list" class:up id="{uid}-list" role="listbox" aria-label={label}>
       {#each options as option, i (option.value)}
+        {#if option.group !== undefined && option.group !== options[i - 1]?.group}
+          <li class="group" role="presentation">{option.group}</li>
+        {/if}
         <li
           id="{uid}-{i}"
           role="option"
@@ -149,6 +154,16 @@
 </div>
 
 <style>
+  .group {
+    padding: 8px 10px 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: default;
+  }
+
   .select {
     position: relative;
     display: inline-block;

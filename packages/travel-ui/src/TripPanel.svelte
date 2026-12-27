@@ -97,6 +97,7 @@
     dicePreferences,
     InfoTip,
     markdownText,
+    Select,
     StyledText,
     Tabs,
     tooltip,
@@ -1119,17 +1120,15 @@
         >{/if}</button
     >
     {#each params as [key, param] (key)}
-      <select
-        aria-label={paramName(key, param)}
-        use:tooltip={paramName(key, param)}
-        value={choiceOf(id, key, param)}
-        onchange={(e) =>
-          (chosen = { ...chosen, [id]: { ...chosen[id], [key]: e.currentTarget.value } })}
-      >
-        {#each param.choices ?? [] as c (String(choiceId(c)))}<option value={String(choiceId(c))}
-            >{choiceName(c)}</option
-          >{/each}
-      </select>
+      <Select
+        label={paramName(key, param)}
+        value={String(choiceOf(id, key, param))}
+        options={(param.choices ?? []).map((c) => ({
+          value: String(choiceId(c)),
+          label: choiceName(c),
+        }))}
+        onchange={(v) => (chosen = { ...chosen, [id]: { ...chosen[id], [key]: v } })}
+      />
     {/each}
   </span>
 {/snippet}
@@ -1221,33 +1220,32 @@
 {/snippet}
 {#snippet rollWayChoice()}
   <!-- Never chosen yet: it asks, marked, until the player says (their preference from then on). -->
-  <label class="way" class:unset={!dicePreferences.rolls}
-    ><span
+  <div class="way" class:unset={!dicePreferences.rolls}>
+    <span
       >{t(dicePreferences.rolls ? 'rollWay.label' : 'rollWay.ask')}<InfoTip
         markdown={t('rollWay.help')}
       /></span
     >
-    <select
+    <Select
+      label={t('rollWay.label')}
       value={dicePreferences.rolls ?? 'computer'}
-      onchange={(e) => {
-        const way = e.currentTarget.value as DiceRolls
-        onedit((s) => setRollWay(s, way))
-      }}
-    >
-      {#each DICE_ROLLS as way (way)}<option value={way}>{t(`rollWay.${way}`)}</option>{/each}
-    </select></label
-  >
+      options={DICE_ROLLS.map((way) => ({ value: way, label: t(`rollWay.${way}`) }))}
+      onchange={(way) => onedit((s) => setRollWay(s, way as DiceRolls))}
+    />
+  </div>
 {/snippet}
 {#snippet whoRolls()}
-  <select
-    class="who"
-    aria-label={t('rolls.label')}
-    value={session.rolls ?? ''}
-    onchange={(e) => setRolls(e.currentTarget.value)}
-  >
-    <option value="">{t('rolls.best')}</option>
-    {#each session.members ?? [] as m (m.id)}<option value={m.id}>{m.name ?? m.id}</option>{/each}
-  </select>
+  <span class="who">
+    <Select
+      label={t('rolls.label')}
+      value={session.rolls ?? ''}
+      options={[
+        { value: '', label: t('rolls.best') },
+        ...(session.members ?? []).map((m) => ({ value: m.id, label: m.name ?? m.id })),
+      ]}
+      onchange={setRolls}
+    />
+  </span>
 {/snippet}
 
 {#snippet now()}
@@ -1669,32 +1667,32 @@
     <!-- What you can do: its head has the way of moving and Undo, small. -->
     <div class="act-head" hidden={!!fight}>
       <p class="overline">{t('actionsHead')}</p>
-      <label class="mode" hidden={scene}>
-        <span
-          >{t(
-            'travelMode',
-          )}{#if localize(system.rules.modes[travel.mode]?.description, locale, 'en')}<InfoTip
-              markdown={localize(system.rules.modes[travel.mode]?.description, locale, 'en')}
-            />{/if}</span
-        >
-        <select
-          value={travel.mode}
-          onchange={(e) => {
-            const mode = e.currentTarget.value
-            onedit((s) => ({ ...s, travel: { ...s.travel, mode } }))
-          }}
-        >
-          {#each Object.keys(system.rules.modes) as mode (mode)}
-            {@const because = mode === travel.mode ? '' : why(blocked[`mode.${mode}`])}
-            <option value={mode} disabled={!!because}
-              >{modeName(mode)} ({speedOf(mode)}){because
-                ? ` — ${markdownText(because)}`
-                : ''}</option
-            >
-          {/each}
-        </select>
-      </label>
-      {#if !fight}{@render undo(true)}{/if}
+      <div class="tools">
+        <div class="mode" hidden={scene}>
+          <span
+            >{t(
+              'travelMode',
+            )}{#if localize(system.rules.modes[travel.mode]?.description, locale, 'en')}<InfoTip
+                markdown={localize(system.rules.modes[travel.mode]?.description, locale, 'en')}
+              />{/if}</span
+          >
+          <!-- A way that can't be chosen now stays in the list, greyed, saying why. -->
+          <Select
+            label={t('travelMode')}
+            value={travel.mode}
+            options={Object.keys(system.rules.modes).map((mode) => {
+              const because = mode === travel.mode ? '' : why(blocked[`mode.${mode}`])
+              return {
+                value: mode,
+                label: `${modeName(mode)} (${speedOf(mode)})`,
+                ...(because && { unavailable: markdownText(because) }),
+              }
+            })}
+            onchange={(mode) => onedit((s) => ({ ...s, travel: { ...s.travel, mode } }))}
+          />
+        </div>
+        {#if !fight}{@render undo(true)}{/if}
+      </div>
     </div>
     <!-- Nothing goes on while a share waits for who gives it, or an item for room. -->
     <!-- In a fight what's done is in its panel (on the foes' cards and its turn's bar). -->
@@ -1958,18 +1956,18 @@
           aria-label={t('filter.search')}
           bind:value={journalFilter.search}
         />
-        <label class="level">
+        <div class="level">
           <span>{t('filter.level')}<InfoTip markdown={t('filter.levelHelp')} /></span>
-          <select
+          <Select
+            label={t('filter.level')}
             value={journalFilter.level}
-            onchange={(e) =>
-              journalFilter.setLevel(e.currentTarget.value as (typeof JOURNAL_LEVELS)[number])}
-          >
-            {#each JOURNAL_LEVELS as level (level)}
-              <option value={level}>{t(`filter.levels.${level}`)}</option>
-            {/each}
-          </select>
-        </label>
+            options={JOURNAL_LEVELS.map((level) => ({
+              value: level,
+              label: t(`filter.levels.${level}`),
+            }))}
+            onchange={(v) => journalFilter.setLevel(v as (typeof JOURNAL_LEVELS)[number])}
+          />
+        </div>
         <button
           class="export"
           aria-label={t('exportJournal')}
@@ -1999,25 +1997,27 @@
     {:else if tab === 'options'}
       {@render options?.()}
       {#if !scene}
-        <label class="way"
-          ><span>{t('pace.label')}<InfoTip markdown={t('pace.help')} /></span>
-          <select
+        <div class="way">
+          <span>{t('pace.label')}<InfoTip markdown={t('pace.help')} /></span>
+          <Select
+            label={t('pace.label')}
             value={pacing.pace}
-            onchange={(e) => pacing.setPace(e.currentTarget.value as (typeof PACES)[number])}
-          >
-            {#each PACES as pace (pace)}<option value={pace}>{t(`pace.${pace}`)}</option>{/each}
-          </select></label
-        >
+            options={PACES.map((pace) => ({ value: pace, label: t(`pace.${pace}`) }))}
+            onchange={(v) => pacing.setPace(v as (typeof PACES)[number])}
+          />
+        </div>
       {/if}
       {@render rollWayChoice()}
       <!-- How much stops for the player: the trip's skipping pauses and this browser's
            stopping at every important moment, as one choice. -->
-      <label class="way"
-        ><span>{t('stops.label')}<InfoTip markdown={t('stops.help')} /></span>
-        <select
+      <div class="way">
+        <span>{t('stops.label')}<InfoTip markdown={t('stops.help')} /></span>
+        <Select
+          label={t('stops.label')}
           value={stopsOf(session)}
-          onchange={(e) => {
-            const stops = e.currentTarget.value as Stops
+          options={STOPS.map((stops) => ({ value: stops, label: t(`stops.${stops}`) }))}
+          onchange={(v) => {
+            const stops = v as Stops
             beatsSeen.setStop(stops === 'every')
             onedit((s) => {
               const next = { ...s }
@@ -2026,10 +2026,8 @@
               return next
             })
           }}
-        >
-          {#each STOPS as stops (stops)}<option value={stops}>{t(`stops.${stops}`)}</option>{/each}
-        </select></label
-      >
+        />
+      </div>
       {#if system.encounter || system.scenes}
         <label class="check skip"
           ><input
@@ -2280,9 +2278,11 @@
 
   /* The way of travelling: its name and its choice, on one line. */
   /* The actions' head: their name, then the way of moving and Undo, small, at its right. */
+  /* Narrow, the way of moving and Undo go under the heading, never cutting it. */
   .act-head {
     display: flex;
-    gap: 6px;
+    flex-wrap: wrap;
+    gap: 4px 6px;
     align-items: center;
     min-width: 0;
   }
@@ -2293,12 +2293,17 @@
   }
 
   .act-head .overline {
-    flex: 1;
-    min-width: 0;
+    flex: 1 0 auto;
     margin: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* The way of moving and Undo, together at the right (under the heading when narrow). */
+  .act-head .tools {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-left: auto;
   }
 
   .act-head .mode {
@@ -2310,10 +2315,7 @@
     color: var(--text-muted);
   }
 
-  .act-head select {
-    min-width: 0;
-    max-width: 150px;
-    padding: 2px 4px;
+  .act-head .mode :global(.toggle) {
     font-size: 12px;
   }
 
@@ -2438,7 +2440,6 @@
     gap: 8px;
   }
 
-  select,
   input[type='number'] {
     width: 100%;
     min-width: 0;
@@ -2500,6 +2501,12 @@
     cursor: default;
   }
 
+  /* The theme's primary writes in the page's colour, for its filled look: unfilled while it
+     can't be pressed, it keeps the text's, or its words vanish. */
+  .actions .primary:disabled {
+    color: var(--text);
+  }
+
   /* What may follow the turn just played, beside it on the fight's stage. */
   .followers {
     display: flex;
@@ -2543,18 +2550,21 @@
     border-bottom-right-radius: 0;
   }
 
-  .take select {
+  /* An action's choices joined to its button, as one piece. */
+  .take :global(.select) {
+    display: flex;
+  }
+
+  .take :global(.select .toggle) {
     max-width: 10em;
-    padding: 0 4px;
+    height: 100%;
+    padding: 0 6px;
     font-size: 12px;
-    color: inherit;
-    background: var(--bg);
-    border: 1px solid var(--panel-border);
     border-left: none;
     border-radius: 0;
   }
 
-  .take select:last-child {
+  .take :global(.select:last-child .toggle) {
     border-top-right-radius: 6px;
     border-bottom-right-radius: 6px;
   }

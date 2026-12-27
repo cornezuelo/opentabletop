@@ -167,6 +167,11 @@ export interface FailedPair {
   op: Operator
   asked: unknown
   negated?: boolean
+  /**
+   * The branches of one `any` that all failed, numbered alike: any one of them would have
+   * done (said "… or …", not as if all were needed).
+   */
+  either?: number
 }
 
 /**
@@ -180,7 +185,8 @@ export function explain(
   options: MatchOptions = {},
 ): FailedPair[] {
   if (condition === undefined) return []
-  return reasons(condition, context, options.roller, false, 0)
+  const anys = { next: 0 }
+  return reasons(condition, context, options.roller, false, 0, anys)
 }
 
 /**
@@ -193,19 +199,23 @@ function reasons(
   roller: Roller | undefined,
   negated: boolean,
   depth: number,
+  anys: { next: number },
 ): FailedPair[] {
   if (depth > MAX_DEPTH) return []
   const holds = evaluate(condition, context, roller, depth)
   if (holds !== negated) return []
   const inner = (c: Condition, flip = false) =>
-    reasons(c, context, roller, flip ? !negated : negated, depth + 1)
+    reasons(c, context, roller, flip ? !negated : negated, depth + 1, anys)
   const out: FailedPair[] = []
   for (const [key, value] of Object.entries(condition)) {
     const part = { [key]: value } as Condition
     // A key that does what the whole should: not a reason.
     if (evaluate(part, context, roller, depth + 1) !== negated) continue
     if ((key === 'all' || key === 'any') && Array.isArray(value)) {
-      out.push(...(value as Condition[]).flatMap((c) => inner(c)))
+      const pairs = (value as Condition[]).flatMap((c) => inner(c))
+      // An `any` failing: each of its branches would have done (under a `not`, an `all`).
+      const either = (key === 'any') !== negated && pairs.length > 1 ? ++anys.next : undefined
+      out.push(...pairs.map((p) => (either && p.either === undefined ? { ...p, either } : p)))
       continue
     }
     if (key === 'not' && isObject(value) && !isComparison(value)) {

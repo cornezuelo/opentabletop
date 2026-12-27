@@ -2,7 +2,7 @@
   import type { Campaign } from '@open-tabletop/campaign'
   import { roster } from '@open-tabletop/character-ui'
   import type { TravelSystem, Use } from '@open-tabletop/session'
-  import { busy, confirmAction, InfoTip } from '@open-tabletop/ui-kit'
+  import { busy, confirmAction, InfoTip, Select } from '@open-tabletop/ui-kit'
   import { untrack } from 'svelte'
   import { translator } from './i18n'
   import { terrainName } from './terrains'
@@ -96,12 +96,15 @@
 <div class="scenes">
   <div class="bar">
     {#if list.length}
-      <label class="field">
+      <div class="field">
         <span>{t('scenes.title')}<InfoTip markdown={t('scenes.help')} /></span>
-        <select value={shown?.id} onchange={(e) => onopen(e.currentTarget.value)}>
-          {#each list as s (s.id)}<option value={s.id}>{sceneLabel(s)}</option>{/each}
-        </select>
-      </label>
+        <Select
+          label={t('scenes.title')}
+          value={shown?.id ?? ''}
+          options={list.map((s) => ({ value: s.id, label: sceneLabel(s) }))}
+          onchange={onopen}
+        />
+      </div>
       {#if shown}
         <label class="field">
           <span>{t('trips.name')}</span>

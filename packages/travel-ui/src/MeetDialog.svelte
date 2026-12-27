@@ -12,7 +12,7 @@
   import type { CharacterState } from '@open-tabletop/character-engine'
   import { OracleError, type OracleEngine } from '@open-tabletop/oracle-engine'
   import { CharacterCard, roster } from '@open-tabletop/character-ui'
-  import { confirmAction, InfoTip, Markdown, Tabs, tooltip } from '@open-tabletop/ui-kit'
+  import { confirmAction, InfoTip, Select, Markdown, Tabs, tooltip } from '@open-tabletop/ui-kit'
   import { translator } from './i18n'
   import { templateChoices } from './present'
 
@@ -149,12 +149,15 @@
     <div class="panel" id="meet-panel" aria-labelledby="meet-tab-{tab}">
       {#if tab === 'new'}
         <div class="what">
-          <label class="field">
+          <div class="field">
             <span>{t('meet.what')}<InfoTip markdown={t('meet.whatHelp')} /></span>
-            <select bind:value={template}>
-              {#each choices as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
-            </select>
-          </label>
+            <Select
+              label={t('meet.what')}
+              value={template}
+              options={choices.map((c) => ({ value: c.id, label: c.name }))}
+              onchange={(v) => (template = v)}
+            />
+          </div>
           {#if named}
             <button
               type="button"

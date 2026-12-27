@@ -19,7 +19,7 @@
   } from '@open-tabletop/session'
   import type { CharacterState } from '@open-tabletop/character-engine'
   import { CharacterCard, characterUrl, roster } from '@open-tabletop/character-ui'
-  import { confirmAction, InfoTip, Markdown, tooltip } from '@open-tabletop/ui-kit'
+  import { confirmAction, InfoTip, Select, Markdown, tooltip } from '@open-tabletop/ui-kit'
   import type { Snippet } from 'svelte'
   import Section from './Section.svelte'
   import { translator } from './i18n'
@@ -230,42 +230,32 @@
       </details>
     {/if}
     {#if party && choices.length}
-      <label class="from">
+      <div class="from">
         <span>{t('present.add')}<InfoTip markdown={t('present.addHelp')} /></span>
-        <select
+        <Select
+          label={t('present.add')}
           value=""
-          onchange={(e) => {
-            const id = e.currentTarget.value
-            e.currentTarget.value = ''
-            if (id) add(id)
-          }}
-        >
-          <option value="">{t('members.choose')}</option>
-          {#each choices as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
-        </select>
-      </label>
+          placeholder={t('members.choose')}
+          options={choices.map((c) => ({ value: c.id, label: c.name }))}
+          onchange={(id) => id && add(id)}
+        />
+      </div>
     {/if}
     {#if available.length}
-      <label class="from">
+      <div class="from">
         <span>{t('present.fromRoster')}<InfoTip markdown={t('present.fromRosterHelp')} /></span>
-        <select
+        <Select
+          label={t('present.fromRoster')}
           value=""
-          onchange={(e) => {
-            const id = e.currentTarget.value
-            e.currentTarget.value = ''
-            if (id) void bring(id)
-          }}
-        >
-          <option value="">{t('members.choose')}</option>
-          {#each available as e (e.character.id)}
-            <option value={e.character.id}
-              >{e.character.name || e.character.id}{e.playing
-                ? ` (${t('members.playsIn', { place: e.playing.name })})`
-                : ''}</option
-            >
-          {/each}
-        </select>
-      </label>
+          placeholder={t('members.choose')}
+          options={available.map((e) => ({
+            value: e.character.id,
+            label: e.character.name || e.character.id,
+            ...(e.playing && { detail: t('members.playsIn', { place: e.playing.name }) }),
+          }))}
+          onchange={(id) => id && void bring(id)}
+        />
+      </div>
     {/if}
   </div>
 </Section>

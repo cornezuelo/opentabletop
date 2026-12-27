@@ -203,8 +203,26 @@ describe('why a condition fails', () => {
         context,
       ),
     ).toEqual([
-      { path: 'trip.weather', value: 'storm', op: 'eq', asked: 'clear' },
-      { path: 'place.danger', value: 3, op: 'lt', asked: 2 },
+      // Alternatives, numbered alike: either would have done.
+      { path: 'trip.weather', value: 'storm', op: 'eq', asked: 'clear', either: 1 },
+      { path: 'place.danger', value: 3, op: 'lt', asked: 2, either: 1 },
+    ])
+    // Two anys: two sets of alternatives; a pair beside them is needed by itself.
+    expect(
+      explain(
+        {
+          any: [{ 'trip.weather': 'clear' }, { 'place.danger': 1 }],
+          'trip.marched': { lt: 8 },
+          all: [{ any: [{ 'time.tags': 'day' }, { 'place.danger': 0 }] }],
+        },
+        context,
+      ).map((p) => [p.path, p.either]),
+    ).toEqual([
+      ['trip.weather', 1],
+      ['place.danger', 1],
+      ['trip.marched', undefined],
+      ['time.tags', 2],
+      ['place.danger', 2],
     ])
     // An `unless` is a `not`: the pair that held, negated.
     expect(explain({ not: { 'time.tags': 'dark', 'place.danger': 9 } }, context)).toEqual([])

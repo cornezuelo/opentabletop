@@ -16,6 +16,7 @@
     groupByCampaign,
     InfoTip,
     playing as playingCampaign,
+    Select,
     startMapUrl,
   } from '@open-tabletop/ui-kit'
   import { untrack } from 'svelte'
@@ -213,24 +214,23 @@
         >
         <div class="rows">
           <div class="trips">
-            <label class="field">
+            <div class="field">
               <span>{t('trips.title')}<InfoTip text={t('trips.help')} /></span>
-              <select value={trip.saved.id} onchange={(e) => openTrip(e.currentTarget.value)}>
-                {#each tripGroups as group (group.campaign ?? '')}
-                  {#if tripGroups.length > 1 || group.campaign}
-                    <optgroup label={group.campaign ? group.name : t('trips.ownCampaigns')}>
-                      {#each group.items as saved (saved.id)}
-                        <option value={saved.id}>{tripLabel(saved)}</option>
-                      {/each}
-                    </optgroup>
-                  {:else}
-                    {#each group.items as saved (saved.id)}
-                      <option value={saved.id}>{tripLabel(saved)}</option>
-                    {/each}
-                  {/if}
-                {/each}
-              </select>
-            </label>
+              <Select
+                label={t('trips.title')}
+                value={trip.saved.id}
+                options={tripGroups.flatMap((group) =>
+                  group.items.map((saved) => ({
+                    value: saved.id,
+                    label: tripLabel(saved),
+                    ...((tripGroups.length > 1 || group.campaign) && {
+                      group: group.campaign ? group.name : t('trips.ownCampaigns'),
+                    }),
+                  })),
+                )}
+                onchange={openTrip}
+              />
+            </div>
             <label class="field">
               <span>{t('trips.name')}</span>
               <input
@@ -244,28 +244,28 @@
             <button class="danger" onclick={removeTrip}>{t('trips.delete')}</button>
           </div>
           {#if trip.inCampaigns}
-            <label class="field campaign">
+            <div class="field campaign">
               <span>{t('campaign.title')}<InfoTip text={t('campaign.help')} /></span>
-              <select
+              <Select
+                label={t('campaign.title')}
                 value={trip.saved.campaign}
-                onchange={async (e) => {
-                  const select = e.currentTarget
-                  // Cancelled: the choice shows the campaign the trip is still in.
-                  if (!(await trip.joinCampaign(select.value))) select.value = trip.saved.campaign
-                }}
-              >
-                <option value={trip.saved.id}>{t('campaign.own')}</option>
-                {#each others as c (c.id)}
-                  <option value={c.id}>{c.name}</option>
-                {/each}
-                {#if trip.saved.campaign !== trip.saved.id && !others.some((c) => c.id === trip.saved.campaign)}
-                  <option value={trip.saved.campaign}
-                    >{trip.campaign?.name || trip.saved.campaign}</option
-                  >
-                {/if}
-              </select>
+                options={[
+                  { value: trip.saved.id, label: t('campaign.own') },
+                  ...others.map((c) => ({ value: c.id, label: c.name })),
+                  ...(trip.saved.campaign !== trip.saved.id &&
+                  !others.some((c) => c.id === trip.saved.campaign)
+                    ? [
+                        {
+                          value: trip.saved.campaign,
+                          label: trip.campaign?.name || trip.saved.campaign,
+                        },
+                      ]
+                    : []),
+                ]}
+                onchange={(id) => void trip.joinCampaign(id)}
+              />
               <a class="open" href={campaignUrl(trip.saved.campaign)}>{t('campaign.open')}</a>
-            </label>
+            </div>
           {/if}
           <TripSetup {systems} system={system.id} {locale} bind:season onrestart={start} />
         </div>

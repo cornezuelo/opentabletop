@@ -96,7 +96,6 @@ describe('those present', () => {
     let shown = text()
     expect(shown).toContain('Nobody here.')
     expect(shown).toContain('Add from the bestiary')
-    expect(shown).toContain('Grey wolf')
 
     // Three wolves and their leader come (without one they break), as an encounter's
     // effects would make them; and the Wyrm.

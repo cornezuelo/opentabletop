@@ -11,7 +11,7 @@
     type TravelSystem,
   } from '@open-tabletop/session'
   import { characterUrl, roster, sheetText } from '@open-tabletop/character-ui'
-  import { ask, confirmAction, InfoTip, tooltip } from '@open-tabletop/ui-kit'
+  import { ask, confirmAction, InfoTip, Select, tooltip } from '@open-tabletop/ui-kit'
   import { translator } from './i18n'
 
   /**
@@ -111,26 +111,20 @@
     >
   {/if}
   {#if available.length}
-    <label class="from">
+    <div class="from">
       <span>{t('partySheet.fromRoster')}<InfoTip markdown={t('partySheet.fromRosterHelp')} /></span>
-      <select
+      <Select
+        label={t('partySheet.fromRoster')}
         value=""
-        onchange={(e) => {
-          const id = e.currentTarget.value
-          e.currentTarget.value = ''
-          if (id) void bring(id)
-        }}
-      >
-        <option value="">{t('members.choose')}</option>
-        {#each available as e (e.character.id)}
-          <option value={e.character.id}
-            >{e.character.name || e.character.id}{e.playing
-              ? ` (${t('members.playsIn', { place: e.playing.name })})`
-              : ''}</option
-          >
-        {/each}
-      </select>
-    </label>
+        placeholder={t('members.choose')}
+        options={available.map((e) => ({
+          value: e.character.id,
+          label: e.character.name || e.character.id,
+          ...(e.playing && { detail: t('members.playsIn', { place: e.playing.name }) }),
+        }))}
+        onchange={(id) => id && void bring(id)}
+      />
+    </div>
   {/if}
 </div>
 

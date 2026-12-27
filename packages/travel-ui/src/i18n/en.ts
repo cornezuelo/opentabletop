@@ -622,6 +622,8 @@ export const en = {
     yes: 'yes',
     no: 'no',
     or: ' or ',
+    // Between the alternatives of an `any`, none of which holds.
+    orElse: ', or ',
     among: '{what} is among {name}',
     notAmong: '{what} isn’t among {name}',
     has: {
@@ -651,6 +653,21 @@ export const en = {
       place_terrain: 'the terrain',
       place_danger: 'the place’s danger',
       place_tags: 'the place’s tags',
+      place_region: 'the region',
+      trip_day: 'the day of the trip',
+      time_month: 'the month',
+      time_weekday: 'the day of the week',
+      time_watch: 'the watch',
+    },
+    holdsFact: {
+      place_water: 'the place is on water',
+      time_daylight: 'it’s daylight',
+      trip_arrived: 'the party has arrived',
+    },
+    unsetFact: {
+      place_water: 'the place isn’t on water',
+      time_daylight: 'it’s dark',
+      trip_arrived: 'the party hasn’t arrived',
     },
   },
   stop: {

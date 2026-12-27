@@ -102,6 +102,8 @@ interface FailedPair {
   op: string
   asked: unknown
   negated?: boolean
+  /** The branches of one `any`, numbered alike: alternatives (see `@open-tabletop/conditions`). */
+  either?: number
 }
 
 /** The facts a condition reads most, named for players (the rest by their path). */
@@ -118,7 +120,15 @@ const FACT_NAMES = new Set([
   'place.terrain',
   'place.danger',
   'place.tags',
+  'place.region',
+  'trip.day',
+  'time.month',
+  'time.weekday',
+  'time.watch',
 ])
+
+/** The yes-or-no facts, each said as a sentence ("the place is on water"), never by its key. */
+const YES_NO_FACTS = new Set(['place.water', 'time.daylight', 'trip.arrived'])
 
 /** The facts that are lists, said by what they have ("the place isn't tagged ferry"). */
 const LIST_FACTS = new Set(['trip.connections', 'trip.crossing', 'time.tags', 'place.tags'])
@@ -135,9 +145,20 @@ export function failedText(
     valueName,
     dayValues,
     terrainName,
-  }: Pick<JournalContext, 't' | 'valueName' | 'dayValues' | 'terrainName'>,
+    calendar,
+    locale,
+  }: Pick<JournalContext, 't' | 'valueName' | 'dayValues' | 'terrainName' | 'calendar' | 'locale'>,
 ): string {
   const full = (path: string) => FACT_PATHS[path] ?? path
+  /** A tag of the day's parts, by the parts that have it ("the grey hour or night"). */
+  const tagWords = (tag: string): string => {
+    const names = (calendar?.divisions ?? []).flatMap((d) =>
+      d.parts
+        .filter((p) => p.tags.includes(tag))
+        .map((p) => localize(p.name, locale ?? 'en', 'en') ?? p.id),
+    )
+    return names.length ? [...new Set(names)].join(t('why.or')) : tag
+  }
   const nameOf = (path: string): string => {
     const p = full(path)
     const [, scope, id] = /^(party\.stats|party\.resources|today|yesterday)\.(.+)$/.exec(p) ?? []
@@ -159,6 +180,7 @@ export function failedText(
       return formatClock({ hour: Math.floor(minutes / 60), minute: minutes % 60 })
     }
     if (typeof v === 'string' && full(path) === 'place.terrain') return terrainName?.(v) ?? v
+    if (typeof v === 'string' && full(path) === 'time.tags') return tagWords(v)
     if (typeof v === 'number' && full(path) === 'trip.marched') return durationText(v * 60)
     // Hours marched and the like, to two decimals at most (8.01, not 8.01111111111095).
     if (typeof v === 'number') return String(Math.round(v * 100) / 100)
@@ -175,28 +197,41 @@ export function failedText(
       ? t(`why.${has ? 'has' : 'lacks'}.${fact.replace('.', '_')}` as TravelUiKey, params)
       : t(has ? 'why.among' : 'why.notAmong', params)
   }
-  return failed
-    .map(({ path, value, op, asked, negated }) => {
-      const name = nameOf(path)
-      if (
-        (Array.isArray(value) || (value == null && LIST_FACTS.has(full(path)))) &&
-        (op === 'eq' || op === 'in' || op === 'not')
-      ) {
-        // It fails lacking what's asked, or (under a `not`, or `not:` itself) having it.
-        const has = !!negated !== (op === 'not')
-        const list = Array.isArray(value) ? value : []
-        const wanted = Array.isArray(asked) ? asked : [asked]
-        return listText(path, has, has ? wanted.filter((x) => list.includes(x)) : asked)
-      }
-      // A yes-or-no value (a value of the day, a condition): whether it holds.
-      if (op === 'eq' && typeof asked === 'boolean') {
-        const holdsNow = negated ? asked : !asked
-        return t(holdsNow ? 'why.holds' : 'why.unset', { name })
-      }
-      const params = { name, value: valueText(path, value), asked: valueText(path, asked) }
-      return negated ? t('why.is', params) : t(`why.op.${op}` as TravelUiKey, params)
-    })
-    .join('; ')
+  const texts = failed.map(({ path, value, op, asked, negated }) => {
+    const name = nameOf(path)
+    if (
+      (Array.isArray(value) || (value == null && LIST_FACTS.has(full(path)))) &&
+      (op === 'eq' || op === 'in' || op === 'not')
+    ) {
+      // It fails lacking what's asked, or (under a `not`, or `not:` itself) having it.
+      const has = !!negated !== (op === 'not')
+      const list = Array.isArray(value) ? value : []
+      const wanted = Array.isArray(asked) ? asked : [asked]
+      return listText(path, has, has ? wanted.filter((x) => list.includes(x)) : asked)
+    }
+    // A yes-or-no value (a value of the day, a condition): whether it holds.
+    if (op === 'eq' && typeof asked === 'boolean') {
+      const holdsNow = negated ? asked : !asked
+      const fact = full(path)
+      if (YES_NO_FACTS.has(fact))
+        return t(
+          `why.${holdsNow ? 'holdsFact' : 'unsetFact'}.${fact.replace('.', '_')}` as TravelUiKey,
+        )
+      return t(holdsNow ? 'why.holds' : 'why.unset', { name })
+    }
+    const params = { name, value: valueText(path, value), asked: valueText(path, asked) }
+    return negated ? t('why.is', params) : t(`why.op.${op}` as TravelUiKey, params)
+  })
+  // The branches of one `any` are alternatives: "… or …"; the rest each needed: "…; …".
+  return texts
+    .map((text, i) =>
+      i === 0
+        ? text
+        : failed[i].either !== undefined && failed[i].either === failed[i - 1].either
+          ? `${t('why.orElse')}${text}`
+          : `; ${text}`,
+    )
+    .join('')
 }
 
 /** Why something can't be done now, in words ('' when the system simply has no such thing). */

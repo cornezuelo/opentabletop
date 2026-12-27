@@ -1,6 +1,6 @@
 <script lang="ts">
   import { seasonsFor, systemName, type Season, type TravelSystem } from '@open-tabletop/session'
-  import { InfoTip, tooltip } from '@open-tabletop/ui-kit'
+  import { InfoTip, Select, tooltip } from '@open-tabletop/ui-kit'
   import { idText, translator } from './i18n'
 
   /** Choose the travel system and starting season, and start a new trip, on one line. */
@@ -65,23 +65,20 @@
   {#if systemNote}
     <strong class="name">{current ? systemName(current, locale) : system}</strong>
   {:else}
-    <select
-      class="system"
-      aria-label={t('system')}
+    <Select
+      label={t('system')}
       value={system}
-      onchange={(e) => onrestart(e.currentTarget.value, season)}
-    >
-      {#each systems as s (s.id)}
-        <option value={s.id}>{systemName(s, locale)}</option>
-      {/each}
-    </select>
+      options={systems.map((s) => ({ value: s.id, label: systemName(s, locale) }))}
+      onchange={(id) => onrestart(id, season)}
+    />
   {/if}
   {#if !startNote}
-    <select class="season" aria-label={t('startSeason')} bind:value={season}>
-      {#each seasons as s (s)}
-        <option value={s}>{idText(t, `seasons.${s}`, s)}</option>
-      {/each}
-    </select>
+    <Select
+      label={t('startSeason')}
+      value={season}
+      options={seasons.map((s) => ({ value: s, label: idText(t, `seasons.${s}`, s) }))}
+      onchange={(s) => (season = s)}
+    />
   {/if}
   <button class:primary use:tooltip={t('tips.newTrip')} onclick={() => onrestart(system, season)}
     >{startLabel ?? t('newTrip')}</button
@@ -103,16 +100,6 @@
 
   .name {
     font-weight: 600;
-  }
-
-  .system {
-    flex: 1 1 8em;
-    min-width: 0;
-  }
-
-  .season {
-    flex: 0 1 auto;
-    min-width: 0;
   }
 
   button {

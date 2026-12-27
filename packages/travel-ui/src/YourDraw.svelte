@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { DrawnCard, WantedDraw } from '@open-tabletop/oracle-engine'
   import { mathRandom } from '@open-tabletop/random'
-  import { CardDeal, InfoTip, MoreMenu, StyledText, tooltip } from '@open-tabletop/ui-kit'
+  import { CardDeal, InfoTip, Select, MoreMenu, StyledText, tooltip } from '@open-tabletop/ui-kit'
   import { translator } from './i18n'
 
   /**
@@ -108,15 +108,16 @@
   {#if choosing}
     <!-- A card of a deck of the player's own: which one came out, and which way up. -->
     <div class="row">
-      <label
-        >{t('yourDraw.card')}
-        <select bind:value={chosen}>
-          <option value=""></option>
-          {#each draw.cards as card (card.key)}
-            <option value={card.key}>{card.text ?? card.key}</option>
-          {/each}
-        </select></label
-      >
+      <div class="card-choice">
+        {t('yourDraw.card')}
+        <Select
+          label={t('yourDraw.card')}
+          value={chosen}
+          placeholder="…"
+          options={draw.cards.map((card) => ({ value: card.key, label: card.text ?? card.key }))}
+          onchange={(v) => (chosen = v)}
+        />
+      </div>
       {#if draw.reversible !== undefined}
         <label><input type="checkbox" bind:checked={reversed} /> {t('yourDraw.reversed')}</label>
       {/if}
@@ -182,14 +183,15 @@
     gap: 6px;
   }
 
-  label {
+  label,
+  .card-choice {
     display: flex;
     align-items: center;
     gap: 4px;
     font-size: 12px;
   }
 
-  select {
+  .card-choice :global(.select) {
     max-width: 22em;
   }
 

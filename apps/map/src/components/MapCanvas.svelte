@@ -34,6 +34,7 @@
         if (destroyed) return app.destroy()
         renderer = new MapRenderer(app, canvas)
         view.fit = () => renderer?.fit()
+        view.uncover = () => renderer?.uncover()
         view.zoomBy = (factor) => renderer?.zoomBy(factor)
         view.exportCanvas = (options) => renderer!.exportCanvas(options)
         view.exportBounds = () => renderer!.exportBounds()
@@ -55,6 +56,7 @@
       destroyed = true
       observer.disconnect()
       view.fit = () => {}
+      view.uncover = () => {}
       view.zoomBy = () => {}
       view.centerOnPoint = () => {}
       view.exportCanvas = null

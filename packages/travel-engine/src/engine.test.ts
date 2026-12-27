@@ -1848,12 +1848,12 @@ describe('day and night, and marching as the system says', () => {
     expect(own.availability(at('12:00')).march).toBeUndefined()
     expect(own.availability(at('21:00')).march).toMatchObject({ condition: 'when' })
     // It says why: the pairs that failed, as written, with what they read and what they
-    // asked, for the journal to tell.
+    // asked, for the journal to tell; alternatives (by day, or by torchlight) numbered alike.
     expect(own.availability(at('21:00')).march).toEqual({
       condition: 'when',
       failed: [
-        { path: 'hour', value: 21, op: 'lt', asked: 20 },
-        { path: 'torchlit', value: undefined, op: 'eq', asked: true },
+        { path: 'hour', value: 21, op: 'lt', asked: 20, either: 1 },
+        { path: 'torchlit', value: undefined, op: 'eq', asked: true, either: 1 },
       ],
     })
     expect(own.apply(at('12:00'), { type: 'action', id: 'march' }).events.at(-1)).toMatchObject({

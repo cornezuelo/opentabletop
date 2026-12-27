@@ -33,7 +33,7 @@
     roster,
     SheetOrigin,
   } from '@open-tabletop/character-ui'
-  import { confirmAction, InfoTip, tooltip } from '@open-tabletop/ui-kit'
+  import { confirmAction, InfoTip, Select, tooltip } from '@open-tabletop/ui-kit'
   import type { Snippet } from 'svelte'
   import type { OracleEngine } from '@open-tabletop/oracle-engine'
   import Section from './Section.svelte'
@@ -266,18 +266,15 @@
 <Section title={t('members.title')} help={t('members.help')}>
   <!-- Who acts and who rolls, first in the section. -->
   {#if members.length > 1}
-    <label class="acting">
+    <div class="acting">
       <span>{t('members.acting')}<InfoTip markdown={t('members.actingHelp')} /></span>
-      <select
-        value={actingOf(session)}
-        onchange={(e) => {
-          const id = e.currentTarget.value
-          edit((s) => (s.acting = id))
-        }}
-      >
-        {#each members as m (m.id)}<option value={m.id}>{memberLabel(m)}</option>{/each}
-      </select>
-    </label>
+      <Select
+        label={t('members.acting')}
+        value={actingOf(session) ?? ''}
+        options={members.map((m) => ({ value: m.id, label: memberLabel(m) }))}
+        onchange={(id) => edit((s) => (s.acting = id))}
+      />
+    </div>
   {/if}
   {@render rolls?.()}
   <SheetOrigin sheet={system.sheet} {system} {locale} where={systemWhere} />
@@ -285,28 +282,28 @@
     <div class="roles">
       <h4 class="subhead">{t('members.roles')}<InfoTip markdown={t('members.rolesHelp')} /></h4>
       {#each roles as role (role.id)}
-        <label class="role">
+        <div class="role">
           <span
             >{role.name}{#if role.description || roleUses(role.id)}<InfoTip
                 markdown={[role.description, roleUses(role.id)].filter(Boolean).join('\n\n')}
               />{/if}</span
           >
-          <select
+          <Select
+            label={role.name}
             value={session.roles?.[role.id] ?? ''}
-            onchange={(e) => {
-              const id = e.currentTarget.value
+            options={[
+              { value: '', label: t('members.nobody') },
+              ...members.map((m) => ({ value: m.id, label: memberLabel(m) })),
+            ]}
+            onchange={(id) =>
               edit((s) => {
                 const next = { ...s.roles }
                 if (id) next[role.id] = id
                 else delete next[role.id]
                 s.roles = next
-              })
-            }}
-          >
-            <option value="">{t('members.nobody')}</option>
-            {#each members as m (m.id)}<option value={m.id}>{memberLabel(m)}</option>{/each}
-          </select>
-        </label>
+              })}
+          />
+        </div>
       {/each}
     </div>
   {/if}
@@ -402,26 +399,20 @@
   <div class="adding">
     <button class="add add-member" onclick={() => (making = true)}>{t('members.add')}</button>
     {#if available.length}
-      <label class="from">
+      <div class="from">
         <span>{t('members.fromRoster')}<InfoTip markdown={t('members.fromRosterHelp')} /></span>
-        <select
+        <Select
+          label={t('members.fromRoster')}
           value=""
-          onchange={(e) => {
-            const id = e.currentTarget.value
-            e.currentTarget.value = ''
-            if (id) void join(id)
-          }}
-        >
-          <option value="">{t('members.choose')}</option>
-          {#each available as e (e.character.id)}
-            <option value={e.character.id}
-              >{memberLabel(e.character)}{e.playing
-                ? ` (${t('members.playsIn', { place: e.playing.name })})`
-                : ''}</option
-            >
-          {/each}
-        </select>
-      </label>
+          placeholder={t('members.choose')}
+          options={available.map((e) => ({
+            value: e.character.id,
+            label: memberLabel(e.character),
+            ...(e.playing && { detail: t('members.playsIn', { place: e.playing.name }) }),
+          }))}
+          onchange={(id) => id && void join(id)}
+        />
+      </div>
     {/if}
   </div>
 </Section>

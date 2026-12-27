@@ -45,6 +45,23 @@
     session?.travel.pendingChecks[0]?.id ??
       (session?.travel.waiting ? `held:${session.travel.waiting.time}` : ''),
   )
+  /**
+   * The strip covers the map's top: fitting the map leaves room for it, and a map shown
+   * whole is fitted again as the strip appears (a trip starting), so its first cells aren't
+   * under it; a map zoomed into stays as it is.
+   */
+  function covering(strip: HTMLElement) {
+    const measure = () => (view.topInset = strip.offsetTop + strip.offsetHeight + 4)
+    measure()
+    view.uncover()
+    const observer = new ResizeObserver(measure)
+    observer.observe(strip)
+    return () => {
+      observer.disconnect()
+      view.topInset = 0
+    }
+  }
+
   let toldOf = ''
   $effect(() => {
     if (waitingFor && waitingFor !== toldOf && !playPanelShown())
@@ -54,7 +71,7 @@
 </script>
 
 {#if editor.mode === 'play' && play?.mode === 'rules' && play.rules && session && travels(system)}
-  <div class="strip">
+  <div class="strip" {@attach covering}>
     <TripStatus
       strip
       {system}

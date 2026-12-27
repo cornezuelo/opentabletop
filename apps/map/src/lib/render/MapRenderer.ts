@@ -54,6 +54,7 @@ import { IconTextures, type Crop } from './IconTextures'
 import { glyphShade } from './glyphs'
 import { mapStyle, styleImage } from '../styles'
 import { mapFocus } from './focus'
+import { view } from '../store/view'
 import {
   type NameHit,
   type NameTarget,
@@ -394,7 +395,8 @@ export class MapRenderer {
   /** The zoom that shows the whole map; none before it has a size. */
   private fitScale(): number | null {
     const bounds = this.terrainLayer.getLocalBounds()
-    const { width, height } = this.app.screen
+    const { width } = this.app.screen
+    const height = this.app.screen.height - this.coveredTop()
     if (bounds.width === 0 || width === 0) return null
     return clampZoom(Math.min(width / bounds.width, height / bounds.height) * 0.92)
   }
@@ -405,16 +407,36 @@ export class MapRenderer {
     this.zoomAt({ x: width / 2, y: height / 2 }, factor)
   }
 
+  /** The view's top covered over the map, at most a third of it (a short window keeps its map). */
+  private coveredTop(): number {
+    return Math.min(view.topInset, this.app.screen.height / 3)
+  }
+
+  /**
+   * Fits the map again when it's shown whole (as fitted, not zoomed into) and its top lies
+   * under what covers the view's: a trip's strip appearing over a fitted map.
+   */
+  uncover(): void {
+    const bounds = this.terrainLayer.getLocalBounds()
+    const scale = this.world.scale.y
+    const top = this.world.position.y + bounds.minY * scale
+    const whole = bounds.height * scale <= this.app.screen.height
+    if (whole && top < this.coveredTop()) this.fit()
+  }
+
   /** Centers the whole map in the view. */
   fit(): void {
     const scale = this.fitScale()
     if (!scale) return
     const bounds = this.terrainLayer.getLocalBounds()
-    const { width, height } = this.app.screen
+    const { width } = this.app.screen
+    // Under whatever covers the view's top (a trip's strip), not behind it.
+    const top = this.coveredTop()
+    const height = this.app.screen.height - top
     this.world.scale.set(scale)
     this.world.position.set(
       (width - bounds.width * scale) / 2 - bounds.minX * scale,
-      (height - bounds.height * scale) / 2 - bounds.minY * scale,
+      top + (height - bounds.height * scale) / 2 - bounds.minY * scale,
     )
     this.onViewChanged()
   }

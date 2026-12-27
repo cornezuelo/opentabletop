@@ -22,10 +22,22 @@ describe('how much stops', () => {
     setMode('rules')
     await restartRules(editor.campaign.system!, 'spring')
     tripTab.choose('options')
-    const chosen = () =>
-      /<option value="(\w+)"[^>]*selected/.exec(
-        render(PlayPanel).body.split('How much stops')[1] ?? '',
+    // The choice shows what's chosen on its button, by its words.
+    const words: Record<string, string> = {
+      'Only what needs you': 'needs',
+      'Pauses too': 'pauses',
+      'Every important moment': 'every',
+    }
+    const chosen = () => {
+      const label = /<span class="chosen[^"]*">([^<]+)</.exec(
+        render(PlayPanel)
+          .body.replace(/<!--[^>]*-->/g, '')
+          .split('How much stops')
+          .slice(1)
+          .join(''),
       )?.[1]
+      return label && words[label]
+    }
     expect(chosen()).toBe('pauses')
     editSession((s) => ({ ...s, skipPauses: true }))
     expect(chosen()).toBe('needs')

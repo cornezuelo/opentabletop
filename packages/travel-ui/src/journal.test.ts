@@ -2,7 +2,7 @@ import type { CharacterState } from '@open-tabletop/character-engine'
 import { loadPacks } from '@open-tabletop/oracle-engine'
 import { entryLevel, travelSystems, type JournalEntry } from '@open-tabletop/session'
 import { corePack, coreSystem, greyMarchesPack } from '../../session/src/core.testing'
-import { defaultCalendar } from '@open-tabletop/time'
+import { defaultCalendar, type Calendar } from '@open-tabletop/time'
 import { describe, expect, it } from 'vitest'
 import { durationText } from '@open-tabletop/ui-kit'
 import { translator } from './i18n'
@@ -36,6 +36,70 @@ describe('why an action needs someone acting', () => {
       { path: 'characters', op: 'exists', value: {}, asked: false },
     ] as Parameters<typeof failedText>[0]
     expect(failedText(failed, { t })).toBe('nobody is acting: add a character in the Party tab')
+  })
+})
+
+describe('why something can’t be done, in words', () => {
+  const calendar = {
+    ...defaultCalendar,
+    divisions: [
+      {
+        id: 'part',
+        numbered: false,
+        parts: [
+          { id: 'grey-hour', from: 240, name: 'the grey hour', tags: ['dark'] },
+          { id: 'day', from: 360, name: { en: 'day', es: 'día' }, tags: [] },
+          { id: 'night', from: 1200, name: { en: 'night', es: 'noche' }, tags: ['dark'] },
+        ],
+      },
+    ],
+  } as unknown as Calendar
+  const why = (failed: unknown[], locale = 'en') =>
+    failedText(failed as Parameters<typeof failedText>[0], {
+      t: translator(() => locale),
+      calendar,
+      locale,
+      terrainName: (id) => ({ plain: 'Plain', coast: 'Coast' })[id] ?? id,
+    })
+
+  it('says a yes-or-no fact as a sentence, never its key', () => {
+    expect(why([{ path: 'place.water', value: undefined, op: 'eq', asked: true }])).toBe(
+      'the place isn’t on water',
+    )
+    expect(why([{ path: 'time.daylight', value: true, op: 'eq', asked: false }])).toBe(
+      'it’s daylight',
+    )
+    expect(why([{ path: 'place.water', value: undefined, op: 'eq', asked: true }], 'es')).toBe(
+      'el sitio no está en el agua',
+    )
+  })
+
+  it('says a tag of the day by the parts that have it, in the UI language', () => {
+    const dark = [{ path: 'time.tags', value: [], op: 'eq', asked: 'dark' }]
+    expect(why(dark)).toBe('it isn’t the grey hour or night now')
+    expect(why(dark, 'es')).toBe('ahora no es the grey hour o noche')
+  })
+
+  it('says the branches of an any as alternatives, any one of which would do', () => {
+    expect(
+      why([
+        { path: 'place.water', value: undefined, op: 'eq', asked: true, either: 1 },
+        { path: 'place.terrain', value: 'plain', op: 'eq', asked: 'coast', either: 1 },
+        { path: 'place.tags', value: [], op: 'eq', asked: 'ferry', either: 1 },
+        { path: 'trip.marched', value: 9, op: 'lt', asked: 8 },
+      ]),
+    ).toBe(
+      'the place isn’t on water, or the terrain is Plain, not Coast, or the place isn’t tagged ferry; the day’s march is 9 h, and must be under 8 h',
+    )
+  })
+
+  it('names terrains and the region, never by their keys', () => {
+    expect(
+      why([
+        { path: 'place.terrain', value: 'plain', op: 'in', asked: ['coast'] },
+        { path: 'place.region', value: 'north', op: 'eq', asked: 'south' },
+      ]),
+    ).toBe('the terrain is Plain, not one of Coast; the region is north, not south')
   })
 })
 

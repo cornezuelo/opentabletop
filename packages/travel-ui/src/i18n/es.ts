@@ -612,6 +612,7 @@ export const es: Messages<typeof en> = {
     yes: 'sí',
     no: 'no',
     or: ' o ',
+    orElse: ', o ',
     among: '{what} está entre {name}',
     notAmong: '{what} no está entre {name}',
     has: {
@@ -641,6 +642,21 @@ export const es: Messages<typeof en> = {
       place_terrain: 'el terreno',
       place_danger: 'el peligro del sitio',
       place_tags: 'las etiquetas del sitio',
+      place_region: 'la región',
+      trip_day: 'el día del viaje',
+      time_month: 'el mes',
+      time_weekday: 'el día de la semana',
+      time_watch: 'la guardia',
+    },
+    holdsFact: {
+      place_water: 'el sitio está en el agua',
+      time_daylight: 'es de día',
+      trip_arrived: 'el grupo ha llegado',
+    },
+    unsetFact: {
+      place_water: 'el sitio no está en el agua',
+      time_daylight: 'es de noche',
+      trip_arrived: 'el grupo no ha llegado',
     },
   },
   stop: {

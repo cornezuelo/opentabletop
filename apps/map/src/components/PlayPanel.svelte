@@ -37,7 +37,7 @@
   import { editor } from '../lib/store/editor.svelte'
   import { terrainLabel } from '../lib/terrainName'
   import type { HexKey } from '@open-tabletop/map'
-  import { InfoTip, confirmAction, WholePicture } from '@open-tabletop/ui-kit'
+  import { InfoTip, confirmAction, Select, WholePicture } from '@open-tabletop/ui-kit'
 
   /** The party is a token: its look is edited in Tokens, its position by playing. */
   const party = $derived(editor.tokens.find((t) => t.kind === 'party'))
@@ -153,21 +153,19 @@
         <InfoTip text={t('play.discoverHelp')} />
       </label>
       {#if discover?.on}
-        <select
-          aria-label={t('play.reveal')}
-          value={discover.reveal ?? system.bindings.discover.reveal}
-          onchange={(e) =>
-            setDiscover({
-              on: true,
-              reveal: e.currentTarget.value as 'neighbors' | 'entered' | 'pieces',
-            })}
-        >
-          <option value="neighbors">{t('play.revealNeighbors')}</option>
-          <option value="entered">{t('play.revealEntered')}</option>
-          {#if system.bindings.discover.piece}
-            <option value="pieces">{t('play.revealPieces')}</option>
-          {/if}
-        </select>
+        <Select
+          label={t('play.reveal')}
+          value={discover.reveal ?? system.bindings.discover.reveal ?? 'neighbors'}
+          options={[
+            { value: 'neighbors', label: t('play.revealNeighbors') },
+            { value: 'entered', label: t('play.revealEntered') },
+            ...(system.bindings.discover.piece
+              ? [{ value: 'pieces', label: t('play.revealPieces') }]
+              : []),
+          ]}
+          onchange={(v) =>
+            setDiscover({ on: true, reveal: v as 'neighbors' | 'entered' | 'pieces' })}
+        />
       {/if}
     </div>
   {/if}
@@ -290,7 +288,14 @@
       <p class="hint">{t('play.simpleHelp', { hex: coord(party.hex) })}</p>
     {/if}
     {#if travels(system)}
-      <NeedsCharacters {system} campaign={editor.campaign.id} locale={getLocale()} />
+      <NeedsCharacters
+        {system}
+        campaign={editor.campaign.id}
+        bringing={play?.rules?.system === system.id
+          ? (sessionOf(play)?.members ?? play.rules.members ?? []).length
+          : 0}
+        locale={getLocale()}
+      />
       <TripSetup
         systems={playSystems()}
         system={mapSystem}
@@ -437,7 +442,7 @@
     align-items: center;
   }
 
-  .discover select {
+  .discover :global(.select) {
     flex: 1 1 8em;
     min-width: 0;
   }

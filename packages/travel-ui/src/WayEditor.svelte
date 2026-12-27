@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { TravelSystem } from '@open-tabletop/session'
-  import { InfoTip, TagInput, tooltip } from '@open-tabletop/ui-kit'
+  import { InfoTip, Select, TagInput, tooltip } from '@open-tabletop/ui-kit'
   import { translator } from './i18n'
   import { connectionChoices, connectionName, terrainChoiceGroups, terrainName } from './terrains'
   import type { TripStore } from './trips.svelte'
@@ -60,23 +60,19 @@
         <span class="n"
           >{i + 1}{#if i === here}<small>{t('play.here')}</small>{/if}</span
         >
-        <select
-          aria-label={t('play.terrain')}
+        <Select
+          label={t('play.terrain')}
           value={hex.terrain}
           disabled={i < here}
-          onchange={(e) => {
-            const terrain = e.currentTarget.value
-            trip.updateHex(i, (h) => ({ ...h, terrain }))
-          }}
-        >
-          {#each terrainGroups as group (group.id)}
-            <optgroup label={t(`terrainGroups.${group.id}`)}>
-              {#each group.terrains as id (id)}<option value={id}
-                  >{terrainName(t, id, { system, locale })}</option
-                >{/each}
-            </optgroup>
-          {/each}
-        </select>
+          options={terrainGroups.flatMap((group) =>
+            group.terrains.map((id) => ({
+              value: id,
+              label: terrainName(t, id, { system, locale }),
+              group: t(`terrainGroups.${group.id}`),
+            })),
+          )}
+          onchange={(terrain) => trip.updateHex(i, (h) => ({ ...h, terrain }))}
+        />
         <TagInput
           label={t('play.tags')}
           placeholder={t('play.tagsPlaceholder')}
