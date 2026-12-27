@@ -11,6 +11,11 @@ export const en = {
     rollAgain: 'Roll the open table again, or draw a card from the open deck',
   },
   nav: {
+    played: 'what you play',
+    playedHelp:
+      'The system being played: the campaign’s, or the last one played in any app. Its packs come first, then Core, then the rest, folded.',
+    nothingToRoll:
+      'Packs with nothing to roll (pictures, rules alone) aren’t listed here: they’re in Packs.',
     // A phone's tabs at the bottom: one pane at a time.
     paneList: 'Tables',
     paneView: 'Roll',
@@ -37,13 +42,11 @@ export const en = {
   },
   kinds: vocabulary.en.kinds,
   origin: {
-    bundled: 'bundled',
     edited: 'edited',
     personal: 'personal use',
     updated: 'update',
   },
   originTips: {
-    bundled: 'Comes with the app and is read-only. Edit a copy to change it.',
     edited: 'Your edited copy of a bundled pack; it replaces the bundled one.',
     personal: 'Personal-use content from packs-private/: don’t share or publish it.',
     updated:
@@ -71,13 +74,18 @@ export const en = {
       'Untick the packs you don’t use to leave them out of the list on the left.\nThey still load: other packs’ tables that roll on them and the other apps keep using them. Favorites stay pinned.',
   },
   welcome: {
+    recent: 'Rolled last',
+    played: 'What you play',
+    all: 'All {n} →',
     title: vocabulary.en.apps.oracle,
     body: 'Pick a table, generator, oracle or deck on the left to roll it. **New ▾**, above, makes one of your own; **Edit** on a table of yours changes it here. Whole packs and systems are made in the Packs app (**Packs ↗**).',
-    packs: '{packs} packs, {definitions} definitions',
   },
-  tabs: { roll: 'Roll', edit: 'Edit' },
-  // On a phone, the description folded to its first lines.
-  defView: { more: 'More…', less: 'Less' },
+  defView: {
+    made: 'How it works',
+    madeHint: 'its id and its file, where it’s rolled from, Edit',
+    edit: 'Edit',
+    back: '← Roll it',
+  },
   pack: {
     open: 'Open in Packs ↗',
     nothing: 'Nothing here to roll: what it holds is in the Packs app.',

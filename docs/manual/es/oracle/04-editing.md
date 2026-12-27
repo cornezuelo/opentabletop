@@ -1,6 +1,6 @@
 # Editar
 
-La pestaña **Editar** es un formulario sobre el fichero YAML: solo cambia lo que tocas y conserva los comentarios y el orden. Los packs incluidos son de solo lectura: haz una copia primero.
+**Editar** (en **Cómo funciona**, en la página de una definición) abre un formulario sobre el fichero YAML: solo cambia lo que tocas y conserva los comentarios y el orden. Los packs incluidos son de solo lectura: haz una copia primero.
 
 ## Una tabla tuya
 

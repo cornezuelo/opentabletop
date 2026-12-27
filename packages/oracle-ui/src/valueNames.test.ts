@@ -1,7 +1,7 @@
 import { loadPacks } from '@open-tabletop/oracle-engine'
 import { describe, expect, it } from 'vitest'
 import { translator, type OracleUiKey } from './i18n'
-import { valueNames } from './valueNames'
+import { lookupKeys, valueNames } from './valueNames'
 
 const { registry } = loadPacks([
   { path: 'sys/pack.yaml', content: 'id: sys\nversion: 0.1.0\nlocale: en\n' },
@@ -14,6 +14,16 @@ travel: { hoursPerDay: 8 }
 terrains: {}
 modes: { foot: { kmPerDay: 25 } }
 values: { lost: { name: Lost, blocks: [travel.move] } }
+reads: { danger: { name: Danger, description: How dangerous the hex is. } }
+---
+kind: clocks
+id: default
+clocks: { wyrm: { name: The Wyrm wakes, segments: 6 } }
+---
+kind: calendar
+id: default
+months: [{ id: thaw, name: Thaw, days: 30 }]
+moons: [{ id: ember, name: the Ember Moon, cycle: 45 }]
 ---
 kind: bindings
 id: default
@@ -75,5 +85,26 @@ describe('names of the values tables read', () => {
     expect(es('icon.guards').name).toBe('Guardias')
     // Not translated: the pack's base text.
     expect(es('survival').name).toBe('Survival')
+  })
+
+  it('by their full names too: the place, the moment, the world', () => {
+    const en = names('en')
+    expect(en('time.season').name).toBe('Season')
+    expect(en('place.terrain').name).toBe('Terrain')
+    expect(en('time.moons.pale').name).toMatch(/: pale$/)
+    // A place's own value, as the system says it reads it; a progress clock by its name.
+    expect(en('place.danger')).toEqual({ name: 'Danger', description: 'How dangerous the hex is.' })
+    expect(en('world.clocks.wyrm').name).toBe('The Wyrm wakes')
+    expect(en('time.moons.ember').name).toBe('The Ember Moon')
+    expect(en('place.faction').name).toBe('Faction')
+    expect(en('place.nobody').name).toBeUndefined()
+  })
+
+  it('looks a key up by itself and its short names', () => {
+    expect(lookupKeys('time.season')).toEqual(['time.season', 'season'])
+    expect(lookupKeys('time.moons.ember')).toEqual(['time.moons.ember', 'moons.ember'])
+    expect(lookupKeys('place.tags')).toEqual(['place.tags', 'tags'])
+    expect(lookupKeys('place.danger')).toEqual(['place.danger', 'danger'])
+    expect(lookupKeys('charisma')).toEqual(['charisma'])
   })
 })

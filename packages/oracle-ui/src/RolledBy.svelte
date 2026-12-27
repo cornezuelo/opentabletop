@@ -29,7 +29,8 @@
   <span class="label">{t('rolledBy.title')}<InfoTip text={t('rolledBy.help')} /></span>
   {#if found.length}
     <button class="link" aria-expanded={open} onclick={() => (open = !open)}
-      >{t('rolledBy.count', { n: found.length })} {open ? '▴' : '▾'}</button
+      >{found.length === 1 ? t('rolledBy.countOne') : t('rolledBy.count', { n: found.length })}
+      {open ? '▴' : '▾'}</button
     >
   {:else}
     <span class="none">{t('rolledBy.none')}</span>

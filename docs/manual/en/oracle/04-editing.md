@@ -1,6 +1,6 @@
 # Editing
 
-The **Edit** tab is a form over the YAML file: it changes only what you touch and keeps comments and order. Bundled packs are read-only: make a copy first.
+**Edit** (under **How it works**, on a definition's page) opens a form over the YAML file: it changes only what you touch and keeps comments and order. Bundled packs are read-only: make a copy first.
 
 ## A table of your own
 

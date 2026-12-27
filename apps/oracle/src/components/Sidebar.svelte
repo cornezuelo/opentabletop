@@ -8,11 +8,15 @@
   import { manifestOf } from '@open-tabletop/pack-ui'
   import { KindBadge } from '@open-tabletop/pack-ui'
   import { definitionFilter, DefinitionFilters, favorites } from '@open-tabletop/oracle-ui'
-  import { oracleUi } from '../lib/oracle.svelte'
+  import { oracleUi, playedSystem } from '../lib/oracle.svelte'
+  import { travelSystems } from '@open-tabletop/session'
   import { isHidden } from '../lib/hiddenPacks.svelte'
 
   let query = $state('')
-  let collapsed = $state<Record<string, boolean>>({})
+  /** A phone: focusing would open its keyboard over the page. */
+  const screenNarrow = () => matchMedia('(max-width: 700px)').matches
+  /** Packs folded or unfolded by hand; the rest as their place says (below). */
+  let folded = $state<Record<string, boolean>>({})
 
   const groups = $derived.by(() => {
     const q = query.trim().toLowerCase()
@@ -38,8 +42,35 @@
       return { pack, manifest, all, defs, errors }
     })
   })
-  /** Packs hidden in Preferences stay out of the tree, not out of the favorites. */
-  const shownGroups = $derived(groups.filter((g) => !isHidden(g.manifest.id)))
+  /**
+   * The packs of the system being played (docs/ui-review.md §5.2), its own first: listed
+   * first and unfolded; Core next; the rest after them, folded.
+   */
+  const played = $derived.by(() => {
+    const id = playedSystem()
+    const system = id
+      ? travelSystems(workspace.registry).systems.find((s) => s.id === id)
+      : undefined
+    return system ? [system.pack, ...system.packs].filter((p): p is string => !!p) : []
+  })
+  const placeOf = (id: string | undefined) => {
+    const at = id ? played.indexOf(id) : -1
+    return at >= 0 ? at : id === 'core' ? played.length : played.length + 1
+  }
+  /**
+   * The tree: packs hidden in Preferences out (not out of the favorites), and packs with
+   * nothing to roll (pictures, rules alone) unless they have problems; in the order above.
+   */
+  const shownGroups = $derived(
+    groups
+      .filter((g) => !isHidden(g.manifest.id) && (g.all.length > 0 || g.errors > 0))
+      .map((g, i) => ({ ...g, place: placeOf(g.manifest.id), i }))
+      .sort((a, b) => a.place - b.place || a.i - b.i),
+  )
+  /** Packs with nothing to roll, said once at the foot. */
+  const left = $derived(groups.some((g) => !isHidden(g.manifest.id) && !g.all.length && !g.errors))
+  const isFolded = (root: string, place: number) =>
+    folded[root] ?? place > (played.length ? played.length - 1 : played.length)
 
   /** What the filter's chips offer: the definitions of the packs shown, before filtering. */
   const everything = $derived(shownGroups.flatMap((g) => g.all))
@@ -57,7 +88,15 @@
 </script>
 
 <nav class="sidebar">
-  <input type="search" placeholder={t('nav.search')} bind:value={query} />
+  <!-- Opened on nothing, the search is ready to type in (docs/ui-review.md §5.2). -->
+  <input
+    type="search"
+    placeholder={t('nav.search')}
+    bind:value={query}
+    {@attach (input) => {
+      if (nav.view.name === 'welcome' && !screenNarrow()) input.focus()
+    }}
+  />
   <DefinitionFilters ui={oracleUi} defs={everything} />
   <div class="tree">
     {#if pinned.length}
@@ -80,16 +119,17 @@
         </ul>
       </div>
     {/if}
-    {#each shownGroups as { pack, manifest, defs, errors } (pack.root)}
+    {#each shownGroups as { pack, manifest, defs, errors, place } (pack.root)}
+      {@const shut = isFolded(pack.root, place) && !query && !definitionFilter.count}
       {#if (!query && !definitionFilter.count) || defs.length}
         <div class="pack">
           <div class="pack-row" class:selected={selectedPack === pack.root}>
             <button
               class="caret"
               aria-label={manifest.name ?? pack.root}
-              aria-expanded={!collapsed[pack.root]}
-              onclick={() => (collapsed[pack.root] = !collapsed[pack.root])}
-              >{collapsed[pack.root] && !query && !definitionFilter.count ? '▸' : '▾'}</button
+              aria-expanded={!shut}
+              onclick={() => (folded[pack.root] = !isFolded(pack.root, place))}
+              >{shut ? '▸' : '▾'}</button
             >
             <button
               class="pack-name"
@@ -109,8 +149,9 @@
                 <SideTag kind="updated" tip={t('originTips.updated')}>{t('origin.updated')}</SideTag
                 >
               {/if}
-            {:else if pack.origin === 'bundled'}
-              <SideTag tip={t('originTips.bundled')}>{t('origin.bundled')}</SideTag>
+            {/if}
+            {#if place < played.length && place === 0}
+              <SideTag tip={t('nav.playedHelp')}>{t('nav.played')}</SideTag>
             {/if}
             {#if errors}
               <span class="push"
@@ -118,7 +159,7 @@
               >
             {/if}
           </div>
-          {#if !collapsed[pack.root] || query || definitionFilter.count}
+          {#if !shut}
             <ul>
               {#each defs as { def, name } (def.id)}
                 <li>
@@ -138,6 +179,9 @@
     {/each}
     {#if (query || definitionFilter.count) && shownGroups.every((g) => !g.defs.length)}
       <p class="help">{t('nav.noResults')}</p>
+    {/if}
+    {#if left && !query && !definitionFilter.count}
+      <p class="help left">{t('nav.nothingToRoll')}</p>
     {/if}
     <OlderPacks library={workspace} locale={getLocale()} />
   </div>
@@ -242,5 +286,10 @@
 
   .help {
     color: var(--text-muted);
+  }
+
+  .left {
+    margin: 10px 4px 0;
+    font-size: 12px;
   }
 </style>

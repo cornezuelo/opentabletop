@@ -1,6 +1,12 @@
 import { emptyState } from '@open-tabletop/oracle-engine'
 import { createOracleUi, localRollerStore, type RollerStore } from '@open-tabletop/oracle-ui'
-import { CampaignKeeper, onPlayingChange, playIn, playing } from '@open-tabletop/ui-kit'
+import {
+  CampaignKeeper,
+  onPlayingChange,
+  playIn,
+  playing,
+  readLastSystem,
+} from '@open-tabletop/ui-kit'
 import { getLocale } from './i18n'
 import { workspace } from './packs/workspace.svelte'
 
@@ -86,3 +92,15 @@ function follow(id: string): void {
 // The bar, another app or another tab chose another campaign: rolls go there from now on.
 onPlayingChange((id) => follow(id ?? ''))
 if (campaignChoice.id) void keeper.open(campaignChoice.id, '')
+
+/** The system last played anywhere, as the Oracle opened (read once: browsing doesn't move it). */
+const startSystem = readLastSystem()
+
+/**
+ * The system being played, whose packs the list shows first: the campaign's (Core's when it
+ * names none), or else the one last played in any app.
+ */
+export function playedSystem(): string | undefined {
+  const campaign = chosen()
+  return campaign ? (campaign.system ?? 'core') : startSystem
+}

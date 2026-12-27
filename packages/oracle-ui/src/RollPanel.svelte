@@ -14,6 +14,7 @@
     DiceThrow,
     InfoTip,
     isTyping,
+    Select,
     StyledText,
     tooltip,
   } from '@open-tabletop/ui-kit'
@@ -29,6 +30,7 @@
     def,
     context = {},
     hotkeys = true,
+    foldEntries = false,
     actions,
   }: {
     ui: OracleUi
@@ -37,6 +39,11 @@
     context?: Record<string, unknown>
     /** Space/Enter rolls again (off when the host uses those keys). */
     hotkeys?: boolean
+    /**
+     * Its rows folded under **The table** (a page for rolling it: what a roll can give is
+     * there when wanted, docs/ui-review.md §5.2); otherwise shown under the roll.
+     */
+    foldEntries?: boolean
     /** Host buttons under the result (e.g. Map's "Add as a POI"). */
     actions?: Snippet<[HistoryItem]>
   } = $props()
@@ -296,13 +303,15 @@
       {#each inputs as [input, spec] (input)}
         <label class="field">
           <span>{ui.inputLabel(def, input)}</span>
-          <select bind:value={values[input]}>
-            {#each spec.options as option (option)}
-              <option value={option} selected={!values[input] && option === spec.default}
-                >{ui.optionLabel(def, input, option)}</option
-              >
-            {/each}
-          </select>
+          <Select
+            label={ui.inputLabel(def, input)}
+            value={String(values[input] || spec.default || spec.options[0])}
+            options={spec.options.map((option) => ({
+              value: option,
+              label: ui.optionLabel(def, input, option),
+            }))}
+            onchange={(v) => (values[input] = v)}
+          />
         </label>
       {/each}
       {#each variables as variable (variable.name)}
@@ -346,10 +355,15 @@
     {:else if modes.length}
       <label class="inline">
         <span>{t('roll.mode')}<InfoTip text={modeHelp} /></span>
-        <select bind:value={roller.mode} aria-label={t('roll.mode')}>
-          <option value="">{t('roll.normal')}</option>
-          {#each modes as m (m.id)}<option value={m.id}>{m.name}</option>{/each}
-        </select>
+        <Select
+          label={t('roll.mode')}
+          value={roller.mode}
+          options={[
+            { value: '', label: t('roll.normal') },
+            ...modes.map((m) => ({ value: m.id, label: m.name })),
+          ]}
+          onchange={(v) => (roller.mode = v)}
+        />
       </label>
     {/if}
     {#if hotkeys}<span class="hint">{t('roll.keyHint')}</span>{/if}
@@ -394,57 +408,73 @@
     {/key}
   {/if}
 
-  {#if list}
-    <div class="entries-head">
+  {#if list && foldEntries}
+    <details class="table-fold">
+      <summary
+        ><span class="fold-name">{t('roll.table')}</span><span class="fold-hint"
+          >{t('roll.rows', { n: list.entries.length })}{#if list.roll}&nbsp;· {list.roll}{/if}</span
+        ></summary
+      >
+      {@render entries(list, true)}
+    </details>
+  {:else if list}
+    {@render entries(list)}
+  {/if}
+</div>
+
+{#snippet entries(list: EntryList, folded = false)}
+  <div class="entries-head">
+    <!-- Folded under The table, its summary already says what and how it's rolled. -->
+    {#if !folded}
       <h3>
         {t('roll.entries')}{#if list.roll}<span class="muted">&nbsp;· {list.roll}</span>{/if}
       </h3>
-      <label class="inline odds-toggle">
-        <input type="checkbox" bind:checked={showOdds} />
-        <span>{t('roll.odds')}<InfoTip text={t('roll.oddsHelp')} /></span>
-      </label>
+    {/if}
+    <label class="inline odds-toggle">
+      <input type="checkbox" bind:checked={showOdds} />
+      <span>{t('roll.odds')}<InfoTip text={t('roll.oddsHelp')} /></span>
+    </label>
+  </div>
+  {#if totals}
+    <div class="totals" aria-label={t('roll.totals')}>
+      {#each totals as bar (bar.total)}
+        <div class="bar">
+          <span class="fill" style:height="{Math.max(2, bar.height * 40)}px"></span>
+          <small>{bar.total}</small>
+          <small class="p">{percent(bar.p)}</small>
+        </div>
+      {/each}
     </div>
-    {#if totals}
-      <div class="totals" aria-label={t('roll.totals')}>
-        {#each totals as bar (bar.total)}
-          <div class="bar">
-            <span class="fill" style:height="{Math.max(2, bar.height * 40)}px"></span>
-            <small>{bar.total}</small>
-            <small class="p">{percent(bar.p)}</small>
-          </div>
-        {/each}
-      </div>
-    {/if}
-    <table>
-      <tbody>
-        {#each list.entries.filter((e) => !out.has(e.key)) as entry (entry.key)}
-          {@render row(entry)}
-        {/each}
-        {#if odds && odds.nothing > 0}
-          <tr>
-            <td class="range">—</td>
-            <td class="odds">{percent(odds.nothing)}</td>
-            <td class="muted">{t('roll.oddsNothing')}</td>
-          </tr>
-        {/if}
-      </tbody>
-    </table>
-    {#if out.size}
-      <details class="out">
-        <summary
-          >{t('roll.ruledOut', { n: out.size })}<InfoTip text={t('roll.ruledOutHelp')} /></summary
-        >
-        <table>
-          <tbody>
-            {#each list.entries.filter((e) => out.has(e.key)) as entry (entry.key)}
-              {@render row(entry)}
-            {/each}
-          </tbody>
-        </table>
-      </details>
-    {/if}
   {/if}
-</div>
+  <table>
+    <tbody>
+      {#each list.entries.filter((e) => !out.has(e.key)) as entry (entry.key)}
+        {@render row(entry)}
+      {/each}
+      {#if odds && odds.nothing > 0}
+        <tr>
+          <td class="range">—</td>
+          <td class="odds">{percent(odds.nothing)}</td>
+          <td class="muted">{t('roll.oddsNothing')}</td>
+        </tr>
+      {/if}
+    </tbody>
+  </table>
+  {#if out.size}
+    <details class="out">
+      <summary
+        >{t('roll.ruledOut', { n: out.size })}<InfoTip text={t('roll.ruledOutHelp')} /></summary
+      >
+      <table>
+        <tbody>
+          {#each list.entries.filter((e) => out.has(e.key)) as entry (entry.key)}
+            {@render row(entry)}
+          {/each}
+        </tbody>
+      </table>
+    </details>
+  {/if}
+{/snippet}
 
 {#snippet row(entry: CompiledEntry)}
   <tr class:chosen={chosen === entry.key}>
@@ -626,11 +656,41 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* What a roll can give, folded under the roll on a page for rolling it. */
+  .table-fold {
+    border-top: 1px solid var(--panel-border);
+  }
+
+  .table-fold > summary {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding: 10px 0;
+    cursor: pointer;
+  }
+
+  .table-fold[open] {
+    padding-bottom: 12px;
+  }
+
+  .fold-name {
+    font-size: 14px;
+  }
+
+  .fold-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
   .entries-head {
     display: flex;
     gap: 10px;
     align-items: baseline;
     justify-content: space-between;
+  }
+
+  .table-fold .entries-head {
+    justify-content: flex-end;
   }
 
   .odds-toggle {

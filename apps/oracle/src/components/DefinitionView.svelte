@@ -12,13 +12,11 @@
   import { RolledBy } from '@open-tabletop/oracle-ui'
   import { ReadOnlyNotice } from '@open-tabletop/pack-ui'
   import { DefinitionEditor } from '@open-tabletop/oracle-ui'
-  import { tooltip, showToast, confirmAction } from '@open-tabletop/ui-kit'
+  import { tooltip, showToast, confirmAction, Select } from '@open-tabletop/ui-kit'
   import { copyDefinition, deleteDefinition } from '@open-tabletop/pack-ui'
   import { manifestOf } from '@open-tabletop/pack-ui'
 
   let { id, tab }: { id: string; tab: 'roll' | 'edit' } = $props()
-  /** On a phone, the description unfolded past its first lines. */
-  let more = $state(false)
 
   const def = $derived(workspace.registry.definitions.get(id))
   const root = $derived(def ? def.file.split('/')[0] : '')
@@ -26,6 +24,17 @@
   const editable = $derived(workspace.isEditable(root))
   /** User packs a copy can go to (besides this one). */
   const targets = $derived(workspace.packs.filter((p) => p.origin === 'user' && p.root !== root))
+  /**
+   * Its description split (docs/ui-review.md §5.2): what it's for (the first paragraph), on
+   * top for whoever rolls; the rest (what it shows a pack maker) folded under How it works.
+   */
+  const about = $derived.by(() => {
+    const text = (def && displayDescription(def)) ?? ''
+    const at = text.search(/\n\s*\n/)
+    return at < 0
+      ? { lead: text, rest: '' }
+      : { lead: text.slice(0, at).trim(), rest: text.slice(at).trim() }
+  })
 
   function copyTo(target: string) {
     if (!def || !target) return
@@ -50,7 +59,6 @@
   <article class="definition">
     <header>
       <div class="title">
-        <KindBadge kind={def.kind} locale={getLocale()} full />
         <h1 class="page-title">{displayName(def)}</h1>
         <button
           class="star"
@@ -60,82 +68,89 @@
           use:tooltip={t('nav.favorite')}
           onclick={() => favorites.toggle(def.id)}>{favorites.has(def.id) ? '★' : '☆'}</button
         >
+        <KindBadge kind={def.kind} locale={getLocale()} />
       </div>
-      <div class="meta">
-        <code>{def.id}</code>
-        <a href={`${appUrl('packs')}#/file/${encodeURIComponent(root)}/${file}`}>{file}</a>
-        <div class="actions">
-          {#if editable}
-            <button use:tooltip={t('defActions.duplicateHelp')} onclick={() => copyTo(root)}
-              >{t('defActions.duplicate')}</button
-            >
-          {/if}
-          {#if targets.length}
-            <select
-              aria-label={t('defActions.copyTo')}
-              use:tooltip={t('defActions.copyToHelp')}
-              value=""
-              onchange={(e) => {
-                copyTo(e.currentTarget.value)
-                e.currentTarget.value = ''
-              }}
-            >
-              <option value="" disabled>{t('defActions.copyTo')}</option>
-              {#each targets as p (p.root)}
-                <option value={p.root}>{manifestOf(p).name ?? p.root}</option>
-              {/each}
-            </select>
-          {/if}
-          {#if editable}
-            <button class="danger" onclick={remove}>{oracleUi.t('edit.deleteDefinition')}</button>
-          {/if}
-        </div>
-      </div>
-      {#if displayDescription(def)}
-        <div class="description" class:folded={!more}>
-          <Markdown text={displayDescription(def) ?? ''} />
-        </div>
-        <button class="more" onclick={() => (more = !more)}
-          >{t(more ? 'defView.less' : 'defView.more')}</button
-        >
+      {#if about.lead}
+        <div class="lead"><Markdown text={about.lead} /></div>
       {/if}
-      <RolledBy {def} ui={oracleUi} />
-      <div class="tabs" role="tablist">
-        {#each ['roll', 'edit'] as const as name (name)}
-          <button
-            role="tab"
-            aria-selected={tab === name}
-            class:active={tab === name}
-            onclick={() => go({ name: 'def', id, tab: name })}>{t(`tabs.${name}`)}</button
-          >
-        {/each}
-      </div>
     </header>
 
-    <div class="body">
-      {#if tab === 'roll'}
-        <RollPanel ui={oracleUi} {def}>
-          {#snippet actions(item)}
-            <!-- A result that brings people (an encounter): a scene with them, in the campaign. -->
-            {@const present = presentBrought(
-              item.resolution.value.effects as Record<string, unknown> | undefined,
-            )}
-            {#if Object.keys(present).length}
-              <span class="scene">
-                {#if campaignChoice.id}
-                  <a href={newSceneUrl(campaignChoice.id, present)}>{t('scene.open')}</a><InfoTip
-                    markdown={t('scene.help')}
-                  />
-                {:else}
-                  <span class="muted">{t('scene.noCampaign')}</span><InfoTip
-                    markdown={t('scene.help')}
-                  />
-                {/if}
-              </span>
-            {/if}
-          {/snippet}
-        </RollPanel>
-      {:else if !editable}
+    {#if tab === 'roll'}
+      <RollPanel ui={oracleUi} {def} foldEntries>
+        {#snippet actions(item)}
+          <!-- A result that brings people (an encounter): a scene with them, in the campaign. -->
+          {@const present = presentBrought(
+            item.resolution.value.effects as Record<string, unknown> | undefined,
+          )}
+          {#if Object.keys(present).length}
+            <span class="scene">
+              {#if campaignChoice.id}
+                <a href={newSceneUrl(campaignChoice.id, present)}>{t('scene.open')}</a><InfoTip
+                  markdown={t('scene.help')}
+                />
+              {:else}
+                <span class="muted">{t('scene.noCampaign')}</span><InfoTip
+                  markdown={t('scene.help')}
+                />
+              {/if}
+            </span>
+          {/if}
+        {/snippet}
+      </RollPanel>
+
+      <div class="folds">
+        <details class="fold">
+          <summary
+            ><span class="fold-name">{t('defView.made')}</span><span class="hint"
+              >{t('defView.madeHint')}</span
+            ></summary
+          >
+          <div class="made">
+            {#if about.rest}<div class="rest"><Markdown text={about.rest} /></div>{/if}
+            <p class="meta">
+              <code>{def.id}</code>
+              <a href={`${appUrl('packs')}#/file/${encodeURIComponent(root)}/${file}`}>{file}</a>
+            </p>
+            <RolledBy {def} ui={oracleUi} />
+            <div class="actions">
+              <button class="button" onclick={() => go({ name: 'def', id, tab: 'edit' })}
+                >{t('defView.edit')}</button
+              >
+              {#if editable}
+                <button
+                  class="button"
+                  use:tooltip={t('defActions.duplicateHelp')}
+                  onclick={() => copyTo(root)}>{t('defActions.duplicate')}</button
+                >
+              {/if}
+              {#if targets.length}
+                <Select
+                  label={t('defActions.copyTo')}
+                  value=""
+                  placeholder={t('defActions.copyTo')}
+                  options={targets.map((p) => ({
+                    value: p.root,
+                    label: manifestOf(p).name ?? p.root,
+                  }))}
+                  onchange={copyTo}
+                />
+              {/if}
+              {#if editable}
+                <button class="button danger" onclick={remove}
+                  >{oracleUi.t('edit.deleteDefinition')}</button
+                >
+              {/if}
+            </div>
+          </div>
+        </details>
+      </div>
+    {:else}
+      <div class="edit-head">
+        <button class="link" onclick={() => go({ name: 'def', id, tab: 'roll' })}
+          >{t('defView.back')}</button
+        >
+      </div>
+      {#if !editable}
         <ReadOnlyNotice
           library={workspace}
           locale={getLocale()}
@@ -145,7 +160,7 @@
       {:else}
         {#key def.id}<DefinitionEditor {def} {root} ui={oracleUi} />{/key}
       {/if}
-    </div>
+    {/if}
   </article>
 {:else}
   <p class="help">{id}?</p>
@@ -164,12 +179,13 @@
     color: var(--text-muted);
   }
 
+  /* The page scrolls as a whole: the roll is never squeezed into a box of its own. */
   .definition {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    height: 100%;
-    min-height: 0;
+    gap: 16px;
+    max-width: 980px;
+    padding-bottom: 32px;
   }
 
   .title {
@@ -178,13 +194,14 @@
     align-items: center;
   }
 
-  .meta {
-    display: flex;
-    gap: 12px;
-    align-items: baseline;
-    margin-top: 4px;
-    font-size: 12px;
+  .lead {
+    margin-top: 6px;
+    font-size: 15px;
     color: var(--text-muted);
+  }
+
+  .lead :global(p) {
+    margin: 0;
   }
 
   .star {
@@ -201,111 +218,66 @@
     color: var(--accent);
   }
 
-  .actions {
+  /* Right under the roll's own fold (The table), as one list of folds. */
+  .folds {
     display: flex;
-    gap: 6px;
-    margin-left: auto;
+    flex-direction: column;
+    margin-top: -16px;
+    border-top: 1px solid var(--panel-border);
   }
 
-  .actions button,
-  .actions select {
-    padding: 3px 10px;
-    font-size: 12px;
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
-    border-radius: 6px;
-    cursor: pointer;
-  }
-
-  .actions .danger:hover {
-    color: var(--danger-text);
-    border-color: var(--danger-text);
-  }
-
-  .description {
-    margin: 8px 0 0;
-    color: var(--text-muted);
-  }
-
-  .tabs {
-    display: flex;
-    gap: 4px;
-    margin-top: 12px;
+  .fold {
     border-bottom: 1px solid var(--panel-border);
   }
 
-  .tabs button {
-    padding: 6px 14px;
-    color: var(--text-muted);
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
+  .fold > summary {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding: 10px 0;
     cursor: pointer;
   }
 
-  .tabs button.active {
+  .fold-name {
+    font-size: 14px;
     color: var(--text);
-    border-bottom-color: var(--accent);
   }
 
-  .body {
-    flex: 1;
-    min-height: 0;
-    padding-right: var(--scroll-room);
-    overflow: auto;
-    scrollbar-gutter: stable;
+  .fold[open] > summary {
+    padding-bottom: 6px;
+  }
+
+  .fold > :global(:not(summary)) {
+    margin-bottom: 14px;
+  }
+
+  .made {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .rest :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .meta {
+    display: flex;
+    gap: 12px;
+    margin: 0;
+    font-size: 12px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
   }
 
   .help {
     color: var(--text-muted);
-  }
-
-  .more {
-    display: none;
-  }
-
-  /* A phone (docs/mobile.md): what it is and its roll first. The description folded to a few
-     lines (**More…** unfolds it), the id and the file (for whoever makes packs) out of sight,
-     and the page scrolling as a whole, not the roll in a box of its own. */
-  @media (max-width: 700px) {
-    .definition {
-      height: auto;
-    }
-
-    .body {
-      overflow: visible;
-    }
-
-    .meta > code,
-    .meta > a {
-      display: none;
-    }
-
-    .actions {
-      flex-wrap: wrap;
-      margin-left: 0;
-    }
-
-    .description.folded {
-      display: -webkit-box;
-      overflow: hidden;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-    }
-
-    .description.folded :global(p:not(:first-child)) {
-      display: none;
-    }
-
-    .more {
-      display: inline;
-      align-self: flex-start;
-      padding: 0;
-      font-size: 14px;
-      color: var(--accent);
-      background: none;
-      border: none;
-      cursor: pointer;
-    }
   }
 </style>

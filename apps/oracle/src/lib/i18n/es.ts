@@ -12,6 +12,11 @@ export const es: Messages<typeof en> = {
     rollAgain: 'Volver a tirar la tabla abierta, o robar una carta del mazo abierto',
   },
   nav: {
+    played: 'lo que jugáis',
+    playedHelp:
+      'El sistema que se juega: el de la campaña, o el último jugado en cualquier aplicación. Sus packs van primero, luego Core y el resto, plegados.',
+    nothingToRoll:
+      'Los packs sin nada que tirar (dibujos, solo reglas) no salen aquí: están en Packs.',
     paneList: 'Tablas',
     paneView: 'Tirada',
     paneHistory: 'Historial',
@@ -37,13 +42,11 @@ export const es: Messages<typeof en> = {
   },
   kinds: vocabulary.es.kinds,
   origin: {
-    bundled: 'incluido',
     edited: 'editado',
     personal: 'uso personal',
     updated: 'actualización',
   },
   originTips: {
-    bundled: 'Viene con la aplicación y es de solo lectura. Edita una copia para cambiarlo.',
     edited: 'Tu copia editada de un pack incluido; sustituye al original.',
     personal: 'Contenido de uso personal de packs-private/: no lo compartas ni lo publiques.',
     updated:
@@ -70,12 +73,18 @@ export const es: Messages<typeof en> = {
       'Desmarca los packs que no uses para quitarlos de la lista de la izquierda.\nSiguen cargados: las tablas de otros packs que tiran en ellos y las demás aplicaciones siguen usándolos. Los favoritos siguen fijados.',
   },
   welcome: {
+    recent: 'Lo último que tirasteis',
+    played: 'Lo que jugáis',
+    all: 'Las {n} →',
     title: vocabulary.es.apps.oracle,
     body: 'Elige a la izquierda una tabla, un generador, un oráculo o un mazo para tirarlo. **Nuevo ▾**, arriba, hace una tuya; **Editar** en una tabla tuya la cambia aquí. Los packs enteros y los sistemas se hacen en la aplicación Packs (**Packs ↗**).',
-    packs: '{packs} packs, {definitions} definiciones',
   },
-  tabs: { roll: 'Tirar', edit: 'Editar' },
-  defView: { more: 'Más…', less: 'Menos' },
+  defView: {
+    made: 'Cómo funciona',
+    madeHint: 'su id y su fichero, desde dónde se tira, Editar',
+    edit: 'Editar',
+    back: '← Tirarla',
+  },
   pack: {
     open: 'Abrir en Packs ↗',
     nothing: 'Aquí no hay nada que tirar: lo que trae está en la aplicación Packs.',

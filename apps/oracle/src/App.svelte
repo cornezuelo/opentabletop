@@ -8,7 +8,6 @@
     contextHelp,
     Dialogs,
     FoldTab,
-    Markdown,
     MoreMenu,
     PaneTabs,
     Panes,
@@ -30,6 +29,7 @@
   import { KIND_ORDER } from './lib/names'
   import type { Compiled } from '@open-tabletop/oracle-engine'
   import PackView from './components/PackView.svelte'
+  import Home from './components/Home.svelte'
   import Sidebar from './components/Sidebar.svelte'
   import { getLocale, locales, setLocale, t } from './lib/i18n'
   import { go, nav } from './lib/nav.svelte'
@@ -52,8 +52,6 @@
     const system = pack ? untrack(() => systemOfPack(systems, pack, readLastSystem())) : undefined
     if (system) rememberSystem(system.id)
   })
-
-  const count = $derived(workspace.registry.definitions.size)
 
   /** A table, oracle, generator or deck being made (**New ▾**), in the pack open if it's yours. */
   let making = $state<Compiled['kind'] | null>(null)
@@ -191,14 +189,7 @@
       {:else if nav.view.name === 'pack'}
         <PackView root={nav.view.root} />
       {:else}
-        <div class="welcome">
-          <h1>{t('welcome.title')}</h1>
-          <p class="tagline">{t('app.tagline')}</p>
-          <Markdown text={t('welcome.body')} />
-          <p class="muted">
-            {t('welcome.packs', { packs: workspace.packs.length, definitions: count })}
-          </p>
-        </div>
+        <Home />
       {/if}
     </main>
     <FoldTab
@@ -286,27 +277,6 @@
     padding: 18px calc(24px + var(--scroll-room)) 18px 24px;
     overflow: auto;
     scrollbar-gutter: stable;
-  }
-
-  .welcome {
-    max-width: 640px;
-    line-height: 1.6;
-  }
-
-  .welcome h1 {
-    margin: 0;
-    font-family: Georgia, serif;
-    font-size: 32px;
-    font-weight: normal;
-  }
-
-  .tagline {
-    margin-top: 0;
-    color: var(--accent);
-  }
-
-  .muted {
-    color: var(--text-muted);
   }
 
   /* Fixed columns, so a folded (hidden) panel doesn't shift the others. */

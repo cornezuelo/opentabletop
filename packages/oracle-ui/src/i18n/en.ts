@@ -5,9 +5,12 @@ export const en = {
     title: 'Rolled by',
     help: "Where the systems that bring this pack roll it: an action's step (`roll: table.ruins`), a check's binding, a progress clock filling, another table's entry or a generator's field. Each place links to where it's edited (the rules in Packs, tables here).\n• **Nothing rolls it** — it's rolled by hand, or by a pack no system brings\nWhat a map or a trip rolls by itself (the weather's own tables, discovery) is said by the system's bindings, listed too.",
     count: '{n} places',
+    countOne: '1 place',
     none: 'Nothing rolls it',
   },
   roll: {
+    table: 'The table',
+    rows: '{n} rows',
     roll: 'Roll',
     draw: 'Draw',
     shuffle: 'Shuffle',
@@ -41,6 +44,7 @@ export const en = {
     totals: 'Chance of each total',
   },
   values: {
+    place_faction: 'Faction',
     place: 'Place',
     terrain: vocabulary.en.terms.terrain,
     water: 'Water',
@@ -75,6 +79,7 @@ export const en = {
     commonCount: 'Cells of the commonest land',
   },
   valueHelp: {
+    place_faction: 'The id of the faction that holds the cell, with factions on the map.',
     place: 'The place the roll is about (the selected cell, or where the party is).',
     terrain: 'The cell’s terrain, by its id (forest, hills…).',
     water: 'true on water cells (lakes, seas…).',
