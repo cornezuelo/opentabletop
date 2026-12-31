@@ -358,6 +358,9 @@ sheet/company:
     forewarned:
       name: Avisada
       description: La Compañía ha leído huellas frescas y sabe qué anda por aquí. Un combate que empiece en este lugar empieza con los turnos de la Compañía; se va al empezar el combate, o al seguir la marcha.
+    trail:
+      name: Rastro fresco
+      description: Lo que dejó las huellas sigue por aquí. Seguidlas mientras sea de día, marchaos, o acampad aquí y vendrá de noche, donde el peligro es 2 o más y nadie mantiene oculto el campamento.
     scouted:
       name: Camino explorado
       description: Se ha explorado el camino. Al entrar en el siguiente lugar, el encuentro se tira dos veces y se queda el más amistoso; se va al dejar atrás ese lugar.

@@ -726,6 +726,7 @@ conditions:
       - actions.rest
       - actions.forage
       - actions.look-for-tracks
+      - actions.follow-tracks
       - actions.scout
       - actions.fish
       - actions.delve
@@ -740,6 +741,12 @@ conditions:
   forewarned:
     name: Forewarned
     description: The Company has read fresh tracks and knows what walks here. A fight begun in this place starts with the Company's turns; it's gone as the fight starts, or as the Company moves on.
+    lasts: places
+  # Given with it when what left the tracks is still about: it may be followed (travel.yaml's
+  # _Follow the tracks_), and in a camp made here it's what comes at night (encounters.yaml).
+  trail:
+    name: Fresh trail
+    description: What left the tracks is still about. Follow them while it's day, march on, or camp here and it comes at night, where danger is 2 or more and nobody keeps the camp hidden.
     lasts: places
   # Given by a way scouted (travel-tables.yaml's _Scouting ahead_) for this place and the
   # next: the next place's encounter is rolled _Warned_ (encounters.yaml).

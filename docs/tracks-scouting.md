@@ -36,3 +36,11 @@ Core has no tracks or scouting: its **Explore** finds a landmark on a 6. Nothing
 1. **A and B as written** (recommended), or only one of them.
 2. **Forewarned gives the first turn** (recommended), or advantage on the Company's first blow.
 3. **Scouted makes the next encounter roll Warned** (recommended), or it lets the Company slip past what it meets on the next place (a **Slip past** action, leaving foes behind with no parting blow).
+
+## 5. A trail that leads somewhere (2026-12-31)
+
+_Forewarned_ alone was seldom worth the hour (the user, 2026-12-30: what is it for?): by day the encounter is rolled on entering a place, before anybody can look. Agreed that fresh tracks may be followed, or tell what the night brings; built both, since together they make a choice:
+
+- A fresh row also gives **Fresh trail**, for this place. **Follow the tracks** (an hour, by day; a d6 at or under Pathfinding) finds who left it, unawares: wolves in their den, outlaws at their camp (fall on them with your turns first, lift their purse under Stealth, or leave them be), or somebody lost.
+- Not followed, what left it is the night's encounter in a camp made there, whatever the roll, and costs no morale: it was expected. So the Company follows, marches on, or camps ready for it.
+- Wolves keep away in summer, in the tracks as in the encounters.

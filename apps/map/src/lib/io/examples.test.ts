@@ -796,8 +796,9 @@ describe('example maps', () => {
       'say-prayer': { condition: 'when' }, // only taken by The pilgrim's prayer
       'answer-deserter': { condition: 'when' },
       sing: { condition: 'when' },
+      'follow-tracks': { condition: 'when' }, // no trail read here
     })
-    expect(Object.keys(unavailable)).toHaveLength(80)
+    expect(Object.keys(unavailable)).toHaveLength(81)
   })
 
   it('the Grey Marches: delving a ruin rolls a generator from a step, no check around it', () => {

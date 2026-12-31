@@ -229,7 +229,7 @@ actions:
           time.hour: { lte: '{{system.part.night - 2}}' }
           any: [{ trip.marched: { gte: '{{system.hoursPerDay}}' } }, { trip.arrived: true }]
         unless: { time.tags: dark }
-        say: 'The day’s march is done, with {{floor(system.part.night - time.hour)}} hours of light left: time to look for food, read the ground or rest.'
+        say: 'The day’s march is done, with {{floor(system.part.night - time.hour + 0.1)}} hours of light left: time to look for food, read the ground or rest.'
   # Camping: sleep until dawn (at midnight the day ends: the eat action below runs), and a
   # fed night eases fatigue: unless the rations ran out during the night (they hit their
   # minimum, `trip.below: party.items.ration`).
@@ -308,12 +308,50 @@ actions:
   look-for-tracks:
     group: groups.here
     name: Look for tracks
-    description: 'An hour reading the ground, by day, once a day. Where danger walks you learn what left its mark, and fresh tracks leave the Company forewarned: a fight begun here starts with its turns. Where nothing does, you learn that, for the hour it took.'
+    description: 'An hour reading the ground, by day, once a day. Where danger walks you learn what left its mark, and fresh tracks leave the Company forewarned (a fight begun here starts with its turns) with a trail to follow; camp here, and what left it comes at night. Where nothing does, you learn that, for the hour it took.'
     nothing: 'no tracks on {terrain}: nothing dangerous has passed this way'
     when: { time.tags: { not: dark } }
     oncePerDay: true
     do:
       - { time: 60 }
+  # The trail _Tracks_ found (a condition of the Company, for this place): followed to whoever
+  # left it, taken unawares. What's done then is asked once they're there (`from` those the
+  # table made), and the Company's still forewarned: falling on them starts with its turns.
+  follow-tracks:
+    group: groups.here
+    name: Follow the tracks
+    description: 'With a fresh trail here, by day: an hour. A d6 at or under the Pathfinding of whoever acts finds who left it, unawares: wolves asleep or outlaws at their camp, to fall on (your turns first), to rob (a d6 at or under your Stealth) or to leave be; or somebody lost. Either way, what you found won’t come at night. Over it, the trail goes cold.'
+    when: { party.conditions: trail, time.tags: { not: dark } }
+    unless: { present.fighters.count: { gte: 1 } }
+    needs: { acting: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      deed:
+        name: They haven’t seen you. What do you do?
+        choices:
+          - { id: fall, name: Fall on them }
+          - { id: rob, name: Lift their purse }
+          - { id: leave, name: Leave them be }
+        # Wolves carry no purse.
+        where: { any: [{ candidate: [fall, leave] }, { present.tags: outlaw }] }
+    do:
+      - { time: 60 }
+      - { effects: { party.conditions.trail: false } }
+      - { roll: table.trail }
+      - { when: { present.fighters.count: { gte: 1 } }, ask: params.deed }
+      - { when: { params.deed: rob }, roll: table.lift-purse }
+      - when: { params.deed: fall }
+        effects: { present.all.conditions.hostile: true, encounter: start }
+      # Robbed and woken: a fight; robbed or left be, they stay where they were.
+      - when: { params.deed: rob, present.conditions: hostile }
+        effects: { encounter: start }
+      - id: away
+        when: { params.deed: [rob, leave] }
+        unless: { present.conditions: hostile }
+        say: 'You go back the way you came, and they never know.'
+      - when: { params.deed: [rob, leave] }
+        unless: { present.conditions: hostile }
+        effects: { present.grey-wolf: '=0', present.bandit: '=0' }
   # Nobody presses this one: the system takes it by itself as each day ends (on: time.day-end),
   # whether the party camped or not. A ration per mouth, one more per hireling (an amount
   # that is a variable: as many as the stat says), taken from the Company's stores first and

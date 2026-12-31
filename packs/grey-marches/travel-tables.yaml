@@ -121,7 +121,7 @@ description: |-
 
   - An action's `nothing`, for what the player can't know before trying (`needs` would tell for free)
   - A check at the end of an action, on a value the place holds: `place.danger: { gte: 1 }`
-  - What left fresh tracks by the terrain, as _Who goes there?_ finds its foes (`place.terrain`), and a condition of the Company given for this place only (`party.conditions.forewarned: 1`, its sheet's `lasts: places`): a fight begun here starts with the Company's turns
+  - What left fresh tracks by the terrain, as _Who goes there?_ finds its foes (`place.terrain`), and a condition of the Company given for this place only (`party.conditions.forewarned: 1`, its sheet's `lasts: places`): a fight begun here starts with the Company's turns; and a second one, _Fresh trail_, which an action follows and the night's encounter reads
 roll: '1d6 + {{party.stats.survival}}'
 # The fresh rows say what walks here, as the encounter table's foes are found: wolves in the
 # woods and on the heath, outlaws in the hills and the marsh. Each leaves the Company
@@ -134,19 +134,81 @@ entries:
     }
   - id: wolves
     range: 4-20
-    when: { place.terrain: [forest, dense-forest, heath] }
-    result: 'Wolf-prints in the mud, a pack of them, not a day old: the Company is forewarned'
-    effects: { party.conditions.forewarned: 1 }
+    # Not in summer, when they keep away.
+    when: { place.terrain: [forest, dense-forest, heath], time.season: { not: summer } }
+    result: 'Wolf-prints in the mud, a pack of them, not a day old: they lie up near here, and hunt by night'
+    effects: { party.conditions.forewarned: 1, party.conditions.trail: 1 }
   - id: outlaws
     range: 4-20
     when: { place.terrain: [hills, marsh, swamp] }
-    result: 'Boot-prints and a fire not a day cold: outlaws, and the Company is forewarned'
-    effects: { party.conditions.forewarned: 1 }
+    result: 'Boot-prints and a fire not a day cold: outlaws, camped near here, and abroad by night'
+    effects: { party.conditions.forewarned: 1, party.conditions.trail: 1 }
   - id: unknown
     range: 4-20
-    unless: { place.terrain: [forest, dense-forest, heath, hills, marsh, swamp] }
-    result: 'Fresh tracks of something nobody knows, not a day old: the Company is forewarned'
-    effects: { party.conditions.forewarned: 1 }
+    unless:
+      any:
+        - { place.terrain: [forest, dense-forest, heath], time.season: { not: summer } }
+        - { place.terrain: [hills, marsh, swamp] }
+    result: 'One pair of feet, not a day old, going round in circles'
+    effects: { party.conditions.forewarned: 1, party.conditions.trail: 1 }
+---
+# Where the tracks lead (travel.yaml's _Follow the tracks_): who left them, by the same terrain
+# _Tracks_ read, taken unawares. A d6 at or under the Pathfinding of whoever follows them.
+kind: table
+id: trail
+tags: [travel, rules]
+name: Where the tracks lead
+description: |-
+  What **Follow the tracks** finds: a d6 **at or under the Pathfinding** of whoever acts keeps the trail, to the wolves' den, the outlaws' camp or whoever is lost; over it, it goes cold.
+
+  **Shows:**
+
+  - Two conditions of an entry, the roll's own and the place's (`acting.values.pathfinding: { gte: '{{roll}}' }`, `place.terrain`)
+  - Foes made meaning no harm yet (`present.all.conditions.hostile: false`): they haven't seen the Company
+roll: 1d6
+entries:
+  - id: cold
+    range: 1-6
+    unless: { acting.values.pathfinding: { gte: '{{roll}}' } }
+    result: 'A {{roll}}, over your Pathfinding: the trail goes cold on stony ground'
+  - id: den
+    range: 1-6
+    when: { place.terrain: [forest, dense-forest, heath], time.season: { not: summer } }
+    result: 'Their den under a bank: {{wolves}} wolves asleep in the sun'
+    set: { wolves: '{{1d2+1}}' }
+    effects: { present.grey-wolf: '{{wolves}}', present.all.conditions.hostile: false }
+  - id: camp
+    range: 1-6
+    when: { place.terrain: [hills, marsh, swamp] }
+    result: 'Their camp in a hollow: {{bandits}} outlaws dozing, and nobody on watch'
+    set: { bandits: '{{1d2+1}}' }
+    effects: { present.bandit: '{{bandits}}', present.all.conditions.hostile: false }
+  - id: lost
+    range: 1-6
+    result: 'Whoever left them, sitting on a stone, lost since yesterday'
+    effects: { present.lost-traveller: 1 }
+---
+# Into the outlaws' camp for their purse: a roll-under on Stealth.
+kind: table
+id: lift-purse
+tags: [travel, rules]
+name: Lifting their purse
+description: |-
+  Creeping into a sleeping outlaws' camp (**Follow the tracks**): a d6 **at or under the Stealth** of whoever acts comes back with their silver; over it, they wake.
+
+  **Shows:** a roll-under whose failure turns those present hostile (`present.all.conditions.hostile: true`), which the action's next step reads to begin the fight.
+roll: 1d6
+entries:
+  - id: lifted
+    range: 1-6
+    when: { acting.values.stealth: { gte: '{{roll}}' } }
+    result: 'A {{roll}}, at or under your Stealth: {{silver}} silver, and not a snore missed'
+    set: { silver: '{{1d6+2}}' }
+    effects: { party.stats.silver: '{{silver}}' }
+  - id: woken
+    range: 1-6
+    result: 'A {{roll}}, over your Stealth: a pot goes over, and they’re on their feet'
+    effects: { present.all.conditions.hostile: true }
 ---
 # A roll-under on the table's own roll: its entries read the d6 as `roll`, in a condition
 # against a stat (at or under Survival) and in their texts.

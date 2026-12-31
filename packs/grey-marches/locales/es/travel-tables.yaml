@@ -43,12 +43,35 @@ tracks:
 
     - El `nothing` de una acción, para lo que el jugador no puede saber antes de intentarlo (`needs` lo diría gratis)
     - Una comprobación al acabar una acción, sobre un valor del lugar: `place.danger: { gte: 1 }`
-    - Qué dejó huellas frescas según el terreno, como _¿Quién va?_ encuentra a sus enemigos (`place.terrain`), y un estado de la Compañía que se da solo para este lugar (`party.conditions.forewarned: 1`, el `lasts: places` de su hoja): un combate que empiece aquí empieza con los turnos de la Compañía
+    - Qué dejó huellas frescas según el terreno, como _¿Quién va?_ encuentra a sus enemigos (`place.terrain`), y un estado de la Compañía que se da solo para este lugar (`party.conditions.forewarned: 1`, el `lasts: places` de su hoja): un combate que empiece aquí empieza con los turnos de la Compañía; y un segundo, _Rastro fresco_, que sigue una acción y lee el encuentro de la noche
   entries:
     faint: 'Algo pasó por aquí hace días: la lluvia se ha llevado el resto'
-    wolves: 'Huellas de lobo en el barro, de una manada, de menos de un día: la Compañía está avisada'
-    outlaws: 'Huellas de botas y un fuego que no lleva un día frío: forajidos, y la Compañía está avisada'
-    unknown: 'Huellas frescas de algo que nadie conoce, de menos de un día: la Compañía está avisada'
+    wolves: 'Huellas de lobo en el barro, de una manada, de menos de un día: duermen cerca de aquí, y cazan de noche'
+    outlaws: 'Huellas de botas y un fuego que no lleva un día frío: forajidos, acampados cerca de aquí, que rondan de noche'
+    unknown: 'Unos únicos pies, de menos de un día, que dan vueltas en círculo'
+trail:
+  name: Adónde llevan las huellas
+  description: |-
+    Lo que encuentra **Seguir las huellas**: un d6 **igual o menor que el Rastreo** de quien actúa no pierde el rastro, hasta la guarida de los lobos, el campamento de los forajidos o quien se ha perdido; por encima, se enfría.
+
+    **Enseña:**
+
+    - Dos condiciones de una entrada, la de la propia tirada y la del lugar (`acting.values.pathfinding: { gte: '{{roll}}' }`, `place.terrain`)
+    - Enemigos que aún no quieren haceros daño (`present.all.conditions.hostile: false`): no han visto a la Compañía
+  entries:
+    cold: 'Un {{roll}}, por encima de vuestro Rastreo: el rastro se enfría entre piedras'
+    den: 'Su guarida bajo un talud: {{wolves}} lobos dormidos al sol'
+    camp: 'Su campamento en una hondonada: {{bandits}} forajidos dormitando, y nadie de guardia'
+    lost: 'Quien las dejó, en una piedra, sin saber volver desde ayer'
+lift-purse:
+  name: Quitarles la bolsa
+  description: |-
+    Colarse en el campamento dormido de unos forajidos (**Seguir las huellas**): un d6 **igual o menor que el Sigilo** de quien actúa vuelve con su plata; por encima, se despiertan.
+
+    **Enseña:** una tirada por debajo cuyo fallo vuelve hostiles a los presentes (`present.all.conditions.hostile: true`), que el paso siguiente de la acción lee para empezar el combate.
+  entries:
+    lifted: 'Un {{roll}}, igual o menor que vuestro Sigilo: {{silver}} de plata, y ni un ronquido de menos'
+    woken: 'Un {{roll}}, por encima de vuestro Sigilo: cae un puchero, y se ponen en pie'
 fishing:
   name: Pesca
   description: |-

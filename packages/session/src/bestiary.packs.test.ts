@@ -1249,7 +1249,7 @@ describe('the bundled packs fight in turns', () => {
   })
 
   it('both start their fights with actions of their own: Stand and fight, Call out, Fight, Pick a fight', () => {
-    expect(fightStarters(marches.rules)).toEqual(['stand', 'call-out'])
+    expect(fightStarters(marches.rules)).toEqual(['follow-tracks', 'stand', 'call-out'])
     expect(fightStarters(core.rules)).toEqual(['fight', 'pick-fight'])
   })
 

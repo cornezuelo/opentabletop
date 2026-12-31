@@ -5,6 +5,7 @@ import type { TravelWorld } from '@open-tabletop/travel-engine'
 import { describe, expect, it } from 'vitest'
 import { corePack, greyMarchesPack } from './core.testing'
 import { applyResult } from './index'
+import { metHere } from './present'
 import { newMember } from './party'
 import { partyOf, startTrip, stepTrip, travelSystems, settleTrip } from './trip'
 
@@ -72,6 +73,98 @@ describe('the Grey Marches: tracks and scouting that matter', () => {
     expect(
       fight.entries.some((e) => e.code === 'ACTION_TAKEN' && e.data?.action === 'forewarned'),
     ).toBe(true)
+  })
+
+  /** A trail read on some land, followed (what's asked there, answered); its lines. */
+  const follow = (terrain: string, seed: number, deed?: string, values = {}) => {
+    const there = {
+      ...options,
+      world: { ...heath, place: () => ({ terrain, danger: 4 }) },
+      oracle: createOracleEngine({ registry, random: seeded(seed) }),
+    }
+    const s = applyResult(
+      { ...start(`trail-${seed}`), present: [] },
+      {
+        effects: {
+          'party.conditions.trail': 1,
+          'party.conditions.forewarned': 1,
+          'party.stats.silver': '=0',
+          ...values,
+        },
+      },
+      {},
+      rules,
+    )
+    const went = stepTrip(there, s, { type: 'action', id: 'follow-tracks' })
+    const asked = (went.state.travel.waiting as { choices?: string[] } | undefined)?.choices
+    const done = asked ? stepTrip(there, went.state, { type: 'resume', choice: deed! }) : went
+    return { state: done.state, asked, found: metHere(went.state) }
+  }
+  const sure = { 'party.members.values.pathfinding': '=6' }
+
+  it('a fresh trail is followed to who left it, unawares: fallen on, robbed or left be', () => {
+    const cold = new Set<boolean>()
+    const robbed = new Set<boolean>()
+    let sureOnes = 0
+    for (let n = 1; n < 30; n++) {
+      const den = follow('heath', n, 'fall', sure)
+      cold.add(!den.asked)
+      // Spent, found or not.
+      expect(den.state.party!.conditions.trail).toBeUndefined()
+      if (!den.asked) continue
+      sureOnes++
+      // Wolves carry no purse; they don't see you, and the Company goes first.
+      expect(den.asked).toEqual(['fall', 'leave'])
+      expect(den.found.every((p) => !p.character.conditions.hostile)).toBe(true)
+      expect(den.state.encounter!.order.slice(0, 2).sort()).toEqual(['kael', 'mara'])
+
+      const left = follow('heath', n, 'leave', sure)
+      expect(left.state.encounter).toBeUndefined()
+      expect(left.state.present ?? []).toEqual([])
+
+      const camp = follow('hills', n, 'rob', sure)
+      expect(camp.asked).toEqual(['fall', 'rob', 'leave'])
+      expect(camp.found.map((p) => p.character.template?.id)).toContain('bandit')
+      const silver = camp.state.stats.silver as number
+      robbed.add(silver > 0)
+      // Their purse and away, or awake and a fight.
+      if (silver) expect(camp.state.present ?? []).toEqual([])
+      expect(!!camp.state.encounter).toBe(!silver)
+
+      const lost = follow('plains', n, undefined, sure)
+      expect(lost.found.map((p) => p.character.template?.id)).toEqual(['lost-traveller'])
+    }
+    expect(sureOnes).toBeGreaterThan(0)
+    expect(robbed).toEqual(new Set([true, false]))
+    expect(cold.has(false)).toBe(true)
+    // With no knack for it, the trail goes cold.
+    const none = follow('heath', 1, undefined, { 'party.members.values.pathfinding': '=0' })
+    expect(none.asked).toBeUndefined()
+    expect(none.state.present ?? []).toEqual([])
+  })
+
+  it('what left the tracks comes to a camp made there, whatever the roll', () => {
+    const night = (trail: boolean, seed: number) => {
+      const there = { ...options, oracle: createOracleEngine({ registry, random: seeded(seed) }) }
+      let s = start(`night-${seed}`)
+      if (trail) s = applyResult(s, { effects: { 'party.conditions.trail': 1 } }, {}, rules)
+      const said: string[] = []
+      const take = (action: Parameters<typeof stepTrip>[2]) => {
+        const done = stepTrip(there, s, action)
+        s = done.state
+        said.push(
+          ...done.entries.filter((e) => e.code === 'ORACLE_RESULT').map((e) => e.text ?? ''),
+        )
+      }
+      take({ type: 'action', id: 'camp' })
+      for (let i = 0; i < 6 && s.travel.pendingChecks.length && !s.present?.length; i++)
+        take({ type: 'resolveCheck', id: s.travel.pendingChecks[0].id })
+      return said.some((x) => /^The pack whose prints you read/.test(x))
+    }
+    for (let n = 1; n < 12; n++) {
+      expect(night(true, n), `seed ${n}`).toBe(true)
+      expect(night(false, n)).toBe(false)
+    }
   })
 
   it('the warning is this place’s only: gone as the next is entered', () => {

@@ -17,11 +17,14 @@ encounter:
     - `set` de un valor para la tabla siguiente (`reactionModifier`) y de una característica del grupo (`morale`)
     - Un efecto sobre cada compañero: las luces embrujadas llenan el pavor de cada uno, hacen avanzar el _The Greywood Wyrm wakes_ del reloj del mundo (`world.clocks…`) y quitan una Fortuna a la Compañía; `notable: true`, para que se muestren delante como momento importante aunque el viaje no se detenga
     - Un modo de tirada que la tabla toma por sí sola (`modeWhen`): _Sobre aviso_ (dos veces, se queda la más baja) al entrar en un lugar mientras la Compañía tiene el _Camino explorado_ (un estado que _Explorando el camino_ da por dos lugares), así que lo que sale al paso en un camino explorado es menos a menudo hostil
+    - Lo leído de día viene de noche: un estado de la Compañía dado por otra tabla (_Rastro fresco_, de _Huellas_) hace seguro el encuentro del campamento (`party.conditions: trail`, `trip.moment: actions.camp`), y esperado, así que no cuesta moral
     - El valor de una facción en una condición: la patrulla del Valle comparte su pan cuando el Valle os aprecia (`factions.the-vale.values.reputation`)
     - Resultados que hacen copias de las plantillas del bestiario, que quedan como los presentes (`present.grey-wolf: '{{wolves - 1}}'`): tantas como tira un `set` y dice el texto (`{{wolves}} lobos grises`), con su jefe entre ellos; los bandidos y su cabecilla, los jinetes de la Cacería, la Sierpe, los jinetes del Valle, un buhonero con el género que lleva; y un viajero, que hace la tabla que dice lo que quiere (_Deseos_)
   entries:
     hunt: 'Cuernos en la oscuridad: {{riders}} jinetes de la Cacería Ascua bajo la luna llena; están {{result}}'
     wyrm: La Sierpe del Bosque Gris se despliega sobre el sendero. No volverá.
+    pack-returns: 'La manada cuyas huellas leísteis: {{wolves}} lobos grises, con su jefe entre ellos: están {{result}}'
+    outlaws-return: 'Los forajidos cuyo fuego encontrasteis: {{bandits}}, y están {{result}}'
     lights: Luces pálidas flotan entre los árboles y dicen vuestros nombres
     quiet: Nadie se cruza en vuestro camino
     friends: 'Una patrulla del Valle: os saludan como amigos y comparten su pan'

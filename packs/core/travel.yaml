@@ -154,7 +154,8 @@ actions:
         when:
           trip.marched: { gte: '{{system.hoursPerDay}}' }
           time.hour: { lte: '{{system.part.night - 2}}' }
-        say: 'The day’s march is done, with {{floor(system.part.night - time.hour)}} hours of light left.'
+        unless: { trip.arrived: true }
+        say: 'The day’s march is done, with {{floor(system.part.night - time.hour + 0.1)}} hours of light left.'
   camp:
     group: groups.time
     name: Camp

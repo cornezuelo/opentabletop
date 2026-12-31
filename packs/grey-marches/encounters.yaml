@@ -25,6 +25,7 @@ description: |-
   - `set` of a value for the next table (`reactionModifier`) and of a party stat (`morale`)
   - An effect on every companion: the haunted lights fill each one's dread, tick the world clock's _The Greywood Wyrm wakes_ (`world.clocks…`) and take a Fortune from the Company; `notable: true`, so they're shown up front as an important moment though the trip doesn't stop
   - Results that make copies of the bestiary's templates, kept as those present (`present.grey-wolf: '{{wolves - 1}}'`): as many as a `set` rolled and the text says (`{{wolves}} grey wolves`), their leader among them; the bandits and their chief, the Hunt's riders, the Wyrm, the Vale's riders, a pedlar with the wares he carries; and a traveller, made by the table that says what they want (_Wants_)
+  - What was read by day comes by night: a condition of the Company given by another table (_Fresh trail_, from _Tracks_) makes the camp's encounter certain (`party.conditions: trail`, `trip.moment: actions.camp`), and expected, so it costs no morale
   - A faction's value in a condition: the Vale's patrol shares its bread when the Vale thinks well of you (`factions.the-vale.values.reputation`)
 roll: '1d6 + {{place.danger}}'
 # A way scouted (Scout ahead): entering the next place, rolled twice keeping the lower, the
@@ -49,6 +50,35 @@ entries:
     result: 'The Greywood Wyrm uncoils across the path. It will not come again.'
     # It's there now, among those present (bestiary.yaml), and stays in its wood.
     effects: { present.wyrm: 1 }
+  # What left the fresh tracks read here by day (_Tracks_: the Company's _Fresh trail_), by the
+  # same terrain: it comes to a camp made here, whatever the roll.
+  - id: pack-returns
+    range: 1-20
+    when:
+      all:
+        - { party.conditions: trail }
+        - { trip.moment: actions.camp }
+        - { place.terrain: [forest, dense-forest, heath] }
+        - { time.season: { not: summer } }
+    result: 'The pack whose prints you read: {{wolves}} grey wolves, their leader among them — they are {{result}}'
+    pause: true
+    table: table.reaction
+    set: { reactionModifier: -2, wolves: '{{1d4+2}}' }
+    effects:
+      { party.conditions.trail: false, present.grey-wolf: '{{wolves - 1}}', present.pack-leader: 1 }
+  - id: outlaws-return
+    range: 1-20
+    when:
+      all:
+        - { party.conditions: trail }
+        - { trip.moment: actions.camp }
+        - { place.terrain: [hills, marsh, swamp] }
+    result: 'The outlaws whose fire you found: {{bandits}} of them — they are {{result}}'
+    pause: true
+    table: table.reaction
+    set: { reactionModifier: -1, bandits: '{{1d4+1}}' }
+    effects:
+      { party.conditions.trail: false, present.bandit: '{{bandits - 1}}', present.bandit-chief: 1 }
   # The calendar (calendar.yaml): when the Ember Moon is full, the hunt rides at night.
   - id: hunt
     range: 1-20

@@ -13,6 +13,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 ### Packs
 
 - **The Grey Marches**: something to do with everybody met on the road. **Talk to them** (a rumour, the road ahead, a day's food, or a cold shoulder), and an action for each thing they may want: somebody lost is shown the way or taken along to safety, a pilgrim walked to a shrine, news told (it holds back one of the world's threats), a deserter answered, a song sung for a cordial, one thing bought. Whoever you escort walks with you.
+- **Tracks worth looking for** (the Grey Marches): a fresh trail can be followed to whoever left it, unawares: wolves in their den or outlaws at their camp, to fall on, rob or leave be, or somebody lost. Camp there instead, and what left it comes at night.
 - **The hours after the march**: once the day's march is done, the journal says how many hours of light are left (the Grey Marches and Core), and the Marches' **Forage for food** says it costs no march by then.
 - **Core**: exploring may find a _Wanderer_, who goes along with the party as far as a landmark.
 

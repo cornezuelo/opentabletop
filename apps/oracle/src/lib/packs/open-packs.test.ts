@@ -1393,7 +1393,7 @@ describe('bundled open packs', () => {
         state = out.state
         // Lost for the day (a value that blocks travel), or a storm that stops the march: wait
         // for the next march instead.
-        const reason = out.entries.at(-1)?.data?.reason
+        const reason = out.entries.findLast((e) => e.code === 'TRAVEL_STOPPED')?.data?.reason
         if (reason === 'value' || reason === 'conditions')
           state = stepTrip(options, state, { type: 'waitForMarch' }).state
         while (state.travel.pendingChecks.length)

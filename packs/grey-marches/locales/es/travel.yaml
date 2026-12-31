@@ -56,7 +56,7 @@ travel-rules/default:
             '3': Tres casillas
       do:
         light-left:
-          say: 'La marcha del día está hecha, y quedan {{floor(system.part.night - time.hour)}} horas de luz: tiempo para buscar comida, leer el terreno o descansar.'
+          say: 'La marcha del día está hecha, y quedan {{floor(system.part.night - time.hour + 0.1)}} horas de luz: tiempo para buscar comida, leer el terreno o descansar.'
     camp:
       name: Acampar
       description: 'Termina el día: las comprobaciones de la noche, y despertáis al alba. Una noche tras un día con comida suficiente quita 1 de fatiga y devuelve 1 de salud a cada compañero; con la moral en 1 o menos, la guardia es inquieta: +1 de fatiga. El vigía hace la guardia (un d6 igual o menor que su Sigilo, o se despierta con los ojos pegados). Solo con comida y fatiga por debajo de vuestro Aguante: si no, la noche pasa a la intemperie, sin descanso.'
@@ -111,8 +111,21 @@ travel-rules/default:
       description: 'Por un camino, de día: un carretero que va en vuestra dirección os lleva dos hexes por la ruta en dos horas. Una vez al día.'
     look-for-tracks:
       name: Buscar huellas
-      description: 'Una hora leyendo el suelo, de día, una vez al día. Donde anda el peligro sabéis qué dejó su rastro, y unas huellas frescas dejan a la Compañía avisada: un combate que empiece aquí empieza con sus turnos. Donde no, sabéis eso, por la hora que costó.'
+      description: 'Una hora leyendo el suelo, de día, una vez al día. Donde anda el peligro sabéis qué dejó su rastro, y unas huellas frescas dejan a la Compañía avisada (un combate que empiece aquí empieza con sus turnos) y con un rastro que seguir; acampad aquí, y lo que lo dejó vendrá de noche. Donde no, sabéis eso, por la hora que costó.'
       nothing: 'no hay huellas en {terrain}: nada peligroso ha pasado por aquí'
+    follow-tracks:
+      name: Seguir las huellas
+      description: 'Con un rastro fresco aquí, de día: una hora. Un d6 igual o menor que el Rastreo de quien actúa da con quien lo dejó, desprevenido: lobos dormidos o forajidos en su campamento, para caer sobre ellos (vuestros turnos primero), robarles (un d6 igual o menor que vuestro Sigilo) o dejarlos en paz; o alguien perdido. En cualquier caso, lo que encontréis no vendrá de noche. Por encima, el rastro se enfría.'
+      params:
+        deed:
+          name: No os han visto. ¿Qué hacéis?
+          choices:
+            fall: Caer sobre ellos
+            rob: Quitarles la bolsa
+            leave: Dejarlos en paz
+      do:
+        away:
+          say: 'Volvéis por donde habéis venido, y nunca lo sabrán.'
     fish:
       name: Pescar
       description: 'Junto a un lago, el mar o en la costa, de día: dos horas con el sedal, una vez al día. Tira un d6: si saca vuestra Supervivencia o menos, pescado para dos días; si no, de 1 a 3, para uno; si no, no pica nada.'

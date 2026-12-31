@@ -54,7 +54,8 @@ describe("the party's buttons on the map", () => {
     for (const m of members) expect(glance).toContain(m.name!)
     // Each with its main value (the Grey Marches' health), who acts outlined.
     expect(glance.match(/aria-label="Health"/g)?.length).toBe(members.length)
-    expect(glance.match(/<button class="[^"]*\bacting\b/g)?.length).toBe(1)
+    expect(glance.match(/<button [^>]*class="[^"]*\bacting\b/g)?.length).toBe(1)
+    expect(glance.match(/aria-current="true"/g)?.length).toBe(1)
     // A card clicked shows the whole sheet in the Party tab.
     showInParty(members[0]!.id)
     expect(tripTab.chosen).toBe('party')

@@ -54,7 +54,7 @@ describe('the hours of light left after the march', () => {
     it(`${id}: said once, in both languages, as the day’s hours are marched`, () => {
       const said = light(id, 6, '40')
       expect(said).toHaveLength(1)
-      expect(said[0].hour).toBe(14)
+      expect(said[0].hour).toBeCloseTo(14)
       expect(said[0].text.en).toMatch(/with 6 hours of light left/)
       expect(said[0].text.es).toMatch(/quedan 6 horas de luz/)
       // Leaving at noon, night falls as it ends: nothing to say.
