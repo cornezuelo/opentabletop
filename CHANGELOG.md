@@ -6,6 +6,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **Fights go faster**: in systems with big sheets, a step of a fight takes less than half the time it did.
 - **The last grey buttons**: the few still in the browser's own look (adding a step or an action in Packs, filling the land in Map, undo and redo, − and + as a character is bought or built…) look like the rest.
 - **Who acts, explained**: in the party at a glance, the tooltip of the one outlined says they act now and where that's changed.
 - **Somebody you take along**: one of those present on the party's side who doesn't fight is marked **With you**: they go where the party goes, and fights leave them out.

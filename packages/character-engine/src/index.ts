@@ -2196,7 +2196,11 @@ export function boundsOf(sheet: Sheet, state: CharacterState, id: string): Bound
   const def = sheet.values[id]
   if (!def) return {}
   const read = (b: number | string | undefined): number | undefined =>
-    typeof b === 'number' ? b : b === undefined ? undefined : readOwn(b, addedValues(sheet, state))
+    typeof b === 'number'
+      ? b
+      : b === undefined
+        ? undefined
+        : readOwn(b, addedValues(sheet, state, b))
   if (def.steps) {
     const steps = [...def.steps].sort((a, b) => a - b)
     return { min: steps[0], max: steps.at(-1)!, steps }
@@ -2455,7 +2459,8 @@ export function settleCharacter(
   input: CharacterState,
   options: { world?: Record<string, unknown>; time?: number } = {},
 ): { state: CharacterState; events: CharacterEvent[] } {
-  const state = structuredClone(input)
+  // Only its values and conditions change (`settle`): the rest is shared with what came.
+  const state = { ...input, values: { ...input.values }, conditions: { ...input.conditions } }
   const events: CharacterEvent[] = []
   settle(sheet, state, events, options)
   return { state, events }
@@ -2627,13 +2632,6 @@ export function lapseConditions(
 }
 
 /**
- * What conditions and tables read of a character: `values.<id>` (and each value by its
- * own name, with what its conditions add, `valuesNow`), `conditions` (a list of the ones it has), `tags`, `relations` by
- * kind (`relations.bond: [character:kael, poi:ashford]`), with each one's number as
- * `bonds.<kind>.<to>`, and its `items` and `places` (see `itemsFacts`; the sheet gives its
- * places and what fills them).
- */
-/**
  * A character's values as they read now: each one with what its conditions add while it has
  * them (`adds:`), within its bounds. Without a sheet, or no condition adding, its own.
  */
@@ -2682,11 +2680,15 @@ function plusParts(sheet: Sheet, state: CharacterState, plus: ItemsFrom): ItemPa
 
 /**
  * The character's values with what its conditions and items add to each, not held by their
- * bounds (which may read these): what another value's bound reads.
+ * bounds (which may read these): what another value's bound reads
+ * (`bound`).
  */
-function addedValues(sheet: Sheet, state: CharacterState): Record<string, number> {
+function addedValues(sheet: Sheet, state: CharacterState, bound: string): Record<string, number> {
   const out = { ...state.values }
-  for (const id of Object.keys(sheet.values)) {
+  // Only those the bound names (each asks every item): all of them when it can't be told.
+  const named = namesIn(variableOf(bound) ?? '').map((n) => /^self\.values\.([\w-]+)$/.exec(n)?.[1])
+  const read = named.length && named.every((id) => id !== undefined) ? named : undefined
+  for (const id of read ?? Object.keys(sheet.values)) {
     const n = addedTo(sheet, state, id)
     if (n) out[id] = (out[id] ?? 0) + n
   }
@@ -2782,7 +2784,36 @@ export function valueParts(sheet: Sheet, state: CharacterState, id: string): Val
   return out
 }
 
+/**
+ * What conditions and tables read of a character: `values.<id>` (and each value by its
+ * own name, with what its conditions add, `valuesNow`), `conditions` (a list of the ones it has), `tags`, `relations` by
+ * kind (`relations.bond: [character:kael, poi:ashford]`), with each one's number as
+ * `bonds.<kind>.<to>`, and its `items` and `places` (see `itemsFacts`; the sheet gives its
+ * places and what fills them).
+ *
+ * With a sheet, kept by what the character is (a trip's step reads the same one hundreds of
+ * times): what it gives is shared, never to be changed.
+ */
 export function characterFacts(state: CharacterState, sheet?: Sheet): Record<string, unknown> {
+  if (!sheet) return readFacts(state)
+  let kept = factsKept.get(sheet)
+  if (!kept) factsKept.set(sheet, (kept = new Map()))
+  const key = JSON.stringify(state)
+  const known = kept.get(key)
+  if (known) return known
+  const facts = readFacts(state, sheet)
+  // The oldest goes: only those of the trip's last steps are read again.
+  if (kept.size >= FACTS_KEPT) kept.delete(kept.keys().next().value!)
+  kept.set(key, facts)
+  return facts
+}
+
+/** How many characters' facts are kept for each sheet. */
+const FACTS_KEPT = 64
+/** The facts read last, by sheet and by what the character is (never by which object it is). */
+const factsKept = new WeakMap<Sheet, Map<string, Record<string, unknown>>>()
+
+function readFacts(state: CharacterState, sheet?: Sheet): Record<string, unknown> {
   const byKind: Record<string, string[]> = {}
   const numbers: Record<string, Record<string, number>> = {}
   for (const r of state.relations) {

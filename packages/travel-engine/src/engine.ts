@@ -2718,11 +2718,7 @@ export function createTravelEngine(options: {
       )
       if (seen)
         for (const key of ['acting', 'characters', 'party'] as const)
-          if (seen[key] !== undefined)
-            hostFacts = {
-              ...hostFacts,
-              [key]: key === 'party' ? structuredClone(seen[key]) : seen[key],
-            }
+          if (seen[key] !== undefined) hostFacts = { ...hostFacts, [key]: seen[key] }
     }
     events.push({ type: 'EFFECTS', action, effects, time: state.time }, ...limits)
   }
@@ -3456,11 +3452,9 @@ export function createTravelEngine(options: {
         delete state.ate
       }
       const events: TravelEvent[] = []
-      // A copy: actions' effects change the party's stats, values and items in it as their
-      // steps go.
-      hostFacts = isRecord(facts.party)
-        ? { ...facts, party: structuredClone(facts.party) }
-        : { ...facts }
+      // Actions' effects change the party's stats, values and items in it as their steps go:
+      // each a copy of the records on the way (`setPath`), never the host's own.
+      hostFacts = { ...facts }
       // Paused on a check: what moves the trip on waits until it's resolved (Continue).
       const paused = pausedOn(state)
       // A trip kept before the party stood somewhere in a place of several positions (a room)

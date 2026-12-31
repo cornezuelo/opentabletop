@@ -484,12 +484,34 @@ export function settlePresent(
 /**
  * The highest and the lowest of each value among some characters' facts, read as
  * `<group>.highest.values.<id>` and `.lowest.values.<id>` (the highest Mind of the foes here,
- * the party's lowest Stealth); a value none of them has is missing.
+ * the party's lowest Stealth); a value none of them has is missing. Kept by whose values
+ * they are (a character's facts are the same object while it is as it was): what it gives is
+ * shared, never to be changed.
  */
-export function extremes(facts: readonly Record<string, unknown>[]): {
+export function extremes(facts: readonly Record<string, unknown>[]): Extremes {
+  let at = extremesKept
+  for (const f of facts) {
+    const values = (f.values ?? NO_VALUES) as object
+    let next = at.next.get(values)
+    if (!next) at.next.set(values, (next = { next: new WeakMap() }))
+    at = next
+  }
+  return (at.extremes ??= readExtremes(facts))
+}
+
+interface Extremes {
   highest: { values: Record<string, number> }
   lowest: { values: Record<string, number> }
-} {
+}
+/** The extremes read, by the values of each character in turn. */
+interface KeptExtremes {
+  extremes?: Extremes
+  next: WeakMap<object, KeptExtremes>
+}
+const extremesKept: KeptExtremes = { next: new WeakMap() }
+const NO_VALUES = {}
+
+function readExtremes(facts: readonly Record<string, unknown>[]): Extremes {
   const highest: Record<string, number> = {}
   const lowest: Record<string, number> = {}
   for (const f of facts)
