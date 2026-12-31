@@ -1,7 +1,7 @@
 import type { Roller } from '@open-tabletop/variables'
 import type { CharacterState } from '@open-tabletop/character-engine'
 import type { SessionState } from './index'
-import { alliesHere, fightersHere } from './present'
+import { alliedFightersHere, fightersHere } from './present'
 
 /** What choosing a target reads of a trip: its members, the party, and those present. */
 export type TargetState = Pick<SessionState, 'members' | 'party'> &
@@ -13,8 +13,8 @@ export type TargetState = Pick<SessionState, 'members' | 'party'> &
  * taking part, read by its effects as `characters[target]` (docs/conflicts.md, _Foes that
  * act_). Four groups, each in the same short forms:
  * • `party.members` — the party's members (the party itself, played as a whole)
- * • `party.fighters` — its members, then its allies here (`party.allies`)
- * • `party.allies` — its allies here alone (one of them hit by a blow gone astray)
+ * • `party.fighters` — its members, then its allies here that fight (`party.allies`)
+ * • `party.allies` — its allies here that fight, alone (one of them hit by a blow gone astray)
  * • `present.fighters` — those here that fight the party (not things, nor its allies)
  * and the forms:
  * • `<group>.random` — one of them, rolled
@@ -45,7 +45,7 @@ export function chooseTarget(
   if (!form) return written
   const [, group, how, way, value] = form
   const members = membersOf(s)
-  const allies = s.travel ? alliesHere({ present: s.present, travel: s.travel }) : []
+  const allies = s.travel ? alliedFightersHere({ present: s.present, travel: s.travel }) : []
   const foes = s.travel ? fightersHere({ present: s.present, travel: s.travel }) : []
   const party = [...members, ...allies.map((p) => p.character)]
   const among: CharacterState[] = (

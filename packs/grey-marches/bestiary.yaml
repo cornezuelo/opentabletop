@@ -53,6 +53,10 @@ conditions:
     description: Paid to go; gone from those present.
     leaves: true
     told: { gains: '{{name}} takes the food and goes' }
+  # Given by Talk to them (travel.yaml), so each is talked to once: on the companions' sheet too.
+  spoken-with:
+    name: Spoken with
+    description: The Company has talked with them already; they've nothing more to tell.
   # Given by Size one up (travel.yaml): until the fight's over (`until:`, the moment that ends
   # it), and who gave it kept (`givers:`, read as `by.sized-up`): only their blows gain by it.
   sized-up:
@@ -143,13 +147,15 @@ description: |-
   - Values rolled for each copy: `toughness: '{{1d4+1}}'`, its health starting there
   - A variant: the pack leader is a grey wolf (`like: grey-wolf`) with more health and a tag of its own; the bandit chief likewise
   - Copies named from a table (`names: table.npc-names`): a traveller is _Brenna_ or _Corin_, someone to talk to; without `names`, a copy is its template's name and a number (_Bandit 2_, _Rider of the Vale 3_)
+  - A variant for each thing somebody on the road may want (_Wants_ makes them): a lost traveller, a pilgrim, a deserter… (`like: traveller`), so their card says what they want and each has an action of its own (_Set them on their way_, _Walk with the pilgrim_…)
   - What harms each the most or the least, as its tags (`fears-fire`, `fireproof`, `unhallowed`, `bone`), read by a blow's kind (_The blow lands_)
-  - What a copy carries from the Company's gear (`items:`), and a condition it starts with (`conditions: [enraged]`); a pedlar's wares rolled for each one met (`ration: '{{1d6}}'`, `hill-map: '{{max(1d6 - 5, 0)}}'`), sold and bought by handing them over (_Buy from the pedlar_, _Sell to the pedlar_)
+  - What a copy carries from the Company's gear (`items:`), and a condition it starts with (`conditions: [enraged]`); a pedlar's wares rolled for each one met (`ration: '{{1d6}}'`, `hill-map: '{{max(1d6 - 5, 0)}}'`), sold and bought by handing them over (_Buy on the road_, _Sell to the pedlar_)
   - How each is drawn on a map and as its face in a fight (`token:` its icon and kind)
   - What a copy does on its turn in a fight (`actions: table.wolf-turn`), taken by its variant through `like` (the pack's leader), and the restless dead's (`actions: table.dead-turn`); the rest do what the system says (`encounter.foes`)
   - Foes that follow the Company when it moves on (`follows`, a condition read with the copy acting): wolves while they mean harm and haven't been thrown meat (_Gorging_, Throw them meat), bandits while they mean harm and the Company isn't on horseback (`trip.mode`); falling back from a fight and marching away, they come along to the next place, and the Company is _Beset_ again
   - What becomes of those left behind: gone (`behind: leave`, the bestiary's), except the Wyrm, which stays in its wood, the restless dead, in their barrow, and a grave-goods chest, in its crypt (`behind: stay`)
   - An ally on the Company's side (`side: party`): an outrider of the Vale who rides with it (_Ask for an outrider_) while it's in the Vale's lands (`follows`, a condition read on reaching each place: `place.region`, `place.faction`), turning back as it leaves them; it fights beside the Company, on its own turns (`actions: table.outrider-turn`), at the foe in its own place (the system's `alliesAim: present.fighters.spread`), and the foes go for it too (`aim: party.fighters.spread`)
+  - Somebody in the Company's care: a traveller escorted, a pilgrim or somebody lost taken along changes to its side (`side: party`, by an action) and, as they don't fight (`fights: false`), only goes along with it, eating its rations, until they get where they were going
   - Who doesn't fight (`fights: false`): travellers, a pedlar and the Vale's riders, met and not fought, and the grave-goods chest, a thing of a crypt on a sheet of its own (_Chest_), aimed at by actions (_Look it over_, _Pick it_, _Break it open_, _Open it_); none of them is a side of a fight, nor counted by `present.fighters`
   - Who is a foe, as a tag (`foe`), and who means harm now, as a condition every foe starts with (`conditions: [hostile]`) and a reaction other than hostile takes off: while one that has it is here (`present.conditions: hostile`) the Company is _Beset_ (its sheet), and can't march on or busy itself with anything else until it deals with them or falls back
 sheet: sheet.foe
@@ -221,7 +227,9 @@ templates:
     items: { ration: 2 }
   traveller:
     # Whoever a road brings, on the companions' own sheet: gone once the Company moves on,
-    # unless it takes them along (Take the escort).
+    # unless it takes them along (Take the escort): then they change to its side and, as they
+    # don't fight, only go along with it. The one who wants an escort (_Wants_), and what
+    # those below, who want something else, are like.
     sheet: sheet.companion
     name: Traveller
     description: Someone met on the road, with business of their own.
@@ -232,16 +240,49 @@ templates:
     behind: leave
     # Met, not fought: never a side of the Company's fights.
     fights: false
+  # One for each thing somebody on the road may want (encounters.yaml's _Wants_ makes them),
+  # with an action of its own (travel.yaml): what they want is what their card says they are.
+  # With one thing to sell, given by the table that says what it is (_What they have to sell_).
+  barterer:
+    like: traveller
+    name: Traveller with something to sell
+    description: 'Has one thing to part with, for silver: **Buy on the road**.'
+    tags: [trades]
+    items: {}
+  lost-traveller:
+    like: traveller
+    name: Lost traveller
+    description: 'Lost and frightened. **Set them on their way**: point out the road, or take them along to where people live.'
+    tags: [lost]
+  news-seeker:
+    like: traveller
+    name: Traveller hungry for news
+    description: 'Wants news from the south, and knows how the road behind them lies: **Tell them the news**.'
+  pilgrim:
+    like: traveller
+    name: Pilgrim
+    description: 'Bound for a wayside shrine, afraid of the road there: **Walk with the pilgrim**.'
+    tags: [pilgrim]
+  deserter:
+    like: traveller
+    name: Deserter
+    description: 'Running from Fort Keld, and begs you not to tell: **Answer the deserter**.'
+    values: { survival: 2, health: 4 }
+  herb-gatherer:
+    like: traveller
+    name: Hedge-witch
+    description: 'Gathering herbs. She’ll brew a cordial for a song: **Sing for a cordial**.'
+    values: { charisma: 3 }
   # Met on a quiet road (encounters.yaml), no foe either: what's in his packs is rolled for
-  # each one met (`items:`), sold for its price and bought for half (travel.yaml's _Buy from
-  # the pedlar_ and _Sell to the pedlar_, handing things over); he goes his way once the
+  # each one met (`items:`), sold for its price and bought for half (travel.yaml's _Buy on
+  # the road_ and _Sell to the pedlar_, handing things over); he goes his way once the
   # Company moves on.
   pedlar:
     sheet: sheet.companion
     name: Pedlar
     description: A pedlar leading a laden mule from village to village; haggles, but fairly. Sells what he carries, and buys for half.
     names: table.npc-names
-    tags: [people, pedlar]
+    tags: [people, pedlar, trades]
     values: { survival: 1, charisma: 2, health: 3 }
     items:
       ration: '{{1d6}}'
@@ -568,11 +609,12 @@ fields:
   knows:
     table: table.known-weakness
     when: { 'characters[params.foe].by.sized-up': '{{acting.id}}' }
-  # In the dark, a 1 glances off one of the allies riding along, rolled for among them.
+  # In the dark, a 1 glances off one of the allies fighting alongside, rolled for among them
+  # (not somebody in the Company's care, who keeps well out of it).
   pick:
-    roll: '1d{{party.allies.count}}'
+    roll: '1d{{party.allies.fighters.count}}'
     label: Whom it glances off
-    when: { harm: 1, time.tags: dark, party.allies.count: { gte: 1 } }
+    when: { harm: 1, time.tags: dark, party.allies.fighters.count: { gte: 1 } }
   astray: { table: table.blow-astray, when: { pick: { gte: 1 } } }
 template: '{{lands}}{{astray}}'
 ---
@@ -585,11 +627,11 @@ name: A blow astray
 description: |-
   In the dark, a companion's blow that rolls a 1 glances off one of the allies riding with the Company, chosen at random among them: 1 harm to that ally.
 
-  **Shows:** one of a list by its place, counting from 1 (`party.allies.ids[pick]`, `pick` rolled `1d{{party.allies.count}}` by _A blow_), read inside a table's texts and effects as any one named (`'characters[party.allies.ids[pick]].values.health': -1`).
+  **Shows:** one of a list by its place, counting from 1 (`party.allies.fighters.ids[pick]`, `pick` rolled `1d{{party.allies.fighters.count}}` by _A blow_: those of its allies who fight), read inside a table's texts and effects as any one named (`'characters[party.allies.fighters.ids[pick]].values.health': -1`).
 entries:
   - id: astray
-    result: '; in the dark, it glances off {{characters[party.allies.ids[pick]].name}}: 1 harm'
-    effects: { 'characters[party.allies.ids[pick]].values.health': -1 }
+    result: '; in the dark, it glances off {{characters[party.allies.fighters.ids[pick]].name}}: 1 harm'
+    effects: { 'characters[party.allies.fighters.ids[pick]].values.health': -1 }
 ---
 kind: table
 id: foe-stumbles

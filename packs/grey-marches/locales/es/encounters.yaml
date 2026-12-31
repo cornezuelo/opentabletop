@@ -18,7 +18,7 @@ encounter:
     - Un efecto sobre cada compañero: las luces embrujadas llenan el pavor de cada uno, hacen avanzar el _The Greywood Wyrm wakes_ del reloj del mundo (`world.clocks…`) y quitan una Fortuna a la Compañía; `notable: true`, para que se muestren delante como momento importante aunque el viaje no se detenga
     - Un modo de tirada que la tabla toma por sí sola (`modeWhen`): _Sobre aviso_ (dos veces, se queda la más baja) al entrar en un lugar mientras la Compañía tiene el _Camino explorado_ (un estado que _Explorando el camino_ da por dos lugares), así que lo que sale al paso en un camino explorado es menos a menudo hostil
     - El valor de una facción en una condición: la patrulla del Valle comparte su pan cuando el Valle os aprecia (`factions.the-vale.values.reputation`)
-    - Resultados que hacen copias de las plantillas del bestiario, que quedan como los presentes (`present.grey-wolf: '{{wolves - 1}}'`): tantas como tira un `set` y dice el texto (`{{wolves}} lobos grises`), con su jefe entre ellos; los bandidos y su cabecilla, los jinetes de la Cacería, la Sierpe, los jinetes del Valle, un buhonero con el género que lleva
+    - Resultados que hacen copias de las plantillas del bestiario, que quedan como los presentes (`present.grey-wolf: '{{wolves - 1}}'`): tantas como tira un `set` y dice el texto (`{{wolves}} lobos grises`), con su jefe entre ellos; los bandidos y su cabecilla, los jinetes de la Cacería, la Sierpe, los jinetes del Valle, un buhonero con el género que lleva; y un viajero, que hace la tabla que dice lo que quiere (_Deseos_)
   entries:
     hunt: 'Cuernos en la oscuridad: {{riders}} jinetes de la Cacería Ascua bajo la luna llena; están {{result}}'
     wyrm: La Sierpe del Bosque Gris se despliega sobre el sendero. No volverá.
@@ -60,6 +60,7 @@ npc:
     - Un **generador**: campos de tablas y de dados (`4d6kh3`: las 3 mejores)
     - Campos que encajan: lo que quiere depende de quién es (_Deseos_ lee el `role.id` del campo del oficio)
     - Una plantilla que los une
+    - Lo que cambia la tabla de un campo llega a quien la tiró: _Deseos_ hace al propio viajero (`present.pilgrim: 1`), y la oferta de quien busca escolta
   template: '{{name}}, {{role}} de {{years}} inviernos, que {{want}}'
 person:
   name: Alguien
@@ -99,17 +100,71 @@ npc-roles:
 npc-wants:
   name: Deseos
   description: |-
-    Qué quiere alguien, de acuerdo con quién es: la tira el generador _Alguien en el camino_ después de su oficio.
+    Qué quiere alguien, de acuerdo con quién es: la tira el generador _Alguien en el camino_ después de su oficio. Cada deseo es algo que la Compañía puede hacer por esa persona mientras esté aquí.
 
-    **Enseña:** Condiciones sobre un campo anterior del generador: `role.id` (un desertor nunca pide escolta hasta el fuerte; peregrinos, desertores y brujas tienen deseos propios)
+    **Enseña:**
+
+    - Condiciones sobre un campo anterior del generador: `role.id` (un desertor nunca pide escolta hasta el fuerte; peregrinos, desertores y brujas tienen deseos propios)
+    - Un deseo que se guarda como quien es: cada entrada hace una plantilla propia entre los presentes (`effects: { present.lost-traveller: 1 }`), que lee su acción (_Ayudar a quien se ha perdido_)
+    - Una fila cuyo texto acaba en el de otra tabla, que da algo a quien se acaba de hacer (_Lo que vende_)
   entries:
     escort: busca escolta hasta Fuerte Keld
-    trade: tiene algo que cambiar
-    lost: está perdido y asustado
+    trade: 'quiere vender {{result}}'
+    lost: anda sin rumbo y con el miedo en el cuerpo
     news: quiere noticias del sur
-    shrine: va camino del santuario del Bosque Gris
+    shrine: va camino de un santuario
     hiding: huye de Fuerte Keld y os ruega que no digáis nada
     herbs: recoge hierbas y os prepara un cordial a cambio de una canción
+road-wares:
+  name: Lo que vende
+  description: |-
+    Lo único que vende alguien con quien os cruzáis en el camino.
+
+    **Enseña:** un objeto dado a alguien que acaba de hacer la misma tirada (`present.barterer.items.hunting-bow: 1`, con el `present.barterer: 1` de _Deseos_): a quienes hace un resultado se los hace antes de lo que les hace
+  entries:
+    rope: un rollo de cuerda
+    torch: una antorcha
+    cordial: un frasco verde
+    cloak: una capa de caminante del pantano
+    bow: un arco de caza
+    map: un mapa de las Colinas Huecas
+road-talk:
+  name: Lo que os cuenta
+  description: |-
+    Cómo se toma a la Compañía alguien que os cruzáis en el camino cuando habláis con esa persona (**Hablar**), y qué cuenta: un rumor, cómo está el camino por delante, comida para un día; o nada, y un forajido puede tomárselo a mal.
+
+    **Enseña:**
+
+    - Una tirada que suma lo de quien lleva la conversación (`party.stats.charisma`: quien actúa, o el mejor)
+    - A quien eligió una acción, leído en los textos, condiciones y efectos de una tabla (`characters[params.who].name`, `'characters[params.who].tags': outlaw`)
+    - Filas que llevan a otra tabla y dicen su resultado (`{{result}}`: _Rumores_)
+    - Un estado de la Compañía dado por dos lugares (`party.conditions.scouted: 2`), como lo da un camino explorado
+    - Quienes ya estaban aquí, hostiles otra vez (`present.bandit.conditions.hostile: true`)
+  entries:
+    offence: '{{characters[params.who].name}} se lo toma [a mal]{red}: se acabó la charla'
+    cold: '{{characters[params.who].name}} os mira con [recelo]{orange}, y tiene poco que decir a desconocidos'
+    word: '{{characters[params.who].name}} ha oído que {{result}}'
+    open: '{{characters[params.who].name}} os habla como a [amigos]{green}, y os cuenta cómo está el camino por delante; y que {{result}}'
+    warm: '{{characters[params.who].name}} [agradece la compañía]{green underline}: comparte comida para un día, os cuenta cómo está el camino por delante y que {{result}}'
+show-way:
+  name: Señalar el camino
+  description: |-
+    Si alguien que se ha perdido entiende el camino que le señaláis: un d6 igual o menor que el Rastreo de quien actúa.
+
+    **Enseña:** una tirada por debajo de una habilidad (`against: { lte: … }`), así que se puede gastar _Fortuna_ en ella cuando falla
+  entries:
+    seen: '{{characters[params.who].name}} lo ve claro, y se marcha con paso más ligero ({{roll}} contra {{against.target}})'
+    unsure: '{{characters[params.who].name}} os da las gracias, sin verlo más claro que antes ({{roll}} contra {{against.target}})'
+road-song:
+  name: Una canción para la bruja
+  description: |-
+    Qué tal le sienta una canción a una bruja de los setos que recoge hierbas: 2d6 más el Carisma de quien canta. Con 6 o más, prepara lo que prometió.
+
+    **Enseña:** un objeto dado como lo que es (`party.items.cordial: 1`), cuando un frasco hallado en unas ruinas no se conoce hasta probarlo
+  entries:
+    laughs: 'Se ríe hasta que tiene que sentarse, y no prepara nada; pero la Compañía se ríe con ella'
+    brews: 'La tararea con vosotros, y os pone en las manos un cordial, aún caliente'
+    moved: 'Se seca los ojos y os prepara un cordial: esa ya no la canta nadie'
 rumours:
   name: Rumores (d66)
   description: |-

@@ -18,7 +18,7 @@ import {
 import { copySession } from './copy'
 import { actingOf, PARTY_ID } from './party'
 import { chooseTarget, ONE_TARGET } from './target'
-import { alliesHere, fightersHere } from './present'
+import { alliedFightersHere, fightersHere } from './present'
 import type { JournalEntry, LocalizedText, SessionState } from './index'
 
 /** The two sides of an encounter: the party's (its members, or the party itself) and the foes'. */
@@ -615,20 +615,20 @@ export const fightStarters = (rules: TravelRules): string[] =>
 
 /**
  * The party's side: its members (or the party itself when it's played as a whole), then its
- * allies here.
+ * allies here that fight.
  */
 const partySide = (s: SessionState): string[] => [
   ...(s.members?.length ? s.members.map((m) => m.id) : [PARTY_ID]),
-  ...alliesHere(s).map((p) => p.character.id),
+  ...alliedFightersHere(s).map((p) => p.character.id),
 ]
 
 /** Whether one taking part is one of the party's allies: on its side, played by the system. */
 export const isAlly = (s: SessionState, id: string): boolean =>
-  alliesHere(s).some((p) => p.character.id === id)
+  alliedFightersHere(s).some((p) => p.character.id === id)
 
 /** Whether one is an ally whose turns the player plays (its template's `played`). */
 const isPlayed = (s: SessionState, id: string): boolean =>
-  alliesHere(s).some((p) => p.character.id === id && p.played)
+  alliedFightersHere(s).some((p) => p.character.id === id && p.played)
 
 /** Whether one's turns play by themselves (a foe's, an ally's), not by the player. */
 const playsItself = (s: SessionState, id: string): boolean =>

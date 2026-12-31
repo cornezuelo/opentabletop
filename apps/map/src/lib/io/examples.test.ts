@@ -788,8 +788,16 @@ describe('example maps', () => {
       'keep-watch': { condition: 'when' }, // only taken by Camp, by the lookout
       'bind-wounds': { condition: 'when' }, // only taken by Tend the wounded, by the healer
       hallow: { condition: 'when' }, // only at a shrine
+      talk: { condition: 'when' }, // nobody met on the road
+      'guide-lost': { condition: 'when' },
+      'found-again': { condition: 'when' }, // only taken by Safe among people
+      'tell-news': { condition: 'when' },
+      'take-pilgrim': { condition: 'when' },
+      'say-prayer': { condition: 'when' }, // only taken by The pilgrim's prayer
+      'answer-deserter': { condition: 'when' },
+      sing: { condition: 'when' },
     })
-    expect(Object.keys(unavailable)).toHaveLength(72)
+    expect(Object.keys(unavailable)).toHaveLength(80)
   })
 
   it('the Grey Marches: delving a ruin rolls a generator from a step, no check around it', () => {

@@ -378,6 +378,16 @@ conditions:
     description: Only mist, after all.
     when: { self.tags: mist-double, self.values.health: { lte: 0 } }
     leaves: true
+  # Somebody met on the road (bestiary.yaml's travellers), once their business with the Company
+  # is done (travel.yaml): they go (`leaves:`). And one the Company has talked with already.
+  parted:
+    name: Gone their own way
+    description: Their business with the Company is done; gone from those present.
+    leaves: true
+    told: { gains: '{{name}} goes on their way' }
+  spoken-with:
+    name: Spoken with
+    description: The Company has talked with them already; they've nothing more to tell.
   # Given for their own next turn (`lasts: turns`), which is lost: the system's
   # `encounter.skip` reads it as each turn begins.
   dragged-down:
@@ -653,7 +663,7 @@ values:
     group: in-play
   escort:
     name: Escort's pay
-    description: The silver the traveller the Company escorts pays at Fort Keld. They eat with you on the way.
+    description: The silver the traveller the Company escorts pays at Fort Keld. They walk and eat with you on the way.
     default: 0
     min: 0
     group: in-play

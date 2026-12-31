@@ -314,13 +314,20 @@ actions:
   # the Company's sheet, in a step with a condition on the way of travelling).
   eat:
     name: Eat
-    description: 'At the end of each day, in camp or not: 1 ration per mouth (each companion, or 1 for a party without them), 1 more for each hireling, from the Company’s stores first and then from whoever carries most; and 1 fodder on horseback. With none left, the party goes hungry.'
+    description: 'At the end of each day, in camp or not: 1 ration per mouth (each companion, or 1 for a party without them), 1 more for each hireling and for each traveller in your care, from the Company’s stores first and then from whoever carries most; and 1 fodder on horseback. With none left, the party goes hungry.'
     on: time.day-end
+    params:
+      guest:
+        name: Who travels with you?
+        from: party.allies.ids
+        where: { 'characters[candidate].tags': traveller }
     do:
       - { effects: { party.items.ration: '-{{party.stats.mouths}}' } }
       - when: { party.stats.hirelings: { gte: 1 } }
         effects: { party.items.ration: '-{{party.stats.hirelings}}' }
-      - { when: { party.values.escort: { gte: 1 } }, effects: { party.items.ration: -1 } }
+      # Whoever travels in the Company's care eats with it: one for each of them (`each:` over
+      # a parameter the trip lists).
+      - { effects: { party.items.ration: -1 }, each: params.guest }
       - { when: { trip.mode: horse }, effects: { party.values.fodder: -1 } }
       # If the rations ran out (they hit their minimum), the day is remembered as hungry.
       - { when: { trip.below: party.items.ration }, set: { hungry: true } }
@@ -678,40 +685,255 @@ actions:
           when: { params.answer: warn },
           say: 'The warning goes round the taproom, and on down the roads.',
         }
-  # A pedlar met on the road (bestiary.yaml's Pedlar): what's in his packs, those he has
-  # (`from: 'characters[params.pedlar].carried.keys'`), at his price less the knack of whoever
-  # haggles (each point of Charisma past 1 takes a silver off, never under 1), handed over as
-  # it's paid for (`….to: acting`): the very thing he carried. With one pedlar here, nobody is
-  # asked from whom.
-  pedlar-buy:
+  # Somebody met on the road, talked to (`from: present.ids`, those of people who mean no harm
+  # and haven't been talked to yet: a condition of theirs, `spoken-with`): how they take it and
+  # what they tell, rolled for the one chosen (encounters.yaml's _What they tell you_).
+  talk:
     group: groups.here
-    name: Buy from the pedlar
-    description: 'From a pedlar here: one of the things he carries, for his price, a silver less for each point of Charisma past 1 of whoever haggles (never under 1).'
-    when: { present.pedlar.count: { gte: 1 } }
+    name: Talk to them
+    description: 'With somebody here who means you no harm: a quarter of an hour of talk, once with each. 2d6 and the Charisma of whoever does the talking: a rumour on 6 or more; how the road ahead lies on 10 or more (scouted: entering the next place, the encounter is rolled twice and the friendlier kept), and a day’s food on 12 or more. An outlaw may take it badly.'
+    when: { present.tags: people }
+    # Not in a fight, nor while somebody here means harm.
+    unless: { any: [{ encounter.round: { gte: 1 } }, { present.conditions: hostile }] }
+    hideWhenUnavailable: true
+    params:
+      who:
+        name: To whom?
+        from: present.ids
+        where:
+          'characters[candidate].tags': people
+          not: { 'characters[candidate].conditions': spoken-with }
+    do:
+      - { ask: params.who }
+      - { time: 15 }
+      - { roll: table.road-talk }
+      - { effects: { 'characters[params.who].conditions.spoken-with': true } }
+  # What somebody on the road may want (encounters.yaml's _Wants_), each with its action, open
+  # while one of them is here (their template, bestiary.yaml) and done with them: they go on
+  # their way (`parted`, a condition that takes them off those present).
+  #
+  # Somebody lost: the road pointed out, on a roll, or taken along (`side: party`: they change
+  # to the Company's side and, not fighting, only go with it) to where people live.
+  guide-lost:
+    group: groups.here
+    name: Set them on their way
+    description: 'With somebody lost here: point out the road (half an hour; a d6 at or under the Pathfinding of whoever acts, and morale +1), or take them along: they walk and eat with you to the next inn, market or fort, and word of it does you good (morale +1, a tick of legend, and the Vale thinks better of you).'
+    when: { present.lost-traveller.count: { gte: 1 } }
     needs: { acting: { exists: true } }
     hideWhenUnavailable: true
     params:
-      pedlar:
+      who:
+        name: Whom?
+        from: present.ids
+        where: { 'characters[candidate].template': lost-traveller }
+      how:
+        name: What do you do for them?
+        choices:
+          - { id: point, name: Point out the road }
+          - { id: along, name: Take them along }
+    do:
+      - { ask: params.who }
+      - { ask: params.how }
+      - { when: { params.how: point }, time: 30 }
+      - { when: { params.how: point }, roll: table.show-way }
+      - when: { params.how: point }
+        effects: { 'characters[params.who].conditions.parted': true }
+      - id: along
+        when: { params.how: along }
+        say: '{{characters[params.who].name}} falls in beside you, and doesn’t look back.'
+      - when: { params.how: along }
+        effects: { 'characters[params.who].side': party }
+  # A moment written as a condition: as somebody lost who goes with the Company comes to where
+  # people live, however it got there.
+  lost-home:
+    name: Safe among people
+    description: 'As you reach an inn, a market or a fort with somebody lost in your care: they know the way from here. Morale +1, a tick of legend, and the Vale’s good word (reputation +1).'
+    on: { when: { party.allies.tags: lost, place.tags: [inn, market, garrison] } }
+    params:
+      guest:
+        name: Who was lost?
+        from: party.allies.ids
+        where: { 'characters[candidate].tags': lost }
+    do:
+      - { do: actions.found-again, each: params.guest, with: { guest: '{{params.guest}}' } }
+  # Taken by Safe among people, for each of them (never a button of its own).
+  found-again:
+    name: Found again
+    description: 'One who was lost knows the way from here, and goes on their way.'
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      guest: { name: Who was lost?, from: party.allies.ids }
+    do:
+      - id: home
+        say: '{{characters[params.guest].name}} knows where they are now, and won’t let go of your hands.'
+      - effects:
+          party.stats.morale: 1
+          party.values.legend: 1
+          factions.the-vale.values.reputation: 1
+          'characters[params.guest].conditions.parted': true
+  # News for news: how the road behind them lies is the Company's road ahead (its _Scouted_),
+  # and one of the world's threats that has begun to stir may be warned of, as Hear the news
+  # does for silver: they carry the word on. Without a campaign, there's none to ask about.
+  tell-news:
+    group: groups.here
+    name: Tell them the news
+    description: 'With somebody here hungry for news: a quarter of an hour. They tell you how the road ahead lies (scouted: entering the next place, the encounter is rolled twice and the friendlier kept), and carry word on of one threat of the Marches that has begun to stir, which is held back a segment.'
+    when: { present.news-seeker.count: { gte: 1 } }
+    hideWhenUnavailable: true
+    params:
+      who:
+        name: Whom?
+        from: present.ids
+        where: { 'characters[candidate].template': news-seeker }
+      threat:
+        name: Which threat do you warn them of?
+        description: They carry the word on, and it’s held back a segment.
+        optional: true
+        from: world.clocks.ids
+        where:
+          'world.clocks[candidate]': { gte: 1, lt: '{{world.clocks.segments[candidate]}}' }
+    do:
+      - { ask: params.who }
+      - { time: 15 }
+      - id: told
+        say: '{{characters[params.who].name}} drinks in every word, and tells you how the road behind them lies.'
+      - effects: { party.conditions.scouted: 2, 'characters[params.who].conditions.parted': true }
+      - { when: { world.clocks.count: { gte: 1 } }, ask: params.threat }
+      - when: { params.threat: { exists: true } }
+        effects: { 'world.clocks[params.threat]': -1 }
+      - id: warned
+        when: { params.threat: { exists: true } }
+        say: 'The word goes north with them: {{world.clocks.names[params.threat]}}.'
+  # A pilgrim taken along, as somebody lost is, to the next shrine the Company comes to.
+  take-pilgrim:
+    group: groups.here
+    name: Walk with the pilgrim
+    description: 'With a pilgrim here: they walk and eat with you until you come to a wayside shrine, and there they pray for the Company (Fortune +1, morale +1).'
+    when: { present.pilgrim.count: { gte: 1 } }
+    hideWhenUnavailable: true
+    params:
+      who:
+        name: Whom?
+        from: present.ids
+        where: { 'characters[candidate].template': pilgrim }
+    do:
+      - { ask: params.who }
+      - id: walks
+        say: '{{characters[params.who].name}} takes up staff and scallop-shell, and walks with you.'
+      - { effects: { 'characters[params.who].side': party } }
+  pilgrim-prays:
+    name: The pilgrim’s prayer
+    description: 'As you come to a shrine with a pilgrim in your care: they pray for the Company. Fortune +1, morale +1.'
+    on: { when: { party.allies.tags: pilgrim, place.tags: shrine } }
+    params:
+      guest:
+        name: Who prays?
+        from: party.allies.ids
+        where: { 'characters[candidate].tags': pilgrim }
+    do:
+      - { do: actions.say-prayer, each: params.guest, with: { guest: '{{params.guest}}' } }
+  # Taken by The pilgrim's prayer, for each of them (never a button of its own).
+  say-prayer:
+    name: A prayer for the Company
+    description: 'A pilgrim at the shrine they were bound for prays for the Company, and stays there.'
+    when: { trip.doing: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      guest: { name: Who prays?, from: party.allies.ids }
+    do:
+      - id: prays
+        say: '{{characters[params.guest].name}} kneels, and names each of you to whatever listens there.'
+      - effects:
+          party.values.fortune: 1
+          party.stats.morale: 1
+          'characters[params.guest].conditions.parted': true
+  # A secret, and what it's worth: kept, bought into the Company, or sold.
+  answer-deserter:
+    group: groups.here
+    name: Answer the deserter
+    description: 'With a deserter from Fort Keld here: keep their secret, and they tell you which roads the patrols leave alone (scouted: entering the next place, the encounter is rolled twice and the friendlier kept); take them on for a silver, one more sell-sword; or name a price for your silence (1d6+2 silver, and morale −1).'
+    when: { present.deserter.count: { gte: 1 } }
+    hideWhenUnavailable: true
+    params:
+      who:
+        name: Whom?
+        from: present.ids
+        where: { 'characters[candidate].template': deserter }
+      answer:
+        name: What do you tell them?
+        choices:
+          - { id: keep, name: Your secret is safe }
+          - { id: hire, name: 'There’s a place in the Company (1 silver)' }
+          - { id: price, name: Silence has its price }
+        # Only what the Company can pay for.
+        where: { any: [{ candidate: [keep, price] }, { party.stats.silver: { gte: 1 } }] }
+    do:
+      - { ask: params.who }
+      - { ask: params.answer }
+      - { time: 15 }
+      - id: kept
+        when: { params.answer: keep }
+        say: '{{characters[params.who].name}} breathes again, and tells you which roads the patrols leave alone.'
+      - { when: { params.answer: keep }, effects: { party.conditions.scouted: 2 } }
+      - id: hired
+        when: { params.answer: hire }
+        say: '{{characters[params.who].name}} takes the silver, turns the badge of Keld inside out, and shoulders a pack.'
+      - when: { params.answer: hire }
+        effects: { party.stats.silver: -1, party.stats.hirelings: 1 }
+      - id: paid
+        when: { params.answer: price }
+        say: '{{characters[params.who].name}} counts it out without a word. Nobody in the Company says much either.'
+      - when: { params.answer: price }
+        effects: { party.stats.silver: '{{1d6+2}}', party.stats.morale: -1 }
+      - { effects: { 'characters[params.who].conditions.parted': true } }
+  sing:
+    group: groups.here
+    name: Sing for a cordial
+    description: 'With a hedge-witch gathering herbs here: half an hour. 2d6 and the Charisma of whoever sings: on 6 or more she brews you a cordial, and on 11 or more the song lifts the Company too (morale +1); on less, at least everybody laughs (morale +1).'
+    when: { present.herb-gatherer.count: { gte: 1 } }
+    hideWhenUnavailable: true
+    do:
+      - { time: 30 }
+      - { roll: table.road-song }
+      - { effects: { present.herb-gatherer.conditions.parted: true } }
+  # Whoever sells on the road (the tag `trades`: bestiary.yaml's Pedlar, or a traveller with
+  # one thing to part with): what they carry, those they have (`from:
+  # 'characters[params.seller].carried.keys'`), at its price less the knack of whoever haggles
+  # (each point of Charisma past 1 takes a silver off, never under 1), handed over as it's paid
+  # for (`….to: acting`): the very thing they carried. With one seller here, nobody is asked
+  # from whom. A traveller goes their way once it's sold.
+  road-buy:
+    group: groups.here
+    name: Buy on the road
+    description: 'From a pedlar here, or a traveller with something to sell: one of the things they carry, for its price, a silver less for each point of Charisma past 1 of whoever haggles (never under 1).'
+    when: { present.tags: trades }
+    needs: { acting: { exists: true } }
+    hideWhenUnavailable: true
+    params:
+      seller:
         name: From whom?
         from: present.ids
-        where: { 'characters[candidate].template': pedlar }
+        where: { 'characters[candidate].tags': trades }
       ware:
         name: What do you buy?
         optional: true
-        from: 'characters[params.pedlar].carried.keys'
+        from: 'characters[params.seller].carried.keys'
         where:
-          'characters[params.pedlar].items[candidate].price': { gte: 1 }
+          'characters[params.seller].items[candidate].price': { gte: 1 }
           party.stats.silver:
             {
-              gte: '{{max(characters[params.pedlar].items[candidate].price + 1 - acting.values.charisma, 1)}}',
+              gte: '{{max(characters[params.seller].items[candidate].price + 1 - acting.values.charisma, 1)}}',
             }
-        detail: '{{max(characters[params.pedlar].items[candidate].price + 1 - acting.values.charisma, 1)}} silver'
+        detail: '{{max(characters[params.seller].items[candidate].price + 1 - acting.values.charisma, 1)}} silver'
     do:
-      - { ask: params.pedlar }
+      - { ask: params.seller }
       - { ask: params.ware }
       - effects:
-          party.stats.silver: '-{{max(characters[params.pedlar].items[params.ware].price + 1 - acting.values.charisma, 1)}}'
-      - { effects: { 'characters[params.pedlar].items[params.ware].to': acting } }
+          party.stats.silver: '-{{max(characters[params.seller].items[params.ware].price + 1 - acting.values.charisma, 1)}}'
+      - { effects: { 'characters[params.seller].items[params.ware].to': acting } }
+      - when: { 'characters[params.seller].template': barterer }
+        effects: { 'characters[params.seller].conditions.parted': true }
   # Selling to him: half its price, the thing handed to him (`….to: '{{params.pedlar}}'`), so
   # it's among his wares from then on. Unlike the market, he'll take a relic: he knows a man.
   pedlar-sell:
@@ -871,9 +1093,9 @@ actions:
           say: 'The tankards come foaming over the counter, and the Company’s spirits lift.',
         }
   # A job as a promise kept in the Company's values: a traveller's offer (_Wants_, `escort-offer`)
-  # taken up while they're here, the copy leaving those present to walk with you; paid by an
-  # action of the system's own the moment the Company enters the fort (`on: trip.place-enter`,
-  # the garrison's tag), and forgotten if the Company walks away from it.
+  # taken up while they're here, the traveller changing to the Company's side (`side: party`) to
+  # walk with it; paid by an action of the system's own the moment the Company enters the fort
+  # (`on: trip.place-enter`, the garrison's tag), and forgotten if the Company walks away from it.
   escort:
     group: groups.here
     name: Take the escort
@@ -885,22 +1107,34 @@ actions:
         present.traveller.count: { gte: 1 },
       }
     hideWhenUnavailable: true
+    params:
+      who:
+        name: Whom?
+        from: present.ids
+        where: { 'characters[candidate].template': traveller }
     do:
+      - { ask: params.who }
       - id: agreed
-        say: 'You agree: {{party.values.escort-offer}} silver at the gates of Fort Keld.'
+        say: 'You agree: {{characters[params.who].name}} will pay {{party.values.escort-offer}} silver at the gates of Fort Keld.'
       - effects:
           party.values.escort: '={{party.values.escort-offer}}'
           party.values.escort-offer: '=0'
-          present.traveller: -1
+          'characters[params.who].side': party
   escort-paid:
     name: Escort paid
     description: 'On reaching Fort Keld with someone in your care, they pay what they promised and go on their way.'
     on: trip.place-enter
     when: { place.tags: garrison, party.values.escort: { gte: 1 } }
+    params:
+      guest:
+        name: Who pays?
+        from: party.allies.ids
+        where: { 'characters[candidate].template': traveller }
     do:
       - id: paid
         say: 'At the gates of Fort Keld your charge counts out {{party.values.escort}} silver.'
       - effects: { party.stats.silver: '{{party.values.escort}}', party.values.escort: '=0' }
+      - { effects: { 'characters[params.guest].conditions.parted': true }, each: params.guest }
   escort-forgotten:
     name: Escort forgotten
     description: 'Walking away from a traveller who asked for an escort: the offer goes with them.'
@@ -909,7 +1143,7 @@ actions:
       - { effects: { party.values.escort-offer: '=0' } }
   # An ally (bestiary.yaml's Outrider of the Vale, `side: party`): asked of a patrol here while
   # the Vale thinks well of the Company; one of the riders rides with it from then on, as far as
-  # the Vale's lands go (its `follows`).
+  # the Vale's lands go (its `follows`). One at a time, whoever else goes with it.
   ask-outrider:
     group: groups.here
     name: Ask for an outrider
@@ -918,7 +1152,7 @@ actions:
       {
         present.vale-rider.count: { gte: 1 },
         factions.the-vale.values.reputation: { gte: 1 },
-        party.allies.count: 0,
+        not: { party.allies.tags: vale },
       }
     hideWhenUnavailable: true
     do:

@@ -362,10 +362,12 @@ describe('the bundled packs make foes from their bestiaries', () => {
     const can = () => tripAvailability(options, s).escort
     expect(can()).toBeFalsy()
 
-    // Taken up: the offer is a promise, and the traveller walks with the Company.
+    // Taken up: the offer is a promise, and the traveller walks with the Company, still there.
     s = stepTrip(options, s, { type: 'action', id: 'escort' }).state
     expect(values()).toMatchObject({ escort: offered, 'escort-offer': 0 })
-    expect(s.present).toEqual([])
+    expect(s.present).toMatchObject([
+      { side: 'party', fights: false, character: { template: { id: 'traveller' } } },
+    ])
     const silver = s.stats.silver as number
 
     // Entering the fort pays it, once.
@@ -381,6 +383,7 @@ describe('the bundled packs make foes from their bestiaries', () => {
     walkTo('fort')
     expect(s.stats.silver).toBe(silver + offered)
     expect(values().escort).toBe(0)
+    expect(s.present).toEqual([])
 
     // Refused: walking on, the traveller is gone and the offer with them.
     s = applyResult(start(), met.value, marches.bindings?.stats, rules)
@@ -3184,6 +3187,45 @@ describe("things present that don't fight", () => {
     s = stepTrip(options, s, { type: 'action', id: 'open-chest', with: { chest: 'chest' } }).state
     expect(s.present ?? []).toEqual([])
     expect(s.party!.values.food).toBe(food + 1)
+  })
+
+  it('Core: somebody lost goes along, no part in a fight, as far as a landmark', () => {
+    const options = {
+      system: core,
+      world: {
+        ...road,
+        place: (id: string) => ({ ...road.place(id), tags: id === 'b' ? ['landmark'] : [] }),
+      },
+      oracle: createOracleEngine({ registry, random: seeded(1) }),
+    }
+    const rules = partyOf(core)
+    const members = [newMember(rules, { id: 'kael', name: 'Kael' }, BARE)]
+    const { session } = startTrip({ system: core, location: 'a', seed: 'c', time: 9 * 60, members })
+    let s = applyResult(
+      { ...session, foesAtOnce: true },
+      { effects: { 'present.wanderer': 1, 'present.foe': 1 } },
+      {},
+      rules,
+    )
+    // With the party, but no fighter of its: a hound may still be called, and a fight goes on without them.
+    expect(tripFacts(options, s).party).toMatchObject({
+      allies: { count: 1, tags: ['lost'], fighters: { count: 0 } },
+      fighters: { ids: ['kael'] },
+    })
+    expect(tripAvailability(options, s)['call-hound']).toBeUndefined()
+    s = stepTrip(options, s, { type: 'action', id: 'fight' }).state
+    expect(s.encounter!.order).toEqual(['kael', 'foe'])
+    for (let n = 0; n < 30 && s.encounter; n++)
+      s = stepTrip(options, s, { type: 'action', id: 'strike', with: { foe: 'foe' } }).state
+    expect(s.present!.map((p) => p.character.id)).toEqual(['wanderer'])
+    // At the landmark they know the way, and go.
+    const morale = s.party!.values.morale
+    s = stepTrip(options, s, { type: 'setDestination', place: 'b' }).state
+    for (let n = 0; n < 5 && s.travel.location !== 'b'; n++)
+      s = stepTrip(options, s, { type: 'action', id: 'march' }).state
+    expect(s.travel.location).toBe('b')
+    expect(s.present ?? []).toEqual([])
+    expect(s.party!.values.morale).toBe(morale + 1)
   })
 
   it('Core: a chest beside a foe stays out of the fight, which ends with the foe', () => {

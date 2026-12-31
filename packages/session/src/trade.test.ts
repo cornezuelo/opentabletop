@@ -398,7 +398,7 @@ describe('trading in the Grey Marches', () => {
         ],
       },
     }))
-    let done = stepTrip(options, s, { type: 'action', id: 'pedlar-buy' })
+    let done = stepTrip(options, s, { type: 'action', id: 'road-buy' })
     // Charisma 3 takes 2 off each price; the map, at 18, is past 10 silver.
     expect(done.state.travel.waiting).toMatchObject({
       ask: 'ware',

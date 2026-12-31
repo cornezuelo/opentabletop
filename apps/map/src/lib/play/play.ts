@@ -37,6 +37,7 @@ import {
   type DicePicked,
   travels,
   tripAvailability,
+  type JournalEntry,
 } from '@open-tabletop/session'
 import { oracleOf } from '@open-tabletop/campaign'
 import { chooseOne, movingActions } from '@open-tabletop/travel-engine'
@@ -920,21 +921,40 @@ export function editSession(update: (session: SessionState) => SessionState): vo
   recordStep(() => editNow(update))
 }
 
+/**
+ * The trip after a change by hand: what the reactions it brought did to the world (its clocks,
+ * its factions) reaches it, as a step's does, and what came due goes to the journal.
+ */
+function settled(done: { state: SessionState; entries: JournalEntry[] }): SessionState {
+  if (!done.entries.length) return done.state
+  const lines = tripStepped({
+    oracle: editor.campaign.oracle?.state ?? done.state.oracle,
+    entries: done.entries,
+    time: done.state.travel.time,
+  })
+  return lines.reduce(
+    (s, line) => addEntry(s, { source: 'travel', code: line.code, text: line.text }),
+    done.state,
+  )
+}
+
 function editNow(update: (session: SessionState) => SessionState): void {
   const play = current()
   const session = sessionOf(play)
   if (!session || !play.rules) return
   const system = getSystem(play.rules.system)
   // What holds by itself in the trip's world follows the change at once.
-  const next = settleTrip(
-    {
-      system,
-      world: playWorld(system),
-      locale: getLocale(),
-      facts: worldFactsNow(),
-    },
-    update(structuredClone(session)),
-  ).state
+  const next = settled(
+    settleTrip(
+      {
+        system,
+        world: playWorld(system),
+        locale: getLocale(),
+        facts: worldFactsNow(),
+      },
+      update(structuredClone(session)),
+    ),
+  )
   save({ ...play, rules: { ...play.rules, session: next } })
   // The map's own sheet and its places', changed by hand, are the campaign's for this map.
   if (next.map?.id === editor.map.meta.id || next.placeSheets?.map === editor.map.meta.id)
@@ -954,16 +974,18 @@ function shareNow(moved?: Record<string, number>): void {
   const session = sessionOf(play)
   if (!session || !play.rules) return
   const system = getSystem(play.rules.system)
-  const next = shareTrip(
-    {
-      system,
-      world: playWorld(system),
-      locale: getLocale(),
-      facts: worldFactsNow(),
-    },
-    session,
-    moved,
-  ).state
+  const next = settled(
+    shareTrip(
+      {
+        system,
+        world: playWorld(system),
+        locale: getLocale(),
+        facts: worldFactsNow(),
+      },
+      session,
+      moved,
+    ),
+  )
   save({ ...play, rules: { ...play.rules, session: next } })
 }
 

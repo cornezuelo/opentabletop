@@ -41,7 +41,8 @@ export interface Present {
   /**
    * On the party's side: one of its allies (its template's `side: party`), who fights beside
    * it, acts by itself on its turns and goes along with it. Not among those the party meets
-   * (`present.*`), but `party.allies.*`. Absent: one of those met.
+   * (`present.*`), but `party.allies.*`. One that doesn't fight (`fights: false`) only goes
+   * along: somebody in the party's care. Absent: one of those met.
    */
   side?: 'party'
   /** An ally whose turns in a fight are the player's (its template's `played`). */
@@ -131,7 +132,11 @@ export const metHere = (s: Pick<PresentTarget, 'present' | 'travel'>): Present[]
 
 /** The party's allies at its place now (`party.allies.*`): those on its side. */
 export const alliesHere = (s: Pick<PresentTarget, 'present' | 'travel'>): Present[] =>
-  presentHere(s).filter((p) => p.side === 'party' && p.fights !== false)
+  presentHere(s).filter((p) => p.side === 'party')
+
+/** Its allies here that fight beside it (a fight's side of the party): not those in its care. */
+export const alliedFightersHere = (s: Pick<PresentTarget, 'present' | 'travel'>): Present[] =>
+  alliesHere(s).filter((p) => p.fights !== false)
 
 /** Those at the party's place now that fight it (a fight's foes): not things, nor allies. */
 export const fightersHere = (s: Pick<PresentTarget, 'present' | 'travel'>): Present[] =>
@@ -578,7 +583,8 @@ export function presentByPlace(
 /**
  * What conditions and tables read of the party's allies here (`party.allies.*`): `count`,
  * `ids`, `tags`, `conditions` and the most and least of a value among them (`highest`,
- * `lowest`); each one is also a character (`characters.<id>.*`).
+ * `lowest`), and `fighters.count` and `.ids`, those of them that fight (not somebody in the
+ * party's care, `fights: false`); each one is also a character (`characters.<id>.*`).
  */
 export function alliesFacts(
   s: Pick<PresentTarget, 'present' | 'travel'>,
@@ -586,9 +592,11 @@ export function alliesFacts(
 ): Record<string, unknown> {
   const allies = alliesHere(s)
   const facts = allies.map((p) => copyFacts(p, rules))
+  const fighters = alliedFightersHere(s).map((p) => p.character.id)
   return {
     count: allies.length,
     ids: allies.map((p) => p.character.id),
+    fighters: { count: fighters.length, ids: fighters },
     tags: [...new Set(allies.flatMap((p) => p.character.tags))],
     conditions: [...new Set(facts.flatMap((c) => (c.conditions as string[] | undefined) ?? []))],
     ...extremes(facts),

@@ -36,6 +36,7 @@ import {
   calendarOf,
   changePresent,
   withAddedPacks,
+  type JournalEntry,
 } from '@open-tabletop/session'
 import {
   campaignBefore,
@@ -1091,22 +1092,8 @@ export class TripStore {
       const input = campaign?.oracle ? { ...followed, oracle: campaign.oracle.state } : followed
       const { state, entries } = stepTrip(options, input, action)
       let next = state
-      if (campaign && host) {
-        const done = tripStepped(
-          { campaign },
-          {
-            oracle: state.oracle,
-            entries,
-            time: state.travel.time,
-          },
-          host,
-        )
-        for (const line of done.lines)
-          next = addEntry(next, { source: 'travel', code: line.code, text: line.text })
-        this.keeper!.set(done.campaign)
-        for (const { clock, text } of done.filled)
-          showToast(clockFilledText(this.options.locale(), clock, text), 'info', 8000)
-      } else
+      if (campaign && host) next = this.toWorld({ state, entries }, state.oracle, campaign, host)
+      else
         // Without a campaign there's no world to turn: the journal says nothing happened.
         for (const e of entries)
           if (e.code === 'WORLD_DO')
@@ -1121,6 +1108,34 @@ export class TripStore {
     this.save()
   }
 
+  /**
+   * What a step (or the reactions a change by hand brought) did in the campaign's world, its
+   * clocks and its factions, kept in it; the trip, with what came due in its journal.
+   */
+  private toWorld(
+    { state, entries }: { state: SessionState; entries: JournalEntry[] },
+    oracle: SessionState['oracle'],
+    campaign: Campaign,
+    host: WorldHost,
+  ): SessionState {
+    const done = tripStepped({ campaign }, { oracle, entries, time: state.travel.time }, host)
+    this.keeper!.set(done.campaign)
+    for (const { clock, text } of done.filled)
+      showToast(clockFilledText(this.options.locale(), clock, text), 'info', 8000)
+    return done.lines.reduce(
+      (s, line) => addEntry(s, { source: 'travel', code: line.code, text: line.text }),
+      state,
+    )
+  }
+
+  /** The trip after a change by hand, its reactions' part in the world done. */
+  private settled(done: { state: SessionState; entries: JournalEntry[] }): SessionState {
+    const campaign = this.campaign
+    const host = campaign && this.worldHost(done.state)
+    if (!campaign || !host || !done.entries.length) return done.state
+    return this.toWorld(done, campaign.oracle?.state ?? done.state.oracle, campaign, host)
+  }
+
   edit(update: (session: SessionState) => SessionState): void {
     this.record(() => this.editNow(update))
   }
@@ -1131,15 +1146,17 @@ export class TripStore {
     const campaign = this.campaign
     const world = campaign && this.worldHost(session)
     // What holds by itself in the trip's world follows the change at once.
-    const next = settleTrip(
-      {
-        system: this.system,
-        world: wayWorld(this.saved.way, this.cellKm),
-        locale: this.options.locale(),
-        ...(campaign && world && { facts: worldFactsOf({ campaign }, world) }),
-      },
-      update(structuredClone(session)),
-    ).state
+    const next = this.settled(
+      settleTrip(
+        {
+          system: this.system,
+          world: wayWorld(this.saved.way, this.cellKm),
+          locale: this.options.locale(),
+          ...(campaign && world && { facts: worldFactsOf({ campaign }, world) }),
+        },
+        update(structuredClone(session)),
+      ),
+    )
     this.saved = { ...this.saved, session: next }
     this.save()
   }
@@ -1157,16 +1174,18 @@ export class TripStore {
     if (!session) return
     const campaign = this.campaign
     const world = campaign && this.worldHost(session)
-    const next = shareTrip(
-      {
-        system: this.system,
-        world: wayWorld(this.saved.way, this.cellKm),
-        locale: this.options.locale(),
-        ...(campaign && world && { facts: worldFactsOf({ campaign }, world) }),
-      },
-      session,
-      moved,
-    ).state
+    const next = this.settled(
+      shareTrip(
+        {
+          system: this.system,
+          world: wayWorld(this.saved.way, this.cellKm),
+          locale: this.options.locale(),
+          ...(campaign && world && { facts: worldFactsOf({ campaign }, world) }),
+        },
+        session,
+        moved,
+      ),
+    )
     this.saved = { ...this.saved, session: next }
     this.save()
   }

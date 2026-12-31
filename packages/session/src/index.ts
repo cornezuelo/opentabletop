@@ -32,8 +32,8 @@ import {
 } from './effects'
 import { rolledNodes } from './journal'
 import {
+  alliedFightersHere,
   alliesFacts,
-  alliesHere,
   extremes,
   followParty,
   presentByPlace,
@@ -613,7 +613,10 @@ export function tripContext(
       ...partyValues(s, party),
       allies: alliesFacts(s, party),
       fighters: {
-        ids: [...(s.members ?? []).map((m) => m.id), ...alliesHere(s).map((p) => p.character.id)],
+        ids: [
+          ...(s.members ?? []).map((m) => m.id),
+          ...alliedFightersHere(s).map((p) => p.character.id),
+        ],
       },
     },
     ...(party.catalogues && { items: party.catalogues }),

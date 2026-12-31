@@ -682,6 +682,7 @@ describe("Core's system: the Generic rules as data", () => {
       'pick-fight',
       'get-away',
       'call-hound',
+      'safe',
       'call-likeness',
       'likeness-goes',
       'run',

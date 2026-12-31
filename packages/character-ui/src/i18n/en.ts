@@ -146,7 +146,7 @@ export const en = {
     fightsNo: 'No: a thing',
     side: 'Side',
     sideHelp:
-      "Whose side its copies are on in a fight. **The foes**: those the party meets (the default). **The party's**: its allies (a hound, a summoned creature, a hired sword): they go along with the party wherever it goes (unless its `follows:` says otherwise), fight on its side and play their own turns by **On its turn**, aiming at whom the system says (**An ally aims at**). They aren't among those met (`present.*`), but `party.allies`:\n• `party.allies.count: { gte: 1 }` — whether anyone goes with the party\n• `party.allies.values.health: '=8'` — every ally here\n• `acting.side: party` — the one acting is an ally",
+      "Whose side its copies are on in a fight. **The foes**: those the party meets (the default). **The party's**: its allies (a hound, a summoned creature, a hired sword): they go along with the party wherever it goes (unless its `follows:` says otherwise), fight on its side and play their own turns by **On its turn**, aiming at whom the system says (**An ally aims at**). With **Fights** on No, they only go along (somebody in the party's care). They aren't among those met (`present.*`), but `party.allies`:\n• `party.allies.count: { gte: 1 }` — whether anyone goes with the party\n• `party.allies.values.health: '=8'` — every ally here\n• `acting.side: party` — the one acting is an ally",
     sideFoes: 'The foes',
     sideParty: "The party's: an ally",
     played: 'In a fight',

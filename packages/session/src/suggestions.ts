@@ -269,6 +269,8 @@ export function contextSuggestions(
       ) {
         add('party.allies.count')
         add('party.allies.ids')
+        add('party.allies.fighters.count')
+        add('party.allies.fighters.ids')
         add('party.fighters.ids')
         add('party.allies.tags')
         add('party.allies.conditions')

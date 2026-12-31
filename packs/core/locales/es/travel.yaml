@@ -108,6 +108,11 @@ travel-rules/default:
       do:
         ran:
           say: 'El grupo huye, y los enemigos van tras él.'
+    safe:
+      name: A salvo en un hito
+      do:
+        thanks:
+          say: 'Quien se había perdido ya sabe seguir desde aquí, y os da las gracias.'
     call-likeness:
       name: Llamar a tu imagen
       description: 'En el turno de un miembro en un combate, por 2 de moral: su viva imagen lucha a su lado, con sus turnos jugados por ti, hasta que acaba el combate.'

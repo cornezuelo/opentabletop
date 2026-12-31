@@ -4,6 +4,20 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+### Apps
+
+- **Somebody you take along**: one of those present on the party's side who doesn't fight is marked **With you**: they go where the party goes, and fights leave them out.
+- **What a change by hand sets off reaches the world**: when a change made by hand on a trip (a value, where the party stands) triggers one of the system's own actions, what that does to the world's clocks and factions is now kept, in Map and in Travel.
+
+### Packs
+
+- **The Grey Marches**: something to do with everybody met on the road. **Talk to them** (a rumour, the road ahead, a day's food, or a cold shoulder), and an action for each thing they may want: somebody lost is shown the way or taken along to safety, a pilgrim walked to a shrine, news told (it holds back one of the world's threats), a deserter answered, a song sung for a cordial, one thing bought. Whoever you escort walks with you.
+- **Core**: exploring may find a _Wanderer_, who goes along with the party as far as a landmark.
+
+### Formats
+
+- `side: party` with `fights: false`: an ally who only goes along. `party.allies.*` now counts them; `party.allies.fighters.count` and `.ids` are those who fight.
+
 ## [0.106.0] - 2026-12-31
 
 ### Apps

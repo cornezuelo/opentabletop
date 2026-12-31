@@ -24,7 +24,7 @@ description: |-
   - A roll mode the table takes by itself (`modeWhen`): _Warned_ (twice, the lower kept) on entering a place while the Company is _Scouted_ (a condition given for two places by _Scouting ahead_), so what's met on a way scouted is less often hostile
   - `set` of a value for the next table (`reactionModifier`) and of a party stat (`morale`)
   - An effect on every companion: the haunted lights fill each one's dread, tick the world clock's _The Greywood Wyrm wakes_ (`world.clocks…`) and take a Fortune from the Company; `notable: true`, so they're shown up front as an important moment though the trip doesn't stop
-  - Results that make copies of the bestiary's templates, kept as those present (`present.grey-wolf: '{{wolves - 1}}'`): as many as a `set` rolled and the text says (`{{wolves}} grey wolves`), their leader among them; the bandits and their chief, the Hunt's riders, the Wyrm, the Vale's riders, a pedlar with the wares he carries
+  - Results that make copies of the bestiary's templates, kept as those present (`present.grey-wolf: '{{wolves - 1}}'`): as many as a `set` rolled and the text says (`{{wolves}} grey wolves`), their leader among them; the bandits and their chief, the Hunt's riders, the Wyrm, the Vale's riders, a pedlar with the wares he carries; and a traveller, made by the table that says what they want (_Wants_)
   - A faction's value in a condition: the Vale's patrol shares its bread when the Vale thinks well of you (`factions.the-vale.values.reputation`)
 roll: '1d6 + {{place.danger}}'
 # A way scouted (Scout ahead): entering the next place, rolled twice keeping the lower, the
@@ -123,9 +123,9 @@ entries:
     when: { place.danger: { lt: 3 } }
     result: 'On the way you meet a {{role}} who {{want}}'
     pause: true
+    # Who it is, there to talk to: what they want makes them (_Wants_), one of the bestiary's
+    # travellers, named as they come.
     table: generator.npc
-    # Who it is: a copy of the bestiary's Traveller, named when it comes, there to talk to.
-    effects: { present.traveller: 1 }
   # Someone to trade with (bestiary.yaml's Pedlar, his wares rolled as he comes).
   - id: pedlar
     range: 4
@@ -202,7 +202,7 @@ description: |-
   - A **generator**: fields from tables and from dice (`4d6kh3`: keep the best 3)
   - Fields that agree: what they want depends on who they are (_Wants_ reads the role field's `role.id`)
   - A template that joins them
-  - What a field's table changes reaches whoever rolled it: _Wants_' escort makes an offer
+  - What a field's table changes reaches whoever rolled it: _Wants_ makes the traveller themselves (`present.pilgrim: 1`), and an escort's offer
 fields:
   name: { table: table.npc-names }
   role: { table: table.npc-roles }
@@ -278,32 +278,146 @@ id: npc-wants
 tags: [people]
 name: Wants
 description: |-
-  What someone wants, in keeping with who they are: rolled by the _Someone on the road_ generator after their role.
+  What someone wants, in keeping with who they are: rolled by the _Someone on the road_ generator after their role. Each want is something the Company can do for them, while they're here.
 
-  **Shows:** Conditions on an earlier field of the generator: `role.id` (a deserter never asks for an escort to the fort; pilgrims, deserters and hedge-witches have wants of their own)
+  **Shows:**
+
+  - Conditions on an earlier field of the generator: `role.id` (a deserter never asks for an escort to the fort; pilgrims, deserters and hedge-witches have wants of their own)
+  - A want kept as who they are: each entry makes a template of its own among those present (`effects: { present.lost-traveller: 1 }`), which its action reads (_Set them on their way_)
+  - A row whose text ends in another table's, which gives something to the one just made (_What they have to sell_)
 entries:
   # An offer of the Company's, taken up with Take the escort while its traveller is here.
   - id: escort
     result: wants an escort to Fort Keld
     unless: { role.id: deserter }
-    effects: { party.values.escort-offer: '={{2d6+4}}' }
-  - { id: trade, result: has something to trade }
-  - { id: lost, result: is lost and frightened }
-  - { id: news, result: wants news from the south }
+    effects: { present.traveller: 1, party.values.escort-offer: '={{2d6+4}}' }
+  # …and each of the others with an action of its own (travel.yaml).
+  - id: trade
+    result: 'has {{result}} to sell'
+    table: table.road-wares
+    effects: { present.barterer: 1 }
+  - { id: lost, result: is lost and frightened, effects: { present.lost-traveller: 1 } }
+  - { id: news, result: wants news from the south, effects: { present.news-seeker: 1 } }
   - id: shrine
     weight: 3
     when: { role.id: pilgrim }
-    result: is bound for the wayside shrine in the Greywood
+    result: is bound for a wayside shrine
+    effects: { present.pilgrim: 1 }
   - id: hiding
     weight: 3
     when: { role.id: deserter }
     result: is running from Fort Keld and begs you not to tell
+    effects: { present.deserter: 1 }
   - id: herbs
     weight: 3
     when: { role.id: witch }
     result: gathers herbs and will brew a cordial for a song
-    # A flask known for what it is (items.yaml's cordial), given to the Company.
+    effects: { present.herb-gatherer: 1 }
+---
+# What a traveller with something to sell has (_Wants_' trade): the thing given to them, so
+# it's theirs to hand over (travel.yaml's Buy on the road).
+kind: table
+id: road-wares
+tags: [people]
+name: What they have to sell
+description: |-
+  The one thing a traveller met on the road is selling.
+
+  **Shows:** an item given to somebody the same roll has just made (`present.barterer.items.hunting-bow: 1`, with _Wants_' `present.barterer: 1`): those a result makes come before what it does to them
+entries:
+  - { id: rope, weight: 2, result: a coil of rope, effects: { present.barterer.items.rope: 1 } }
+  - { id: torch, weight: 2, result: a torch, effects: { present.barterer.items.torch: 1 } }
+  - { id: cordial, result: a green flask, effects: { present.barterer.items.cordial: 1 } }
+  - { id: cloak, result: a fen-walker's cloak, effects: { present.barterer.items.fen-cloak: 1 } }
+  - { id: bow, result: a hunting bow, effects: { present.barterer.items.hunting-bow: 1 } }
+  - { id: map, result: a map of the Hollow Hills, effects: { present.barterer.items.hill-map: 1 } }
+---
+# Rolled by Talk to them (travel.yaml), for whoever the Company talks to (`params.who`): how
+# they take it, as _Reaction_ does, and what they tell.
+kind: table
+id: road-talk
+tags: [people, rumours]
+name: What they tell you
+description: |-
+  How somebody met on the road takes to the Company as it talks to them (**Talk to them**), and what they tell: a rumour, how the road ahead lies, a day's food; or nothing, and an outlaw may take it badly.
+
+  **Shows:**
+
+  - A roll added to who does the talking (`party.stats.charisma`: whoever acts, or the best of them)
+  - The one an action chose, read in a table's texts, conditions and effects (`characters[params.who].name`, `'characters[params.who].tags': outlaw`)
+  - Rows that lead on to another table and say its result (`{{result}}`: _Rumours_)
+  - A condition of the Company's given for two places (`party.conditions.scouted: 2`), as a way scouted gives it
+  - Those already here turned hostile again (`present.bandit.conditions.hostile: true`)
+roll: '2d6 + {{party.stats.charisma}}'
+entries:
+  # An outlaw who has let the Company be so far: a wrong word, and it's over.
+  - id: offence
+    range: -10-5
+    when: { 'characters[params.who].tags': outlaw }
+    result: '{{characters[params.who].name}} takes it [badly]{red}: the talking is over'
+    effects:
+      { present.bandit.conditions.hostile: true, present.bandit-chief.conditions.hostile: true }
+  - id: cold
+    range: -10-5
+    unless: { 'characters[params.who].tags': outlaw }
+    result: '{{characters[params.who].name}} is [wary]{orange}, and has little to say to strangers'
+  - id: word
+    range: 6-9
+    result: '{{characters[params.who].name}} has heard that {{result}}'
+    table: table.rumours
+  - id: open
+    range: 10-11
+    result: '{{characters[params.who].name}} is [friendly]{green}, and tells you how the road ahead lies; and that {{result}}'
+    table: table.rumours
+    effects: { party.conditions.scouted: 2 }
+  - id: warm
+    range: 12-30
+    result: '{{characters[params.who].name}} is [glad of the company]{green underline}: shares a day’s food, tells you how the road ahead lies, and that {{result}}'
+    table: table.rumours
+    effects: { party.conditions.scouted: 2, party.items.ration: 1 }
+---
+# Rolled by Set them on their way (travel.yaml), when the Company only points out the road.
+kind: table
+id: show-way
+tags: [people]
+name: Pointing out the road
+description: |-
+  Whether somebody lost makes sense of the way they're shown: a d6 at or under the Pathfinding of whoever acts.
+
+  **Shows:** a roll under a skill (`against: { lte: … }`), so _Fortune_ may be spent on it when it fails
+roll: 1d6
+against: { lte: '{{acting.values.pathfinding}}' }
+entries:
+  - id: seen
+    when: { against.success: true }
+    result: '{{characters[params.who].name}} sees it now, and goes off with a lighter step ({{roll}} against {{against.target}})'
+    effects: { party.stats.morale: 1 }
+  - id: unsure
+    result: '{{characters[params.who].name}} thanks you, no surer than before ({{roll}} against {{against.target}})'
+---
+# Rolled by Sing for a cordial (travel.yaml).
+kind: table
+id: road-song
+tags: [people]
+name: A song for the hedge-witch
+description: |-
+  How a song goes down with a hedge-witch gathering herbs: 2d6 and the Charisma of whoever sings. On 6 or more she brews what she promised.
+
+  **Shows:** an item given known for what it is (`party.items.cordial: 1`), a flask found in a ruin being unknown until tasted
+roll: '2d6 + {{party.stats.charisma}}'
+entries:
+  - id: laughs
+    range: -10-5
+    result: 'She laughs till she has to sit down, and brews nothing; but the Company laughs with her'
+    effects: { party.stats.morale: 1 }
+  - id: brews
+    range: 6-10
+    result: 'She hums along, and puts a cordial in your hands, still warm'
     effects: { party.items.cordial: 1 }
+  - id: moved
+    range: 11-30
+    result: 'She wipes her eyes, and brews a cordial for you: nobody sings that one any more'
+    effects: { party.items.cordial: 1, party.stats.morale: 1 }
 ---
 # d66: two dice read as tens and units (11–66), 36 results; ranges like 11-16.
 kind: table

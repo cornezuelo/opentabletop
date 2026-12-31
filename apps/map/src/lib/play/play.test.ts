@@ -1535,6 +1535,58 @@ describe('the Company: a party made of characters', () => {
     expect(tripAvailability({ system: activeSystem() }, trip())['hear-news']).toBeDefined()
   })
 
+  it('somebody met on the road: news holds a threat back; one lost brought to Ashford, the Vale’s good word', () => {
+    grey()
+    clickHex('7,7')
+    startWorld()
+    const world = () => editor.campaign.world!
+    const clock = (ref: string) => world().clocks.find((c) => c.ref === ref)!
+    const vale = () =>
+      editor.factionsOnMap!.factions.find((f) => f.id === 'the-vale')!.values.reputation
+    const settle = () => {
+      for (let i = 0; i < 9 && trip().travel.pendingChecks.length; i++)
+        step({ type: 'resolveCheck', id: trip().travel.pendingChecks[0].id })
+    }
+    settle()
+    const meet = (template: string) =>
+      editSession((s) =>
+        applyResult(
+          { ...s, present: [] },
+          { effects: { [`present.${template}`]: 1 } },
+          {},
+          partyOf(activeSystem()),
+        ),
+      )
+    meet('news-seeker')
+    const mutiny = clock('fort-keld-mutinies').filled
+    expect(mutiny).toBeGreaterThan(0)
+    step({ type: 'action', id: 'tell-news' })
+    expect(trip().travel.waiting).toMatchObject({ action: 'tell-news', ask: 'threat' })
+    // Gone already, whether they're asked to carry a warning or not.
+    expect(trip().present).toEqual([])
+    const threats = (trip().travel.waiting as { choices?: string[] }).choices!
+    step({ type: 'resume', choice: threats.find((id) => /mutin/.test(id))! })
+    expect(clock('fort-keld-mutinies').filled).toBe(mutiny - 1)
+
+    // Far from people, then in Ashford, its market.
+    const be = (at: string) =>
+      editSession((s) => {
+        s.travel = { ...s.travel, location: at, destination: undefined, route: undefined }
+        return { ...s, present: (s.present ?? []).map((p) => ({ ...p, at })) }
+      })
+    be('7,7')
+    meet('lost-traveller')
+    step({ type: 'action', id: 'guide-lost' })
+    step({ type: 'resume', choice: 'along' })
+    expect(trip().present).toMatchObject([{ side: 'party', fights: false }])
+    const reputation = vale()
+    be('5,7')
+    step({ type: 'moment', at: '' })
+    settle()
+    expect(trip().present).toEqual([])
+    expect(vale()).toBe(reputation + 1)
+  })
+
   it('the Wet Ferret charges its price and gives a night’s rest; short of silver, its button says so', () => {
     grey()
     clickHex('7,7')

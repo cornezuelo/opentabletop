@@ -209,6 +209,14 @@ sheet/companion:
     unravelled:
       name: Deshecho
       description: Al final, solo niebla.
+    parted:
+      name: Sigue su camino
+      description: Sus asuntos con la Compañía han terminado; deja de estar entre los presentes.
+      told:
+        gains: '{{name}} sigue su camino'
+    spoken-with:
+      name: Ya hablado
+      description: La Compañía ya ha hablado con esta persona; no tiene más que contar.
     dragged-down:
       name: Derribado
       description: Tirado al suelo por un lobo; el compañero pierde su siguiente turno en el combate.
@@ -321,7 +329,7 @@ sheet/company:
       description: La plata que ofrece quien está aquí por una escolta a Fuerte Keld.
     escort:
       name: Paga de la escolta
-      description: La plata que paga en Fuerte Keld quien va escoltado por la Compañía. Come con vosotros por el camino.
+      description: La plata que paga en Fuerte Keld quien va escoltado por la Compañía. Camina y come con vosotros.
     hirelings:
       name: Mercenarios
       description: Espadas a sueldo que viajan con la Compañía. Se unen en la posada, comen con vosotros, se niegan a marchar tras un día de hambre y pueden marcharse si se les habla mal.
