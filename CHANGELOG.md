@@ -4,6 +4,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+## [0.107.1] - 2026-12-31
+
 ### Fixes
 
 - **Bars show their colour on a phone**: a character's bars (health and the like) looked empty on a touch screen, their fill and their − and + pushed out of sight; on a computer they were cut short too.
