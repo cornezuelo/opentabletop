@@ -912,11 +912,11 @@
   }
 
   /* A bar at a glance: its figure is said above it, big; the bar thicker, without it. */
-  .at-glance :global(.bar:not(.drawn) .count) {
+  .at-glance :global(.gauge:not(.drawn) .count) {
     display: none;
   }
 
-  .at-glance :global(.bar:not(.drawn)) {
+  .at-glance :global(.gauge:not(.drawn)) {
     height: 14px;
   }
 

@@ -80,14 +80,14 @@
         >{/if}
       {#if disabled}
         <!-- Only drawn (a card at a glance): no button, so what holds it takes the click. -->
-        <span class="bar drawn" role="img" aria-label={`${label}: ${view.value} / ${against}`}>
+        <span class="gauge drawn" role="img" aria-label={`${label}: ${view.value} / ${against}`}>
           <span class="fill" style:width="{(view.fill ?? 0) * 100}%"></span>
           <span class="count">{view.value} / {against}</span>
         </span>
       {:else}
         <button
           type="button"
-          class="bar"
+          class="gauge"
           aria-label={`${label}: ${view.value} / ${against}`}
           onclick={barAt}
         >
@@ -280,7 +280,7 @@
     white-space: nowrap;
   }
 
-  .bar {
+  .gauge {
     position: relative;
     flex: 1;
     height: 18px;
@@ -293,11 +293,11 @@
   }
 
   /* Its tone on the frame too, so an empty bar still shows it. */
-  .toned .bar {
+  .toned .gauge {
     border-color: var(--accent);
   }
 
-  .bar.drawn {
+  .gauge.drawn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -311,7 +311,7 @@
     transition: width 0.12s;
   }
 
-  .bar .count {
+  .gauge .count {
     position: relative;
     font-size: 11px;
     color: var(--text);
@@ -380,7 +380,7 @@
       height: 28px;
     }
 
-    .bar:not(.drawn) {
+    .gauge:not(.drawn) {
       height: 28px;
       border-radius: 14px;
     }
