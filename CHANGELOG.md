@@ -6,12 +6,14 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **Who acts, explained**: in the party at a glance, the tooltip of the one outlined says they act now and where that's changed.
 - **Somebody you take along**: one of those present on the party's side who doesn't fight is marked **With you**: they go where the party goes, and fights leave them out.
 - **What a change by hand sets off reaches the world**: when a change made by hand on a trip (a value, where the party stands) triggers one of the system's own actions, what that does to the world's clocks and factions is now kept, in Map and in Travel.
 
 ### Packs
 
 - **The Grey Marches**: something to do with everybody met on the road. **Talk to them** (a rumour, the road ahead, a day's food, or a cold shoulder), and an action for each thing they may want: somebody lost is shown the way or taken along to safety, a pilgrim walked to a shrine, news told (it holds back one of the world's threats), a deserter answered, a song sung for a cordial, one thing bought. Whoever you escort walks with you.
+- **The hours after the march**: once the day's march is done, the journal says how many hours of light are left (the Grey Marches and Core), and the Marches' **Forage for food** says it costs no march by then.
 - **Core**: exploring may find a _Wanderer_, who goes along with the party as far as a landmark.
 
 ### Formats

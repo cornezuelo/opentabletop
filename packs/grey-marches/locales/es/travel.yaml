@@ -46,7 +46,7 @@ travel-rules/default:
   actions:
     march:
       name: Marchar
-      description: 'Marchar por la ruta: de día durante 8 horas, o tras una marcha nocturna a la luz de las antorchas hasta medianoche. Hasta el destino, un hex o tres hexes.'
+      description: 'Marchar por la ruta: de día durante 8 horas, o tras una marcha nocturna a la luz de las antorchas hasta medianoche. Hasta el destino, un hex o tres hexes. Saliendo al alba, acaba con luz de sobra: para buscar comida, pescar, leer el terreno o descansar.'
       params:
         until:
           name: Hasta dónde
@@ -54,6 +54,9 @@ travel-rules/default:
             destination: Hasta el destino
             place: Una casilla
             '3': Tres casillas
+      do:
+        light-left:
+          say: 'La marcha del día está hecha, y quedan {{floor(system.part.night - time.hour)}} horas de luz: tiempo para buscar comida, leer el terreno o descansar.'
     camp:
       name: Acampar
       description: 'Termina el día: las comprobaciones de la noche, y despertáis al alba. Una noche tras un día con comida suficiente quita 1 de fatiga y devuelve 1 de salud a cada compañero; con la moral en 1 o menos, la guardia es inquieta: +1 de fatiga. El vigía hace la guardia (un d6 igual o menor que su Sigilo, o se despierta con los ojos pegados). Solo con comida y fatiga por debajo de vuestro Aguante: si no, la noche pasa a la intemperie, sin descanso.'
@@ -62,7 +65,7 @@ travel-rules/default:
       description: Dos horas sin marchar; quita 1 de fatiga y la Compañía deja de estar desanimada. Solo de día, con comida y fatiga por debajo de vuestro Aguante.
     forage:
       name: Buscar comida
-      description: 'Tres horas buscando comida (una vez al día, de día): el resto de la marcha del día va a la mitad. Solo en bosque, bosque denso, llanura, cultivos, brezal y marisma: se tira 1d6 + Supervivencia (dos veces, la mejor); de 4 a 6 da comida para un día, 7 o más para 2 a 4 días. En otros terrenos no hay nada que encontrar. No con tormenta.'
+      description: 'Tres horas buscando comida (una vez al día, de día): lo que quede de la marcha del día va a la mitad; con la marcha ya hecha, no cuesta nada de ella. Solo en bosque, bosque denso, llanura, cultivos, brezal y marisma: se tira 1d6 + Supervivencia (dos veces, la mejor); de 4 a 6 da comida para un día, 7 o más para 2 a 4 días. En otros terrenos no hay nada que encontrar. No con tormenta.'
     eat:
       name: Comer
       description: 'Al final de cada día, acampando o no: 1 ración por boca (cada compañero, o 1 para un grupo sin ellos), 1 más por cada mercenario y por cada viajero a vuestro cargo, primero de las reservas de la Compañía y luego de quien más lleve; y 1 de forraje a caballo. Sin nada que comer, el grupo pasa hambre.'

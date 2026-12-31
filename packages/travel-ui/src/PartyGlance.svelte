@@ -10,8 +10,8 @@
   /**
    * The party at a glance, under what it can do: its own sheet (if the system has one) and
    * each of its characters as a small card, its main value drawn as the sheet says, what the
-   * last step did to it and the conditions it has; who acts outlined. A card clicked shows
-   * the whole sheet in the Party tab.
+   * last step did to it and the conditions it has; who acts outlined, its tooltip saying so.
+   * A card clicked shows the whole sheet in the Party tab, where who acts is chosen.
    */
   let {
     system,
@@ -57,7 +57,10 @@
       <li>
         <button
           class:acting={actingOf(session) === one.id}
-          use:tooltip={t('glance.show', { name: one.name })}
+          aria-current={actingOf(session) === one.id || undefined}
+          use:tooltip={t(actingOf(session) === one.id ? 'glance.acting' : 'glance.show', {
+            name: one.name,
+          })}
           onclick={() => showInParty(one.id)}
         >
           <CharacterGlance

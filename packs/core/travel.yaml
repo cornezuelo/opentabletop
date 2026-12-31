@@ -148,6 +148,13 @@ actions:
       trip.marched: { lt: '{{system.hoursPerDay}}' }
     do:
       - { travel.move: '{{params.until}}' }
+      # The day's hours marched with daylight to spare: how much (the calendar's night begins at
+      # `system.part.night`).
+      - id: light-left
+        when:
+          trip.marched: { gte: '{{system.hoursPerDay}}' }
+          time.hour: { lte: '{{system.part.night - 2}}' }
+        say: 'The day’s march is done, with {{floor(system.part.night - time.hour)}} hours of light left.'
   camp:
     group: groups.time
     name: Camp

@@ -283,6 +283,8 @@ export const en = {
   glance: {
     title: 'The party at a glance',
     show: '{name}: the whole sheet, in the Party tab',
+    acting:
+      '{name} acts now: what you do is theirs. Click for the whole sheet, in the Party tab; who acts is chosen there, in Acting',
   },
   members: {
     openAll: vocabulary.en.fold.openAll,

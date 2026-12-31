@@ -275,6 +275,8 @@ export const es: Messages<typeof en> = {
   glance: {
     title: 'El grupo de un vistazo',
     show: '{name}: la hoja entera, en la pestaña Grupo',
+    acting:
+      'Ahora actúa {name}: lo que hagáis lo hace esa persona. Haz clic para ver la hoja entera, en la pestaña Grupo; ahí, en Actúa, se elige quién actúa',
   },
   members: {
     openAll: vocabulary.es.fold.openAll,

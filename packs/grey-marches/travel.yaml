@@ -208,7 +208,7 @@ actions:
   march:
     group: groups.road
     name: March
-    description: 'March along the route: by day for 8 hours, or after a night march by torchlight until midnight. To the destination, one hex or three hexes.'
+    description: 'March along the route: by day for 8 hours, or after a night march by torchlight until midnight. To the destination, one hex or three hexes. Setting out at dawn, it’s done with light to spare: for food, fishing, tracks or rest.'
     params:
       until:
         name: How far
@@ -222,6 +222,14 @@ actions:
         - { today.torchlit: true }
     do:
       - { travel.move: '{{params.until}}' }
+      # The march over, by its hours or by arriving, with daylight to spare: how much, from when
+      # the calendar's night begins (`system.part.night`).
+      - id: light-left
+        when:
+          time.hour: { lte: '{{system.part.night - 2}}' }
+          any: [{ trip.marched: { gte: '{{system.hoursPerDay}}' } }, { trip.arrived: true }]
+        unless: { time.tags: dark }
+        say: 'The day’s march is done, with {{floor(system.part.night - time.hour)}} hours of light left: time to look for food, read the ground or rest.'
   # Camping: sleep until dawn (at midnight the day ends: the eat action below runs), and a
   # fed night eases fatigue: unless the rations ran out during the night (they hit their
   # minimum, `trip.below: party.items.ration`).
@@ -285,7 +293,7 @@ actions:
   forage:
     group: groups.here
     name: Forage for food
-    description: 'Three hours looking for food (once a day, by day): the rest of the day’s march is halved. Only in forest, dense forest, plains, farmland, heath and marsh: roll 1d6 + Survival (twice, keep the best); 4–6 finds food for a day, 7 or more 2–4 days. Elsewhere there is nothing to find. Not in a storm.'
+    description: 'Three hours looking for food (once a day, by day): what’s left of the day’s march is halved; with the march done, it costs none. Only in forest, dense forest, plains, farmland, heath and marsh: roll 1d6 + Survival (twice, keep the best); 4–6 finds food for a day, 7 or more 2–4 days. Elsewhere there is nothing to find. Not in a storm.'
     when: { time.tags: { not: dark } }
     # Where nothing grows the button says so first, instead of three hours lost.
     needs: { place.terrain: [forest, dense-forest, plains, farmland, heath, marsh] }
