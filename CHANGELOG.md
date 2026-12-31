@@ -4,6 +4,8 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ## [Unreleased]
 
+## [0.107.0] - 2026-12-31
+
 ### Apps
 
 - **Fights go faster**: in systems with big sheets, a step of a fight takes less than half the time it did.
