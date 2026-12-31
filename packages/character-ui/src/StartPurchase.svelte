@@ -82,6 +82,7 @@
           <span class="count">
             <button
               type="button"
+              class="button"
               aria-label={t('buy.less', { name: itemName({ id: entry }, catalogues, locale) })}
               disabled={n === 0}
               onclick={() => take(entry)}>−</button
@@ -89,6 +90,7 @@
             <strong>{n}</strong>
             <button
               type="button"
+              class="button"
               aria-label={t('buy.more', { name: itemName({ id: entry }, catalogues, locale) })}
               disabled={cost > left || (most !== undefined && now.length >= most)}
               onclick={() => add(entry)}>+</button

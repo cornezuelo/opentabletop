@@ -25,14 +25,14 @@
 <svelte:window {onkeydown} />
 
 <button
-  class="undo"
+  class="button undo"
   aria-label={undoLabel}
   use:tooltip={{ text: undoLabel, keys: UNDO_KEYS.undo }}
   disabled={!library.canUndo}
   onclick={() => library.undo()}>↶</button
 >
 <button
-  class="undo"
+  class="button undo"
   aria-label={redoLabel}
   use:tooltip={{ text: redoLabel, keys: UNDO_KEYS.redo }}
   disabled={!library.canRedo}

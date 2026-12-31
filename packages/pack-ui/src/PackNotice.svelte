@@ -60,7 +60,7 @@
 {:else if edited && pack?.overrides}
   <Notice>
     <span>{texts.editedCopy ?? t('notice.editedCopy')}</span>
-    <button class="plain" onclick={revert}>{t('notice.revert')}</button>
+    <button class="button" onclick={revert}>{t('notice.revert')}</button>
   </Notice>
   <BundledUpdates {library} {root} {locale} />
 {/if}

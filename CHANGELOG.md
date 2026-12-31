@@ -6,6 +6,7 @@ What changes in each release of OpenTabletop, newest first. The format follows [
 
 ### Apps
 
+- **The last grey buttons**: the few still in the browser's own look (adding a step or an action in Packs, filling the land in Map, undo and redo, − and + as a character is bought or built…) look like the rest.
 - **Who acts, explained**: in the party at a glance, the tooltip of the one outlined says they act now and where that's changed.
 - **Somebody you take along**: one of those present on the party's side who doesn't fight is marked **With you**: they go where the party goes, and fights leave them out.
 - **What a change by hand sets off reaches the world**: when a change made by hand on a trip (a value, where the party stands) triggers one of the system's own actions, what that does to the world's clocks and factions is now kept, in Map and in Travel.

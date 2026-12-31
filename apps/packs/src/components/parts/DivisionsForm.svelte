@@ -219,7 +219,7 @@
     </div>
   {/each}
   {#if !disabled}
-    <button class="add" onclick={add}>{t('calendar.addDivision')}</button>
+    <button class="button add" onclick={add}>{t('calendar.addDivision')}</button>
   {/if}
 </section>
 

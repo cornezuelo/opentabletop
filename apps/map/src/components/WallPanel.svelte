@@ -16,7 +16,7 @@
 <div class="help"><Markdown text={helpMarkdown(t('walls.help'))} /></div>
 <p class="help">{t('walls.count', { count })}</p>
 {#if count}
-  <button class="clear" onclick={clear}>{t('walls.clear')}</button>
+  <button class="button clear" onclick={clear}>{t('walls.clear')}</button>
 {/if}
 
 <style>

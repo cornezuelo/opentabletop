@@ -633,13 +633,13 @@
           {/each}
         </ol>
         {#if !disabled}
-          <button class="addstep" onclick={() => addStep(id)}>{t('actions.addStep')}</button>
+          <button class="button addstep" onclick={() => addStep(id)}>{t('actions.addStep')}</button>
         {/if}
       {/if}
     </div>
   {/each}
   {#if !disabled}
-    <button class="add" onclick={addAction}>{t('actions.add')}</button>
+    <button class="button add" onclick={addAction}>{t('actions.add')}</button>
   {/if}
 </div>
 

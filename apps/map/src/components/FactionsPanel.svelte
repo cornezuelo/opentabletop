@@ -32,7 +32,7 @@
 {#snippet brush(id: string)}
   {@const painting = editor.factionBrush === id}
   <button
-    class="brush"
+    class="button brush"
     class:active={painting}
     aria-pressed={painting}
     aria-label={painting ? t('factions.stopPainting') : t('factions.paint')}

@@ -243,7 +243,7 @@
         {#if pointy}
           <button
             type="button"
-            class="step"
+            class="button step"
             disabled={!mayLower(id, n, start, min)}
             use:tooltip={t('build.less')}
             aria-label={t('build.less')}
@@ -252,7 +252,7 @@
           <strong class:raised={n > start} class:lowered={n < start}>{n}</strong>
           <button
             type="button"
-            class="step"
+            class="button step"
             disabled={!mayRaise(n, start, max) || !affords(id)}
             use:tooltip={moreText(id)}
             aria-label={moreText(id)}

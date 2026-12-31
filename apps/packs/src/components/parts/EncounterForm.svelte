@@ -491,7 +491,7 @@
       {#if conditions.length}
         <button
           type="button"
-          class="add"
+          class="button add"
           {disabled}
           onclick={() => setPositions([...positions, { condition: conditions[0] }])}
           >{t('encounter.positionAdd')}</button

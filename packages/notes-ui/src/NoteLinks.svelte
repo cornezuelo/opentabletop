@@ -108,7 +108,7 @@
             <span class="line">{m.lines[0]}</span>
           </button>
           <button
-            class="small"
+            class="button small"
             onclick={() => onlink(m.page)}
             aria-label={t('links.link')}
             use:tooltip={t('links.linkTip')}><Icon name="link" /></button

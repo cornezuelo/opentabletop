@@ -158,7 +158,7 @@
     <p class="hint">{t('scenes.none')}</p>
   {/each}
   {#if !disabled}
-    <button class="add" onclick={add}>{t('scenes.add')}</button>
+    <button class="button add" onclick={add}>{t('scenes.add')}</button>
   {/if}
 </section>
 

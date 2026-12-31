@@ -75,7 +75,7 @@
     </label>
   {/if}
   <span class="go">
-    <button onclick={fill} disabled={!empty}
+    <button class="button" onclick={fill} disabled={!empty}
       >{region ? t('generate.fillRegion') : t('generate.fill')} ({empty})</button
     >{#if region}<InfoTip text={t('generate.help')} />{/if}
   </span>

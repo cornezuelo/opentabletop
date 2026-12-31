@@ -118,6 +118,7 @@
       </div>
       <div class="modes" role="group">
         <button
+          class="button"
           class:on={!editing.on}
           aria-pressed={!editing.on}
           onclick={() => (editing.on = false)}
@@ -125,6 +126,7 @@
           use:tooltip={t('page.readTip')}><Icon name="read" /></button
         >
         <button
+          class="button"
           class:on={editing.on}
           aria-pressed={editing.on}
           onclick={() => (editing.on = true)}
